@@ -13,10 +13,8 @@ namespace TheWaningBorder.Entities
     /// </summary>
     public static class BazaarWagon
     {
-        /// <summary>Max HP of the packed form. Mirrors the Runai_BazaarWagon SO's hp —
-/// BazaarPackSystem needs it as a compile-time constant for the pack/unpack HP
-/// ratio, which is why this one number is duplicated in code.</summary>
-        public const int MaxHP = 600;
+        /// <summary>Max HP of the packed form: the Runai_BazaarWagon SO's hp.</summary>
+        public static int MaxHP => (int)TechCatalog.Unit("Runai_BazaarWagon").hp;
         public const int PresentationID = 410;
 
         /// <summary>
@@ -65,11 +63,11 @@ namespace TheWaningBorder.Entities
             creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
             creator.AddComponent(entity, new FactionTag { Value = faction });
             creator.AddComponent(entity, new UnitTag { Class = UnitClass.Economy });
-            creator.AddComponent(entity, new Health { Value = currentHP, Max = MaxHP });
+            creator.AddComponent(entity, new Health { Value = currentHP, Max = (int)def.hp });
             creator.AddComponent(entity, new MoveSpeed { Value = def.speed });
             creator.AddComponent(entity, new LineOfSight { Radius = def.lineOfSight });
             creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
+            UnitSpine.Population(creator, entity, def);
             creator.AddComponent(entity, new DesiredDestination { Position = float3.zero, Has = 0 });
 
             // Wagon-specific components
@@ -78,7 +76,8 @@ namespace TheWaningBorder.Entities
             {
                 OriginalMaxHP = originalBazaarMaxHP
             });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.StructureHuman });
+            // Armour only: the wagon never attacks, so it has no damage type.
+            creator.AddComponent(entity, new ArmorTypeData { Value = CombatTypeParse.Armor(def.armorType, ArmorType.StructureHuman) });
 
             return entity;
         }

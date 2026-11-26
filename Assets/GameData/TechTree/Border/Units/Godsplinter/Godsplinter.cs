@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using static TheWaningBorder.Core.Config.BorderConstants;
 
 namespace TheWaningBorder.Entities
@@ -62,78 +61,36 @@ namespace TheWaningBorder.Entities
         private static Entity CreateInternal<TCreator>(TCreator creator, float3 position, Faction faction)
             where TCreator : struct, IEntityCreator
         {
-            float laserRange = GodsplinterLaserRange;
-            float laserCooldown = 0f; // 0 = BorderConstants.GodsplinterFireCooldown
-            int buildCost = GodsplinterBuildCost;
-            var damageType = DamageType.Siege;
-            var armorType = ArmorType.InfantryHeavy;
-            var defense = new Defense { Melee = 10, Ranged = 8, Siege = 5, Magic = 5 };
-            float siegeRange = GodsplinterSiegeRange;
-            float siegeCooldown = 0f; // 0 = combat system's built-in constant
-            float aoeRadius = 0f;     // 0 = BorderConstants.GodsplinterAoeRadius
-            uint tagMask = (uint)UnitTagBits.Siege;
-            var bonusVs = default(BonusVsTags);
-
             var def = TechCatalog.Unit("Godsplinter");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            laserRange = def.attackRange;
-            laserCooldown = def.attackCooldown;
-            siegeRange = def.siegeRange;
-            siegeCooldown = def.siegeCooldown;
-            aoeRadius = def.aoeRadius;
-            if (def.tags != null && def.tags.Length > 0) tagMask = UnitTagParse.Mask(def.tags);
-            bonusVs = UnitTagParse.Bonus(def.bonusVsTags);
-            if (def.cost != null && def.cost.Veilstone > 0) buildCost = def.cost.Veilstone;
-            damageType = CombatTypeParse.Damage(def.damageType, damageType);
-            armorType = CombatTypeParse.Armor(def.armorType, armorType);
-            if (def.defense != null)
-                defense = new Defense
-                {
-                    Melee = def.defense.melee,
-                    Ranged = def.defense.ranged,
-                    Siege = def.defense.siege,
-                    Magic = def.defense.magic
-                };
-        
 
-            var entity = creator.CreateEntity();
-
-            creator.AddComponent(entity, new PresentationId { Id = GodsplinterPresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Siege });
+            // Not UnitSpine.Body: a curse unit has no population cost, and the
+            // Godsplinter's cooldowns live on GodsplinterState, not AttackCooldown.
+            var entity = UnitSpine.Identity(creator, def, GodsplinterPresentationID, position, faction, UnitClass.Siege);
             creator.AddComponent<BorderTag>(entity);
             creator.AddComponent<BorderUnitTag>(entity);
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
+            creator.AddComponent(entity, new Damage { Value = (int)def.damage });
             creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new VeilstoneWorth { BuildCost = buildCost });
+            creator.AddComponent(entity, new VeilstoneWorth { BuildCost = def.cost != null ? def.cost.Veilstone : 0 });
 
-            // Godsplinter-specific siege/laser state
+            // Godsplinter-specific siege/laser state. A zero cooldown / radius
+            // falls back to GodsplinterCombatSystem's built-in constant.
             creator.AddComponent(entity, new GodsplinterState
             {
                 LaserCooldownTimer = 0,
                 SiegeCooldownTimer = 0,
-                SiegeRange = siegeRange,
-                LaserRange = laserRange,
-                LaserCooldown = laserCooldown,
-                SiegeCooldown = siegeCooldown,
-                AoeRadius = aoeRadius,
+                SiegeRange = def.siegeRange,
+                LaserRange = def.attackRange,
+                LaserCooldown = def.attackCooldown,
+                SiegeCooldown = def.siegeCooldown,
+                AoeRadius = def.aoeRadius,
                 LaserMaxTargets = GodsplinterLaserMaxTargets,
                 IsSieging = 0
             });
 
-            // Combat type tags (fed from the unit's SO, see stat block above)
-            creator.AddComponent(entity, new DamageTypeData { Value = damageType });
-            creator.AddComponent(entity, new ArmorTypeData { Value = armorType });
-            creator.AddComponent(entity, defense);
-            creator.AddComponent(entity, new UnitTagsData { Mask = tagMask });
+            UnitSpine.CombatTypes(creator, entity, def, DamageType.Siege, ArmorType.InfantryHeavy);
+            creator.AddComponent(entity, UnitSpine.DefenseFrom(def));
+            creator.AddComponent(entity, new UnitTagsData { Mask = UnitTagParse.Mask(def.tags) });
+            var bonusVs = UnitTagParse.Bonus(def.bonusVsTags);
             if (!bonusVs.IsEmpty) creator.AddComponent(entity, bonusVs);
 
             // Pre-allocate DesiredDestination — same race-fix as Crystalling.

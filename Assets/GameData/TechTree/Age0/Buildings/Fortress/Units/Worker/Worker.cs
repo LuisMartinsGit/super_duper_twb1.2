@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
@@ -18,49 +17,48 @@ namespace TheWaningBorder.Entities
         private const int PresentationID = 200;
 
         public static Entity Create(EntityManager em, float3 position, Faction faction)
+            => CreateAs(em, "Worker", PresentationID, position, faction);
+
+        public static Entity Create(EntityCommandBuffer ecb, float3 position, Faction faction)
+            => CreateAs(ecb, "Worker", PresentationID, position, faction);
+
+        /// <summary>A worker body built from the SO <paramref name="unitId"/> - the
+        /// Worker itself, or a worker variant with its own SO (the Tinker).</summary>
+        public static Entity CreateAs(EntityManager em, string unitId, int presentationId, float3 position, Faction faction)
         {
-            var e = EntityBuild.Done(CreateInternal(new EmCreator(em), position, faction));
+            var e = EntityBuild.Done(CreateInternal(new EmCreator(em), unitId, presentationId, position, faction));
             TransientState.DisableWorkerOrders(em, e);
             return e;
         }
 
-        public static Entity Create(EntityCommandBuffer ecb, float3 position, Faction faction)
+        public static Entity CreateAs(EntityCommandBuffer ecb, string unitId, int presentationId, float3 position, Faction faction)
         {
-            var e = EntityBuild.Done(CreateInternal(new EcbCreator(ecb), position, faction));
+            var e = EntityBuild.Done(CreateInternal(new EcbCreator(ecb), unitId, presentationId, position, faction));
             TransientState.DisableWorkerOrders(ecb, e);
             return e;
         }
 
-        private static Entity CreateInternal<TCreator>(TCreator creator, float3 position, Faction faction)
+        private static Entity CreateInternal<TCreator>(TCreator creator, string unitId, int presentationId,
+            float3 position, Faction faction)
             where TCreator : struct, IEntityCreator
         {
-            var def = TechCatalog.Unit("Worker");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
+            var def = TechCatalog.Unit(unitId);
 
-            var entity = creator.CreateEntity();
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Economy });
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
+            // Not UnitSpine.Body: a Worker does not attack (no Target,
+            // AttackCooldown or Defense) — it keeps only the SO's Damage.
+            var entity = UnitSpine.Identity(creator, def, presentationId, position, faction, UnitClass.Economy);
+            creator.AddComponent(entity, new Damage { Value = (int)def.damage });
             // Work rates are the SO's (decision 2026-11-17: "Make a worker
             // SO"); a zero is a data bug, loud at creation.
             if (def.buildSpeed <= 0f || def.repairSpeed <= 0f)
-                UnityEngine.Debug.LogError("[Worker] Worker.asset buildSpeed / repairSpeed must be above zero.");
+                UnityEngine.Debug.LogError($"[Worker] {unitId}.asset buildSpeed / repairSpeed must be above zero.");
             creator.AddComponent(entity, new CanBuild
             {
                 Value = true,
                 BuildRate = def.buildSpeed,
                 RepairRate = def.repairSpeed,
             });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
+            UnitSpine.Population(creator, entity, def);
             // MovementSystem requires DesiredDestination; AI build dispatch
             // calls SetComponent on it. Bake here so newly trained Workers
             // can move without a structural-change side-effect at first
@@ -88,9 +86,7 @@ namespace TheWaningBorder.Entities
                 GatherSpeedMultiplier = 1.0f
             });
 
-            // Combat type tags
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Melee });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.InfantryLight });
+            UnitSpine.CombatTypes(creator, entity, def, DamageType.Melee, ArmorType.InfantryLight);
 
             // The work orders, pre-added (2026-10-15) so a worker keeps ONE
             // archetype for life instead of minting one per order it takes:

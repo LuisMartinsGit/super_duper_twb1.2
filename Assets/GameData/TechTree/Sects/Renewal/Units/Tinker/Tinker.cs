@@ -1,8 +1,7 @@
 // The Tinker — Sect of Renewal's unit lever (task-063 spec, Lv I:
 // "field repair worker (slow), cannot fight"). Implemented as a Worker
 // variant: keeps CanBuild so the existing construction/repair systems
-// drive it, drops WorkerTag so it never mines, and never receives a
-// Damage component so combat systems ignore it. Trained at the Temple
+// drive it, drops WorkerTag so it never mines. Every value is its own SO's. Trained at the Temple
 // of Ridan once Renewal is adopted.
 
 using Unity.Entities;
@@ -12,23 +11,19 @@ namespace TheWaningBorder.Entities
 {
     public static class Tinker
     {
-        private const int HP = 80;
         public const int PresentationID = 405; // 388-403 taken; see PresentationSpawnSystem table
 
+        // A worker body from the Tinker's own SO, without WorkerTag.
         public static Entity Create(EntityManager em, float3 position, Faction faction)
         {
-            var e = Worker.Create(em, position, faction);
-            em.SetComponentData(e, new PresentationId { Id = PresentationID });
-            em.SetComponentData(e, new Health { Value = HP, Max = HP });
+            var e = Worker.CreateAs(em, "Sect_Tinker", PresentationID, position, faction);
             if (em.HasComponent<WorkerTag>(e)) em.RemoveComponent<WorkerTag>(e);
             return e;
         }
 
         public static Entity Create(EntityCommandBuffer ecb, float3 position, Faction faction)
         {
-            var e = Worker.Create(ecb, position, faction);
-            ecb.SetComponent(e, new PresentationId { Id = PresentationID });
-            ecb.SetComponent(e, new Health { Value = HP, Max = HP });
+            var e = Worker.CreateAs(ecb, "Sect_Tinker", PresentationID, position, faction);
             ecb.RemoveComponent<WorkerTag>(e);
             return e;
         }

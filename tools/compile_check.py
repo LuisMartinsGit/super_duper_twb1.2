@@ -16,6 +16,9 @@ import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "Assets")
+# CC_TAG=x keeps parallel runs apart: _ccx.*.csproj, outputs under Temp/ccx/.
+TAG = os.environ.get("CC_TAG", "")
+PRE = f"_cc{TAG}."
 OURS = ["TheWaningBorder.Runtime", "TheWaningBorder.Presentation",
         "TheWaningBorder.Bootstrap", "TheWaningBorder.Editor",
         "TheWaningBorder.Tests.EditMode", "TheWaningBorder.Tests.PlayMode"]
@@ -68,10 +71,12 @@ def write_project(name, files):
     cut = text.rindex("</Project>")
     text = text[:cut] + f"  <ItemGroup>\n{items}\n  </ItemGroup>\n" + text[cut:]
     for other in OURS:
-        text = text.replace(f'Include="{other}.csproj"', f'Include="_cc.{other}.csproj"')
-    text = re.sub(r"<OutputPath>[^<]*</OutputPath>", rf"<OutputPath>Temp\\cc\\{name}\\</OutputPath>", text)
+        text = text.replace(f'Include="{other}.csproj"', f'Include="{PRE}{other}.csproj"')
+    out = f"Temp\\cc{TAG}\\{name}\\"
+    text = re.sub(r"<OutputPath>[^<]*</OutputPath>",
+                  lambda m: f"<OutputPath>{out}</OutputPath><IntermediateOutputPath>{out}obj\\</IntermediateOutputPath>", text)
     text = re.sub(r"<AssemblyName>[^<]*</AssemblyName>", f"<AssemblyName>{name}</AssemblyName>", text)
-    open(os.path.join(ROOT, f"_cc.{name}.csproj"), "w", encoding="utf-8").write(text)
+    open(os.path.join(ROOT, f"{PRE}{name}.csproj"), "w", encoding="utf-8").write(text)
 
 
 def main():
@@ -82,7 +87,7 @@ def main():
         write_project(name, src.get(name, []))
     bad = False
     for name in want:
-        r = subprocess.run(["dotnet", "build", f"_cc.{name}.csproj", "-nologo", "-v", "q", "-clp:NoSummary"],
+        r = subprocess.run(["dotnet", "build", f"{PRE}{name}.csproj", "-nologo", "-v", "q", "-clp:NoSummary"],
                            cwd=ROOT, capture_output=True, text=True)
         errs = sorted({l.strip() for l in r.stdout.splitlines() if ": error " in l})
         print(f"{name}: {len(src.get(name, []))} files, {'OK' if r.returncode == 0 else f'{len(errs)} errors'}")

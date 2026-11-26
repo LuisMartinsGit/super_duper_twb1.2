@@ -20,7 +20,7 @@ MonoBehaviour:
   trainingTime: 45
   damage: 46
   damageType: melee
-  armorType: cavalry_heavy
+  armorType: cavalry
   defense:
     melee: 5
     ranged: 5

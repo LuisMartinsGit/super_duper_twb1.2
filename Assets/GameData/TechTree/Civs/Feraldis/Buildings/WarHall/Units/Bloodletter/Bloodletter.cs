@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
@@ -13,6 +12,7 @@ namespace TheWaningBorder.Entities
     /// how Feraldis turns a skirmish into the blood its army frenzies on.
     ///
     /// Design: docs/Design/Age_1_Feraldis.md (2026-08-05).
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class Bloodletter
     {
@@ -28,39 +28,17 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Feraldis_Bloodletter");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float cooldown = def.attackCooldown;
-
-            var entity = creator.CreateEntity();
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Melee });
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
-            creator.AddComponent<BloodletterTag>(entity);
-            creator.AddComponent<FeraldisUnitTag>(entity);
-            creator.AddComponent(entity, new WhirlAttack
+            var e = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Melee, DamageType.Melee, ArmorType.InfantryLight);
+            creator.AddComponent<BloodletterTag>(e);
+            creator.AddComponent<FeraldisUnitTag>(e);
+            creator.AddComponent(e, new WhirlAttack
             {
                 Radius = WhirlRadius,
                 BleedDamagePerSecond = BleedDamagePerSecond,
                 BleedDuration = BleedDuration,
             });
-
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Melee });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.InfantryLight });
-            creator.AddComponent(entity, new Defense { Melee = 0, Ranged = 1, Siege = 0, Magic = 0 });
-
-            return entity;
+            return e;
         }
     }
 }

@@ -87,8 +87,9 @@ public struct ArmorTypeData : IComponentData
 
 /// <summary>
 /// Parses the string forms used by the TechTree SOs / JSON ("melee",
-/// "infantry_light", ...) into the combat enums. Unknown or empty strings
-/// return the caller's fallback so factories keep their tuned defaults.
+/// "infantry_light", ...) into the combat enums. An empty string returns the
+/// caller's fallback; an UNKNOWN one is a data bug, logged loudly, and also
+/// falls back.
 /// </summary>
 public static class CombatTypeParse
 {
@@ -101,8 +102,15 @@ public static class CombatTypeParse
             case "siege":  return DamageType.Siege;
             case "magic":  return DamageType.Magic;
             case "true":   return DamageType.True;
-            default:       return fallback;
+            default:       return Unknown(s, "damage", fallback);
         }
+    }
+
+    static T Unknown<T>(string s, string kind, T fallback)
+    {
+        if (!string.IsNullOrEmpty(s))
+            UnityEngine.Debug.LogError($"[CombatTypeParse] unknown {kind} type '{s}' in an SO - using {fallback}.");
+        return fallback;
     }
 
     public static ArmorType Armor(string s, ArmorType fallback)
@@ -116,7 +124,7 @@ public static class CombatTypeParse
             case "cavalry":         return ArmorType.Cavalry;
             case "structure":       return ArmorType.Structure;
             case "structure_human": return ArmorType.StructureHuman;
-            default:                return fallback;
+            default:                return Unknown(s, "armour", fallback);
         }
     }
 }

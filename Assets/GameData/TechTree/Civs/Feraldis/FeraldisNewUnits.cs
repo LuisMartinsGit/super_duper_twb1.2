@@ -9,50 +9,26 @@ using TheWaningBorder.Data;
 using TheWaningBorder.Economy;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 
 namespace TheWaningBorder.Entities
 {
-    /// <summary>The shared body of a Feraldis unit built from its SO.</summary>
+    /// <summary>The shared body of a Feraldis unit built from its SO: the
+    /// <see cref="UnitSpine"/> body plus <see cref="FeraldisUnitTag"/>. The damage
+    /// and armour types are the SO's; the ones given apply only where it has none.</summary>
     internal static class FeraldisUnitBody
     {
         public static Entity Base<TCreator>(TCreator creator, UnitDef def, int pid, UnitClass cls,
-            float3 position, Faction faction, DamageType dmgType, ArmorType armor)
+            float3 position, Faction faction, DamageType defaultDamage, ArmorType defaultArmor)
             where TCreator : struct, IEntityCreator
         {
-            var e = creator.CreateEntity();
-            creator.AddComponent(e, new PresentationId { Id = pid });
-            creator.AddComponent(e, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(e, new FactionTag { Value = faction });
-            creator.AddComponent(e, new UnitTag { Class = cls });
+            var e = UnitSpine.Body(creator, def, pid, position, faction, cls, defaultDamage, defaultArmor);
             creator.AddComponent<FeraldisUnitTag>(e);
-            creator.AddComponent(e, new Health { Value = (int)def.hp, Max = (int)def.hp });
-            creator.AddComponent(e, new MoveSpeed { Value = def.speed });
-            creator.AddComponent(e, new Damage { Value = (int)def.damage });
-            creator.AddComponent(e, new AttackCooldown { Cooldown = def.attackCooldown, Timer = 0f });
-            creator.AddComponent(e, new LineOfSight { Radius = def.lineOfSight });
-            creator.AddComponent(e, new Target { Value = Entity.Null });
-            creator.AddComponent(e, new Radius { Value = def.radius });
-            creator.AddComponent(e, new PopulationCost { Amount = def.populationCost });
-            creator.AddComponent(e, new DamageTypeData { Value = dmgType });
-            creator.AddComponent(e, new ArmorTypeData { Value = armor });
-            var d = def.defense;
-            creator.AddComponent(e, d == null ? new Defense()
-                : new Defense { Melee = d.melee, Ranged = d.ranged, Siege = d.siege, Magic = d.magic });
             return e;
         }
 
         public static void Ranged<TCreator>(TCreator creator, Entity e, UnitDef def, byte defaultTrajectory)
             where TCreator : struct, IEntityCreator
-        {
-            byte traj = string.IsNullOrEmpty(def.trajectory) ? defaultTrajectory : ShotTrajectory.Parse(def.trajectory);
-            creator.AddComponent<ArcherTag>(e);
-            creator.AddComponent(e, new ArcherState
-            {
-                AimTimeRequired = def.aimTime, MinRange = def.minAttackRange, MaxRange = def.attackRange,
-                Trajectory = traj, ProjectileSpeed = def.projectileSpeed,
-            });
-        }
+            => UnitSpine.Ranged(creator, e, def, defaultTrajectory);
     }
 
     /// <summary>Feraldis_Overseer — slaves near it work faster (§3.3). One per faction.</summary>
@@ -83,8 +59,7 @@ namespace TheWaningBorder.Entities
             c.AddComponent(e, new UniqueUnitTag { Kind = UniqueUnitKind.HarkonFiend });
             c.AddComponent(e, AbilityAssignment.Build(def.abilities ?? System.Array.Empty<string>()));
             c.AddComponent(e, default(AbilityCooldowns));
-            c.AddComponent(e, new HeroLevel { Value = HeroProgressionConfig.MinLevel });
-            c.AddComponent(e, new HeroExperience { Xp = 0 });
+            UnitSpine.HeroLevelOne(c, e);
             return e;
         }
     }

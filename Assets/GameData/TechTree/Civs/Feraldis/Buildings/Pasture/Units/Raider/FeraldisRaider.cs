@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
@@ -19,6 +18,7 @@ namespace TheWaningBorder.Entities
     /// Keeping them one entity means a buff to the Raider is felt in both
     /// places, which is what the design always intended ("subset of the same
     /// Raider concept").
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class FeraldisRaider
     {
@@ -44,52 +44,33 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Feraldis_Raider");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float cooldown = def.attackCooldown;
-
-            var entity = creator.CreateEntity();
-
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Melee });
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
+            var e = UnitSpine.Identity(creator, def, PresentationID, position, faction, UnitClass.Melee);
+            UnitSpine.Attack(creator, e, def);
             // House-spawned waves are FREE (docs/Design/Age_1_Feraldis.md:
             // "uncontrollable, do not consume population", Pop: 0). Only a
             // raider you actually trained costs a slot. The shared creation
             // path used to stamp 1 for both, so every House wave quietly taxed
             // the population budget — and, because those raiders counted
             // toward the AI's army floor, made the AI think it had recruited.
-            creator.AddComponent(entity, new PopulationCost { Amount = controllable ? def.populationCost : 0 });
-            creator.AddComponent<CavalryTag>(entity);
+            creator.AddComponent(e, new PopulationCost { Amount = controllable ? def.populationCost : 0 });
+            UnitSpine.CombatTypes(creator, e, def, DamageType.Melee, ArmorType.Cavalry);
+            creator.AddComponent(e, UnitSpine.DefenseFrom(def));
+            creator.AddComponent<CavalryTag>(e);
 
             // The signature: enemy structures it strikes keep burning.
-            creator.AddComponent(entity, new InflictsBuildingBurn
+            creator.AddComponent(e, new InflictsBuildingBurn
             {
                 DamagePerSecond = RaiderBuildingDotPerSecond,
                 Duration = RaiderBuildingDotDuration,
             });
 
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Melee });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.Cavalry });
-            creator.AddComponent(entity, new Defense { Melee = 1, Ranged = 0, Siege = 0, Magic = 0 });
-
-            creator.AddComponent(entity, new DesiredDestination { Has = 0 });
-            creator.AddComponent<FeraldisRaiderTag>(entity);
-            creator.AddComponent<FeraldisUnitTag>(entity);
+            creator.AddComponent(e, new DesiredDestination { Has = 0 });
+            creator.AddComponent<FeraldisRaiderTag>(e);
+            creator.AddComponent<FeraldisUnitTag>(e);
             if (!controllable)
-                creator.AddComponent<NotControllableTag>(entity);
+                creator.AddComponent<NotControllableTag>(e);
 
-            return entity;
+            return e;
         }
     }
 }

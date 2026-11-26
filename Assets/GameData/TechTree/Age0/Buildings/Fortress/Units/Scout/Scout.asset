@@ -54,7 +54,8 @@ MonoBehaviour:
   bonusVsTags: []
   torchDamage: 5
   preferTargets: []
-  abilities: []
+  abilities:
+  - Scout Sight
   prefab: {fileID: 7715456337387763382, guid: a3e0e7973e010b843b6564287c9cde9b, type: 3}
   presentationId: 206
   animatorController: {fileID: 9100000, guid: d80aaf0f6a230f549932246fa14768ab, type: 2}

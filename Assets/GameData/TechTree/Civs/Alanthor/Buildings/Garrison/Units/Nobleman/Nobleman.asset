@@ -43,7 +43,9 @@ MonoBehaviour:
   tags:
   - Infantry
   - Heavy
-  bonusVsTags: []
+  bonusVsTags:
+  - vsTag: Infantry
+    amount: 10
   torchDamage: 17
   abilities: []
   prefab: {fileID: 106028756459890, guid: 0c3a41141f480fd44b6177bbb5132468, type: 3}

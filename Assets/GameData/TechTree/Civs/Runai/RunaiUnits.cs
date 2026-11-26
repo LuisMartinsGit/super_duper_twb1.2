@@ -10,52 +10,29 @@ using TheWaningBorder.Data;
 using TheWaningBorder.Economy;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 
 namespace TheWaningBorder.Entities
 {
-    /// <summary>The shared body of a Runai unit built from its SO.</summary>
+    /// <summary>The shared body of a Runai unit built from its SO:
+    /// <see cref="UnitSpine.Body"/> plus RunaiUnitTag + RunaiUnitClock. The
+    /// damage / armour types passed in apply only where the SO leaves its
+    /// type empty.</summary>
     internal static class RunaiUnitBody
     {
         public static Entity Base<TCreator>(TCreator c, string unitId, int pid, UnitClass cls, float3 p, Faction f,
-            DamageType dmgType, ArmorType armor, out UnitDef def)
+            DamageType defaultDamage, ArmorType defaultArmor, out UnitDef def)
             where TCreator : struct, IEntityCreator
         {
             def = TechCatalog.Unit(unitId);
-            var e = c.CreateEntity();
-            c.AddComponent(e, new PresentationId { Id = pid });
-            c.AddComponent(e, LocalTransform.FromPositionRotationScale(p, quaternion.identity, 1f));
-            c.AddComponent(e, new FactionTag { Value = f });
-            c.AddComponent(e, new UnitTag { Class = cls });
+            var e = UnitSpine.Body(c, def, pid, p, f, cls, defaultDamage, defaultArmor);
             c.AddComponent<RunaiUnitTag>(e);
-            c.AddComponent(e, new Health { Value = (int)def.hp, Max = (int)def.hp });
-            c.AddComponent(e, new MoveSpeed { Value = def.speed });
-            c.AddComponent(e, new Damage { Value = (int)def.damage });
-            c.AddComponent(e, new AttackCooldown { Cooldown = def.attackCooldown, Timer = 0f });
-            c.AddComponent(e, new LineOfSight { Radius = def.lineOfSight });
-            c.AddComponent(e, new Target { Value = Entity.Null });
-            c.AddComponent(e, new Radius { Value = def.radius });
-            c.AddComponent(e, new PopulationCost { Amount = def.populationCost });
-            c.AddComponent(e, new DamageTypeData { Value = dmgType });
-            c.AddComponent(e, new ArmorTypeData { Value = armor });
             c.AddComponent(e, new RunaiUnitClock { LastPos = p, LastHp = (int)def.hp });
-            var d = def.defense;
-            c.AddComponent(e, d == null ? new Defense()
-                : new Defense { Melee = d.melee, Ranged = d.ranged, Siege = d.siege, Magic = d.magic });
             return e;
         }
 
         public static void Ranged<TCreator>(TCreator c, Entity e, UnitDef def, byte defaultTrajectory)
             where TCreator : struct, IEntityCreator
-        {
-            byte traj = string.IsNullOrEmpty(def.trajectory) ? defaultTrajectory : ShotTrajectory.Parse(def.trajectory);
-            c.AddComponent<ArcherTag>(e);
-            c.AddComponent(e, new ArcherState
-            {
-                AimTimeRequired = def.aimTime, MinRange = def.minAttackRange, MaxRange = def.attackRange,
-                Trajectory = traj, ProjectileSpeed = def.projectileSpeed,
-            });
-        }
+            => UnitSpine.Ranged(c, e, def, defaultTrajectory);
 
         public static void Abilities<TCreator>(TCreator c, Entity e, UnitDef def)
             where TCreator : struct, IEntityCreator
@@ -97,8 +74,7 @@ namespace TheWaningBorder.Entities
             c.AddComponent<CavalryTag>(e);
             c.AddComponent(e, new UniqueUnitTag { Kind = UniqueUnitKind.RunaiWayfinder });
             RunaiUnitBody.Abilities(c, e, def);
-            c.AddComponent(e, new HeroLevel { Value = HeroProgressionConfig.MinLevel });
-            c.AddComponent(e, new HeroExperience { Xp = 0 });
+            UnitSpine.HeroLevelOne(c, e);
             return e;
         }
     }

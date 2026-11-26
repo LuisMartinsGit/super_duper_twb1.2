@@ -6,7 +6,6 @@
 
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 using static TheWaningBorder.Core.Config.BorderConstants;
 
@@ -23,31 +22,17 @@ namespace TheWaningBorder.Entities
         private static Entity CreateInternal<TCreator>(TCreator creator, float3 position, Faction faction)
             where TCreator : struct, IEntityCreator
         {
-            float hp = AcolyteHP;
-            float speed = AcolyteSpeed;
-            float los = AcolyteLoS;
-
             var def = TechCatalog.Unit("Runai_Acolyte");
-            hp = def.hp;
-            speed = def.speed;
-            los = def.lineOfSight;
 
-            var entity = creator.CreateEntity();
-            creator.AddComponent(entity, new PresentationId { Id = AcolytePresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Magic });
+            // Not UnitSpine.Body: the Acolyte has no Target, AttackCooldown or
+            // Defense — it keeps only the SO's Damage.
+            var entity = UnitSpine.Identity(creator, def, AcolytePresentationID, position, faction, UnitClass.Magic);
             creator.AddComponent<AcolyteTag>(entity);
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = 0 });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
+            creator.AddComponent(entity, new Damage { Value = (int)def.damage });
+            UnitSpine.Population(creator, entity, def);
             creator.AddComponent(entity, new DesiredDestination { Position = float3.zero, Has = 0 });
 
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Magic });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.Ranged });
+            UnitSpine.CombatTypes(creator, entity, def, DamageType.Magic, ArmorType.Ranged);
 
             return entity;
         }

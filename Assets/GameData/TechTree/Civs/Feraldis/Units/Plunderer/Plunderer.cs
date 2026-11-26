@@ -1,14 +1,13 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
 {
     /// <summary>
     /// Feraldis Plunderer — the Raider Camp's output and the entire Feraldis
-    /// economy. Free, uncontrollable, and deliberately pathetic in a fight:
-    /// 45 HP and 3 damage. It is not a threat, it is a tax collector.
+    /// economy. Free, uncontrollable, and deliberately pathetic in a fight.
+    /// It is not a threat, it is a tax collector.
     ///
     /// Its value is <see cref="PlunderPurse"/>: while it is actually raiding
     /// (engaging an enemy, outside its owner's influence AND outside the
@@ -16,16 +15,17 @@ namespace TheWaningBorder.Entities
     /// not gather — it takes.
     ///
     /// Design: docs/Design/Age_1_Feraldis.md § Raider Camp (2026-08-05 rev.3).
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class Plunderer
     {
         /// <summary>
-        /// ONE hit point (2026-08-05 PM). Anything at all kills a Plunderer —
-        /// a stray arrow, one swing, a single tick of curse exposure. In
-        /// exchange it gets a two-second berserk before it drops
-        /// (FeraldisDeathInterceptor). The raid economy was winning games on
-        /// its own; the raiders themselves now have to be *escorted* to
-        /// survive contact rather than tanking their way through it.
+        /// Anything at all kills a Plunderer (2026-08-05 PM) — a stray arrow,
+        /// one swing, a single tick of curse exposure. In exchange it gets a
+        /// two-second berserk before it drops (FeraldisDeathInterceptor). The
+        /// raid economy was winning games on its own; the raiders themselves
+        /// now have to be *escorted* to survive contact rather than tanking
+        /// their way through it.
         /// </summary>
         public const int PresentationID = 341;   // shares the raider visual
 
@@ -39,45 +39,21 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Feraldis_Plunderer");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float cooldown = def.attackCooldown;
-
-            var entity = creator.CreateEntity();
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Melee });
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            // FREE in every sense — costs no population, so camps can run at
-            // full cap without competing with the player's real army.
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
-
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Melee });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.InfantryLight });
-            creator.AddComponent(entity, new Defense { Melee = 0, Ranged = 0, Siege = 0, Magic = 0 });
+            var e = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Melee, DamageType.Melee, ArmorType.InfantryLight);
 
             // Born with an (empty) destination so the patrol driver only ever
             // has to SET it — no structural change on a unit that spawns
             // continuously. Cheap insurance for the hottest spawn path in
             // the game.
-            creator.AddComponent(entity, new DesiredDestination { Has = 0 });
-            creator.AddComponent<PlundererTag>(entity);
-            creator.AddComponent<FeraldisUnitTag>(entity);
+            creator.AddComponent(e, new DesiredDestination { Has = 0 });
+            creator.AddComponent<PlundererTag>(e);
+            creator.AddComponent<FeraldisUnitTag>(e);
             // Reuses the existing uncontrollable-raider aggression driver.
-            creator.AddComponent<FeraldisRaiderTag>(entity);
-            creator.AddComponent<NotControllableTag>(entity);
-            creator.AddComponent(entity, new PlunderPurse());
-
-            return entity;
+            creator.AddComponent<FeraldisRaiderTag>(e);
+            creator.AddComponent<NotControllableTag>(e);
+            creator.AddComponent(e, new PlunderPurse());
+            return e;
         }
     }
 }

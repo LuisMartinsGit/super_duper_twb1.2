@@ -30,7 +30,7 @@ MonoBehaviour:
   attackRange: 15
   minAttackRange: 0
   lineOfSight: 20
-  aimTime: 0
+  aimTime: 0.2
   radius: 0.5
   trajectory: 
   projectileSpeed: 0

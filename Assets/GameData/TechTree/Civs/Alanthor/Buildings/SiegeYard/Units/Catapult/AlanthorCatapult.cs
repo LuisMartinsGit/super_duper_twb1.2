@@ -26,7 +26,6 @@
 
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
@@ -34,13 +33,10 @@ namespace TheWaningBorder.Entities
     /// <summary>
     /// Alanthor Catapult — lobbed area siege, trained at the Siege Yard.
     /// Trained under id "Alanthor_Catapult".
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class AlanthorCatapult
     {
-        // Defaults used when the SO / TechTreeCatalog entry is unavailable.
-        // Sits between the Ballista (40 dmg single target) and the Trebuchet
-        // (long-range building killer): less punch per hit than the bolt, but
-        // it lands on everyone standing near the impact.
         private const int PresentationID = 420;   // own pid (350 was Runai_Outpost's, so the catapult spawned without its art)
 
         /// <summary>Create via EntityManager (immediate).</summary>
@@ -52,64 +48,22 @@ namespace TheWaningBorder.Entities
             => EntityBuild.Done(CreateInternal(new EcbCreator(ecb), position, faction));
 
         private static Entity CreateInternal<TCreator>(TCreator creator, float3 position, Faction faction)
-            where TCreator : IEntityCreator
+            where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Alanthor_Catapult");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float minRange = def.minAttackRange;
-            float maxRange = def.attackRange;
-            float cooldown = def.attackCooldown;
-            float aoeRadius = def.aoeRadius;
-        
-
-            // Projectile profile: LOBBED stone. The arc is the whole point —
-            // it is what lets the Catapult fire over its own infantry line.
-            byte shotTrajectory = ShotTrajectory.High;
-            if (!string.IsNullOrEmpty(def.trajectory)) shotTrajectory = ShotTrajectory.Parse(def.trajectory);
-            float shotSpeed = def.projectileSpeed;
-        
-
-            var entity = creator.CreateEntity();
-
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Siege });
-            creator.AddComponent<ArcherTag>(entity);
+            var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Siege, DamageType.Siege, ArmorType.Ranged);
             creator.AddComponent<SiegeTag>(entity);
             creator.AddComponent<CatapultTag>(entity);
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
 
-            creator.AddComponent(entity, new ArcherState
-            {
-                AimTimer = 0,
-                AimTimeRequired = def.aimTime,
-                CooldownTimer = 0,
-                MinRange = minRange,
-                MaxRange = maxRange,
-                IsRetreating = 0,
-                IsFiring = 0,
-                Trajectory = shotTrajectory,
-                ProjectileSpeed = shotSpeed,
-            });
-
-            creator.AddComponent(entity, new DamageTypeData { Value = CombatTypeParse.Damage(def.damageType, DamageType.Siege) });
-            creator.AddComponent(entity, new ArmorTypeData { Value = CombatTypeParse.Armor(def.armorType, ArmorType.Ranged) });
-            creator.AddComponent(entity, new Defense { Melee = def.defense.melee, Ranged = def.defense.ranged, Siege = def.defense.siege, Magic = def.defense.magic });
+            // Projectile profile: LOBBED stone unless the SO names a trajectory.
+            // The arc is the whole point — it is what lets the Catapult fire
+            // over its own infantry line.
+            UnitSpine.Ranged(creator, entity, def, ShotTrajectory.High);
 
             // The splash IS the unit. Unlike the Ballista this must never be
             // omitted, so it is added unconditionally from the resolved radius.
-            creator.AddComponent(entity, new AOEShooterData { Radius = aoeRadius });
+            creator.AddComponent(entity, new AOEShooterData { Radius = def.aoeRadius });
 
             // Anti-infantry, NOT anti-building — see the header note. Falls back
             // to a hard +20 vs Infantry when the SO list is missing or

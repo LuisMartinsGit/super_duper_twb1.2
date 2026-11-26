@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
@@ -15,7 +14,8 @@ namespace TheWaningBorder.Entities
     /// route to blood needs something to die first, so a fresh Feraldis
     /// player has no frenzy ground and nowhere to plant a War Totem. A
     /// Chariot can ride out and MANUFACTURE totem ground on the way. That is
-    /// why it costs 2 pop and sits behind the Pasture's second level.
+    /// why it costs extra population and sits behind the Pasture's second level.
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class WarChariot
     {
@@ -31,42 +31,20 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Feraldis_WarChariot");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float cooldown = def.attackCooldown;
-
-            var entity = creator.CreateEntity();
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Melee });
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
-            creator.AddComponent<CavalryTag>(entity);
-            creator.AddComponent<FeraldisUnitTag>(entity);
+            var e = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Melee, DamageType.Melee, ArmorType.Cavalry);
+            creator.AddComponent<CavalryTag>(e);
+            creator.AddComponent<FeraldisUnitTag>(e);
 
             // The signature — BloodTrailSystem paints as it moves.
-            creator.AddComponent(entity, new BloodTrail
+            creator.AddComponent(e, new BloodTrail
             {
                 BloodPerSecond = ChariotTrailBloodPerSecond,
                 MinStep = ChariotTrailMinStep,
                 LastPos = position,
                 HasLast = 0,
             });
-
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Melee });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.Cavalry });
-            creator.AddComponent(entity, new Defense { Melee = 1, Ranged = 0, Siege = 0, Magic = 0 });
-
-            return entity;
+            return e;
         }
     }
 }

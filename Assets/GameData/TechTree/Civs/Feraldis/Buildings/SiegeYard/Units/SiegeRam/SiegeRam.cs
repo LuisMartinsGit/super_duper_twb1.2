@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
@@ -8,9 +7,8 @@ namespace TheWaningBorder.Entities
     /// <summary>
     /// Siege Ram unit - Feraldis culture melee siege unit.
     /// Anti-structure melee siege weapon. Very high HP, slow, devastating vs buildings.
-    /// Uses melee pattern with SiegeTag and extended melee range (2.5).
-    ///
-    /// Fix #219: the two Create overloads share one generic CreateInternal via IEntityCreator.
+    /// Uses the melee pattern with SiegeTag.
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class SiegeRam
     {
@@ -28,35 +26,11 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Feraldis_SiegeRam");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float cooldown = def.attackCooldown;
-
-            var entity = creator.CreateEntity();
-
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Siege });
-            creator.AddComponent<SiegeTag>(entity);
-            creator.AddComponent<FeraldisUnitTag>(entity);
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
-
-            // Combat type tags
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Siege });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.InfantryHeavy });
-            creator.AddComponent(entity, new Defense { Melee = 4, Ranged = 2, Siege = 6, Magic = 0 });
-
-            return entity;
+            var e = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Siege, DamageType.Siege, ArmorType.InfantryHeavy);
+            creator.AddComponent<SiegeTag>(e);
+            creator.AddComponent<FeraldisUnitTag>(e);
+            return e;
         }
     }
 }

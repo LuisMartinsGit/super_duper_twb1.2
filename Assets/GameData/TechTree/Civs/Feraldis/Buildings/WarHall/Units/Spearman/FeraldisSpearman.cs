@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
@@ -13,6 +12,7 @@ namespace TheWaningBorder.Entities
     /// the shared <see cref="Spearman"/> creator: that one reads the
     /// "Runai_Spearman" def, so reusing it would have silently given the
     /// Feraldis unit Runai stats.
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class FeraldisSpearman
     {
@@ -28,34 +28,12 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Feraldis_Spearman");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float cooldown = def.attackCooldown;
-
-            var entity = creator.CreateEntity();
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Melee });
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
-            creator.AddComponent<SpearmanTag>(entity);
-            creator.AddComponent<FeraldisSpearmanTag>(entity);
-            creator.AddComponent<FeraldisUnitTag>(entity);
-
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Melee });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.InfantryHeavy });
-            creator.AddComponent(entity, new Defense { Melee = 1, Ranged = 0, Siege = 0, Magic = 0 });
-
-            return entity;
+            var e = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Melee, DamageType.Melee, ArmorType.InfantryHeavy);
+            creator.AddComponent<SpearmanTag>(e);
+            creator.AddComponent<FeraldisSpearmanTag>(e);
+            creator.AddComponent<FeraldisUnitTag>(e);
+            return e;
         }
     }
 }

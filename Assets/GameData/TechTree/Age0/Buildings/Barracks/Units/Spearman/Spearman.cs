@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
@@ -8,7 +7,7 @@ namespace TheWaningBorder.Entities
     /// <summary>
     /// Spearman unit - Age 0 core melee infantry (every culture keeps it).
     /// Anti-cavalry specialist: +15 flat damage vs Cavalry-tagged targets.
-    /// Fix #219: EM/ECB share a single generic CreateInternal via IEntityCreator.
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class Spearman
     {
@@ -26,31 +25,9 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Spearman");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float cooldown = def.attackCooldown;
-
-            var entity = creator.CreateEntity();
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Melee });
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
+            var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Melee, DamageType.Melee, ArmorType.InfantryHeavy);
             creator.AddComponent<SpearmanTag>(entity);
-
-            // Combat type tags
-            creator.AddComponent(entity, new DamageTypeData { Value = CombatTypeParse.Damage(def.damageType, DamageType.Melee) });
-            creator.AddComponent(entity, new ArmorTypeData { Value = CombatTypeParse.Armor(def.armorType, ArmorType.InfantryHeavy) });
-            creator.AddComponent(entity, new Defense { Melee = def.defense.melee, Ranged = def.defense.ranged, Siege = def.defense.siege, Magic = def.defense.magic });
 
             // SO bonus-vs-tags (+15 vs Cavalry). The anti-cavalry bonus is
             // design canon for the Spearman (calculator "Special"), so fall

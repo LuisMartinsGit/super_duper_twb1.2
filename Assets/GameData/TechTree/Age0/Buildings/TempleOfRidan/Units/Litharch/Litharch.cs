@@ -3,7 +3,6 @@
 
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Economy;
@@ -28,8 +27,6 @@ namespace TheWaningBorder.Entities
 
         public const int PresentationID = 207;
 
-        // Default stats (used if TechTreeDB not available).
-        //
         // Damage starts at 0 per Complete.md §3.2 "Warrior priests": the
         // Litharch has no melee attack until the Temple tech unlocks it.
         // Combined with the Damage<=0 short-circuit in TargetingSystem,
@@ -42,7 +39,6 @@ namespace TheWaningBorder.Entities
 
         /// <summary>
         /// Create a Litharch entity using EntityCommandBuffer for deferred creation.
-        /// Loads stats from TechTreeDB if available.
         /// </summary>
         public static Entity Create(EntityCommandBuffer ecb, float3 position, Faction faction)
             => EntityBuild.Done(CreateInternal(new EcbCreator(ecb), position, faction));
@@ -63,48 +59,23 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Litharch");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float healRate = def.healsPerSecond;
-            float healRange = def.healRange;
-            float cooldown = def.attackCooldown;
 
-            var entity = creator.CreateEntity();
-
-            // Core identity
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Support });
+            var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Support, DamageType.Magic, ArmorType.Ranged);
 
             // MovementSystem's query requires DesiredDestination. AIMilitaryManager
-            // issues movement via creator.SetComponent<DesiredDestination>; without
+            // issues movement via SetComponent<DesiredDestination>; without
             // this baked in, AI-trained Litharchs sat at the spawn point as
-            // paperweights. Mirrors Worker.cs:54-58. (task-062 G-3)
+            // paperweights. (task-062 G-3)
             creator.AddComponent(entity, new DesiredDestination { Position = float3.zero, Has = 0 });
 
-            // Litharch-specific tag
             creator.AddComponent<LitharchTag>(entity);
-
-            // Stats
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
-
-            // Targeting
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
 
             // Healer capability
             creator.AddComponent(entity, new CanHeal
             {
-                HealRate = healRate,
-                HealRange = healRange
+                HealRate = def.healsPerSecond,
+                HealRange = def.healRange
             });
 
             // Healer-specific state
@@ -115,11 +86,6 @@ namespace TheWaningBorder.Entities
                 IsHealing = 0,
                 SearchTimer = 0f
             });
-
-            // Combat type tags
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Magic });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.Ranged });
-            creator.AddComponent(entity, new Defense { Melee = 0, Ranged = 0, Siege = 0, Magic = 2 });
 
             // Cleanse (Territory_Claims.md §6.9.7), from the SO's abilities.
             creator.AddComponent(entity, TheWaningBorder.Abilities.AbilityAssignment.Build(def.abilities));

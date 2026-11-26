@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
@@ -26,9 +25,10 @@ namespace TheWaningBorder.Entities
     ///   * TargetingSystem additionally refuses to AUTO-acquire for any unit
     ///     whose Damage.Value is 0 (the deliberate Litharch rule), so a
     ///     literal 0 left it inert until manually ordered.
-    /// The nominal 1 damage is never dealt: the detonation trigger (2.5) is
-    /// wider than melee range (1.5), so it always blows up before it swings.
+    /// The nominal 1 damage is never dealt: the detonation trigger is
+    /// wider than melee range, so it always blows up before it swings.
     /// Design: docs/Design/Age_1_Feraldis.md (2026-08-05).
+    /// The rest of the body is <see cref="UnitSpine"/>, from the SO.
     /// </summary>
     public static class Suicidal
     {
@@ -44,42 +44,27 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Feraldis_Suicidal");
-            float hp = def.hp;
-            float speed = def.speed;
-            float los = def.lineOfSight;
-
-            var entity = creator.CreateEntity();
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Melee });
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
+            var e = UnitSpine.Identity(creator, def, PresentationID, position, faction, UnitClass.Melee);
             // See the class remarks: these two are what make it CHARGE.
             // Must be >= 1 or TargetingSystem never auto-acquires.
-            creator.AddComponent(entity, new Damage { Value = 1 });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = 99f, Timer = 0f });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
-            creator.AddComponent<SuicidalTag>(entity);
-            creator.AddComponent<FeraldisUnitTag>(entity);
-            creator.AddComponent(entity, new SuicideCharge
+            creator.AddComponent(e, new Damage { Value = 1 });
+            creator.AddComponent(e, new AttackCooldown { Cooldown = 99f, Timer = 0f });
+            creator.AddComponent(e, new Target { Value = Entity.Null });
+            UnitSpine.Population(creator, e, def);
+            // Armor profile is the whole design: it shrugs off arrows on the
+            // approach but is soft to anything that reaches it.
+            UnitSpine.CombatTypes(creator, e, def, DamageType.Melee, ArmorType.InfantryHeavy);
+            creator.AddComponent(e, UnitSpine.DefenseFrom(def));
+            creator.AddComponent<SuicidalTag>(e);
+            creator.AddComponent<FeraldisUnitTag>(e);
+            creator.AddComponent(e, new SuicideCharge
             {
                 TriggerRadius = SuicideTriggerRadius,
                 BlastRadius = SuicideBlastRadius,
                 BlastDamage = SuicideBlastDamage,
                 BloodAmount = SuicideBloodAmount,
             });
-
-            // Armor profile is the whole design: it shrugs off arrows on the
-            // approach but is soft to anything that reaches it.
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Melee });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.InfantryHeavy });
-            creator.AddComponent(entity, new Defense { Melee = 0, Ranged = 4, Siege = 0, Magic = 0 });
-
-            return entity;
+            return e;
         }
     }
 }

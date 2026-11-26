@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
@@ -19,16 +18,13 @@ namespace TheWaningBorder.Entities
     /// siege branch is a 3-bolt pierce volley) and routes the shot to the
     /// catapult FX presentation; the hang-time formula there gives the lob
     /// its slow 2-3 s flight.
-    ///
-    /// Fix #219: the two Create overloads share one generic CreateInternal via IEntityCreator.
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
     /// </summary>
     public static class Trebuchet
     {
-        // Stats come from the UnitDefSO (TechCatalog.Unit); tools/calculator is
-        // a generated read-only view of the SOs, not a source.
-        // Nominal lob speed; in practice the catapult hang-time formula in
-        // RangedCombatSystem overrides high-arc CatapultTag shots to a slow
-        // 2-3 s flight scaled by range.
+        // The SO's projectile speed is nominal; in practice the catapult
+        // hang-time formula in RangedCombatSystem overrides high-arc
+        // CatapultTag shots to a slow 2-3 s flight scaled by range.
         public const int PresentationID = 433;   // Trebuchet.prefab (Synty) on its SO; 348 was the procedural TrebuchetVisual
 
         /// <summary>Create Trebuchet using EntityManager.</summary>
@@ -43,70 +39,24 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Alanthor_Trebuchet");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float minRange = def.minAttackRange;
-            float maxRange = def.attackRange;
-            float cooldown = def.attackCooldown;
-            float aoeRadius = def.aoeRadius;
-        
-
-            // Projectile profile: HIGH arc lob, slow stone. SO trajectory /
-            // projectileSpeed win when authored.
-            byte shotTrajectory = ShotTrajectory.High;
-            if (!string.IsNullOrEmpty(def.trajectory)) shotTrajectory = ShotTrajectory.Parse(def.trajectory);
-            float shotSpeed = def.projectileSpeed;
-        
-
-            var entity = creator.CreateEntity();
-
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Siege });
-            creator.AddComponent<ArcherTag>(entity);
+            var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Siege, DamageType.Siege, ArmorType.Ranged);
             creator.AddComponent<SiegeTag>(entity);
             // Single lobbed AOE stone + catapult FX + hang-time flight (see
             // class doc) instead of the 3-bolt pierce volley.
             creator.AddComponent<CatapultTag>(entity);
             creator.AddComponent<TrebuchetShooterTag>(entity);
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
 
-            // Siege ranged state — high lob, slow stone.
-            creator.AddComponent(entity, new ArcherState
-            {
-                AimTimer = 0,
-                AimTimeRequired = def.aimTime,
-                CooldownTimer = 0,
-                MinRange = minRange,
-                MaxRange = maxRange,
-                IsRetreating = 0,
-                IsFiring = 0,
-                Trajectory = shotTrajectory,
-                ProjectileSpeed = shotSpeed,
-            });
+            // Siege ranged state — HIGH arc lob unless the SO names a trajectory.
+            UnitSpine.Ranged(creator, entity, def, ShotTrajectory.High);
 
             // Splash — RangedCombatSystem copies this onto every stone as
             // AOEProjectile (the old Catapult pattern).
-            creator.AddComponent(entity, new AOEShooterData { Radius = aoeRadius });
+            creator.AddComponent(entity, new AOEShooterData { Radius = def.aoeRadius });
 
             // Deploy state: spawns PACKED — TrebuchetDeploySystem runs the
             // 3 s set-up once it stands with a live target.
             creator.AddComponent(entity, new TrebuchetState { Deployed = 0, Timer = 0f });
-
-            // Combat type tags
-            creator.AddComponent(entity, new DamageTypeData { Value = CombatTypeParse.Damage(def.damageType, DamageType.Siege) });
-            creator.AddComponent(entity, new ArmorTypeData { Value = CombatTypeParse.Armor(def.armorType, ArmorType.Ranged) });
-            creator.AddComponent(entity, new Defense { Melee = def.defense.melee, Ranged = def.defense.ranged, Siege = def.defense.siege, Magic = def.defense.magic });
 
             // SO bonus-vs-tags (+80 vs Building). Design canon for this siege
             // unit, so it must survive a missing / ungenerated TechTreeCatalog

@@ -1,6 +1,5 @@
 ﻿using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
@@ -10,20 +9,16 @@ namespace TheWaningBorder.Entities
     /// COEXISTS with the Alanthor Catapult (AlanthorCatapult.cs): the Siege
     /// Yard trains all four engines — Ballista, Battering Ram, Catapult,
     /// Trebuchet (unification decision 32, 2026-10-03). Fires a single
-    /// FLAT heavy bolt — no AOE, no lob — with +30 vs Building; slow 4 s
-    /// reload. Shots carry CatapultShotTag (via CatapultTag) so the visual
+    /// FLAT heavy bolt — no AOE, no lob — with a bonus vs Building and a slow
+    /// reload (both on the SO). Shots carry CatapultShotTag (via CatapultTag) so the visual
     /// prefab's CatapultVisual arm driver + shot FX stay in charge of the
     /// projectile presentation until dedicated ballista art lands.
     ///
     /// Trained under id "Alanthor_Ballista". "Alanthor_Catapult" is its own
     /// unit, not an alias of this one.
-    ///
-    /// Fix #219: the two Create overloads share one generic CreateInternal via IEntityCreator.
     /// </summary>
     public static class Ballista
     {
-        // Stats come from the UnitDefSO (TechCatalog.Unit); tools/calculator is
-        // a generated read-only view of the SOs, not a source.
         // (History: 338 was its own Synty ballista model, Ballista.prefab beside this
         // file). It shared 337 — the catapult model — until 2026-09-07.
         // 385: its OWN procedural visual (BallistaVisual beside this file).
@@ -47,81 +42,23 @@ namespace TheWaningBorder.Entities
         private static Entity CreateInternal<TCreator>(TCreator creator, float3 position, Faction faction)
             where TCreator : struct, IEntityCreator
         {
-
             var def = TechCatalog.Unit("Alanthor_Ballista");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float minRange = def.minAttackRange;
-            float maxRange = def.attackRange;
-            float cooldown = def.attackCooldown;
-        
-
-            // Projectile profile: FLAT bolt (calculator "single-target bolt"),
-            // SO trajectory/projectileSpeed win when authored.
-            byte shotTrajectory = ShotTrajectory.Flat;
-            if (!string.IsNullOrEmpty(def.trajectory)) shotTrajectory = ShotTrajectory.Parse(def.trajectory);
-            float shotSpeed = def.projectileSpeed;
-        
-
-            var entity = creator.CreateEntity();
-
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Siege });
-            creator.AddComponent<ArcherTag>(entity);
+            var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Siege, DamageType.Siege, ArmorType.Ranged);
             creator.AddComponent<SiegeTag>(entity);
             // Keeps the single-shot fire path (the non-catapult siege branch
             // in RangedCombatSystem is a 3-bolt volley) and routes the shot
             // to the CatapultVisual-driven presentation.
             creator.AddComponent<CatapultTag>(entity);
             creator.AddComponent<BallistaShooterTag>(entity);
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
 
-            // Siege ranged state — flat bolt, crossbow trajectory family.
-            creator.AddComponent(entity, new ArcherState
-            {
-                AimTimer = 0,
-                AimTimeRequired = def.aimTime,
-                CooldownTimer = 0,
-                MinRange = minRange,
-                MaxRange = maxRange,
-                IsRetreating = 0,
-                IsFiring = 0,
-                Trajectory = shotTrajectory,
-                ProjectileSpeed = shotSpeed,
-            });
+            // Siege ranged state — FLAT bolt unless the SO names a trajectory.
+            UnitSpine.Ranged(creator, entity, def, ShotTrajectory.Flat);
 
-            // Combat type tags
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Siege });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.Ranged });
-            creator.AddComponent(entity, new Defense { Melee = 0, Ranged = 1, Siege = 2, Magic = 0 });
+            // NO AOEShooterData: the ballista is a single-target bolt.
 
-            // NO AOEShooterData: the calculator ballista is a single-target
-            // bolt — the old catapult's bursting AOE stone retired with it.
-
-            // SO bonus-vs-tags (+30 vs Building). The anti-building bonus is
-            // design canon for this siege unit, so it must survive a missing /
-            // ungenerated TechTreeCatalog entry or an unparseable SO list:
-            // fall back to a hard +30 vs Building when the parsed component
-            // comes back empty.
-            var bonusVsTags = UnitTagParse.Bonus(def != null ? def.bonusVsTags : null);
-            if (bonusVsTags.IsEmpty)
-                bonusVsTags = new BonusVsTags
-                {
-                    Mask0 = (uint)UnitTagBits.Building,
-                    Amount0 = 30,
-                };
-            creator.AddComponent(entity, bonusVsTags);
+            // Bonus-vs-tags from the SO (its anti-building bonus is its data).
+            creator.AddComponent(entity, UnitTagParse.Bonus(def.bonusVsTags));
 
             return entity;
         }

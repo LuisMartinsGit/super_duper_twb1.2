@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 namespace TheWaningBorder.Entities
@@ -8,9 +7,8 @@ namespace TheWaningBorder.Entities
     /// <summary>
     /// GlassmarkArcanist unit - Mirror Rite sect ranged magic unit.
     /// Glass cannon with highest magic damage but lowest HP among sect units.
-    /// Uses ArcherState for ranged attack behavior with Magic damage type.
-    ///
-    /// Fix #219: the two Create overloads share one generic CreateInternal via IEntityCreator.
+    /// Uses ArcherState for ranged attack behavior; every value from the SO.
+    /// The body is <see cref="UnitSpine"/>.
     /// </summary>
     public static class GlassmarkArcanist
     {
@@ -26,47 +24,11 @@ namespace TheWaningBorder.Entities
             where TCreator : struct, IEntityCreator
         {
             var def = TechCatalog.Unit("Sect_GlassmarkArcanist");
-            float hp = def.hp;
-            float speed = def.speed;
-            float damage = def.damage;
-            float los = def.lineOfSight;
-            float minRange = def.minAttackRange;
-            float maxRange = def.attackRange;
-            float cooldown = def.attackCooldown;
-
-            var entity = creator.CreateEntity();
-
-            creator.AddComponent(entity, new PresentationId { Id = PresentationID });
-            creator.AddComponent(entity, LocalTransform.FromPositionRotationScale(position, quaternion.identity, 1f));
-            creator.AddComponent(entity, new FactionTag { Value = faction });
-            creator.AddComponent(entity, new UnitTag { Class = UnitClass.Magic });
-            creator.AddComponent<ArcherTag>(entity);
-            creator.AddComponent(entity, new Health { Value = (int)hp, Max = (int)hp });
-            creator.AddComponent(entity, new MoveSpeed { Value = speed });
-            creator.AddComponent(entity, new Damage { Value = (int)damage });
-            creator.AddComponent(entity, new LineOfSight { Radius = los });
-            creator.AddComponent(entity, new Target { Value = Entity.Null });
-            creator.AddComponent(entity, new Radius { Value = def.radius });
-            creator.AddComponent(entity, new AttackCooldown { Cooldown = cooldown, Timer = 0f });
-            creator.AddComponent(entity, new PopulationCost { Amount = def.populationCost });
-
-            creator.AddComponent(entity, new ArcherState
-            {
-                AimTimer = 0,
-                AimTimeRequired = def.aimTime,
-                CooldownTimer = 0,
-                MinRange = minRange,
-                MaxRange = maxRange,
-                IsRetreating = 0,
-                IsFiring = 0
-            });
-
-            creator.AddComponent(entity, new DamageTypeData { Value = DamageType.Magic });
-            creator.AddComponent(entity, new ArmorTypeData { Value = ArmorType.Ranged });
-            creator.AddComponent(entity, new Defense { Melee = def.defense.melee, Ranged = def.defense.ranged, Siege = def.defense.siege, Magic = def.defense.magic });
+            var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
+                UnitClass.Magic, DamageType.Magic, ArmorType.Ranged);
+            UnitSpine.Ranged(creator, entity, def);   // the SO's projectile profile
             creator.AddComponent<SectUniqueUnitTag>(entity);
             creator.AddComponent(entity, new UnitAbility { Id = AbilityId.MirrorShield, CooldownDuration = 22f, CooldownRemaining = 0f, Range = 0f });
-
             return entity;
         }
     }
