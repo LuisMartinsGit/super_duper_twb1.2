@@ -3,9 +3,9 @@ using Unity.Entities;
 using Unity.Mathematics;
 using static TheWaningBorder.Core.MathUtil;
 using Unity.Transforms;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// Dual-target ranged combat system for Veilstinger veilstone units.

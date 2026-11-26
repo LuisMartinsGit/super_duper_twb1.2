@@ -12,7 +12,7 @@ using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Data;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 using TheWaningBorder.World.Terrain;
 
 namespace TheWaningBorder.AI
@@ -404,9 +404,9 @@ namespace TheWaningBorder.AI
             for (float s = 1f; s <= max; s += 1f)
             {
                 float3 p = from + stepDir * s;
-                var cell = TheWaningBorder.Systems.Navigation.NavGridQuery.WorldToCellInt2(p);
+                var cell = TheWaningBorder.Navigation.NavGridQuery.WorldToCellInt2(p);
                 if (cell.x == int.MinValue) return s - 1f;
-                if (!TheWaningBorder.Systems.Navigation.NavGridQuery.IsCellPassable(cell)) return s - 1f;
+                if (!TheWaningBorder.Navigation.NavGridQuery.IsCellPassable(cell)) return s - 1f;
             }
             return max;
         }

@@ -74,13 +74,13 @@ sharing the on-kill drop infrastructure.
 ### Phase 1: Tech rename + component
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
 new `Core/Components/VeilsteelCarryComponent.cs`,
-[TechTreeDB.cs](../../../Assets/Scripts/Data/TechTree/TechTreeDB.cs) (id alias).
+[TechTreeDB.cs](../../../Assets/GameSystems/Data/TechTree/TechTreeDB.cs) (id alias).
 **Estimated effort:** Small
 
 ### Phase 2: Drop + apply systems
 **Files:** new `Systems/Combat/VeilsteelKillDropSystem.cs`,
 new or extend `Systems/Combat/VeilsteelAttackBonusSystem.cs`,
-[ResearchSystem.cs](../../../Assets/Scripts/Systems/Research/ResearchSystem.cs).
+[ResearchSystem.cs](../../../Assets/GameSystems/Research/ResearchSystem.cs).
 **Estimated effort:** Medium
 
 ### Phase 3: War Hall research gate + UI surface

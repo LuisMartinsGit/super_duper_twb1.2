@@ -13,7 +13,7 @@
 
 using NUnit.Framework;
 using Unity.Mathematics;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 
 namespace TheWaningBorder.Tests.EditMode.NavStack.M5
 {

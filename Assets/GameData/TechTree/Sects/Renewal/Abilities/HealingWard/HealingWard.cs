@@ -55,7 +55,7 @@ namespace TheWaningBorder.Entities
         public static bool CanDeploy(EntityManager em, Faction faction, float3 position, out string reason)
         {
             reason = null;
-            var cfg = TheWaningBorder.Systems.Buildings.HealingWardSystemConfig.I;
+            var cfg = TheWaningBorder.Buildings.HealingWardSystemConfig.I;
             if (cfg == null) return true;
             int cap = cfg.capPerTeam;
             float minD2 = cfg.minSpacingMetres * cfg.minSpacingMetres;

@@ -9,7 +9,7 @@ using Unity.Collections;
 using Unity.Entities;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static class SectDamageReligion
     {

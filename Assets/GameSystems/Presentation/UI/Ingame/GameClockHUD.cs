@@ -137,9 +137,9 @@ namespace TheWaningBorder.UI.Ingame
             // spectators and loaded saves show exactly what the sim holds.
             _countdowns.Clear();
             var em = world.EntityManager;
-            if (TheWaningBorder.Systems.Economy.SanctumSystem.TryCountdown(em, out var holder, out float left))
+            if (TheWaningBorder.Economy.SanctumSystem.TryCountdown(em, out var holder, out float left))
                 _countdowns.Add(CountdownLine(holder, left, sanctum: true));
-            if (TheWaningBorder.Systems.Border.ShardrootSystem.TryAscensionCountdown(em, out var temple, out float aLeft))
+            if (TheWaningBorder.Border.ShardrootSystem.TryAscensionCountdown(em, out var temple, out float aLeft))
                 _countdowns.Add(CountdownLine(temple, aLeft, sanctum: false));
             _right.text = _countdowns.Count > 0 ? _countdowns[0] : string.Empty;
             _left.text = _countdowns.Count > 1 ? _countdowns[1] : string.Empty;

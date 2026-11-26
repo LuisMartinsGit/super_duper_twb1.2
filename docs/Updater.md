@@ -157,9 +157,9 @@ release, and uploads both assets. It needs `GH_RELEASE_TOKEN` in `.env` — a
 There is no `-Version` argument in normal use: the script reads `bundleVersion`
 straight from `ProjectSettings.asset`. That is the single source of truth
 already used by the lobby handshake in
-[MatchSettingsSync.cs:99](../Assets/Scripts/Core/Multiplayer/MatchSettingsSync.cs#L99)
+[MatchSettingsSync.cs:99](../Assets/GameSystems/Core/Multiplayer/MatchSettingsSync.cs#L99)
 and stamped into every match log by
-[MatchLogSession.cs:77](../Assets/Scripts/Core/Diagnostics/MatchLogSession.cs#L77),
+[MatchLogSession.cs:77](../Assets/GameSystems/Core/Diagnostics/MatchLogSession.cs#L77),
 so a manifest can never claim a version the build does not report. Passing
 `-Version` anyway is allowed but refuses to run if the two disagree.
 

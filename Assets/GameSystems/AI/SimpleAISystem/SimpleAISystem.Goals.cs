@@ -545,7 +545,7 @@ namespace TheWaningBorder.AI
             int basePop = TechCatalog.Building("Hut").populationProvided;
             byte culture = CultureConfig.GetCompletedCulture(em, faction);
             if (culture == Cultures.None) return math.max(1, basePop);
-            byte level = TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, faction, "Hut");
+            byte level = TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, faction, "Hut");
             if (level < 1) level = 1;
             var stats = TheWaningBorder.Core.Settings.BuildingUpgradeConfig.StatsFor(culture, "Hut", level, basePop, true, false);
             return stats.Population > 0 ? stats.Population : math.max(1, basePop);

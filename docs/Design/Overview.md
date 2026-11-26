@@ -677,4 +677,4 @@ impact.
 > [SectConfig.cs](../../Assets/GameData/TechTree/Sects/SectConfig.cs) and the
 > per-sect ScriptableObjects. Chapel RP prices are in
 > [Religion.md](Religion.md) §3 (values: `SectConfig` adoption constants and
-> `Assets/Scripts/Economy/FactionReligionPoints.asset`).
+> `Assets/GameSystems/Economy/FactionReligionPoints.asset`).

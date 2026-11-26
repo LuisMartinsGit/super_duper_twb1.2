@@ -16,7 +16,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>The one test the hooks share: is this building decaying?</summary>
     public static class CursedGroundDecay

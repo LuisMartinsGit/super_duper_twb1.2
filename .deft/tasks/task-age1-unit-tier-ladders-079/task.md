@@ -75,8 +75,8 @@ listing every new unit's stat block.
 
 ### Phase 2: Data + factories
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
-new unit `.cs` files under [Entities/Units/](../../../Assets/Scripts/Entities/Units/),
-[UnitFactory.cs](../../../Assets/Scripts/Entities/Units/UnitFactory.cs),
+new unit `.cs` files under [Entities/Units/](../../../Assets/GameSystems/Entities/Units/),
+[UnitFactory.cs](../../../Assets/GameSystems/Entities/Units/UnitFactory.cs),
 [EntityExtractors.cs](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs).
 **Estimated effort:** Large
 

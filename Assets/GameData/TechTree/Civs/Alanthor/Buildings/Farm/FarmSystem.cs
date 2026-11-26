@@ -24,10 +24,10 @@ using Unity.Entities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Research;
-using TheWaningBorder.Systems.Training;
+using TheWaningBorder.Research;
+using TheWaningBorder.Training;
 
-namespace TheWaningBorder.Systems.Economy
+namespace TheWaningBorder.Economy
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class FarmSystem : SystemBase

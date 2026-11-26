@@ -17,7 +17,7 @@
 using Unity.Entities;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public enum ReligionPurchaseKind : byte
     {

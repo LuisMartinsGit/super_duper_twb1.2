@@ -80,7 +80,7 @@ using TheWaningBorder.Core.Config;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 using TheWaningBorder.World.Regions;
 using TheWaningBorder.UI.Ingame;
 using TheWaningBorder.UI.World;

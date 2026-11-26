@@ -20,7 +20,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Influence;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     public static class FeraldisIgnition
     {

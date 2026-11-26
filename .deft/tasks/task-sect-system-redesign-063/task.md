@@ -440,19 +440,19 @@ Each sect has 4 levers (Passive, Building, Unit, Active Power), each with 3 leve
 
 | File | Role | Migration strategy |
 |------|------|--------------------|
-| `Assets/Scripts/Economy/SectConfig.cs` | 12 string IDs + IsSectTech / GetTechId / GetSectIdForTechId | Rename the 12 IDs to new roster. Inverse-lookup tables stay structurally the same. |
-| `Assets/Scripts/Economy/FactionSectState.cs` | Per-faction adoption flags + multipliers | Replace flags with `SectAdoptionState[12]`. Multipliers struct stays for live-tick reads (e.g. VaultInterest); some Q-15 dead fields will get wired in Phase 2. |
-| `Assets/Scripts/Economy/SectEffectSystem.cs` | Applies multiplier deltas on adoption + effect-application API | Replace with per-sect, per-level effect dispatch. Old delta system retired. |
-| `Assets/Scripts/Systems/Combat/SectBuildingAuraSystem.cs` | Existing sect aura buildings (Stoneheart, GlassSanctum, Tribunal already there) | Three of these map cleanly to new sect buildings (Tribunal=Justice, GlassSanctum→Witness/Sepulchre?, Stoneheart→Fortitude Oath-Stone). Migrate building tags + aura logic. |
-| `Assets/Scripts/Systems/Combat/UnitAbilitySystem.cs` | 12 sect unit abilities | Re-map each ability to its new sect. Some keep their effect (e.g. Sanction → Justice's Marked-for-Sentence dispel; Safeguard → Fortitude/Renewal aura). |
+| `Assets/GameSystems/Economy/SectConfig.cs` | 12 string IDs + IsSectTech / GetTechId / GetSectIdForTechId | Rename the 12 IDs to new roster. Inverse-lookup tables stay structurally the same. |
+| `Assets/GameSystems/Economy/FactionSectState.cs` | Per-faction adoption flags + multipliers | Replace flags with `SectAdoptionState[12]`. Multipliers struct stays for live-tick reads (e.g. VaultInterest); some Q-15 dead fields will get wired in Phase 2. |
+| `Assets/GameSystems/Economy/SectEffectSystem.cs` | Applies multiplier deltas on adoption + effect-application API | Replace with per-sect, per-level effect dispatch. Old delta system retired. |
+| `Assets/GameSystems/Combat/SectBuildingAuraSystem.cs` | Existing sect aura buildings (Stoneheart, GlassSanctum, Tribunal already there) | Three of these map cleanly to new sect buildings (Tribunal=Justice, GlassSanctum→Witness/Sepulchre?, Stoneheart→Fortitude Oath-Stone). Migrate building tags + aura logic. |
+| `Assets/GameSystems/Combat/UnitAbilitySystem.cs` | 12 sect unit abilities | Re-map each ability to its new sect. Some keep their effect (e.g. Sanction → Justice's Marked-for-Sentence dispel; Safeguard → Fortitude/Renewal aura). |
 | `Assets/Resources/JSON/TechTree*.json` | Sect tech entries | Rename keys 1:1. Keep effect bodies as scaffolding. |
-| `Assets/Scripts/Entities/Buildings/BuildingFactory.cs` | `Chapel_Sect_*` + `Sect_*` building creators | Rename Chapel keys + sect-unique-building keys to new roster. |
-| `Assets/Scripts/Core/Components/SpellComponents.cs` | SpellBuff fields | Existing fields suffice for most Phase 1/2 work; new fields added per-sect as needed. |
+| `Assets/GameSystems/Entities/Buildings/BuildingFactory.cs` | `Chapel_Sect_*` + `Sect_*` building creators | Rename Chapel keys + sect-unique-building keys to new roster. |
+| `Assets/GameSystems/Core/Components/SpellComponents.cs` | SpellBuff fields | Existing fields suffice for most Phase 1/2 work; new fields added per-sect as needed. |
 
 ### Phase 1 deliverables (this PR + maybe one follow-up)
 
 1. **Rename the 12 sect string IDs** in SectConfig + cascade through every file in the migration table. All existing effect bodies preserved verbatim under the new names so the game still runs.
-2. **`SectDefinition` ScriptableObject** type (`Assets/Scripts/Economy/SectDefinition.cs`):
+2. **`SectDefinition` ScriptableObject** type (`Assets/GameSystems/Economy/SectDefinition.cs`):
    - `string SectId`
    - `Cluster Cluster` (enum: Alanthor/Runaii/Feraldis)
    - `SectLeverData Passive`, `Building`, `Unit`, `ActivePower`

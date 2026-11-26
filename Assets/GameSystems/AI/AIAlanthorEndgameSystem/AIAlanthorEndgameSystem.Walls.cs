@@ -13,7 +13,7 @@ using TheWaningBorder.Data;
 using TheWaningBorder.Data.AI;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 using TheWaningBorder.World.Terrain;
 
 namespace TheWaningBorder.AI

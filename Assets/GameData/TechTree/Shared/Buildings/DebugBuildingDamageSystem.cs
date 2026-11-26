@@ -5,7 +5,7 @@
 
 using Unity.Entities;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     /// <summary>
     /// Drains 5% of each tagged building's <b>max</b> HP per second (so every

@@ -120,18 +120,18 @@ namespace TheWaningBorder.AI
             return p;
         }
 
-        static bool Field => TheWaningBorder.Systems.Border.CurseGroundSystem.Ready;
+        static bool Field => TheWaningBorder.Border.CurseGroundSystem.Ready;
 
         /// <summary>Cursed ground at <paramref name="p"/> or within
         /// marginMeters of it (five samples: the point and four offsets).</summary>
         static bool CursedNear(float2 p)
         {
             float m = math.max(0f, Cfg.marginMeters);
-            return TheWaningBorder.Systems.Border.CurseGroundSystem.IsCursed(p.x, p.y)
-                || (m > 0f && (TheWaningBorder.Systems.Border.CurseGroundSystem.IsCursed(p.x + m, p.y)
-                            || TheWaningBorder.Systems.Border.CurseGroundSystem.IsCursed(p.x - m, p.y)
-                            || TheWaningBorder.Systems.Border.CurseGroundSystem.IsCursed(p.x, p.y + m)
-                            || TheWaningBorder.Systems.Border.CurseGroundSystem.IsCursed(p.x, p.y - m)));
+            return TheWaningBorder.Border.CurseGroundSystem.IsCursed(p.x, p.y)
+                || (m > 0f && (TheWaningBorder.Border.CurseGroundSystem.IsCursed(p.x + m, p.y)
+                            || TheWaningBorder.Border.CurseGroundSystem.IsCursed(p.x - m, p.y)
+                            || TheWaningBorder.Border.CurseGroundSystem.IsCursed(p.x, p.y + m)
+                            || TheWaningBorder.Border.CurseGroundSystem.IsCursed(p.x, p.y - m)));
         }
 
         /// <summary>Field leg test: clean every 2 m along it, except the

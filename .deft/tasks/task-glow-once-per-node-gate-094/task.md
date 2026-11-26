@@ -29,7 +29,7 @@ specifies:
 > infinite Glow.
 
 The current Glow pickup pipeline in
-[GlowFlowSystem.cs:1](../../../Assets/Scripts/Systems/Economy/GlowFlowSystem.cs#L1)
+[GlowFlowSystem.cs:1](../../../Assets/GameSystems/Economy/GlowFlowSystem.cs#L1)
 implements:
 
 1. GlowPickup despawn after timeout

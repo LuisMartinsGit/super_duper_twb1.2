@@ -576,7 +576,7 @@ cannot pay). They used to be constants in the construction and repair systems.
 should move out of the construction footprint before starting the
 construction. Also, they should only be able to build when very close to the
 square footprint of the building"). One rule for construction and repair,
-numbers on `Scripts/Systems/Work/BuildingConstructionSystem.asset`:
+numbers on `GameSystems/Work/BuildingConstructionSystem.asset`:
 
 - A Worker works **only from outside the footprint, right at its edge**: its
   centre no further from the edge than its own radius plus `reachBeyondRadius`,

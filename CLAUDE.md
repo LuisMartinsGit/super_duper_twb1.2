@@ -2,7 +2,7 @@
 
 ## Project Overview
 Unity 6 (6000.0.37f1) RTS game using DOTS/ECS (Entities 1.3.14) with hybrid MonoBehaviour UI.
-C# source code lives in `Assets/Scripts/` organized by domain modules.
+C# source code lives in `Assets/GameSystems/` organized by domain modules.
 
 ## Game-design truth source
 
@@ -86,7 +86,7 @@ first, and do not introduce a balance value anywhere but its SO.
 | [docs/Design/Art_Direction.md](docs/Design/Art_Direction.md) | **The look** — dusk mood, the one-tint lighting recipe (`DayNightCycle` start values), locked palettes, the emissive HDR ladder, **roofs are dark slate and the player colour lives in lantern/window glow + cloth** (supersedes `BuildingFactionColorMarker` rule 1 and the atlas-blue roofs), purple = curse / cyan = veilstone, what every ground decoration MEANS, fog-of-war as navy mist, and the four-pass implementation plan. Shipped 2026-09-18: the grade in `DayNightCycle.asset` (tune it in Play mode, it persists), Hollow Table terrain remap, interim roof darkening, `BuildingLanternLight` on large buildings, and `EmissiveLadder` (the HDR glow table every glowing visual reads) with veilstone cyan / curse purple applied; and (§6.4) the **curse veil** — cursed territories draw no border line, their edge is an aurora arch + wisps built by `CurseBarrierVfx` from `TerritoryBorderCurves.TryGetLoops`; the rest is not implemented. **§13 (2026-10-20): one SO, one FBX, one .blend per building level; the presentation takes building art ONLY from the SOs** (`PresentationSpawnSystem.TryResolveBuildingVisual`, `BuildingPrefabSwapSystem`, no multi-variant prefabs, no procedural buildings or walls); Alanthor art is kitbashed from the House kit by `tools/blender/alanthor/` and bound by `Waning Border > Art > Bind Building Art (SO only)`; wall art is per part per wall level in `WallModuleArt.asset`; the Hut and the Shelter keep their old prefabs |
 | [docs/Design/Alanthor_Building_Authoring.md](docs/Design/Alanthor_Building_Authoring.md) | **Making Alanthor buildings by hand (2026-11-11)** — the unit-scale rules from the approved test Fortress (PT3): compose 1 : 1 on a footprint-sized ground patch (`Footprint` + `FootprintBounds`, fit 1.0), 2.2 m doors, thin edges, roofs half the height in matte verdigris copper tile, player colour on a `*playercolor*` wall band + `Flag_Symbol_Player` cloth (never roofs), front toward +Z, one frame for L1-L3; Blender piece recipes from Synty meshes, FBX export settings and traps, size recipes, the Fortress build order, the acceptance checklist |
 | [docs/Design/Stances.md](docs/Design/Stances.md) | **Unit stances** — Aggressive (default for every unit, 2026-09-29) / Defensive / Hold Position; acquire radius per stance (LoS / reach+margin+retaliation / reach only — no 1.5× LoS bonus), chase leash on AUTO-acquired targets only (30 / 8 / none m from the guard point, then walk home), guard point = arrival point, stance survives Stop, everyone defaults Aggressive, G / D / H hotkeys, `SetStance` lockstep command. Tunables in `UnitStanceSystem.asset` |
-| [docs/Design/Roads.md](docs/Design/Roads.md) | **The procedural road network** — sites (outcrops, supply spots, curse nodes, buildings), per-territory relative-neighbourhood graphs that merge only where one faction has built on both sides of a border, A*-routed roads, footprint-sized plazas, and the per-pixel look rule (earthen under curse / Age 0 / construction, culture paving on finished Age 1 ground). **Paving is network-only** — supersedes the blanket culture ground of Territory_And_Nature.md §8. Rebuilt on construction events, never per frame; `Scripts/World/Roads/` + `_TWB_RoadMask`. Shipped 2026-09-18; the Age 0 earthen network is verified on screen, the Age 1 paving path is not yet |
+| [docs/Design/Roads.md](docs/Design/Roads.md) | **The procedural road network** — sites (outcrops, supply spots, curse nodes, buildings), per-territory relative-neighbourhood graphs that merge only where one faction has built on both sides of a border, A*-routed roads, footprint-sized plazas, and the per-pixel look rule (earthen under curse / Age 0 / construction, culture paving on finished Age 1 ground). **Paving is network-only** — supersedes the blanket culture ground of Territory_And_Nature.md §8. Rebuilt on construction events, never per frame; `GameSystems/World/Roads/` + `_TWB_RoadMask`. Shipped 2026-09-18; the Age 0 earthen network is verified on screen, the Age 1 paving path is not yet |
 
 Player-facing UX (controls, hotkeys, AI personalities, multiplayer) lives
 in [GAME_MANUAL.md](GAME_MANUAL.md). Code-level runtime reference (what
@@ -184,13 +184,13 @@ the code currently does, often pre-design-pass) lives in
   / all-unit code at `Shared/Buildings/` and `Age0/Units/`.
 - **A component file lives with the system it was split out of.** Several
   `*Components.cs` files were lifted out of their systems "so the simulation's
-  vocabulary lives in one place" and then filed under `Scripts/Components/<Culture>/`,
+  vocabulary lives in one place" and then filed under `GameSystems/Components/<Culture>/`,
   a completely different tree from the system that owned them. Alanthor's three were
   reunited 2026-08-27 (`AlanthorCombatPassives`, `LayeredMoveComponents`,
   `WallGarrisonComponents`). **Feraldis (8 files), Runai, Border and Age 0 still have
-  the split** under `Scripts/Components/{Buildings,Units}/` — same treatment applies
+  the split** under `GameSystems/Components/{Buildings,Units}/` — same treatment applies
   when those cultures get their pass. Only genuinely cross-domain components stay in
-  `Scripts/Components/` root.
+  `GameSystems/Components/` root.
 - **The wall set is one folder, and it is an AGE 0 folder**:
   `Age0/Buildings/Wall/` holds the wall itself (SO, FBX, prefab, factory,
   tiers, curve mesh, systems), its two conversion-only forms in `Gate/` and
@@ -223,23 +223,24 @@ the code currently does, often pre-design-pass) lives in
   the wall HP multiplier the code used to hard-code.
   `Civs/Alanthor/Buildings/Tower/` is NOT part of the set: the watch tower is
   a stand-alone building from the Age 0 hut conversion.
-- **Cross-domain components** (CoreComponents, CombatComponents, etc.) stay in `Scripts/Components/`; **cross-domain systems** (Combat, Navigation, Work, Training, AI, Border) stay in `Scripts/Systems/` by domain.
-- **`Scripts/<Domain>/` vs `Scripts/Systems/<Domain>/`** — **AI no longer
-  appears in either** (2026-09-03): both halves were unified into
-  `Assets/GameSystems/AI/`, one folder per class, each with its config asset —
-  see the AI bullet below. World and Economy still appear in both places, and
-  the rule for them is:
-  - `Scripts/<Domain>/` holds the domain's **state, policy and helpers** used from anywhere — `AIBrain`, `TargetScorer`, `FactionResources`, `TerrainUtility`, `PassabilityGrid`.
-  - `Scripts/Systems/<Domain>/` holds its **ECS systems**, plus helpers used *only* by them (`AIEndgameCommon`, `AIPivotalReserve`).
-
-  Audited 2026-08-26: the rule held in every file — no ECS system sat in a domain folder, and no domain-wide helper sat under `Systems/`. **The AI domain was
-  then deliberately unified anyway** (2026-09-03), on the view that one folder
-  per class beats splitting a domain's state from its systems; the two-place
-  rule above is now World and Economy only.
-  **`Systems/<Domain>/` is not ECS-only**, though: `Systems/Core/VictoryConditionSystem`,
-  `Systems/Research/TechEffectSystem` and `Systems/Navigation/Debug/` are
-  MonoBehaviours, and `Systems/Audio/MusicManager` joined them on 2026-08-28.
-  "System" here means a domain's behaviour, not the ECS base class. It looked like the same domain scattered across two folders, which is why it is written down now; splitting a domain's state from its systems is deliberate, not drift. **Abilities was the fourth such domain and no longer is** — it left `Scripts/` entirely on 2026-08-27 (next bullet but one).
+- **`Assets/Scripts/` is gone (2026-11-26).** All of it moved into
+  `Assets/GameSystems/<Domain>/` — `Core/` (with `Core/Match/`, the old
+  `Systems/Core`), `Combat/`, `Navigation/` (with `Movement/` and its
+  `Components/`), `Border/` (the veil field), `Economy/`, `World/` (with
+  `Territory/`, `FogOfWar/`, `Reveal/`), `Influence/`, `Multiplayer/`,
+  `Data/`, `Entities/`, `Work/`, `Training/`, `Research/`, `Production/`,
+  `Audio/`, `Components/` (the cross-domain ECS components, global
+  namespace) and `Editor/` — and the Runtime asmdef sits at the
+  `GameSystems/` root. **The `TheWaningBorder.Systems.*` namespaces are gone
+  with it**: `Systems.Combat` is `TheWaningBorder.Combat`, `Systems.Sect` is
+  `TheWaningBorder.Sects`, `Systems.Visibility` is `TheWaningBorder.World.FogOfWar`,
+  and so on — a namespace is `TheWaningBorder.<Domain>[.<Sub>]` after its
+  folder under `GameSystems/` (deeper organisational subfolders such as
+  `Navigation/Flow/` share their domain's namespace). New namespaces shadow
+  Unity names exactly as `TheWaningBorder.World` does: inside our code write
+  `UnityEngine.Terrain`, `UnityEngine.UI.Navigation`. Compile without Unity
+  with `python tools/compile_check.py` (file lists rebuilt from the asmdef
+  layout, so it works mid-move).
 - **Shared factories are DISPATCH ONLY**: `UnitFactory.cs` in `Entities/Units/` and `BuildingFactory.cs` in `Entities/Buildings/` hold the id→recipe table and the cross-entity queries; the per-entity creation code lives in that entity's GameData folder as its own static class (`Fortress.Create`, `Barracks.Create`, …, both an `EntityManager` and an `EntityCommandBuffer` overload). Adding a building = write its class in its folder, add one row to the recipe table.
 - **An ability lives with whatever OWNS it**, in an `Abilities/<Ability>/`
   folder one level down — never in a shared ability pool. There is no
@@ -369,30 +370,27 @@ the code currently does, often pre-design-pass) lives in
   split is the same one the whole tree uses: what an ability *is* is content,
   what *runs* it is a system. Adding an ability that reuses existing effect
   kinds touches only the GameData side.
-- **`Assets/Scripts/` no longer holds the UI** (2026-08-28). UI and Input moved
-  to `Assets/GameSystems/Presentation/`; Scripts/ keeps Core, Components,
-  Systems, Entities, Data, Economy, AI, World, Multiplayer, Influence
-  and Editor (Bootstrap left for `Assets/GameData/Bootstrap/` on 2026-10-30). It is **not** "simulation only" — `Systems/Audio/MusicManager`
-  and the `Systems/Navigation/Debug/` overlays are player-facing MonoBehaviours
-  that live there on purpose. The line that moved was the UI, not everything the
-  player perceives.
+- **The UI is its own assembly inside `GameSystems/`** (2026-08-28): UI and
+  Input are `Assets/GameSystems/Presentation/`. The rest of `GameSystems/` is
+  **not** "simulation only" — `Audio/MusicManager` and the
+  `Navigation/Debug/` overlays are player-facing MonoBehaviours in Runtime on
+  purpose. The line that moved was the UI, not everything the player perceives.
 - **Rendering is a game system**: `Assets/GameSystems/Rendering/{Spawn,Buildings,Units,Border,Vfx,Procedural}/`
   holds the shared visual pipeline (PresentationSpawnSystem core,
   EntityViewManager, all-building/all-unit visual systems), in namespace
-  `TheWaningBorder.Rendering`. `Assets/GameSystems/` carries its own
-  `TheWaningBorder.Runtime.asmref`, so it compiles into the runtime assembly
-  exactly as the TechTree branch does.
+  `TheWaningBorder.Rendering`, compiled into Runtime by the asmdef at the
+  `GameSystems/` root.
 - **UI + Input are `Assets/GameSystems/Presentation/`**, the
   `TheWaningBorder.Presentation` assembly, namespaces `TheWaningBorder.UI.*` /
   `TheWaningBorder.Input`. Its own `.asmdef` sits at that folder and **overrides
-  the parent `GameSystems/` asmref** — that nesting is what keeps UI+Input a
+  the parent `GameSystems/` Runtime asmdef** — that nesting is what keeps UI+Input a
   SEPARATE assembly rather than being swallowed into Runtime, which is the only
   thing stopping simulation code from referencing the UI again.
 
   **The two "Presentation" things are now one.** Until 2026-08-28 the ECS visual
   pipeline sat in `GameSystems/Presentation/` under namespace
   `TheWaningBorder.Presentation`, while an ASSEMBLY of that same name lived at
-  `Assets/Scripts/Presentation/` holding UI+Input — a name meaning two
+  `Assets/GameSystems/Presentation/` holding UI+Input — a name meaning two
   unrelated things. The ECS half was renamed folder AND namespace to
   `Rendering` (76 files) and UI+Input took the freed name. Do not reintroduce a
   `TheWaningBorder.Presentation` namespace.
@@ -410,7 +408,7 @@ the code currently does, often pre-design-pass) lives in
   `Assets/GameData/Art/{Atlases,Placeholders}/` — the building texture atlases
   (referenced by FBX importer material remaps, not by prefabs) and the six
   `PLACEHOLDER_*.mat` materials used by the procedural placeholder visuals. Art
-  belongs under `GameData/`, never under `Assets/Scripts/` or `Assets/GameSystems/`.
+  belongs under `GameData/`, never under `Assets/GameSystems/` or `Assets/GameSystems/`.
 - **Resource nodes follow the same convention**: `Assets/GameData/TechTree/ResourceNodes/{VeilstoneOutcropping,VeilsteelDeposit,IronDeposit}/` carry each node's factory, bootstrap, map marker and visual code (the veilstone gem-cluster prefab cache lives in VeilstoneOutcropping and is shared by the well and veilsteel visuals). The branch is named `ResourceNodes`, **not** `Resources`, on purpose: a folder called `Resources` anywhere in `Assets/` is a Unity magic folder, so every asset under it would be force-included in builds and `Resources.Load`-able. Do not rename it back.
 - **Every entity stat comes from the SO. Factories hold no numbers.** A factory
   reads `TechCatalog.Unit(id)` / `TechCatalog.Building(id)` — never-null
@@ -447,7 +445,7 @@ the code currently does, often pre-design-pass) lives in
   a designer reads does not belong interleaved with the code, and being
   editor-only these strings no longer ship in the player build at all.
 
-  The drawing side is `Assets/Scripts/Editor/Inspector/`, in
+  The drawing side is `Assets/GameSystems/Editor/Inspector/`, in
   `TheWaningBorder.Editor`: `MetadataInspector` registers as a catch-all
   `[CustomEditor]` for MonoBehaviour and ScriptableObject and injects the
   chrome. **The breadth is safe and deliberate** — a type with no authored
@@ -545,7 +543,7 @@ the code currently does, often pre-design-pass) lives in
   `SectLeverEffects`, `SectInfo`, `SectDefinition`, … — set-level, one level above).
   `Sects/Retired/` parks units of sects that no longer exist but are still registered in
   `UnitFactory`. Nothing sect-related remains in `Scripts/`.
-- **The curse's code is all under `Buildings/Border/`**: set-level components/settings/construction/death-drop at the root, well code in `LargeNode/` (factory, bootstrap, marker, node-state, verb/victory/income systems, extinction), pocket code in `SmallNode/` (factory, bootstrap, marker, pocket system). The map-wide veil *field* simulation stays in `Scripts/Systems/Border/` — it is a grid, not a structure.
+- **The curse's code is all under `Buildings/Border/`**: set-level components/settings/construction/death-drop at the root, well code in `LargeNode/` (factory, bootstrap, marker, node-state, verb/victory/income systems, extinction), pocket code in `SmallNode/` (factory, bootstrap, marker, pocket system). The map-wide veil *field* simulation stays in `GameSystems/Border/` — it is a grid, not a structure.
 - All player commands route through `Core/Commands/CommandRouter.cs`
 
 ### Managed (MonoBehaviour)
@@ -616,15 +614,12 @@ the code currently does, often pre-design-pass) lives in
 - Camera in `Input/CameraController.cs`
 
 ### Assemblies
-The game compiles into **two** assemblies today, and the split is being widened
-one layer at a time (see the restructure plan):
-
-| Assembly | Root | Files | Contains |
-|----------|------|-------|----------|
-| `TheWaningBorder.Runtime` | `Assets/Scripts/` (+ `GameData/TechTree` and `GameSystems/{Rendering,Abilities}/` via asmref) | 670 | Core, Components, Systems, Entities, Data, Multiplayer, World, Presentation and all content. **References nothing of ours.** |
-| `TheWaningBorder.Presentation` | `Assets/GameSystems/Presentation/` | 74 | `UI/` and `Input/`. They are mutually dependent (17 files one way, 3 the other), so they are one assembly. Its asmdef overrides the parent `GameSystems/` Runtime asmref. → Runtime |
-| `TheWaningBorder.Bootstrap` | `Assets/GameData/Bootstrap/` | 25 | wiring; the only layer allowed to know about everything. **Moved out of `Assets/Scripts/Bootstrap/` on 2026-10-30**, one folder per concern (`Match/` the match boot, `Economy/` the banks + `EconomyBootstrap.asset`, `AI/`, `Headless/` the two command-line harnesses, `Launcher/`, `Scenarios/` the test scenarios); the asmdef travelled with it, so it stays its own assembly. → Runtime, Presentation |
-| `TheWaningBorder.Editor` | `Assets/Scripts/Editor/` | 6 | `PlayerBuild`, `AlphaBuildPostProcess`, `MapSceneSync`, `MapInfoBaker`, `MapLobbyImageBaker`, `MapAssetFolders`. → Runtime |
+| Assembly | Root | Contains |
+|----------|------|----------|
+| `TheWaningBorder.Runtime` | `Assets/GameSystems/` (its asmdef) + `GameData/TechTree/` via asmref | the simulation, rendering, abilities and all content. **References nothing of ours.** |
+| `TheWaningBorder.Presentation` | `Assets/GameSystems/Presentation/` (+ `GameData/Scenes/Menus/` via asmref) | `UI/` and `Input/`, mutually dependent so one assembly. Its asmdef overrides the Runtime asmdef above it. → Runtime |
+| `TheWaningBorder.Bootstrap` | `Assets/GameData/Bootstrap/` | wiring; the only layer allowed to know about everything. **Moved out of `Assets/Scripts/Bootstrap/` on 2026-10-30**, one folder per concern (`Match/`, `Economy/`, `AI/`, `Headless/`, `Launcher/`, `Scenarios/`). → Runtime, Presentation |
+| `TheWaningBorder.Editor` | `Assets/GameSystems/Editor/` | editor tooling: build pipeline, map builders and bakers, art authoring. → Runtime |
 
 **The dependency arrows only point one way, and the compiler now enforces it.**
 Simulation code cannot reference the UI: it posts to `Core/SimSignals` (notices,
@@ -637,7 +632,7 @@ Two traps this split exposed, worth knowing before adding code:
 - `internal` is per-ASSEMBLY. `AgeUpSystem`'s transform helpers were internal and
   became invisible to `StartAgePromoter` the moment Bootstrap moved out.
 - A namespace can lie about which assembly a type is in. `VictoryConditionSystem`
-  sat in `Scripts/Systems/Core` (Runtime) declaring `namespace TheWaningBorder.UI.HUD`,
+  sat in `GameSystems/Core/Match` (Runtime) declaring `namespace TheWaningBorder.UI.HUD`,
   so a content file needed `using TheWaningBorder.UI.HUD` to reach a Runtime type.
   Keep the namespace matching the folder.
 
@@ -646,7 +641,7 @@ no longer reach a player build and **needs no `#if UNITY_EDITOR` guard**. That
 guard used to be the only thing keeping `UnityEditor` out of the shipped
 assembly, because the `Editor/` folder convention does NOT apply inside an
 asmdef — it still doesn't, anywhere else in the tree, so a new editor-only file
-placed outside `Assets/Scripts/Editor/` still needs the guard.
+placed outside `Assets/GameSystems/Editor/` still needs the guard.
 
 **The release pipeline lives in this assembly**: `tools/release.ps1` drives
 `-executeMethod TheWaningBorder.EditorTools.PlayerBuild.Build`, which calls
@@ -682,7 +677,7 @@ builds stop.
   corrupt / convert / patrol / formation / waypoints), plus which units are
   capable of what and who owns them. That is simulation knowledge, it routes
   through `CommandRouter`, and it now lives with it:
-  `Scripts/Core/Commands/Issuing/SelectionOrders.cs` in **Runtime**.
+  `GameSystems/Core/Commands/Issuing/SelectionOrders.cs` in **Runtime**.
   The input layer decides THAT an order was given and what it was aimed at,
   then hands the target over. Runtime never learns about `SelectionSystem` —
   the selection arrives as a delegate the input layer supplies.

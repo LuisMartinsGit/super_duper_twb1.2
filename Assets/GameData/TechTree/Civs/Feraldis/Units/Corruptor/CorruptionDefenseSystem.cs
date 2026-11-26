@@ -26,7 +26,7 @@ using TheWaningBorder.Entities;
 using TheWaningBorder.World.Terrain;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(CorruptionRitualSystem))]

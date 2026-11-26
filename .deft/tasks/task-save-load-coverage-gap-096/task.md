@@ -23,7 +23,7 @@ Spun out from [task-082 §C.3](../task-profound-code-review-082/task.md#L966).
 Task-081 (the save/load pipeline) is still in `stage: scope` at HEAD `2ad11c1`
 — no snapshot writer or reader has landed in `Assets/Scripts/` yet. The
 audit enumerated 23 component files / ~247 component declarations in
-[Assets/Scripts/Core/Components/](../../../Assets/Scripts/Core/Components/)
+[Assets/GameSystems/Core/Components/](../../../Assets/GameSystems/Core/Components/)
 and marked all of them **`MISSING`** because there is no writer to verify
 against.
 

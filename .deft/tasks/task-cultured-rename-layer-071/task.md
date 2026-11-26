@@ -80,15 +80,15 @@ etc.) and the per-culture training rosters become enforceable.
 **Estimated effort:** Medium
 
 ### Phase 2: Train-list culture filter
-**Files:** [BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs),
-[TrainingSystem.cs](../../../Assets/Scripts/Systems/Training/TrainingSystem.cs),
+**Files:** [BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs),
+[TrainingSystem.cs](../../../Assets/GameSystems/Training/TrainingSystem.cs),
 [BuildCommandPannel.cs](../../../Assets/Scripts/UI/Panels/BuildCommandPannel.cs),
 [EntityExtractors.cs](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs).
 **Estimated effort:** Medium
 
 ### Phase 3: Culture-keyed upgrade costs
-**Files:** [BuildingUpgradeConfig.cs](../../../Assets/Scripts/Core/Settings/BuildingUpgradeConfig.cs),
-[UpgradeBuildingCommand.cs](../../../Assets/Scripts/Core/Commands/CommandTypes/UpgradeBuildingCommand.cs).
+**Files:** [BuildingUpgradeConfig.cs](../../../Assets/GameSystems/Core/Settings/BuildingUpgradeConfig.cs),
+[UpgradeBuildingCommand.cs](../../../Assets/GameSystems/Core/Commands/CommandTypes/UpgradeBuildingCommand.cs).
 **Estimated effort:** Medium
 
 ## Dependencies

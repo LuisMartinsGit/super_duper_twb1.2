@@ -26,7 +26,7 @@ using TheWaningBorder.Abilities;
 using TheWaningBorder.Entities;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class FeraldisCultureRetrofitSystem : SystemBase

@@ -36,7 +36,6 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Economy;
 using TheWaningBorder.UI.Data;
 
 namespace TheWaningBorder.UI.Ingame

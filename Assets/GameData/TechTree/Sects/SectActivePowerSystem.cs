@@ -22,7 +22,7 @@ using Unity.Transforms;
 using TheWaningBorder.Economy;
 
 using TheWaningBorder.Core;
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial struct SectActivePowerSystem : ISystem
@@ -452,7 +452,7 @@ namespace TheWaningBorder.Systems.Sect
             // sect power faster (Sects.md §4).
             cooldown *= AlanthorSectEconomy.CooldownScale(em, faction);
             // Every Sanctum held cuts it further (Territory_Claims.md § 11.4).
-            cooldown *= TheWaningBorder.Systems.Economy.SanctumSystem.CooldownScale(faction);
+            cooldown *= TheWaningBorder.Economy.SanctumSystem.CooldownScale(faction);
             return cooldown;
         }
 
@@ -745,7 +745,7 @@ namespace TheWaningBorder.Systems.Sect
             // The fraction is of CURRENT hp, computed here; the loss itself
             // lands through the one spell-damage door (docs/Design/Spells.md).
             int cur = em.GetComponentData<Health>(target).Value;
-            TheWaningBorder.Systems.Combat.SpellDamage.Apply(em, target,
+            TheWaningBorder.Combat.SpellDamage.Apply(em, target,
                 (int)(cur * hpFraction), dmgType, faction);
 
             if (level < 3) return;
@@ -768,7 +768,7 @@ namespace TheWaningBorder.Systems.Sect
                 if (dx * dx + dz * dz > s2) continue;
 
                 int scur = em.GetComponentData<Health>(e).Value;
-                TheWaningBorder.Systems.Combat.SpellDamage.Apply(em, e,
+                TheWaningBorder.Combat.SpellDamage.Apply(em, e,
                     (int)(scur * SplashFraction), dmgType, faction);
             }
         }
@@ -821,7 +821,7 @@ namespace TheWaningBorder.Systems.Sect
                 if (share > 0)
                 {
                     for (int i = 0; i < caught.Length; i++)
-                        TheWaningBorder.Systems.Combat.SpellDamage.Apply(
+                        TheWaningBorder.Combat.SpellDamage.Apply(
                             em, caught[i], share, dmgType, faction);
                 }
             }
@@ -842,7 +842,7 @@ namespace TheWaningBorder.Systems.Sect
                 float3 p = em.GetComponentData<LocalTransform>(e).Position;
                 float dx = p.x - center.x, dz = p.z - center.z;
                 if (dx * dx + dz * dz > r2) continue;
-                TheWaningBorder.Systems.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
+                TheWaningBorder.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
             }
 
             // Buildings burn under the god's hand too (2026-08-11: smite
@@ -864,7 +864,7 @@ namespace TheWaningBorder.Systems.Sect
                 if (dx * dx + dz * dz > r2) continue;
                 // SpellDamage also spares team ALLIES' buildings -- the
                 // `fac == faction` test above only ever spared the caster's own.
-                TheWaningBorder.Systems.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
+                TheWaningBorder.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
             }
         }
 
@@ -904,7 +904,7 @@ namespace TheWaningBorder.Systems.Sect
                 float3 p = em.GetComponentData<LocalTransform>(e).Position;
                 float dx = p.x - center.x, dz = p.z - center.z;
                 if (dx * dx + dz * dz > r2) continue;
-                TheWaningBorder.Systems.Combat.CombatDamageHelper.MergeSpellBuff(em, ecb, e, buff);
+                TheWaningBorder.Combat.CombatDamageHelper.MergeSpellBuff(em, ecb, e, buff);
             }
             ecb.Playback(em);
             ecb.Dispose();

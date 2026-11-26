@@ -18,7 +18,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(AbilityLifecycleSystem))]

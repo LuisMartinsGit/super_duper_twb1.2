@@ -23,7 +23,7 @@ and the matching FogOfWar row.
 
 Two hot-path systems rebuild their EntityQueries inside `OnUpdate`:
 
-1. [TargetingSystem.cs:68](../../../Assets/Scripts/Systems/Combat/TargetingSystem.cs#L68)
+1. [TargetingSystem.cs:68](../../../Assets/GameSystems/Combat/TargetingSystem.cs#L68)
    — `SystemAPI.QueryBuilder().WithAll<LocalTransform, FactionTag, Health>().WithNone<BattalionLeader, NodeUntargetable>()`
    built per tick. Snapshots 4 parallel arrays (entities, transforms,
    factions, health) + builds a spatial hash. Targeting cadence is
@@ -35,7 +35,7 @@ Two hot-path systems rebuild their EntityQueries inside `OnUpdate`:
    replicates at lines 133 (`FogOfWarSystem.OnUpdate`) and 180
    (`FogVisibilitySyncSystem.OnUpdate`).
 
-Sibling pattern: [BuildingCombatSystem.cs:34](../../../Assets/Scripts/Systems/Combat/BuildingCombatSystem.cs#L34)
+Sibling pattern: [BuildingCombatSystem.cs:34](../../../Assets/GameSystems/Combat/BuildingCombatSystem.cs#L34)
 does the same query rebuild.
 
 ## User Value
@@ -59,9 +59,9 @@ in combat-heavy scenes.
 
 ## File:line anchor (inherited from §A row)
 
-- [TargetingSystem.cs:68](../../../Assets/Scripts/Systems/Combat/TargetingSystem.cs#L68)
+- [TargetingSystem.cs:68](../../../Assets/GameSystems/Combat/TargetingSystem.cs#L68)
 - [FogOfWarSystem.cs:45](../../../Assets/Scripts/Systems/Visibility/FogOfWarSystem.cs#L45)
-- [BuildingCombatSystem.cs:34](../../../Assets/Scripts/Systems/Combat/BuildingCombatSystem.cs#L34)
+- [BuildingCombatSystem.cs:34](../../../Assets/GameSystems/Combat/BuildingCombatSystem.cs#L34)
 
 ## Out of Scope
 

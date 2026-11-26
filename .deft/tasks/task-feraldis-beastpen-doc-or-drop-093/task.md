@@ -20,7 +20,7 @@ deft:
 
 Spun out from [task-082 §B.6 row "Feraldis_BeastPen reverse-drift"](../task-profound-code-review-082/task.md#B-codevsdesign-drift).
 
-[BuildCosts.cs:53](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs#L53)
+[BuildCosts.cs:53](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs#L53)
 registers a cost for `Feraldis_BeastPen` (`150 S + 30 I`):
 
 ```csharp

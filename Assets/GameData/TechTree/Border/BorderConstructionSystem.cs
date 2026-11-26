@@ -8,7 +8,7 @@
 using Unity.Collections;
 using Unity.Entities;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial struct BorderConstructionSystem : ISystem

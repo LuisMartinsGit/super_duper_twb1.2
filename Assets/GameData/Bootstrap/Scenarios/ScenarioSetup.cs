@@ -14,7 +14,7 @@ using TheWaningBorder.UI.Ingame;
 using TheWaningBorder.UI.World;
 using TheWaningBorder.UI.Data;
 using TheWaningBorder.UI.Common;
-using TheWaningBorder.Systems.Movement;
+using TheWaningBorder.Navigation;
 using TheWaningBorder.World.Terrain;
 using TheWaningBorder.World.MapMarkers;
 using TheWaningBorder.UI.Menus;
@@ -419,9 +419,9 @@ namespace TheWaningBorder.Bootstrap
                 // upgrade uses (capture base stats, then apply each level).
                 UpgradeBuildingCommandHelper.EnsureUpgradeStateBase(em, guild);
                 for (byte lvl = 1; lvl <= 3; lvl++)
-                    TheWaningBorder.Systems.Buildings.BuildingUpgradeSystem.ApplyLevel(em, guild, lvl);
+                    TheWaningBorder.Buildings.BuildingUpgradeSystem.ApplyLevel(em, guild, lvl);
                 // Levels are faction-wide per type (2026-10-19).
-                TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Raise(em, faction, "GatherersHut", 3);
+                TheWaningBorder.Buildings.FactionBuildingLevels.Raise(em, faction, "GatherersHut", 3);
 
                 // Start it damaged so the swarm pushes it under 50% quickly and
                 // the Stop burst fires early in the fight.
@@ -1102,10 +1102,10 @@ namespace TheWaningBorder.Bootstrap
                 PlaceShowcaseBuilding(em, "ArcheryRange", f, new float3(x, 0f, -0.5f * Row), level);
 
                 // The level the presentation reads is the faction's, not the entity's.
-                TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Raise(em, f, "Barracks", level);
-                TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Raise(em, f, "ArcheryRange", level);
-                TWBLog.Log($"[ScenarioSetup] ladder: {f} Barracks L{TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, f, "Barracks")} " +
-                           $"ArcheryRange L{TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, f, "ArcheryRange")}");
+                TheWaningBorder.Buildings.FactionBuildingLevels.Raise(em, f, "Barracks", level);
+                TheWaningBorder.Buildings.FactionBuildingLevels.Raise(em, f, "ArcheryRange", level);
+                TWBLog.Log($"[ScenarioSetup] ladder: {f} Barracks L{TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, f, "Barracks")} " +
+                           $"ArcheryRange L{TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, f, "ArcheryRange")}");
             }
 
             ScenarioGridOverlay.Create(-30f, -24f, 60f, 70f);
@@ -2017,7 +2017,7 @@ namespace TheWaningBorder.Bootstrap
             var pickup = ShardrootPickup.Create(em, artifactPos, RitualKind.Purification,
                 ShardrootState.ShardrootPower);
             em.AddComponent<ShardrootTag>(pickup);
-            TheWaningBorder.Systems.Border.ShardrootSystem.MakePersistent(em, pickup);
+            TheWaningBorder.Border.ShardrootSystem.MakePersistent(em, pickup);
             var stateEntity = em.CreateEntity(typeof(ShardrootState));
             em.SetComponentData(stateEntity, new ShardrootState
             {

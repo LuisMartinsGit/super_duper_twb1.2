@@ -1137,7 +1137,7 @@ namespace TheWaningBorder.AI
                 if (!TheWaningBorder.World.Regions.TerritoryOwnership.IsClaimed(r)) continue;
                 if (TheWaningBorder.World.Regions.RegionMap.KindBlocks(
                         TheWaningBorder.World.Regions.RegionMap.KindOf(r))) continue;
-                if (!TheWaningBorder.Systems.World.TerritoryClaimSystem.IsConnected(r, faction)) continue;
+                if (!TheWaningBorder.World.TerritoryClaimSystem.IsConnected(r, faction)) continue;
                 bool hostile = false;
                 for (int o = 0; o < count && !hostile; o++)
                 {

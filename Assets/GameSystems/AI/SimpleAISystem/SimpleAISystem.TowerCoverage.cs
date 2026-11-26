@@ -40,7 +40,7 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Data;
 using TheWaningBorder.World.Regions;
 using TheWaningBorder.World.Terrain;
-using ClaimLinks = TheWaningBorder.Systems.World.TerritoryClaimSystem;
+using ClaimLinks = TheWaningBorder.World.TerritoryClaimSystem;
 
 namespace TheWaningBorder.AI
 {

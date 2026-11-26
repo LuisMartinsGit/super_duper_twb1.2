@@ -28,7 +28,7 @@ different games that happen to share a lobby.
 
 There is a designed fix already half-built in the repo — `DeterministicLockstep`
 — and it is **unreachable in any shipped build**: the flag is declared `false`
-and nothing anywhere assigns it ([GameSettings.cs:356](../Assets/Scripts/Core/Settings/GameSettings.cs#L356)).
+and nothing anywhere assigns it ([GameSettings.cs:356](../Assets/GameSystems/Core/Settings/GameSettings.cs#L356)).
 Turning it on is one line, but the code behind it has never run a match, and
 switching it on today would expose the four problems in **§3** immediately.
 
@@ -53,7 +53,7 @@ and diagnostics.
 | Lag/latency | `PING`/`PONG` handled | **`PING` is never sent by anyone** — latency is never measured |
 | Failure handling | — | **None** |
 
-The tick loop itself ([LockstepManager.cs:284-324](../Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs#L284-L324))
+The tick loop itself ([LockstepManager.cs:284-324](../Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs#L284-L324))
 is sound: commands are buffered locally, stamped for `currentTick + 2`, sorted by
 `(PlayerIndex, CommandIndex)` before execution, and every peer waits on every
 other human's confirmation before advancing. The bones are right.
@@ -121,7 +121,7 @@ On a client, then:
 1. The client's own `SimpleAISystem` decides to train a unit and calls
    `CommandRouter.IssueTrain(..., CommandSource.AI)`.
 2. `ShouldQueueForLockstep(AI)` returns `lockstep.IsHost` — **false on a client**
-   ([CommandRouter.cs:1463](../Assets/Scripts/Core/Commands/CommandRouter.cs#L1463)) — so
+   ([CommandRouter.cs:1463](../Assets/GameSystems/Core/Commands/CommandRouter.cs#L1463)) — so
    it falls through to the direct-execution branch and applies **locally, now**.
 3. The host's AI made its own decision at its own frame timing, queued it, and it
    arrives a tick later — and the client applies it **again**.
@@ -147,9 +147,9 @@ These do not:
 
 | Where | What |
 |---|---|
-| [VictoryConditionSystem.cs:69,104,106,178,437](../Assets/Scripts/Systems/Core/VictoryConditionSystem.cs#L69) | `Time.time` / `Time.deltaTime` for grace period, cadence and match clock |
+| [VictoryConditionSystem.cs:69,104,106,178,437](../Assets/GameSystems/Core/Match/VictoryConditionSystem.cs#L69) | `Time.time` / `Time.deltaTime` for grace period, cadence and match clock |
 | [AIPivotalReserve.cs:88](../Assets/Scripts/Systems/AI/AIPivotalReserve.cs#L88) | `UnityEngine.Time.time` gating AI savings decisions |
-| [FogOfWarSystem.cs:119-120](../Assets/Scripts/Systems/World/FogOfWarSystem.cs#L119-L120) | `Time.unscaledTime` throttle — fog feeds AI intel, so this is simulation, not presentation |
+| [FogOfWarSystem.cs:119-120](../Assets/GameSystems/World/FogOfWar/FogOfWarSystem.cs#L119-L120) | `Time.unscaledTime` throttle — fog feeds AI intel, so this is simulation, not presentation |
 
 Everything else that reads `Time.time` / `Time.deltaTime` is in
 `Presentation/` or a `*Visual.cs` and is correctly cosmetic.
@@ -183,7 +183,7 @@ only the first `TICK` from each peer.
 Only eight parallel jobs exist, and seven are per-entity writes (safe).
 The exception is `CostFieldStampSystem`, which `ScheduleParallel`s six stamp
 passes into the **shared** `field.Cost` array
-([CostFieldStampSystem.cs:179-276](../Assets/Scripts/Systems/Navigation/CostFieldStampSystem.cs#L179)).
+([CostFieldStampSystem.cs:179-276](../Assets/GameSystems/Navigation/CostFieldStampSystem.cs#L179)).
 Where two footprints touch the same cell the winning write depends on thread
 scheduling. Most stamps write the same "impassable" constant so it is usually
 benign, but "usually" is not a determinism argument.
@@ -335,7 +335,7 @@ player just watches everything stop.
 ### C5. The checksum is too weak to trust
 
 `ComputeGameStateChecksum` XORs per-entity terms of `NetworkId` and health
-([LockstepManager.cs:1045-1077](../Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs#L1045-L1077)).
+([LockstepManager.cs:1045-1077](../Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs#L1045-L1077)).
 XOR is order-independent, which is the right instinct, but it also means two
 entities swapping health values cancel out completely. It excludes positions (by
 design, because loose lockstep drifts), and also resources, research, ages,

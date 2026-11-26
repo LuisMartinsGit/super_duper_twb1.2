@@ -20,7 +20,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Localization;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 using TheWaningBorder.Data;
 using TheWaningBorder.Economy;
 

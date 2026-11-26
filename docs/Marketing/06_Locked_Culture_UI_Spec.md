@@ -237,7 +237,7 @@ later is a translation pass, not a refactor.
 
 ### New / modified
 
-- `Assets/Scripts/Core/Settings/DemoConfig.cs` — new file. Single bool
+- `Assets/GameSystems/Core/Settings/DemoConfig.cs` — new file. Single bool
   `DemoMode` plus serialized strings/IDs for "locked" culture state.
 - `Assets/Scripts/UI/Panels/CultureChoicePanel.cs` (or wherever the
   current age-up screen lives) — branches on `DemoConfig.DemoMode`:

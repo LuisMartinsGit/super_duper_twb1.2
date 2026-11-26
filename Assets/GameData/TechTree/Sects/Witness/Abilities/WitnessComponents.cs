@@ -8,7 +8,7 @@
 // Nowhere to Hide needs no component: it resolves entirely at cast time.
 //
 // Global namespace per project convention — SectWitnessSpySystem reads them
-// from TheWaningBorder.Systems.Sect, and AbilityLifecycleSystem reads
+// from TheWaningBorder.Sects, and AbilityLifecycleSystem reads
 // SectBlinded from TheWaningBorder.Abilities.
 
 using Unity.Entities;

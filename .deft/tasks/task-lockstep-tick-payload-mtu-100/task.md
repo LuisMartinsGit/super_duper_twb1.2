@@ -20,7 +20,7 @@ deft:
 
 Spun out from [task-082 §C.6](../task-profound-code-review-082/task.md#L1074).
 `LockstepManager.BroadcastTick` at
-[LockstepManager.cs:612-636](../../../Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs#L612)
+[LockstepManager.cs:612-636](../../../Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs#L612)
 packs every command for a tick into a single UDP datagram:
 `sb.Append("|"); sb.Append(cmd.Serialize());`.
 

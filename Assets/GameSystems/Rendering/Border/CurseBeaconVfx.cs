@@ -147,7 +147,7 @@ namespace TheWaningBorder.Rendering
             }
 
             // ── Emergence pulses: announced blood contaminations ──
-            var pendingBlood = TheWaningBorder.Systems.Border.BloodCurseSpawnSystem.Pending;
+            var pendingBlood = TheWaningBorder.Border.BloodCurseSpawnSystem.Pending;
             for (int i = 0; i < pendingBlood.Count; i++)
             {
                 var p = pendingBlood[i].Pos;

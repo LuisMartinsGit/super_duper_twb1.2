@@ -20,7 +20,7 @@ using System.Collections.Generic;
 using Unity.Entities;
 using TheWaningBorder.Entities;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class WallGarrisonSystem : SystemBase

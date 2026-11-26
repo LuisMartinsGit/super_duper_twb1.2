@@ -118,7 +118,7 @@ namespace TheWaningBorder.Abilities
                 {
                     var faction = em.GetComponentData<FactionTag>(e).Value;
                     float3 patch = RandomPatch(faction, st.Fires, pos, bMin.x, bMin.y, bMax.x, bMax.y);
-                    TheWaningBorder.Systems.Sect.SectActivePowerHelper.SpawnReveal(em, faction, patch, radius, duration);
+                    TheWaningBorder.Sects.SectActivePowerHelper.SpawnReveal(em, faction, patch, radius, duration);
                     st.Fires++;
                     // "Stays revealed for Duration, THEN the cooldown":
                     // the next reveal is Duration + Cooldown away.

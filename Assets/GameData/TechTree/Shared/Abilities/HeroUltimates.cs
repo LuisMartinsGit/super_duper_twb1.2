@@ -22,7 +22,7 @@ using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 
 namespace TheWaningBorder.Abilities
 {
@@ -93,7 +93,7 @@ namespace TheWaningBorder.Abilities
                 if (hps[i].Value <= 0 || !Alliances.AreHostile(me, facs[i].Value)) continue;
                 if (em.HasComponent<TheWaningBorder.Entities.AscendedHero>(e)) continue;
                 if (em.HasComponent<HeroLevel>(e))
-                    TheWaningBorder.Systems.Sect.SectHeroAbilities.StampOfRecord(em, caster, card, e);
+                    TheWaningBorder.Sects.SectHeroAbilities.StampOfRecord(em, caster, card, e);
                 // Kept at their height, or they would fall off the deck or the sky.
                 if (em.HasComponent<TheWaningBorder.Entities.Launched>(e)
                     || em.HasComponent<EmplacedEngineTag>(e) || em.HasComponent<FlyingTag>(e)
@@ -130,7 +130,7 @@ namespace TheWaningBorder.Abilities
                 var h = hps[i]; h.Value = h.Max;
                 em.SetComponentData(ents[i], h);
             }
-            TheWaningBorder.Systems.Sect.SectActivePowerHelper.ReviveFallen(em, me, float3.zero, WholeMap, 1f, window, most);
+            TheWaningBorder.Sects.SectActivePowerHelper.ReviveFallen(em, me, float3.zero, WholeMap, 1f, window, most);
             Announce(string.Format(Loc.T("{0} REWINDS — the fallen rise and the wounded are whole!"), me), caster, em);
         }
 

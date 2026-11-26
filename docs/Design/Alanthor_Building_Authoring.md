@@ -1378,7 +1378,7 @@ Roofs: verdigris, and nothing else. No roof material may match rules 1 or 2.
   submesh bound to `Al_Band_Playercolor` (the same material as the band on
   the `UK_Plaster_Wall_*_Slit` pieces), and saves the cut meshes in
   `Art/StripeBand/StripeCut/`. The stripes become straight-edged bands. Safe to
-  run again. Code: `Scripts/Editor/PrefabAuthoring/StuccoStripeBandPass.cs`.
+  run again. Code: `GameSystems/Editor/PrefabAuthoring/StuccoStripeBandPass.cs`.
 
 ### 8.9 Fire points (shooting buildings only)
 
@@ -1682,7 +1682,7 @@ part (it is 1 m), or read `Bounds` from a renderer's debug Inspector.
 ### 11.2 The tools that exist
 
 **Proportion Probe.** `Waning Border > Debug > Proportion Probe (CSV)`
-(`Assets/Scripts/Editor/ProportionProbe.cs`). Writes `Temp/proportions.csv`.
+(`Assets/GameSystems/Editor/ProportionProbe.cs`). Writes `Temp/proportions.csv`.
 One row per Age 0 / Alanthor building and level AS BOUND ON THE SOs, fitted
 to its footprint the way the game does, plus the unit models. Columns:
 

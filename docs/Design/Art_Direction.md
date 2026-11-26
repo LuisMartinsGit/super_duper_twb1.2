@@ -15,7 +15,7 @@
 >
 > **Supersedes:**
 > - the "magic hour" recipe recorded in the header of
->   `Assets/Scripts/World/DayNightCycle.cs` (warm sun, neutral ambient,
+>   `Assets/GameSystems/World/DayNightCycle.cs` (warm sun, neutral ambient,
 >   fog off) — it is the inverse of this document;
 > - the building faction-colour rule 1 in
 >   `BuildingFactionColorMarker.Apply` (`*roof*` → solid faction colour)
@@ -639,20 +639,20 @@ and max zoom and attached to its task.
 
 | # | Task | Files | Done when |
 |---|---|---|---|
-| 1 | **DONE 2026-09-18.** `DayNightCycle` values → `DayNightCycleConfig` + `DayNightCycle.asset` beside the class (the `CameraController` pattern); no field initialisers; retuned to §3.2; header rewritten; catalog row added (run `Waning Border > Component Config > Rebuild Catalog` once to confirm the naming check passes) | `Assets/Scripts/World/DayNightCycle.cs`, `DayNightCycleConfig.cs`, `DayNightCycle.asset` | grade matches §3.2; guardrails 1, 2, 4 pass **(not yet checked on screen)** |
+| 1 | **DONE 2026-09-18.** `DayNightCycle` values → `DayNightCycleConfig` + `DayNightCycle.asset` beside the class (the `CameraController` pattern); no field initialisers; retuned to §3.2; header rewritten; catalog row added (run `Waning Border > Component Config > Rebuild Catalog` once to confirm the naming check passes) | `Assets/GameSystems/World/DayNightCycle.cs`, `DayNightCycleConfig.cs`, `DayNightCycle.asset` | grade matches §3.2; guardrails 1, 2, 4 pass **(not yet checked on screen)** |
 | 2 | **DONE 2026-09-18 — a STOPGAP until Pass 2 task 8.** Hollow Table's five Substance layers keep their textures but get a per-channel `m_DiffuseRemapMax` (the terrain shader honours it) derived from each texture's measured mean so it lands on the §3.3 albedo: Grass → `#557850`, Meadow → `#446446`, Dirt → `#6E5C4A`, Rock / NoWalk → `#606670`. Photoreal frequency stays; the colour lands | `Assets/GameData/Scenes/Maps/Hollow Table/*.terrainlayer` | open moss reads ≥ 0.22 luminance after grade **(not yet checked on screen)** |
-| 3 | `FactionColors.GetGlow` (§4.2) | `Assets/Scripts/Core/Settings/FactionColors.cs` | 12 swatches → 12 distinct glow colours |
+| 3 | `FactionColors.GetGlow` (§4.2) | `Assets/GameSystems/Core/Settings/FactionColors.cs` | 12 swatches → 12 distinct glow colours |
 | 4 | Roof rule. **Interim half DONE 2026-09-18:** rule 1 → slate (`RoofSlate`), and the atlas swap darkens every pixel it recolours (`InterimSwapValue` 0.65, saturation kept — a 0.6 saturation cut made Blue's trim read as brown). **Finding from the capture:** the Hall's roof BODY is already authored dark-neutral in the atlas; only the trim/rim is marker-blue. So the atlas repaint (task 5) is smaller than planned — lanterns/cloth into the band and the emission mask, no roof work. **Still to do:** extend rule 3 to `_EmissionMap` + `_EmissionColor` × ladder, then delete the interim knobs | `Assets/GameSystems/Rendering/Buildings/BuildingFactionColorMarker.cs` | no saturated roof slab on any building; upgrade / damage / variant paths re-apply correctly (they all funnel through `Apply`) |
 | 5 | Atlas repaint + emission mask (the one 2D task): roof → slate, lanterns / cloth → marker blue, `Texture_01_Emission.png`; assign on the atlas material(s) Age 0 samples | `Assets/GameData/Art/Atlases/` | windows warm, lanterns faction glow, roofs slate; interim multiplier removed |
 | 6 | **DONE 2026-09-18.** Warm point light on large buildings (§4.4) — attached at spawn on both visual paths rather than authored per prefab, so every current and future large building gets one from a single rule | `Assets/GameSystems/Rendering/Buildings/BuildingLanternLight.cs` + `Config.cs` + `.asset`; `PresentationSpawnSystem.cs` (two `Attach` calls) | pool visible on the Hall's front wall and steps in the capture; no shadow cost |
-| 7 | Fog of war tint / softness / drift (§7.1); camera clear colour (§7.2) | `Assets/Scripts/World/FogOfWar/FogOfWarShader.shader`, `FogOfWarManager.cs`, `CameraController.cs` | no hard black circle; unexplored still opaque |
+| 7 | Fog of war tint / softness / drift (§7.1); camera clear colour (§7.2) | `Assets/GameSystems/World/FogOfWar/FogOfWarShader.shader`, `FogOfWarManager.cs`, `CameraController.cs` | no hard black circle; unexplored still opaque |
 
 ### Pass 2 — ground
 
 | # | Task | Files |
 |---|---|---|
 | 8 | Five hand-painted terrain layers for Hollow Table; repaint splats (paths, paving) | `Assets/GameData/Scenes/Maps/Hollow Table/*.terrainlayer`, terrain data |
-| 9 | Curse crust: `_CurseAlbedo` / `_CurseNormal` textures, new `_CurseEmission`, pool ring from the green pole | `Assets/Shaders/Terrain/TWBTerrainOverlays.hlsl`, `Assets/Scripts/Influence/InfluenceMaskTexture.cs` (property binding) |
+| 9 | Curse crust: `_CurseAlbedo` / `_CurseNormal` textures, new `_CurseEmission`, pool ring from the green pole | `Assets/Shaders/Terrain/TWBTerrainOverlays.hlsl`, `Assets/GameSystems/Influence/InfluenceMaskTexture.cs` (property binding) |
 | 10 | Veil seams channel (`_TWB_BloodMask.B`), baked once at load from wells + outcroppings | same shader; bake beside the region-boundary bake in `RegionMap` / `InfluenceMaskTexture` |
 | 11 | Alanthor overlay tint to limestone | shader material values |
 
@@ -662,7 +662,7 @@ and max zoom and attached to its task.
 |---|---|---|
 | 12 | Well and pocket visuals per §6.2 (crystal clusters, green pool decal, mist). **Colour half DONE 2026-09-18:** both are the cyan gem prefab hue-shifted a quarter turn to purple with the Curse rung of `EmissiveLadder` (they were cyan — a §6.1 violation). Shapes, pool and mist still to do | `Assets/GameData/TechTree/Border/LargeNode/PresentationSpawnSystem.LargeNode.cs`, `Border/SmallNode/`, `Assets/GameSystems/Rendering/Border/` |
 | 13 | **DONE 2026-09-18.** Veilstone outcropping HDR cyan (`EmissiveLadder.Veilstone`) | `Assets/GameData/TechTree/ResourceNodes/VeilstoneOutcropping/` |
-| 14 | Wild / Blighted prototype sets + fungi + bones via nature regions | `Assets/Scripts/World/MapMarkers/NatureRegion*.cs`, map scenes |
+| 14 | Wild / Blighted prototype sets + fungi + bones via nature regions | `Assets/GameSystems/World/MapMarkers/NatureRegion*.cs`, map scenes |
 
 ### Pass 4 — lines and edges
 
@@ -902,7 +902,7 @@ exception. if something breaks, author a new SO, FBX and .blend."
   wall level (`CreateWallHubPreview`); a missing model is the footprint
   cube, never a hand-picked `Resources` prefab.
 - **Waning Border > Art > Bind Building Art (SO only)**
-  (`Scripts/Editor/PrefabAuthoring/BuildingArtBinder.cs`) binds every Art/
+  (`GameSystems/Editor/PrefabAuthoring/BuildingArtBinder.cs`) binds every Art/
   FBX by its name, remaps the House materials, fills the wall slots and
   writes an audit to `Temp/building-art-binder.txt`. Re-run after every
   Blender export. It replaces Bind Wall Art and Author Castle Prefabs (the

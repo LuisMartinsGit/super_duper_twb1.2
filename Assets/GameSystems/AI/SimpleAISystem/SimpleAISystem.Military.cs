@@ -4134,7 +4134,7 @@ namespace TheWaningBorder.AI
             // Announced blood contaminations count as threats too (2026-08-04
             // telegraph): send the squad NOW so it is standing on the site
             // when the creatures rise.
-            var pendingSpawns = TheWaningBorder.Systems.Border.BloodCurseSpawnSystem.Pending;
+            var pendingSpawns = TheWaningBorder.Border.BloodCurseSpawnSystem.Pending;
             for (int i = 0; i < pendingSpawns.Count; i++)
             {
                 float dx = pendingSpawns[i].Pos.x - hallPos.x;
@@ -4585,7 +4585,7 @@ namespace TheWaningBorder.AI
         /// passes holds no footprint).</summary>
         private static bool StandableDisc(float3 p, float radius)
         {
-            if (!TheWaningBorder.Systems.Navigation.NavGridQuery.IsWorldStandable(p)) return false;
+            if (!TheWaningBorder.Navigation.NavGridQuery.IsWorldStandable(p)) return false;
             if (AIWallPlanner.TerrainBlockedAt(p.x, p.z)) return false;
             for (int i = 0; i < 12; i++)
             {
@@ -4595,7 +4595,7 @@ namespace TheWaningBorder.AI
                 {
                     float r = radius * (ring == 1 ? 1f : 0.5f);
                     var q = new float3(p.x + cx * r, p.y, p.z + sz * r);
-                    if (!TheWaningBorder.Systems.Navigation.NavGridQuery.IsWorldStandable(q)) return false;
+                    if (!TheWaningBorder.Navigation.NavGridQuery.IsWorldStandable(q)) return false;
                     if (AIWallPlanner.TerrainBlockedAt(q.x, q.z)) return false;
                 }
             }
@@ -4657,7 +4657,7 @@ namespace TheWaningBorder.AI
 
         private static float3 StandableToward(float3 p, float3 toward)
         {
-            if (TheWaningBorder.Systems.Navigation.NavGridQuery.IsWorldStandable(p)) return p;
+            if (TheWaningBorder.Navigation.NavGridQuery.IsWorldStandable(p)) return p;
             float3 d = toward - p; d.y = 0f;
             float len = math.length(d);
             if (len < 1e-3f) return p;
@@ -4665,7 +4665,7 @@ namespace TheWaningBorder.AI
             for (float s = StandableStepMetres; s < len; s += StandableStepMetres)
             {
                 float3 q = p + d * s;
-                if (TheWaningBorder.Systems.Navigation.NavGridQuery.IsWorldStandable(q)) return q;
+                if (TheWaningBorder.Navigation.NavGridQuery.IsWorldStandable(q)) return q;
             }
             return toward;
         }

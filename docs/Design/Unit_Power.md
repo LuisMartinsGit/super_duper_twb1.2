@@ -1,7 +1,7 @@
 # The Power number
 
 One statistic per unit, for comparing units against each other and balancing
-them. Implemented in `Assets/Scripts/Data/TechTree/UnitPower.cs`; shown on the
+them. Implemented in `Assets/GameSystems/Data/TechTree/UnitPower.cs`; shown on the
 training button and in the selected-unit panel. Its strength term
 (`UnitPower.CombatOf`, the `combat` line below on raw stats) is also what the
 Score uses to price a living unit by its researched stats

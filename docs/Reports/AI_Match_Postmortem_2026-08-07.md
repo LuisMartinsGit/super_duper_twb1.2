@@ -51,7 +51,7 @@ issuing the same order to the same unit ~200 times.
 
 ## 2. End-game objective #1 — player destruction
 
-`Assets/Scripts/Systems/Core/VictoryConditionSystem.cs`
+`Assets/GameSystems/Core/Match/VictoryConditionSystem.cs`
 
 ### 2.1 A faction is "alive" while it owns one completed building of any kind
 
@@ -128,7 +128,7 @@ requires ("the well count is a shared, legible clock every player reads" —
 
 ## 3. End-game objective #2 — the verbs (purify / pacify / destroy)
 
-`Assets/Scripts/Systems/Border/NodeVictorySystem.cs` implements well
+`Assets/GameSystems/Border/NodeVictorySystem.cs` implements well
 domination correctly against canon: Feraldis instant on all-Destroyed,
 Alanthor/Runai after `NodeVictoryHoldTime` (5 s grace) on all-Cleansed /
 all-Converted, plus a match-point broadcast at N−1. **The scoring is
@@ -244,7 +244,7 @@ siblings have — flagged in a sibling file's header:
 
 **Correction to an earlier draft of this report:** this is *latent*, not
 live. `PurificationRitualSystem`'s sweep
-([PurificationRitualSystem.cs:341-355](../../Assets/Scripts/Systems/Border/PurificationRitualSystem.cs#L341-L355))
+([PurificationRitualSystem.cs:341-355](../../Assets/GameSystems/Border/PurificationRitualSystem.cs#L341-L355))
 ignores `ActiveRitualOnNode.Kind` and that system is ungated, so it has
 been silently cleaning up after all three verbs. The real hazard is the
 coupling: orphan cleanup for the entire Border stack is an accidental side

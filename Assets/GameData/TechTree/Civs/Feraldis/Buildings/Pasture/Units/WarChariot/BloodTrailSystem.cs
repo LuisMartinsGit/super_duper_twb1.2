@@ -12,7 +12,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Influence;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class BloodTrailSystem : SystemBase

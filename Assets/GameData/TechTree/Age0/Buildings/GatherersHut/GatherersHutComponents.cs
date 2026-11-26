@@ -54,7 +54,7 @@ public struct SelfDestructTimer : IComponentData
 }
 
 /// <summary>
-/// Marker added by <see cref="TheWaningBorder.Systems.Work.AgeUpSystem"/> to
+/// Marker added by <see cref="TheWaningBorder.Work.AgeUpSystem"/> to
 /// every Alanthor-owned Gatherer's Hut at age-up. Presence of this tag means
 /// "the hut is awaiting a player choice: convert to Wall Hub, or to Watch
 /// Tower". The selection panel surfaces two large action cells; clicking one

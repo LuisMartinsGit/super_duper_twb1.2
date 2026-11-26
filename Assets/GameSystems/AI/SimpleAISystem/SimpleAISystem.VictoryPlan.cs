@@ -20,7 +20,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Economy;
+using TheWaningBorder.Economy;
 using TheWaningBorder.World.MapMarkers;
 using TheWaningBorder.World.Regions;
 

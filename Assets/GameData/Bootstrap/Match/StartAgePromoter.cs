@@ -28,7 +28,7 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Buildings;
+using TheWaningBorder.Buildings;
 using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.Bootstrap
@@ -181,15 +181,15 @@ namespace TheWaningBorder.Bootstrap
             // cannot gather and its Houses provide no population, so without
             // the hut transform and the pop override a "start as Feraldis"
             // faction has an economy that silently does nothing.
-            TheWaningBorder.Systems.Work.AgeUpSystem
+            TheWaningBorder.Work.AgeUpSystem
                 .TransformGathererHutsForCulture(em, faction, culture);
-            TheWaningBorder.Systems.Work.AgeUpSystem
+            TheWaningBorder.Work.AgeUpSystem
                 .TransformHutsForCulture(em, faction, culture);
             TheWaningBorder.Entities.Sanctuary.ConvertMinesForCulture(em, faction, culture);
             // The Shelter is the Age 0 form of the capital; a faction that
             // starts in Age 1 has already passed the moment it becomes the
             // Fortress, so it is renamed here too.
-            TheWaningBorder.Systems.Work.AgeUpSystem
+            TheWaningBorder.Work.AgeUpSystem
                 .TransformCapitalForCulture(em, hall, culture);
 
             if (FactionEconomy.TryGetBank(em, faction, out var cultureBank))

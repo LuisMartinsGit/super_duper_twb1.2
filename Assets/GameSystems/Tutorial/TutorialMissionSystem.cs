@@ -362,7 +362,7 @@ namespace TheWaningBorder.Tutorial
             var cfg = Cfg;
             TutorialMissionState.CurseOpen = true;
             var node = Ground(cfg.nodePosition);
-            TheWaningBorder.Systems.Sect.SectActivePowerHelper.SpawnReveal(
+            TheWaningBorder.Sects.SectActivePowerHelper.SpawnReveal(
                 em, Player, node, cfg.nodeRevealRadius, float.MaxValue / 4f);
             SimSignals.Ping(node, SimPingKind.Curse, 15f, big: true);
             SimSignals.Announce(Loc.T("Crystallings! The curse has a node to the east. It must fall."));

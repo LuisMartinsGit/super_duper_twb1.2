@@ -473,7 +473,7 @@ namespace TheWaningBorder.AI
 
             // ECONOMY: the veilstone the faction's territory pays a minute
             // (Veilstone Mines and slots), or a bank that already holds plenty.
-            p.VeilstoneIncome = TheWaningBorder.Systems.World.TerritoryIncomeSystem.FactionYield(em, faction).Veilstone;
+            p.VeilstoneIncome = TheWaningBorder.World.TerritoryIncomeSystem.FactionYield(em, faction).Veilstone;
             float econ = Cfg.veilstoneIncomeForFullLadder > 0f
                 ? math.saturate(p.VeilstoneIncome / Cfg.veilstoneIncomeForFullLadder) : 1f;
             if (FactionEconomy.TryGetResources(em, faction, out var bank)

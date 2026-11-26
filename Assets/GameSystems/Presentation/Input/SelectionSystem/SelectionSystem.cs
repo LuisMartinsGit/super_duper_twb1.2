@@ -12,7 +12,7 @@ using EntityWorld = Unity.Entities.World;
 using TheWaningBorder.UI.Ingame;
 using TheWaningBorder.UI.World;
 using TheWaningBorder.UI.Data;
-using TheWaningBorder.Systems.Visibility;
+using TheWaningBorder.World.FogOfWar;
 using TheWaningBorder.World.Terrain;
 
 using TheWaningBorder.Core;

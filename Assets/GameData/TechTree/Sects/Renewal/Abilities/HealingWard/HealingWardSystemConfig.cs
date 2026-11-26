@@ -1,7 +1,7 @@
 using UnityEngine;
 using TheWaningBorder.Core.Settings;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     /// <summary>
     /// The Healing Ward's numbers (docs/Design/Sects.md, Renewal). The asset is

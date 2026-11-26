@@ -34,7 +34,7 @@ Eight AI driver systems are `[DisableAutoCreation]` with the comment
 - [AIDefenseBehavior.cs:16](../../../Assets/Scripts/AI/Behaviors/AIDefenseBehavior.cs#L16)
 
 Their per-faction state components are still attached on every AI
-brain by [AIBootstrap.cs:227](../../../Assets/Scripts/Core/Bootstrap/AIBootstrap.cs#L227)
+brain by [AIBootstrap.cs:227](../../../Assets/GameSystems/Core/Bootstrap/AIBootstrap.cs#L227)
 even though no system reads them — pure archetype bloat.
 
 `SimpleAISystem` covers Age-1 build-order play; `AIAlanthorEndgameSystem`
@@ -64,7 +64,7 @@ components to ~3; cleaner namespace for future AI work.
 ## File:line anchor (inherited from §A row)
 
 - [AIEconomyManager.cs:17](../../../Assets/Scripts/AI/Managers/AIEconomyManager.cs#L17)
-- [AIBootstrap.cs:227](../../../Assets/Scripts/Core/Bootstrap/AIBootstrap.cs#L227)
+- [AIBootstrap.cs:227](../../../Assets/GameSystems/Core/Bootstrap/AIBootstrap.cs#L227)
 
 ## Out of Scope
 

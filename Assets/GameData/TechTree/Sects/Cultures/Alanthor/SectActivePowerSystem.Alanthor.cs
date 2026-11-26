@@ -22,7 +22,7 @@ using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static partial class SectActivePowerHelper
     {
@@ -112,7 +112,7 @@ namespace TheWaningBorder.Systems.Sect
 
                 // Through the one spell-damage door: armor, Invulnerable,
                 // Liquid Courage and the death-ward floors apply.
-                TheWaningBorder.Systems.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
+                TheWaningBorder.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
             }
         }
 
@@ -428,7 +428,7 @@ namespace TheWaningBorder.Systems.Sect
                     SpeedMultiplier = 1f + VeilSpeedBonus,
                     TimeRemaining   = duration,
                 };
-                TheWaningBorder.Systems.Combat.CombatDamageHelper.MergeSpellBuff(em, ecb, e, speed);
+                TheWaningBorder.Combat.CombatDamageHelper.MergeSpellBuff(em, ecb, e, speed);
             });
         }
 
@@ -478,7 +478,7 @@ namespace TheWaningBorder.Systems.Sect
                 if (reflect > 0f)
                 {
                     var buff = new SpellBuff { DamageReflect = reflect, TimeRemaining = duration };
-                    TheWaningBorder.Systems.Combat.CombatDamageHelper.MergeSpellBuff(em, ecb, e, buff);
+                    TheWaningBorder.Combat.CombatDamageHelper.MergeSpellBuff(em, ecb, e, buff);
                 }
 
                 if (single) break;

@@ -30,7 +30,7 @@ namespace TheWaningBorder.UI.Data
         /// </summary>
         public static string WallTopLine(EntityManager em, Entity unit)
         {
-            if (!TheWaningBorder.Systems.Combat.CombatDamageHelper.OnWallTop(em, unit)) return null;
+            if (!TheWaningBorder.Combat.CombatDamageHelper.OnWallTop(em, unit)) return null;
             var cfg = TheWaningBorder.Entities.WallGarrisonConfig.I;
             return string.Format(Loc.T("On the wall: +{0}% damage, +{1}% armour"),
                 cfg.wallTopDamagePct.ToString("0.#"), cfg.wallTopArmorPct.ToString("0.#"));
@@ -282,7 +282,7 @@ namespace TheWaningBorder.UI.Data
                     var faction = em.HasComponent<FactionTag>(entity)
                         ? em.GetComponentData<FactionTag>(entity).Value
                         : GameSettings.LocalPlayerFaction;
-                    var ty = TheWaningBorder.Systems.World.TerritoryIncomeSystem
+                    var ty = TheWaningBorder.World.TerritoryIncomeSystem
                         .ComputeYieldForDisplay(em, territory, faction);
 
                     info.HasResourceGeneration = true;
@@ -477,7 +477,7 @@ namespace TheWaningBorder.UI.Data
             {
                 info.Description += (info.Description.Length > 0 ? "\n" : "")
                     + string.Format(Loc.T("Depleted — its iron node ran dry. It still pays {0}% of its old rate."),
-                        UnityEngine.Mathf.RoundToInt(TheWaningBorder.Systems.World.TerritoryIncomeSystemConfig.I.depletedMineShare * 100f));
+                        UnityEngine.Mathf.RoundToInt(TheWaningBorder.World.TerritoryIncomeSystemConfig.I.depletedMineShare * 100f));
             }
 
             // Self-destruct timer
@@ -963,7 +963,7 @@ namespace TheWaningBorder.UI.Data
         }
 
         /// <summary>"-50 supplies, -50 iron" — one side of a per-minute exchange.</summary>
-        internal static string PerMinuteLine(TheWaningBorder.Systems.World.TerritoryYield y, string sign)
+        internal static string PerMinuteLine(TheWaningBorder.World.TerritoryYield y, string sign)
         {
             var sb = new System.Text.StringBuilder();
             void Add(float v, string name)

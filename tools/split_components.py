@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Split Assets/Scripts/Components/{BuildingComponents,UnitComponents}.cs into a
+Split Assets/GameSystems/Components/{BuildingComponents,UnitComponents}.cs into a
 three-tier hierarchy mirroring the GameData scheme (Age 0 + Alanthor per-entity):
 
   Components/Buildings/BuildingComponents.cs            -> all-building generic (+ parked)
@@ -15,7 +15,7 @@ type names emitted == the set parsed (nothing lost or duplicated).
 import os, re
 
 ROOT = r"c:/Users/overw/Documents/The Waning Border 1.2"
-CDIR = os.path.join(ROOT, "Assets/Scripts/Components")
+CDIR = os.path.join(ROOT, "Assets/GameSystems/Components")
 SRC = {
     "Building": os.path.join(CDIR, "BuildingComponents.cs"),
     "Unit": os.path.join(CDIR, "UnitComponents.cs"),

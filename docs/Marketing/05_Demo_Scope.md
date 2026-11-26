@@ -73,7 +73,7 @@ matches**:
 | 6 | **Ruin** | Feraldis | 3 RP | The wall-breaker — anti-building damage, Profane Strike |
 
 *Same-cluster sects cost 2 RP, cross-cluster cost 3 RP, per
-[SectConfig.cs](../../Assets/Scripts/Economy/SectConfig.cs).
+[SectConfig.cs](../../Assets/GameSystems/Economy/SectConfig.cs).
 
 **Why these 6 specifically:**
 
@@ -311,7 +311,7 @@ becomes a year-long content engine.**
 - [06_Locked_Culture_UI_Spec.md](06_Locked_Culture_UI_Spec.md) — how locked Runai/Feraldis appear
 - [docs/Design/Age_1_Alanthor.md](../Design/Age_1_Alanthor.md) — full Alanthor spec
 - [docs/Design/Overview.md](../Design/Overview.md) — game-wide framing
-- [Assets/Scripts/Economy/SectConfig.cs](../../Assets/Scripts/Economy/SectConfig.cs) — sect roster + cluster mapping
+- [Assets/GameSystems/Economy/SectConfig.cs](../../Assets/GameSystems/Economy/SectConfig.cs) — sect roster + cluster mapping
 
 ---
 

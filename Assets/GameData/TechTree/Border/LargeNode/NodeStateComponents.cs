@@ -4,7 +4,7 @@
 // revert to Active over time: the map "wants" to be Active.
 //
 // See spec §9 (Node State Machine) and §8 (Victory Conditions).
-// Place in: Assets/Scripts/Core/Components/
+// Place in: Assets/GameSystems/Core/Components/
 
 using Unity.Entities;
 

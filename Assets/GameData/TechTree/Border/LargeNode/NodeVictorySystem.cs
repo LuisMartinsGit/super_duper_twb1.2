@@ -17,8 +17,7 @@ using TheWaningBorder.Core.Localization;
 using static TheWaningBorder.Core.Config.BorderConstants;
 
 using TheWaningBorder.Core;
-using TheWaningBorder.Systems.Core;
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// Polls every main node and updates the singleton NodeVictoryState.

@@ -2,7 +2,7 @@
 // Purpose: stop com.unity.netcode from hijacking the default ECS world.
 //
 // The package is in Packages/manifest.json but the project's multiplayer is
-// implemented as its own lockstep layer (Assets/Scripts/Multiplayer/Lockstep).
+// implemented as its own lockstep layer (Assets/GameSystems/Multiplayer/Lockstep).
 // Without an explicit override, Unity Entities discovers
 // Unity.NetCode.ClientServerBootstrap (an ICustomBootstrap), runs it on game
 // boot, and installs NetcodeClientRateManager on the root system groups of

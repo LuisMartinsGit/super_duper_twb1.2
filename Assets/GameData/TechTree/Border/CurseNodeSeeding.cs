@@ -26,7 +26,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.World.Regions;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     public static class CurseNodeSeeding
     {

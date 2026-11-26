@@ -35,7 +35,7 @@ noise threshold flip to `park`.
 
 | §D row | Surface | File:line | Hypothesis |
 |---|---|---|---|
-| 1 | `TargetingSystem` per-tick query + 4 snapshots | [TargetingSystem.cs:68-82](../../../Assets/Scripts/Systems/Combat/TargetingSystem.cs#L68) | 4 × N Temp arrays + spatial-hash rebuild at 60 Hz with N ≈ 300 entities. Expected ~0.3-1.0 ms per tick. Already in **task-089** scope as a fix; measurement validates priority. |
+| 1 | `TargetingSystem` per-tick query + 4 snapshots | [TargetingSystem.cs:68-82](../../../Assets/GameSystems/Combat/TargetingSystem.cs#L68) | 4 × N Temp arrays + spatial-hash rebuild at 60 Hz with N ≈ 300 entities. Expected ~0.3-1.0 ms per tick. Already in **task-089** scope as a fix; measurement validates priority. |
 | 3 | `PresentationSpawnSystem.SyncTransforms` per-entity managed `GetComponent` lookups | [PresentationSpawnSystem.cs:1056-1115](../../../Assets/Scripts/Presentation/PresentationSpawnSystem.cs#L1056) | 3 `GetComponent` calls × 400 visuals × 60 Hz = ~72 k managed dict lookups/sec. Expected ~0.5-2.0 ms per frame. Spun out as **task-104**; measurement decides whether the cache layer is worth the complexity. |
 | 6 | `FogOfWarSystem.OnUpdate` per-tick query + 4 snapshots | [FogOfWarSystem.cs:45](../../../Assets/Scripts/Systems/Visibility/FogOfWarSystem.cs#L45) | Same shape as row 1 but at a separate tick boundary. In **task-089** scope; measurement informs ordering. |
 | 7 | `HudBridge.Update` push cadence — 9 topics at 30 Hz | [HudBridge.cs:429-451](../../../Assets/Scripts/UI/Web/HudBridge.cs#L429) | StringBuilder churn estimated at ~54 KB/sec on idle. Expected GC pressure rather than tick cost. Spun out as **task-106**. |

@@ -26,7 +26,7 @@ drawn big enough for what it must hold, and the layout tool proves it (below).
 Source: `tools/maps/<map>_v2/layout.py` over the shared kit
 `tools/maps/layoutkit.py` (Fiendstone Pass v2 too: it left its own generator).
 `layout.py --export` writes the data; `Waning Border > Maps > v2 > Build + Bake
-<map>` (`Assets/Scripts/Editor/MapBuilderV2.cs`) builds the scene
+<map>` (`Assets/GameSystems/Editor/MapBuilderV2.cs`) builds the scene
 `<Original>_v2` in `Assets/GameData/Scenes/Maps/<Original folder>_v2/`, which
 wears its original's biome (`TerrainBiomeDress`). The lobby lists them as
 "<Map> v2" (`MapRegistry.ShippingMapScenes`).

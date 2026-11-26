@@ -38,7 +38,7 @@ using Unity.Transforms;
 using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     public static class BuildingUpgradeSystem
     {

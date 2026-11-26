@@ -34,7 +34,7 @@ using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UI;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.World;
+using TheWaningBorder.World;
 using TheWaningBorder.World.Regions;
 using EntityWorld = Unity.Entities.World;
 using TheWaningBorder.UI.Common;
@@ -440,7 +440,7 @@ namespace TheWaningBorder.UI.Ingame
             for (int f = 0; f < MaxFactions; f++)
             {
                 if (!_rows[f].Live) continue;
-                int w = TheWaningBorder.Systems.Border.CurseWrath.LevelOf((Faction)f);
+                int w = TheWaningBorder.Border.CurseWrath.LevelOf((Faction)f);
                 sb.Append($"{ColorTag((Faction)f)}{(Faction)f}</color> {w}  ");
                 any = true;
             }

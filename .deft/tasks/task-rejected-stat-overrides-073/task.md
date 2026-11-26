@@ -61,7 +61,7 @@ internally consistent across all three cultures.
 **Scope:** Edit two JSON entries; verify no other code reads the overridden
 fields directly.
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
-[BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs)
+[BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs)
 (if `CreateFeraldisLonghouse` reads HP directly, route through `BuildingUpgradeConfig`).
 **Verification:** In-game, select each building post-build and confirm HP +
 pop match the multiplier path.

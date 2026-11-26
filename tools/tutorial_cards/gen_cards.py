@@ -84,7 +84,7 @@ def num(rel, key):
     return float(m.group(1))
 
 ASCENSION_MIN = int(num("GameData/TechTree/Age0/Buildings/TempleOfRidan/ShardrootEmpowerment.asset", "ascensionSeconds") // 60)
-SECT_RP = int(num("Scripts/Economy/FactionReligionPoints.asset", "sectUnitRp"))
+SECT_RP = int(num("GameSystems/Economy/FactionReligionPoints.asset", "sectUnitRp"))
 
 def unit_names(ids, keep=lambda i: True):
     return [name(re.sub(r"^(Feraldis|Runai|Alanthor|Sect)_", "", UNITS.get(i, i))) for i in ids if keep(i)]

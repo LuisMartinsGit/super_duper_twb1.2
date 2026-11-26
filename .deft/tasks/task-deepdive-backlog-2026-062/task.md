@@ -46,7 +46,7 @@ G-1..G-3 + G-6 (gameplay-critical) and C-1..C-4 (combat correctness) all landed 
 
 ### M-0 — Walls bypass lockstep entirely (was G-4, multiplayer-critical)
 **Source:** task-061 B-1
-**File:** `Assets/Scripts/Entities/Buildings/AlanthorWall.cs` + `BuildingFactory.cs` + `UI/Panels/BuildCommandPannel.cs:588`
+**File:** `Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` + `BuildingFactory.cs` + `UI/Panels/BuildCommandPannel.cs:588`
 Walls are placed via a direct path that doesn't go through `LockstepManager`. `BuildCommandPannel.SpawnWallHub` calls `AlanthorWall.CreateHub` directly instead of `CommandRouter.PlaceBuildingDirect`, segments are likewise not lockstep-driven. `Alanthor_Wall` is also missing from `BuildingFactory.Create(EntityCommandBuffer, ...)` switch (latent — no caller hits the ECB path today).
 **Fix:** Route hub placement through `CommandRouter.PlaceBuildingDirect("Alanthor_Wall", ...)`; introduce a lockstep `BuildWallSegment` command for segment+instances spawn so all peers create identical entities; add `NetworkedEntity` to wall pieces (BuildingFactory will already do this once the EM path is used); patch the ECB switch.
 

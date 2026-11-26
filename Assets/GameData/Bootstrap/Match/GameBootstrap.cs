@@ -20,12 +20,11 @@ using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Ingame;
 using TheWaningBorder.UI.World;
 using TheWaningBorder.UI.Data;
-using TheWaningBorder.Systems.Research;
+using TheWaningBorder.Research;
 using TheWaningBorder.Multiplayer;
 
 using TheWaningBorder.Core.Diagnostics;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Core;
 using TheWaningBorder.CameraRig;
 namespace TheWaningBorder.Bootstrap
 {
@@ -734,7 +733,7 @@ namespace TheWaningBorder.Bootstrap
             // ─── Disable Unity.NetCode rate-managers ─────────────────────
             // `com.unity.netcode` is in Packages/manifest.json but the
             // project's multiplayer is actually its own lockstep layer
-            // (Assets/Scripts/Multiplayer/Lockstep). When NetCode is
+            // (Assets/GameSystems/Multiplayer/Lockstep). When NetCode is
             // present but not driving a real client/server, its
             // NetcodeClientRateManager gates SimulationSystemGroup on a
             // network clock; without a connection that clock goes

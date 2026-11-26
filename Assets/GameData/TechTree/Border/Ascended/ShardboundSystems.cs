@@ -95,7 +95,7 @@ namespace TheWaningBorder.Entities
                 {
                     var e = kings[i];
                     if (em.GetComponentData<Health>(e).Value <= 0) continue;
-                    using var near = TheWaningBorder.Systems.Sect.SectHeroAbilities.UnitsNear(em,
+                    using var near = TheWaningBorder.Sects.SectHeroAbilities.UnitsNear(em,
                         em.GetComponentData<LocalTransform>(e).Position, card.Radius,
                         em.GetComponentData<FactionTag>(e).Value, hostile: true);
                     if (near.Length < need) continue;
@@ -110,7 +110,7 @@ namespace TheWaningBorder.Entities
     }
 
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateBefore(typeof(TheWaningBorder.Systems.Navigation.UnitIntegratorSystem))]
+    [UpdateBefore(typeof(TheWaningBorder.Navigation.UnitIntegratorSystem))]
     public partial struct LaunchSystem : ISystem
     {
         public void OnUpdate(ref SystemState state)
@@ -152,12 +152,12 @@ namespace TheWaningBorder.Entities
                     // Shardbound Fury's slam is a spell hit (docs/Design/Spells.md).
                     // The victim was hostile when thrown; friendlyFire keeps a
                     // unit converted mid-flight from landing unharmed.
-                    TheWaningBorder.Systems.Combat.SpellDamage.Apply(
+                    TheWaningBorder.Combat.SpellDamage.Apply(
                         em, e, hit.LandDamage, hit.DamageKind, hit.Source, friendlyFire: true);
                     continue;
                 }
                 // Shield points are hit points (Combat_Pacing.md): spend them first.
-                int left = TheWaningBorder.Systems.Combat.ShieldDamage.Absorb(em, e, hit.LandDamage);
+                int left = TheWaningBorder.Combat.ShieldDamage.Absorb(em, e, hit.LandDamage);
                 var h = em.GetComponentData<Health>(e);
                 h.Value = math.max(0, h.Value - left);
                 em.SetComponentData(e, h);

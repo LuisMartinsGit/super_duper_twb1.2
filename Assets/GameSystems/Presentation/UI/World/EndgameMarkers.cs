@@ -148,7 +148,7 @@ namespace TheWaningBorder.UI.World
             for (int i = 0; i < unitEnts.Length; i++)
             {
                 if (unitFacs[i].Value != me) continue;
-                if (!TheWaningBorder.Systems.World.TerritoryClaimSystem.CountsForClaim(em, unitEnts[i])) continue;
+                if (!TheWaningBorder.World.TerritoryClaimSystem.CountsForClaim(em, unitEnts[i])) continue;
                 int t = RegionMap.RegionAt(unitXfs[i].Position.x, unitXfs[i].Position.z);
                 if (t != RegionMap.None) _myTerritories.Add(t);
             }
@@ -161,7 +161,7 @@ namespace TheWaningBorder.UI.World
                 if (!IsEnemy(me, f)) continue;
                 var e = unitEnts[i];
                 bool worker = em.HasComponent<CanBuild>(e);
-                if (!worker && !TheWaningBorder.Systems.World.TerritoryClaimSystem.CountsForClaim(em, e)) continue;
+                if (!worker && !TheWaningBorder.World.TerritoryClaimSystem.CountsForClaim(em, e)) continue;
                 if (worker && em.HasComponent<Health>(e) && em.GetComponentData<Health>(e).Value <= 0) continue;
                 if (!Inside(me, unitXfs[i].Position)) continue;
                 _targets.Add(new Target { Entity = e, Structure = worker, Color = FactionColors.Get(f) });
@@ -219,7 +219,7 @@ namespace TheWaningBorder.UI.World
         {
             int t = RegionMap.RegionAt(p.x, p.z);
             if (t == RegionMap.None || !_myTerritories.Contains(t)) return false;
-            return TheWaningBorder.Systems.Visibility.FogOfWarSystem.IsRevealedToFaction(me, p);
+            return TheWaningBorder.World.FogOfWar.FogOfWarSystem.IsRevealedToFaction(me, p);
         }
 
         // ── Drawing ─────────────────────────────────────────────────────

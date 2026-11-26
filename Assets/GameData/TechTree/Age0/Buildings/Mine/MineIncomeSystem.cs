@@ -22,7 +22,7 @@ using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Economy
+namespace TheWaningBorder.Economy
 {
     public static class MineConstants
     {

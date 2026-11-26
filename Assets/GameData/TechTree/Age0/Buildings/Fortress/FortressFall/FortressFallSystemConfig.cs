@@ -1,7 +1,7 @@
 using UnityEngine;
 using TheWaningBorder.Core.Settings;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     /// <summary>
     /// Tuning numbers for <see cref="FortressFallSystem"/>: how hard the one

@@ -28,7 +28,7 @@ using UnityEngine.UI;
 using TheWaningBorder.Core.Config;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Rendering;
-using TheWaningBorder.Systems.Audio;
+using TheWaningBorder.Audio;
 
 namespace TheWaningBorder.UI.Menus.Panels
 {

@@ -711,7 +711,7 @@ namespace TheWaningBorder.UI.Data
                         ShownWhenLocked = lockReason != null && !eraLocked,
                         Icon = GetBuildingIcon(building.id, factionCulture,
                             factionCulture == Cultures.None || em.Equals(default(EntityManager)) ? 0
-                                : TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, faction, building.id))
+                                : TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, faction, building.id))
                     });
                 }
             }
@@ -754,7 +754,7 @@ namespace TheWaningBorder.UI.Data
         /// a culture this edition ships (the executor re-checks).</summary>
         private static bool LandmarkAvailable(string id)
         {
-            byte c = TheWaningBorder.Systems.Work.LandmarkAgeUp.CultureOf(id);
+            byte c = TheWaningBorder.Work.LandmarkAgeUp.CultureOf(id);
             return c != Cultures.None && !CultureConfig.IsComingSoon(c)
                 && TheWaningBorder.Tutorial.TutorialMissionState.AllowsBuilding(id);
         }

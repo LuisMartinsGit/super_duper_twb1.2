@@ -31,7 +31,7 @@ using Unity.Collections;
 using Unity.Entities;
 using TheWaningBorder.Abilities;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     /// <summary>Marks a building whose transient components are in place.</summary>
     public struct BuildingTransientsSeeded : IComponentData { }

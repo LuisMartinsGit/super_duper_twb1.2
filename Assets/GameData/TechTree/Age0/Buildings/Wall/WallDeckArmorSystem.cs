@@ -25,7 +25,7 @@ public struct WallDeckArmor : IComponentData
     public int Applied;
 }
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(LayeredMoveSystem))]

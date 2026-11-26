@@ -1,7 +1,7 @@
 using UnityEngine;
 using TheWaningBorder.Core.Settings;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     /// <summary>
     /// Numbers for <see cref="ReliquaryHelper"/>, the Reliquary's three

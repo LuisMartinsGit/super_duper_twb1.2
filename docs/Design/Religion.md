@@ -241,7 +241,7 @@ Sects.md.
 ## 5. Knobs
 
 All but two live in the religion config,
-`Assets/Scripts/Economy/FactionReligionPoints.asset`
+`Assets/GameSystems/Economy/FactionReligionPoints.asset`
 (`FactionReligionPointsConfig`):
 
 `ptsCrystalling`, `ptsVeilstinger`, `ptsGodsplinter`, `templeSecondsPerPoint`,

@@ -39,11 +39,11 @@ doc. No misleading numbers in source — code reads as authoritative for the
 
 | File | Symbol | Currently | Should be |
 |---|---|---|---|
-| [BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs) | Hall `DefaultLoS` | 35 | 24 |
-| [BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs) | Barracks `DefaultHP` / `DefaultLoS` | 600 / 14 | 800 / 18 |
-| [Swordsman.cs](../../../Assets/Scripts/Entities/Units/Swordsman.cs) | `DefaultSpeed` | 3.5 | 5.5 |
-| [Sentinel.cs](../../../Assets/Scripts/Entities/Units/Sentinel.cs) | `DefaultSpeed` | 3.2 | 5.0 |
-| [WarboarRider.cs](../../../Assets/Scripts/Entities/Units/WarboarRider.cs) | `DefaultHP` / `DefaultDamage` / `DefaultSpeed` | 200 / 20 / 5.8 | 160 / 16 / 7.0 |
+| [BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs) | Hall `DefaultLoS` | 35 | 24 |
+| [BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs) | Barracks `DefaultHP` / `DefaultLoS` | 600 / 14 | 800 / 18 |
+| [Swordsman.cs](../../../Assets/GameSystems/Entities/Units/Swordsman.cs) | `DefaultSpeed` | 3.5 | 5.5 |
+| [Sentinel.cs](../../../Assets/GameSystems/Entities/Units/Sentinel.cs) | `DefaultSpeed` | 3.2 | 5.0 |
+| [WarboarRider.cs](../../../Assets/GameSystems/Entities/Units/WarboarRider.cs) | `DefaultHP` / `DefaultDamage` / `DefaultSpeed` | 200 / 20 / 5.8 | 160 / 16 / 7.0 |
 
 ### TechTree.json → match doc
 

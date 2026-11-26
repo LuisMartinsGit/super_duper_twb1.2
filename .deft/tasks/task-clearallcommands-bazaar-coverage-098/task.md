@@ -20,11 +20,11 @@ deft:
 
 Spun out from [task-082 §C.4](../task-profound-code-review-082/task.md#L1035).
 `CommandHelper.ClearAllCommands` at
-[CommandRouter.cs:930](../../../Assets/Scripts/Core/Commands/CommandRouter.cs#L930)
+[CommandRouter.cs:930](../../../Assets/GameSystems/Core/Commands/CommandRouter.cs#L930)
 clears 21 different command components when a new command is issued on an
 entity. But it does NOT clear `BazaarPackCommand` / `BazaarUnpackCommand`
 declared at
-[RunaiTradeComponents.cs:112](../../../Assets/Scripts/Core/Components/RunaiTradeComponents.cs#L112).
+[RunaiTradeComponents.cs:112](../../../Assets/GameSystems/Core/Components/RunaiTradeComponents.cs#L112).
 
 Issuing any other command on a Bazaar wagon mid-pack leaves the pack
 command attached — the entity would re-pack on the next BazaarPackSystem

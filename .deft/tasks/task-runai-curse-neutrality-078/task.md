@@ -60,7 +60,7 @@ incentivizing the across-map caravan / trader-warrior style.
 ### Phase 1: Tech + component
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
 new `Core/Components/FactionCurseAggroModifier.cs`,
-[ResearchSystem.cs](../../../Assets/Scripts/Systems/Research/ResearchSystem.cs).
+[ResearchSystem.cs](../../../Assets/GameSystems/Research/ResearchSystem.cs).
 **Estimated effort:** Small
 
 ### Phase 2: Aggro picker hook

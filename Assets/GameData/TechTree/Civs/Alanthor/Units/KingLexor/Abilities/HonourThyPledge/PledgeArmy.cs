@@ -124,7 +124,7 @@ namespace TheWaningBorder.Entities
                 float angle = i * BannerAngleStep;
                 float r = SpawnRing + (i / BannersPerRing) * BannerRingGap;
                 var want = new float3(origin.x + math.cos(angle) * r, 0f, origin.z + math.sin(angle) * r);
-                TheWaningBorder.Systems.Navigation.NavGridQuery.SnapToWalkable(want, out float3 pos, out bool ok);
+                TheWaningBorder.Navigation.NavGridQuery.SnapToWalkable(want, out float3 pos, out bool ok);
                 if (!ok) pos = origin;
                 pos.y = TerrainUtility.GetHeight(pos.x, pos.z);
                 Entity e = UnitFactory.Create(em, i >= total - archers ? ArcherId : SwordsmanId, pos, faction);

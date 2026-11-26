@@ -679,7 +679,7 @@ namespace TheWaningBorder.AI
                 {
                     if (!TerritoryOwnership.IsClaimed(r)) continue;
                     // Cut-off ground is wearing down: no new trainer there.
-                    if (!TheWaningBorder.Systems.World.TerritoryClaimSystem.IsConnected(r, faction)) continue;
+                    if (!TheWaningBorder.World.TerritoryClaimSystem.IsConnected(r, faction)) continue;
                     // Its own resources, Fortress and towers come first (steps 1-3).
                     if (steps[r] != 0 && steps[r] < StepProduction) continue;
                 }

@@ -34,18 +34,18 @@ Wall system rework (BFME2-style hub/segment/gate for Alanthor): docs canonicalis
   - `docs/Design/Age_1_Alanthor.md` — new `## Wall System (BFME2 hub-and-segment)` section; old `Gatherer's Hut → wall-segment anchor` section marked superseded; 16 open design questions resolved (canonical or PLAYTEST PLACEHOLDER defaults).
   - `docs/Design/Overview.md` — age-up transform table row rewritten to match player-choice mechanic.
 - **Phase 2 — Per-hut age-up choice UI**
-  - New: `Assets/Scripts/Core/Commands/CommandTypes/ConvertHutCommand.cs`, `Assets/Scripts/Systems/Buildings/HutConversionSystem.cs`.
-  - Modified: `Assets/Scripts/Core/Components/BuildingComponents.cs` (+3 types), `Assets/Scripts/Core/Commands/CommandRouter.cs`, `Assets/Scripts/Core/Commands/CommandRouter.LockstepQueue.cs`, `Assets/Scripts/Core/Multiplayer/LockstepTypes.cs` (`ConvertHut = 21`), `Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs`, `Assets/Scripts/Systems/Work/AgeUpSystem.cs`, `Assets/Scripts/UI/Panels/EntityExtractors.cs`, `Assets/Scripts/UI/Common/UITypes.cs`, `Assets/Scripts/UI/Web/HudBridge.cs`, `HudFrontend/src/components/Actions.jsx`, `Assets/StreamingAssets/HUD/hud.js` + `hud.css` (rebuilt).
+  - New: `Assets/GameSystems/Core/Commands/CommandTypes/ConvertHutCommand.cs`, `Assets/Scripts/Systems/Buildings/HutConversionSystem.cs`.
+  - Modified: `Assets/GameSystems/Core/Components/BuildingComponents.cs` (+3 types), `Assets/GameSystems/Core/Commands/CommandRouter.cs`, `Assets/GameSystems/Core/Commands/CommandRouter.LockstepQueue.cs`, `Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs` (`ConvertHut = 21`), `Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs`, `Assets/GameSystems/Work/AgeUpSystem.cs`, `Assets/Scripts/UI/Panels/EntityExtractors.cs`, `Assets/Scripts/UI/Common/UITypes.cs`, `Assets/Scripts/UI/Web/HudBridge.cs`, `HudFrontend/src/components/Actions.jsx`, `Assets/StreamingAssets/HUD/hud.js` + `hud.css` (rebuilt).
 - **Phase 3 — Builder UI contract**
   - Modified: `Assets/Scripts/UI/Panels/EntityExtractors.cs` (boot assert), `Assets/Scripts/UI/Panels/BuildCommandPannel.cs` (contract comment), `HudFrontend/src/components/Actions.jsx` (`Wall Hub` label + hint), `Assets/StreamingAssets/HUD/hud.js` + `hud.css` (rebuilt).
 - **Phase 4 — WallAutoSegmentSystem**
   - New: `Assets/Scripts/Systems/Buildings/WallAutoSegmentSystem.cs`.
-  - Modified: `Assets/Scripts/Entities/Buildings/AlanthorWall.cs` (`AreHubsConnected` helper; `NetworkedEntity` on segments + instances for lockstep addressing).
+  - Modified: `Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` (`AreHubsConnected` helper; `NetworkedEntity` on segments + instances for lockstep addressing).
 - **Phase 5 — 5-instance gate region**
-  - Modified: `Assets/Scripts/Core/Components/BuildingComponents.cs` (+5 types: `WallGateRegionTag`, `WallGateGroup`, `WallInstancePreviewTag`, `WallSegmentFocus`, `WallSegmentUpgradeState`), `Assets/Scripts/Entities/Buildings/AlanthorWall.cs` (`PickGateRegionInstances`), `Assets/Scripts/Systems/Buildings/WallUpgradeSystem.cs` (Loop 2 segment-level), `Assets/Scripts/Systems/Buildings/WallGatePassabilitySystem.cs` (`RegionDetectRadius = 6.0`), `Assets/Scripts/UI/Panels/EntityExtractors.cs` (segment-aggregate HP override).
+  - Modified: `Assets/GameSystems/Core/Components/BuildingComponents.cs` (+5 types: `WallGateRegionTag`, `WallGateGroup`, `WallInstancePreviewTag`, `WallSegmentFocus`, `WallSegmentUpgradeState`), `Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` (`PickGateRegionInstances`), `Assets/Scripts/Systems/Buildings/WallUpgradeSystem.cs` (Loop 2 segment-level), `Assets/Scripts/Systems/Buildings/WallGatePassabilitySystem.cs` (`RegionDetectRadius = 6.0`), `Assets/Scripts/UI/Panels/EntityExtractors.cs` (segment-aggregate HP override).
 - **Phase 6 — Live UI click wiring + hover preview**
-  - New: `Assets/Scripts/Core/Commands/CommandTypes/ConvertSegmentToGateCommand.cs`.
-  - Modified: `Assets/Scripts/Core/Commands/CommandRouter.cs`, `Assets/Scripts/Core/Commands/CommandRouter.LockstepQueue.cs`, `Assets/Scripts/Core/Multiplayer/LockstepTypes.cs` (`ConvertSegmentToGate = 22`), `Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs`, `Assets/UI/Scripts/Regions/ActionPanelRegion.cs` (also filled Phase 2's `GathererHutAgeUpChoice` dispatch gap), `Assets/Scripts/UI/Web/HudBridge.cs` (`actions:convertWallSegmentToGate`, `wall:previewGate`), `Assets/Scripts/UI/Panels/EntityExtractors.cs` (wall-instance action payload), `HudFrontend/src/components/Actions.jsx`, `HudFrontend/src/components/Selection.jsx`, `Assets/StreamingAssets/HUD/hud.js` + `hud.css` (rebuilt).
+  - New: `Assets/GameSystems/Core/Commands/CommandTypes/ConvertSegmentToGateCommand.cs`.
+  - Modified: `Assets/GameSystems/Core/Commands/CommandRouter.cs`, `Assets/GameSystems/Core/Commands/CommandRouter.LockstepQueue.cs`, `Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs` (`ConvertSegmentToGate = 22`), `Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs`, `Assets/UI/Scripts/Regions/ActionPanelRegion.cs` (also filled Phase 2's `GathererHutAgeUpChoice` dispatch gap), `Assets/Scripts/UI/Web/HudBridge.cs` (`actions:convertWallSegmentToGate`, `wall:previewGate`), `Assets/Scripts/UI/Panels/EntityExtractors.cs` (wall-instance action payload), `HudFrontend/src/components/Actions.jsx`, `HudFrontend/src/components/Selection.jsx`, `Assets/StreamingAssets/HUD/hud.js` + `hud.css` (rebuilt).
 - **Phase 7 — Pathfinding + AI safety + scenario test**
   - Modified: `Assets/Scripts/AI/SimpleAISystem.cs` (string-id entry guard in `TryBuildBuilding` rejecting `Alanthor_Wall` / `Alanthor_WallTower` / `Alanthor_WallGate`), `Assets/Scripts/AI/Managers/AIEconomyManager.cs` (task-109 marker comment over dead `BuildAlanthorWalls`), `Assets/Scripts/Bootstrap/ScenarioSetup.cs` (new `SeedFiveWideGateOnSegment` helper seeds a 5-wide Red gate while Blue keeps its legacy 1-instance gate for backward-compat).
 
@@ -95,14 +95,14 @@ re-asserted (after seeing the current behaviour) that walls should follow
 hubs**; segments materialise automatically between hubs that are within
 range; and segments can be **converted into gates (5-segment-wide) or
 towers** through a per-segment UI action. The current implementation is
-**80% there architecturally** (see [AlanthorWall.cs](../../../Assets/Scripts/Entities/Buildings/AlanthorWall.cs)
+**80% there architecturally** (see [AlanthorWall.cs](../../../Assets/GameSystems/Entities/Buildings/AlanthorWall.cs)
 already models Hub → Segment → Instance and [WallUpgradeSystem.cs](../../../Assets/Scripts/Systems/Buildings/WallUpgradeSystem.cs)
 already converts an instance into a Tower or Gate) **but four design-level
 gaps remain**:
 
 1. **Item 7** — Alanthor Gatherer's Huts have no age-up conversion path.
    The hut transform code is still a stub
-   ([AgeUpSystem.cs:169-186](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs#L169))
+   ([AgeUpSystem.cs:169-186](../../../Assets/GameSystems/Work/AgeUpSystem.cs#L169))
    from task-066 Phase 1. Design says the hut should offer a player choice
    to **convert to Watch Tower or Wall Hub**.
 2. **Item 8** — The builder UI exposes `Alanthor_Wall` (the hub),
@@ -157,7 +157,7 @@ That section is **superseded** and must be rewritten as part of Phase 1.
   for retroactive (move hub into range of another) and recovery (hub
   destroyed, rebuilt) flows.
 - **Wall economy is finally reachable.** The
-  [WallEnclosureIncomeSystem](../../../Assets/Scripts/Economy/WallEnclosureIncomeSystem.cs)
+  [WallEnclosureIncomeSystem](../../../Assets/GameSystems/Economy/WallEnclosureIncomeSystem.cs)
   already computes closed-loop area income from hub adjacency. The rework
   closes the loop on usability — players can actually build closed
   compartments without micromanaging segment placement.
@@ -198,7 +198,7 @@ That section is **superseded** and must be rewritten as part of Phase 1.
   construction (`UnderConstruction` removed), and (c) when a destroyed
   hub is rebuilt nearby. The segment auto-spawns the correct number of
   wall instances along its length, identical to the existing
-  [AlanthorWall.SpawnInstances](../../../Assets/Scripts/Entities/Buildings/AlanthorWall.cs#L158)
+  [AlanthorWall.SpawnInstances](../../../Assets/GameSystems/Entities/Buildings/AlanthorWall.cs#L158)
   flow.
 - **R5** — A segment can be **converted into a Gate** via per-segment UI.
   The gate spans **5 wall instances** (the centre instance + 2 on each
@@ -216,7 +216,7 @@ That section is **superseded** and must be rewritten as part of Phase 1.
   individual instances (today the action is exposed per-instance).
 - **R7** — Pathfinding integrates correctly with the new layout:
   (a) wall hubs and wall instances block the
-  [PassabilityGrid](../../../Assets/Scripts/World/Terrain/PassabilityGrid.cs);
+  [PassabilityGrid](../../../Assets/GameSystems/World/Terrain/PassabilityGrid.cs);
   (b) gates block when closed and unblock when a friendly unit is
   within `FriendlyDetectRadius` (existing
   [WallGatePassabilitySystem](../../../Assets/Scripts/Systems/Buildings/WallGatePassabilitySystem.cs)
@@ -227,7 +227,7 @@ That section is **superseded** and must be rewritten as part of Phase 1.
   cannot build wall hubs (existing culture-gating in
   [EntityExtractors.cs:889-907](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs#L889)).
   The age-up hut-transform stubs for Runai and Feraldis
-  ([AgeUpSystem.cs:169-186](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs#L169))
+  ([AgeUpSystem.cs:169-186](../../../Assets/GameSystems/Work/AgeUpSystem.cs#L169))
   remain untouched — task-066 / task-067 own those branches.
 - **R9** — **AI integration is in scope, minimally.** [SimpleAISystem](../../../Assets/Scripts/AI/SimpleAISystem.cs)
   must not crash or stall when its faction is Alanthor and a wall hub is
@@ -289,7 +289,7 @@ That section is **superseded** and must be rewritten as part of Phase 1.
       also within range of A.
 - [x] Place 4 Wall Hubs forming a square inside `MaxAutoSegmentDistance`
       neighbour-wise. Closed compartment is detected by
-      [WallEnclosureIncomeSystem](../../../Assets/Scripts/Economy/WallEnclosureIncomeSystem.cs)
+      [WallEnclosureIncomeSystem](../../../Assets/GameSystems/Economy/WallEnclosureIncomeSystem.cs)
       and Alanthor faction starts earning supplies from the enclosed
       area (existing behaviour, verify still works after rework).
 - [x] Select a wall segment (clicking any instance in a segment selects
@@ -345,7 +345,7 @@ enough to warrant its own doc.
 
 ### Phase 2: Per-hut age-up choice UI (Wall Hub / Watch Tower)
 **Scope:** Implement Item 7. Replace the
-[AgeUpSystem TransformGathererHutsForCulture](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs#L169)
+[AgeUpSystem TransformGathererHutsForCulture](../../../Assets/GameSystems/Work/AgeUpSystem.cs#L169)
 stub for the Alanthor branch with a system that adds a
 `GathererHutAgeUpChoice` marker component to each owned hut. Add a UI
 extractor for that marker that surfaces a 2-button action cluster
@@ -355,13 +355,13 @@ extractor for that marker that surfaces a 2-button action cluster
 to spend the conversion cost, destroy the hut entity, and spawn the
 chosen building (via `AlanthorWall.CreateHub` or
 `BuildingFactory.CreateAlanthorTower`) at the hut's position.
-**Files:** `Assets/Scripts/Systems/Work/AgeUpSystem.cs`,
-`Assets/Scripts/Core/Components/BuildingComponents.cs` (new marker
+**Files:** `Assets/GameSystems/Work/AgeUpSystem.cs`,
+`Assets/GameSystems/Core/Components/BuildingComponents.cs` (new marker
 component), `Assets/Scripts/UI/Panels/EntityExtractors.cs` (new
 `ActionType.GathererHutAgeUpChoice`),
 `Assets/Scripts/UI/Common/UITypes.cs` (new enum value),
 `Assets/UI/Scripts/Regions/ActionPanelRegion.cs` (click dispatch),
-`Assets/Scripts/Entities/Buildings/AlanthorWall.cs` (helper to
+`Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` (helper to
 swap-in-place if needed).
 **Estimated effort:** Medium
 
@@ -387,11 +387,11 @@ cases — verify and comment).
 (check `WallHubLink` buffer), and creates segments for them via
 `AlanthorWall.CreateSegment`. Uses the snapshot-then-mutate pattern
 documented in `.deft/memory/project-facts.md`. Verifies that
-[WallEnclosureIncomeSystem](../../../Assets/Scripts/Economy/WallEnclosureIncomeSystem.cs)
+[WallEnclosureIncomeSystem](../../../Assets/GameSystems/Economy/WallEnclosureIncomeSystem.cs)
 correctly re-detects compartments after the new segments form.
 **Files:** `Assets/Scripts/Systems/Buildings/WallAutoSegmentSystem.cs`
 (new), possible tweak to
-`Assets/Scripts/Entities/Buildings/AlanthorWall.cs` (expose a guard
+`Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` (expose a guard
 helper `AreHubsConnected(em, hubA, hubB)`).
 **Estimated effort:** Medium
 
@@ -411,8 +411,8 @@ Open Q6). Update the segment-level visual: gate instances use
 presentations form the "open gate" look.
 **Files:** `Assets/Scripts/Systems/Buildings/WallUpgradeSystem.cs`,
 `Assets/Scripts/Systems/Buildings/WallGatePassabilitySystem.cs`,
-`Assets/Scripts/Core/Components/BuildingComponents.cs`,
-`Assets/Scripts/Entities/Buildings/AlanthorWall.cs` (helper to pick
+`Assets/GameSystems/Core/Components/BuildingComponents.cs`,
+`Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` (helper to pick
 the centre 5).
 **Estimated effort:** Medium
 
@@ -458,9 +458,9 @@ and document.
 `Assets/Scripts/AI/SimpleAISystem.cs`,
 `Assets/Scripts/AI/Managers/AIEconomyManager.cs` (clarifying comment
 only if no behaviour change),
-`Assets/Scripts/World/Terrain/PassabilityGrid.cs` (verify, likely no
+`Assets/GameSystems/World/Terrain/PassabilityGrid.cs` (verify, likely no
 change),
-`Assets/Scripts/Systems/Movement/NavMeshManager.cs` (verify rebake
+`Assets/GameSystems/Navigation/Movement/NavMeshManager.cs` (verify rebake
 triggers for 5-wide gate state changes).
 **Estimated effort:** Medium
 
@@ -482,8 +482,8 @@ cannot autopilot through ambiguity here.
    is it capped to a fixed N regardless of hub spacing? Current is
    linear-uncapped (modulo the InstanceSpacing). Keep, or cap?
 3. **HP / cost balance values** — currently:
-   - Hub HP **600**, cost **50 S + 20 I** ([AlanthorWall.cs:36](../../../Assets/Scripts/Entities/Buildings/AlanthorWall.cs#L36),
-     [BuildCosts.cs:63](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs#L63))
+   - Hub HP **600**, cost **50 S + 20 I** ([AlanthorWall.cs:36](../../../Assets/GameSystems/Entities/Buildings/AlanthorWall.cs#L36),
+     [BuildCosts.cs:63](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs#L63))
    - Instance HP **200**, no separate cost (auto-spawn)
    - Tower (upgrade) HP **500**, cost **60 S + 30 I**
      ([WallUpgradeSystem.cs:43](../../../Assets/Scripts/Systems/Buildings/WallUpgradeSystem.cs#L43))
@@ -520,7 +520,7 @@ cannot autopilot through ambiguity here.
 9. **Visual identity of WallTower / WallGate prefabs** — the existing
    `Alanthor_WallTower` / `Alanthor_WallGate` TechTree entries
    ([TechTree.json:1329-1363](../../../Assets/Resources/TechTree.json#L1329))
-   and PresentationIDs 553 / 554 ([AlanthorWall.cs:23-24](../../../Assets/Scripts/Entities/Buildings/AlanthorWall.cs#L23))
+   and PresentationIDs 553 / 554 ([AlanthorWall.cs:23-24](../../../Assets/GameSystems/Entities/Buildings/AlanthorWall.cs#L23))
    target individual-instance prefabs. For the 5-wide gate, do we
    tile the existing single-gate prefab 5 times, or design a new
    wide-gate prefab? Recommend **tile existing for now**, design new
@@ -572,7 +572,7 @@ cannot autopilot through ambiguity here.
 - **AI placing hubs poorly.** Per Open Q8, AI builds no walls in this
   task. Out of risk.
 - **Compartment income with > 8 hubs.** The
-  [WallEnclosureIncomeSystem](../../../Assets/Scripts/Economy/WallEnclosureIncomeSystem.cs)
+  [WallEnclosureIncomeSystem](../../../Assets/GameSystems/Economy/WallEnclosureIncomeSystem.cs)
   cycle-finder is O(n) per hub. With a large auto-formed network (R4
   encourages denser networks), verify no performance regression at
   e.g. 30 hubs.
@@ -617,7 +617,7 @@ cannot autopilot through ambiguity here.
 
 ## Technical Notes
 
-- **Existing components** (in [BuildingComponents.cs:77-170](../../../Assets/Scripts/Core/Components/BuildingComponents.cs#L77)):
+- **Existing components** (in [BuildingComponents.cs:77-170](../../../Assets/GameSystems/Core/Components/BuildingComponents.cs#L77)):
   `WallTag`, `WallHubTag`, `WallSegmentTag`, `WallInstanceTag`,
   `WallTowerTag`, `WallGateTag`, `WallConnection`, `WallHubLink`
   (buffer), `WallInstanceRef` (buffer), `WallInstanceParent`,
@@ -626,13 +626,13 @@ cannot autopilot through ambiguity here.
   add: `GathererHutAgeUpChoice` (Phase 2 marker), possibly
   `WallGateGroup` (Phase 5 per Open Q6).
 - **Existing systems** (under `Assets/Scripts/Systems/Buildings/` and
-  `Assets/Scripts/Economy/`): `WallUpgradeSystem`,
+  `Assets/GameSystems/Economy/`): `WallUpgradeSystem`,
   `WallGatePassabilitySystem`, `WallSegmentCleanupSystem`,
   `WallEnclosureIncomeSystem`. New: `WallAutoSegmentSystem` (Phase 4).
 - **Namespace convention** per `.deft/memory/project-facts.md`:
   systems live under `TheWaningBorder.Systems.Buildings` (note the
   plural). New components go in the **global namespace** under
-  `Assets/Scripts/Core/Components/`. Follow the snapshot-then-mutate
+  `Assets/GameSystems/Core/Components/`. Follow the snapshot-then-mutate
   ECB pattern; the `WallSegmentCleanupSystem` is a good template.
 - **UI flow** per `.deft/memory/project-facts.md`: live entity UI runs
   through `HudFrontend/src/` + `HudBridge.cs` JSON topics; **do NOT
@@ -652,7 +652,7 @@ cannot autopilot through ambiguity here.
   partial file ([Assets/Scripts/Presentation/PresentationSpawnSystem.Walls.cs](../../../Assets/Scripts/Presentation/PresentationSpawnSystem.Walls.cs))
   — Phase 5 may need to extend it for the 5-wide gate visual story.
 - **NavMesh** rebakes when buildings change
-  ([NavMeshManager.cs](../../../Assets/Scripts/Systems/Movement/NavMeshManager.cs)).
+  ([NavMeshManager.cs](../../../Assets/GameSystems/Navigation/Movement/NavMeshManager.cs)).
   5-wide gate open/close transitions must trigger appropriate rebakes —
   the existing `WallGatePassabilitySystem` already only updates
   `PassabilityGrid`, not NavMesh; the comment at line 100-103 of that
@@ -971,7 +971,7 @@ system before code starts. Phase 1 is docs-only and produces no C# artifacts.
 
 ### Cross-cutting conventions
 
-- **Components** (global namespace, `Assets/Scripts/Core/Components/BuildingComponents.cs`):
+- **Components** (global namespace, `Assets/GameSystems/Core/Components/BuildingComponents.cs`):
   - Marker / tag-only components use the `XxxTag` suffix and an empty struct body.
   - Stateful components use the `XxxState` suffix.
   - Group identifiers carry the leader-entity (`Entity Leader`) rather than an
@@ -1017,7 +1017,7 @@ system before code starts. Phase 1 is docs-only and produces no C# artifacts.
 
 Implements R2 + AC "hut shows two buttons" + UX spec §A.
 
-**New components** (append to `Assets/Scripts/Core/Components/BuildingComponents.cs`
+**New components** (append to `Assets/GameSystems/Core/Components/BuildingComponents.cs`
 under a new `// ==================== Hut Age-Up Choice ====================`
 banner near the existing wall section):
 
@@ -1044,7 +1044,7 @@ public struct GathererHutConverting : IComponentData
 }
 ```
 
-**AgeUpSystem change** (`Assets/Scripts/Systems/Work/AgeUpSystem.cs` lines 169-186):
+**AgeUpSystem change** (`Assets/GameSystems/Work/AgeUpSystem.cs` lines 169-186):
 
 Replace the empty `TransformGathererHutsForCulture` body. New behaviour:
 
@@ -1106,7 +1106,7 @@ existing factory convention, and it is safe **after** the ECB playback
 because the snapshot list is already disposed-of by then (no live buffer
 handles). Both factories already issue `em.CreateEntity` synchronously.
 
-**`ConvertHutCommand` triad** (`Assets/Scripts/Core/Commands/CommandTypes/ConvertHutCommand.cs`, new file):
+**`ConvertHutCommand` triad** (`Assets/GameSystems/Core/Commands/CommandTypes/ConvertHutCommand.cs`, new file):
 
 ```csharp
 namespace TheWaningBorder.Core.Commands.Types
@@ -1132,7 +1132,7 @@ Execute logic:
 - `em.AddComponentData(hut, new GathererHutConverting { Target = target, Duration = d, Remaining = d });`
 - Return true.
 
-**Router** (`Assets/Scripts/Core/Commands/CommandRouter.cs`, append after `IssueCancelTrain`):
+**Router** (`Assets/GameSystems/Core/Commands/CommandRouter.cs`, append after `IssueCancelTrain`):
 
 ```csharp
 public static void IssueConvertHut(EntityManager em, Entity hut, HutConversionTarget target,
@@ -1149,7 +1149,7 @@ public static void IssueConvertHut(EntityManager em, Entity hut, HutConversionTa
 }
 ```
 
-**Lockstep partial** (`Assets/Scripts/Core/Commands/CommandRouter.LockstepQueue.cs`):
+**Lockstep partial** (`Assets/GameSystems/Core/Commands/CommandRouter.LockstepQueue.cs`):
 
 ```csharp
 private static void QueueConvertHutForLockstep(EntityManager em, Entity hut, HutConversionTarget target)
@@ -1165,10 +1165,10 @@ private static void QueueConvertHutForLockstep(EntityManager em, Entity hut, Hut
 }
 ```
 
-**Lockstep enum slot** (`Assets/Scripts/Core/Multiplayer/LockstepTypes.cs`):
+**Lockstep enum slot** (`Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs`):
 add `ConvertHut = 21,` after `CancelTrain = 20`.
 
-**Lockstep dispatcher** (`Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs`, in `ExecuteCommand`, after the `CancelTrain` case):
+**Lockstep dispatcher** (`Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs`, in `ExecuteCommand`, after the `CancelTrain` case):
 
 ```csharp
 case LockstepCommandType.ConvertHut:
@@ -1223,13 +1223,13 @@ case ActionType.GathererHutAgeUpChoice:
 Add a `TitleFor(ActionType.GathererHutAgeUpChoice) → "CONVERT"` entry.
 
 **Files touched in Phase 2** (full list for release-gate verification):
-- `Assets/Scripts/Core/Components/BuildingComponents.cs` — 3 new types
-- `Assets/Scripts/Core/Multiplayer/LockstepTypes.cs` — enum slot 21
-- `Assets/Scripts/Core/Commands/CommandTypes/ConvertHutCommand.cs` — NEW
-- `Assets/Scripts/Core/Commands/CommandRouter.cs` — `IssueConvertHut`
-- `Assets/Scripts/Core/Commands/CommandRouter.LockstepQueue.cs` — `QueueConvertHutForLockstep`
-- `Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs` — case
-- `Assets/Scripts/Systems/Work/AgeUpSystem.cs` — fill stub
+- `Assets/GameSystems/Core/Components/BuildingComponents.cs` — 3 new types
+- `Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs` — enum slot 21
+- `Assets/GameSystems/Core/Commands/CommandTypes/ConvertHutCommand.cs` — NEW
+- `Assets/GameSystems/Core/Commands/CommandRouter.cs` — `IssueConvertHut`
+- `Assets/GameSystems/Core/Commands/CommandRouter.LockstepQueue.cs` — `QueueConvertHutForLockstep`
+- `Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs` — case
+- `Assets/GameSystems/Work/AgeUpSystem.cs` — fill stub
 - `Assets/Scripts/Systems/Buildings/HutConversionSystem.cs` — NEW
 - `Assets/Scripts/UI/Common/UITypes.cs` — enum entry
 - `Assets/Scripts/UI/Panels/EntityExtractors.cs` — extractor branch + helper
@@ -1305,7 +1305,7 @@ Implements R4 cases (b) + (c) and R10 lockstep determinism. The chain-mode
 placement-time formation (R4 case a) already exists in
 `BuildCommandPannel.SpawnWallHub:679` and is untouched here.
 
-**New helper** (`Assets/Scripts/Entities/Buildings/AlanthorWall.cs`):
+**New helper** (`Assets/GameSystems/Entities/Buildings/AlanthorWall.cs`):
 
 ```csharp
 /// <summary>True if hubA already has a WallHubLink entry referencing hubB. O(N) on link buffer length.</summary>
@@ -1412,7 +1412,7 @@ later flags this hot, add a `_dirty: bool` flag set by a Cleanup-style
 sibling system that bumps when a `WallHubTag` is added/removed.
 
 **Files touched in Phase 4:**
-- `Assets/Scripts/Entities/Buildings/AlanthorWall.cs` — `AreHubsConnected` helper
+- `Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` — `AreHubsConnected` helper
 - `Assets/Scripts/Systems/Buildings/WallAutoSegmentSystem.cs` — NEW
 
 **Estimated effort:** Medium.
@@ -1425,7 +1425,7 @@ Implements R5 + AC "5-wide gate works" + UX spec §D. Extends
 `WallUpgradeSystem` to operate at the segment level (not per-instance) for
 gate conversions; tower upgrades remain per-instance unchanged.
 
-**New components** (`Assets/Scripts/Core/Components/BuildingComponents.cs`,
+**New components** (`Assets/GameSystems/Core/Components/BuildingComponents.cs`,
 append to the wall section):
 
 ```csharp
@@ -1586,10 +1586,10 @@ Phase 1 docs are canonical). The cost is read from
 at command-issue time (not per-instance).
 
 **Files touched in Phase 5:**
-- `Assets/Scripts/Core/Components/BuildingComponents.cs` — 5 new types
+- `Assets/GameSystems/Core/Components/BuildingComponents.cs` — 5 new types
 - `Assets/Scripts/Systems/Buildings/WallUpgradeSystem.cs` — segment loop
 - `Assets/Scripts/Systems/Buildings/WallGatePassabilitySystem.cs` — region radius
-- `Assets/Scripts/Entities/Buildings/AlanthorWall.cs` — `PickGateRegionInstances`
+- `Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` — `PickGateRegionInstances`
 
 **Estimated effort:** Medium.
 
@@ -1690,7 +1690,7 @@ case ActionType.WallInstanceUpgrade:
 
 (The tower path stays per-instance — only Gate is segment-level in Phase 5.)
 
-**`ConvertSegmentToGateCommand` triad** (`Assets/Scripts/Core/Commands/CommandTypes/ConvertSegmentToGateCommand.cs`, new):
+**`ConvertSegmentToGateCommand` triad** (`Assets/GameSystems/Core/Commands/CommandTypes/ConvertSegmentToGateCommand.cs`, new):
 
 ```csharp
 public struct ConvertSegmentToGateCommand : IComponentData
@@ -1839,12 +1839,12 @@ point is wherever the segment action cards are rendered. Implementer reads
 existing `actions:cancelTrain` shape at Selection.jsx:510 as the template.
 
 **Files touched in Phase 6:**
-- `Assets/Scripts/Core/Commands/CommandTypes/ConvertSegmentToGateCommand.cs` — NEW
-- `Assets/Scripts/Core/Commands/CommandRouter.cs` — `IssueConvertSegmentToGate`
-- `Assets/Scripts/Core/Commands/CommandRouter.LockstepQueue.cs` — Queue partial
-- `Assets/Scripts/Core/Multiplayer/LockstepTypes.cs` — slot 22
-- `Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs` — dispatcher case
-- `Assets/Scripts/Entities/Buildings/AlanthorWall.cs` — `NetworkedEntity` add on segment + instance (if not already in Phase 4)
+- `Assets/GameSystems/Core/Commands/CommandTypes/ConvertSegmentToGateCommand.cs` — NEW
+- `Assets/GameSystems/Core/Commands/CommandRouter.cs` — `IssueConvertSegmentToGate`
+- `Assets/GameSystems/Core/Commands/CommandRouter.LockstepQueue.cs` — Queue partial
+- `Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs` — slot 22
+- `Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs` — dispatcher case
+- `Assets/GameSystems/Entities/Buildings/AlanthorWall.cs` — `NetworkedEntity` add on segment + instance (if not already in Phase 4)
 - `Assets/Scripts/UI/Common/UITypes.cs` — FocusInstance / SegmentEntity fields on `EntityActionInfo`
 - `Assets/Scripts/UI/Panels/EntityExtractors.cs` — segment-resolve in WallInstanceUpgrade block + `BuildSegmentConversionActions`
 - `Assets/UI/Scripts/Regions/ActionPanelRegion.cs` — WallInstanceUpgrade dispatch case
@@ -1860,7 +1860,7 @@ existing `actions:cancelTrain` shape at Selection.jsx:510 as the template.
 Implements R7 + R9 + R10 verification. Mostly verification + targeted
 hardening; no new mechanical primitives.
 
-**PassabilityGrid integration** (`Assets/Scripts/World/Terrain/PassabilityGrid.cs`):
+**PassabilityGrid integration** (`Assets/GameSystems/World/Terrain/PassabilityGrid.cs`):
 
 Verification only — wall hubs and instances already block via
 `PassabilityBuildingSync` (touches every entity with `BuildingSize` +
@@ -1917,7 +1917,7 @@ same world-positions; both observe the same set of 6 auto-segments (4
 hub-pairs adjacent + 2 diagonals if within range). Document the test
 steps in the task review notes per existing AC.
 
-**NavMesh rebake** (`Assets/Scripts/Systems/Movement/NavMeshManager.cs`):
+**NavMesh rebake** (`Assets/GameSystems/Navigation/Movement/NavMeshManager.cs`):
 verify only — its existing rebake trigger fires when buildings are
 added/removed. The 5-wide gate's `WallGateTag` add (Phase 5) is an
 archetype change but the instance entity already existed — verify the
@@ -1929,7 +1929,7 @@ segment-loop completion path.
 - `Assets/Scripts/AI/SimpleAISystem.cs` — skip filters
 - `Assets/Scripts/AI/Managers/AIEconomyManager.cs` — comment only
 - `Assets/Scripts/Bootstrap/ScenarioSetup.cs` — seed a 5-wide gate in `SpawnWallSiege`
-- `Assets/Scripts/Systems/Movement/NavMeshManager.cs` — verify only, optional `MarkDirty` call
+- `Assets/GameSystems/Navigation/Movement/NavMeshManager.cs` — verify only, optional `MarkDirty` call
 
 **Estimated effort:** Medium.
 

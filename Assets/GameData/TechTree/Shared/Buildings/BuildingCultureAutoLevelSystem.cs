@@ -34,7 +34,7 @@ using TheWaningBorder.Core;
 using Unity.Entities;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(BuildingUpgradeSystem))]

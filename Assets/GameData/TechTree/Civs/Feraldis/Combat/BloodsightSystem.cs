@@ -63,7 +63,7 @@ namespace TheWaningBorder.Feraldis
                 {
                     if (!Alliances.AreHostile(fac, bf[b].Value)) continue;
                     if (math.distancesq(sx[s].Position.xz, bx[b].Position.xz) > r2) continue;
-                    TheWaningBorder.Systems.Sect.SectActivePowerHelper.SpawnReveal(em, fac, bx[b].Position, RevealRadius, Interval * 1.5f);
+                    TheWaningBorder.Sects.SectActivePowerHelper.SpawnReveal(em, fac, bx[b].Position, RevealRadius, Interval * 1.5f);
                 }
             }
         }

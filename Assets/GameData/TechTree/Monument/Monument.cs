@@ -279,7 +279,7 @@ namespace TheWaningBorder.Entities
             var pickup = ShardrootPickup.Create(em, at, RitualKind.ViolentExtraction, ShardrootState.ShardrootPower);
             em.AddComponent<ShardrootTag>(pickup);
             em.AddComponentData(pickup, default(ShardrootHidden));
-            TheWaningBorder.Systems.Border.ShardrootSystem.MakePersistent(em, pickup);
+            TheWaningBorder.Border.ShardrootSystem.MakePersistent(em, pickup);
             UnityEngine.Debug.Log($"[Shardroot] hidden at ({at.x:F0},{at.z:F0})");
         }
 
@@ -296,7 +296,7 @@ namespace TheWaningBorder.Entities
             for (int i = 1; i < halls.Length; i++)
                 if (hallFacs[i].Value < hallFacs[first].Value) first = i;
             var from = halls[first].Position;
-            if (!TheWaningBorder.Systems.Navigation.NavGridQuery.TryFloodWalkable(from.x, from.z, out var reach,
+            if (!TheWaningBorder.Navigation.NavGridQuery.TryFloodWalkable(from.x, from.z, out var reach,
                     out var origin, out float cell, out int width, out int height)) return false;
             using var units = QC_PassUnits.Get(em, QT_PassUnits).ToComponentDataArray<LocalTransform>(Allocator.Temp);
 
@@ -398,7 +398,7 @@ namespace TheWaningBorder.Entities
             string fog = "", known = "";
             for (int f = 0; f < GameSettings.TotalPlayers; f++)
             {
-                if (TheWaningBorder.Systems.Visibility.FogOfWarSystem.IsRevealedToFaction((Faction)f, at)) fog += (Faction)f + " ";
+                if (TheWaningBorder.World.FogOfWar.FogOfWarSystem.IsRevealedToFaction((Faction)f, at)) fog += (Faction)f + " ";
                 if ((knows & (1u << f)) != 0) known += (Faction)f + " ";
             }
             UnityEngine.Debug.Log($"[Shardroot] hidden at ({at.x:F0},{at.z:F0}); told: {(known == "" ? "nobody" : known)}; ground explored by: {(fog == "" ? "nobody" : fog)}");

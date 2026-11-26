@@ -976,7 +976,7 @@ from **closed compartments**. The player must connect anchors with
 ## 3.3 Alanthor-unique buildings
 
 > Cost source: all build costs in this section come from
-> [BuildCosts.cs](../../Assets/Scripts/Data/TechTree/BuildingCosts.cs)
+> [BuildCosts.cs](../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs)
 > (runtime authoritative).
 
 ### Royal Stable â€” *new* (Cataphract host)

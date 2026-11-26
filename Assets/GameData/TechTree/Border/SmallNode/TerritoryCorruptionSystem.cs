@@ -41,7 +41,7 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.World.Regions;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class TerritoryCorruptionSystem : SystemBase

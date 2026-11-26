@@ -18,9 +18,9 @@ using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Data;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(ProjectileSystem))]

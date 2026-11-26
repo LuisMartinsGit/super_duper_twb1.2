@@ -33,12 +33,12 @@ The Runai building roster in code conflates three separate concerns from
    `Runai_Raider` references it as `trainAt: "Grazing Grounds"` but the
    building doesn't exist.
 3. **Runai_Vault** ([TechTree.json:638-660](../../../Assets/Resources/TechTree.json#L638),
-   [BuildingFactory.cs:1130-1162](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L1130))
+   [BuildingFactory.cs:1130-1162](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L1130))
    is **retired** per doc §4.4 (line 1384) — Vault of Almiérra is Runai's
    only bank.
 4. **Runai_PackBazaar tech** + the **`PackAndMove`** ability on
    ThessarasBazaar are retired per doc §4.4 (line 1362, decision #8).
-   [BazaarPackSystem.cs](../../../Assets/Scripts/Systems/Work/BazaarPackSystem.cs)
+   [BazaarPackSystem.cs](../../../Assets/GameSystems/Work/BazaarPackSystem.cs)
    still fully implements pack/unpack.
 
 ## User Value
@@ -84,30 +84,30 @@ hangover).
 ### Phase 1: Split ThessarasBazaar from Trader's Hall
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json) (move
 training out of `ThessarasBazaar`; add `TradersHall` as the cultured-Hall
-entry); [BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs);
-[BuildingComponents.cs](../../../Assets/Scripts/Core/Components/BuildingComponents.cs)
+entry); [BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs);
+[BuildingComponents.cs](../../../Assets/GameSystems/Core/Components/BuildingComponents.cs)
 (new `TradersHallTag`).
 **Estimated effort:** Medium
 
 ### Phase 2: Add Grazing Grounds
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
-[BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs),
-[BuildingComponents.cs](../../../Assets/Scripts/Core/Components/BuildingComponents.cs),
+[BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs),
+[BuildingComponents.cs](../../../Assets/GameSystems/Core/Components/BuildingComponents.cs),
 [EntityExtractors.cs](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs)
 (BuildableBuildings).
 **Estimated effort:** Medium
 
 ### Phase 3: Retire Runai_Vault
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
-[BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs)
+[BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs)
 (remove `CreateRunaiVault` + `CreateRunaiVaultECB`), AI managers, web HUD
 Actions.jsx.
 **Estimated effort:** Small
 
 ### Phase 4: Retire PackBazaar tech + PackAndMove
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
-delete [BazaarPackSystem.cs](../../../Assets/Scripts/Systems/Work/BazaarPackSystem.cs)
-(unless consumed by task-066), delete [BazaarWagon.cs](../../../Assets/Scripts/Entities/Units/BazaarWagon.cs)
+delete [BazaarPackSystem.cs](../../../Assets/GameSystems/Work/BazaarPackSystem.cs)
+(unless consumed by task-066), delete [BazaarWagon.cs](../../../Assets/GameSystems/Entities/Units/BazaarWagon.cs)
 (same caveat).
 **Estimated effort:** Small
 

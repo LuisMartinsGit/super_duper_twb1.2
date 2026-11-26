@@ -21,7 +21,7 @@ using TheWaningBorder.Abilities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static class SectHeroAbilities
     {
@@ -176,7 +176,7 @@ namespace TheWaningBorder.Systems.Sect
                 if (FactionOf(em, allies[i]) != own) continue;
                 var lt = em.GetComponentData<LocalTransform>(allies[i]);
                 // Onto walkable ground, or not at all (Heroes.md §3).
-                TheWaningBorder.Systems.Navigation.NavGridQuery.SnapToWalkable(lt.Position + delta, out float3 landing, out bool ok);
+                TheWaningBorder.Navigation.NavGridQuery.SnapToWalkable(lt.Position + delta, out float3 landing, out bool ok);
                 if (!ok) continue;
                 landing.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(landing.x, landing.z);
                 lt.Position = landing;

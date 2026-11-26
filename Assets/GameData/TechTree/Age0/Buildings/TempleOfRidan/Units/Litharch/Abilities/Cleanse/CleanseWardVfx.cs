@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
-using TheWaningBorder.Systems.Border;
+using TheWaningBorder.Border;
 using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.Rendering

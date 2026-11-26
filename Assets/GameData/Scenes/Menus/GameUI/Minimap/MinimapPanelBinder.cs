@@ -18,7 +18,7 @@
 // frames so map load never hitches.
 //
 // On top of the terrain image sit the live layers, ported from the retired
-// MinimapRenderer (Assets/Scripts/World/Minimap, deleted with the old UI
+// MinimapRenderer (Assets/GameSystems/World/Minimap, deleted with the old UI
 // stacks):
 // - FoW dimming + entity blips, drawn into one RawImage overlay at 10 Hz:
 //   faction-colored units (enemies only while visible), buildings (visible
@@ -41,7 +41,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
-using TheWaningBorder.Systems.Visibility;
+using TheWaningBorder.World.FogOfWar;
 using TheWaningBorder.World.Terrain;
 
 namespace TheWaningBorder.UI.Ingame

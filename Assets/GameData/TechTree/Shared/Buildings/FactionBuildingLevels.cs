@@ -24,7 +24,7 @@ using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     public static class FactionBuildingLevels
     {

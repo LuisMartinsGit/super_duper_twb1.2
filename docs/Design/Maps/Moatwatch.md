@@ -4,7 +4,7 @@ Four players, 512 × 512 m. Each player starts in a corner keep behind a moat; t
 
 Source: `tools/maps/moatwatch/layout.py` (the plan; every shape, territory,
 ramp and type in it), built into the scene by `Waning Border > Maps > Build +
-Bake Moatwatch` (`Assets/Scripts/Editor/MapBuilderMoatwatch.cs`, over
+Bake Moatwatch` (`Assets/GameSystems/Editor/MapBuilderMoatwatch.cs`, over
 `MapBuilderFromLayout` with `LayoutMapStandardSpec`). The plan images are
 `tools/maps/moatwatch/preview.png` (annotated: types tinted, areas, homes,
 walking distances, checks) and `natural.png`.

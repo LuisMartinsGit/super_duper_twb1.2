@@ -85,7 +85,7 @@ namespace TheWaningBorder.Feraldis
             float len = math.length(d);
             if (len > c.leapMaxDistance && len > 0.01f) aim = xf.Position + d / len * c.leapMaxDistance;
             // Onto walkable ground, or not at all.
-            TheWaningBorder.Systems.Navigation.NavGridQuery.SnapToWalkable(aim, out aim, out bool landable);
+            TheWaningBorder.Navigation.NavGridQuery.SnapToWalkable(aim, out aim, out bool landable);
             if (!landable) return;
             aim.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(aim.x, aim.z);
             xf.Position = aim;

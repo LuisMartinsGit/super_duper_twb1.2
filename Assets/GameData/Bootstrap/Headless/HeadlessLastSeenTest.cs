@@ -15,7 +15,7 @@ using UnityEngine.SceneManagement;
 using TheWaningBorder.Core;
 using TheWaningBorder.Entities;
 using TheWaningBorder.Rendering;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 using TheWaningBorder.Tutorial;
 using TheWaningBorder.UI.Data;
 using TheWaningBorder.UI.Menus;

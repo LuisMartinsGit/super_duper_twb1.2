@@ -16,7 +16,7 @@ using Unity.Entities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static class AlanthorSectEconomy
     {

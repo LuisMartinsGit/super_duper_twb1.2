@@ -111,7 +111,7 @@ Mechanism: `CommitArmy` sent every escort to the exact `wellPos`. A
 channelling ritualist sits with `DesiredDestination.Has = 0`, and
 `SteeringSystem` keeps separation *"at full strength so units still push
 apart inside the cluster"*
-([SteeringSystem.cs:250](../../Assets/Scripts/Systems/Navigation/SteeringSystem.cs#L250)).
+([SteeringSystem.cs:250](../../Assets/GameSystems/Navigation/SteeringSystem.cs#L250)).
 So a dozen escorts converging on the ritualist's tile shove it radially
 outward, the 5 s re-commit ratchets it further, and nothing pulls it back.
 Past `CorruptCancelRange` (10 m) the channel breaks and the approach

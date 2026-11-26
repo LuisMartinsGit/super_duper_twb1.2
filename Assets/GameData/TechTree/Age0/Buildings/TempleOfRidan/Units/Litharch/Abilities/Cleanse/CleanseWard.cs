@@ -40,7 +40,7 @@ namespace TheWaningBorder.Entities
         {
             get
             {
-                var cfg = TheWaningBorder.Systems.Border.CleanseWardSystemConfig.I;
+                var cfg = TheWaningBorder.Border.CleanseWardSystemConfig.I;
                 int cells = cfg != null ? math.max(1, cfg.footprintCells) : 1;
                 return BuildingSizeConfig.ToMeters(new int2(cells, cells));
             }
@@ -94,7 +94,7 @@ namespace TheWaningBorder.Entities
         public static bool CanPlant(EntityManager em, Faction faction, float3 position, out string reason)
         {
             reason = null;
-            var cfg = TheWaningBorder.Systems.Border.CleanseWardSystemConfig.I;
+            var cfg = TheWaningBorder.Border.CleanseWardSystemConfig.I;
             if (cfg == null) return true;
             float minD2 = cfg.minSpacingMetres * cfg.minSpacingMetres;
             var q = QC_Standing.Get(em, QT_Standing);
@@ -132,7 +132,7 @@ namespace TheWaningBorder.Entities
         public static Entity Create(EntityManager em, float3 position, Faction faction,
             float startRadius, float maxRadius, float areaPerPulse, float falloff)
         {
-            var cfg = TheWaningBorder.Systems.Border.CleanseWardSystemConfig.I;
+            var cfg = TheWaningBorder.Border.CleanseWardSystemConfig.I;
             int hp = cfg != null ? math.max(1, cfg.maxHealth) : 1;
 
             Entity e = em.CreateEntity();
@@ -181,7 +181,7 @@ namespace TheWaningBorder.Entities
 
             // The starting circle, and its soft edge, is clean the moment the
             // ward lands (the 2026-10-19 "immediate" rule kept).
-            TheWaningBorder.Systems.Border.CurseGroundSystem.ClearDisk(position, startRadius, falloff);
+            TheWaningBorder.Border.CurseGroundSystem.ClearDisk(position, startRadius, falloff);
             return e;
         }
     }

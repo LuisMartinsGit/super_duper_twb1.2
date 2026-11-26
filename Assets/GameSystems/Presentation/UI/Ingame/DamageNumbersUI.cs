@@ -18,7 +18,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Unity.Entities;
 using Unity.Transforms;
-using TheWaningBorder.Systems.Visibility;
+using TheWaningBorder.World.FogOfWar;
 using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.UI.Ingame

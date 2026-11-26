@@ -30,7 +30,7 @@ using TheWaningBorder.Core.Localization;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
 using TheWaningBorder.Core;
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(NodeStateReversionSystem))]

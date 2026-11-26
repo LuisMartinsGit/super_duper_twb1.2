@@ -16,7 +16,7 @@ using Unity.Transforms;
 using TheWaningBorder.Abilities;
 using TheWaningBorder.Core.Commands.Types;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     public static class VeilOffering
     {

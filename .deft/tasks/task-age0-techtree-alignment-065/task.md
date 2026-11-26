@@ -20,9 +20,9 @@ deft:
 The canonical Age 0 design lives at [docs/Design/Age_0.md](../../../docs/Design/Age_0.md)
 (authored 2026-05-19). It supersedes the values currently in
 [TechTree.json](../../../Assets/Resources/TechTree.json),
-[BuildingUpgradeConfig.cs](../../../Assets/Scripts/Core/Settings/BuildingUpgradeConfig.cs),
-[BuildCosts.cs](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs),
-[VaultInterestSystem.cs](../../../Assets/Scripts/Systems/Economy/VaultInterestSystem.cs),
+[BuildingUpgradeConfig.cs](../../../Assets/GameSystems/Core/Settings/BuildingUpgradeConfig.cs),
+[BuildCosts.cs](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs),
+[VaultInterestSystem.cs](../../../Assets/GameSystems/Economy/VaultInterestSystem.cs),
 and the various Unit/Building factory files. Several Age 0 features in the doc
 have no code support yet (most archery / shrine / vault / keep techs, the
 unified Worker, the Shrine aura, culture modifiers on the choice buildings).
@@ -107,9 +107,9 @@ emplacements), and the special buildings behaving per culture.
 cart`; reduce Wheel cart carry bonus from +10 → +5.
 **Files:**
 - [Assets/Resources/TechTree.json](../../../Assets/Resources/TechTree.json) (name + effect)
-- [Assets/Scripts/Data/TechTree/TechTreeDB.cs](../../../Assets/Scripts/Data/TechTree/TechTreeDB.cs) (parse names if hard-coded)
+- [Assets/GameSystems/Data/TechTree/TechTreeDB.cs](../../../Assets/GameSystems/Data/TechTree/TechTreeDB.cs) (parse names if hard-coded)
 - [Assets/Scripts/UI/Panels/TechTreePanel.cs](../../../Assets/Scripts/UI/Panels/TechTreePanel.cs) (display label)
-- [Assets/Scripts/Core/Components/UnitComponents.cs](../../../Assets/Scripts/Core/Components/UnitComponents.cs) (StorageCarts effect comment)
+- [Assets/GameSystems/Core/Components/UnitComponents.cs](../../../Assets/GameSystems/Core/Components/UnitComponents.cs) (StorageCarts effect comment)
 **Verification:**
 - [ ] Researching Wheel cart raises carry capacity by 5 (not 10).
 - [ ] Stone tools effect unchanged (×1.15 gather speed).
@@ -120,10 +120,10 @@ cart`; reduce Wheel cart carry bonus from +10 → +5.
 gatherSpeed 1 / carry 1. Map old `Builder` + `Miner` ids to the new entity
 where needed; preserve behaviors documented in [CLAUDE.md "Key Design Decisions"](../../../CLAUDE.md).
 **Files:**
-- [Assets/Scripts/Entities/Units/UnitFactory.cs](../../../Assets/Scripts/Entities/Units/UnitFactory.cs)
-- [Assets/Scripts/Entities/Units/Worker.cs](../../../Assets/Scripts/Entities/Units/Worker.cs) (new)
-- [Assets/Scripts/Entities/Units/Builder.cs](../../../Assets/Scripts/Entities/Units/Builder.cs) / [Miner.cs](../../../Assets/Scripts/Entities/Units/Miner.cs) (remove or alias)
-- [Assets/Scripts/Systems/Work/MiningSystem.cs](../../../Assets/Scripts/Systems/Work/MiningSystem.cs), [BuildingConstructionSystem.cs](../../../Assets/Scripts/Systems/Work/BuildingConstructionSystem.cs)
+- [Assets/GameSystems/Entities/Units/UnitFactory.cs](../../../Assets/GameSystems/Entities/Units/UnitFactory.cs)
+- [Assets/GameSystems/Entities/Units/Worker.cs](../../../Assets/GameSystems/Entities/Units/Worker.cs) (new)
+- [Assets/GameSystems/Entities/Units/Builder.cs](../../../Assets/GameSystems/Entities/Units/Builder.cs) / [Miner.cs](../../../Assets/GameSystems/Entities/Units/Miner.cs) (remove or alias)
+- [Assets/GameSystems/Work/MiningSystem.cs](../../../Assets/GameSystems/Work/MiningSystem.cs), [BuildingConstructionSystem.cs](../../../Assets/GameSystems/Work/BuildingConstructionSystem.cs)
 - [Assets/Scripts/AI/*](../../../Assets/Scripts/AI) (AI build/economy managers)
 - [Assets/Scripts/UI/Panels/EntityExtractors.cs](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs)
 - [Assets/Scripts/UI/Web/HudBridge.cs](../../../Assets/Scripts/UI/Web/HudBridge.cs)
@@ -140,7 +140,7 @@ where needed; preserve behaviors documented in [CLAUDE.md "Key Design Decisions"
 Update UI mapping.
 **Files:**
 - [Assets/Resources/TechTree.json](../../../Assets/Resources/TechTree.json)
-- [Assets/Scripts/Entities/Buildings/Hall.cs](../../../Assets/Scripts/Entities/Buildings/Hall.cs), [Barracks.cs](../../../Assets/Scripts/Entities/Buildings/Barracks.cs)
+- [Assets/GameSystems/Entities/Buildings/Hall.cs](../../../Assets/GameSystems/Entities/Buildings/Hall.cs), [Barracks.cs](../../../Assets/GameSystems/Entities/Buildings/Barracks.cs)
 - HUD command panel sources for the trainer buttons
 **Verification:**
 - [ ] Selecting a Hall shows a "Scout" train button; selecting Barracks does not.
@@ -152,8 +152,8 @@ Update UI mapping.
 compatibility if needed.
 **Files:**
 - [Assets/Resources/TechTree.json](../../../Assets/Resources/TechTree.json)
-- [Assets/Scripts/Entities/Units/Swordsman.cs](../../../Assets/Scripts/Entities/Units/Swordsman.cs) → `Spearman.cs`
-- [Assets/Scripts/Entities/Units/UnitFactory.cs](../../../Assets/Scripts/Entities/Units/UnitFactory.cs)
+- [Assets/GameSystems/Entities/Units/Swordsman.cs](../../../Assets/GameSystems/Entities/Units/Swordsman.cs) → `Spearman.cs`
+- [Assets/GameSystems/Entities/Units/UnitFactory.cs](../../../Assets/GameSystems/Entities/Units/UnitFactory.cs)
 - [Assets/Scripts/UI/Panels/EntityExtractors.cs](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs) (presentation id 201, UnitClass mapping)
 - AI behaviors that reference `Swordsman` by id
 **Verification:**
@@ -167,8 +167,8 @@ Barracks) and `WoodenArmor` with `Stone weapons` (unlocks Spearman tier-1
 stat bump — pick concrete numbers, doc question #1).
 **Files:**
 - [Assets/Resources/TechTree.json](../../../Assets/Resources/TechTree.json)
-- [Assets/Scripts/Data/TechTree/TechTreeDB.cs](../../../Assets/Scripts/Data/TechTree/TechTreeDB.cs) (parser whitelist)
-- [Assets/Scripts/Systems/Research/ResearchSystem.cs](../../../Assets/Scripts/Systems/Research/ResearchSystem.cs) (effect application)
+- [Assets/GameSystems/Data/TechTree/TechTreeDB.cs](../../../Assets/GameSystems/Data/TechTree/TechTreeDB.cs) (parser whitelist)
+- [Assets/GameSystems/Research/ResearchSystem.cs](../../../Assets/GameSystems/Research/ResearchSystem.cs) (effect application)
 - [Assets/Scripts/AI/AIBuildOrder.cs](../../../Assets/Scripts/AI/AIBuildOrder.cs) (replace `BasicDrills` / `WoodenArmor` references)
 - [Assets/Scripts/UI/Panels/TechTreePanel.cs](../../../Assets/Scripts/UI/Panels/TechTreePanel.cs)
 **Verification:**
@@ -183,8 +183,8 @@ button on Archery Range, active-skill cooldown component on the building, and
 a temporary Archer fire-rate buff in radius/faction-wide for 5 s.
 **Files:**
 - [Assets/Resources/TechTree.json](../../../Assets/Resources/TechTree.json)
-- [Assets/Scripts/Data/TechTree/TechTreeDB.cs](../../../Assets/Scripts/Data/TechTree/TechTreeDB.cs) (parse list)
-- [Assets/Scripts/Systems/Research/ResearchSystem.cs](../../../Assets/Scripts/Systems/Research/ResearchSystem.cs)
+- [Assets/GameSystems/Data/TechTree/TechTreeDB.cs](../../../Assets/GameSystems/Data/TechTree/TechTreeDB.cs) (parse list)
+- [Assets/GameSystems/Research/ResearchSystem.cs](../../../Assets/GameSystems/Research/ResearchSystem.cs)
 - New active-skill components/systems (model after Litharch heal-cooldown pattern)
 - [Assets/Scripts/UI/Panels/TechTreePanel.cs](../../../Assets/Scripts/UI/Panels/TechTreePanel.cs)
 **Verification:**
@@ -199,9 +199,9 @@ escalate to 50 / 75 / 100 %. Implement Iron / Veilstone / Veilsteel banking
 unlocks (Vault accepts those resources after the relevant tech). Apply
 culture yield modifier ±30 % at age-up resolution.
 **Files:**
-- [Assets/Scripts/Systems/Economy/VaultInterestSystem.cs](../../../Assets/Scripts/Systems/Economy/VaultInterestSystem.cs)
-- [Assets/Scripts/Core/Components/BuildingComponents.cs](../../../Assets/Scripts/Core/Components/BuildingComponents.cs) (`VaultStorage.InterestRate`)
-- [Assets/Scripts/Entities/Buildings/BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs) (set rate at create)
+- [Assets/GameSystems/Economy/VaultInterestSystem.cs](../../../Assets/GameSystems/Economy/VaultInterestSystem.cs)
+- [Assets/GameSystems/Core/Components/BuildingComponents.cs](../../../Assets/GameSystems/Core/Components/BuildingComponents.cs) (`VaultStorage.InterestRate`)
+- [Assets/GameSystems/Entities/Buildings/BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs) (set rate at create)
 - [Assets/Resources/TechTree.json](../../../Assets/Resources/TechTree.json) + parser
 - [Assets/Scripts/UI/Panels/EntityActionPanel.cs](../../../Assets/Scripts/UI/Panels/EntityActionPanel.cs) (deposit-resource UI)
 **Verification:**
@@ -217,8 +217,8 @@ tech grants Litharchs a melee attack (numbers TBD per doc question #2). +1 RP
 already granted on build; add the conditional +1 RP when Runai is picked at
 age-up.
 **Files:**
-- [Assets/Scripts/Entities/Buildings/BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs) (CreateShrineOfAhridan: aura component)
-- [Assets/Scripts/Systems/Combat/](../../../Assets/Scripts/Systems/Combat/) — new ShrineAuraHealSystem (model after [LitharchHealingSystem.cs](../../../Assets/Scripts/Systems/Combat/LitharchHealingSystem.cs))
+- [Assets/GameSystems/Entities/Buildings/BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs) (CreateShrineOfAhridan: aura component)
+- [Assets/GameSystems/Combat/](../../../Assets/GameSystems/Combat/) — new ShrineAuraHealSystem (model after [LitharchHealingSystem.cs](../../../Assets/GameSystems/Combat/LitharchHealingSystem.cs))
 - [Assets/Resources/TechTree.json](../../../Assets/Resources/TechTree.json) + parser for masses + Warrior priests
 - Age-up flow that detects culture pick (Runai) and grants +1 RP
 **Verification:**
@@ -235,10 +235,10 @@ Alanthor −). Implement Ballista emplacement (per-cooldown siege single-shot),
 Trebuchet emplacement (per-cooldown siege AoE), Additional Towers (+2 max
 targets), Reinforced walls (+20 % HP).
 **Files:**
-- [Assets/Scripts/Entities/Buildings/BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs) (CreateFiendstoneKeep)
-- [Assets/Scripts/Systems/Combat/](../../../Assets/Scripts/Systems/Combat/) (auto-fire system extension for ballista/trebuchet shots)
+- [Assets/GameSystems/Entities/Buildings/BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs) (CreateFiendstoneKeep)
+- [Assets/GameSystems/Combat/](../../../Assets/GameSystems/Combat/) (auto-fire system extension for ballista/trebuchet shots)
 - [Assets/Resources/TechTree.json](../../../Assets/Resources/TechTree.json) + parser
-- [Assets/Scripts/Systems/Research/ResearchSystem.cs](../../../Assets/Scripts/Systems/Research/ResearchSystem.cs)
+- [Assets/GameSystems/Research/ResearchSystem.cs](../../../Assets/GameSystems/Research/ResearchSystem.cs)
 **Verification:**
 - [ ] Feraldis Keep starts at 3 000 HP / Alanthor 1 000 HP / neutral 2 000.
 - [ ] Each emplacement adds the documented shot type per cooldown.
@@ -250,8 +250,8 @@ targets), Reinforced walls (+20 % HP).
 `FiendstoneKeep` cost rows to `BuildingUpgradeConfig.TryGetCost` for L2/L3 so
 the upgrade ladder works on choice buildings (they start at L1 in the doc).
 **Files:**
-- [Assets/Scripts/Core/Settings/BuildingUpgradeConfig.cs](../../../Assets/Scripts/Core/Settings/BuildingUpgradeConfig.cs)
-- [Assets/Scripts/Core/Commands/CommandTypes/UpgradeBuildingCommand.cs](../../../Assets/Scripts/Core/Commands/CommandTypes/UpgradeBuildingCommand.cs) (level-cap check if any)
+- [Assets/GameSystems/Core/Settings/BuildingUpgradeConfig.cs](../../../Assets/GameSystems/Core/Settings/BuildingUpgradeConfig.cs)
+- [Assets/GameSystems/Core/Commands/CommandTypes/UpgradeBuildingCommand.cs](../../../Assets/GameSystems/Core/Commands/CommandTypes/UpgradeBuildingCommand.cs) (level-cap check if any)
 **Verification:**
 - [ ] Selecting a Vault / Shrine / Keep at L1 shows an Upgrade button with
       the per-doc cost; the upgrade applies HP multiplier as expected.
@@ -286,11 +286,11 @@ the upgrade ladder works on choice buildings (they start at L1 in the doc).
   1.20}` is absolute over base (not cumulative) per its comment — the doc
   tables use it as written.
 - `VaultStorage.InterestRate` is set at build time in
-  [BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs);
+  [BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs);
   changing the base rate is a single-value edit, but banking tiers will need
   a tech-listener that overwrites it on completion.
 - `TechTreeDB.ParseTechnology` whitelist must grow as techs are added — see
-  [TechTreeDB.cs:240-243](../../../Assets/Scripts/Data/TechTree/TechTreeDB.cs#L240).
+  [TechTreeDB.cs:240-243](../../../Assets/GameSystems/Data/TechTree/TechTreeDB.cs#L240).
 - Naming reconciliation: code has `ShrineTag` (alias `ShrineOfAhridan`) and
   `TempleOfRidanTag` (alias `TempleOfRidan`). The doc's "Shrine of Ridan" is
   the **TempleOfRidan** entity in the JSON. Standardize during Phase 8.
@@ -333,9 +333,9 @@ outside this task's Age 0 scope:
 These are Age 0–scoped divergences the 10 phases above don't yet cover:
 
 - **Code default drift** (also in task-077 cross-cutting): in
-  [BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs),
+  [BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs),
   `DefaultLoS = 35` (Hall doc 24), `DefaultHP = 600`, `DefaultLoS = 14`
-  (Barracks doc 800 / 18). [Swordsman.cs](../../../Assets/Scripts/Entities/Units/Swordsman.cs)
+  (Barracks doc 800 / 18). [Swordsman.cs](../../../Assets/GameSystems/Entities/Units/Swordsman.cs)
   `DefaultSpeed = 3.5` (doc 5.5).
   TechTreeDB overrides at runtime, so these are latent bugs only if the DB
   fails to load — but they're misleading to read.
@@ -346,9 +346,9 @@ These are Age 0–scoped divergences the 10 phases above don't yet cover:
   - `Archer` `minAttackRange: 10` vs doc 1 — affects pathing (units back
     to 10 before firing).
 - **GatherersHut income**: doc says 60 S/min; code emits 90 S/min
-  (15 per 10 s tick) in [GathererHutIncomeSystem.cs](../../../Assets/Scripts/Economy/GathererHutIncomeSystem.cs).
+  (15 per 10 s tick) in [GathererHutIncomeSystem.cs](../../../Assets/GameSystems/Economy/GathererHutIncomeSystem.cs).
 - **Building cost three-way drift** between
-  [BuildCosts.cs](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs),
+  [BuildCosts.cs](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs),
   TechTree.json, and the doc: Barracks (JSON 150 S + 70 I, BuildCosts.cs
   220 S + 40 I, doc 220 S + 40 I); Archery Range (JSON 150 S + 60 I, doc
   180 S + 50 I); Gatherer's Hut (JSON 120 S, missing 10 I per doc).

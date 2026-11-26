@@ -15,7 +15,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     /// <summary>Ticks CodexFrozen (cooldown-recovery freeze) and removes it
     /// when expired. The freeze itself is enforced at the cooldown tick

@@ -37,7 +37,7 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class FeraldisWarpathSystem : SystemBase

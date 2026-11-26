@@ -1,7 +1,7 @@
 using UnityEngine;
 using TheWaningBorder.Core.Settings;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     /// <summary>
     /// Healer-positioning tunables for <see cref="LitharchHealingSystem"/>

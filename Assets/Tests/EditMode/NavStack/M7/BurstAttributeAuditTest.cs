@@ -1,6 +1,6 @@
 // BurstAttributeAuditTest.cs
 // task-112 M7 -- reflection-based scan over every type in the
-// TheWaningBorder.Systems.Navigation namespace; for each IJob* struct,
+// TheWaningBorder.Navigation namespace; for each IJob* struct,
 // assert it carries [Unity.Burst.BurstCompile]. A regression here
 // means someone added a new job without bursting it, which would
 // silently slow the sim and risk lockstep desync (DR-15: burst-version
@@ -8,7 +8,7 @@
 //
 // Discovery rule:
 //   * Walks every loaded assembly looking for types whose namespace
-//     starts with "TheWaningBorder.Systems.Navigation".
+//     starts with "TheWaningBorder.Navigation".
 //   * Skips abstract/interface/enum types.
 //   * Selects structs implementing IJob, IJobParallelFor, IJobChunk,
 //     or any closed IJobEntity-shaped interface.
@@ -30,7 +30,7 @@ namespace TheWaningBorder.Tests.EditMode.NavStack.M7
 {
     public class BurstAttributeAuditTest
     {
-        private const string NavNamespace = "TheWaningBorder.Systems.Navigation";
+        private const string NavNamespace = "TheWaningBorder.Navigation";
 
         [Test]
         public void EveryJobInNavNamespace_CarriesBurstCompile()

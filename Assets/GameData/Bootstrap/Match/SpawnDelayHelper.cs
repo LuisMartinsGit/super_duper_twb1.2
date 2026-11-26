@@ -261,14 +261,14 @@ namespace TheWaningBorder.Bootstrap
             // VEILSTONE-RICH TERRITORIES START CURSED (Territory_Claims.md §9):
             // the curse rises on every outcrop there. Only a map with none
             // falls back to the fair random draw.
-            if (TheWaningBorder.Systems.Border.CurseNodeSeeding.CurseVeilstoneRich(world.EntityManager) > 0)
+            if (TheWaningBorder.Border.CurseNodeSeeding.CurseVeilstoneRich(world.EntityManager) > 0)
                 return;
 
             var settings = TheWaningBorder.Data.Border.BorderSettings.Get();
             int count = settings != null && settings.initialNodes > 0
                 ? settings.initialNodes
                 : Mathf.Max(1, starts.Count);
-            TheWaningBorder.Systems.Border.CurseNodeSeeding.SeedInitialNodes(
+            TheWaningBorder.Border.CurseNodeSeeding.SeedInitialNodes(
                 world.EntityManager, starts, count, (uint)(GameSettings.SpawnSeed ^ 0x5EEDC0DE));
             TheWaningBorder.Entities.Monument.SpawnAll(world.EntityManager);
         }

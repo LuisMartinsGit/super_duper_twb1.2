@@ -13,7 +13,7 @@
 // goalVirtual). Tie-break favours the smaller portal id.
 
 using NUnit.Framework;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

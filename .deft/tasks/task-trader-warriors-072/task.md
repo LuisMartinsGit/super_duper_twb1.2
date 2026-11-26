@@ -31,11 +31,11 @@ specifies Runai trader-warriors:
   redistribute across remaining hubs.
 
 Code state:
-- [PatrolThreatDetectionSystem.cs](../../../Assets/Scripts/Systems/Combat/PatrolThreatDetectionSystem.cs)
+- [PatrolThreatDetectionSystem.cs](../../../Assets/GameSystems/Combat/PatrolThreatDetectionSystem.cs)
   exists and toggles the `NotControllableTag` on caravans — but only on
   caravans. No trader-warrior unit class is defined.
 - Runai Trade Hub
-  ([BuildingFactory.cs:709-735](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L709))
+  ([BuildingFactory.cs:709-735](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L709))
   spawns nothing on completion / tick.
 - No passive income system, no global cap, no network pool.
 
@@ -83,12 +83,12 @@ patrols converge; the player feels the world is alive instead of empty.
 
 ### Phase 1: Trader-warrior unit + spawner
 **Files:** new `Entities/Units/TraderWarrior.cs`,
-[BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs)
+[BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs)
 (Runai Trade Hub spawn hook), [TechTree.json](../../../Assets/Resources/TechTree.json).
 **Estimated effort:** Medium
 
 ### Phase 2: Controllability handoff
-**Files:** extend [PatrolThreatDetectionSystem.cs](../../../Assets/Scripts/Systems/Combat/PatrolThreatDetectionSystem.cs)
+**Files:** extend [PatrolThreatDetectionSystem.cs](../../../Assets/GameSystems/Combat/PatrolThreatDetectionSystem.cs)
 to cover trader-warriors, [SelectionSystem.cs](../../../Assets/Scripts/Input/SelectionSystem.cs).
 **Estimated effort:** Medium
 

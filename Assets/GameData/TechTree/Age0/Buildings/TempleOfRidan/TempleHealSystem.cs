@@ -18,7 +18,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Economy
+namespace TheWaningBorder.Economy
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class TempleHealSystem : SystemBase

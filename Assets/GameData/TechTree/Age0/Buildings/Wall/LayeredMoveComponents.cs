@@ -7,13 +7,13 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using Unity.Collections;
 using System.Collections.Generic;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using TheWaningBorder.World.Terrain;
 
 /// <summary>
 /// Order to move a unit to <see cref="FinalDest"/> on <see cref="TargetLayer"/>
 /// (0 = Ground, 1 = Wall deck), changing layers via a wall access point if
-/// needed. Consumed by <see cref="TheWaningBorder.Systems.Buildings.LayeredMoveSystem"/>.
+/// needed. Consumed by <see cref="TheWaningBorder.Buildings.LayeredMoveSystem"/>.
 /// </summary>
 /// <summary>
 /// The rest of a unit's walk ALONG a wall-walk: the corner points of a path

@@ -517,7 +517,7 @@ being seen; the victim's side sees where the arrows come from and can answer.
   usually wide, and the rule is about armies.
 - Each hit refreshes the victim faction's timer on that shooter.
 - Tunables: `FogRevealSystem.asset` (`rangedHitDuration`, `revealRadius`).
-  Implementation: `Scripts/Systems/World/Reveal/` (`FogReveal`, marked at
+  Implementation: `GameSystems/World/Reveal/` (`FogReveal`, marked at
   impact in `ProjectileSystem`, counted down by `FogRevealSystem`) and the
   stamp in `FogOfWarSystem`. The same reveal shows the structures that block
   a claim ([Territory_Claims.md](Territory_Claims.md) §3.1).

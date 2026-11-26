@@ -16,7 +16,7 @@ using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
 
-namespace TheWaningBorder.Systems.Economy
+namespace TheWaningBorder.Economy
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class CountingHouseSystem : SystemBase

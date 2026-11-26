@@ -28,9 +28,9 @@ so the build button never appears for the player.
 
 Affected ids:
 
-- `Alanthor_Crucible` ([BuildingFactory.cs:60](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L60), [BuildCosts.cs:70](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs#L70))
-- `Runai_VeilsteelFoundry` ([BuildingFactory.cs:54](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L54), [BuildCosts.cs:50](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs#L50))
-- `Feraldis_Foundry` (Fiend Foundry) ([BuildingFactory.cs:67](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L67), [BuildCosts.cs:56](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs#L56))
+- `Alanthor_Crucible` ([BuildingFactory.cs:60](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L60), [BuildCosts.cs:70](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs#L70))
+- `Runai_VeilsteelFoundry` ([BuildingFactory.cs:54](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L54), [BuildCosts.cs:50](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs#L50))
+- `Feraldis_Foundry` (Fiend Foundry) ([BuildingFactory.cs:67](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L67), [BuildCosts.cs:56](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs#L56))
 
 (`KingsCourt` and `Alanthor_RoyalStable` are also missing but covered by
 task-068 / task-071 — out of scope here.)

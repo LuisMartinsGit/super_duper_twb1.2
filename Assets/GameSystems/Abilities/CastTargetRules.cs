@@ -277,7 +277,7 @@ namespace TheWaningBorder.Abilities
             if (!Check(em, card, caster, target, out why)) return false;
             if (card == null || !card.IsEntityTargeted || !NeedsSight(card)) return true;
             if (!SightGated(em, caster, out var faction)) return true;
-            if (!TheWaningBorder.Systems.Sect.SectActivePowerHelper.TargetInSight(em, faction, target, fresh))
+            if (!TheWaningBorder.Sects.SectActivePowerHelper.TargetInSight(em, faction, target, fresh))
             { why = CastTargetRefusal.NotInSight; return false; }
             return true;
         }
@@ -296,7 +296,7 @@ namespace TheWaningBorder.Abilities
             if (!NeedsSight(card)) return true;
             if (!SightGated(em, caster, out var faction)) return true;
             if (card.IsEntityTargeted)
-                return TheWaningBorder.Systems.Sect.SectActivePowerHelper.TargetInSight(em, faction, target, fresh);
+                return TheWaningBorder.Sects.SectActivePowerHelper.TargetInSight(em, faction, target, fresh);
             if (!em.HasComponent<AbilityAimPoint>(caster)) return true;
             if (HeroReach(em, card, caster, out float los) && em.HasComponent<LocalTransform>(caster)
                 && math.distance(em.GetComponentData<LocalTransform>(caster).Position.xz,

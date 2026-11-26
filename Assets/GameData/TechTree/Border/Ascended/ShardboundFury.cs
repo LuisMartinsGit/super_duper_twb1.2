@@ -212,12 +212,12 @@ namespace TheWaningBorder.Entities
                 {
                     // The Fury is a spell: armor, Invulnerable and the ally
                     // test apply (docs/Design/Spells.md).
-                    TheWaningBorder.Systems.Combat.SpellDamage.Apply(
+                    TheWaningBorder.Combat.SpellDamage.Apply(
                         em, hitBuildings[i], buildingDamage, dmgType, faction);
                     continue;
                 }
                 // Shield points are hit points (Combat_Pacing.md): spend them first.
-                int left = TheWaningBorder.Systems.Combat.ShieldDamage.Absorb(em, hitBuildings[i], buildingDamage);
+                int left = TheWaningBorder.Combat.ShieldDamage.Absorb(em, hitBuildings[i], buildingDamage);
                 var h = em.GetComponentData<Health>(hitBuildings[i]);
                 h.Value = math.max(0, h.Value - left);
                 em.SetComponentData(hitBuildings[i], h);

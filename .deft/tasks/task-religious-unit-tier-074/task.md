@@ -26,7 +26,7 @@ defines the cross-faction game-ender tier: Scholar (Alanthor) / Acolyte
 Code state:
 
 - **Iconoclast** ([TechTree.json:1191-1214](../../../Assets/Resources/TechTree.json#L1191),
-  [Iconoclast.cs:59](../../../Assets/Scripts/Entities/Units/Iconoclast.cs#L59)):
+  [Iconoclast.cs:59](../../../Assets/GameSystems/Entities/Units/Iconoclast.cs#L59)):
   - `minBuildingLevel: 4` — **unreachable**, Temple caps at L3.
   - `Population.Amount = 4` — doc says 1.
   - Cost is missing the 30 Veilsteel component the doc specifies.
@@ -68,12 +68,12 @@ Iconoclast becomes actually trainable.
 
 ### Phase 1: Stat / cost fixes
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
-[Iconoclast.cs](../../../Assets/Scripts/Entities/Units/Iconoclast.cs).
+[Iconoclast.cs](../../../Assets/GameSystems/Entities/Units/Iconoclast.cs).
 **Estimated effort:** Small
 
 ### Phase 2: Singleton cap enforcement
 **Files:** new `Systems/Training/FactionUnitLimitSystem.cs`,
-[TrainingSystem.cs](../../../Assets/Scripts/Systems/Training/TrainingSystem.cs)
+[TrainingSystem.cs](../../../Assets/GameSystems/Training/TrainingSystem.cs)
 (consult limits before queueing),
 [HudBridge.cs](../../../Assets/Scripts/UI/Web/HudBridge.cs) (toast on reject).
 **Estimated effort:** Medium

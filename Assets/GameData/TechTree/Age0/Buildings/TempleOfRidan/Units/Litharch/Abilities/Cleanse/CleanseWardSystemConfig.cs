@@ -1,7 +1,7 @@
 using UnityEngine;
 using TheWaningBorder.Core.Settings;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// The Cleansing Ward's numbers (Territory_Claims.md §6.9.7). The asset is

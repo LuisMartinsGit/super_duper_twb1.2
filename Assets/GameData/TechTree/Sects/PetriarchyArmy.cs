@@ -15,7 +15,7 @@ using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
 using TheWaningBorder.World.Terrain;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static class PetriarchyArmy
     {
@@ -83,7 +83,7 @@ namespace TheWaningBorder.Systems.Sect
 
                 var unit = UnitFactory.Create(em, roster[i % roster.Count], pos, faction);
                 if (unit == Entity.Null) continue;
-                TheWaningBorder.Systems.Research.TechEffectSystem.ApplyCompletedTechEffects(em, unit, faction);
+                TheWaningBorder.Research.TechEffectSystem.ApplyCompletedTechEffects(em, unit, faction);
                 made++;
             }
             if (made > 0)

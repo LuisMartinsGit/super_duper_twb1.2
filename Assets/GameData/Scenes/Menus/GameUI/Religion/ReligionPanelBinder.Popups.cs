@@ -18,7 +18,7 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 
 namespace TheWaningBorder.UI.Ingame
 {

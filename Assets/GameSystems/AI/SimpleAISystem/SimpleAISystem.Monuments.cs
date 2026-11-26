@@ -13,7 +13,7 @@ using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 
 namespace TheWaningBorder.AI
 {

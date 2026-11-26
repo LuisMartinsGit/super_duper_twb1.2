@@ -33,7 +33,7 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Data.Border;
 using TheWaningBorder.World.Regions;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     public static class CurseUnitCap
     {

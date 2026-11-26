@@ -19,7 +19,7 @@ using Unity.Mathematics;
 using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class KeepWingSystem : SystemBase

@@ -56,7 +56,7 @@ levels part of the architecture is **suspended from air balloons**.
 **Palette: sandstone, silver, teal (drapery), purple (decoration).**
 
 **Buildings (2026-10-14)** are composed from the Synty Fantasy Kingdom kit by
-`Scripts/Editor/PrefabAuthoring/RunaiKitAuthor.cs` (`Waning Border > Art >
+`GameSystems/Editor/PrefabAuthoring/RunaiKitAuthor.cs` (`Waning Border > Art >
 Author Runai Kit Art`; check with `Render Runai Level Comparisons` →
 `Temp/runai-kit-previews/`, and in play with `Waning Border > Debug > Launch
 Runai Probe`). A dome is the kit's round cap stretched on a stone drum, a

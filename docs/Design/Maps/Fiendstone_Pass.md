@@ -7,7 +7,7 @@ before they reach the top.
 
 Source: `tools/maps/fiendstone_pass/layout.py` (the plan and every number in
 it), built into the scene by `Waning Border > Maps > Build Fiendstone Pass`
-(`Assets/Scripts/Editor/MapBuilderFiendstonePass.cs`). The plan image is
+(`Assets/GameSystems/Editor/MapBuilderFiendstonePass.cs`). The plan image is
 `tools/maps/fiendstone_pass/preview.png`.
 
 ## Layout

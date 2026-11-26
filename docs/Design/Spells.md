@@ -109,7 +109,7 @@ So does the target entity (`Target`) of an entity-targeted power.
 ## 3. Damage routing: one door
 
 **Every point of spell damage goes through `SpellDamage.Apply`**
-(`Scripts/Systems/Combat/SpellDamage.cs`). No spell writes `Health` itself.
+(`GameSystems/Combat/SpellDamage.cs`). No spell writes `Health` itself.
 In order, it applies:
 
 1. **Friendly fire.** Allies take nothing unless the caller opts in.

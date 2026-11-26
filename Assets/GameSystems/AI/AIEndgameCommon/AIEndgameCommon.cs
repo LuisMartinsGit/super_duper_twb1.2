@@ -21,7 +21,7 @@ using TheWaningBorder.Data;
 using TheWaningBorder.Economy;
 using TheWaningBorder.World.Terrain;
 using TheWaningBorder.Core.Settings;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 
 namespace TheWaningBorder.AI
 {
@@ -114,16 +114,16 @@ namespace TheWaningBorder.AI
             defenders = 0; reason = null;
             var key = (faction, well);
 
-            if (em.HasComponent<TheWaningBorder.Systems.Border.RitualBacklash>(well))
+            if (em.HasComponent<TheWaningBorder.Border.RitualBacklash>(well))
             {
-                var b = em.GetComponentData<TheWaningBorder.Systems.Border.RitualBacklash>(well);
+                var b = em.GetComponentData<TheWaningBorder.Border.RitualBacklash>(well);
                 if (b.Provoker == faction)
                 {
                     float until = now + Cfg.riteRetrySeconds;
                     if (!_riteBlockedUntil.TryGetValue(key, out float cur) || cur < until)
                         _riteBlockedUntil[key] = until;
                 }
-                reason = $"the well is erupting (Backlash wave {b.WavesDone}/{TheWaningBorder.Systems.Border.RitualBacklashTuning.WaveCount})";
+                reason = $"the well is erupting (Backlash wave {b.WavesDone}/{TheWaningBorder.Border.RitualBacklashTuning.WaveCount})";
                 return false;
             }
             if (_riteBlockedUntil.TryGetValue(key, out float blockedUntil) && now < blockedUntil)

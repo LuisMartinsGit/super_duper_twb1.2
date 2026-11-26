@@ -23,7 +23,7 @@
 using Unity.Collections;
 using Unity.Entities;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class BuildingLevelOneSeedSystem : SystemBase

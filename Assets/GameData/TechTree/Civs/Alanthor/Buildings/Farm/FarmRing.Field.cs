@@ -269,7 +269,7 @@ namespace TheWaningBorder.Entities
                     if (v == PassabilityGrid.TerrainBlocked || v == PassabilityGrid.ObstacleBlocked) return true;
                 }
                 // Wall curtains, at the nav cells they really cross.
-                if (TheWaningBorder.Systems.Navigation.NavGridQuery.AnyWallCellIn(p - 0.01f, p + 0.01f))
+                if (TheWaningBorder.Navigation.NavGridQuery.AnyWallCellIn(p - 0.01f, p + 0.01f))
                     return true;
                 return false;
             }

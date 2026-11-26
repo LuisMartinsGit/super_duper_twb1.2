@@ -23,7 +23,7 @@ using TheWaningBorder.Abilities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 
 /// <summary>Windfall running on a Guildmaster: deaths within Radius of him pay
 /// Payee Percent % of their cost until TimeRemaining runs out.</summary>
@@ -35,7 +35,7 @@ public struct WindfallActive : IComponentData
     public Faction Payee;
 }
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static class GuildmasterWindfall
     {

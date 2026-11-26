@@ -24,12 +24,12 @@ Several systems expose `private static` helpers that call
 have no SystemBase instance to cache against. Two confirmed cases:
 
 1. **`TrainingSystem.FindFactionDropOff`** at
-   [TrainingSystem.cs:334-360](../../../Assets/Scripts/Systems/Training/TrainingSystem.cs#L334)
+   [TrainingSystem.cs:334-360](../../../Assets/GameSystems/Training/TrainingSystem.cs#L334)
    — creates a `GathererHutTag, FactionTag` query AND a `HallTag,
    FactionTag` query per call. Reached when a freshly trained gatherer
    needs a drop-off site (rally-issued gather command).
 2. **`AgeUpSystem.HasFactionTemple`** at
-   [AgeUpSystem.cs:145-160](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs#L145)
+   [AgeUpSystem.cs:145-160](../../../Assets/GameSystems/Work/AgeUpSystem.cs#L145)
    — creates a `TempleTag, FactionTag` query per call. Reached during
    age-up checks (every faction × every age-up tick).
 
@@ -79,8 +79,8 @@ archetype-match cache for the queries that DO need to thrash.
 
 ## Files to touch
 
-- `Assets/Scripts/Systems/Training/TrainingSystem.cs`
-- `Assets/Scripts/Systems/Work/AgeUpSystem.cs`
+- `Assets/GameSystems/Training/TrainingSystem.cs`
+- `Assets/GameSystems/Work/AgeUpSystem.cs`
 - Possibly other `Systems/*` files surfaced by the audit pass
 
 ## Out of Scope

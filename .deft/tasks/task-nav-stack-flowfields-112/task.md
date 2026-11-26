@@ -18,7 +18,7 @@ deft:
 
 ## Context
 
-Replace the current NavMesh-based movement (`Assets/Scripts/Systems/Movement/MovementSystem.cs`,
+Replace the current NavMesh-based movement (`Assets/GameSystems/Navigation/Movement/MovementSystem.cs`,
 `NavMeshManager.cs`, `NavMeshPathRequestSystem.cs`, `NavMeshConfineSystem.cs`,
 `NavMeshStaticObstacle.cs`) with a deterministic DOTS pathing stack: grid + hierarchical
 portal graph + flow fields + steering, modeled on Relic's *Age of Empires IV* pathing

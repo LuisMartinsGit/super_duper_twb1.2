@@ -45,7 +45,7 @@ public struct CurseConverted : IComponentData
     public Faction From;
 }
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     public partial class CurseTerritorySystem
     {

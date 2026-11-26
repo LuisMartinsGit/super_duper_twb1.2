@@ -227,9 +227,9 @@ namespace TheWaningBorder.Economy
                 case 1:
                 {
                     var reach = Grow(level);
-                    float r = TheWaningBorder.Systems.Sect.ProsperityBounty.PowerRadius(level);
+                    float r = TheWaningBorder.Sects.ProsperityBounty.PowerRadius(level);
                     var spec = Spec(SectActivePowerKind.Bounty, reach, "Bounty",
-                        $"Every enemy unit in a {r:0}m circle takes {TheWaningBorder.Systems.Sect.ProsperityBounty.StrikeShare * 100f:0}% of its health and is marked for {TheWaningBorder.Systems.Sect.ProsperityBounty.MarkSeconds:0}s; each marked unit that dies pays you {TheWaningBorder.Systems.Sect.ProsperityBounty.PayShare * 100f:0}% of its cost. Heroes are immune.",
+                        $"Every enemy unit in a {r:0}m circle takes {TheWaningBorder.Sects.ProsperityBounty.StrikeShare * 100f:0}% of its health and is marked for {TheWaningBorder.Sects.ProsperityBounty.MarkSeconds:0}s; each marked unit that dies pays you {TheWaningBorder.Sects.ProsperityBounty.PayShare * 100f:0}% of its cost. Heroes are immune.",
                         cooldown: 90f);
                     spec.Radius = r;
                     return spec;

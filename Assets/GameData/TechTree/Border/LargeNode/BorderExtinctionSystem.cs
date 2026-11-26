@@ -13,7 +13,7 @@ using TheWaningBorder.Economy;
 using TheWaningBorder.World.Terrain;
 using Cost = TheWaningBorder.Core.Cost;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// Monitors veilstone faction extinction. When all BorderMainNodeTag entities

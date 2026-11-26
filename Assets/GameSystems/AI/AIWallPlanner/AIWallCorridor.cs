@@ -34,7 +34,7 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Data;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using TheWaningBorder.World.Terrain;
 using TheWaningBorder.World.Regions;
 

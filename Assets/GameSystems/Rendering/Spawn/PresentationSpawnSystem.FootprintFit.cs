@@ -72,7 +72,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         // scale in the entity's own frame and has no floor to measure: no
         // fit, no pivot offset, whatever the rest of its ladder does. Its
         // height comes from the corners (BuildingAnchors.GroundY).
-        if (TheWaningBorder.Systems.Buildings.BuildingAnchors.For(shownPrefab).HasCorners)
+        if (TheWaningBorder.Buildings.BuildingAnchors.For(shownPrefab).HasCorners)
         {
             authoredScale = AuthoredScaleOf(shownPrefab);
             centreOffset = Vector3.zero;

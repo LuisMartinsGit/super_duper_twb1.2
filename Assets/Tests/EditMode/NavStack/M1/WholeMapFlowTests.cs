@@ -24,7 +24,7 @@
 //   * Direction at (5,7) points toward +x (byte 0).
 
 using NUnit.Framework;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using Unity.Collections;
 using Unity.Mathematics;
 

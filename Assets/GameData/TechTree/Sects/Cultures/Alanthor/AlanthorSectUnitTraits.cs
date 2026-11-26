@@ -18,7 +18,7 @@
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static class AlanthorSectUnitTraits
     {

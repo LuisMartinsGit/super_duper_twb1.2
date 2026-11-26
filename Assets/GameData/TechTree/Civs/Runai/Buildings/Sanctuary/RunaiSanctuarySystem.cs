@@ -19,8 +19,7 @@ using System.Collections.Generic;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Border;
-using TheWaningBorder.Systems.Economy;
+using TheWaningBorder.Border;
 using TheWaningBorder.World.Regions;
 using Unity.Collections;
 using Unity.Entities;
@@ -215,7 +214,7 @@ namespace TheWaningBorder.Runai
                 if (!em.HasComponent<RunaiUnitTag>(ents[i])) continue;
                 var p = lts[i].Position;
                 // On cursed ground (Territory_Claims.md §6.9, 2026-10-16).
-                if (!TheWaningBorder.Systems.Border.CurseGroundSystem.IsCursed(p.x, p.z)) continue;
+                if (!TheWaningBorder.Border.CurseGroundSystem.IsCursed(p.x, p.z)) continue;
                 var hp = em.GetComponentData<Health>(ents[i]);
                 if (hp.Value <= 0 || hp.Value >= hp.Max) continue;
                 hp.Value = math.min(hp.Max, hp.Value + heal);

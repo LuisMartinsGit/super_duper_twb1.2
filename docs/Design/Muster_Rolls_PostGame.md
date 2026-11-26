@@ -35,7 +35,7 @@ The map is the post-game view: it shows everything, with no fog of war.
 
 ## Where the data comes from
 
-`MatchRecorder` (`Assets/Scripts/Core/Diagnostics/MatchRecording/`) records
+`MatchRecorder` (`Assets/GameSystems/Core/Diagnostics/MatchRecording/`) records
 every match — player, multiplayer, replay and headless alike — **in memory**,
 on **sim time** (the lockstep tick clock, else `SimClock`), so a replay of a
 match produces the same record as the match itself. It only reads the world,
@@ -67,7 +67,7 @@ screen. `MatchRecord.Current` is the read-only result.
 
 | Asset | Holds |
 |---|---|
-| `Assets/Scripts/Core/Diagnostics/MatchRecording/MatchRecorder.asset` | series interval, position interval, the minimum move that is worth storing, the memory cap in unit samples, the territory raster's largest side |
+| `Assets/GameSystems/Core/Diagnostics/MatchRecording/MatchRecorder.asset` | series interval, position interval, the minimum move that is worth storing, the memory cap in unit samples, the territory raster's largest side |
 | `Assets/GameSystems/Presentation/UI/Ingame/Panels/MusterRolls/MusterRollsPanel.asset` | replay speeds and the default one, how long a death ring lasts, the map picture's and territories' opacity, unit symbol size, maximum zoom, chart line width and decimation, the curse's colour |
 
 Both are listed in `Resources/ComponentConfigCatalog.asset`.

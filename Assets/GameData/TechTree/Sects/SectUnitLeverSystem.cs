@@ -14,7 +14,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial struct SectUnitLeverSystem : ISystem

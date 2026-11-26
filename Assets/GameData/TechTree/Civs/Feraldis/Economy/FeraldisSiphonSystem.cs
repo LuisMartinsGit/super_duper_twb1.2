@@ -12,7 +12,6 @@
 using System.Collections.Generic;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Economy;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;

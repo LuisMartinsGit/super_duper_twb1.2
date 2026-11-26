@@ -39,7 +39,7 @@ using Unity.Transforms;
 using UnityEngine;
 using TheWaningBorder.World.Terrain;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     public sealed class BuildingAnchors
     {

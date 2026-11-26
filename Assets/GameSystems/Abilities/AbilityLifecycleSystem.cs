@@ -27,7 +27,7 @@ using Unity.Mathematics;
 namespace TheWaningBorder.Abilities
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateBefore(typeof(TheWaningBorder.Systems.Combat.MeleeCombatSystem))]
+    [UpdateBefore(typeof(TheWaningBorder.Combat.MeleeCombatSystem))]
     public partial class AbilityLifecycleSystem : SystemBase
     {
         #region Cached queries
@@ -87,7 +87,7 @@ namespace TheWaningBorder.Abilities
                 // Blood Rain (War) silences every caster on the map, both
                 // sides, for its duration - docs/Design/Sects.md section 6.
                 // Read once per frame rather than per activation.
-                bool silenced = TheWaningBorder.Systems.Sect.SectActivePowerHelper
+                bool silenced = TheWaningBorder.Sects.SectActivePowerHelper
                     .IsGloballySilenced(em);
 
                 foreach (var e in acts)

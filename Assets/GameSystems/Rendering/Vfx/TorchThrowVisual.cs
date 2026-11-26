@@ -12,7 +12,7 @@
 
 using System.Collections.Generic;
 using UnityEngine;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 
 namespace TheWaningBorder.Rendering
 {

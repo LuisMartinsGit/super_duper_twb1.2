@@ -77,7 +77,7 @@ using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Data;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 using TheWaningBorder.World.Terrain;
 using TheWaningBorder.Core.Settings;
 

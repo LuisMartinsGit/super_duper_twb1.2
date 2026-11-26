@@ -24,7 +24,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Abilities;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(MeleeCombatSystem))]

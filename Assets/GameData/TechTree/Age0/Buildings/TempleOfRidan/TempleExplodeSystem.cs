@@ -16,12 +16,12 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using TheWaningBorder.Core.Localization;
 using static TheWaningBorder.Core.Config.BorderConstants;
 
 using TheWaningBorder.Core;
-namespace TheWaningBorder.Systems.Economy
+namespace TheWaningBorder.Economy
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(DeathSystem))]
@@ -127,7 +127,7 @@ namespace TheWaningBorder.Systems.Economy
                     em, explodes[e], RitualKind.Purification,
                     ShardrootState.ShardrootPower);
                 em.AddComponent<ShardrootTag>(dropped);
-                TheWaningBorder.Systems.Border.ShardrootSystem.MakePersistent(em, dropped);
+                TheWaningBorder.Border.ShardrootSystem.MakePersistent(em, dropped);
                 SimSignals.Alert(SimAlertKind.Shardroot);
                 SimSignals.Notify(
                     Loc.T("The Temple falls — the SHARDROOT lies in the crater!"));

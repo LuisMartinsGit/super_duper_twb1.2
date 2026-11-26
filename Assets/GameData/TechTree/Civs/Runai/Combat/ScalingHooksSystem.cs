@@ -28,7 +28,7 @@
 
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

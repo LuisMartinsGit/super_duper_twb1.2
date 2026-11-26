@@ -1,5 +1,5 @@
 # layout.py — FIENDSTONE PASS, the six-player cliff-shelf map.
-# The layout source for MapBuilderFiendstonePass (Assets/Scripts/Editor).
+# The layout source for MapBuilderFiendstonePass (Assets/GameSystems/Editor).
 #
 # Run:  python tools/maps/fiendstone_pass/layout.py
 # Writes, beside this file: preview.png (the annotated plan), heights.r16

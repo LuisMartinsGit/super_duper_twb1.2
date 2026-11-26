@@ -4,7 +4,7 @@ Five players, 768 × 448 m (rectangular, `TerrainSpec.SizeZ`), built for **3 v 2
 
 Source: `tools/maps/broken_oath/layout.py` (the plan; every shape, territory,
 ramp and type in it), built into the scene by `Waning Border > Maps > Build +
-Bake Broken Oath` (`Assets/Scripts/Editor/MapBuilderBrokenOath.cs`, over
+Bake Broken Oath` (`Assets/GameSystems/Editor/MapBuilderBrokenOath.cs`, over
 `MapBuilderFromLayout` with `LayoutMapStandardSpec`). The plan images are
 `tools/maps/broken_oath/preview.png` (annotated: types tinted, areas, homes,
 walking distances, checks) and `natural.png`.

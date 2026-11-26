@@ -30,7 +30,7 @@ using Unity.Collections;
 using Unity.Entities;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial struct SectWitnessVisionSystem : ISystem

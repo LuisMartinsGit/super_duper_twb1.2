@@ -52,7 +52,7 @@ using TheWaningBorder.Data.Border;
 using TheWaningBorder.World.Regions;
 using TheWaningBorder.World.Terrain;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     public partial class CurseTerritorySystem
     {
@@ -138,7 +138,7 @@ namespace TheWaningBorder.Systems.Border
                     E = ents[i], F = f, P = xfs[i].Position,
                     Production = em.HasComponent<RallyPoint>(ents[i]),
                     Locking = !em.HasComponent<UnderConstruction>(ents[i])
-                              && global::TheWaningBorder.Systems.World.TerritoryClaimSystem.IsLocking(em, ents[i]),
+                              && global::TheWaningBorder.World.TerritoryClaimSystem.IsLocking(em, ents[i]),
                     Ward = em.HasComponent<CleanseWardTag>(ents[i]),
                 });
             }

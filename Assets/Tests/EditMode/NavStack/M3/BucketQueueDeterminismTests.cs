@@ -10,7 +10,7 @@
 // "bucket queue tie-break" sentence in the architecture commits to.
 
 using NUnit.Framework;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

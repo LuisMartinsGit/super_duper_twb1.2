@@ -163,13 +163,13 @@ resumed match would need every peer to load the same snapshot and reconnect).
 ## 4. The files
 
 **Replay** (`.twbr`): UTF-8 text, tab-separated, documented in the header of
-`Assets/Scripts/Core/Replay/ReplayFile.cs` — header (build fingerprint, map,
+`Assets/GameSystems/Core/Replay/ReplayFile.cs` — header (build fingerprint, map,
 `MatchSettingsSync` settings blob, players, the lobby slots, tick rate, input
 delay), then `c` (command, lossless wire form), `h` (state hash), `snap`
 (tick + base64 saved game, for a resumed match) and `end`.
 
 **Saved game** (`.twbsave`): a zip, documented in the header of
-`Assets/Scripts/Core/Save/SaveGameFile.cs` — `save.txt` (format, build, tick, match time,
+`Assets/GameSystems/Core/Save/SaveGameFile.cs` — `save.txt` (format, build, tick, match time,
 label, world clock), `replay.twbr`, `world.bin`, `state.bin`, `pending.txt`,
 and the optional `preview.png` (the minimap bake; older saves have none and
 still load).
@@ -178,13 +178,13 @@ still load).
 
 | Piece | Where |
 |---|---|
-| Format, header capture/apply | `Scripts/Core/Replay/ReplayFile.cs` |
-| Recorder (write-through, continuation after a load) | `Scripts/Core/Replay/ReplayRecorder.cs` + `ReplayRecorder.asset` |
-| World snapshot | `Scripts/Core/Save/WorldSnapshot.cs` |
-| Non-ECS state (statics, system fields) | `Scripts/Core/Save/SnapshotState.cs`, `SnapshotCodec.cs`; Bootstrap's own section in `Bootstrap/SnapshotSections.cs`; the match record's in `Core/Diagnostics/MatchRecording/MatchRecorder.Save.cs` |
-| Save file, Save Game | `Scripts/Core/Save/SaveGameFile.cs`, `SaveGameWriter.cs` |
-| Session carried across the scene load | `Scripts/Core/Replay/ReplaySession.cs` |
-| Folders, listing | `Scripts/Core/Replay/SavedGames.cs` |
+| Format, header capture/apply | `GameSystems/Core/Replay/ReplayFile.cs` |
+| Recorder (write-through, continuation after a load) | `GameSystems/Core/Replay/ReplayRecorder.cs` + `ReplayRecorder.asset` |
+| World snapshot | `GameSystems/Core/Save/WorldSnapshot.cs` |
+| Non-ECS state (statics, system fields) | `GameSystems/Core/Save/SnapshotState.cs`, `SnapshotCodec.cs`; Bootstrap's own section in `Bootstrap/SnapshotSections.cs`; the match record's in `Core/Diagnostics/MatchRecording/MatchRecorder.Save.cs` |
+| Save file, Save Game | `GameSystems/Core/Save/SaveGameFile.cs`, `SaveGameWriter.cs` |
+| Session carried across the scene load | `GameSystems/Core/Replay/ReplaySession.cs` |
+| Folders, listing | `GameSystems/Core/Replay/SavedGames.cs` |
 | Solo init, replay feed, hash verify | `LockstepManager.InitializeSolo` / `UpdateReplayFeed`, `LockstepBootstrap.InitializeSoloNow` |
 | Snapshot load in place of the spawn | `SpawnDelayHelper.RestoreSnapshot` (from `GameBootstrap.InitializeFactions`) |
 | Playback bar | `UI/Ingame/Panels/ReplayControlsPanel.cs` + `.asset` |

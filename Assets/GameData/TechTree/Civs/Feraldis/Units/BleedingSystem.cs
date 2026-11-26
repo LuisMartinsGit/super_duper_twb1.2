@@ -22,7 +22,7 @@ using Unity.Transforms;
 using TheWaningBorder.Influence;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(DeathSystem))]

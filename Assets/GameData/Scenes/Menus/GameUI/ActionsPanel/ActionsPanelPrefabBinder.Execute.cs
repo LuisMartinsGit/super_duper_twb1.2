@@ -100,13 +100,13 @@ namespace TheWaningBorder.UI.Ingame
             if (b.Id == "Monument_Explore" && em.HasComponent<MonumentState>(entity))
             {
                 CommandRouter.IssueReligionPurchase(em, GameSettings.LocalPlayerFaction,
-                    TheWaningBorder.Systems.Sect.ReligionPurchaseKind.ExploreRuins,
+                    TheWaningBorder.Sects.ReligionPurchaseKind.ExploreRuins,
                     em.GetComponentData<MonumentState>(entity).Territory.ToString());
                 return;
             }
             if (b.Id.StartsWith("Religion_", System.StringComparison.Ordinal)
                 && System.Enum.TryParse(b.Id.Substring("Religion_".Length),
-                    out TheWaningBorder.Systems.Sect.ReligionPurchaseKind religionKind))
+                    out TheWaningBorder.Sects.ReligionPurchaseKind religionKind))
             {
                 CommandRouter.IssueReligionPurchase(em, GameSettings.LocalPlayerFaction, religionKind, null);
                 return;
@@ -155,11 +155,11 @@ namespace TheWaningBorder.UI.Ingame
                 }
                 case "Reliquary_Scry":
                     BeginReliquaryGroundAbility(entity, 0,
-                        TheWaningBorder.Systems.Sect.ReliquaryHelper.ScryRadius);
+                        TheWaningBorder.Sects.ReliquaryHelper.ScryRadius);
                     return;
                 case "Reliquary_Lockout":
                     BeginReliquaryGroundAbility(entity, 1,
-                        TheWaningBorder.Systems.Sect.ReliquaryHelper.LockoutRadius);
+                        TheWaningBorder.Sects.ReliquaryHelper.LockoutRadius);
                     return;
                 case "Reliquary_Vision":
                     TheWaningBorder.Core.Commands.CommandRouter.IssueReliquaryAbility(em, entity, 2, default);

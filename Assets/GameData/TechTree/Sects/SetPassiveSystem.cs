@@ -15,14 +15,14 @@
 
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using TheWaningBorder.World.Regions;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(ProjectileSystem))]

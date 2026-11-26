@@ -9,7 +9,7 @@
 // to keep the assertion shape obvious.
 
 using NUnit.Framework;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

@@ -22,12 +22,12 @@ Spun out from [task-082 §B.4 row "Alanthor_Crucible chicken-and-egg cost"](../t
 [Age_1_Alanthor.md §Crucible](../../../docs/Design/Age_1_Alanthor.md#L385)
 flags the current build cost as a code bug:
 
-> ⚠ The 30 Veilsteel build cost in [BuildCosts.cs](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs) creates a
+> ⚠ The 30 Veilsteel build cost in [BuildCosts.cs](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs) creates a
 > **chicken-and-egg problem** — you need a Crucible to forge Veilsteel,
 > but you need Veilsteel to build a Crucible. Likely a code bug.
 
 Code:
-- [BuildCosts.cs:70](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs#L70):
+- [BuildCosts.cs:70](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs#L70):
   `{ "Alanthor_Crucible", Cost.Of(supplies: 300, crystal: 80, veilsteel: 30) }`
 - [TechTree.json:1465-1469](../../../Assets/Resources/TechTree.json):
   `"cost": { "Supplies": 200, "Iron": 60, "Crystal": 40 }`

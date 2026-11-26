@@ -33,7 +33,7 @@ map transforms **in place** into a culture-specific successor:
   spawn-house).
 
 Current code in
-[AgeUpSystem.cs:97-115](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs#L97)
+[AgeUpSystem.cs:97-115](../../../Assets/GameSystems/Work/AgeUpSystem.cs#L97)
 does the opposite: Alanthor and Runai huts get a 2-minute **self-destruct
 timer** (`StartGathererHutSelfDestruct` / `StartHutSelfDestruct`); Feraldis
 huts just sit there. No wall-anchor entity, no wagon spawn, no decay timer, no
@@ -60,7 +60,7 @@ of disposable harasser-spawners that pressure the neighbouring economy.
   income, and gains a tag that causes every build / upgrade tick on a
   Feraldis House to spawn `Feraldis_Raider` units (uncontrollable, see
   [task-067](../task-feraldis-raider-rebuild-067/task.md)).
-- R4: The self-destruct paths in [AgeUpSystem.cs:97-115](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs#L97)
+- R4: The self-destruct paths in [AgeUpSystem.cs:97-115](../../../Assets/GameSystems/Work/AgeUpSystem.cs#L97)
   are removed; no hut is destroyed by age-up.
 
 ## Acceptance Criteria
@@ -84,7 +84,7 @@ of disposable harasser-spawners that pressure the neighbouring economy.
 **Scope:** Delete the self-destruct paths; introduce a culture-keyed
 transform dispatch in `AgeUpSystem` that calls into three new strategy
 classes (no-op stubs at first).
-**Files:** [AgeUpSystem.cs](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs).
+**Files:** [AgeUpSystem.cs](../../../Assets/GameSystems/Work/AgeUpSystem.cs).
 **Verification:** Aging up any culture leaves the huts standing for at least
 30 s (no auto-destroy).
 **Estimated effort:** Small
@@ -96,8 +96,8 @@ caravan-wagon conversion (spawn a Caravan with income-decay component;
 consume the hut). New components: `WallAnchorTag`, `WagonIncomeDecay`.
 **Files:** new `Systems/AgeUp/AlanthorWallAnchorSystem.cs`,
 `Systems/AgeUp/RunaiWagonBurstSystem.cs`,
-[Caravan.cs](../../../Assets/Scripts/Entities/Units/Caravan.cs) (income hook),
-[BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs).
+[Caravan.cs](../../../Assets/GameSystems/Entities/Units/Caravan.cs) (income hook),
+[BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs).
 **Estimated effort:** Large
 
 ### Phase 3: Feraldis persistence + House → Raider auto-spawn
@@ -106,9 +106,9 @@ on `FactionProgress.Culture == Cultures.Feraldis`. Add a `RaiderSpawner`
 component on Feraldis Houses driven by build / upgrade events. Depends on
 [task-067](../task-feraldis-raider-rebuild-067/task.md) for the
 Raider-as-Feraldis unit.
-**Files:** [GatherersHut.cs](../../../Assets/Scripts/Entities/Buildings/GatherersHut.cs),
+**Files:** [GatherersHut.cs](../../../Assets/GameSystems/Entities/Buildings/GatherersHut.cs),
 new `Systems/AgeUp/FeraldisRaiderSpawnSystem.cs`,
-[Hut.cs](../../../Assets/Scripts/Entities/Buildings/Hut.cs).
+[Hut.cs](../../../Assets/GameSystems/Entities/Buildings/Hut.cs).
 **Estimated effort:** Medium
 
 ## Dependencies

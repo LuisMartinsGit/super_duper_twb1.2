@@ -12,7 +12,7 @@ using Unity.Entities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Entities;
 
-namespace TheWaningBorder.Systems.Economy
+namespace TheWaningBorder.Economy
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class MarketSystem : SystemBase

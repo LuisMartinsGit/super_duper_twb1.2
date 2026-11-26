@@ -24,13 +24,13 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using Unity.Collections;
 using System.Collections.Generic;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using TheWaningBorder.World.Terrain;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateAfter(typeof(TheWaningBorder.Systems.Navigation.UnitIntegratorSystem))]
+    [UpdateAfter(typeof(TheWaningBorder.Navigation.UnitIntegratorSystem))]
     public partial class LayeredMoveSystem : SystemBase
     {
         // Wall footprints are ~7 cells, so a unit approaching a tower/gate

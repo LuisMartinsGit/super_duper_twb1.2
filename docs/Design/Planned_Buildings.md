@@ -76,10 +76,10 @@ Only your own. The tooltip says which of these the current selection gets.
 
 ## 5. Implementation
 
-- `PlannedBuilding` (Scripts/Components) — the plan entity: building id, yaw,
+- `PlannedBuilding` (GameSystems/Components) — the plan entity: building id, yaw,
   paid cost and Religion Points; deliberately **no** `BuildingTag`, `Health` or
   `UnderConstruction`, so everything that reacts to a building ignores it.
-- `PlannedBuildings` (Scripts/Entities/Buildings) — create, own-plan overlap,
+- `PlannedBuildings` (GameSystems/Entities/Buildings) — create, own-plan overlap,
   `BreakGround`, `Cancel`, and tag→id counts so the AI's building counts include
   plans.
 - `CommandRouter.PlaceBuildingDirect` spends, then creates a plan for every

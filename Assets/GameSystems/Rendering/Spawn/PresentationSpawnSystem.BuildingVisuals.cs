@@ -118,7 +118,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         int level = 0;
         if (culture != Cultures.None)
             level = TechCatalog.HasBuildingLevels(culture, ladder)
-                ? Mathf.Max(1, (int)TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, faction, ladder))
+                ? Mathf.Max(1, (int)TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, faction, ladder))
                 : 1;
         return TechCatalog.TryGetBuildingVisual(buildingId, ladder, culture, level, out prefab, out missing)
                && prefab != null;
@@ -170,7 +170,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         }
         // Corner markers: stand on the highest ground under them from the
         // first frame (the sync keeps it there).
-        var anchors = TheWaningBorder.Systems.Buildings.BuildingAnchors.For(prefab);
+        var anchors = TheWaningBorder.Buildings.BuildingAnchors.For(prefab);
         if (anchors.HasCorners)
         {
             pos.y = anchors.GroundY(pos, VisualRotation(entity, transform.Rotation), transform.Scale * baseScale, pos.y);

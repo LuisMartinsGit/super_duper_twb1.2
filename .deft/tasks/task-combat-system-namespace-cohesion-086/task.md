@@ -23,20 +23,20 @@ Spun out from [task-082 §A rows on namespace boundaries](../task-profound-code-
 Three module-boundary violations identified during the architecture
 audit:
 
-1. Three systems under `Assets/Scripts/Systems/Combat/` have **no
+1. Three systems under `Assets/GameSystems/Combat/` have **no
    namespace declaration** (live in global namespace):
-   - [BurningGroundSystem.cs:20](../../../Assets/Scripts/Systems/Combat/BurningGroundSystem.cs#L20)
-   - [MindControlSystem.cs:18](../../../Assets/Scripts/Systems/Combat/MindControlSystem.cs#L18)
-   - [SummonDespawnSystem.cs:15](../../../Assets/Scripts/Systems/Combat/SummonDespawnSystem.cs#L15)
+   - [BurningGroundSystem.cs:20](../../../Assets/GameSystems/Combat/BurningGroundSystem.cs#L20)
+   - [MindControlSystem.cs:18](../../../Assets/GameSystems/Combat/MindControlSystem.cs#L18)
+   - [SummonDespawnSystem.cs:15](../../../Assets/GameSystems/Combat/SummonDespawnSystem.cs#L15)
 
    Every other Combat system uses `namespace TheWaningBorder.Systems.Combat`.
 
-2. [VictoryConditionSystem.cs:10](../../../Assets/Scripts/Systems/Core/VictoryConditionSystem.cs#L10)
-   lives under `Assets/Scripts/Systems/Core/` but declares
+2. [VictoryConditionSystem.cs:10](../../../Assets/GameSystems/Core/Match/VictoryConditionSystem.cs#L10)
+   lives under `Assets/GameSystems/Core/Match/` but declares
    `namespace TheWaningBorder.UI.HUD` — a simulation-tier system
    labelled as UI/HUD.
 
-3. [TempleCascadeDestroySystem.cs:9](../../../Assets/Scripts/Systems/Work/TempleCascadeDestroySystem.cs#L9)
+3. [TempleCascadeDestroySystem.cs:9](../../../Assets/GameSystems/Work/TempleCascadeDestroySystem.cs#L9)
    declares `namespace TheWaningBorder.Systems.Building` (singular)
    while every sibling under `Systems/Buildings/` uses `Buildings`
    (plural). One-letter typo.
@@ -63,9 +63,9 @@ every combat system. Module-boundary checks become straightforward.
 
 ## File:line anchor (inherited from §A rows)
 
-- [BurningGroundSystem.cs:20](../../../Assets/Scripts/Systems/Combat/BurningGroundSystem.cs#L20)
-- [VictoryConditionSystem.cs:10](../../../Assets/Scripts/Systems/Core/VictoryConditionSystem.cs#L10)
-- [TempleCascadeDestroySystem.cs:9](../../../Assets/Scripts/Systems/Work/TempleCascadeDestroySystem.cs#L9)
+- [BurningGroundSystem.cs:20](../../../Assets/GameSystems/Combat/BurningGroundSystem.cs#L20)
+- [VictoryConditionSystem.cs:10](../../../Assets/GameSystems/Core/Match/VictoryConditionSystem.cs#L10)
+- [TempleCascadeDestroySystem.cs:9](../../../Assets/GameSystems/Work/TempleCascadeDestroySystem.cs#L9)
 
 ## Out of Scope
 

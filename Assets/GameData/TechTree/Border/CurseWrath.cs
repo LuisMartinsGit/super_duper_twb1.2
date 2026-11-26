@@ -30,7 +30,7 @@
 
 using TheWaningBorder.Core;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// Per-faction provocation level, driving how hard and at whom the curse

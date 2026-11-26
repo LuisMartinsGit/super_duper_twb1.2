@@ -8,7 +8,7 @@ using Unity.Transforms;
 using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Entities;
 
-namespace TheWaningBorder.Systems.Training
+namespace TheWaningBorder.Training
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial struct BerserkerConversionSystem : ISystem

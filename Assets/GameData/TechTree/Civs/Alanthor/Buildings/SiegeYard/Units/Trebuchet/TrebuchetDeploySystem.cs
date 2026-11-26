@@ -4,7 +4,7 @@
 using Unity.Burst;
 using Unity.Entities;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     /// <summary>
     /// Deterministic pack/unpack driver for TrebuchetState holders:

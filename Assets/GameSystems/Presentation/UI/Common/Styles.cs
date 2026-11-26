@@ -2,7 +2,7 @@
 // Palette: gold (0.83, 0.66, 0.26, 1), navy (0.06, 0.08, 0.18, 0.95), inner-row (0.08, 0.10, 0.22, 1).
 // Callers: invoke Styles.Initialize() as the first line of OnGUI() and reference Styles.<X>.
 // Do NOT declare local GUIStyle fields or write inline new Color(...) literals matching the palette.
-// See Assets/Scripts/UI/Common/README.md for the contributor rule and regression-test recipe.
+// See Assets/GameSystems/Presentation/UI/Common/README.md for the contributor rule and regression-test recipe.
 
 using UnityEngine;
 

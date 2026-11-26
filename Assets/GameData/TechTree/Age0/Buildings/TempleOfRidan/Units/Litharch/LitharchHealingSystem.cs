@@ -12,7 +12,7 @@ using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     /// <summary>
     /// Handles Litharch healing behavior:

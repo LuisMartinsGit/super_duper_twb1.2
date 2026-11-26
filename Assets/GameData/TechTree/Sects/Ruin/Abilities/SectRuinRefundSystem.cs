@@ -20,10 +20,10 @@
 using Unity.Entities;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Data;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using Cost = TheWaningBorder.Core.Cost;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(DeathSystem))]

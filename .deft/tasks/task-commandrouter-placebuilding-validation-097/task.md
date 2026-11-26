@@ -22,7 +22,7 @@ Spun out from [task-082 §C.4](../task-profound-code-review-082/task.md#L1035).
 Two related gaps in the place-building command path:
 
 1. **Position bypass.** `CommandRouter.IssuePlaceBuilding` at
-   [CommandRouter.cs:800](../../../Assets/Scripts/Core/Commands/CommandRouter.cs#L800)
+   [CommandRouter.cs:800](../../../Assets/GameSystems/Core/Commands/CommandRouter.cs#L800)
    does NOT call `BuildCommandHelper.IsValidBuildPosition`. The UI path
    (`BuildCommandPannel`) validates beforehand; the AI path
    (`SimpleAISystem.TryBuildBuilding`) calls `IsValidBuildPosition`
@@ -31,7 +31,7 @@ Two related gaps in the place-building command path:
    place a building on water / cliff / occupied tile.
 
 2. **Bogus buildingId fallthrough.** `BuildingFactory.Create` at
-   [BuildingFactory.cs:73](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L73)
+   [BuildingFactory.cs:73](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L73)
    has `_ => CreateDefault(em, buildingId, position, faction)` as the
    switch fallback. An unknown id silently spawns a generic 500-HP
    building with `PresentationId = 100` — no validation against TechTreeDB

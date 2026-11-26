@@ -5,7 +5,7 @@
 // of frenzy ground. docs/Design/Age_1_Feraldis.md §7.5.
 
 using TheWaningBorder.Core;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

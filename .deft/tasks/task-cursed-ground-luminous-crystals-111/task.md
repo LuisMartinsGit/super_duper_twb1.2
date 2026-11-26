@@ -238,7 +238,7 @@ from the node.
   when the node is first created. Skip if Phase 1+2 already feel right.
 - **R7** — Existing terrain splat stays unchanged (acts as a base
   "stain" beneath the shards). No edits to
-  [ProceduralTerrain.PaintCursedGround](../../../Assets/Scripts/World/Terrain/ProceduralTerrain.cs#L1144).
+  [ProceduralTerrain.PaintCursedGround](../../../Assets/GameSystems/World/Terrain/ProceduralTerrain.cs#L1144).
 - **R8** — Multiplayer/lockstep determinism: no RNG drift between
   peers. All randomisation seeded from the cursed-ground entity's
   Index/Version so both peers produce identical visuals.

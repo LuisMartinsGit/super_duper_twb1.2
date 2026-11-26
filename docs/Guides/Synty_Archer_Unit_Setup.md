@@ -49,9 +49,9 @@ spawns a **visual GameObject** for each entity, choosing the prefab by the
 entity's **`PresentationID`**.
 
 - The Longbowman factory spawns with **`PresentationID = 205`**
-  ([`Longbowman.cs:29`](../../Assets/Scripts/Entities/Units/Longbowman.cs#L29)).
+  ([`Longbowman.cs:29`](../../Assets/GameSystems/Entities/Units/Longbowman.cs#L29)).
 - The spawn system resolves a prefab from the **SO's `prefab` field**, looked up
-  by `presentationId` in [`TechCatalog`](../../Assets/Scripts/Data/TechTree/TechCatalog.cs#L108).
+  by `presentationId` in [`TechCatalog`](../../Assets/GameSystems/Data/TechTree/TechCatalog.cs#L108).
   Two requirements there: **the SO's `presentationId` must be non-zero** *and*
   match the factory (205), and **`prefab` must be assigned**. (PID 205 has **no**
   Resources-path fallback, so the SO route is the only one for this unit — which
@@ -212,10 +212,10 @@ will then recolour per player.
 
 ## 4. Wire the unit data (the tool does this)
 
-On `Longbowman.asset` ([`UnitDefSO`](../../Assets/Scripts/Data/TechTree/Definitions/UnitDefSO.cs)):
+On `Longbowman.asset` ([`UnitDefSO`](../../Assets/GameSystems/Data/TechTree/Definitions/UnitDefSO.cs)):
 
 - **`Presentation → Presentation Id` = `205`** (must match
-  [`Longbowman.cs:29`](../../Assets/Scripts/Entities/Units/Longbowman.cs#L29); it
+  [`Longbowman.cs:29`](../../Assets/GameSystems/Entities/Units/Longbowman.cs#L29); it
   is `0` today, which disables prefab registration).
 - **`Presentation → Prefab`** = the `Longbowman.prefab` you just built.
 

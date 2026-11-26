@@ -46,9 +46,9 @@ Gives the upgrade path a tangible reward beyond stat tweaks.
 - **R2** — Add `Crossbowman` and `Longbowman` entries to
   `Assets/Resources/TechTree.json` following the `Archer` entry as
   template.
-- **R3** — Add cost entries to `Assets/Scripts/Data/TechTree/BuildingCosts.cs`
+- **R3** — Add cost entries to `Assets/GameSystems/Data/TechTree/BuildingCosts.cs`
   (or wherever unit costs are stored).
-- **R4** — Create `Assets/Scripts/Entities/Units/Crossbowman.cs` and
+- **R4** — Create `Assets/GameSystems/Entities/Units/Crossbowman.cs` and
   `Longbowman.cs` factories following `Archer.cs` template.
 - **R5** — Wire Archery Range's `trains` list to include the two new
   units with `minBuildingLevel: 2` and `minBuildingLevel: 3` gates.
@@ -98,11 +98,11 @@ Archery Range training options to include both with `minBuildingLevel`
 gates.
 **Files:**
 - `Assets/Resources/TechTree.json` (add 2 unit entries)
-- `Assets/Scripts/Entities/Units/Crossbowman.cs` (new)
-- `Assets/Scripts/Entities/Units/Longbowman.cs` (new)
-- `Assets/Scripts/Core/Components/UnitComponents.cs` (add `CrossbowmanTag` + `LongbowmanTag`)
-- `Assets/Scripts/Data/TechTree/UnitCosts.cs` or `BuildingCosts.cs` — wherever unit costs live
-- `Assets/Scripts/Entities/Buildings/ArcheryRange.cs` (or wherever its `trains` array lives) — add the two unit ids with `minBuildingLevel`
+- `Assets/GameSystems/Entities/Units/Crossbowman.cs` (new)
+- `Assets/GameSystems/Entities/Units/Longbowman.cs` (new)
+- `Assets/GameSystems/Core/Components/UnitComponents.cs` (add `CrossbowmanTag` + `LongbowmanTag`)
+- `Assets/GameSystems/Data/TechTree/UnitCosts.cs` or `BuildingCosts.cs` — wherever unit costs live
+- `Assets/GameSystems/Entities/Buildings/ArcheryRange.cs` (or wherever its `trains` array lives) — add the two unit ids with `minBuildingLevel`
 **Verification:**
 - [ ] Project compiles cleanly.
 - [ ] `Crossbowman` and `Longbowman` registered in TechTree (via TechTreeDB lookup).

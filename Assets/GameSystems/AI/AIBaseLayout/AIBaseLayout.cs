@@ -43,7 +43,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands.Types;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using TheWaningBorder.World.Regions;
 
 namespace TheWaningBorder.AI

@@ -166,7 +166,7 @@ namespace TheWaningBorder.Entities
         /// level is at least 1; a missing level SO is a data bug, logged once.</summary>
         public static int PerWorkerPerMinute(EntityManager em, Faction faction)
         {
-            byte level = TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, faction, BuildingId);
+            byte level = TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, faction, BuildingId);
             if (level < 1) level = 1;
             var def = TheWaningBorder.Core.Settings.BuildingUpgradeConfig.LevelDef(Cultures.Alanthor, BuildingId, level);
             if (def != null) return def.suppliesPerWorkerPerMinute;

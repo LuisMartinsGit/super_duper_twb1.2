@@ -2,10 +2,10 @@ using Unity.Entities;
 using Unity.Mathematics;
 using static TheWaningBorder.Core.MathUtil;
 using Unity.Transforms;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using static TheWaningBorder.Core.Config.BorderConstants;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// Hybrid siege/ranged combat system for Godsplinter veilstone units.

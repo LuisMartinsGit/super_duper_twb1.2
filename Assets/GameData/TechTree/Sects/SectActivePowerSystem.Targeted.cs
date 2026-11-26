@@ -20,9 +20,9 @@ using TheWaningBorder.Abilities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static partial class SectActivePowerHelper
     {

@@ -310,9 +310,9 @@ namespace TheWaningBorder.AI
         /// the Sanctum dominion countdown right now?</summary>
         private static bool HostileCountdownRunning(EntityManager em, Faction faction)
         {
-            if (TheWaningBorder.Systems.Border.ShardrootSystem.TryAscensionCountdown(em, out var a, out _)
+            if (TheWaningBorder.Border.ShardrootSystem.TryAscensionCountdown(em, out var a, out _)
                 && a != faction && a != Faction.Border && Alliances.AreHostile(faction, a)) return true;
-            if (TheWaningBorder.Systems.Economy.SanctumSystem.TryCountdown(em, out var d, out _)
+            if (TheWaningBorder.Economy.SanctumSystem.TryCountdown(em, out var d, out _)
                 && d != faction && d != Faction.Border && Alliances.AreHostile(faction, d)) return true;
             return false;
         }
@@ -320,12 +320,12 @@ namespace TheWaningBorder.AI
         /// <summary>A hostile faction runs the ASCENSION countdown (an enshrined
         /// Shardroot) - not the Sanctum one.</summary>
         private static bool HostileAscensionRunning(EntityManager em, Faction faction)
-            => TheWaningBorder.Systems.Border.ShardrootSystem.TryAscensionCountdown(em, out var a, out _)
+            => TheWaningBorder.Border.ShardrootSystem.TryAscensionCountdown(em, out var a, out _)
                && a != faction && a != Faction.Border && Alliances.AreHostile(faction, a);
 
         /// <summary>A hostile faction runs the Sanctum DOMINION countdown.</summary>
         private static bool HostileDominionRunning(EntityManager em, Faction faction, out Faction holder)
-            => TheWaningBorder.Systems.Economy.SanctumSystem.TryCountdown(em, out holder, out _)
+            => TheWaningBorder.Economy.SanctumSystem.TryCountdown(em, out holder, out _)
                && holder != faction && holder != Faction.Border && Alliances.AreHostile(faction, holder);
 
         // ALLIES STRIKE TOGETHER (decision 114): where and when each faction's
@@ -404,8 +404,8 @@ namespace TheWaningBorder.AI
             float sd = n > 1 ? math.sqrt(math.max(0f, sumSq / n - mean * mean)) : 0f;
 
             Faction asc = Faction.Border, dom = Faction.Border;
-            TheWaningBorder.Systems.Border.ShardrootSystem.TryAscensionCountdown(em, out asc, out _);
-            TheWaningBorder.Systems.Economy.SanctumSystem.TryCountdown(em, out dom, out _);
+            TheWaningBorder.Border.ShardrootSystem.TryAscensionCountdown(em, out asc, out _);
+            TheWaningBorder.Economy.SanctumSystem.TryCountdown(em, out dom, out _);
             var kings = new bool[ProfileSlots];
             {
                 var q = QC_AscendedHeros.Get(em, QT_AscendedHeros);
@@ -542,7 +542,7 @@ namespace TheWaningBorder.AI
         /// <summary>An ascension countdown runs for <paramref name="holder"/>'s
         /// enshrining Temple (Curse_And_Shardroot.md § 3.1c): never shelved.</summary>
         private static bool HolderAscending(EntityManager em, Faction holder)
-            => TheWaningBorder.Systems.Border.ShardrootSystem.TryAscensionCountdown(em, out var temple, out _)
+            => TheWaningBorder.Border.ShardrootSystem.TryAscensionCountdown(em, out var temple, out _)
                && temple == holder;
 
         /// <summary>The retreat ratio a mission uses: under the all-in, at

@@ -11,7 +11,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     /// <summary>
     /// Fire-side helper for the Reliquary's three abilities. Level gating

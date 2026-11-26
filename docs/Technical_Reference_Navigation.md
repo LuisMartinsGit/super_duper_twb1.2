@@ -9,10 +9,10 @@ in the M1-M7 series.
 ## Runtime layout
 
 All runtime nav code lives in
-`Assets/Scripts/Systems/Navigation/` in namespace
+`Assets/GameSystems/Navigation/` in namespace
 `TheWaningBorder.Systems.Navigation`. ECS components live alongside
 the existing project convention at
-`Assets/Scripts/Core/Components/NavComponents.cs`.
+`Assets/GameSystems/Core/Components/NavComponents.cs`.
 
 | Layer | System | Owns |
 |-------|--------|------|
@@ -143,7 +143,7 @@ the behaviour in the Scene view.
 
 ## Future cleanup
 
-The `PassabilityGrid` MonoBehaviour (`Assets/Scripts/World/Terrain/`)
+The `PassabilityGrid` MonoBehaviour (`Assets/GameSystems/World/Terrain/`)
 remains alive after M4-M7 for two reasons: (1) it carries
 non-pathing features (terrain reachability BFS, geometric
 Minkowski-sum, line-of-sight) the new nav stack does not yet

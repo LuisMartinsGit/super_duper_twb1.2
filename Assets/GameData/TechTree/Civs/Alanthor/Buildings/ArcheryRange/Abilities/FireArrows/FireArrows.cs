@@ -14,7 +14,7 @@ using Unity.Collections;
 using Unity.Entities;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     public static class FireArrows
     {

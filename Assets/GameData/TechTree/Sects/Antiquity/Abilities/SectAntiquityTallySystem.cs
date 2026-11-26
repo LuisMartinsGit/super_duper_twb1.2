@@ -16,9 +16,9 @@
 using Unity.Collections;
 using Unity.Entities;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(DeathSystem))]

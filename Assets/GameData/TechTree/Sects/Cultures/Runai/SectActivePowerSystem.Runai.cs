@@ -19,7 +19,7 @@ using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static partial class SectActivePowerHelper
     {
@@ -213,7 +213,7 @@ namespace TheWaningBorder.Systems.Sect
                     if (!Alliances.AreHostile(faction, em.GetComponentData<FactionTag>(e).Value)) continue;
                     if (!Seen(eyes, em.GetComponentData<LocalTransform>(e).Position)) continue;
 
-                    TheWaningBorder.Systems.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
+                    TheWaningBorder.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
                 }
 
                 if (hitBuildings)
@@ -232,7 +232,7 @@ namespace TheWaningBorder.Systems.Sect
                         if (em.HasComponent<WallTag>(e)) continue;
                         if (!Seen(eyes, em.GetComponentData<LocalTransform>(e).Position)) continue;
 
-                        TheWaningBorder.Systems.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
+                        TheWaningBorder.Combat.SpellDamage.Apply(em, e, dmg, dmgType, faction);
                     }
                 }
             }

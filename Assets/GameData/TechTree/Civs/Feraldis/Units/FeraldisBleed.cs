@@ -13,7 +13,7 @@
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     public static class FeraldisBleed
     {

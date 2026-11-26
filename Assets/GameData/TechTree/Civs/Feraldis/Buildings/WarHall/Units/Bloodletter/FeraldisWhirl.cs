@@ -17,7 +17,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Core;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     public static class FeraldisWhirl
     {

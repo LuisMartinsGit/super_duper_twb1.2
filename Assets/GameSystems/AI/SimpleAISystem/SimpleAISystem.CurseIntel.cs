@@ -140,7 +140,7 @@ namespace TheWaningBorder.AI
             // The cap scales with the territories the curse holds
             // (Territory_Claims.md §6.8, CurseUnitCap.Max), never above
             // maxCurseUnits.
-            int cap = global::TheWaningBorder.Systems.Border.CurseUnitCap.Max;
+            int cap = global::TheWaningBorder.Border.CurseUnitCap.Max;
             if (cap > 0)
             {
                 var nq = QC_SmallNodeTagLocalTransformHealth.Get(em, QT_SmallNodeTagLocalTransformHealth);

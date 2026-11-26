@@ -1,5 +1,5 @@
 // FlowDirectionJob.cs
-// TEST-SUPPORT ONLY (moved out of Assets/Scripts 2026-07-17): production
+// TEST-SUPPORT ONLY (moved out of Assets/GameSystems 2026-07-17): production
 // direction bytes are written by BuildDirectionTableJob / the goal-field
 // integrator; this M1-era job survives solely as the reference
 // implementation the M1 whole-map-flow and determinism tests exercise.
@@ -21,7 +21,7 @@ using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 
-namespace TheWaningBorder.Systems.Navigation
+namespace TheWaningBorder.Navigation
 {
     /// <summary>
     /// Writes the direction byte for one cell index per <see cref="Execute"/>

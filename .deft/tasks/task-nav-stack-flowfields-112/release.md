@@ -73,7 +73,7 @@ seven phases (M1-M7) with 56 EditMode tests and a 7-scenario PlayMode harness.
 
 ### File tally
 
-- **Created (runtime)**: 27 files under `Assets/Scripts/Systems/Navigation/`
+- **Created (runtime)**: 27 files under `Assets/GameSystems/Navigation/`
   (including `Jobs/` and `Editor/`) plus `Core/Components/NavComponents.cs`.
 - **Created (scenarios)**: 7 files under `Assets/Scripts/Bootstrap/`
   (`Phase1TestSetup.cs` through `Phase7TestSetup.cs`) plus
@@ -87,11 +87,11 @@ seven phases (M1-M7) with 56 EditMode tests and a 7-scenario PlayMode harness.
   `MainMenuUI.cs` + `ScenarioSetup.cs` (one entry per phase scenario),
   `TargetingSystem.cs` (M4 `UpdateAfter` swap), `WallGarrisonSystem.cs`
   (M5 layer-aware elevated test).
-- **Deleted (NavMesh stack, M4)**: `Assets/Scripts/Systems/Movement/MovementSystem.cs`,
+- **Deleted (NavMesh stack, M4)**: `Assets/GameSystems/Navigation/Movement/MovementSystem.cs`,
   `NavMeshManager.cs`, `NavMeshPathRequestSystem.cs`, `NavMeshConfineSystem.cs`,
-  `NavMeshStaticObstacle.cs`, `Assets/Scripts/Core/Components/NavMeshComponents.cs`,
+  `NavMeshStaticObstacle.cs`, `Assets/GameSystems/Core/Components/NavMeshComponents.cs`,
   `UnitSeparationSystem.cs`.
-- **Deleted (wall stack, M5)**: `Assets/Scripts/Systems/Movement/WallDoorAccessSystem.cs`,
+- **Deleted (wall stack, M5)**: `Assets/GameSystems/Navigation/Movement/WallDoorAccessSystem.cs`,
   `Assets/Scripts/Systems/Buildings/WallGatePassabilitySystem.cs` (plus
   their `.meta` files).
 
@@ -108,7 +108,7 @@ seven phases (M1-M7) with 56 EditMode tests and a 7-scenario PlayMode harness.
 ## Migration notes
 
 - **NavMesh stack is gone.** Any new movement / pathing / steering work goes
-  through `Assets/Scripts/Systems/Navigation/` (namespace
+  through `Assets/GameSystems/Navigation/` (namespace
   `TheWaningBorder.Systems.Navigation`). Do not reintroduce `NavMeshAgent`,
   `NavMeshPath`, `NavMeshQuery`, or any code under
   `Systems/Movement/NavMesh*.cs` -- those files are deleted and the API

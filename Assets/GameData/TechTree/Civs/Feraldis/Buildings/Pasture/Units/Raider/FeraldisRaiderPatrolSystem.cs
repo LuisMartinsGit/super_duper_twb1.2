@@ -12,7 +12,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 
-namespace TheWaningBorder.Systems.AI
+namespace TheWaningBorder.AI
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class FeraldisRaiderPatrolSystem : SystemBase

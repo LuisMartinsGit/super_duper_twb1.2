@@ -29,7 +29,7 @@
 using UnityEngine;
 using Unity.Entities;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Buildings;
+using TheWaningBorder.Buildings;
 
 namespace TheWaningBorder.Rendering
 {

@@ -152,7 +152,7 @@ namespace TheWaningBorder.UI.World
             var local = GameSettings.GetLocalFaction();
             var owner = em.GetComponentData<FactionTag>(e).Value;
             if (!Alliances.AreAllied(local, owner)
-                && !TheWaningBorder.Systems.Visibility.FogOfWarSystem.IsVisibleToFaction(
+                && !TheWaningBorder.World.FogOfWar.FogOfWarSystem.IsVisibleToFaction(
                        local, em.GetComponentData<LocalTransform>(e).Position))
                 return Entity.Null;
             return e;

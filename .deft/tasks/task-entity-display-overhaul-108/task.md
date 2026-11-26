@@ -23,17 +23,17 @@ Entity display overhaul (6 user-reported items): builder UI prices, gatherer/hal
 ### What landed (file-by-file by phase)
 
 - **Phase 1 — Data extraction (extractors + components)**
-  - `Assets/Scripts/Core/Components/ResourceComponents.cs` — added `IronDepositState.InitialIron` field (default 0; allows graceful fallback for pre-task-108 saves).
+  - `Assets/GameSystems/Core/Components/ResourceComponents.cs` — added `IronDepositState.InitialIron` field (default 0; allows graceful fallback for pre-task-108 saves).
   - `Assets/Scripts/Bootstrap/IronDepositBootstrap.cs` — set `InitialIron = IronPerDeposit (500)` at bootstrap.
   - `Assets/Scripts/UI/Common/UITypes.cs` — extended `EntityDisplayInfo` with `EntityKind`, `YieldPerMinute`, `QueueCapacity`, `Queue`; new `EntityQueueSlot` struct co-located.
   - `Assets/Scripts/UI/Panels/EntityExtractors.cs` — combat branch rewritten (BuildingTag → BuildingRangedAttack.Damage; non-buildings → Damage.Value; missing component → null); Speed hidden for buildings; YieldPerMinute mirrors `SuppliesIncome.PerMinute`; ResourceMax from `InitialIron` (fallback to RemainingIron); EntityKind tag (unit/building/resource); `BuildQueueSnapshot` 5-slot helper; `ResolveUnitDisplayName` reuses `TechTreeDB.unit.name`.
 
 - **Phase 2 — HudBridge marshalling + CancelTrainCommand**
-  - `Assets/Scripts/Core/Commands/CommandTypes/CancelTrainCommand.cs` — new file; `CancelTrainCommand` ECS component + `CancelTrainCommandHelper.Execute` (refunds base unit cost via `EntityActionExtractor.GetUnitCost`; zeroes `TrainingState.Busy/Remaining/Total` on slot-0 cancel so `TrainingSystem` promotes the next slot).
-  - `Assets/Scripts/Core/Commands/CommandRouter.cs` — new `IssueCancelTrain` with the standard guard triad (`em.Exists` + `HasComponent<TrainingState>` + `NotControllableTag` filter).
-  - `Assets/Scripts/Core/Commands/CommandRouter.LockstepQueue.cs` — added `QueueCancelTrainForLockstep` (slot index rides in the existing int `TargetEntityId`, no schema bump).
-  - `Assets/Scripts/Core/Multiplayer/LockstepTypes.cs` — `LockstepCommandType.CancelTrain = 20`.
-  - `Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs` — new `ExecuteCommand` dispatcher case mirroring `Train`.
+  - `Assets/GameSystems/Core/Commands/CommandTypes/CancelTrainCommand.cs` — new file; `CancelTrainCommand` ECS component + `CancelTrainCommandHelper.Execute` (refunds base unit cost via `EntityActionExtractor.GetUnitCost`; zeroes `TrainingState.Busy/Remaining/Total` on slot-0 cancel so `TrainingSystem` promotes the next slot).
+  - `Assets/GameSystems/Core/Commands/CommandRouter.cs` — new `IssueCancelTrain` with the standard guard triad (`em.Exists` + `HasComponent<TrainingState>` + `NotControllableTag` filter).
+  - `Assets/GameSystems/Core/Commands/CommandRouter.LockstepQueue.cs` — added `QueueCancelTrainForLockstep` (slot index rides in the existing int `TargetEntityId`, no schema bump).
+  - `Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs` — `LockstepCommandType.CancelTrain = 20`.
+  - `Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs` — new `ExecuteCommand` dispatcher case mirroring `Train`.
   - `Assets/Scripts/UI/Web/HudBridge.cs` — `EmitSingle` emits null-aware `atk/def/spd` (object `{value,kind}` or JSON null), new fields `entityKind`, `yield`, `resourceRemaining/resourceMax/resource`, `queue` (5-element padded), `queueCapacity`; reusable StringBuilder helpers `AppendIntStatCell/AppendFloatStatCell/AppendQueueJson` (no per-emit alloc). New inbound topic `actions:cancelTrain` resolves the entity from `SelectionSystem.CurrentSelection`, applies player-owned filter, routes through `CommandRouter.IssueCancelTrain`.
 
 - **Phase 3 — Actions.jsx builder grid prices**
@@ -164,20 +164,20 @@ buildable structure on the first frame.
   source rendered. Where the user-reported "wrong prices for special
   buildings" means Shrine / Vault / Keep / Age-1 culture buildings,
   confirm those ids exist in
-  [BuildCosts.cs](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs)
+  [BuildCosts.cs](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs)
   and are emitted by `HudBridge.PushCosts`
   ([HudBridge.cs:889](../../../Assets/Scripts/UI/Web/HudBridge.cs#L889)).
 
 - R2: **Gatherer's Hut + Hall yield display.** When a player-owned
   GathererHut is selected, the Selection panel must show its current
   per-tick supplies yield (the live `SuppliesIncome.PerTick` value, which
-  [GathererHutIncomeSystem.cs](../../../Assets/Scripts/Economy/GathererHutIncomeSystem.cs)
+  [GathererHutIncomeSystem.cs](../../../Assets/GameSystems/Economy/GathererHutIncomeSystem.cs)
   updates every 2 s to reflect area overlap with neighbours / enemies /
   walls). Format as supplies-per-minute (PerTick × 60 / Interval) so it
   reads against the resource HUD's per-minute totals. The Hall has no
   direct yield — it shows "Drop-off depot" or omits the yield row
   entirely (Hall does carry `SuppliesIncome` from the
-  [Hall.cs](../../../Assets/Scripts/Entities/Buildings/Hall.cs) constructor
+  [Hall.cs](../../../Assets/GameSystems/Entities/Buildings/Hall.cs) constructor
   for the 60 S/min trickle; surface that value the same way).
 
 - R3: **Training queue (5 slots) + right-click cancel including the
@@ -199,7 +199,7 @@ buildable structure on the first frame.
   the Selection panel must show `Remaining: N / Max` where N is
   `RemainingIron` / `RemainingCrystal` and Max is the deposit's initial
   capacity. `CadaverState.MaxCrystal` already exists
-  ([CrystalComponents.cs:145](../../../Assets/Scripts/Core/Components/CrystalComponents.cs#L145)).
+  ([CrystalComponents.cs:145](../../../Assets/GameSystems/Core/Components/CrystalComponents.cs#L145)).
   `IronDepositState` has no `MaxIron` field — store the bootstrap-time
   initial value either by adding `IronDepositState.InitialIron` (preferred)
   or by referencing
@@ -212,16 +212,16 @@ buildable structure on the first frame.
   Buildings render 0 attack today because
   [EntityExtractors.cs:58](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs#L58)
   reads only the unit-style `Damage` component
-  ([CombatComponents.cs:12](../../../Assets/Scripts/Core/Components/CombatComponents.cs#L12)),
+  ([CombatComponents.cs:12](../../../Assets/GameSystems/Core/Components/CombatComponents.cs#L12)),
   while combat-capable buildings carry `BuildingRangedAttack.Damage`
   instead (verified in
-  [BuildingFactory.cs:403,843,1017](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L403)
+  [BuildingFactory.cs:403,843,1017](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L403)
   for Keep / Watch Tower / Totem Tower and `Hall.cs:64` for the Hall).
   Extractor must read `BuildingRangedAttack` when present on an entity
   that carries `BuildingTag` and surface its `Damage` as the attack
   value. Defense is already correctly read from the multi-field `Defense`
   component
-  ([BuildingComponents.cs:392](../../../Assets/Scripts/Core/Components/BuildingComponents.cs#L392));
+  ([BuildingComponents.cs:392](../../../Assets/GameSystems/Core/Components/BuildingComponents.cs#L392));
   audit which buildings actually have `Defense` attached (today only
   KingsCourt, Crucible, Vault, VeilsteelFoundry, FeraldisFoundry — see
   the `Defense` add sites at lines 1097, 1124, 1158, 1185, 1212 of
@@ -313,7 +313,7 @@ the selected entity has both `BuildingTag` and `SuppliesIncome`, (e)
 emit a full queue snapshot (5 slots: unitId, refundCost, progress
 ratio for slot 0) for trainer buildings.
 **Files:**
-- `Assets/Scripts/Core/Components/ResourceComponents.cs` (add
+- `Assets/GameSystems/Core/Components/ResourceComponents.cs` (add
   `InitialIron` field OR new `IronDepositInitial` component — pick
   whichever doesn't break the save-load schema in task-081)
 - `Assets/Scripts/Bootstrap/IronDepositBootstrap.cs` (set the new field)
@@ -343,8 +343,8 @@ a new `CancelTrainCommandHelper` (lockstep-safe — see Technical Notes).
 **Files:**
 - `Assets/Scripts/UI/Web/HudBridge.cs` (`EmitSingle` extensions,
   `OnHudMessage` case, `HandleCancelTrain`)
-- `Assets/Scripts/Core/Commands/CommandRouter.cs` (or a new
-  `Assets/Scripts/Core/Commands/Types/CancelTrainCommand.cs` following
+- `Assets/GameSystems/Core/Commands/CommandRouter.cs` (or a new
+  `Assets/GameSystems/Core/Commands/Types/CancelTrainCommand.cs` following
   the `XxxCommand` + `XxxCommandHelper` pattern in project-facts)
 **Verification:**
 - [ ] Manual: connect Chrome DevTools to the CEF process and watch
@@ -511,10 +511,10 @@ stays untouched (it serves training/upgrade for buildings). Add a
   preserve that alias if the fallback is kept; otherwise delete it
   with the rest of the static cost data.
 - Buildings carrying `BuildingRangedAttack` per audit:
-  - `Hall` ([Hall.cs:64](../../../Assets/Scripts/Entities/Buildings/Hall.cs#L64))
-  - `FiendstoneKeep` ([BuildingFactory.cs:403](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L403))
-  - `Alanthor_Tower` / Watch Tower ([line 843](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L843))
-  - `Feraldis_TotemTower` ([line 1017](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs#L1017))
+  - `Hall` ([Hall.cs:64](../../../Assets/GameSystems/Entities/Buildings/Hall.cs#L64))
+  - `FiendstoneKeep` ([BuildingFactory.cs:403](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L403))
+  - `Alanthor_Tower` / Watch Tower ([line 843](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L843))
+  - `Feraldis_TotemTower` ([line 1017](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs#L1017))
   - `CrystalMainNode` and `CrystalTurretNode` (defenders)
   - ECB variants at lines 1550, 1700, 1849
 - Buildings carrying `Defense` per audit: only `KingsCourt`, `Alanthor_Crucible`,
@@ -853,7 +853,7 @@ code edit at a named line range. Read the design spec above for the
   — the writer must serialize this alongside `RemainingIron`.
 - **AD-5 (CancelTrain lockstep schema)** — new
   `LockstepCommandType.CancelTrain = 20` in
-  [LockstepTypes.cs:42](../../../Assets/Scripts/Core/Multiplayer/LockstepTypes.cs#L42).
+  [LockstepTypes.cs:42](../../../Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs#L42).
   Wire payload: `EntityNetworkId` = building, `TargetEntityId` = slot
   index (0..4) packed as int. `BuildingId` left empty.
   `LockstepCommand.Serialize` shape unchanged — slot index rides in an
@@ -880,7 +880,7 @@ code edit at a named line range. Read the design spec above for the
 
 **Files touched**
 
-- `Assets/Scripts/Core/Components/ResourceComponents.cs` — add field
+- `Assets/GameSystems/Core/Components/ResourceComponents.cs` — add field
 - `Assets/Scripts/Bootstrap/IronDepositBootstrap.cs` — set field
 - `Assets/Scripts/UI/Common/UITypes.cs` — extend payload shapes
 - `Assets/Scripts/UI/Panels/EntityExtractors.cs` — branch & emit logic
@@ -1006,7 +1006,7 @@ now reads `IronDepositState.InitialIron` / `CadaverState.MaxCrystal`.
    ```
 
    `SuppliesIncome.PerMinute` is the derived property at
-   [FactionResources.cs:165](../../../Assets/Scripts/Economy/FactionResources.cs#L165) —
+   [FactionResources.cs:165](../../../Assets/GameSystems/Economy/FactionResources.cs#L165) —
    no new derivation needed.
 
 4. **ResourceMax fix (line 166)** — replace hardcoded `500` with:
@@ -1092,13 +1092,13 @@ edits, plus a small enum of unit display names).
 
 - `Assets/Scripts/UI/Web/HudBridge.cs` — `EmitSingle` (line 1252),
   `OnHudMessage` (line 98), new `HandleCancelTrain` helper.
-- `Assets/Scripts/Core/Multiplayer/LockstepTypes.cs` — add enum value.
-- `Assets/Scripts/Core/Commands/CommandTypes/CancelTrainCommand.cs` —
+- `Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs` — add enum value.
+- `Assets/GameSystems/Core/Commands/CommandTypes/CancelTrainCommand.cs` —
   NEW file (XxxCommand + XxxCommandHelper pattern).
-- `Assets/Scripts/Core/Commands/CommandRouter.cs` — add `IssueCancelTrain`.
-- `Assets/Scripts/Core/Commands/CommandRouter.LockstepQueue.cs` — add
+- `Assets/GameSystems/Core/Commands/CommandRouter.cs` — add `IssueCancelTrain`.
+- `Assets/GameSystems/Core/Commands/CommandRouter.LockstepQueue.cs` — add
   `QueueCancelTrainForLockstep`.
-- `Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs` — add
+- `Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs` — add
   `CancelTrain` case to the dispatcher switch (~line 525).
 
 **EmitSingle (HudBridge.cs:1252-1414) — payload extensions**
@@ -1262,7 +1262,7 @@ void HandleCancelTrain(string payloadJson)
 **New command files**
 
 ```csharp
-// Assets/Scripts/Core/Commands/CommandTypes/CancelTrainCommand.cs (NEW)
+// Assets/GameSystems/Core/Commands/CommandTypes/CancelTrainCommand.cs (NEW)
 using Unity.Entities;
 using TheWaningBorder.Economy;
 using TheWaningBorder.UI;

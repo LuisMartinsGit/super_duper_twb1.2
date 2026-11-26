@@ -10,7 +10,7 @@ using Unity.Entities;
 using TheWaningBorder.Entities;
 using static TheWaningBorder.Core.Config.BorderConstants;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// Advances <see cref="BorderNodeState.StateTimer"/> for every main node

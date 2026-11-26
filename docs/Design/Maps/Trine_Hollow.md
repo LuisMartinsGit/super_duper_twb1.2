@@ -4,7 +4,7 @@ Three players, 640 × 640 m, **three-fold rotational symmetry**: a bowl stepping
 
 Source: `tools/maps/trine_hollow/layout.py` (the plan; every shape, territory,
 ramp and type in it), built into the scene by `Waning Border > Maps > Build +
-Bake Trine Hollow` (`Assets/Scripts/Editor/MapBuilderTrineHollow.cs`, over
+Bake Trine Hollow` (`Assets/GameSystems/Editor/MapBuilderTrineHollow.cs`, over
 `MapBuilderFromLayout` with `LayoutMapStandardSpec`). The plan images are
 `tools/maps/trine_hollow/preview.png` (annotated: types tinted, areas, homes,
 walking distances, checks) and `natural.png`.

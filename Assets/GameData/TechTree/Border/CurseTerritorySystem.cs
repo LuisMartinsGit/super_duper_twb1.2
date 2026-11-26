@@ -57,7 +57,7 @@ public struct CurseWaveMember : IComponentData
     public int WaveId;
 }
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class CurseTerritorySystem : SystemBase

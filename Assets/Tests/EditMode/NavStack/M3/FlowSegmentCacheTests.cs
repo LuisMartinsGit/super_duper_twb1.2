@@ -13,7 +13,7 @@
 // behave as documented", not "this exact code path runs".
 
 using NUnit.Framework;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using Unity.Collections;
 
 namespace TheWaningBorder.Tests.EditMode.NavStack.M3

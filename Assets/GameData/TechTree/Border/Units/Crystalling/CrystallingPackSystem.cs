@@ -24,7 +24,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Core;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial struct CrystallingPackSystem : ISystem

@@ -63,7 +63,7 @@ namespace TheWaningBorder.AI
         {
             var cfg = AISupport.Cfg;
             if (!cfg.cleanseEnabled || healers.Count == 0) return;
-            if (!TheWaningBorder.Systems.Border.CurseGroundSystem.Ready) return;
+            if (!TheWaningBorder.Border.CurseGroundSystem.Ready) return;
             int cleanse = AbilityCatalog.IndexOf("Cleanse");
             var wardCard = AbilityCatalog.Get(cleanse);
             if (wardCard == null) return;
@@ -80,7 +80,7 @@ namespace TheWaningBorder.AI
             _cleanseTargets.Clear();
             var mine = TerritoryOwnership.TerritoriesOf(faction);
             for (int i = 0; i < mine.Count; i++)
-                if (TheWaningBorder.Systems.Border.CurseGroundSystem.TerritoryHasCurse(mine[i]))
+                if (TheWaningBorder.Border.CurseGroundSystem.TerritoryHasCurse(mine[i]))
                     _cleanseTargets.Add(mine[i]);
             if (CultureConfig.GetCompletedCulture(em, faction) != Cultures.None)
             {
@@ -88,7 +88,7 @@ namespace TheWaningBorder.AI
                 {
                     if (TerritoryOwnership.OwnerOf(r) == (int)faction) continue;
                     if (RegionMap.KindBlocks(RegionMap.KindOf(r))) continue;
-                    if (!TheWaningBorder.Systems.Border.CurseGroundSystem.TerritoryHasCurse(r)) continue;
+                    if (!TheWaningBorder.Border.CurseGroundSystem.TerritoryHasCurse(r)) continue;
                     if (TerritoryOwnership.IsCurseHeld(r)) continue;          // a living node: the army's job
                     if (!BordersFortressGround(faction, r, mine)) continue;
                     _cleanseTargets.Add(r);
@@ -113,7 +113,7 @@ namespace TheWaningBorder.AI
                 if (!wardReady && !pulseReady) continue;
 
                 float3 p = em.GetComponentData<LocalTransform>(h).Position;
-                if (!TheWaningBorder.Systems.Border.CurseGroundSystem.TryNearestCursed(
+                if (!TheWaningBorder.Border.CurseGroundSystem.TryNearestCursed(
                         p, cfg.cleanseSearchRadius, t => _cleanseTargets.Contains(t), out float3 spot))
                     continue;
                 // A ward already covers that ground, or the team is at its

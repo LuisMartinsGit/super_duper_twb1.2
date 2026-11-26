@@ -10,7 +10,7 @@ using TheWaningBorder.Influence;
 using TheWaningBorder.Core.Localization;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
-namespace TheWaningBorder.Systems.World
+namespace TheWaningBorder.World
 {
         /// <summary>
         /// Seconds a totem has been standing on dry ground. Present only while it

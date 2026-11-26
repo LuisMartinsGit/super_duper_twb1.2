@@ -23,10 +23,10 @@ using Unity.Entities;
 using Unity.Transforms;
 using TheWaningBorder.Entities;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateAfter(typeof(TheWaningBorder.Systems.Navigation.UnitIntegratorSystem))]
+    [UpdateAfter(typeof(TheWaningBorder.Navigation.UnitIntegratorSystem))]
     public partial class WallGarrisonApproachSystem : SystemBase
     {
         private readonly List<Entity> _walkers = new List<Entity>();

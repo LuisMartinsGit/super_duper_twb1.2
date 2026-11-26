@@ -11,7 +11,7 @@
 
 using Unity.Entities;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     public static class FeraldisBuildingBurn
     {

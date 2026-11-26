@@ -138,9 +138,9 @@ namespace TheWaningBorder.UI.Menus
                             System.StringComparison.OrdinalIgnoreCase)) continue;
 
                     var nav = selectable.navigation;
-                    if (nav.mode == Navigation.Mode.Automatic) continue;
+                    if (nav.mode == UnityEngine.UI.Navigation.Mode.Automatic) continue;
 
-                    nav.mode = Navigation.Mode.Automatic;
+                    nav.mode = UnityEngine.UI.Navigation.Mode.Automatic;
                     selectable.navigation = nav;
                     fixedCount++;
                 }

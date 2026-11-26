@@ -24,7 +24,7 @@ deft:
 > receives 50 % of the cargo as Glow + Supplies. Cargo killed by Alanthor,
 > Runai (friendly fire), or the Crystal-Curse is destroyed.
 
-Code at [CaravanDeathSystem.cs:47-66](../../../Assets/Scripts/Systems/Combat/CaravanDeathSystem.cs#L47):
+Code at [CaravanDeathSystem.cs:47-66](../../../Assets/GameSystems/Combat/CaravanDeathSystem.cs#L47):
 
 ```csharp
 Faction killerFaction = lastDamager.ValueRO.Value;
@@ -33,7 +33,7 @@ FactionEconomy.Add(em, killerFaction, Cost.Of(supplies: lootSupplies, crystal: l
 
 Every killer faction is awarded the loot regardless of culture. The correct
 pattern already exists at
-[PillageSystem.cs](../../../Assets/Scripts/Systems/Combat/PillageSystem.cs)
+[PillageSystem.cs](../../../Assets/GameSystems/Combat/PillageSystem.cs)
 which gates on `Cultures.Feraldis`.
 
 ## User Value
@@ -62,7 +62,7 @@ benefiting from incidental caravan interceptions.
 ## Implementation Phases
 
 ### Phase 1: Gate the award
-**Files:** [CaravanDeathSystem.cs](../../../Assets/Scripts/Systems/Combat/CaravanDeathSystem.cs).
+**Files:** [CaravanDeathSystem.cs](../../../Assets/GameSystems/Combat/CaravanDeathSystem.cs).
 **Verification:** Run skirmish, kill caravans as each culture, observe
 EntityActionPanel resource readout pre / post.
 **Estimated effort:** Small

@@ -11,7 +11,7 @@ using NUnit.Framework;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 
 namespace TheWaningBorder.Tests.EditMode.NavStack.M6
 {

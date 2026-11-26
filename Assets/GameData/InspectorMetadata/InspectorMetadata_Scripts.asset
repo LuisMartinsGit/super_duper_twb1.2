@@ -435,7 +435,7 @@ MonoBehaviour:
     - field: "animatorController"
       header: 
       tooltip: "Optional Animator controller. Assigned to the spawned visual's Animator when its prefab doesn't already carry one \u2014 e.g. a prefab that is a variant of a character FBX whose inherited Animator has no controller. Null = leave whatever the prefab already has. Applied by PresentationSpawnSystem via TechCatalog.TryGetController."
-  - typeName: "TheWaningBorder.Systems.Navigation.NavPassabilityGizmo"
+  - typeName: "TheWaningBorder.Navigation.NavPassabilityGizmo"
     fields:
     - field: "radius"
       header: "Area"
@@ -464,7 +464,7 @@ MonoBehaviour:
     - field: "maxCells"
       header: "Safety"
       tooltip: "Hard cap on cells drawn per frame."
-  - typeName: "TheWaningBorder.Systems.Navigation.NavPassabilityOverlay"
+  - typeName: "TheWaningBorder.Navigation.NavPassabilityOverlay"
     fields:
     - field: "radius"
       header: "Area"

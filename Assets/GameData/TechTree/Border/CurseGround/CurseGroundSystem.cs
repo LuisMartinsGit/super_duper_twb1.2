@@ -38,7 +38,7 @@ using Unity.Transforms;
 using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.World.Regions;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(VeilExposureSystem))]

@@ -11,7 +11,7 @@ never part of the lockstep checksum and can be retuned freely.
 **The Score is the price of what the faction owns right now.** Train a
 soldier and its price joins your Score; lose it and the price leaves. Every
 price is converted to points with one resource ladder, which lives on
-`MatchScoreSystem.asset` (`Assets/Scripts/Systems/Core/`, read by
+`MatchScoreSystem.asset` (`Assets/GameSystems/Core/Match/`, read by
 `MatchScoreSystem`):
 
 | Resource | Points per unit |

@@ -13,7 +13,7 @@
 using TheWaningBorder.Abilities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Settings;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

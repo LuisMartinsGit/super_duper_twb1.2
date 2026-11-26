@@ -128,7 +128,7 @@ namespace TheWaningBorder.Rendering
             if (centreOffset != Vector3.zero)
                 newGo.transform.position = pos - (visualRot * centreOffset) * scale;
             // Corner markers: on the highest ground under them (as the sync does).
-            var anchors = TheWaningBorder.Systems.Buildings.BuildingAnchors.For(prefab);
+            var anchors = TheWaningBorder.Buildings.BuildingAnchors.For(prefab);
             if (anchors.HasCorners)
             {
                 pos.y = anchors.GroundY(pos, visualRot, scale, pos.y);

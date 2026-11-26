@@ -87,7 +87,7 @@ namespace TheWaningBorder.Runai
                 float rr = card.Radius * 0.5f + (k / 12) * 2.5f;
                 var want = new float3(to.x + math.cos(a) * rr, 0f, to.z + math.sin(a) * rr);
                 // Onto walkable ground, or the unit stays where it is.
-                TheWaningBorder.Systems.Navigation.NavGridQuery.SnapToWalkable(want, out float3 p, out bool ok);
+                TheWaningBorder.Navigation.NavGridQuery.SnapToWalkable(want, out float3 p, out bool ok);
                 if (!ok) return;
                 p.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(p.x, p.z);
                 var xf = em.GetComponentData<LocalTransform>(u);

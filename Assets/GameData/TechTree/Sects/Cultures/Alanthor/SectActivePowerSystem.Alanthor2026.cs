@@ -10,10 +10,10 @@ using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using TheWaningBorder.World.Regions;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static partial class SectActivePowerHelper
     {
@@ -94,7 +94,7 @@ namespace TheWaningBorder.Systems.Sect
                 // The unit returns as its faction fields it now: the same
                 // research and spawn passives a trained unit gets
                 // (TrainingSystem). It used to come back a bare factory unit.
-                TheWaningBorder.Systems.Research.TechEffectSystem.ApplyCompletedTechEffects(em, unit, faction);
+                TheWaningBorder.Research.TechEffectSystem.ApplyCompletedTechEffects(em, unit, faction);
                 var hp = em.GetComponentData<Health>(unit);
                 hp.Value = math.max(1, (int)math.round(hp.Max * hpFraction));
                 em.SetComponentData(unit, hp);

@@ -145,7 +145,7 @@ namespace TheWaningBorder.UI.Ingame
                     var owner = em.HasComponent<FactionTag>(building)
                         ? em.GetComponentData<FactionTag>(building).Value
                         : GameSettings.LocalPlayerFaction;
-                    var ty = TheWaningBorder.Systems.World.TerritoryIncomeSystem
+                    var ty = TheWaningBorder.World.TerritoryIncomeSystem
                         .ComputeYieldForDisplay(em, territory, owner);
                     supplies  += ty.Supplies;
                     iron      += ty.Iron;

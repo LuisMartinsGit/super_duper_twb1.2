@@ -322,15 +322,15 @@ namespace TheWaningBorder.AI
                 var pers = PersonalityOf(faction);
                 float share = profile.VaultDepositShare * (pers != null ? UnityEngine.Mathf.Max(0f, pers.vaultAppetite) : 1f);
                 if (share <= 0f) continue;
-                int lvlNow = TheWaningBorder.Systems.Economy.VaultBars.LevelOf(em, vault);
+                int lvlNow = TheWaningBorder.Economy.VaultBars.LevelOf(em, vault);
                 var storeNow = store;
                 if (!PickVaultDeposit(em, faction, share,
-                        t => TheWaningBorder.Systems.Economy.VaultBars.Room(storeNow, faction, lvlNow, t),
+                        t => TheWaningBorder.Economy.VaultBars.Room(storeNow, faction, lvlNow, t),
                         out int type, out int amt)) continue;
                 // Each bar takes one resource (decision 60): the room is the
                 // open bars of the resource being paid in.
-                int room = TheWaningBorder.Systems.Economy.VaultBars.Room(store, faction,
-                    TheWaningBorder.Systems.Economy.VaultBars.LevelOf(em, vault), type);
+                int room = TheWaningBorder.Economy.VaultBars.Room(store, faction,
+                    TheWaningBorder.Economy.VaultBars.LevelOf(em, vault), type);
                 if (room <= 0) continue;
                 amt = System.Math.Min(amt, room);
                 TheWaningBorder.Core.Commands.CommandRouter.IssueVaultTransfer(

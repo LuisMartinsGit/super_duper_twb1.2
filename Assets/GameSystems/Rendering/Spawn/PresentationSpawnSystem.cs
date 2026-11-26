@@ -236,7 +236,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         /// <summary>The corner markers of the prefab a building view was
         /// built from (BuildingAnchors), or null: the view stands on the
         /// highest ground under its corners instead of under its centre.</summary>
-        public TheWaningBorder.Systems.Buildings.BuildingAnchors Anchors;
+        public TheWaningBorder.Buildings.BuildingAnchors Anchors;
         /// <summary>Frame this view was last synced (see SyncView).</summary>
         public int LastFrame = -1;
 
@@ -1429,7 +1429,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
             if (sync.BuildingLike)
             {
                 var source = go.GetComponent<BuildingVisualSource>();
-                var anchors = TheWaningBorder.Systems.Buildings.BuildingAnchors.For(source != null ? source.Prefab : null);
+                var anchors = TheWaningBorder.Buildings.BuildingAnchors.For(source != null ? source.Prefab : null);
                 if (anchors.HasCorners) sync.Anchors = anchors;
             }
             sync.Primed = false;   // new view: force a full write

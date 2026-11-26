@@ -43,7 +43,7 @@ cavalry tiers later ([task-079](../task-age1-unit-tier-ladders-079/task.md)).
 - R1: New TechTree.json entry `Alanthor_RoyalStable` with HP, build cost,
   LoS, trains list = `["Alanthor_Cataphract"]`, age-gating Era 2 Alanthor.
 - R2: New `RoyalStableTag` ECS component.
-- R3: New factory case in [BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs)
+- R3: New factory case in [BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs)
   (EM + ECB paths).
 - R4: `Alanthor_Cataphract` `trainAt` changes from `["Barracks"]` to
   `["Alanthor_RoyalStable"]` in TechTree.json.
@@ -69,9 +69,9 @@ cavalry tiers later ([task-079](../task-age1-unit-tier-ladders-079/task.md)).
 
 ### Phase 1: Data + factory
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
-[BuildingComponents.cs](../../../Assets/Scripts/Core/Components/BuildingComponents.cs),
-[BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs),
-[BuildingCosts.cs](../../../Assets/Scripts/Data/TechTree/BuildingCosts.cs),
+[BuildingComponents.cs](../../../Assets/GameSystems/Core/Components/BuildingComponents.cs),
+[BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs),
+[BuildingCosts.cs](../../../Assets/GameSystems/Data/TechTree/BuildingCosts.cs),
 [EntityExtractors.cs](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs)
 (add to `BuildableBuildings`).
 **Estimated effort:** Medium

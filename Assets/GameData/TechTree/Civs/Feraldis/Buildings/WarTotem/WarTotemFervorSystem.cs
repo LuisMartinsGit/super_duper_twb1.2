@@ -19,7 +19,7 @@ using Unity.Transforms;
 using TheWaningBorder.Influence;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
-namespace TheWaningBorder.Systems.World
+namespace TheWaningBorder.World
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class WarTotemFervorSystem : SystemBase

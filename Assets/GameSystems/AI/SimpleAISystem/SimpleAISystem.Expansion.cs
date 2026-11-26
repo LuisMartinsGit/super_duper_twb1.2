@@ -344,7 +344,7 @@ namespace TheWaningBorder.AI
             // STRETCHED: army power per held territory (claims under way
             // included) below the floor. Each new claim adds one territory,
             // so the round may only add as many as the floor still covers.
-            int held = TheWaningBorder.Systems.World.TerritoryClaimSystem.TerritoriesHeldBy(faction);
+            int held = TheWaningBorder.World.TerritoryClaimSystem.TerritoriesHeldBy(faction);
             int armyPower = ArmyPowerOf(em, faction);
             float floor = Cfg.expandPowerPerTerritoryFloor / appetite;
             int room = floor > 0f ? (int)math.floor(armyPower / floor) - held : int.MaxValue;
@@ -882,7 +882,7 @@ namespace TheWaningBorder.AI
                 // Locked ground is off the table — unless it is the curse's,
                 // the army wants veilstone, and outcrops are known there.
                 bool curseTarget = false, hostileTarget = false;
-                if (TheWaningBorder.Systems.Border.CurseGroundSystem.TerritoryHasCurse(r))
+                if (TheWaningBorder.Border.CurseGroundSystem.TerritoryHasCurse(r))
                 {
                     // Territory_Claims.md §6.9.4: ground with cursed cells in
                     // it gains for nobody. A territory with a curse node is
@@ -1004,7 +1004,7 @@ namespace TheWaningBorder.AI
         private static bool BordersFortressGround(Faction faction, int r, List<int> mine)
         {
             for (int i = 0; i < mine.Count; i++)
-                if (TheWaningBorder.Systems.World.TerritoryClaimSystem.IsConnected(mine[i], faction)
+                if (TheWaningBorder.World.TerritoryClaimSystem.IsConnected(mine[i], faction)
                     && RegionMap.AreAdjacent(mine[i], r))
                     return true;
             return false;
@@ -1228,7 +1228,7 @@ namespace TheWaningBorder.AI
             for (int i = 0; i < ents.Length; i++)
             {
                 if (!AICommon.IsKnownGround(faction, xfs[i].Position)) continue;
-                if (TheWaningBorder.Systems.Economy.VeilstoneNodeStateSystem.KindOf(em, ents[i])
+                if (TheWaningBorder.Economy.VeilstoneNodeStateSystem.KindOf(em, ents[i])
                     == VeilstoneNodeKind.Cursed) continue;
                 into.Add(xfs[i].Position);
             }
@@ -1400,7 +1400,7 @@ namespace TheWaningBorder.AI
                         hostileBorder = true;
                 }
                 // A Sanctum needs no link (§ 11.4): never "cut off".
-                bool cutOff = !TheWaningBorder.Systems.World.TerritoryClaimSystem.IsConnected(r, faction)
+                bool cutOff = !TheWaningBorder.World.TerritoryClaimSystem.IsConnected(r, faction)
                               && !TerritoryResources.IsSanctum(r);
                 // STEP 2 (Game_AI.md 5g): the Fortress goes as soon as the
                 // territory's resource buildings are up — towers and
@@ -1455,7 +1455,7 @@ namespace TheWaningBorder.AI
                 return;
             }
 
-            int held = TheWaningBorder.Systems.World.TerritoryClaimSystem.TerritoriesHeldBy(faction);
+            int held = TheWaningBorder.World.TerritoryClaimSystem.TerritoriesHeldBy(faction);
             bool consolidating = IsConsolidating(faction);
 
             var cost = TheWaningBorder.Data.BuildCosts.For(em, faction, "Fortress");

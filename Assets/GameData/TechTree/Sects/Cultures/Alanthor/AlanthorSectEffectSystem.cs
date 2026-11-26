@@ -21,7 +21,7 @@ using Unity.Transforms;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Influence;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class AlanthorSectEffectSystem : SystemBase

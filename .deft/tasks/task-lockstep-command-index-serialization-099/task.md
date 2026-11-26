@@ -20,16 +20,16 @@ deft:
 
 Spun out from [task-082 §C.6](../task-profound-code-review-082/task.md#L1074).
 **Determinism risk.** `LockstepCommand.Serialize()` at
-[LockstepTypes.cs:91](../../../Assets/Scripts/Core/Multiplayer/LockstepTypes.cs#L91)
+[LockstepTypes.cs:91](../../../Assets/GameSystems/Core/Multiplayer/LockstepTypes.cs#L91)
 writes `Type,EntityId,X:R,Y:R,Z:R,TargetId,SecondaryId,BuildingId` — but
 `CommandIndex` is NOT in the format string.
 
 On the receiving side,
-[LockstepManager.cs:730 (ProcessTickMessage)](../../../Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs#L730)
+[LockstepManager.cs:730 (ProcessTickMessage)](../../../Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs#L730)
 sets `cmd.PlayerIndex` and `cmd.Tick` but leaves `CommandIndex = 0`
 (default).
 
-[`ProcessTick` at L371-375](../../../Assets/Scripts/Multiplayer/Lockstep/LockstepManager.cs#L371)
+[`ProcessTick` at L371-375](../../../Assets/GameSystems/Multiplayer/Lockstep/LockstepManager.cs#L371)
 then sorts `allCommands` by `(PlayerIndex, CommandIndex)`. Locally-queued
 commands have a proper monotonic `CommandIndex` (set at `QueueCommand`
 L128). Remote commands all have `CommandIndex = 0`.

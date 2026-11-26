@@ -20,7 +20,7 @@ using Unity.Mathematics;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     public static partial class SectActivePowerHelper
     {

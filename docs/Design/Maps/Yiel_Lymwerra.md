@@ -7,7 +7,7 @@ The two starts sit on the plateau either side of the bay.
 
 Source: `tools/maps/yiel_lymwerra/layout.py` (the plan and every number in
 it), built into the scene by `Waning Border > Maps > Build + Bake Yiel
-Lymwerra` (`Assets/Scripts/Editor/MapBuilderYielLymwerra.cs`, over the shared
+Lymwerra` (`Assets/GameSystems/Editor/MapBuilderYielLymwerra.cs`, over the shared
 `MapBuilderFromLayout`). The plan images are
 `tools/maps/yiel_lymwerra/preview.png` (annotated) and `natural.png`.
 

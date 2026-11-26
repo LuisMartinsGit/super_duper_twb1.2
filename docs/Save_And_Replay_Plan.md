@@ -183,9 +183,9 @@ ticks — equal hashes or B is missing something.
   feels like: a 30 Hz fixed-step sim with one tick of input delay. It also
   removes the "works in SP, desyncs in MP" class of bug, because there is no
   longer a separate SP path.
-- **Where it lives:** `Scripts/Core/Replay/` (format, recorder — Runtime),
-  `Scripts/Multiplayer/Lockstep/ReplayLockstepService.cs` + solo init,
-  `Scripts/Core/Save/` (registry, snapshot), `Scenes/Menus/Replays/` and the
+- **Where it lives:** `GameSystems/Core/Replay/` (format, recorder — Runtime),
+  `GameSystems/Multiplayer/Lockstep/ReplayLockstepService.cs` + solo init,
+  `GameSystems/Core/Save/` (registry, snapshot), `Scenes/Menus/Replays/` and the
   pause menu for UI. Design folder: a short `docs/Design/Replays_And_Saves.md`
   before R6/S6 land, per CLAUDE.md.
 

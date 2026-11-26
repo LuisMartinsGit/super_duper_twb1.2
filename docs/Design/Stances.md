@@ -5,12 +5,12 @@
 > (an attack, a move, an attack-move) is not a stance question and is covered
 > in [§5](#5-orders-outrank-stances).
 >
-> Implementation: `Scripts/Systems/Combat/Stance/UnitStanceSystem.cs` (defaults,
-> settings singleton), `Scripts/Systems/Combat/Targeting/TargetingSystem*.cs`
+> Implementation: `GameSystems/Combat/Stance/UnitStanceSystem.cs` (defaults,
+> settings singleton), `GameSystems/Combat/Targeting/TargetingSystem*.cs`
 > (acquire rules `RulesFor`, leash, return, and `MayChase` / `IsFixedMount`
 > which the melee and ranged chase branches ask),
 > `Core/Commands/CommandTypes/StanceCommand.cs` (the order). Tunables:
-> `Scripts/Systems/Combat/Stance/UnitStanceSystem.asset`.
+> `GameSystems/Combat/Stance/UnitStanceSystem.asset`.
 >
 > **Display names (2026-11-18, [§9](#9-display-names-2026-11-18)):** the
 > player sees **Aggressive / Standard / Defensive**. In this document the

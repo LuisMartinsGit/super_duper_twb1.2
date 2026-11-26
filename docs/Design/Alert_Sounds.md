@@ -34,7 +34,7 @@ signal and never reads anything back, so they cannot affect lockstep.
 
 ## Where it lives
 
-`Scripts/Systems/Audio/AlertSounds.cs` plays, with its levels and clips on `AlertSounds.asset`
+`GameSystems/Audio/AlertSounds.cs` plays, with its levels and clips on `AlertSounds.asset`
 beside it. `SimSignals.Alert` and `SimSignals.UnderAttack` are the queues, and `SimSignalPump`
 drains them. The clips are `GameData/Audio/Alerts/Alert_*.wav`, synthesised by
 `tools/audio/gen_alert_sounds.py`, so they come from no asset pack. Swap one by replacing its

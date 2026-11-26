@@ -24,7 +24,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Entities;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     // [DisableAutoCreation] — retroactive same-faction hub auto-segment is
     // replaced by the explicit per-hub "Build Wall" action (each new hub

@@ -13,7 +13,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
-using TheWaningBorder.Systems.Visibility;
+using TheWaningBorder.World.FogOfWar;
 using TheWaningBorder.World.Terrain;
 
 namespace TheWaningBorder.UI.Ingame
@@ -66,7 +66,7 @@ namespace TheWaningBorder.UI.Ingame
             // overlay uses, read from there so the minimap and the world cannot
             // disagree about which territory has fallen.
             int res = TheWaningBorder.Influence.PlayerInfluenceMap.Resolution;
-            if (TheWaningBorder.Systems.Border.CurseGroundSystem.Ready)
+            if (TheWaningBorder.Border.CurseGroundSystem.Ready)
             {
                 // CURSED GROUND IS A FIELD (Territory_Claims.md §6.9,
                 // 2026-10-16): no territory reads as cursed; the curse is
@@ -163,7 +163,7 @@ namespace TheWaningBorder.UI.Ingame
                 || _territoryEdge == null || _territoryEdge.Length != n
                 || _layerPartition != _regionEdgeSeeds
                 || _layerOwners == null || _layerOwners.Length != regions
-                || _layerCurseVersion != TheWaningBorder.Systems.Border.CurseGroundSystem.Version;
+                || _layerCurseVersion != TheWaningBorder.Border.CurseGroundSystem.Version;
             if (!dirty)
             {
                 for (int r = 0; r < regions; r++)
@@ -185,7 +185,7 @@ namespace TheWaningBorder.UI.Ingame
             System.Array.Copy(_ownerOfRegion, _layerOwners, regions);
             System.Array.Copy(_cursedRegion, _layerCursed, regions);
             _layerPartition = _regionEdgeSeeds;
-            _layerCurseVersion = TheWaningBorder.Systems.Border.CurseGroundSystem.Version;
+            _layerCurseVersion = TheWaningBorder.Border.CurseGroundSystem.Version;
             _territoryLayerVersion++;
 
             for (int f = 0; f < 8; f++) _tintColor[f + 1] = FactionColors.Get((Faction)f);
@@ -200,7 +200,7 @@ namespace TheWaningBorder.UI.Ingame
             // stops exactly where the outline does. A cursed territory reads
             // as cursed whoever nominally holds it: the curse is what is
             // standing on the ground.
-            bool field = TheWaningBorder.Systems.Border.CurseGroundSystem.Ready;
+            bool field = TheWaningBorder.Border.CurseGroundSystem.Ready;
             float bw = Mathf.Max(0.001f, _boundsMax.x - _boundsMin.x);
             float bh = Mathf.Max(0.001f, _boundsMax.y - _boundsMin.y);
             for (int i = 0; i < n; i++)
@@ -210,7 +210,7 @@ namespace TheWaningBorder.UI.Ingame
                 {
                     float wx = _boundsMin.x + ((i % _ovW) + 0.5f) / _ovW * bw;
                     float wz = _boundsMin.y + ((i / _ovW) + 0.5f) / _ovH * bh;
-                    if (TheWaningBorder.Systems.Border.CurseGroundSystem.IsCursed(wx, wz))
+                    if (TheWaningBorder.Border.CurseGroundSystem.IsCursed(wx, wz))
                     { _tintIdx[i] = TintCurse; continue; }
                 }
                 int region = _regionAtPixel[i];

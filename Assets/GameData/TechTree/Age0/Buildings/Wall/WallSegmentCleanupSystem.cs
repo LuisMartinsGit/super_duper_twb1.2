@@ -23,10 +23,10 @@
 using Unity.Entities;
 using Unity.Collections;
 
-namespace TheWaningBorder.Systems.Buildings
+namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateAfter(typeof(TheWaningBorder.Systems.Combat.DeathSystem))]
+    [UpdateAfter(typeof(TheWaningBorder.Combat.DeathSystem))]
     public partial struct WallSegmentCleanupSystem : ISystem
     {
         private const float PollInterval = 0.5f;

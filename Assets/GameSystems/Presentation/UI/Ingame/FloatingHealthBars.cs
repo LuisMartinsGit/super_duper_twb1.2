@@ -19,7 +19,7 @@ using Unity.Entities;
 using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Input;
-using TheWaningBorder.Systems.Visibility;
+using TheWaningBorder.World.FogOfWar;
 using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Data;
 using EntityWorld = Unity.Entities.World;

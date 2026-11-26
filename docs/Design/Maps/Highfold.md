@@ -4,7 +4,7 @@ Eight players, 768 × 768 m. Four players start in the mountains, four in the op
 
 Source: `tools/maps/highfold/layout.py` (the plan; every shape, territory,
 ramp and type in it), built into the scene by `Waning Border > Maps > Build +
-Bake Highfold` (`Assets/Scripts/Editor/MapBuilderHighfold.cs`, over
+Bake Highfold` (`Assets/GameSystems/Editor/MapBuilderHighfold.cs`, over
 `MapBuilderFromLayout` with `LayoutMapStandardSpec`). The plan images are
 `tools/maps/highfold/preview.png` (annotated: types tinted, areas, homes,
 walking distances, checks) and `natural.png`.

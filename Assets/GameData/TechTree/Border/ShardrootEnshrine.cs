@@ -276,7 +276,7 @@ namespace TheWaningBorder.Entities
             var at = em.GetComponentData<LocalTransform>(unit).Position;
             var pickup = ShardrootPickup.Create(em, at, bearer.Source, bearer.Amount);
             em.AddComponent<ShardrootTag>(pickup);
-            TheWaningBorder.Systems.Border.ShardrootSystem.MakePersistent(em, pickup);
+            TheWaningBorder.Border.ShardrootSystem.MakePersistent(em, pickup);
             var state = em.GetComponentData<ShardrootPickupState>(pickup);
             state.DroppedBy = unit;
             em.SetComponentData(pickup, state);

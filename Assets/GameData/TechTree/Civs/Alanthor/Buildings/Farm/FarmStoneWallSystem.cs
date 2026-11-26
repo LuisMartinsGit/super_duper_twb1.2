@@ -36,10 +36,10 @@ using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using TheWaningBorder.World.Roads;
 
-namespace TheWaningBorder.Systems.Economy
+namespace TheWaningBorder.Economy
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(RoadGraphRefreshSystem))]
@@ -208,7 +208,7 @@ namespace TheWaningBorder.Systems.Economy
             if (!em.HasComponent<Health>(farm) || em.GetComponentData<Health>(farm).Value <= 0) return false;
             if (!em.HasComponent<FactionTag>(farm)) return false;
             var f = em.GetComponentData<FactionTag>(farm).Value;
-            return TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, f, Farm.BuildingId) >= 3;
+            return TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, f, Farm.BuildingId) >= 3;
         }
 
         private static bool Standing(EntityManager em, Entity piece)

@@ -1802,7 +1802,7 @@ Sand, Grass, Dirt, Rock, Snow, Border. 512x512 textures, tiling 15.
 
 Footprints are game data and live on the SO: `BuildingDef.footprintCells`
 (a `Vector2Int`, in cells of the 2 m build grid). `BuildingSizeConfig`
-(`Scripts/Core/Settings/`) no longer holds a table - `GetSize` reads the
+(`GameSystems/Core/Settings/`) no longer holds a table - `GetSize` reads the
 SO's `footprintCells` and returns metres (1 m nav cells); only the ids with
 no BuildingDefSO (the chapels and the curse's well) keep a code-seeded size.
 Decision 34 moved the old code table onto the SOs. The

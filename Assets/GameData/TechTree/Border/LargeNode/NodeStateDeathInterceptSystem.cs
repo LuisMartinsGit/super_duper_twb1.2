@@ -16,10 +16,10 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using static TheWaningBorder.Core.Config.BorderConstants;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// Intercepts Veilstone main node deaths and converts them into the

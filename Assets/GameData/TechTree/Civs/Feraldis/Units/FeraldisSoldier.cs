@@ -14,7 +14,7 @@
 
 using Unity.Entities;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     public static class FeraldisSoldier
     {

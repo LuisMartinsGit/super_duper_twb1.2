@@ -11,7 +11,7 @@ using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Core.Commands.Issuing;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.UI.Ingame;
-using Nav = TheWaningBorder.Systems.Navigation;
+using Nav = TheWaningBorder.Navigation;
 
 namespace TheWaningBorder.Input
 {

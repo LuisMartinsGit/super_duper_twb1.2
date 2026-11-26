@@ -308,7 +308,7 @@ namespace TheWaningBorder.UI.Data
                 // EntityExtractors.Training. Conscription, the building's
                 // level, culture and the sect ladders all live in
                 // TrainDuration and none of them were visible here.
-                trainTime = TheWaningBorder.Systems.Training.TrainingSystem
+                trainTime = TheWaningBorder.Training.TrainingSystem
                     .TrainDuration(em, building, slot.Id, faction);
                 if (unit.cost != null)
                     cost = new Cost

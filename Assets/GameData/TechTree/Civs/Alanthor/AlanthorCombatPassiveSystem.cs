@@ -19,7 +19,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Abilities;
 
-namespace TheWaningBorder.Systems.Abilities
+namespace TheWaningBorder.Abilities
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial struct AlanthorCombatPassiveSystem : ISystem

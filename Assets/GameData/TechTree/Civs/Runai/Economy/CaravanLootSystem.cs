@@ -10,7 +10,7 @@
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

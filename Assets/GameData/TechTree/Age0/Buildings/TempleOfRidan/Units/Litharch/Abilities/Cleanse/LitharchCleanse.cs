@@ -48,7 +48,7 @@ namespace TheWaningBorder.Abilities
                 return;
             }
 
-            var cfg = TheWaningBorder.Systems.Border.CleanseWardSystemConfig.I;
+            var cfg = TheWaningBorder.Border.CleanseWardSystemConfig.I;
             float pulse = cfg != null ? math.max(0.25f, cfg.pulseSeconds) : 2f;
             float start = math.max(0f, card.Radius);
             TheWaningBorder.Entities.CleanseWard.Create(em, site, faction,
@@ -74,7 +74,7 @@ namespace TheWaningBorder.Abilities
             aim.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(aim.x, aim.z);
 
             float radius = math.max(0f, card.Radius);
-            TheWaningBorder.Systems.Border.CurseGroundSystem.ClearDisk(aim, radius,
+            TheWaningBorder.Border.CurseGroundSystem.ClearDisk(aim, radius,
                 math.max(0f, card.EffectValue(AbilityEffectKind.CleanseFalloff, 0f)));
             TheWaningBorder.Rendering.CleansePulseSignals.Post(aim, radius);
         }

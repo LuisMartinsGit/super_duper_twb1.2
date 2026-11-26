@@ -12,7 +12,7 @@ using Unity.Entities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class WellHoldIncomeSystem : SystemBase

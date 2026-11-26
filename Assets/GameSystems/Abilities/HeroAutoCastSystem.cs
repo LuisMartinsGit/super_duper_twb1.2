@@ -136,7 +136,7 @@ namespace TheWaningBorder.Abilities
             if (card.HasEffect(AbilityEffectKind.SectStake))
             {
                 if (_enemies.Count > 0) return false;
-                var node = TheWaningBorder.Systems.Sect.SectHeroAbilities.StakeTarget(em, hero);
+                var node = TheWaningBorder.Sects.SectHeroAbilities.StakeTarget(em, hero);
                 return node != Entity.Null && !em.HasComponent<StakedExtractor>(node);
             }
             // Bounty: at the densest clump of takeable enemy units in sight.
@@ -169,12 +169,12 @@ namespace TheWaningBorder.Abilities
         private bool PickBountyClump(EntityManager em, Entity hero, AbilityCard card, Faction fac, out float3? aim)
         {
             aim = null;
-            float radius = TheWaningBorder.Systems.Sect.SectHeroAbilities.BountyRadius(em, hero, card,
+            float radius = TheWaningBorder.Sects.SectHeroAbilities.BountyRadius(em, hero, card,
                 card.EffectValue(AbilityEffectKind.SectBounty));
             if (radius <= 0f) return false;
             _takeable.Clear();
             for (int i = 0; i < _enemies.Count; i++)
-                if (TheWaningBorder.Systems.Sect.ProsperityBounty.CanTake(em, fac, _enemies[i].E))
+                if (TheWaningBorder.Sects.ProsperityBounty.CanTake(em, fac, _enemies[i].E))
                     _takeable.Add(_enemies[i]);
             if (_takeable.Count < BountyEnemies) return false;
             float r2 = radius * radius;

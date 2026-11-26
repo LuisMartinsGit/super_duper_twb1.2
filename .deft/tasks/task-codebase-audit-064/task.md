@@ -34,7 +34,7 @@ Snapshot below was authored 2026-05-18. Verified against current `test/all-fixes
 - Unplaceable culture buildings: `Runai_Vault` *(now flagged for retirement per Complete.md §4.4)*, `Runai_VeilsteelFoundry`, `Feraldis_Foundry`, `Alanthor_Crucible`, `KingsCourt`, `Alanthor_WallTower`, `Alanthor_WallGate` — none in `BuildableBuildings` at [EntityExtractors.cs:695-707](Assets/Scripts/UI/Panels/EntityExtractors.cs#L695).
 - `GameSettings.UseNavMesh` — still only a comment reference.
 - `GameSettings.PathfindingCellSize` — still write-once, candidate for `const`.
-- `NodeInvulnerabilityState` — still in [NodeStateComponents.cs](Assets/Scripts/Core/Components/NodeStateComponents.cs).
+- `NodeInvulnerabilityState` — still in [NodeStateComponents.cs](Assets/GameSystems/Core/Components/NodeStateComponents.cs).
 - `PresentationId 551 (WallSegment)` — verify and drop.
 - IMGUI suspend list (Section B): unchanged.
 
@@ -91,14 +91,14 @@ No combat, training, victory, multiplayer/lockstep, or AI-brain TODOs found.
 ### D. ECS components & systems
 
 **Truly dead components:**
-- `NodeInvulnerabilityState` ([NodeStateComponents.cs](Assets/Scripts/Core/Components/NodeStateComponents.cs)) — file comment says "NodeInvulnerabilitySystem has been deleted; this struct is unused at runtime but its archetype slot stays". Archetype-slot trick is fine but the struct can drop once a migration is done.
+- `NodeInvulnerabilityState` ([NodeStateComponents.cs](Assets/GameSystems/Core/Components/NodeStateComponents.cs)) — file comment says "NodeInvulnerabilitySystem has been deleted; this struct is unused at runtime but its archetype slot stays". Archetype-slot trick is fine but the struct can drop once a migration is done.
 
 **Removed-but-mentioned:**
 - `HarassTimer`, `UnitSpawnTimer` already pruned from `CrystalAIState` per code comments.
 
 **Systems:** 101 systems scanned, all properly `[UpdateInGroup]`-tagged and auto-registering. None abandoned, no `[DisableAutoCreation]`, no `#if false` blocks.
 
-**No duplicate component names** across `Assets/Scripts/Core/Components/`.
+**No duplicate component names** across `Assets/GameSystems/Core/Components/`.
 
 ### E. PresentationId orphans
 

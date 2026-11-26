@@ -29,7 +29,7 @@ using Unity.Transforms;
 using UnityEngine;
 using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using TheWaningBorder.World.Terrain;
 
 namespace TheWaningBorder.Bootstrap

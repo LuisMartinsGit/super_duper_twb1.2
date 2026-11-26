@@ -24,7 +24,7 @@ spawned by Feraldis Houses on every build / upgrade tick (HP 80, speed 6.0,
 skirmisher armor class).
 
 The code's `Raider` unit is something else entirely.
-[Raider.cs:14-50](../../../Assets/Scripts/Entities/Units/Raider.cs#L14) loads
+[Raider.cs:14-50](../../../Assets/GameSystems/Entities/Units/Raider.cs#L14) loads
 the `Runai_Raider` TechTree entry — Runai's fast cavalry (HP 150, speed 7.2,
 trains at Grazing Grounds). There is no `Feraldis_Raider` unit, no
 uncontrollable flag on the entity, and no spawn-from-House wiring.
@@ -48,7 +48,7 @@ Raider remains intact under its proper name.
   `Runai_Raider` resolve to different stat blocks. Existing call sites in
   AI managers, EntityExtractors, save migrations are updated.
 - R4: Feraldis Raiders carry a `NotControllableTag` (existing pattern, see
-  [Caravan.cs:79](../../../Assets/Scripts/Entities/Units/Caravan.cs#L79));
+  [Caravan.cs:79](../../../Assets/GameSystems/Entities/Units/Caravan.cs#L79));
   [SelectionSystem.cs](../../../Assets/Scripts/Input/SelectionSystem.cs)
   excludes them from any player drag-select.
 - R5: A simple aggressive-patrol AI behavior drives Feraldis Raiders to seek
@@ -68,15 +68,15 @@ Raider remains intact under its proper name.
 
 ### Phase 1: Split TechTree + factory
 **Files:** [TechTree.json](../../../Assets/Resources/TechTree.json),
-[Raider.cs](../../../Assets/Scripts/Entities/Units/Raider.cs),
-[UnitFactory.cs](../../../Assets/Scripts/Entities/Units/UnitFactory.cs),
+[Raider.cs](../../../Assets/GameSystems/Entities/Units/Raider.cs),
+[UnitFactory.cs](../../../Assets/GameSystems/Entities/Units/UnitFactory.cs),
 [EntityExtractors.cs](../../../Assets/Scripts/UI/Panels/EntityExtractors.cs).
 **Estimated effort:** Medium
 
 ### Phase 2: Uncontrollable + patrol AI
 **Files:** [SelectionSystem.cs](../../../Assets/Scripts/Input/SelectionSystem.cs),
 new `Systems/AI/FeraldisRaiderPatrolSystem.cs` (model after
-[PatrolThreatDetectionSystem.cs](../../../Assets/Scripts/Systems/Combat/PatrolThreatDetectionSystem.cs)).
+[PatrolThreatDetectionSystem.cs](../../../Assets/GameSystems/Combat/PatrolThreatDetectionSystem.cs)).
 **Estimated effort:** Medium
 
 ## Dependencies

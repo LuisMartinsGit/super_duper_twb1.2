@@ -99,7 +99,7 @@ namespace TheWaningBorder.UI.Ingame
 
             // The type is levelling on ANOTHER building: one at a time per
             // type, faction-wide — show that one's progress, never a second.
-            if (TheWaningBorder.Systems.Buildings.FactionBuildingLevels
+            if (TheWaningBorder.Buildings.FactionBuildingLevels
                     .UpgradeInFlight(em, faction, ladderId, out var elsewhere)
                 && elsewhere != building)
             {
@@ -143,7 +143,7 @@ namespace TheWaningBorder.UI.Ingame
                 + GrantsLine(em, faction, ladderId, nextLevel)
                 + "\n" + string.Format(
                     Loc.T("Applies to all {0} buildings of this type you own, and every one you build later."),
-                    TheWaningBorder.Systems.Buildings.FactionBuildingLevels.CountOwned(em, faction, ladderId))
+                    TheWaningBorder.Buildings.FactionBuildingLevels.CountOwned(em, faction, ladderId))
                 + "\n" + Loc.T("Cost: ") + UIHelpers.FormatCostRich(cost, available)
                 + (canAfford ? ""
                     : "\n" + Loc.T("<color=#C08040>Not enough resources.</color>"));

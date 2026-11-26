@@ -17,7 +17,7 @@
 
 using Unity.Entities;
 
-namespace TheWaningBorder.Systems.World
+namespace TheWaningBorder.World
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class FeraldisMarchInfluenceSystem : SystemBase

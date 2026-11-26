@@ -648,10 +648,10 @@ namespace TheWaningBorder.AI
                 {
                     typeChecked = true;
                     string ladder = UpgradeBuildingCommandHelper.ResolveBuildingId(em, e);
-                    if (TheWaningBorder.Systems.Buildings.FactionBuildingLevels
+                    if (TheWaningBorder.Buildings.FactionBuildingLevels
                             .UpgradeInFlight(em, faction, ladder, out _))
                         return Entity.Null;
-                    if (TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, faction, ladder)
+                    if (TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, faction, ladder)
                             >= BuildingUpgradeConfig.MaxLevel)
                         return Entity.Null;
                 }
@@ -685,7 +685,7 @@ namespace TheWaningBorder.AI
             float soldier = ReferenceSoldierPrice();
             if (soldier <= 0f) return true;
             string ladder = UpgradeBuildingCommandHelper.ResolveBuildingId(em, host);
-            int owned = TheWaningBorder.Systems.Buildings.FactionBuildingLevels.CountOwned(em, faction, ladder);
+            int owned = TheWaningBorder.Buildings.FactionBuildingLevels.CountOwned(em, faction, ladder);
             float inSoldiers = (price.Supplies + price.Iron + price.Veilstone) / soldier;
             float worth = owned * soldiersPerBuilding;
             if (worth >= inSoldiers) return true;
@@ -927,13 +927,13 @@ namespace TheWaningBorder.AI
 
             // The FACTION's Fortress level — every Fortress stands there
             // (2026-10-19, faction-wide levels).
-            byte lvl = TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, faction, "Fortress");
+            byte lvl = TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, faction, "Fortress");
             if (!AIPacing.LevelAllowed(em, faction, (byte)(lvl + 1))) return CapitalUpgrade.NotNeeded;
             if (lvl >= Cfg.capitalPriorityLevel || lvl >= BuildingUpgradeConfig.MaxLevel)
                 return CapitalUpgrade.NotNeeded;
             // Already paid for and waiting / in progress on ANY Fortress:
             // nothing to buy.
-            if (TheWaningBorder.Systems.Buildings.FactionBuildingLevels
+            if (TheWaningBorder.Buildings.FactionBuildingLevels
                     .UpgradeInFlight(em, faction, "Fortress", out _))
                 return CapitalUpgrade.NotNeeded;
             // The clock runs on the least busy Fortress, the home one on a tie
@@ -1335,7 +1335,7 @@ namespace TheWaningBorder.AI
 
         private static bool SavedLineUnlocksUnit(EntityManager em, Faction faction, string buildingId)
             => LevelUnlocksUnit(em, faction, buildingId,
-                TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, faction, buildingId));
+                TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, faction, buildingId));
 
         /// <summary>A unit this building trains for this faction's culture
         /// needs a higher level than <paramref name="level"/> (the unit SO's

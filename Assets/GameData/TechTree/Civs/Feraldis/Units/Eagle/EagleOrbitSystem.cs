@@ -14,7 +14,7 @@ using Unity.Transforms;
 using TheWaningBorder.World.Terrain;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class EagleOrbitSystem : SystemBase

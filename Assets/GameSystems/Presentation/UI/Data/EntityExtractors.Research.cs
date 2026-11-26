@@ -32,9 +32,9 @@ namespace TheWaningBorder.UI.Data
         private static void AddPetriarchyActions(List<ActionButton> actions, EntityManager em, Faction faction)
         {
             int balance = FactionReligionPointsHelper.GetBalance(em, faction);
-            void Add(TheWaningBorder.Systems.Sect.ReligionPurchaseKind kind, string label, string tip)
+            void Add(TheWaningBorder.Sects.ReligionPurchaseKind kind, string label, string tip)
             {
-                bool can = TheWaningBorder.Systems.Sect.ReligionPurchases.CanBuy(em, faction, kind, null, out _);
+                bool can = TheWaningBorder.Sects.ReligionPurchases.CanBuy(em, faction, kind, null, out _);
                 actions.Add(new ActionButton
                 {
                     Id = "Religion_" + kind,
@@ -44,23 +44,23 @@ namespace TheWaningBorder.UI.Data
                     CanAfford = can,
                 });
             }
-            void Support(TheWaningBorder.Systems.Sect.ReligionPurchaseKind kind, string resource, int amount)
+            void Support(TheWaningBorder.Sects.ReligionPurchaseKind kind, string resource, int amount)
                 => Add(kind, string.Format(Loc.T("{0}\n+{1} for 1 RP"), resource, amount),
                     string.Format(Loc.T("Ask the Petriarchy to support your cause: 1 Religion Point for {0} {1}."), amount, resource));
-            void Army(TheWaningBorder.Systems.Sect.ReligionPurchaseKind kind)
+            void Army(TheWaningBorder.Sects.ReligionPurchaseKind kind)
             {
-                int rp = TheWaningBorder.Systems.Sect.ReligionPurchases.ArmyPrice(kind);
-                int n = TheWaningBorder.Systems.Sect.ReligionPurchases.ArmySize(kind);
+                int rp = TheWaningBorder.Sects.ReligionPurchases.ArmyPrice(kind);
+                int n = TheWaningBorder.Sects.ReligionPurchases.ArmySize(kind);
                 Add(kind, string.Format(Loc.T("Army\n{0} RP"), rp),
                     string.Format(Loc.T("The Petriarchy's Army: {0} Religion Points call {1} sect units to the Temple."), rp, n));
             }
             var cfg = FactionReligionPointsHelper.Cfg;
-            Support(TheWaningBorder.Systems.Sect.ReligionPurchaseKind.SupportSupplies, Loc.T("Supplies"), cfg.supportSupplies);
-            Support(TheWaningBorder.Systems.Sect.ReligionPurchaseKind.SupportIron, Loc.T("Iron"), cfg.supportIron);
-            Support(TheWaningBorder.Systems.Sect.ReligionPurchaseKind.SupportVeilstone, Loc.T("Veilstone"), cfg.supportVeilstone);
-            Army(TheWaningBorder.Systems.Sect.ReligionPurchaseKind.ArmySmall);
-            Army(TheWaningBorder.Systems.Sect.ReligionPurchaseKind.ArmyMedium);
-            Army(TheWaningBorder.Systems.Sect.ReligionPurchaseKind.ArmyLarge);
+            Support(TheWaningBorder.Sects.ReligionPurchaseKind.SupportSupplies, Loc.T("Supplies"), cfg.supportSupplies);
+            Support(TheWaningBorder.Sects.ReligionPurchaseKind.SupportIron, Loc.T("Iron"), cfg.supportIron);
+            Support(TheWaningBorder.Sects.ReligionPurchaseKind.SupportVeilstone, Loc.T("Veilstone"), cfg.supportVeilstone);
+            Army(TheWaningBorder.Sects.ReligionPurchaseKind.ArmySmall);
+            Army(TheWaningBorder.Sects.ReligionPurchaseKind.ArmyMedium);
+            Army(TheWaningBorder.Sects.ReligionPurchaseKind.ArmyLarge);
         }
 
         private static List<ActionButton> GetResearchActionsCore(Entity entity, EntityManager em)

@@ -1,9 +1,9 @@
 using Unity.Collections;
 using Unity.Entities;
 using TheWaningBorder.Economy;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>
     /// Intercepts border entity deaths (units and buildings with VeilstoneWorth)

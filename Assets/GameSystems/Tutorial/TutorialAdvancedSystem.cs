@@ -171,14 +171,14 @@ namespace TheWaningBorder.Tutorial
             // 2b (decision 55, 2026-11-11): the Mines reach level 2 (Trade
             // Charters is retired with the Trading Outpost).
             TutorialMissionState.MineLevel = math.max(TutorialMissionState.MineLevel,
-                TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, Player, "Mine"));
+                TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, Player, "Mine"));
             TutorialMissionState.Ranges = math.max(TutorialMissionState.Ranges, ranges);
             TutorialMissionState.Towers = math.max(TutorialMissionState.Towers, towers);
             TutorialMissionState.Temples = math.max(TutorialMissionState.Temples, temples);
 
             // 2a (2026-11-09, the surveys are cut): the Guilds reach level 2.
             if (!TutorialMissionState.SurveyDone
-                && TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, Player, "GatherersHut") >= 2)
+                && TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, Player, "GatherersHut") >= 2)
                 TutorialMissionState.SurveyDone = true;
 
             TutorialMissionState.Claimed = math.max(TutorialMissionState.Claimed, TerritoryOwnership.CountOf(Player) - 1);
@@ -256,7 +256,7 @@ namespace TheWaningBorder.Tutorial
                     {
                         TutorialMissionState.AdvancedStage = AdvancedStage.Sanctum;
                         var node = Ground(cfg.nodePosition);
-                        TheWaningBorder.Systems.Sect.SectActivePowerHelper.SpawnReveal(
+                        TheWaningBorder.Sects.SectActivePowerHelper.SpawnReveal(
                             em, Player, node, cfg.nodeRevealRadius, float.MaxValue / 4f);
                         SimSignals.Ping(node, SimPingKind.Curse, 15f, big: true);
                     }

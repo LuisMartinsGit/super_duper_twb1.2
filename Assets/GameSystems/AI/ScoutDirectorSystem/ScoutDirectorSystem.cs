@@ -24,7 +24,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Data.AI;
-using TheWaningBorder.Systems.Navigation;
+using TheWaningBorder.Navigation;
 using TheWaningBorder.Core.Settings;
 
 namespace TheWaningBorder.AI

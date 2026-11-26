@@ -583,7 +583,7 @@ namespace TheWaningBorder.Rendering
         /// simulation keeps the attacker planted (never past its cooldown).</summary>
         private static float SwingWindow(float cooldown)
         {
-            var melee = TheWaningBorder.Systems.Combat.MeleeCombatSystemConfig.I;
+            var melee = TheWaningBorder.Combat.MeleeCombatSystemConfig.I;
             float commit = melee != null ? melee.swingCommitSeconds : 0f;
             return commit > 0f ? Mathf.Min(commit, cooldown) : cooldown;
         }

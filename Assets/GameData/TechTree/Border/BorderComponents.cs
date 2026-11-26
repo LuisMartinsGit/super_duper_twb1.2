@@ -1,6 +1,6 @@
 // BorderComponents.cs
 // Components specific to the Veilstone enemy faction
-// Place in: Assets/Scripts/Core/Components/
+// Place in: Assets/GameSystems/Core/Components/
 
 using Unity.Entities;
 using Unity.Mathematics;

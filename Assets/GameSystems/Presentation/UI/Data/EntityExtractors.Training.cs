@@ -94,7 +94,7 @@ namespace TheWaningBorder.UI.Data
                 // invisible, and researching a train-speed tech looked like it
                 // had done nothing. TrainDuration is the same call the
                 // simulation charges.
-                float trainTime = TheWaningBorder.Systems.Training.TrainingSystem
+                float trainTime = TheWaningBorder.Training.TrainingSystem
                     .TrainDuration(em, entity, unitId, faction);
 
                 string tooltip = BuildTooltip(
@@ -130,7 +130,7 @@ namespace TheWaningBorder.UI.Data
                 }
 
                 // Sect units cost RP each; a sect hero's first recruit does too.
-                int rpDue = TheWaningBorder.Systems.Sect.SectHeroes.RpFor(em, faction, unit.id);
+                int rpDue = TheWaningBorder.Sects.SectHeroes.RpFor(em, faction, unit.id);
                 if (rpDue > 0) tooltip += "\n" + string.Format(Loc.T("Also costs {0} Religion Point(s)"), rpDue);
 
                 actions.Add(new ActionButton
@@ -226,7 +226,7 @@ namespace TheWaningBorder.UI.Data
 
             void Add(string id, string label, float cdRemaining, int abilityIdx, string desc)
             {
-                bool unlocked = TheWaningBorder.Systems.Sect.ReliquaryHelper
+                bool unlocked = TheWaningBorder.Sects.ReliquaryHelper
                     .AbilityUnlocked(em, faction, abilityIdx);
                 bool ready = cdRemaining <= 0f;
                 string locLabel = Loc.T(label);
@@ -244,15 +244,15 @@ namespace TheWaningBorder.UI.Data
 
             Add("Reliquary_Scry", "Scry", s.ScryCooldown, 0,
                 string.Format(Loc.T("Scry — reveal a distant area of the map ({0}m for {1}s)."),
-                    TheWaningBorder.Systems.Sect.ReliquaryHelper.ScryRadius.ToString("0"),
-                    TheWaningBorder.Systems.Sect.ReliquaryHelper.ScryDuration.ToString("0")));
+                    TheWaningBorder.Sects.ReliquaryHelper.ScryRadius.ToString("0"),
+                    TheWaningBorder.Sects.ReliquaryHelper.ScryDuration.ToString("0")));
             Add("Reliquary_Lockout", "Lockout", s.LockoutCooldown, 1,
                 string.Format(Loc.T("Ability Lockout — enemy attack & ability cooldowns in the target circle stop recovering for {0}s."),
-                    TheWaningBorder.Systems.Sect.ReliquaryHelper.LockoutDuration.ToString("0")));
+                    TheWaningBorder.Sects.ReliquaryHelper.LockoutDuration.ToString("0")));
             Add("Reliquary_Vision", "Vision", s.VisionCooldown, 2,
                 string.Format(Loc.T("Vision Aura — a wide reveal around the Reliquary ({0}m for {1}s)."),
-                    TheWaningBorder.Systems.Sect.ReliquaryHelper.VisionRadius.ToString("0"),
-                    TheWaningBorder.Systems.Sect.ReliquaryHelper.VisionDuration.ToString("0")));
+                    TheWaningBorder.Sects.ReliquaryHelper.VisionRadius.ToString("0"),
+                    TheWaningBorder.Sects.ReliquaryHelper.VisionDuration.ToString("0")));
 
             return actions;
         }

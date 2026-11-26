@@ -14,7 +14,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
-using TheWaningBorder.Systems.Visibility;
+using TheWaningBorder.World.FogOfWar;
 using TheWaningBorder.World.Terrain;
 
 namespace TheWaningBorder.UI.Ingame

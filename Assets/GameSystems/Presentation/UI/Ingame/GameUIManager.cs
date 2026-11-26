@@ -782,7 +782,7 @@ namespace TheWaningBorder.UI.Ingame
 
                 // THE WHOLE PICTURE: each amount carries the faction's net
                 // income per minute; hovering the row splits it by source.
-                _income = TheWaningBorder.Systems.World.TerritoryIncomeSystem.FactionIncomeForDisplay(em, faction);
+                _income = TheWaningBorder.World.TerritoryIncomeSystem.FactionIncomeForDisplay(em, faction);
                 var net = FullNetRate(em, faction);
                 SetAmount(_supplies,  banks[i].Supplies,  net.Supplies);
                 SetAmount(_iron,      banks[i].Iron,      net.Iron);
@@ -806,7 +806,7 @@ namespace TheWaningBorder.UI.Ingame
         }
 
         // ── Income per minute on the resource bar ──
-        private TheWaningBorder.Systems.World.TerritoryIncomeSystem.FactionIncome _income;
+        private TheWaningBorder.World.TerritoryIncomeSystem.FactionIncome _income;
         private bool _incomeKnown;
         private readonly System.Text.StringBuilder _incomeSb = new System.Text.StringBuilder(256);
 
@@ -856,7 +856,7 @@ namespace TheWaningBorder.UI.Ingame
 
         /// <summary>The bar's rate (steady, computed), after sampling the
         /// lumpy income for the tooltip.</summary>
-        private TheWaningBorder.Systems.World.TerritoryYield FullNetRate(EntityManager em, Faction faction)
+        private TheWaningBorder.World.TerritoryYield FullNetRate(EntityManager em, Faction faction)
         {
             SampleLumpy(em, faction);
             return _income.Net;
@@ -933,7 +933,7 @@ namespace TheWaningBorder.UI.Ingame
             }
         }
 
-        private static float Pick(TheWaningBorder.Systems.World.TerritoryYield y, int r)
+        private static float Pick(TheWaningBorder.World.TerritoryYield y, int r)
             => r == 0 ? y.Supplies : r == 1 ? y.Iron : y.Veilstone;
 
         private string IncomeTooltip(string resource, int r)
@@ -949,12 +949,12 @@ namespace TheWaningBorder.UI.Ingame
                     world.EntityManager, GameSettings.ViewFaction.Value)
                 : Cultures.None;
             var split = _income.TerritorySplit;
-            float Part(int part) => split != null ? split[part * TheWaningBorder.Systems.World.TerritoryIncomeSystem.ResCount + r] : 0f;
-            const int PE = TheWaningBorder.Systems.World.TerritoryIncomeSystem.PartEmpty;
-            const int PX = TheWaningBorder.Systems.World.TerritoryIncomeSystem.PartExtractor;
-            const int PS = TheWaningBorder.Systems.World.TerritoryIncomeSystem.PartSurvey;
-            const int PC = TheWaningBorder.Systems.World.TerritoryIncomeSystem.PartClaim;
-            const int PF = TheWaningBorder.Systems.World.TerritoryIncomeSystem.PartFortress;
+            float Part(int part) => split != null ? split[part * TheWaningBorder.World.TerritoryIncomeSystem.ResCount + r] : 0f;
+            const int PE = TheWaningBorder.World.TerritoryIncomeSystem.PartEmpty;
+            const int PX = TheWaningBorder.World.TerritoryIncomeSystem.PartExtractor;
+            const int PS = TheWaningBorder.World.TerritoryIncomeSystem.PartSurvey;
+            const int PC = TheWaningBorder.World.TerritoryIncomeSystem.PartClaim;
+            const int PF = TheWaningBorder.World.TerritoryIncomeSystem.PartFortress;
 
             // The extractor that works this resource's nodes.
             string extractorId = r == 0 ? "GatherersHut" : r == 1 ? "Mine" : r == 2 ? "VeilstoneMine" : null;
@@ -1066,8 +1066,8 @@ namespace TheWaningBorder.UI.Ingame
             var monCfg = TheWaningBorder.Entities.MonumentSystemConfig.I;
             float monumentPts = monuments > 0 && monCfg != null && monCfg.secondsPerPoint > 0f
                 ? monuments * 60f / monCfg.secondsPerPoint : 0f;
-            int sanctums = TheWaningBorder.Systems.Economy.SanctumSystem.HeldBy(faction);
-            var sanCfg = TheWaningBorder.Systems.Economy.SanctumSystemConfig.I;
+            int sanctums = TheWaningBorder.Economy.SanctumSystem.HeldBy(faction);
+            var sanCfg = TheWaningBorder.Economy.SanctumSystemConfig.I;
             float sanctumRp = sanctums > 0 && sanCfg != null && sanCfg.secondsPerPoint > 0f
                 ? sanctums * 60f / sanCfg.secondsPerPoint : 0f;
             float rpPerMinute = sanctumRp + (need > 0 ? (templePts + monumentPts) / need : 0f);

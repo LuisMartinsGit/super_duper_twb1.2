@@ -17,7 +17,7 @@ using Unity.Collections;
 using Unity.Entities;
 using TheWaningBorder.Core;
 
-namespace TheWaningBorder.Systems.Combat
+namespace TheWaningBorder.Combat
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateBefore(typeof(DeathSystem))]

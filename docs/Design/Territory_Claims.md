@@ -75,7 +75,7 @@ Its weight is its **population cost**. A faction's weight in a territory is
 with `claimExponent` = **1.0** to start (linear in population). Set it to
 0.5 for the square-root curve if deathballs claim too fast in play. The meter
 parameters (`claimExponent`, `claimRate`, `decayRate`) are config values in
-`Assets/Scripts/World/Regions/TerritoryOwnership.asset`; the numbers quoted in
+`Assets/GameSystems/World/Regions/TerritoryOwnership.asset`; the numbers quoted in
 this section are the rule's starting values, and the asset wins.
 
 **The curse** counts **×2** (§6.1), and only while it is standing, not
@@ -1102,7 +1102,7 @@ The clearing is applied once at match load, from the map's terrain data and
 the sorted start positions, so every lockstep peer clears the same cells. A
 home too small to fit its nodes outside the clearing comes up short and the
 generator logs it, as for any thin territory. Implemented in `StartClearing`
-(`Scripts/World/Terrain/`), called from `SpawnDelayHelper` before the nature
+(`GameSystems/World/Terrain/`), called from `SpawnDelayHelper` before the nature
 regions, reachability and node generation.
 
 **An authored Start territory stays a Start (2026-10-05)** whether or not a

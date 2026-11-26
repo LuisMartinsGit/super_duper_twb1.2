@@ -11,7 +11,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Core;
-using TheWaningBorder.Systems.Sect;
+using TheWaningBorder.Sects;
 
 /// <summary>Bounty Hunter (the Collector, Sect of Prosperity): auto-casts
 /// Bounty on one weaker hostile unit every Interval seconds.</summary>
@@ -23,7 +23,7 @@ public struct BountyHunterTrait : IComponentData
     public float Timer;
 }
 
-namespace TheWaningBorder.Systems.Sect
+namespace TheWaningBorder.Sects
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class BountyHunterSystem : SystemBase

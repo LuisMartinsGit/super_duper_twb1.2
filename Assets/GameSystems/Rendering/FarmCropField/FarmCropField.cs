@@ -167,7 +167,7 @@ namespace TheWaningBorder.Rendering
                     float rate = (1f + cfg.workerGrowthBonus * share) / math.max(1f, cfg.growSeconds);
                     f.Growth = math.min(1f, f.Growth + rate * dt);
                 }
-                f.Level = TheWaningBorder.Systems.Buildings.FactionBuildingLevels.Get(em, fac.ValueRO.Value, Farm.BuildingId);
+                f.Level = TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, fac.ValueRO.Value, Farm.BuildingId);
                 if (!LastSeenBuildings.IsFrozen(e)) { f.ShownGrowth = f.Growth; f.ShownLevel = f.Level; }
             }
 

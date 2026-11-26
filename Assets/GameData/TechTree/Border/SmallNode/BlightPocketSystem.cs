@@ -28,7 +28,7 @@ using TheWaningBorder.World.Terrain;
 using static TheWaningBorder.Core.Config.VeilCrustConstants;
 
 using TheWaningBorder.Core;
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class BlightPocketSystem : SystemBase

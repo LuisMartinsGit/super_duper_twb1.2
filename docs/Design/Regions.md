@@ -210,7 +210,7 @@ a stale click all obey them):
   The curse's conquest (§3) uses the same graph.
 - **The worker has to be there — inside the territory.** A Hall can be placed
   only while one of the faction's workers stands within **30 m** of the site
-  (`hallWorkerRange` in `Scripts/World/Regions/TerritoryOwnership.asset`)
+  (`hallWorkerRange` in `GameSystems/World/Regions/TerritoryOwnership.asset`)
   **and inside the territory the Hall would claim** (the region the site is
   in, `RegionMap.RegionAt` — 2026-09-27). A worker across the border on the
   faction's own ground is in range but is not on the ground it is claiming, so

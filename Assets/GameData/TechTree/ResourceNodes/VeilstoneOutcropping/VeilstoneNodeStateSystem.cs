@@ -24,7 +24,7 @@ using Unity.Entities;
 using Unity.Transforms;
 using TheWaningBorder.Core;
 
-namespace TheWaningBorder.Systems.Economy
+namespace TheWaningBorder.Economy
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class VeilstoneNodeStateSystem : SystemBase

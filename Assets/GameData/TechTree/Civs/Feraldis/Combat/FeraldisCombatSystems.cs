@@ -7,7 +7,7 @@
 //   Overcharge              the War Rig's cannon active — a damage burst that costs it HP (tech)
 
 using TheWaningBorder.Core;
-using TheWaningBorder.Systems.Combat;
+using TheWaningBorder.Combat;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;

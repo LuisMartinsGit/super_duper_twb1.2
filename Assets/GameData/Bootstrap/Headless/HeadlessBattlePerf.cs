@@ -32,7 +32,7 @@ using TheWaningBorder.Core.Multiplayer;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
 using TheWaningBorder.Rendering;
-using TheWaningBorder.Systems.Buildings;
+using TheWaningBorder.Buildings;
 
 namespace TheWaningBorder.Bootstrap
 {

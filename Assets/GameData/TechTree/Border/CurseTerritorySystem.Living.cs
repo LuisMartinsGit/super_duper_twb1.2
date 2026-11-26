@@ -72,7 +72,7 @@ using TheWaningBorder.Data.Border;
 using TheWaningBorder.World.Regions;
 using TheWaningBorder.World.Terrain;
 
-namespace TheWaningBorder.Systems.Border
+namespace TheWaningBorder.Border
 {
     /// <summary>Marks a curse unit as a defender of one territory, or a
     /// member of one merge party / raid. Replaces CurseWaveMember for the

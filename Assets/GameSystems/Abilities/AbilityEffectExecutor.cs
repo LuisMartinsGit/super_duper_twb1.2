@@ -230,7 +230,7 @@ namespace TheWaningBorder.Abilities
                         TheWaningBorder.Feraldis.HarkonAbilities.BloodOath(em, caster, card, dur);
                         break;
                     case AbilityEffectKind.CurseVeilOffering:
-                        TheWaningBorder.Systems.Border.VeilOffering.Offer(em, caster, card);
+                        TheWaningBorder.Border.VeilOffering.Offer(em, caster, card);
                         break;
                     // The Litharch's Cleanse (Territory_Claims.md §6.9.7): plants a
                     // Cleansing Ward; CleanseFalloff / MaxRadius are its parameters.
@@ -276,31 +276,31 @@ namespace TheWaningBorder.Abilities
 
                     // The Alanthor sect heroes (docs/Design/Sects.md §4).
                     case AbilityEffectKind.SectStampOfRecord:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.StampOfRecord(em, caster, card, target);
+                        TheWaningBorder.Sects.SectHeroAbilities.StampOfRecord(em, caster, card, target);
                         break;
                     case AbilityEffectKind.SectRecall:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.Recall(em, caster, card);
+                        TheWaningBorder.Sects.SectHeroAbilities.Recall(em, caster, card);
                         break;
                     case AbilityEffectKind.SectBloodletting:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.Bloodletting(em, caster, card, e.Value, dur);
+                        TheWaningBorder.Sects.SectHeroAbilities.Bloodletting(em, caster, card, e.Value, dur);
                         break;
                     case AbilityEffectKind.SectLancet:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.Lancet(em, caster, card, dur, target);
+                        TheWaningBorder.Sects.SectHeroAbilities.Lancet(em, caster, card, dur, target);
                         break;
                     case AbilityEffectKind.SectSallyForth:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.SallyForth(em, caster, card, dur);
+                        TheWaningBorder.Sects.SectHeroAbilities.SallyForth(em, caster, card, dur);
                         break;
                     case AbilityEffectKind.SectChallenge:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.Challenge(em, caster, card, dur);
+                        TheWaningBorder.Sects.SectHeroAbilities.Challenge(em, caster, card, dur);
                         break;
                     case AbilityEffectKind.SectStake:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.Stake(em, caster, e.Value);
+                        TheWaningBorder.Sects.SectHeroAbilities.Stake(em, caster, e.Value);
                         break;
                     case AbilityEffectKind.SectBounty:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.Bounty(em, caster, card, e.Value);
+                        TheWaningBorder.Sects.SectHeroAbilities.Bounty(em, caster, card, e.Value);
                         break;
                     case AbilityEffectKind.SectLiquidate:
-                        TheWaningBorder.Systems.Sect.SectHeroAbilities.Liquidate(em, caster, card, e.Value, target);
+                        TheWaningBorder.Sects.SectHeroAbilities.Liquidate(em, caster, card, e.Value, target);
                         break;
                     // Catalogued, Cauterize and Drillmaster are auras —
                     // SectHeroAuraSystem and StoredStrikeChargeSystem.
@@ -326,7 +326,7 @@ namespace TheWaningBorder.Abilities
                         HeroUltimates.RealmHolds(em, caster, e.Value, dur);
                         break;
                     case AbilityEffectKind.HeroWindfall:
-                        TheWaningBorder.Systems.Sect.GuildmasterWindfall.Begin(em, caster, card, e.Value, dur);
+                        TheWaningBorder.Sects.GuildmasterWindfall.Begin(em, caster, card, e.Value, dur);
                         break;
 
                     case AbilityEffectKind.SummonPledgeArmy:
@@ -441,7 +441,7 @@ namespace TheWaningBorder.Abilities
 
             // Reuse the existing sect reveal power (RevealCircle) — same mechanism the
             // Reliquary Scry/Vision abilities use. No max-range check on the aim point.
-            TheWaningBorder.Systems.Sect.SectActivePowerHelper.SpawnReveal(em, fac, pos, radius, dur);
+            TheWaningBorder.Sects.SectActivePowerHelper.SpawnReveal(em, fac, pos, radius, dur);
         }
 
         // Every component this executor stamps is an enableable transient,

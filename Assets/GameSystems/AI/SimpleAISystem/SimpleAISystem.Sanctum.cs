@@ -468,7 +468,7 @@ namespace TheWaningBorder.AI
                     float3 p = crystals[i].Position;
                     int t = RegionMap.RegionAt(p.x, p.z);
                     if (t == RegionMap.None || !TerritoryResources.IsSanctum(t)) continue;
-                    if (!TheWaningBorder.Systems.Border.CurseGroundSystem.TerritoryHasCurse(t)) continue;
+                    if (!TheWaningBorder.Border.CurseGroundSystem.TerritoryHasCurse(t)) continue;
                     int owner = TerritoryOwnership.OwnerOf(t);
                     if (owner == key || (owner >= 0 && owner < 8 && !Alliances.AreHostile(faction, (Faction)owner))) continue;
                     if (_sanctumBlocked.TryGetValue((key, t), out float u) && now < u) continue;
@@ -513,7 +513,7 @@ namespace TheWaningBorder.AI
             int owner = TerritoryOwnership.OwnerOf(t);
             if (owner == (int)faction) return false;
             if (owner >= 0 && owner < 8 && !Alliances.AreHostile(faction, (Faction)owner)) return false;
-            return !TheWaningBorder.Systems.Border.CurseGroundSystem.TerritoryHasCurse(t);   // gains for nobody (§ 6.9.4)
+            return !TheWaningBorder.Border.CurseGroundSystem.TerritoryHasCurse(t);   // gains for nobody (§ 6.9.4)
         }
 
         // ── helpers ─────────────────────────────────────────────────────
@@ -602,7 +602,7 @@ namespace TheWaningBorder.AI
                 // Only a soldier in vision (2026-10-25, Game_AI.md § 6v): the
                 // march from home used to beeline onto a soldier nobody saw.
                 if (!VisibleNow(faction, p)) continue;
-                if (!TheWaningBorder.Systems.World.TerritoryClaimSystem.CountsForClaim(em, ents[i])) continue;
+                if (!TheWaningBorder.World.TerritoryClaimSystem.CountsForClaim(em, ents[i])) continue;
                 float d = math.distancesq(p.xz, from.xz);
                 if (d < bestD) { bestD = d; at = p; }
             }

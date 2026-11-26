@@ -19,10 +19,10 @@ phase below. No code in this document -- only contracts and call-site lists.
 References that frame the rest of this document:
 - `task.md` -- requirements + ACs
 - `spec.md` -- 11-system inventory (S1-S11), build order
-- `Assets/Scripts/Systems/Movement/` -- the existing NavMesh callers
+- `Assets/GameSystems/Navigation/Movement/` -- the existing NavMesh callers
 - `Assets/Scripts/Systems/Buildings/WallGatePassabilitySystem.cs` -- gate state today
-- `Assets/Scripts/Systems/Movement/WallDoorAccessSystem.cs` -- door teleport today
-- `Assets/Scripts/Core/Components/NavMeshComponents.cs` -- per-unit nav state today
+- `Assets/GameSystems/Navigation/Movement/WallDoorAccessSystem.cs` -- door teleport today
+- `Assets/GameSystems/Core/Components/NavMeshComponents.cs` -- per-unit nav state today
 
 ---
 
@@ -33,7 +33,7 @@ sections can reference them without re-justification.
 
 ### CCD-1. Folder layout -- new `Systems/Navigation/` subtree
 
-Create a new subfolder `Assets/Scripts/Systems/Navigation/` that owns
+Create a new subfolder `Assets/GameSystems/Navigation/` that owns
 **every new file** introduced by this task (S1-S11 systems, components,
 blob builders, jobs, helpers). Rationale:
 
@@ -177,7 +177,7 @@ under `Assets/Scripts/` today -- the runtime code compiles into
    - Same shape as PlayMode, except `includePlatforms: ["Editor"]`.
 3. (Conditional, only if `autoReferenced` doesn't pick up
    `Assembly-CSharp` cleanly): a wrapper asmdef
-   `Assets/Scripts/TheWaningBorder.Runtime.asmdef` to give the
+   `Assets/GameSystems/TheWaningBorder.Runtime.asmdef` to give the
    runtime an explicit name the tests can reference. **Avoid this
    if possible** -- it forces every existing `.cs` file under
    `Assets/Scripts/` to live in the new assembly, and may shake
@@ -237,7 +237,7 @@ shape) and lays the data foundation for every later phase.
 ### 1.1 Components / Blobs
 
 All components added to global namespace under
-`Assets/Scripts/Core/Components/NavComponents.cs` (a new file; matches
+`Assets/GameSystems/Core/Components/NavComponents.cs` (a new file; matches
 the existing `NavMeshComponents.cs` convention).
 
 | Name | Kind | Fields | Allocator / Owner |
@@ -257,7 +257,7 @@ Determinism:
 
 ### 1.2 Systems
 
-All new systems live under `Assets/Scripts/Systems/Navigation/` in
+All new systems live under `Assets/GameSystems/Navigation/` in
 namespace `TheWaningBorder.Systems.Navigation`. Update groups + ordering:
 
 | System | Type | Group / Ordering | Jobs Scheduled | ECB target |
@@ -749,7 +749,7 @@ No blob layout changes -- the rebuild produces a fresh
 
 At end of M4, **delete** these files:
 
-1. `Assets/Scripts/Systems/Movement/MovementSystem.cs` -- replaced by
+1. `Assets/GameSystems/Navigation/Movement/MovementSystem.cs` -- replaced by
    `Systems/Navigation/UnitIntegratorSystem.cs` (new; the new
    integrator is a thinner version of the old MovementSystem with
    the NavMesh code excised and `SteeringDesiredDir` / cost-field
@@ -759,11 +759,11 @@ At end of M4, **delete** these files:
    their respective files (`BattalionSyncSystem`,
    `WallGarrisonSystem`, `UnitSeparationSystem`,
    `WallDoorAccessSystem`).
-2. `Assets/Scripts/Systems/Movement/NavMeshManager.cs`
-3. `Assets/Scripts/Systems/Movement/NavMeshPathRequestSystem.cs`
-4. `Assets/Scripts/Systems/Movement/NavMeshConfineSystem.cs`
-5. `Assets/Scripts/Systems/Movement/NavMeshStaticObstacle.cs`
-6. `Assets/Scripts/Core/Components/NavMeshComponents.cs` (the
+2. `Assets/GameSystems/Navigation/Movement/NavMeshManager.cs`
+3. `Assets/GameSystems/Navigation/Movement/NavMeshPathRequestSystem.cs`
+4. `Assets/GameSystems/Navigation/Movement/NavMeshConfineSystem.cs`
+5. `Assets/GameSystems/Navigation/Movement/NavMeshStaticObstacle.cs`
+6. `Assets/GameSystems/Core/Components/NavMeshComponents.cs` (the
    `NavMeshPathfollowState` + `NavMeshWaypoint` types are deleted
    with their only callers).
 
@@ -909,7 +909,7 @@ once their portal-graph replacements ship.
 At end of M5, **delete** these files (only after the replacements
 above are passing):
 
-1. `Assets/Scripts/Systems/Movement/WallDoorAccessSystem.cs` +
+1. `Assets/GameSystems/Navigation/Movement/WallDoorAccessSystem.cs` +
    `.meta`.
 2. `Assets/Scripts/Systems/Buildings/WallGatePassabilitySystem.cs`
    + `.meta`.

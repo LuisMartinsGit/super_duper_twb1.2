@@ -28,7 +28,7 @@ using TheWaningBorder.Core.Localization;
 using static TheWaningBorder.Core.Config.FeraldisConstants;
 
 using TheWaningBorder.Core;
-namespace TheWaningBorder.Systems.World
+namespace TheWaningBorder.World
 {
 
     [UpdateInGroup(typeof(SimulationSystemGroup))]

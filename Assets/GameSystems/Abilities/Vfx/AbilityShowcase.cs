@@ -25,7 +25,7 @@ using Unity.Transforms;
 using UnityEngine;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;          // SectConfig / SectLeverEffects
-using TheWaningBorder.Systems.Sect;     // SectActivePowerHelper
+using TheWaningBorder.Sects;     // SectActivePowerHelper
 
 namespace TheWaningBorder.Abilities.Vfx
 {

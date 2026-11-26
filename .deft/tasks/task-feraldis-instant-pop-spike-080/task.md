@@ -24,7 +24,7 @@ as Runai's wagon-burst pop spike) — Houses don't contribute pop for
 Feraldis (they're raider-spawn buildings).
 
 Runai already has this via `RunaiPopOverride` applied at
-[AgeUpSystem.cs:104-115](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs#L104):
+[AgeUpSystem.cs:104-115](../../../Assets/GameSystems/Work/AgeUpSystem.cs#L104):
 
 ```csharp
 em.AddComponent<RunaiPopOverride>(hall);
@@ -47,7 +47,7 @@ Phase 3) instead of an awkward dual-purpose pop+spawner.
 - R1: New `FeraldisPopOverride` ECS component analogous to
   `RunaiPopOverride`.
 - R2: At Feraldis age-up,
-  [AgeUpSystem.cs](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs)
+  [AgeUpSystem.cs](../../../Assets/GameSystems/Work/AgeUpSystem.cs)
   stamps `FeraldisPopOverride.Max = 200` on the Hall, mirroring Runai's
   path.
 - R3: When a Hut is built by a Feraldis-cultured faction, the
@@ -69,10 +69,10 @@ Phase 3) instead of an awkward dual-purpose pop+spawner.
 ### Phase 1: Component + age-up hook + house-pop gate
 **Files:** new `Core/Components/FeraldisPopOverride.cs` (or extend the
 existing override),
-[AgeUpSystem.cs](../../../Assets/Scripts/Systems/Work/AgeUpSystem.cs),
-[PopulationSyncSystem.cs](../../../Assets/Scripts/Economy/PopulationSyncSystem.cs),
-[Hut.cs](../../../Assets/Scripts/Entities/Buildings/Hut.cs) or
-[BuildingFactory.cs](../../../Assets/Scripts/Entities/Buildings/BuildingFactory.cs).
+[AgeUpSystem.cs](../../../Assets/GameSystems/Work/AgeUpSystem.cs),
+[PopulationSyncSystem.cs](../../../Assets/GameSystems/Economy/PopulationSyncSystem.cs),
+[Hut.cs](../../../Assets/GameSystems/Entities/Buildings/Hut.cs) or
+[BuildingFactory.cs](../../../Assets/GameSystems/Entities/Buildings/BuildingFactory.cs).
 **Verification:** Skirmish: age up each culture; observe pop cap in HUD.
 **Estimated effort:** Small
 

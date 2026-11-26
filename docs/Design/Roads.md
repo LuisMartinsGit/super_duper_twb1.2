@@ -3,7 +3,7 @@
 > **Status (2026-09-18): canonical, and IMPLEMENTED the same day** — the
 > procedural road network: what a site is, how sites connect, where roads
 > go, and what they look like under each owner. Code in
-> `Assets/Scripts/World/Roads/` (+ `RoadNetwork.asset`), shader side in
+> `Assets/GameSystems/World/Roads/` (+ `RoadNetwork.asset`), shader side in
 > `TWBTerrainOverlays.hlsl`. **Verified on screen:** the Age 0 earthen
 > network on Hollow Table — plaza around the Hall, routed roads to the
 > supply spots and outcrops, organic edges. **Not yet seen on screen:**
@@ -274,7 +274,7 @@ razed building ran again every second: 130 s of main thread in one
   edge fade, rut offset / width / depth, centre strip, earthen tone, poll
   interval, fade-in / fade-out seconds, fast / slow raster intervals. No
   numbers in code.
-- Code: `Assets/Scripts/World/Roads/` — `RoadNetwork` (mount, sites,
+- Code: `Assets/GameSystems/World/Roads/` — `RoadNetwork` (mount, sites,
   rebuild, mask), `RoadGraph` (RNG + A* + smoothing), `RoadRaster`
   (curves and discs → mask). Shader side in `TWBTerrainOverlays.hlsl`.
 

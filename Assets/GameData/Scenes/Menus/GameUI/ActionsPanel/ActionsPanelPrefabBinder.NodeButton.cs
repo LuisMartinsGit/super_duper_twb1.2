@@ -401,7 +401,7 @@ namespace TheWaningBorder.UI.Ingame
         private bool PaintNodeButton(EntityManager em, Faction faction)
         {
             _nodeUsable = false;
-            if (!TheWaningBorder.Systems.Visibility.FogOfWarSystem.IsRevealedToFaction(faction, _nodePos))
+            if (!TheWaningBorder.World.FogOfWar.FogOfWarSystem.IsRevealedToFaction(faction, _nodePos))
                 return false;
 
             int index = -1;
