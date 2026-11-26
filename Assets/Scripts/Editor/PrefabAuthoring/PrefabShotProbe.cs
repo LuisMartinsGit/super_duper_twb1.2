@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -83,13 +84,23 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                     if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
                 }
                 if (!any) { log.AppendLine($"EMPTY {prefab.name}"); return; }
+                // Ground where the game puts it: a building's Footprint marker (its
+                // foundation runs below that, so it sits on slopes), else the
+                // model's lowest point. What is below ground is not framed.
+                float groundY = b.min.y;
+                var fp = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Footprint");
+                if (fp != null && fp.position.y > b.min.y)
+                {
+                    groundY = fp.position.y;
+                    b.SetMinMax(new Vector3(b.min.x, groundY, b.min.z), b.max);
+                }
 
                 // A ground slab so the model reads against something.
                 var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 ground.hideFlags = HideFlags.HideAndDontSave;
                 created.Add(ground);
                 float span = Mathf.Max(b.size.x, b.size.z) * 3f + 4f;
-                ground.transform.position = new Vector3(b.center.x, b.min.y - 0.26f, b.center.z);
+                ground.transform.position = new Vector3(b.center.x, groundY - 0.25f, b.center.z);
                 ground.transform.localScale = new Vector3(span, 0.5f, span);
                 var gm = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.HideAndDontSave };
                 gm.SetColor("_BaseColor", new Color(0.36f, 0.4f, 0.3f));
