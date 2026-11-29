@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "Cataphract skill: the first blow of a charge deals double damage. (Mechanic coming in the next build.)"
-  researchAt: RoyalStable
+  researchAt: Alanthor_RoyalStable
   minBuildingLevel: 3
   researchTime: 50
   prerequisites: []

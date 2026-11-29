@@ -22,7 +22,7 @@ namespace TheWaningBorder.Input
     /// <summary>
     /// Manages entity selection for the local player.
     /// Supports single-click, double-click (select all of same type), and drag box selection.
-    /// Double-click selects all on-screen units of the same UnitClass.
+    /// Double-click selects all on-screen units identical to the clicked one (same unit type).
     /// Ctrl+double-click selects all units of that type map-wide.
     ///
     /// Static access: SelectionSystem.CurrentSelection
@@ -69,6 +69,24 @@ namespace TheWaningBorder.Input
         {
             if (_instance != null && !_instance._selection.Contains(entity))
                 _instance._selection.Add(entity);
+        }
+
+        /// <summary>
+        /// Select the player's Litharch nearest the middle of the view. If it
+        /// is off screen the camera goes to it.
+        /// </summary>
+        public static void SelectNearestLitharch()
+        {
+            if (_instance != null) _instance.SelectNearestLitharchInternal();
+        }
+
+        /// <summary>
+        /// Select every military unit the player owns, anywhere on the map:
+        /// every unit that can attack and is not a Worker or a Litharch.
+        /// </summary>
+        public static void SelectAllMilitary()
+        {
+            if (_instance != null) _instance.SelectAllMilitaryInternal();
         }
 
         /// <summary>
@@ -134,7 +152,9 @@ namespace TheWaningBorder.Input
         private SelectionSystemConfig Cfg
             => _cfg != null ? _cfg : (_cfg = ComponentConfig.Require<SelectionSystemConfig>());
         private float _lastClickTime = -1f;
-        private UnitClass _lastClickedClass;
+        // Units double-click by their TYPE ID ("Alanthor_Spearman"): identical
+        // units, not every unit of the same broad class (2026-11-29).
+        private Unity.Collections.FixedString64Bytes _lastClickedUnitType;
         private bool _lastClickWasUnit;
         // Buildings double-click by TYPE NAME, not by UnitClass — they have no
         // class, and DisplayName is stamped from the building id by
@@ -293,16 +313,16 @@ namespace TheWaningBorder.Input
                 && IsSelectableByPlayer(e);
             if (dblClickSelectable && _em.HasComponent<UnitTag>(e) && IsOwnedByPlayer(e))
             {
-                var clickedClass = _em.GetComponentData<UnitTag>(e).Class;
+                var clickedType = UnitTypeOf(e);
 
                 if (_lastClickWasUnit
-                    && clickedClass == _lastClickedClass
+                    && clickedType.Equals(_lastClickedUnitType)
                     && (now - _lastClickTime) < Cfg.doubleClickThreshold)
                 {
-                    // Double-click detected: select all units of this type
+                    // Double-click detected: select all identical units
                     bool mapWide = UnityEngine.Input.GetKey(KeyCode.LeftControl)
                                 || UnityEngine.Input.GetKey(KeyCode.RightControl);
-                    SelectAllOfType(clickedClass, mapWide);
+                    SelectAllOfType(clickedType, mapWide);
 
                     // Reset so a third click doesn't re-trigger
                     _lastClickWasUnit = false;
@@ -313,7 +333,7 @@ namespace TheWaningBorder.Input
 
                 // Record this click for potential double-click
                 _lastClickTime = now;
-                _lastClickedClass = clickedClass;
+                _lastClickedUnitType = clickedType;
                 _lastClickWasUnit = true;
                 _lastClickWasBuilding = false;
             }
@@ -402,12 +422,85 @@ namespace TheWaningBorder.Input
             }
         }
 
+        /// <summary>A unit's type id; a unit without one (none should
+        /// exist) is its own type.</summary>
+        private Unity.Collections.FixedString64Bytes UnitTypeOf(Entity e)
+            => _em.HasComponent<UnitTypeId>(e) ? _em.GetComponentData<UnitTypeId>(e).Value
+                                               : new Unity.Collections.FixedString64Bytes("#" + e.Index);
+
+        private void SelectNearestLitharchInternal()
+        {
+            var cam = TheWaningBorder.Core.PresentationState.GameplayCamera;
+            // "Nearest" is measured from the ground point in the middle of the view.
+            Vector3 centre = TheWaningBorder.CameraRig.CameraController.FocusPoint;
+
+            var query = _unitSelectQuery.Get(_em, UnitSelectQueryTypes);
+            using var ents = query.ToEntityArray(Allocator.Temp);
+            Entity best = Entity.Null;
+            float bestSq = float.MaxValue;
+            for (int i = 0; i < ents.Length; i++)
+            {
+                var e = ents[i];
+                if (!IsOwnedByPlayer(e) || !_em.HasComponent<UnitTypeId>(e)) continue;
+                if (!TheWaningBorder.Data.CultureGate.Is(
+                        _em.GetComponentData<UnitTypeId>(e).Value.ToString(), "Litharch")) continue;
+                if (_em.HasComponent<Health>(e) && _em.GetComponentData<Health>(e).Value <= 0) continue;
+                var p = _em.GetComponentData<LocalTransform>(e).Position;
+                float dx = p.x - centre.x, dz = p.z - centre.z;
+                float d = dx * dx + dz * dz;
+                if (d < bestSq) { bestSq = d; best = e; }
+            }
+            if (best == Entity.Null)
+            {
+                TheWaningBorder.Core.SimSignals.NotifyError(
+                    TheWaningBorder.Core.Localization.Loc.T("You have no Litharch"));
+                return;
+            }
+
+            _selection.Clear();
+            _selection.Add(best);
+            _lastClickWasUnit = false;
+
+            var pos = _em.GetComponentData<LocalTransform>(best).Position;
+            bool onScreen = false;
+            if (cam)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(new Vector3(pos.x, pos.y, pos.z));
+                onScreen = sp.z > 0f && sp.x >= 0f && sp.x <= Screen.width && sp.y >= 0f && sp.y <= Screen.height;
+            }
+            if (!onScreen)
+                TheWaningBorder.CameraRig.CameraController.FocusOn(new Vector3(pos.x, pos.y, pos.z));
+        }
+
+        private void SelectAllMilitaryInternal()
+        {
+            var query = _unitSelectQuery.Get(_em, UnitSelectQueryTypes);
+            using var ents = query.ToEntityArray(Allocator.Temp);
+            _selection.Clear();
+            _lastClickWasUnit = false;
+            for (int i = 0; i < ents.Length; i++)
+            {
+                var e = ents[i];
+                if (!IsOwnedByPlayer(e)) continue;
+                if (_em.HasComponent<WorkerTag>(e)) continue;
+                if (!_em.HasComponent<Damage>(e) || _em.GetComponentData<Damage>(e).Value <= 0) continue;
+                if (_em.HasComponent<Health>(e) && _em.GetComponentData<Health>(e).Value <= 0) continue;
+                if (_em.HasComponent<UnitTypeId>(e) && TheWaningBorder.Data.CultureGate.Is(
+                        _em.GetComponentData<UnitTypeId>(e).Value.ToString(), "Litharch")) continue;
+                _selection.Add(e);
+            }
+            if (_selection.Count == 0)
+                TheWaningBorder.Core.SimSignals.NotifyError(
+                    TheWaningBorder.Core.Localization.Loc.T("You have no military units"));
+        }
+
         /// <summary>
-        /// Selects all player-owned units of the given UnitClass.
+        /// Selects all player-owned units IDENTICAL to the double-clicked one
+        /// (the same unit type id), not every unit of its broad class.
         /// If mapWide is false, only units currently visible on screen are selected.
         /// If mapWide is true (Ctrl+double-click), all units of that type are selected regardless of screen position.
         /// </summary>
-        private void SelectAllOfType(UnitClass unitClass, bool mapWide)
+        private void SelectAllOfType(Unity.Collections.FixedString64Bytes unitType, bool mapWide)
         {
             var cam = TheWaningBorder.Core.PresentationState.GameplayCamera;
             if (!cam && !mapWide) return;
@@ -425,7 +518,7 @@ namespace TheWaningBorder.Input
                 var e = ents[i];
                 if (!_em.Exists(e)) continue;
                 if (!IsOwnedByPlayer(e)) continue;
-                if (_em.GetComponentData<UnitTag>(e).Class != unitClass) continue;
+                if (!UnitTypeOf(e).Equals(unitType)) continue;
 
                 if (!mapWide)
                 {

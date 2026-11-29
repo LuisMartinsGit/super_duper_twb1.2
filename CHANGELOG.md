@@ -11,6 +11,24 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.101] — 2026-11-29
+
+### Religion points from cleansing and battle (2026-11-29)
+- **Cleansing earns Religion Points.** A Cleansing Ward and a Cleanse Pulse now earn for every patch of cursed ground they clear. A ward holding the curse's edge keeps earning, because it is paid again for ground the curse creeps back onto.
+- **Battle earns them too.** Every unit of another player you kill pays a little toward your next Religion Point. Curse units still pay more (three times as much for the smallest).
+- Both fill the same ring as curse kills. Feraldis are unchanged (they were already paid for every kill).
+
+### Fixed
+- **Royal Stable and Siege Yard research.** Most of their research never appeared, and some of what did was locked for good ("Requires Cavalry Charge", "Requires Torsion Arms") because the research it needed was missing. Both buildings now show every line the way the Garrison and the Archery Range do: one cell per ladder, the next tier taking the cell when one is done.
+- Saves and replays from earlier versions do not load in this one.
+
+### Selection and keys (2026-11-29)
+- **Double-click selects identical units.** Double-clicking a Spearman selects every Spearman on screen (with Ctrl: on the whole map), no longer every infantry unit.
+- **L selects the nearest Litharch**, and the camera goes to it if it is off screen.
+- **M selects all your military units** on the map (everything that can attack, except Workers and Litharchs).
+- **Ten control groups.** Ctrl+1 to Ctrl+0 save, 1 to 0 recall, Shift adds; there were nine.
+- **Settings > Key Bindings lists every shortcut**, the new ones included; the fixed ones (control groups, double-click, sect powers, Esc) are shown in gold.
+
 ## [0.0.100] — 2026-11-29
 
 ### Follow camera (2026-11-29)

@@ -270,6 +270,52 @@ namespace TheWaningBorder.EditorTools
         [MenuItem("Waning Border/Debug/Camera: Follow Selection Off")]
         public static void FollowOff() { if (EditorApplication.isPlaying) TheWaningBorder.CameraRig.CameraController.SetFollow(false); }
 
+        /// <summary>The selection shortcuts and the tenth control group, through
+        /// the same calls the keys make; the counts go to the log.</summary>
+        [MenuItem("Waning Border/Debug/Selection: Shortcut Self-Test")]
+        public static void SelectionSelfTest()
+        {
+            if (!World(out var em)) return;
+            var sb = new System.Text.StringBuilder("[SelTest] ");
+            TheWaningBorder.Input.SelectionSystem.SelectAllMilitary();
+            var sel = TheWaningBorder.Input.SelectionSystem.CurrentSelection;
+            int workers = 0, lith = 0;
+            foreach (var e in sel)
+            {
+                if (em.HasComponent<WorkerTag>(e)) workers++;
+                if (em.GetComponentData<UnitTypeId>(e).Value.ToString().Contains("Litharch")) lith++;
+            }
+            sb.Append("all military: ").Append(sel.Count).Append(" (workers ").Append(workers).Append(", litharchs ").Append(lith).Append(") | ");
+            TheWaningBorder.Input.ControlGroupSystem.AssignGroup(9);
+            TheWaningBorder.Input.SelectionSystem.SelectNearestLitharch();
+            sb.Append("nearest litharch: ").Append(sel.Count).Append(sel.Count > 0 ? " " + em.GetComponentData<UnitTypeId>(sel[0]).Value : "").Append(" | ");
+            TheWaningBorder.Input.ControlGroupSystem.HandleRecallOrCenter(9);
+            sb.Append("group 10 recalled: ").Append(sel.Count).Append(" | key of group 10: ")
+              .Append(TheWaningBorder.Input.KeyBindings.ControlGroupKey(
+                  TheWaningBorder.Core.Settings.ComponentConfig.Require<TheWaningBorder.Input.HotkeyInputConfig>(), 9));
+            Debug.Log(sb.ToString());
+        }
+
+        /// <summary>Main menu: open Settings on its Key Bindings page.</summary>
+        [MenuItem("Waning Border/Debug/Settings: Show Key Bindings Page")]
+        public static void ShowKeyBindingsPage()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var tab = Object.FindFirstObjectByType<TheWaningBorder.UI.Menus.KeyBindingsTab>(FindObjectsInactive.Include);
+            if (tab == null)
+            {
+                // The Settings screen is a scene of its own: load it, then run this again.
+                UnityEngine.SceneManagement.SceneManager.LoadScene("SettingsMenu");
+                Debug.Log("[SelTest] loading the Settings scene - run again");
+                return;
+            }
+            for (var t = tab.transform; t != null; t = t.parent) t.gameObject.SetActive(true);
+            typeof(TheWaningBorder.UI.Menus.KeyBindingsTab)
+                .GetMethod("Show", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(tab, new object[] { true });
+            Debug.Log("[SelTest] key bindings page shown");
+        }
+
         [MenuItem("Waning Border/Debug/Skill Panel: Vfx Stats")]
         public static void VfxStats()
         {

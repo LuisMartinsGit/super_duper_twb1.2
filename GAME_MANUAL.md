@@ -108,8 +108,8 @@ see [docs/Design/Age_0.md](docs/Design/Age_0.md).
 |---|---|
 | Select one entity | Left Click |
 | Drag-select multiple | Left Click + Drag |
-| Select all of a type (on screen) | Double-click a unit |
-| Select all of a type (map-wide) | Ctrl + Double-click |
+| Select all identical units (on screen) | Double-click a unit (the same unit type, e.g. every Spearman; not every infantry unit) |
+| Select all identical units (map-wide) | Ctrl + Double-click |
 | Select an entire battalion | Click any of its members |
 | Clear selection | Esc, or left-click empty terrain |
 
@@ -164,10 +164,12 @@ group keys, F1-F6 and the modifiers are fixed.
 | **B** | Cycle through idle Workers and center the camera. The **Idle** button in the resource panel, under the housing count, does the same and shows how many stand idle. |
 | **Z** | Enter / exit Planning Mode (queue commands visually, execute on confirm). |
 | **Esc** | Cascading: close menu → exit mode → clear selection → open menu. |
-| **1–9** | Recall control group. |
-| **1–9 (double-tap)** | Recall **and** center camera. |
-| **Ctrl + 1–9** | Save selection as control group. |
-| **Shift + 1–9** | Add selection to control group. |
+| **L** | Select your Litharch nearest the middle of the view (the camera goes to it if it is off screen). Rebindable. |
+| **M** | Select all your military units, anywhere on the map: every unit that can attack, except Workers and Litharchs. Rebindable. |
+| **1–0** | Recall control group (ten groups: 1 to 9, then 0). |
+| **1–0 (double-tap)** | Recall **and** center camera. |
+| **Ctrl + 1–0** | Save selection as control group. |
+| **Shift + 1–0** | Add selection to control group. |
 
 ### Right-Click — Context-Sensitive
 
@@ -234,7 +236,7 @@ cliff edge is never re-arranged behind your back.
 
 ### Control Groups
 
-Save groups with Ctrl+1..9, recall with 1..9, add to a group with
+Save groups with Ctrl+1..0, recall with 1..0, add to a group with
 Shift+1..9. Double-tap a number within 0.3 seconds to recall **and** center
 the camera.
 
@@ -574,6 +576,12 @@ trains again **at the same level**, for more money and time the higher it stood.
 ability below level 10 casts itself** within the hero's line of sight. The **level-10
 ability is yours to cast**, on a very long cooldown, and can end the game.
 
+**Where Religion Points come from.** Killing curse units (the bigger, the more), destroying
+a curse node, a standing Temple, held monuments and Sanctums, the Tithe - and, since 0.0.101,
+**cleansing** and **battle**: a Cleansing Ward or a Cleanse Pulse earns for every patch of
+cursed ground it clears, including ground the curse keeps trying to retake, and every enemy
+unit you kill earns a little. The curse always pays more than other players' units do.
+
 **Sect units** are far stronger than normal units and cost **1 Religion Point each** on top
 of their resources; cancelling one before it spawns refunds the point.
 
@@ -707,7 +715,7 @@ match starts.
 | Heal a friendly unit | Right-click it with a Litharch selected. |
 | Convert a Veilstone Main Node | Channel **Acolyte** (Runai) on an active node. |
 | Destroy a Veilstone Main Node | You need **Iconoclasts** (Feraldis) to bypass node invulnerability. |
-| Save a control group | Select your units, press Ctrl+1 through Ctrl+9. |
+| Save a control group | Select your units, press Ctrl+1 through Ctrl+0. |
 | Repeat-place buildings | Hold Shift while placing — stay in placement mode. |
 | Queue orders | Hold Shift and right-click along the path — targets, sites and ground (up to 15). |
 
@@ -724,7 +732,7 @@ White = 7+).
 | Per-resource bank | 100,000 |
 | Population | `FactionPopulation.AbsoluteMax` (300) (Runai and Feraldis are auto-set to the cap at age-up — see [docs/Design/Overview.md](docs/Design/Overview.md)) |
 | Sects per faction | 6 of 12 |
-| Control groups | 9 (digits 1–9) |
+| Control groups | 10 (digits 1–9, then 0) |
 | Hold time for Alanthor / Runai node victory | 5 minutes |
 
 ### D. Spell / Ability Targeting

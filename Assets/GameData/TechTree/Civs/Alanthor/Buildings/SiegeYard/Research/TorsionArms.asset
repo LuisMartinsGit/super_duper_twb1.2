@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "+1 tile (2 m) range for the Catapult and the Trebuchet."
-  researchAt: SiegeYard
+  researchAt: Alanthor_SiegeYard
   minBuildingLevel: 2
   researchTime: 40
   prerequisites:

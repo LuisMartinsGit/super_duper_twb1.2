@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "Every rider: +10 HP, +2 bonus damage. Granted by the level."
-  researchAt: RoyalStable
+  researchAt: Alanthor_RoyalStable
   minBuildingLevel: 2
   researchTime: 40
   prerequisites: []

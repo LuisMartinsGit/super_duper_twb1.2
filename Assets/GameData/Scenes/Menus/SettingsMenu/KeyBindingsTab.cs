@@ -20,7 +20,7 @@ namespace TheWaningBorder.UI.Menus
     {
         const float TabHeight = 96f, TabWidth = 560f, TabGap = 28f, TabTop = 870f;
         const float PageHeight = 1576.8f, PageY = 10.8f;
-        const float RowHeight = 116f, RowGapX = 60f, RowGapY = 10f, KeyWidth = 420f, Pad = 90f;
+        const float RowHeight = 84f, RowGapX = 60f, RowGapY = 10f, KeyWidth = 420f, Pad = 90f;
 
         static readonly Color TabOn = new Color(0.95f, 0.78f, 0.35f);
         static readonly Color TabOff = Color.white;
@@ -124,11 +124,18 @@ namespace TheWaningBorder.UI.Menus
                 br.SetAsFirstSibling();
             }
 
-            int columns = 2, perColumn = (KeyBindings.All.Length + 1) / columns;
+            // The rebindable keys, then the fixed shortcuts (shown, not clickable).
+            int total = KeyBindings.All.Length + Fixed.Length;
+            int columns = 2, perColumn = (total + 1) / columns;
             for (int i = 0; i < KeyBindings.All.Length; i++)
             {
                 int col = i / perColumn, row = i % perColumn;
                 BuildRow(rt, back, labelSource, KeyBindings.All[i], col, row);
+            }
+            for (int f = 0; f < Fixed.Length; f++)
+            {
+                int i = KeyBindings.All.Length + f;
+                BuildFixedRow(rt, back, labelSource, Fixed[f].Label, Fixed[f].Keys, i / perColumn, i % perColumn);
             }
 
             var reset = CloneButton(back, rt, "ResetKeys", ResetAll, out var resetLabel);
@@ -142,7 +149,7 @@ namespace TheWaningBorder.UI.Menus
             var hint = Instantiate(labelSource, rt, false);
             hint.name = "KeysHint";
             hint.text = Loc.T("Click a key, then press the new one. Esc cancels. Changes save at once. " +
-                              "Esc, 1-9, F1-F6, Shift, Ctrl and Alt are fixed.");
+                              "The entries in gold are fixed.");
             hint.enableWordWrapping = true;
             hint.alignment = TextAlignmentOptions.MidlineLeft;
             var hr = hint.rectTransform;
@@ -151,6 +158,54 @@ namespace TheWaningBorder.UI.Menus
             hr.pivot = new Vector2(0f, 0f);
             hr.offsetMin = new Vector2(Pad, Pad);
             hr.offsetMax = new Vector2(-(Pad * 2f + TabWidth + 200f), Pad + TabHeight * 1.6f);
+        }
+
+        /// <summary>Shortcuts that cannot be rebound, listed so the page is
+        /// the whole key reference.</summary>
+        static readonly (string Label, string Keys)[] Fixed =
+        {
+            ("Recall control group (twice: go to it)", "1 - 0"),
+            ("Save selection as control group", "Ctrl + 1 - 0"),
+            ("Add selection to control group", "Shift + 1 - 0"),
+            ("Select all identical units", "Double-click"),
+            ("Select all identical units on the map", "Ctrl + Double-click"),
+            ("Sect powers", "F1 - F6"),
+            ("Menu / cancel", "Esc"),
+        };
+
+        void BuildFixedRow(RectTransform page, GameObject back, TMP_Text labelSource, string text, string keys, int col, int row)
+        {
+            float colWidth = 0.5f;
+            var go = new GameObject("Fixed_" + row, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(page, false);
+            rt.anchorMin = new Vector2(col * colWidth, 1f);
+            rt.anchorMax = new Vector2((col + 1) * colWidth, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.sizeDelta = new Vector2(-(Pad + RowGapX * 0.5f), RowHeight);
+            rt.anchoredPosition = new Vector2(Pad, -Pad - row * (RowHeight + RowGapY));
+
+            var label = Instantiate(labelSource, rt, false);
+            label.name = "Label";
+            label.text = Loc.T(text);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            var lr = label.rectTransform;
+            lr.anchorMin = Vector2.zero;
+            lr.anchorMax = Vector2.one;
+            lr.offsetMin = Vector2.zero;
+            lr.offsetMax = new Vector2(-(KeyWidth + RowGapX), 0f);
+
+            // The key, as plain text where a rebindable row has its button.
+            var key = Instantiate(labelSource, rt, false);
+            key.name = "Keys";
+            key.text = Loc.T(keys);
+            key.alignment = TextAlignmentOptions.Midline;
+            key.color = TabOn;
+            var kr = key.rectTransform;
+            kr.anchorMin = kr.anchorMax = new Vector2(1f, 0.5f);
+            kr.pivot = new Vector2(1f, 0.5f);
+            kr.sizeDelta = new Vector2(KeyWidth, RowHeight - 16f);
+            kr.anchoredPosition = Vector2.zero;
         }
 
         void BuildRow(RectTransform page, GameObject back, TMP_Text labelSource, KeyBindings.Entry entry, int col, int row)

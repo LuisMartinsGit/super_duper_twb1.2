@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "Catapult skill: its stones leave burning ground. (Mechanic coming in the next build.)"
-  researchAt: SiegeYard
+  researchAt: Alanthor_SiegeYard
   minBuildingLevel: 3
   researchTime: 50
   prerequisites:

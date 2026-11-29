@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "+1 melee and +1 ranged armour for every siege engine."
-  researchAt: SiegeYard
+  researchAt: Alanthor_SiegeYard
   minBuildingLevel: 1
   researchTime: 30
   prerequisites: []

@@ -131,12 +131,14 @@ namespace TheWaningBorder.Border
         /// (section 6.9.7), with its <paramref name="falloff"/> band thinned
         /// at once too (2026-10-19: the cast is immediate). Called from the
         /// simulation (the ability executor), so it is deterministic.
+        /// Returns the cursed cells it cleared - what the cleansing act is
+        /// paid for in religion points (Religion.md section 1.2).
         /// </summary>
-        public static void ClearDisk(float3 pos, float radius, float falloff = 0f)
+        public static int ClearDisk(float3 pos, float radius, float falloff = 0f)
         {
             var s = _instance;
-            if (s == null || !s._ready || radius <= 0f) return;
-            s.ClearCircle(pos.x, pos.z, radius, falloff);
+            if (s == null || !s._ready || radius <= 0f) return 0;
+            return s.ClearCircle(pos.x, pos.z, radius, falloff);
         }
 
         /// <summary>
@@ -348,8 +350,9 @@ namespace TheWaningBorder.Border
         /// <summary>Clear the cursed cells within <paramref name="radius"/>; in
         /// the <paramref name="falloff"/> band beyond it, clear each with a
         /// chance falling from 1 at the circle to 0 at the band's outer edge.</summary>
-        private void ClearCircle(float px, float pz, float radius, float falloff)
+        private int ClearCircle(float px, float pz, float radius, float falloff)
         {
+            int cleared = 0;
             float outer = radius + math.max(0f, falloff);
             int r = (int)math.ceil(outer / CellSize);
             float in2 = radius * radius, out2 = outer * outer;
@@ -372,7 +375,9 @@ namespace TheWaningBorder.Border
                     if (Roll(x, y, 6u) >= ToQ16(1f - keep)) continue;
                 }
                 SetFeed(i, 0);
+                cleared++;
             }
+            return cleared;
         }
 
         /// <summary>Squared distance (m) from cell (x, y) to the node keyed

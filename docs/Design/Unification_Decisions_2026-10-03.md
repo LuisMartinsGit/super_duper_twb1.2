@@ -9,6 +9,22 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+124. **Cleansing and fighting earn religion points (2026-11-29, developer).** "Every cleansing
+     act that drives away or holds the curse border yields religion points. Fighting also
+     yields them but fighting the curse yields more." (a) **Cleansing is paid by the ground
+     cleared**: each cursed cell a Cleansing Ward (its landing and every pulse) or a Cleanse
+     Pulse clears is banked for its owner, `cleanseCellsPerPoint` cells a point, on the same
+     ladder as curse kills (`CurseGroundSystem.ClearDisk` returns the count,
+     `FactionReligionPointsHelper.NoteCleansed`, `FactionReligionPoints.CleanseCells`). Ground
+     the curse retook and a ward cleared again counts, which is how holding the edge is paid.
+     Ground that fades by itself pays nothing. (b) **A kill of a hostile faction's unit pays
+     `ptsEnemyUnit` points** to the last hit (`CurseKillReligionSystem.PayForEnemyUnits`), kept
+     below `ptsCrystalling`; buildings pay nothing; Feraldis keep their own every-kill rule.
+     Both numbers are on `FactionReligionPoints.asset`. Religion.md §1.2-1.3.
+     **Also (data fix):** the Royal Stable and Siege Yard techs named a research host that is no
+     building id (`RoyalStable` / `SiegeYard`), so only the four the building SOs still listed
+     by hand showed, two of them locked for good behind prerequisites that never appeared.
+     Their `researchAt` is now `Alanthor_RoyalStable` / `Alanthor_SiegeYard`.
 123. **Archery skills are two a unit, stakes stand on the ground, a gallop is short and
      Spearmen stop it (2026-11-29, developer).** (a) **Each archery unit has its own two
      skills, all different** ("Archer should have 2, crossbowman 2 and longbowman 2, all

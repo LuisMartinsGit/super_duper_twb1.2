@@ -735,6 +735,94 @@ namespace TheWaningBorder.EditorTools
             return $"{units}u/{charge}charge/{skills}skills";
         }
 
+        // ── Stable / Siege Yard panels and the religion sources (0.0.101) ─
+
+        /// <summary>Logs both buildings' research lists, places one of each
+        /// for Blue and selects the Royal Stable (its panel is then on screen).</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Stable And Siege Panels")]
+        public static void StableAndSiegePanels()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var panel = Object.FindFirstObjectByType<TheWaningBorder.UI.Ingame.SandboxPanel>();
+            if (panel == null) { Debug.LogWarning("[Sandbox] launch the sandbox first."); return; }
+            // The sandbox faction has no capital, so no culture: give it one,
+            // or every Alanthor tech is hidden from the panels.
+            CultureConfig.RecordCulture(Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager,
+                Faction.Blue, Cultures.Alanthor);
+            foreach (var id in new[] { "ArcheryRange", "Alanthor_RoyalStable", "Alanthor_SiegeYard" })
+                Debug.Log($"[Sandbox] {id} research: " + string.Join(", ", TechCatalog.Building(id).research));
+            var at = TestGround();
+            panel.PlaceFromCode("Alanthor_RoyalStable", true, Faction.Blue, at + new Vector3(-14f, 0f, 0f), 1);
+            panel.PlaceFromCode("Alanthor_SiegeYard", true, Faction.Blue, at + new Vector3(14f, 0f, 0f), 1);
+            panel.PlaceFromCode("ArcheryRange", true, Faction.Blue, at + new Vector3(0f, 0f, 16f), 1);
+            SelectBuilding<RoyalStableTag>();
+        }
+
+        [MenuItem("Waning Border/Debug/Sandbox: Select Siege Yard")]
+        public static void SelectSiegeYard() => SelectBuilding<SiegeYardTag>();
+
+        [MenuItem("Waning Border/Debug/Sandbox: Select Archery Range")]
+        public static void SelectArcheryRange() => SelectBuilding<ArcheryRangeTag>();
+
+        static void SelectBuilding<T>() where T : unmanaged, Unity.Entities.IComponentData
+        {
+            if (!EditorApplication.isPlaying) return;
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var q = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<T>());
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            q.Dispose();
+            TheWaningBorder.Input.SelectionSystem.ClearSelection();
+            if (ents.Length > 0) TheWaningBorder.Input.SelectionSystem.AddToSelection(ents[0]);
+            if (ents.Length == 0) { Debug.Log($"[Sandbox] selected {typeof(T).Name}: none found"); return; }
+            var info = TheWaningBorder.UI.Data.EntityActionExtractor.GetActionInfo(ents[0], em);
+            var research = TheWaningBorder.UI.Data.EntityActionExtractor.GetResearchActions(ents[0], em);
+            var names = new System.Text.StringBuilder();
+            foreach (var r in research) names.Append(r.Id).Append(r.Enabled ? "" : "(locked)").Append(' ');
+            Debug.Log($"[Sandbox] selected {typeof(T).Name}: type {info.Type}, {(info.Actions != null ? info.Actions.Count : 0)} train cells, " +
+                      $"{research.Count} research offered: {names}| culture {CultureConfig.GetCompletedCulture(em, Faction.Blue)} " +
+                      $"underConstruction {em.HasComponent<UnderConstruction>(ents[0])}");
+        }
+
+        /// <summary>Religion sources: 30 cleansed cells credited to Blue, then
+        /// three Red Spearmen struck dead by Blue. Run "Religion Log" after.</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Religion Sources Self-Test")]
+        public static void ReligionSourcesSelfTest()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var panel = Object.FindFirstObjectByType<TheWaningBorder.UI.Ingame.SandboxPanel>();
+            if (panel == null) { Debug.LogWarning("[Sandbox] launch the sandbox first."); return; }
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            ReligionLog();
+            TheWaningBorder.Economy.FactionReligionPointsHelper.NoteCleansed(em, Faction.Blue, 30);
+            ReligionLog();
+            panel.PlaceFromCode("Alanthor_Spearman", false, Faction.Red, TestGround() + new Vector3(0f, 0f, 20f), 3);
+            var q = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<UnitTypeId>(),
+                Unity.Entities.ComponentType.ReadOnly<FactionTag>(), Unity.Entities.ComponentType.ReadWrite<Health>());
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            q.Dispose();
+            int struck = 0;
+            foreach (var e in ents)
+            {
+                if (em.GetComponentData<FactionTag>(e).Value != Faction.Red) continue;
+                if (!em.HasComponent<LastDamagedByFaction>(e)) continue;
+                em.SetComponentData(e, new LastDamagedByFaction { Value = Faction.Blue });
+                em.SetComponentEnabled<LastDamagedByFaction>(e, true);
+                var hp = em.GetComponentData<Health>(e); hp.Value = 0; em.SetComponentData(e, hp);
+                struck++;
+            }
+            Debug.Log($"[Sandbox] religion self-test: {struck} Red units struck dead by Blue");
+        }
+
+        [MenuItem("Waning Border/Debug/Sandbox: Religion Log")]
+        public static void ReligionLog()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var (have, need) = TheWaningBorder.Economy.FactionReligionPointsHelper.PtsProgress(em, Faction.Blue);
+            Debug.Log($"[Sandbox] Blue religion: {have}/{need} pts, balance " +
+                      TheWaningBorder.Economy.FactionReligionPointsHelper.GetBalance(em, Faction.Blue));
+        }
+
         // ── Archery skills + gallop probe (decision 123) ─────────────────
 
         static Vector3 _archAt;

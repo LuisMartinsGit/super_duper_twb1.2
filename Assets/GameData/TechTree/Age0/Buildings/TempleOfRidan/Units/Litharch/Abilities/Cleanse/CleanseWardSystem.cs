@@ -3,7 +3,8 @@
 // 2026-10-22): each pulseSeconds the ward's circle grows by its area a pulse
 // (to its maximum) and the cursed ground inside it, and in its falloff band,
 // is cleared at once — the curse retreats in bursts, in step with the aura
-// the presentation plays on the same pulse count (CleanseWardVfx).
+// the presentation plays on the same pulse count (CleanseWardVfx). Each cell a
+// pulse clears banks toward its owner's religion points (Religion.md § 1.2).
 //
 // Sim time and replicated state only (SimCadence.Periodic, the same shape as
 // FieldHospitalSystem). A ward at 0 HP is DeathSystem's to remove.
@@ -56,7 +57,13 @@ namespace TheWaningBorder.Border
                 st.PulseCount++;
                 em.SetComponentData(w, st);
 
-                CurseGroundSystem.ClearDisk(pos, st.Radius, st.Falloff);
+                // Every cursed cell a pulse clears pays its owner - new
+                // ground as the circle grows, and the ground the curse crept
+                // back onto since the last pulse (Religion.md section 1.2).
+                int cleared = CurseGroundSystem.ClearDisk(pos, st.Radius, st.Falloff);
+                if (cleared > 0 && em.HasComponent<FactionTag>(w))
+                    TheWaningBorder.Economy.FactionReligionPointsHelper.NoteCleansed(
+                        em, em.GetComponentData<FactionTag>(w).Value, cleared);
             }
         }
     }

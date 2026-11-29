@@ -13,6 +13,9 @@
 // curse unit with no hostile hit on record — killed by exposure or by
 // nothing anyone owns — pays no one.
 //
+// Units of other factions pay too, less (PayForEnemyUnits, §1.3), and
+// cleansing pays by the cell (FactionReligionPointsHelper.NoteCleansed, §1.2).
+//
 // Fires once per death, in the same slot and with the same filter as
 // BorderDeathDropSystem: after the damage systems, before DeathSystem, on
 // bodies whose death has not yet been registered (DeathAnimationState still
@@ -97,6 +100,7 @@ namespace TheWaningBorder.Economy
     {
         private EntityQuery _curseUnits;
         private EntityQuery _curseNodes;
+        private EntityQuery _otherUnits;
 
         protected override void OnCreate()
         {
@@ -110,6 +114,11 @@ namespace TheWaningBorder.Economy
                 .WithAll<SmallNodeTag, Health, FactionTag>()
                 .WithNone<BuildingCollapseState>()
                 .Build(this);
+            // Every other unit: a faction's own (Religion.md §1.3).
+            _otherUnits = new EntityQueryBuilder(Allocator.Temp)
+                .WithAll<UnitTag, Health, FactionTag>()
+                .WithNone<BorderUnitTag, BuildingTag, DeathAnimationState>()
+                .Build(this);
         }
 
         protected override void OnUpdate()
@@ -119,6 +128,7 @@ namespace TheWaningBorder.Economy
 
             var em = EntityManager;
             PayForCurseNodes(em);
+            PayForEnemyUnits(em);
             if (_curseUnits.IsEmpty) return;
             using var ents = _curseUnits.ToEntityArray(Allocator.Temp);
             using var hps = _curseUnits.ToComponentDataArray<Health>(Allocator.Temp);
@@ -167,6 +177,39 @@ namespace TheWaningBorder.Economy
                 if (gained > 0 && killer == GameSettings.LocalPlayerFaction)
                     SimSignals.Notify(string.Format(
                         TheWaningBorder.Core.Localization.Loc.T("+{0} Religion Point from the curse"), gained));
+            }
+        }
+
+        /// <summary>
+        /// FIGHTING PAYS TOO (Religion.md §1.3, 2026-11-29): the last hit on
+        /// a unit of a HOSTILE faction pays ptsEnemyUnit points - fewer than
+        /// any curse unit, so fighting the curse stays the better harvest.
+        /// Feraldis are paid for every kill by their own rule (drawn blood,
+        /// §7) and are skipped here, so no kill pays twice.
+        /// </summary>
+        private void PayForEnemyUnits(EntityManager em)
+        {
+            int pts = FactionReligionPointsHelper.Cfg.ptsEnemyUnit;
+            if (pts <= 0 || _otherUnits.IsEmpty) return;
+            using var ents = _otherUnits.ToEntityArray(Allocator.Temp);
+            using var hps = _otherUnits.ToComponentDataArray<Health>(Allocator.Temp);
+            using var facs = _otherUnits.ToComponentDataArray<FactionTag>(Allocator.Temp);
+            for (int i = 0; i < ents.Length; i++)
+            {
+                if (hps[i].Value > 0) continue;
+                var victim = facs[i].Value;
+                if (victim == Faction.Border) continue;
+                var e = ents[i];
+                if (!TransientState.Active<LastDamagedByFaction>(em, e)) continue;
+                var killer = em.GetComponentData<LastDamagedByFaction>(e).Value;
+                if (killer == Faction.Border || (int)killer < 0 || (int)killer > 7) continue;
+                if (killer == victim || !Alliances.AreHostile(killer, victim)) continue;
+                if (CultureConfig.GetCompletedCulture(em, killer) == Cultures.Feraldis) continue;
+
+                int gained = FactionReligionPointsHelper.AddKillPoints(em, killer, pts);
+                if (gained > 0 && killer == GameSettings.LocalPlayerFaction)
+                    SimSignals.Notify(string.Format(
+                        TheWaningBorder.Core.Localization.Loc.T("+{0} Religion Point from battle"), gained));
             }
         }
 

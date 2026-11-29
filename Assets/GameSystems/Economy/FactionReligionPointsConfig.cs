@@ -21,6 +21,15 @@ namespace TheWaningBorder.Economy
         public int ptsVeilstinger;
         public int ptsGodsplinter;
 
+        /// <summary>Points for killing a unit of a hostile FACTION (§1.3):
+        /// fighting pays, fighting the curse pays more - keep it below
+        /// ptsCrystalling.</summary>
+        public int ptsEnemyUnit;
+
+        /// <summary>Cursed cells (one 2 m build cell each) a faction's
+        /// cleansing must clear for one point (§1.2).</summary>
+        public int cleanseCellsPerPoint;
+
         // ── The Temple's slow trickle (§2): one point every N seconds ──
         public int templeSecondsPerPoint;
 

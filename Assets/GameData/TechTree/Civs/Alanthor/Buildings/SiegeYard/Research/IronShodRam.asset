@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "Battering Ram skill: +100 HP."
-  researchAt: SiegeYard
+  researchAt: Alanthor_SiegeYard
   minBuildingLevel: 2
   researchTime: 40
   prerequisites:

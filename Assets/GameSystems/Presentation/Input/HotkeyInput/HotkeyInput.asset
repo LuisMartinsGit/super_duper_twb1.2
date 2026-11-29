@@ -29,5 +29,7 @@ MonoBehaviour:
   panLeft: 276
   panRight: 275
   followCamera: 102
+  selectNearestLitharch: 108
+  selectAllMilitary: 109
   controlGroupFirst: 49
-  controlGroupCount: 9
+  controlGroupCount: 10

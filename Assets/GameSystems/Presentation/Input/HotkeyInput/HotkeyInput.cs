@@ -99,16 +99,24 @@ namespace TheWaningBorder.Input
             if (PlanningModeOverlay.IsActive && KeyBindings.Down(KeyAction.PlanningExecute))
                 PlanningModeOverlay.ExecuteAll(_em);
 
+            // Selection shortcuts (2026-11-29).
+            if (KeyBindings.Down(KeyAction.SelectNearestLitharch))
+                SelectionSystem.SelectNearestLitharch();
+            if (KeyBindings.Down(KeyAction.SelectAllMilitary))
+                SelectionSystem.SelectAllMilitary();
+
             HandleControlGroups(cfg);
         }
 
-        // Control groups: one key per group, running up from controlGroupFirst.
+        // Control groups: one key per group, 1-9 then 0 (KeyBindings.ControlGroupKey).
+        // Ctrl+key saves the selection as the group, Shift+key adds to it, the
+        // key alone recalls it (twice quickly: centres the camera on it).
         // The Ctrl / Shift modifiers stay in code — see the config's remarks.
         private void HandleControlGroups(HotkeyInputConfig cfg)
         {
             for (int i = 0; i < cfg.controlGroupCount; i++)
             {
-                if (!UnityEngine.Input.GetKeyDown(cfg.controlGroupFirst + i)) continue;
+                if (!UnityEngine.Input.GetKeyDown(KeyBindings.ControlGroupKey(cfg, i))) continue;
 
                 bool ctrl = UnityEngine.Input.GetKey(KeyCode.LeftControl)
                          || UnityEngine.Input.GetKey(KeyCode.RightControl);

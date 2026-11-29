@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military Offense
   effect: 
   desc: "+5 damage for every siege engine."
-  researchAt: SiegeYard
+  researchAt: Alanthor_SiegeYard
   minBuildingLevel: 2
   researchTime: 40
   prerequisites:

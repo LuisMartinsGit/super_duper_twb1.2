@@ -7,6 +7,8 @@
 //  - killing curse units: the last hit pays POINTS (crystalling / veilstinger /
 //    godsplinter), and points convert to RP at an escalating rate — the first
 //    RP is cheap, later ones cost the cap (CurseKillReligionSystem);
+//  - killing another faction's units: fewer points a kill (ptsEnemyUnit);
+//  - cleansing: every cursed cell a cleansing act clears (NoteCleansed);
 //  - the Temple's Tithe: RP for resources, dearer each time.
 //  (Age-ups do not award RP, and the Temple has no levels.)
 //
@@ -52,6 +54,10 @@ namespace TheWaningBorder.Economy
         /// <summary>Sect-unit weapon damage banked toward the next RP
         /// (Monuments_And_Petriarchy.md §4).</summary>
         public int SectDamage;
+
+        /// <summary>Cursed cells this faction's cleansing has cleared, banked
+        /// toward the next point (Religion.md §1.2).</summary>
+        public int CleanseCells;
     }
 
     /// <summary>
@@ -93,6 +99,35 @@ namespace TheWaningBorder.Economy
             em.SetComponentData(bank, rp);
             SectProgression.OnEarned(em, faction, gained);
             return gained;
+        }
+
+        /// <summary>
+        /// CLEANSING PAYS (Religion.md §1.2, 2026-11-29): every cursed cell a
+        /// cleansing act clears - a Cleansing Ward's landing and each of its
+        /// pulses, a Cleanse Pulse - banks toward points, cleanseCellsPerPoint
+        /// cells a point, through the same ladder as curse kills. Ground the
+        /// curse crept back onto and a ward cleared again counts like any
+        /// other: that is how HOLDING the curse's edge is paid, not only
+        /// driving it back. Simulation side; every peer banks the same.
+        /// </summary>
+        public static void NoteCleansed(EntityManager em, Faction faction, int cells)
+        {
+            if (cells <= 0 || GameSettings.TutorialBasicActive) return;
+            int per = Cfg.cleanseCellsPerPoint;
+            if (per <= 0) return;
+            if (!FactionEconomy.TryGetBank(em, faction, out var bank)) return;
+            if (!em.HasComponent<FactionReligionPoints>(bank)) return;
+            var rp = em.GetComponentData<FactionReligionPoints>(bank);
+            rp.CleanseCells += cells;
+            int pts = rp.CleanseCells / per;
+            rp.CleanseCells -= pts * per;
+            em.SetComponentData(bank, rp);
+            if (pts <= 0) return;
+
+            int gained = AddKillPoints(em, faction, pts);
+            if (gained > 0 && faction == GameSettings.LocalPlayerFaction)
+                TheWaningBorder.Core.SimSignals.Notify(string.Format(
+                    TheWaningBorder.Core.Localization.Loc.T("+{0} Religion Point from cleansing"), gained));
         }
 
         /// <summary>(points banked, points the next RP needs) for the HUD.</summary>

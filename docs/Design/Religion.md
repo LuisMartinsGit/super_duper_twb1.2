@@ -85,6 +85,35 @@ richer start can raise the Temple without first hunting the curse. The amount
 per level is data on `GameData/Bootstrap/Economy/EconomyBootstrap.asset`, beside the
 starting bank.
 
+### 1.2 Cleansing pays (2026-11-29, decision 124)
+
+**Every cleansing act that drives the curse back or holds it where it stands
+earns points.** The measure is the ground itself: each cursed build cell a
+cleansing act clears is counted for the faction that owns the act, and a fixed
+number of cleared cells makes one point (`cleanseCellsPerPoint`, §5). The
+points join the same ring as curse kills and convert on the same ladder.
+
+- A **Cleansing Ward** is paid for the circle it clears when it lands and for
+  every pulse after: the new ground as its circle grows (driving the curse
+  away), and the ground the curse crept back onto since the last pulse
+  (holding its edge). A ward standing against a living curse node therefore
+  keeps paying for as long as it holds; a ward with no curse near it pays
+  nothing.
+- A **Cleanse Pulse** is paid for what its burst clears.
+- Destroying a curse node still pays its full RP (above), and the rituals pay
+  theirs.
+
+What is **not** an act and pays nothing: cursed ground fading by itself in
+owned territory (Territory_Claims.md §6.9.8), and ground freed when a node
+dies.
+
+### 1.3 Fighting pays, the curse pays more (2026-11-29, decision 124)
+
+**The last hit on a unit of a hostile faction pays points too** (`ptsEnemyUnit`,
+§5) — always fewer than the smallest curse unit pays, so the curse stays the
+better harvest. Buildings pay nothing. Allies' and your own units pay nothing.
+Feraldis are paid for every kill by their own rule (§7) and are not paid twice.
+
 ### 1.1 Buying RP
 
 Players who start far from the curse are not locked out: the Temple sells RP
@@ -244,7 +273,8 @@ All but two live in the religion config,
 `Assets/GameSystems/Economy/FactionReligionPoints.asset`
 (`FactionReligionPointsConfig`):
 
-`ptsCrystalling`, `ptsVeilstinger`, `ptsGodsplinter`, `templeSecondsPerPoint`,
+`ptsCrystalling`, `ptsVeilstinger`, `ptsGodsplinter`, `ptsEnemyUnit`,
+`cleanseCellsPerPoint`, `templeSecondsPerPoint`,
 `templeKillBonusPct`, `ptsBase`, `ptsStep`, `ptsCap`, `titheSupplies`,
 `titheIron`, `titheVeilstone`, `titheStep`, `templeRp`, `unlockSecondRp`,
 `unlockWildcardRp`, `chapelLevel2Rp`, `chapelLevel3Rp`, `heroRp`.

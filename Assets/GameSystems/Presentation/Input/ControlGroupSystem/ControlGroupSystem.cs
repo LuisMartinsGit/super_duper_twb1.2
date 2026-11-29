@@ -1,5 +1,5 @@
 // ControlGroupSystem.cs
-// Stores 9 control groups (Ctrl+1-9 to save, 1-9 to recall, double-tap to center camera)
+// Stores 10 control groups (Ctrl+1-0 to save, Shift+1-0 to add, 1-0 to recall, double-tap to center camera)
 // Part of: Input/
 
 using System.Collections.Generic;
@@ -38,8 +38,11 @@ namespace TheWaningBorder.Input
 
         #region State
 
-        private readonly List<Entity>[] _groups = new List<Entity>[9];
-        private readonly float[] _lastPressTime = new float[9];
+        /// <summary>Ten groups: keys 1-9, then 0.</summary>
+        public const int GroupCount = 10;
+
+        private readonly List<Entity>[] _groups = new List<Entity>[GroupCount];
+        private readonly float[] _lastPressTime = new float[GroupCount];
 
         private EntityWorld _world;
         private EntityManager _em;
@@ -52,7 +55,7 @@ namespace TheWaningBorder.Input
         {
             _instance = this;
 
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < GroupCount; i++)
             {
                 _groups[i] = new List<Entity>();
                 _lastPressTime[i] = -1f;
@@ -110,7 +113,7 @@ namespace TheWaningBorder.Input
         public static int GetGroupCount(int groupIndex)
         {
             if (_instance == null) return 0;
-            if (groupIndex < 0 || groupIndex >= 9) return 0;
+            if (groupIndex < 0 || groupIndex >= GroupCount) return 0;
             return _instance._groups[groupIndex].Count;
         }
 
@@ -120,7 +123,7 @@ namespace TheWaningBorder.Input
 
         private void AssignGroupInternal(int groupIndex)
         {
-            if (groupIndex < 0 || groupIndex >= 9) return;
+            if (groupIndex < 0 || groupIndex >= GroupCount) return;
 
             var selection = SelectionSystem.CurrentSelection;
             var group = _groups[groupIndex];
@@ -135,7 +138,7 @@ namespace TheWaningBorder.Input
 
         private void AddToGroupInternal(int groupIndex)
         {
-            if (groupIndex < 0 || groupIndex >= 9) return;
+            if (groupIndex < 0 || groupIndex >= GroupCount) return;
 
             var selection = SelectionSystem.CurrentSelection;
             if (selection == null) return;
@@ -150,7 +153,7 @@ namespace TheWaningBorder.Input
 
         private void RecallGroup(int groupIndex)
         {
-            if (groupIndex < 0 || groupIndex >= 9) return;
+            if (groupIndex < 0 || groupIndex >= GroupCount) return;
 
             SelectionSystem.ClearSelection();
 
@@ -161,7 +164,7 @@ namespace TheWaningBorder.Input
 
         private void CenterCameraOnGroup(int groupIndex)
         {
-            if (groupIndex < 0 || groupIndex >= 9) return;
+            if (groupIndex < 0 || groupIndex >= GroupCount) return;
 
             var group = _groups[groupIndex];
             if (group.Count == 0) return;
@@ -187,7 +190,7 @@ namespace TheWaningBorder.Input
 
         private bool HandleRecallOrCenterInternal(int groupIndex)
         {
-            if (groupIndex < 0 || groupIndex >= 9) return false;
+            if (groupIndex < 0 || groupIndex >= GroupCount) return false;
 
             float now = Time.time;
             bool isDoubleTap = (now - _lastPressTime[groupIndex]) < Cfg.doubleTapThreshold;
@@ -210,7 +213,7 @@ namespace TheWaningBorder.Input
 
         private void CleanAllGroups()
         {
-            for (int g = 0; g < 9; g++)
+            for (int g = 0; g < GroupCount; g++)
             {
                 var group = _groups[g];
                 for (int i = group.Count - 1; i >= 0; i--)

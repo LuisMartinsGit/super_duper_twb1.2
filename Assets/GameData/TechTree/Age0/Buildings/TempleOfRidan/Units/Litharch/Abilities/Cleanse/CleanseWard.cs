@@ -181,7 +181,8 @@ namespace TheWaningBorder.Entities
 
             // The starting circle, and its soft edge, is clean the moment the
             // ward lands (the 2026-10-19 "immediate" rule kept).
-            TheWaningBorder.Border.CurseGroundSystem.ClearDisk(position, startRadius, falloff);
+            int cleared = TheWaningBorder.Border.CurseGroundSystem.ClearDisk(position, startRadius, falloff);
+            TheWaningBorder.Economy.FactionReligionPointsHelper.NoteCleansed(em, faction, cleared);
             return e;
         }
     }

@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military Offense
   effect: 
   desc: "+1 damage for every rider."
-  researchAt: RoyalStable
+  researchAt: Alanthor_RoyalStable
   minBuildingLevel: 3
   researchTime: 50
   prerequisites:

@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "+0.24 m/s movement speed for every rider."
-  researchAt: RoyalStable
+  researchAt: Alanthor_RoyalStable
   minBuildingLevel: 2
   researchTime: 40
   prerequisites:

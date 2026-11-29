@@ -16,11 +16,12 @@ namespace TheWaningBorder.Input
         AttackMove, Patrol, Stop, HoldPosition, AggressiveStance, DefensiveStance,
         CycleFormation, CycleIdleWorkers, PlanningMode, PlanningExecute,
         ReligionMenu, ReligionTree, PanUp, PanDown, PanLeft, PanRight, FollowCamera,
+        SelectNearestLitharch, SelectAllMilitary,
     }
 
     /// <summary>
     /// The one place a rebindable key is read. Fixed on purpose, and refused as a
-    /// binding: Esc (the menu cascade), the control-group digits, F1-F6 (sect powers,
+    /// binding: Esc (the menu cascade), the control-group digits (1-9 and 0), F1-F6 (sect powers,
     /// with Shift and Ctrl for the other slots) and the modifiers, which all of those
     /// and the mouse commands use.
     /// </summary>
@@ -55,6 +56,8 @@ namespace TheWaningBorder.Input
             new Entry { Action = KeyAction.PanLeft, Label = "Pan camera left", Default = c => c.panLeft },
             new Entry { Action = KeyAction.PanRight, Label = "Pan camera right", Default = c => c.panRight },
             new Entry { Action = KeyAction.FollowCamera, Label = "Follow camera on / off", Default = c => c.followCamera },
+            new Entry { Action = KeyAction.SelectNearestLitharch, Label = "Select nearest Litharch", Default = c => c.selectNearestLitharch },
+            new Entry { Action = KeyAction.SelectAllMilitary, Label = "Select all military units", Default = c => c.selectAllMilitary },
         };
 
         private static KeyCode[] _keys;
@@ -95,8 +98,23 @@ namespace TheWaningBorder.Input
                 || key == KeyCode.LeftControl || key == KeyCode.RightControl
                 || key == KeyCode.LeftAlt || key == KeyCode.RightAlt) return true;
             var cfg = Cfg;
-            return cfg != null && key >= cfg.controlGroupFirst
-                && key < cfg.controlGroupFirst + cfg.controlGroupCount;
+            if (cfg == null) return false;
+            for (int i = 0; i < cfg.controlGroupCount; i++)
+                if (key == ControlGroupKey(cfg, i)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// The key of control group <paramref name="index"/>: they run up from
+        /// controlGroupFirst in KeyCode order ("1".."9"), and the group after
+        /// "9" is "0", as on the keyboard's number row - in KeyCode order "0"
+        /// comes BEFORE "1", so it cannot simply follow.
+        /// </summary>
+        public static KeyCode ControlGroupKey(HotkeyInputConfig cfg, int index)
+        {
+            KeyCode key = cfg.controlGroupFirst + index;
+            if (cfg.controlGroupFirst == KeyCode.Alpha1 && key > KeyCode.Alpha9) return KeyCode.Alpha0;
+            return key;
         }
 
         /// <summary>

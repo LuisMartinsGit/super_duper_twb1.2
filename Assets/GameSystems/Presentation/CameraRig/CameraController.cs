@@ -49,6 +49,9 @@ namespace TheWaningBorder.CameraRig
         /// </summary>
         public static float Yaw => _instance.transform.eulerAngles.y;
 
+        /// <summary>The ground point the camera is centred on (or heading for).</summary>
+        public static Vector3 FocusPoint => _instance != null ? _instance._targetPosition : Vector3.zero;
+
         /// <summary>Centre the camera on a world position.</summary>
         public static void FocusOn(Vector3 worldPosition, bool instant = false)
             => _instance.MoveToPosition(worldPosition, instant);

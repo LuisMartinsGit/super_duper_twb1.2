@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "Every siege engine: +10 HP, +2 bonus damage. Granted by the level."
-  researchAt: SiegeYard
+  researchAt: Alanthor_SiegeYard
   minBuildingLevel: 2
   researchTime: 40
   prerequisites: []

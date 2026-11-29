@@ -17,7 +17,7 @@ MonoBehaviour:
   role: Military
   effect: 
   desc: "+1 melee and +1 ranged armour for every rider."
-  researchAt: RoyalStable
+  researchAt: Alanthor_RoyalStable
   minBuildingLevel: 1
   researchTime: 30
   prerequisites: []

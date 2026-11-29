@@ -64,7 +64,7 @@ namespace TheWaningBorder.Core.Multiplayer
         // command stream yields a different world on an 8 peer.
         // 10 (2026-11-07): opcode 58 DropShardroot, heroes auto-cast on every peer,
         // Train no longer carries a revival mode, sect units cost RP.
-        public const int ProtocolVersion = 11;
+        public const int ProtocolVersion = 12;
 
         // ═══════════════════════════════════════════════════════════════
         // BUILD FINGERPRINT

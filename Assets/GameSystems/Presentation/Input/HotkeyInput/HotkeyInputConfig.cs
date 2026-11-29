@@ -67,10 +67,16 @@ namespace TheWaningBorder.Input
         /// unit (CameraController.Following).</summary>
         public KeyCode followCamera;
 
+        /// <summary>Selects the player's Litharch nearest the middle of the view.</summary>
+        public KeyCode selectNearestLitharch;
+
+        /// <summary>Selects every military unit the player owns, map-wide.</summary>
+        public KeyCode selectAllMilitary;
+
         /// <summary>First control-group key; the rest follow it in KeyCode order.</summary>
         public KeyCode controlGroupFirst;
 
-        /// <summary>How many control groups those keys cover.</summary>
+        /// <summary>How many control groups those keys cover (ten: 1-9, then 0).</summary>
         public int controlGroupCount;
     }
 }

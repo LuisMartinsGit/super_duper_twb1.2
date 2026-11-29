@@ -362,6 +362,21 @@ namespace TheWaningBorder.Core.Localization
             t["In production."] = "Em produção.";
             t["#{0} in queue — right-click to cancel and refund."] =
                 "N.º {0} na fila — clique direito para cancelar e reembolsar.";
+            t["Recall control group (twice: go to it)"] = "Chamar grupo de controlo (duas vezes: ir até ele)";
+            t["Save selection as control group"] = "Guardar a seleção como grupo de controlo";
+            t["Add selection to control group"] = "Juntar a seleção ao grupo de controlo";
+            t["Select all identical units"] = "Selecionar todas as unidades iguais";
+            t["Select all identical units on the map"] = "Selecionar todas as unidades iguais no mapa";
+            t["Sect powers"] = "Poderes das seitas";
+            t["Menu / cancel"] = "Menu / cancelar";
+            t["Double-click"] = "Duplo clique";
+            t["Ctrl + Double-click"] = "Ctrl + Duplo clique";
+            t["Click a key, then press the new one. Esc cancels. Changes save at once. The entries in gold are fixed."] =
+                "Clique numa tecla e prima a nova. Esc cancela. As alterações são guardadas de imediato. As entradas a dourado são fixas.";
+            t["Select nearest Litharch"] = "Selecionar o Litarca mais próximo";
+            t["Select all military units"] = "Selecionar todas as unidades militares";
+            t["You have no Litharch"] = "Não tem nenhum Litarca";
+            t["You have no military units"] = "Não tem unidades militares";
             t["Follow camera on"] = "Câmara a seguir: ligada";
             t["Follow camera off"] = "Câmara a seguir: desligada";
             t["Follow camera on / off"] = "Câmara a seguir (ligar / desligar)";
