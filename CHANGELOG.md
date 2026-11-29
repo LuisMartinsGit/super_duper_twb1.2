@@ -11,6 +11,14 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.100] — 2026-11-29
+
+### Follow camera (2026-11-29)
+- **F holds the camera on your selection.** With one unit selected it follows that unit; with several, the army's leader (its hero, otherwise the first unit selected). The screen edge does not scroll while it is on. Press F again to release it. The key can be rebound.
+
+### Skill effects (2026-11-29)
+- **Every unit skill has a small effect.** Dust behind a charging or galloping unit; a thin pale ring when Shield Wall, Pavise or Siege Screens comes up; a glint for Parry, Double Shot, Charged Shot, Ranging Shot and Volleys; a thin red ring for Reckless Attack; a faint ring marking where an Arrow Shower falls; dust where a stake goes in. They are deliberately quiet, since many play at once.
+
 ## [0.0.99] — 2026-11-29
 
 ### Unit skills on the panel (2026-11-29)

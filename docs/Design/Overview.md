@@ -359,6 +359,18 @@ decision 123).
   new selection, shows the whole selection's skills again. Formations and
   stances always apply to the whole selection.
 
+**Each skill also has a small effect in the world** (developer, 2026-11-29:
+"nothing too strong or dramatic. There will be multiple instances on screen at
+once"): dust behind a charging or galloping unit, a thin pale ring on the
+ground when a guard comes up (Shield Wall, Pavise, Siege Screens), a small
+glint for a skill that betters a blow or a shot (Parry, Double Shot, Charged
+Shot, Ranging Shot, Volleys), a thin red ring for Reckless Attack's sweep, a
+faint ring on the patch an Arrow Shower falls on, dust where a stake goes in.
+An effect plays when the skill comes up, never continuously for a state that
+holds; War Horn and the Full Gallop sprint keep their ability effects. Their
+strength, sizes and colours are on `UnitSkillVfx.asset`
+(`Abilities/UnitSkills/UnitSkillVfx/`).
+
 Heroes' abilities are not in this grid; they stay on the spells bar
 ([Heroes.md](Heroes.md) § 3). Code: `ActionsPanelPrefabBinder.Skills.cs`,
 `Abilities/UnitSkills/UnitSkills.cs`.

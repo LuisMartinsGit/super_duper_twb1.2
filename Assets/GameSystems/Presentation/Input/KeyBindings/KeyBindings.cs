@@ -15,7 +15,7 @@ namespace TheWaningBorder.Input
     {
         AttackMove, Patrol, Stop, HoldPosition, AggressiveStance, DefensiveStance,
         CycleFormation, CycleIdleWorkers, PlanningMode, PlanningExecute,
-        ReligionMenu, ReligionTree, PanUp, PanDown, PanLeft, PanRight,
+        ReligionMenu, ReligionTree, PanUp, PanDown, PanLeft, PanRight, FollowCamera,
     }
 
     /// <summary>
@@ -54,6 +54,7 @@ namespace TheWaningBorder.Input
             new Entry { Action = KeyAction.PanDown, Label = "Pan camera down", Default = c => c.panDown },
             new Entry { Action = KeyAction.PanLeft, Label = "Pan camera left", Default = c => c.panLeft },
             new Entry { Action = KeyAction.PanRight, Label = "Pan camera right", Default = c => c.panRight },
+            new Entry { Action = KeyAction.FollowCamera, Label = "Follow camera on / off", Default = c => c.followCamera },
         };
 
         private static KeyCode[] _keys;

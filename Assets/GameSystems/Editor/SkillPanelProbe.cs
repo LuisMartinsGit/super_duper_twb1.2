@@ -162,6 +162,135 @@ namespace TheWaningBorder.EditorTools
             Debug.Log($"[SkillProbe] 10 hostile ({hostile}) spearmen dropped");
         }
 
+        /// <summary>Every squad unit steps two metres forward and stops, so the
+        /// stand-still skills (Shield Wall, Pavise, Siege Screens, Deploy
+        /// Stakes) come up again - for looking at their effects.</summary>
+        [MenuItem("Waning Border/Debug/Skill Panel: Nudge Squad")]
+        public static void Nudge()
+        {
+            if (!World(out var em)) return;
+            foreach (var e in _squad)
+            {
+                if (!em.Exists(e)) continue;
+                var p = em.GetComponentData<LocalTransform>(e).Position + _dir * 2f;
+                TheWaningBorder.Core.Commands.CommandRouter.IssueMove(em, e, p,
+                    TheWaningBorder.Core.Commands.CommandSource.LocalPlayer);
+            }
+        }
+
+        /// <summary>Ten hostile spearmen close in front, walking onto the squad.</summary>
+        [MenuItem("Waning Border/Debug/Skill Panel: Enemy Attack")]
+        public static void EnemyAttack()
+        {
+            if (!World(out var em)) return;
+            if (!Capital(em, false, out _, out var hostile)) return;
+            float3 sum = default; int n = 0;
+            foreach (var e in _squad)
+                if (em.Exists(e)) { sum += em.GetComponentData<LocalTransform>(e).Position; n++; }
+            if (n == 0) return;
+            float3 mid = sum / n;
+            var side = new float3(-_dir.z, 0f, _dir.x);
+            for (int i = 0; i < 10; i++)
+            {
+                var p = mid + side * (-9f + 2f * i) + _dir * 16f;
+                p = TheWaningBorder.World.Terrain.TerrainUtility.SnapToTerrain(p);
+                var e = TheWaningBorder.Entities.UnitFactory.Create(em, i % 2 == 0 ? "Alanthor_Spearman" : "Alanthor_Swordsman", p, hostile);
+                if (e == Entity.Null) continue;
+                TheWaningBorder.Core.Commands.CommandRouter.IssueMove(em, e, mid,
+                    TheWaningBorder.Core.Commands.CommandSource.AI);
+            }
+            TheWaningBorder.CameraRig.CameraController.FocusOn(mid, instant: true);
+        }
+
+        /// <summary>One of each skill effect in open ground beside the squad.</summary>
+        [MenuItem("Waning Border/Debug/Skill Panel: Vfx Demo")]
+        public static void VfxDemo()
+        {
+            if (!World(out var em)) return;
+            var at = TheWaningBorder.World.Terrain.TerrainUtility.SnapToTerrain(_at + _dir * 10f);
+            TheWaningBorder.Rendering.UnitSkillVfx.DebugDemoAt = at;
+            TheWaningBorder.CameraRig.CameraController.FocusOn(at, instant: true);
+        }
+
+        static double _shotAt;
+        static Vector3 _shotPoint;
+        static int _shotLeft;
+
+        /// <summary>Plays one of each skill effect in open ground and saves
+        /// pictures of it from a camera of its own (Temp/agent-bridge/
+        /// skillvfx_N.png), so the look can be judged without the game camera.</summary>
+        [MenuItem("Waning Border/Debug/Skill Panel: Vfx Shot")]
+        public static void VfxShot()
+        {
+            if (!World(out var em)) return;
+            _shotPoint = TheWaningBorder.World.Terrain.TerrainUtility.SnapToTerrain(_at - _dir * 4f + new float3(-_dir.z, 0f, _dir.x) * 16f);
+            TheWaningBorder.Rendering.UnitSkillVfx.DebugDemoAt = _shotPoint;
+            _shotAt = EditorApplication.timeSinceStartup + 1.3;
+            _shotLeft = 2;
+            EditorApplication.update -= ShotTick;
+            EditorApplication.update += ShotTick;
+        }
+
+        static void ShotTick()
+        {
+            if (EditorApplication.timeSinceStartup < _shotAt) return;
+            if (!EditorApplication.isPlaying || _shotLeft <= 0) { EditorApplication.update -= ShotTick; return; }
+            int index = 3 - _shotLeft;
+            _shotLeft--;
+            _shotAt = EditorApplication.timeSinceStartup + 1.5;
+
+            var go = new GameObject("SkillVfxShotCam");
+            var cam = go.AddComponent<Camera>();
+            var main = Camera.main;
+            if (main != null) cam.CopyFrom(main);
+            cam.transform.position = _shotPoint + new Vector3(0f, 13f, -11f);
+            cam.transform.LookAt(_shotPoint + new Vector3(1f, 0f, 0f));
+            cam.fieldOfView = 40f;
+            var rt = new RenderTexture(1600, 900, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            System.IO.Directory.CreateDirectory("Temp/agent-bridge");
+            System.IO.File.WriteAllBytes("Temp/agent-bridge/skillvfx_" + index + ".png", tex.EncodeToPNG());
+            cam.targetTexture = null;
+            Object.Destroy(go);
+            Object.Destroy(rt);
+            Object.Destroy(tex);
+            Debug.Log("[SkillVfx] shot " + index + " saved");
+        }
+
+        // The follow camera (CameraController.Following): held on the
+        // selection, no edge scroll - what the screenshots are taken with.
+        [MenuItem("Waning Border/Debug/Camera: Follow Selection On")]
+        public static void FollowOn() { if (EditorApplication.isPlaying) TheWaningBorder.CameraRig.CameraController.SetFollow(true); }
+        [MenuItem("Waning Border/Debug/Camera: Follow Selection Off")]
+        public static void FollowOff() { if (EditorApplication.isPlaying) TheWaningBorder.CameraRig.CameraController.SetFollow(false); }
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Vfx Stats")]
+        public static void VfxStats()
+        {
+            var root = GameObject.Find("UnitSkillVfx");
+            if (root == null) { Debug.Log("[SkillVfx] no root object"); return; }
+            var sb = new System.Text.StringBuilder("[SkillVfx] demo point " + _at + " dir " + _dir + " | ");
+            foreach (var ps in root.GetComponentsInChildren<ParticleSystem>())
+            {
+                var arr = new ParticleSystem.Particle[8];
+                int n = ps.GetParticles(arr);
+                var r = ps.GetComponent<ParticleSystemRenderer>();
+                sb.Append(ps.name).Append(": count ").Append(ps.particleCount).Append(" playing ").Append(ps.isPlaying)
+                  .Append(" shader ").Append(r.sharedMaterial != null ? r.sharedMaterial.shader.name : "none")
+                  .Append(" queue ").Append(r.sharedMaterial != null ? r.sharedMaterial.renderQueue : 0);
+                if (n > 0) sb.Append(" first at ").Append(arr[0].position).Append(" size ").Append(arr[0].GetCurrentSize(ps))
+                             .Append(" color ").Append(arr[0].GetCurrentColor(ps)).Append(" life ").Append(arr[0].remainingLifetime);
+                sb.Append(" | ");
+            }
+            Debug.Log(sb.ToString());
+        }
+
         [MenuItem("Waning Border/Debug/Skill Panel: Select All")]
         public static void SelectAll() { if (World(out var em)) SelectWhere(em, _ => true); }
 

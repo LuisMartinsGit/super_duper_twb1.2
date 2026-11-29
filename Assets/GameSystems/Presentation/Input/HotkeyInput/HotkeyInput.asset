@@ -28,5 +28,6 @@ MonoBehaviour:
   panDown: 274
   panLeft: 276
   panRight: 275
+  followCamera: 102
   controlGroupFirst: 49
   controlGroupCount: 9

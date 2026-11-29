@@ -63,6 +63,10 @@ namespace TheWaningBorder.Input
         public KeyCode panLeft;
         public KeyCode panRight;
 
+        /// <summary>Follow camera on / off: the camera stays on the selected
+        /// unit (CameraController.Following).</summary>
+        public KeyCode followCamera;
+
         /// <summary>First control-group key; the rest follow it in KeyCode order.</summary>
         public KeyCode controlGroupFirst;
 

@@ -362,6 +362,9 @@ namespace TheWaningBorder.Core.Localization
             t["In production."] = "Em produção.";
             t["#{0} in queue — right-click to cancel and refund."] =
                 "N.º {0} na fila — clique direito para cancelar e reembolsar.";
+            t["Follow camera on"] = "Câmara a seguir: ligada";
+            t["Follow camera off"] = "Câmara a seguir: desligada";
+            t["Follow camera on / off"] = "Câmara a seguir (ligar / desligar)";
             t["Click to show this unit type's stats and skills. Click again for the whole selection."] =
                 "Clique para ver as estatísticas e as habilidades deste tipo de unidade. Clique de novo para ver toda a seleção.";
 

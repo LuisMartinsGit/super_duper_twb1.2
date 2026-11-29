@@ -13,6 +13,8 @@
 //   Ctrl + wheel        rotate
 //   middle-drag         pan
 //   screen edge         pan
+//   follow key (F)      hold the camera on the selected unit / the army's
+//                       leader; no edge scroll while on (Following)
 //   minimap click       centre here  (CameraController.FocusOn -> MoveToPosition)
 //   tilt                NOT a control -- it is a function of zoom
 
@@ -50,6 +52,26 @@ namespace TheWaningBorder.CameraRig
         /// <summary>Centre the camera on a world position.</summary>
         public static void FocusOn(Vector3 worldPosition, bool instant = false)
             => _instance.MoveToPosition(worldPosition, instant);
+
+        /// <summary>
+        /// THE FOLLOW CAMERA (developer, 2026-11-29): while on, the camera
+        /// stays centred on the selected unit - with several selected, on
+        /// the army's leader (its hero if one is selected, otherwise the
+        /// first unit of the selection) - and the screen edge does NOT
+        /// scroll. Panning by key or middle mouse is ignored too, since the
+        /// camera is held; zoom and rotation work as usual. With nothing
+        /// followable selected it stays where it is until something is.
+        /// Toggled by its key (KeyAction.FollowCamera) or <see cref="SetFollow"/>.
+        /// </summary>
+        public static bool Following { get; private set; }
+
+        public static void SetFollow(bool on)
+        {
+            if (Following == on) return;
+            Following = on;
+            TheWaningBorder.Core.SimSignals.Notify(TheWaningBorder.Core.Localization.Loc.T(
+                on ? "Follow camera on" : "Follow camera off"));
+        }
 
         /// <summary>Shake from a world position, faded out with distance.</summary>
         public static void ShakeAt(Vector3 worldPos, float trauma, float falloff = 90f)
@@ -218,9 +240,14 @@ namespace TheWaningBorder.CameraRig
         }
         void Update()
         {
-            HandleMousePan();
-            HandleEdgeScrolling();
-            HandleKeyPan();
+            HandleFollowKey();
+            if (Following) FollowSelection();
+            else
+            {
+                HandleMousePan();
+                HandleEdgeScrolling();
+                HandleKeyPan();
+            }
             // Scroll wheel behavior is overruled when placing a building.
             // Read fresh each frame: as a field initialiser this was captured
             // once at construction and never changed again.
@@ -301,6 +328,48 @@ namespace TheWaningBorder.CameraRig
                 Destroy(cam.gameObject);
             }
         }
+
+        #region Follow camera
+        private void HandleFollowKey()
+        {
+            if (!Application.isFocused) return;
+            // Not while typing (chat, a save name).
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es != null && es.currentSelectedGameObject != null
+                && (es.currentSelectedGameObject.GetComponent<TMPro.TMP_InputField>() != null
+                    || es.currentSelectedGameObject.GetComponent<UnityEngine.UI.InputField>() != null))
+                return;
+            if (TheWaningBorder.Input.KeyBindings.Down(TheWaningBorder.Input.KeyAction.FollowCamera))
+                SetFollow(!Following);
+        }
+
+        /// <summary>Hold the camera on the selection's unit, or its leader.</summary>
+        private void FollowSelection()
+        {
+            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return;
+            var em = world.EntityManager;
+            var sel = TheWaningBorder.Input.SelectionSystem.CurrentSelection;
+            if (sel == null) return;
+
+            var leader = Unity.Entities.Entity.Null;
+            for (int i = 0; i < sel.Count; i++)
+            {
+                var e = sel[i];
+                if (!em.Exists(e) || !em.HasComponent<UnitTag>(e)
+                    || !em.HasComponent<Unity.Transforms.LocalTransform>(e)) continue;
+                if (em.HasComponent<Health>(e) && em.GetComponentData<Health>(e).Value <= 0) continue;
+                if (leader == Unity.Entities.Entity.Null) leader = e;
+                // A hero leads whatever it is selected with.
+                if (em.HasComponent<HeroLevel>(e)) { leader = e; break; }
+            }
+            if (leader == Unity.Entities.Entity.Null) return;
+
+            var p = em.GetComponentData<Unity.Transforms.LocalTransform>(leader).Position;
+            _targetPosition = new Vector3(p.x, _targetPosition.y, p.z);
+            ClampPositionToBounds(ref _targetPosition);
+        }
+        #endregion
 
         #region Input
         private void HandleMousePan()
