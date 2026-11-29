@@ -823,6 +823,80 @@ namespace TheWaningBorder.EditorTools
                       TheWaningBorder.Economy.FactionReligionPointsHelper.GetBalance(em, Faction.Blue));
         }
 
+        // ── Mounted units stay over their own spot (0.0.101) ─────────────
+
+        static double _driftUntil;
+        static readonly System.Collections.Generic.List<(Transform unit, Transform bone, float min, float max)> _drift = new();
+
+        /// <summary>Two Cataphracts and two Outriders ride 120 m; for four
+        /// seconds the horse's body is measured against the unit it belongs to,
+        /// along the unit's forward axis. A body that creeps ahead and snaps
+        /// back shows as a wide range; a held one only bobs.</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Mounted Drift Test")]
+        public static void MountedDriftTest()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var panel = Object.FindFirstObjectByType<TheWaningBorder.UI.Ingame.SandboxPanel>();
+            if (panel == null) { Debug.LogWarning("[Sandbox] launch the sandbox first."); return; }
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var at = TestGround();
+            panel.PlaceFromCode("Alanthor_Cataphract", false, Faction.Blue, at + new Vector3(-6f, 0f, -40f), 2);
+            panel.PlaceFromCode("Alanthor_Outrider", false, Faction.Blue, at + new Vector3(6f, 0f, -40f), 2);
+            var q = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<UnitTypeId>(),
+                Unity.Entities.ComponentType.ReadOnly<Unity.Transforms.LocalTransform>());
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            q.Dispose();
+            foreach (var e in ents)
+            {
+                var p = em.GetComponentData<Unity.Transforms.LocalTransform>(e).Position;
+                TheWaningBorder.Core.Commands.CommandRouter.IssueMove(em, e,
+                    new Unity.Mathematics.float3(p.x, p.y, p.z + 120f),
+                    TheWaningBorder.Core.Commands.CommandSource.LocalPlayer);
+            }
+            _drift.Clear();
+            _driftUntil = 0;
+            EditorApplication.update -= DriftTick;
+            EditorApplication.update += DriftTick;
+            _driftStart = EditorApplication.timeSinceStartup + 2.0;   // let them reach their gait
+        }
+
+        static double _driftStart;
+
+        static void DriftTick()
+        {
+            if (!EditorApplication.isPlaying) { EditorApplication.update -= DriftTick; return; }
+            double now = EditorApplication.timeSinceStartup;
+            if (now < _driftStart) return;
+            if (_driftUntil == 0)
+            {
+                _driftUntil = now + 4.0;
+                foreach (var mr in Object.FindObjectsByType<TheWaningBorder.Rendering.MountedRider>(FindObjectsSortMode.None))
+                {
+                    if (mr.horse == null) continue;
+                    // The horse's body: the bone its saddle hangs from.
+                    Transform bone = null;
+                    foreach (var t in mr.horse.GetComponentsInChildren<Transform>())
+                        if (t.name == "Saddle_Root") { bone = t; break; }
+                    if (bone != null) _drift.Add((mr.transform, bone, float.MaxValue, float.MinValue));
+                }
+                Debug.Log($"[Sandbox] mounted drift: measuring {_drift.Count} mounted units");
+            }
+            for (int i = 0; i < _drift.Count; i++)
+            {
+                var d = _drift[i];
+                if (d.unit == null || d.bone == null) continue;
+                float along = d.unit.InverseTransformPoint(d.bone.position).z;
+                d.min = Mathf.Min(d.min, along); d.max = Mathf.Max(d.max, along);
+                _drift[i] = d;
+            }
+            if (now < _driftUntil) return;
+            EditorApplication.update -= DriftTick;
+            var sb = new System.Text.StringBuilder("[Sandbox] mounted drift (forward range of the horse's body, unit-local metres): ");
+            foreach (var d in _drift)
+                if (d.unit != null) sb.Append(d.unit.name).Append(' ').Append((d.max - d.min).ToString("0.000")).Append("; ");
+            Debug.Log(sb.ToString());
+        }
+
         // ── Archery skills + gallop probe (decision 123) ─────────────────
 
         static Vector3 _archAt;

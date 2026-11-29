@@ -20,6 +20,7 @@ build always name the same number.
 
 ### Fixed
 - **Royal Stable and Siege Yard research.** Most of their research never appeared, and some of what did was locked for good ("Requires Cavalry Charge", "Requires Torsion Arms") because the research it needed was missing. Both buildings now show every line the way the Garrison and the Archery Range do: one cell per ladder, the next tier taking the cell when one is done.
+- **Cataphract and Outrider running animation.** The horse no longer creeps ahead of its selection circle and snaps back every stride (the Cataphract by several metres). The earlier fix held the wrong axis of the horse's root bone.
 - Saves and replays from earlier versions do not load in this one.
 
 ### Selection and keys (2026-11-29)

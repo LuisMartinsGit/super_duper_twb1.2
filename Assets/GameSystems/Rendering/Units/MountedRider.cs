@@ -5,7 +5,8 @@
 // over when it dies: the pack has no death clip. The pack's gaits are root-motion
 // clips that carry the horse forward on its Root_Motion bone; the unit moves on
 // its own, so the bone is held on its spot (a canter crept ahead and snapped
-// back every loop). Presentation only.
+// back every loop). The travel is on the bone's LOCAL Y - the rig is Z-up - so
+// the hold restores the whole rest position. Presentation only.
 
 using UnityEngine;
 
@@ -40,11 +41,10 @@ namespace TheWaningBorder.Rendering
         {
             // Not isActiveAndEnabled: the distance LOD disables the Animator and steps it.
             if (horse == null || rider == null || !horse.gameObject.activeInHierarchy) return;
-            if (_root != null)
-            {
-                var p = _root.localPosition;
-                _root.localPosition = new Vector3(_rootRest.x, p.y, _rootRest.z);
-            }
+            // The whole position, not two axes of it: in this rig the bone's
+            // forward travel is its local Y (the clips key nothing else on
+            // it), so a hold that let Y through held nothing.
+            if (_root != null) _root.localPosition = _rootRest;
             bool m = horse.GetBool(Moving), a = horse.GetBool(Attacking);
             if (!_primed || m != _moving) rider.SetBool(Moving, m);
             if (!_primed || a != _attacking) rider.SetBool(Attacking, a);
