@@ -122,6 +122,10 @@ namespace TheWaningBorder.Core.Localization
             t["Elite Archers"] = "Arqueiros de Elite";
             t["Arrow Volley"] = "Salva de Flechas";
             t["Deploy Stakes"] = "Colocar Estacas";
+            t["Double Shot"] = "Tiro Duplo";
+            t["Arrow Shower"] = "Chuva de Flechas";
+            t["Pavise"] = "Pavês";
+            t["Charged Shot"] = "Tiro Carregado";
             t["Seasoned Cavalry"] = "Cavalaria Experiente";
             t["Veteran Cavalry"] = "Cavalaria Veterana";
             t["Elite Cavalry"] = "Cavalaria de Elite";
@@ -335,10 +339,8 @@ namespace TheWaningBorder.Core.Localization
             t["Ballista"] = "Balista";
             t["Trebuchet"] = "Trabuco";
             t["King Lexor"] = "Rei Lexor";
-            t["Nobleman"] = "Nobre";
             t["Outrider"] = "Ginete";
             t["Ledger"] = "Escrivão";
-            t["Alanthor_Sentinel"] = "Alanthor_Sentinela";
             t["Alanthor_Crossbowman"] = "Alanthor_Besteiro";
             t["Alanthor_Cataphract"] = "Alanthor_Catafracto";
             t["Runai_Spearman"] = "Runai_Lanceiro";

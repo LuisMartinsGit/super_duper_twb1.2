@@ -269,6 +269,9 @@ namespace TheWaningBorder.Training
             // All units spawn as individual entities via the centralized
             // UnitFactory. (Battalions removed — every trained unit is a
             // standalone, fully-pathfinding unit.)
+            // A unit queued before the age-up leaves the queue as the
+            // culture's own unit (decision 121).
+            unitId = TheWaningBorder.Data.CultureGate.CultureVariant(unitId, CultureConfig.GetCompletedCulture(em, faction));
             Entity unit = UnitFactory.Create(em, unitId, finalPos, faction);
 
             // Apply all completed tech effects to the newly spawned unit

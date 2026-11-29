@@ -186,6 +186,8 @@ namespace TheWaningBorder.Bootstrap
             TheWaningBorder.Work.AgeUpSystem
                 .TransformHutsForCulture(em, faction, culture);
             TheWaningBorder.Entities.Sanctuary.ConvertMinesForCulture(em, faction, culture);
+            // The starting army and Workers are the culture's units (decision 121).
+            TheWaningBorder.Work.AgeUpUnitSwap.Convert(em, faction, culture);
             // The Shelter is the Age 0 form of the capital; a faction that
             // starts in Age 1 has already passed the moment it becomes the
             // Fortress, so it is renamed here too.

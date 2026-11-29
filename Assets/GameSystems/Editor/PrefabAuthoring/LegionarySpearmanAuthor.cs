@@ -30,10 +30,13 @@ namespace TheWaningBorder.EditorTools
 {
     public static class LegionarySpearmanAuthor
     {
-        const string UnitDir = "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Spearman/";
-        const string PrefabPath = UnitDir + "Spearman.prefab";
-        const string ControllerPath = UnitDir + "Spearman.controller";
-        const string SoPath = UnitDir + "Spearman.asset";
+        const string UnitDir = "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Militia/";
+        const string PrefabPath = UnitDir + "Militia.prefab";
+        const string ControllerPath = UnitDir + "Militia.controller";
+        const string SoPath = UnitDir + "Militia.asset";
+        // The Alanthor Spearman is its own unit since decision 121 (2026-11-26):
+        // the levy and the legionary are two prefabs on the same controller.
+        const string AlanthorDir = "Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Units/Spearman/";
         const string AE = "Assets/Synty/PolygonAncientEmpire/";
         const string KI = "Assets/Tools/Kevin Iglesias/Human Animations/Animations/Male/";
         const string Knight = "Assets/Tools/ExplosiveLLC/Warrior Pack Bundle 2 FREE/Knight Warrior Mecanim Animation Pack/Animations/";
@@ -96,42 +99,69 @@ namespace TheWaningBorder.EditorTools
         {
             var log = new StringBuilder();
             var levy = BuildController(ControllerPath, Clips, log);
-            var legion = levy;
             if (AssetDatabase.LoadMainAssetAtPath(UnitDir + "SpearmanLegionary.controller") != null)
                 AssetDatabase.DeleteAsset(UnitDir + "SpearmanLegionary.controller");
-            var go = BuildRig(log, levy, legion);
             try
             {
-                go.GetComponent<UnitAgeKit>().Show(false);
-
-                // The Spearman stands as tall as the Worker (developer,
-                // 2026-11-13): one factor on the prefab root, measured body
-                // to body (skinned meshes only, so the spear does not count).
-                float levyHeight = BodyHeight(go);
-                if (levyHeight > 0.1f)
-                {
-                    float k = UnitHeight / levyHeight * WorldScale;
-                    go.transform.localScale = Vector3.one * k;
-                    log.AppendLine($"spearman body {levyHeight:0.000} m -> root scale {k:0.000}");
-                    InfantryKit.Grow(go);
-                }
-                var saved = PrefabUtility.SaveAsPrefabAsset(go, PrefabPath);
-                var so = AssetDatabase.LoadMainAssetAtPath(SoPath);
-                var ser = new SerializedObject(so);
-                ser.FindProperty("prefab").objectReferenceValue = saved;
-                ser.FindProperty("animatorController").objectReferenceValue = levy;
-                ser.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(so);
+                // Both stand as tall as the Worker (developer, 2026-11-13): one
+                // factor on the prefab root, measured on the levy's body
+                // (skinned meshes only, so the spear does not count), and the
+                // same factor for the legionary, as when they shared a prefab.
+                float k = 1f;
+                SaveOne(true, PrefabPath, SoPath, levy, ref k, log);
+                SaveOne(false, AlanthorDir + "Spearman.prefab", AlanthorDir + "Spearman.asset", levy, ref k, log);
                 AssetDatabase.SaveAssets();
-                log.AppendLine($"saved {PrefabPath}; levy height {LegionaryShot.BoundsOf(go).max.y:0.00}");
             }
             finally
             {
-                Object.DestroyImmediate(go);
                 Directory.CreateDirectory(Out);
                 File.WriteAllText(Out + "author.txt", log.ToString());
                 Debug.Log("[LegionarySpearmanAuthor] " + log);
             }
+        }
+
+        /// <summary>The Militia (levy only, every age) or the Alanthor Spearman
+        /// (the legionary's level and weapon ladder), cut from one rig.</summary>
+        static void SaveOne(bool militia, string prefabPath, string soPath, RuntimeAnimatorController controller, ref float k, StringBuilder log)
+        {
+            var go = BuildRig(log, controller, controller);
+            try
+            {
+                var kit = go.GetComponent<UnitAgeKit>();
+                kit.Show(false);
+                if (militia)
+                {
+                    float levyHeight = BodyHeight(go);
+                    if (levyHeight > 0.1f) k = UnitHeight / levyHeight * WorldScale;
+                    log.AppendLine($"militia body {levyHeight:0.000} m -> root scale {k:0.000}");
+                }
+                // Drop the other kit: the levy is always shown on the Militia,
+                // the legionary always on the Spearman.
+                foreach (var o in militia ? kit.aged : kit.firstAge) Object.DestroyImmediate(o);
+                if (militia)
+                {
+                    kit.aged = kit.firstAge;
+                    kit.weapons = kit.firstAgeWeapons;
+                    kit.weaponTechs = new[] { "StoneWeapons" };
+                    kit.bodies = null;
+                    kit.levelLadderId = null;
+                }
+                foreach (var o in kit.aged) o.SetActive(true);
+                kit.firstAge = null;
+                kit.firstAgeWeapons = null;
+                go.name = militia ? "Militia" : "Spearman";
+                go.transform.localScale = Vector3.one * k;
+                InfantryKit.Grow(go);
+                var saved = PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
+                var so = AssetDatabase.LoadMainAssetAtPath(soPath);
+                var ser = new SerializedObject(so);
+                ser.FindProperty("prefab").objectReferenceValue = saved;
+                ser.FindProperty("animatorController").objectReferenceValue = controller;
+                ser.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(so);
+                log.AppendLine($"saved {prefabPath}; height {LegionaryShot.BoundsOf(go).max.y:0.00}");
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         /// <summary>Top of the shown skinned bodies above the root, in metres.</summary>

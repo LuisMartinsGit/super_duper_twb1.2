@@ -272,8 +272,10 @@ namespace TheWaningBorder.UI.Data
 
             Cost available = GetFactionResourcesAsCost(em, faction);
 
-            // Base temple unit: Litharch
-            if (TechCatalog.TryGetUnit("Litharch", out var lithUnit))
+            // Base temple unit: Litharch (the culture's own after age-up, decision 121)
+            string lithId = TheWaningBorder.Data.CultureGate.CultureVariant("Litharch",
+                (byte)FactionColors.GetFactionCulture(faction));
+            if (TechCatalog.TryGetUnit(lithId, out var lithUnit))
             {
                 var cost = lithUnit.cost != null ? new Cost
                 {
@@ -284,7 +286,7 @@ namespace TheWaningBorder.UI.Data
 
                 actions.Add(new ActionButton
                 {
-                    Id = "Litharch",
+                    Id = lithId,
                     Label = Loc.T(lithUnit.name),
                     Tooltip = BuildTooltip(lithUnit.name, lithUnit.unitClass, cost, available, trainingTime: lithUnit.trainingTime),
                     Cost = cost,

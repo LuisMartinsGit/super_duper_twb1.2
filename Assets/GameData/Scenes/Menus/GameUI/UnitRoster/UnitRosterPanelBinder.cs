@@ -10,8 +10,9 @@
 // unit type's symbol sprite (catalog entitySymbols). Selections larger
 // than the authored slot count show only the first N units.
 //
-// Clicking a slot focuses that unit's TYPE via UnitRosterFocus — the stats
-// panel then describes that type. While nothing has been clicked, focus is
+// Clicking a slot focuses (HIGHLIGHTS) that unit's TYPE via UnitRosterFocus —
+// the stats panel then describes that type and the actions panel shows that
+// type's skills only (2026-11-29); clicking it again drops the highlight. While nothing has been clicked, focus is
 // automatic: a hero (UniqueUnitTag, e.g. King Lexor) wins, otherwise the
 // most-numerous selected type. Slots of the focused type show a tint
 // overlay; hovered slots show a lighter one. The "Selected"/"Highlighted"
@@ -397,10 +398,12 @@ namespace TheWaningBorder.UI.Ingame
             _timer = RefreshInterval; // repaint next frame
         }
 
-        /// <summary>Entry click: pin the stats UI to this type.</summary>
+        /// <summary>Entry click: highlight this type - the stats panel and
+        /// the actions panel's skill strip describe it alone. A click on the
+        /// highlighted type drops the highlight (the whole selection again).</summary>
         internal void OnEntryClicked(string typeName)
         {
-            UnitRosterFocus.FocusedName = typeName;
+            UnitRosterFocus.FocusedName = UnitRosterFocus.FocusedName == typeName ? null : typeName;
             _timer = RefreshInterval; // apply overlays on the next frame
         }
 
@@ -479,7 +482,7 @@ namespace TheWaningBorder.UI.Ingame
                         Loc.T("#{0} in queue — right-click to cancel and refund."),
                         _queueIndex + 1);
                 return $"<b>{_typeName}</b>\n" + Loc.T(
-                    "Click to pin the stats panel to this unit type for the rest of the selection.");
+                    "Click to show this unit type's stats and skills. Click again for the whole selection.");
             });
         }
 

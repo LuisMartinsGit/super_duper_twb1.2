@@ -60,7 +60,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
         }
 
         const string PtAla = TT + "Civs/Alanthor/Buildings/";
-        const string PtSpearmanSo = TT + "Age0/Buildings/Barracks/Units/Spearman/Spearman.asset";
+        const string PtSpearmanSo = TT + "Age0/Buildings/Barracks/Units/Militia/Militia.asset";
         const string PtArcherSo = TT + "Civs/Alanthor/Buildings/ArcheryRange/Units/Archer/Archer.asset";
 
         static readonly PtSpec PtGarrison = new PtSpec

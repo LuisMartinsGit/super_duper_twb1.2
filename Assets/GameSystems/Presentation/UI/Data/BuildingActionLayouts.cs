@@ -274,7 +274,11 @@ namespace TheWaningBorder.UI.Data
                     // An authored unit cell obeys the same gates as the
                     // training row: a unit this culture cannot field is absent.
                     if (!CultureGate.CanFactionTrain(slot.Id, culture)) return Blank;
-                    if (CultureGate.IsSupersededByCulture(slot.Id, culture)) return Blank;
+                    // The cell of an Age 0 unit offers its culture's unit
+                    // (decision 121: the Militia's cell is the Spearman's).
+                    var look = CultureGate.LookVariant(slot.Id, culture);
+                    if (look != null) slot = ActionSlot.Train(look, slot.MinLevel);
+                    else if (CultureGate.IsSupersededByCulture(slot.Id, culture)) return Blank;
                     return ResolveTrain(slot, building, em, faction, buildingLevel, available);
 
                 case ActionSlotKind.Tech:

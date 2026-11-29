@@ -159,6 +159,7 @@ group keys, F1-F6 and the modifiers are fixed.
 | **D** | Stance: **Standard** (called Defensive until 2026-11-18) — returns fire on whatever attacks it, if it can reach it from where it stands; never pursues. |
 | **G** | Stance: **Aggressive** (the default for your units) — engages anything it can see and pursues it up to 30 m from its post, then walks back. |
 | **X** | Cycle formation shape: Box → Line → Wedge → Staggered. Re-slots the current selection immediately (AoE4-style). |
+| **Skill buttons** (units' panel, above the separator line; at most three a unit) | Every automatic skill of the selected units (Charge, Parry, Choreographed Volleys, War Horn, ...) with its cooldown. A gold frame and "AUTO" = the units use it by themselves (the default). **Right-click** a skill to switch that off or on; **left-click** a cast skill to use it now. With several unit types selected, click a portrait in the selection roster to see that type's skills alone; click it again for all of them. |
 | **B** | Cycle through idle Workers and center the camera. The **Idle** button in the resource panel, under the housing count, does the same and shows how many stand idle. |
 | **Z** | Enter / exit Planning Mode (queue commands visually, execute on confirm). |
 | **Esc** | Cascading: close menu → exit mode → clear selection → open menu. |

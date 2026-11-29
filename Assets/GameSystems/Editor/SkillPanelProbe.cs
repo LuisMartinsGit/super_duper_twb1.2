@@ -1,0 +1,249 @@
+// SkillPanelProbe.cs
+// Editor probe for the units' automatic-skill buttons (2026-11-29,
+// ActionsPanelPrefabBinder.Skills.cs). Run in play mode after
+// "Panel Audit: Launch (human Blue, Age 1 Alanthor vs 1 AI)":
+//   Setup        - researches every skill for the local faction, spawns a
+//                  mixed Alanthor squad beside its capital and selects it;
+//   Enemy        - drops a hostile squad in front of it, so the skills fire;
+//   Right-Click  - sends a real right-click to the Nth skill cell;
+//   Select ...   - narrows the selection to one line;
+//   Log          - prints what each selected unit's skills are doing.
+
+using System.Collections.Generic;
+using TheWaningBorder.Abilities;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace TheWaningBorder.EditorTools
+{
+    public static class SkillPanelProbe
+    {
+        static readonly List<Entity> _squad = new();
+        static float3 _at, _dir;
+
+        static readonly string[] Roster =
+        {
+            "Alanthor_Spearman", "Alanthor_Swordsman", "Alanthor_Archer", "Alanthor_Crossbowman",
+            "Alanthor_Longbowman", "Alanthor_Outrider", "Alanthor_Cataphract", "Alanthor_BatteringRam",
+            "Alanthor_Catapult", "Alanthor_Trebuchet",
+        };
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 01")] public static void T1() => SelectType(0);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 02")] public static void T2() => SelectType(1);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 03")] public static void T3() => SelectType(2);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 04")] public static void T4() => SelectType(3);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 05")] public static void T5() => SelectType(4);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 06")] public static void T6() => SelectType(5);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 07")] public static void T7() => SelectType(6);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 08")] public static void T8() => SelectType(7);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 09")] public static void T9() => SelectType(8);
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Type 10")] public static void T10() => SelectType(9);
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 01")] public static void H1() => Highlight(0);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 02")] public static void H2() => Highlight(1);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 03")] public static void H3() => Highlight(2);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 04")] public static void H4() => Highlight(3);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 05")] public static void H5() => Highlight(4);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 06")] public static void H6() => Highlight(5);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 07")] public static void H7() => Highlight(6);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 08")] public static void H8() => Highlight(7);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 09")] public static void H9() => Highlight(8);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight Type 10")] public static void H10() => Highlight(9);
+        [MenuItem("Waning Border/Debug/Skill Panel: Highlight None")] public static void H0() => Highlight(-1);
+
+        // What a click on that type's roster portrait does.
+        static void Highlight(int i)
+        {
+            if (!World(out var em)) return;
+            string name = null;
+            if (i >= 0)
+                foreach (var e in _squad)
+                    if (em.Exists(e) && em.GetComponentData<UnitTypeId>(e).Value.ToString() == Roster[i])
+                    { name = TheWaningBorder.UI.Data.EntityInfoExtractor.GetSelectionDisplayName(e, em); break; }
+            TheWaningBorder.UI.Ingame.UnitRosterFocus.FocusedName = name;
+            Debug.Log("[SkillProbe] highlight " + (name ?? "none"));
+        }
+
+        static void SelectType(int i)
+        {
+            if (!World(out var em)) return;
+            string id = Roster[i];
+            SelectWhere(em, x => x == id);
+        }
+
+        static readonly string[] Techs =
+        {
+            "Charge", "ShieldWall", "Parry", "RecklessAttack", "DeployStakes", "ChoreographedVolleys", "DoubleShot", "ArrowShower", "ChargedShot", "Pavise",
+            "CavalryCharge", "WarHorn", "FullGallop", "RangingShot", "SiegeScreens",
+        };
+
+        static bool World(out EntityManager em)
+        {
+            em = default;
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[SkillProbe] enter play mode first"); return false; }
+            var w = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            if (w == null || !w.IsCreated) return false;
+            em = w.EntityManager;
+            return true;
+        }
+
+        static bool Capital(EntityManager em, bool own, out float3 pos, out Faction faction)
+        {
+            pos = default; faction = default;
+            var q = em.CreateEntityQuery(ComponentType.ReadOnly<HallTag>(), ComponentType.ReadOnly<FactionTag>(),
+                ComponentType.ReadOnly<LocalTransform>());
+            using var ents = q.ToEntityArray(Allocator.Temp);
+            bool found = false;
+            for (int i = 0; i < ents.Length && !found; i++)
+            {
+                var f = em.GetComponentData<FactionTag>(ents[i]).Value;
+                if ((f == GameSettings.LocalPlayerFaction) != own) continue;
+                pos = em.GetComponentData<LocalTransform>(ents[i]).Position;
+                faction = f;
+                found = true;
+            }
+            q.Dispose();
+            return found;
+        }
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Setup (research, squad, select)")]
+        public static void Setup()
+        {
+            if (!World(out var em)) return;
+            var faction = GameSettings.LocalPlayerFaction;
+            if (!Capital(em, true, out var cap, out _)) { Debug.LogWarning("[SkillProbe] no capital"); return; }
+            // Toward the middle of the map, clear of the capital.
+            _dir = math.normalizesafe(new float3(-cap.x, 0f, -cap.z), new float3(1f, 0f, 0f));
+            _at = cap + _dir * 38f;
+
+            _squad.Clear();
+            for (int i = 0; i < Roster.Length; i++) Spawn(em, Roster[i], 3, i, faction);
+
+            // After the units exist, so the research event stamps them as a
+            // finished research does in a match.
+            var research = TheWaningBorder.Economy.FactionResearchState.Instance;
+            foreach (var t in Techs) research?.CompleteResearch(faction, t);
+
+            SelectWhere(em, _ => true);
+            Debug.Log($"[SkillProbe] squad of {_squad.Count} at {_at}");
+        }
+
+        static void Spawn(EntityManager em, string id, int n, int row, Faction faction)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var side = new float3(-_dir.z, 0f, _dir.x);
+                var p = _at + side * (-4f + 4f * i) - _dir * (3.5f * row);
+                p = TheWaningBorder.World.Terrain.TerrainUtility.SnapToTerrain(p);
+                var e = TheWaningBorder.Entities.UnitFactory.Create(em, id, p, faction);
+                if (e == Entity.Null) { Debug.LogWarning("[SkillProbe] could not spawn " + id); continue; }
+                TheWaningBorder.Abilities.AlanthorActiveHelper.ApplySpawnPassives(em, e, faction, id);
+                if (faction == GameSettings.LocalPlayerFaction) _squad.Add(e);
+            }
+        }
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Enemy Squad In Front")]
+        public static void Enemy()
+        {
+            if (!World(out var em)) return;
+            if (!Capital(em, false, out _, out var hostile)) { Debug.LogWarning("[SkillProbe] no hostile capital"); return; }
+            for (int i = 0; i < 10; i++)
+            {
+                var side = new float3(-_dir.z, 0f, _dir.x);
+                var p = _at + side * (-10f + 2.2f * i) + _dir * 30f;
+                p = TheWaningBorder.World.Terrain.TerrainUtility.SnapToTerrain(p);
+                TheWaningBorder.Entities.UnitFactory.Create(em, "Alanthor_Spearman", p, hostile);
+            }
+            Debug.Log($"[SkillProbe] 10 hostile ({hostile}) spearmen dropped");
+        }
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Select All")]
+        public static void SelectAll() { if (World(out var em)) SelectWhere(em, _ => true); }
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Swordsmen")]
+        public static void SelectSwordsmen() { if (World(out var em)) SelectWhere(em, id => id.Contains("Swordsman")); }
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Archers")]
+        public static void SelectArchers() { if (World(out var em)) SelectWhere(em, id => id.Contains("Archer")); }
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Select Cavalry")]
+        public static void SelectCavalry() { if (World(out var em)) SelectWhere(em, id => id.Contains("Outrider")); }
+
+        static void SelectWhere(EntityManager em, System.Func<string, bool> keep)
+        {
+            TheWaningBorder.Input.SelectionSystem.ClearSelection();
+            float3 sum = default; int n = 0;
+            foreach (var e in _squad)
+            {
+                if (!em.Exists(e) || !em.HasComponent<UnitTypeId>(e)) continue;
+                if (!keep(em.GetComponentData<UnitTypeId>(e).Value.ToString())) continue;
+                TheWaningBorder.Input.SelectionSystem.AddToSelection(e);
+                sum += em.GetComponentData<LocalTransform>(e).Position; n++;
+            }
+            if (n > 0) TheWaningBorder.CameraRig.CameraController.FocusOn(sum / n, instant: true);
+            Debug.Log($"[SkillProbe] selected {n}");
+        }
+
+        // A real right-click on the Nth skill cell (cells in hierarchy order).
+        [MenuItem("Waning Border/Debug/Skill Panel: Right-Click Skill 1")] public static void Right1() => RightClick(0);
+        [MenuItem("Waning Border/Debug/Skill Panel: Right-Click Skill 2")] public static void Right2() => RightClick(1);
+        [MenuItem("Waning Border/Debug/Skill Panel: Right-Click Skill 3")] public static void Right3() => RightClick(2);
+        [MenuItem("Waning Border/Debug/Skill Panel: Right-Click Skill 4")] public static void Right4() => RightClick(3);
+        [MenuItem("Waning Border/Debug/Skill Panel: Right-Click Skill 5")] public static void Right5() => RightClick(4);
+        [MenuItem("Waning Border/Debug/Skill Panel: Left-Click Skill 1")] public static void Left1() => Click(0, PointerEventData.InputButton.Left);
+        [MenuItem("Waning Border/Debug/Skill Panel: Left-Click Skill 2")] public static void Left2() => Click(1, PointerEventData.InputButton.Left);
+
+        static void RightClick(int n) => Click(n, PointerEventData.InputButton.Right);
+
+        static void Click(int n, PointerEventData.InputButton button)
+        {
+            if (!EditorApplication.isPlaying) return;
+            var cells = new List<MonoBehaviour>();
+            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb.GetType().Name != "ActionSlotRightClick" || !mb.gameObject.activeInHierarchy) continue;
+                // Only cells showing a skill: their frame's tag is active.
+                var cell = mb.transform;
+                while (cell != null && cell.Find("autoTag") == null) cell = cell.parent;
+                if (cell == null || !cell.Find("autoTag").gameObject.activeSelf) continue;
+                cells.Add(mb);
+            }
+            cells.Sort((a, b) => Order(a.transform).CompareTo(Order(b.transform)));
+            if (n >= cells.Count) { Debug.LogWarning($"[SkillProbe] only {cells.Count} skill cells"); return; }
+            var ped = new PointerEventData(EventSystem.current) { button = button };
+            ExecuteEvents.Execute(cells[n].gameObject, ped, ExecuteEvents.pointerClickHandler);
+            Debug.Log($"[SkillProbe] {button} click on skill cell {n + 1} of {cells.Count} ({cells[n].transform.parent?.name})");
+        }
+
+        static int Order(Transform t)
+        {
+            while (t.parent != null && t.parent.name != "SkillCells") t = t.parent;
+            return t.GetSiblingIndex();
+        }
+
+        [MenuItem("Waning Border/Debug/Skill Panel: Log Skills")]
+        public static void Log()
+        {
+            if (!World(out var em)) return;
+            var sb = new System.Text.StringBuilder("[SkillProbe] skills\n");
+            var list = new List<UnitSkillInfo>();
+            foreach (var e in _squad)
+            {
+                if (!em.Exists(e)) continue;
+                list.Clear();
+                UnitSkills.Collect(em, e, list);
+                sb.Append(em.GetComponentData<UnitTypeId>(e).Value.ToString()).Append(' ').Append(e.Index).Append(':');
+                foreach (var s in list)
+                    sb.Append("  ").Append(s.Id).Append(s.On ? "[on " : "[OFF ").Append(s.Phase)
+                      .Append(s.Total > 0f ? $" {s.Remaining:F1}/{s.Total:F0}" : "").Append(']');
+                sb.Append('\n');
+            }
+            Debug.Log(sb.ToString());
+        }
+    }
+}

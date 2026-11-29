@@ -216,6 +216,17 @@ namespace TheWaningBorder.Combat
 
             finalDamage = math.max(1, finalDamage);
 
+            // The Archery Range skills (ArcherySkills.cs). A Charged Shot that
+            // has just come due is HELD one more shot-time instead of loosed.
+            float shotTime = em.HasComponent<AttackCooldown>(entity)
+                ? em.GetComponentData<AttackCooldown>(entity).Cooldown : 1.5f;
+            if (!TheWaningBorder.Abilities.ArcherySkills.BeforeShot(em, entity, shotTime,
+                    ref archer, ref finalDamage, out bool chargedShot))
+            {
+                em.SetComponentData(entity, archer);
+                return;
+            }
+
             // Get shooter's damage type (default Ranged for archers)
             DamageType dmgType = DamageType.Ranged;
             if (em.HasComponent<DamageTypeData>(entity))
@@ -274,6 +285,10 @@ namespace TheWaningBorder.Combat
                     : em.HasComponent<HarpoonRigTag>(entity) ? (byte)2 : (byte)0);
             }
 
+            // The bolt that carries on, the second arrow, the shower.
+            TheWaningBorder.Abilities.ArcherySkills.AfterShot(em, ref ecb, entity, tgt.Value,
+                myPos, targetPos, finalDamage, (float)time, chargedShot);
+
             // Reset state — use unit's configured cooldown.
             float cooldownValue = 1.5f;
             if (em.HasComponent<AttackCooldown>(entity))
@@ -296,6 +311,32 @@ namespace TheWaningBorder.Combat
         }
 
         /// <summary>
+        /// One more arrow from <paramref name="shooter"/> at
+        /// <paramref name="target"/>, outside its own shot: Double Shot's
+        /// second arrow, the Charged Shot's bolt reaching the next enemy in
+        /// line, an Arrow Shower's arrows (ArcherySkills.cs). It is an
+        /// ordinary arrow of that shooter - its trajectory, speed and look -
+        /// carrying <paramref name="damage"/>; <paramref name="ignoreArmor"/>
+        /// makes the target's armour not count against it.
+        /// </summary>
+        internal static void SpawnExtraArrow(EntityManager em, ref EntityCommandBuffer ecb, Entity shooter,
+            Entity target, int damage, float time, bool ignoreArmor)
+        {
+            if (!em.Exists(shooter) || !em.Exists(target)
+                || !em.HasComponent<LocalTransform>(shooter) || !em.HasComponent<LocalTransform>(target)
+                || !em.HasComponent<ArcherState>(shooter)) return;
+            var archer = em.GetComponentData<ArcherState>(shooter);
+            float3 from = em.GetComponentData<LocalTransform>(shooter).Position;
+            float3 to = em.GetComponentData<LocalTransform>(target).Position;
+            DamageType dmgType = em.HasComponent<DamageTypeData>(shooter)
+                ? em.GetComponentData<DamageTypeData>(shooter).Value : DamageType.Ranged;
+            float yOff = em.HasComponent<Radius>(shooter) ? em.GetComponentData<Radius>(shooter).Value + 0.5f : 1.5f;
+            CreateArrow(ref ecb, default, from, to, math.distance(from, to), shooter,
+                em.GetComponentData<FactionTag>(shooter).Value, damage, time, target, dmgType,
+                false, 0f, yOff, archer.Trajectory, archer.ProjectileSpeed, ignoreArmor: ignoreArmor);
+        }
+
+        /// <summary>
         /// Create an arrow projectile entity.
         /// </summary>
         private static void CreateArrow(ref EntityCommandBuffer ecb, EntityArchetype arrowArch, float3 start, float3 targetPos,
@@ -304,7 +345,7 @@ namespace TheWaningBorder.Combat
             float spawnYOffset = 1.5f, byte trajectory = ShotTrajectory.Low, float projectileSpeed = 0f,
             bool catapultShot = false,
             InflictsBleed shotBleed = default, IgnitesBlood ignite = default, bool ignitesBlood = false,
-            byte shooterKind = 0, byte feraldisShot = 0)
+            byte shooterKind = 0, byte feraldisShot = 0, bool ignoreArmor = false)
         {
             // Calculate initial velocity towards target
             var direction = math.normalize(targetPos - start);
@@ -352,8 +393,18 @@ namespace TheWaningBorder.Combat
             var velocity = direction * speed;
             var estimatedFlightTime = distance / speed;
 
-            // Create arrow entity
-            var arrow = ecb.CreateEntity(arrowArch);
+            // Create arrow entity. (An extra arrow comes without the system's
+            // archetype - SpawnExtraArrow is static.)
+            Entity arrow;
+            if (arrowArch.Valid) arrow = ecb.CreateEntity(arrowArch);
+            else
+            {
+                arrow = ecb.CreateEntity();
+                ecb.AddComponent<LocalTransform>(arrow);
+                ecb.AddComponent<ArrowProjectile>(arrow);
+                ecb.AddComponent<Projectile>(arrow);
+            }
+            if (ignoreArmor) ecb.AddComponent<TheWaningBorder.Abilities.IgnoresArmorShot>(arrow);
 
             ecb.SetComponent(arrow, new LocalTransform
             {

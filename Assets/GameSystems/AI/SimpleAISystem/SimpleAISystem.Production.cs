@@ -339,7 +339,7 @@ namespace TheWaningBorder.AI
             // Archery Range (2026-08-04 roster fix — routing Archer to the
             // Barracks silently stranded the AI without ranged production).
             // TempleOfRidan trains the Litharch healer.
-            switch (unitId)
+            switch (TheWaningBorder.Data.CultureGate.BaseUnit(unitId))
             {
                 case "Worker":
                 case "Scout":
@@ -402,7 +402,7 @@ namespace TheWaningBorder.AI
         /// </summary>
         private static string TrainerBuildingIdFor(EntityManager em, string unitId)
         {
-            switch (unitId)
+            switch (TheWaningBorder.Data.CultureGate.BaseUnit(unitId))
             {
                 case "Worker":
                 case "Scout":
@@ -444,7 +444,7 @@ namespace TheWaningBorder.AI
         /// than instant-skip the Train step.</summary>
         private static bool TrainerInFlight(EntityManager em, Faction faction, string unitId)
         {
-            switch (unitId)
+            switch (TheWaningBorder.Data.CultureGate.BaseUnit(unitId))
             {
                 case "Worker":
                 case "Scout":

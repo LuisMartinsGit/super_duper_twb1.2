@@ -467,6 +467,37 @@ namespace TheWaningBorder.Core.Commands.Issuing
             }
         }
 
+        /// <summary>
+        /// Switch one automatic skill on or off for every owned unit of a
+        /// selection that holds it (the skill button's right-click). Static
+        /// for the actions panel, like <see cref="IssueStanceToOwnedUnits"/>.
+        /// </summary>
+        public static void IssueSkillAutoCastToOwnedUnits(EntityManager em, List<Entity> selection,
+            TheWaningBorder.Abilities.UnitSkillId skill, bool on, Faction faction)
+        {
+            if (selection == null || selection.Count == 0) return;
+            var issued = new HashSet<Entity>();
+            var held = new List<TheWaningBorder.Abilities.UnitSkillInfo>(8);
+
+            foreach (var e in selection)
+            {
+                if (!em.Exists(e)) continue;
+                if (!em.HasComponent<UnitTag>(e) || em.HasComponent<BuildingTag>(e)) continue;
+                if (!em.HasComponent<FactionTag>(e)
+                    || em.GetComponentData<FactionTag>(e).Value != faction) continue;
+                if (!issued.Add(e)) continue;
+
+                held.Clear();
+                TheWaningBorder.Abilities.UnitSkills.Collect(em, e, held);
+                bool holds = false, differs = false;
+                for (int i = 0; i < held.Count; i++)
+                    if (held[i].Id == skill) { holds = true; differs = held[i].On != on; break; }
+                if (!holds || !differs) continue;
+
+                CommandRouter.IssueSkillAutoCast(em, e, skill, on, CommandSource.LocalPlayer);
+            }
+        }
+
         public void SetRallyPoints(float3 position, Entity targetEntity)
         {
             foreach (var e in CurrentSelection)

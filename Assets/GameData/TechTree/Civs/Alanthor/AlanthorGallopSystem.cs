@@ -7,7 +7,10 @@
 //      consumes it — see AlanthorCombatPassiveSystem).
 //   2. Trample. Every hostile unit within the rider's radius + TrampleReach
 //      that this gallop has not hit yet takes TrampleDamagePct of the rider's
-//      Damage (galloping bonus included), once.
+//      Damage (galloping bonus included), once. The gallop ends after
+//      GallopMaxSeconds or TrampleMaxUnits trampled; a Spearman in reach is
+//      not trampled, ends it at once and reflects TrampleSpearReflectPct of
+//      the hit into the rider (decision 123).
 //   3. Strike in passing. A galloping rider with no target of its own swings
 //      at the nearest hostile unit in melee reach whenever its attack is ready,
 //      through MeleeCombatSystem.Swing (the whole weapon pipeline), without
@@ -90,7 +93,17 @@ namespace TheWaningBorder.Combat
                 }
 
                 byte was = s.Active;
-                s.Active = (byte)(alive && s.AfterSeconds > 0f && s.MovingSeconds >= s.AfterSeconds ? 1 : 0);
+                // A gallop is short: past MaxSeconds it is over and the rider
+                // must ride up to it again.
+                if (was != 0 && s.MaxSeconds > 0f)
+                {
+                    s.ActiveSeconds += dt;
+                    if (s.ActiveSeconds >= s.MaxSeconds) s.MovingSeconds = 0f;
+                }
+                // Switched off (UnitSkillSwitches): the rider never gallops.
+                s.Active = (byte)(alive && s.AfterSeconds > 0f && s.MovingSeconds >= s.AfterSeconds
+                                  && UnitSkills.IsOn(em, r, UnitSkillId.Galloping) ? 1 : 0);
+                if (s.Active == 0) s.ActiveSeconds = 0f;
                 em.SetComponentData(r, s);
 
                 if (was != 0 && s.Active == 0 && em.HasBuffer<GallopTrampled>(r))
@@ -166,12 +179,40 @@ namespace TheWaningBorder.Combat
                 if (hits.Length > 0 && damage > 0)
                 {
                     int trample = (int)math.round(damage * (s.TramplePct / 100f) * (1f + s.DealtPct / 100f));
+
+                    // A SPEARMAN IN THE WAY (decision 123): he is not trampled.
+                    // The gallop ends on him - the horse stops passing through
+                    // units - and the rider takes the reflected hit.
+                    Entity spear = Entity.Null;
+                    for (int h = 0; h < hits.Length && spear == Entity.Null; h++)
+                        if (em.HasComponent<UnitTypeId>(hits[h]) && AlanthorActiveHelper.IsSpearman(
+                                em.GetComponentData<UnitTypeId>(hits[h]).Value.ToString()))
+                            spear = hits[h];
+                    if (spear != Entity.Null)
+                    {
+                        int back = (int)math.round(trample * (s.SpearReflectPct / 100f));
+                        if (back > 0)
+                            SpellDamage.Apply(em, r, back, DamageType.Melee,
+                                em.GetComponentData<FactionTag>(spear).Value);
+                        EndGallop(em, r);
+                        continue;
+                    }
+
+                    int already = em.GetBuffer<GallopTrampled>(r).Length;
                     for (int h = 0; h < hits.Length; h++)
                     {
+                        if (s.MaxTramples > 0 && already >= s.MaxTramples) break;
                         if (!em.Exists(hits[h])) continue;
                         if (SpellDamage.Apply(em, hits[h], trample, DamageType.Melee, fac) > 0)
                             CombatDamageHelper.TrackLastDamager(em, ecb, r, hits[h], elapsed);
                         em.GetBuffer<GallopTrampled>(r).Add(new GallopTrampled { Value = hits[h] });
+                        already++;
+                    }
+                    // Spent: the trample is lost after that many units.
+                    if (s.MaxTramples > 0 && already >= s.MaxTramples)
+                    {
+                        EndGallop(em, r);
+                        continue;
                     }
                 }
 
@@ -184,6 +225,19 @@ namespace TheWaningBorder.Combat
                 }
             }
             hits.Dispose();
+        }
+
+        /// <summary>The gallop is over now; the rider rides up to the next
+        /// one from nothing.</summary>
+        private static void EndGallop(EntityManager em, Entity r)
+        {
+            if (!em.Exists(r) || !em.HasComponent<GallopState>(r)) return;
+            var s = em.GetComponentData<GallopState>(r);
+            s.Active = 0;
+            s.ActiveSeconds = 0f;
+            s.MovingSeconds = 0f;
+            em.SetComponentData(r, s);
+            if (em.HasBuffer<GallopTrampled>(r)) em.GetBuffer<GallopTrampled>(r).Clear();
         }
 
         private static bool Contains(DynamicBuffer<GallopTrampled> buf, Entity e)

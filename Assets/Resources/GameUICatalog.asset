@@ -64,8 +64,6 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 6dc62a674e86c43a4a333944ef640130, type: 3}
   - key: Catapult
     sprite: {fileID: 21300000, guid: 669e01e2f7d3c48b9be5f2629a48fed2, type: 3}
-  - key: Sentinel
-    sprite: {fileID: 21300000, guid: 51cb371e5a08b42f9a1d5c6a2482e340, type: 3}
   - key: Cataphract
     sprite: {fileID: 21300000, guid: 031064f23226b4dedabed17820a457a7, type: 3}
   - key: Ballista

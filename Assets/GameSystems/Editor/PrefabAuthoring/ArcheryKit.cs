@@ -42,18 +42,12 @@ namespace TheWaningBorder.EditorTools
             KI + "Combat/Bow/HumanM@BowShot01 - Release.fbx",
             KI + "Combat/HumanM@Death01.fbx",
         };
-        // The Longbowman keeps his own controller (draw, then loose, locked to
-        // his rate of fire); its clips hold the bow in the LEFT hand, as a yumi is.
-        const string LongbowAnim = RangeUnits + "Longbowman/Animations/";
-        static readonly string[] YumiClips =
-        {
-            LongbowAnim + "unarmed idle 01.fbx", LongbowAnim + "standing run forward.fbx",
-            LongbowAnim + "standing draw arrow.fbx", LongbowAnim + "standing aim recoil.fbx", LongbowAnim + "standing death backward 01.fbx",
-        };
+        // The Longbowman shoots from the same set (developer, 2026-11-26: his
+        // own Mixamo clips broke the kit rig), so the yumi rides in the right hand.
 
         // Bone-local placements; Temp/archery/tune.txt overrides ("name x y z").
         static Vector3 BowAt = new Vector3(0.09f, 0.03f, 0f), BowTurn = new Vector3(90f, 0f, 0f);
-        static Vector3 YumiAt = new Vector3(-0.09f, -0.03f, 0f), YumiTurn = new Vector3(0f, 180f, 0f);
+        static Vector3 YumiAt = new Vector3(0.09f, 0.03f, 0f), YumiTurn = new Vector3(90f, 0f, 0f);
         static Vector3 CrossAt = new Vector3(0.09f, 0.03f, 0f), CrossTurn = new Vector3(0f, -90f, 0f);
         static Vector3 QuiverAt = new Vector3(0.05f, -0.12f, -0.19f), QuiverTurn = new Vector3(-8f, 0f, -24f);
         static Vector3 HipQuiverAt = new Vector3(0.16f, 0.02f, -0.18f), HipQuiverTurn = new Vector3(-58f, 0f, 0f);
@@ -103,20 +97,27 @@ namespace TheWaningBorder.EditorTools
 
         static Part[] ArcherHead(int level) => level switch
         {
-            1 => new[] { Samurai("Hair_05") },
-            // The ashigaru's conical hat, in the player's lacquer, then gilt under a plume.
-            2 => new[] { Jingasa(false) },
-            _ => new[] { Jingasa(true) },
+            // The conical hat in plain light-brown straw (developer, 2026-11-26),
+            // then in the player's lacquer, then gilt under a plume.
+            1 => new[] { Jingasa(0) },
+            2 => new[] { Jingasa(1) },
+            _ => new[] { Jingasa(2) },
         };
 
-        static Part Jingasa(bool gilt) => new Part
+        /// <summary>0 straw, 1 lacquer, 2 gilt.</summary>
+        static Part Jingasa(int finish) => new Part
         {
             prefab = JAtt + "Helmet_05.prefab", headSpace = true,
             paint = (c, p) =>
             {
                 Color.RGBToHSV(c, out float h, out float s, out float v);
-                if (s < 0.3f) return gilt ? Cloth(Mathf.Lerp(0.6f, 0.95f, v)) : null;   // the neck cloth
-                return gilt ? Gilt(c) : Cloth(Mathf.Lerp(0.5f, 0.85f, v));
+                if (finish == 0 && s >= 0.3f)   // the hair under it keeps its colour
+                {
+                    float k = Mathf.Lerp(0.88f, 1f, v);   // keeps a little of the weave's shading
+                    return Is(Role.Matte, (byte)(238 * k), (byte)(206 * k), (byte)(150 * k));
+                }
+                if (s < 0.3f) return finish == 2 ? Cloth(Mathf.Lerp(0.6f, 0.95f, v)) : null;   // the neck cloth
+                return finish == 2 ? Gilt(c) : Cloth(Mathf.Lerp(0.5f, 0.85f, v));
             },
         };
 
@@ -289,7 +290,7 @@ namespace TheWaningBorder.EditorTools
             var kit = Kit(root, rig);
             kit.bodies = new[] { Body(rig, "Yumi_Body", Role.Gold, YumiBody(), log) };
             Weld(kit.bodies[0], rig, Piece("Yumi_Head", L.Bone(rig, "Head", log), Vector3.zero, Vector3.zero, Role.Gold, YumiHead(), log));
-            kit.weapons = new[] { Piece("Yumi", L.Bone(rig, "Hand_L", log), YumiAt, YumiTurn, Role.Gold, Yumi(), log) };
+            kit.weapons = new[] { Piece("Yumi", L.Bone(rig, "Hand_R", log), YumiAt, YumiTurn, Role.Gold, Yumi(), log) };
             kit.quivers = Quivers(root, rig, true, false, log);
             Finish(rig);
             return root;
@@ -321,17 +322,7 @@ namespace TheWaningBorder.EditorTools
             var log = new StringBuilder();
             var archer = L.BuildController(RangeUnits + "Archer/Archer.controller", BowClips, log);
             var cross = L.BuildController(RangeUnits + "Crossbowman/Crossbowman.controller", BowClips, log);
-            var yumi = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(RangeUnits + "Longbowman/Longbowman.controller");
-            // At rest he holds the yumi as after the shot, upright at his side:
-            // hanging from a lowered hand it swept a man's length behind him.
-            foreach (var st in ((UnityEditor.Animations.AnimatorController)yumi).layers[0].stateMachine.states)
-                if (st.state.name == "Idle")
-                {
-                    st.state.motion = L.Clip(YumiClips[3]);
-                    st.state.speed = 0f;
-                    st.state.cycleOffset = 0.97f;
-                    EditorUtility.SetDirty(st.state);
-                }
+            var yumi = L.BuildController(RangeUnits + "Longbowman/Longbowman.controller", BowClips, log);
             Save(ArcherRig(log, archer), RangeUnits + "Archer/", "Archer", archer, log);
             Save(CrossbowRig(log, cross), RangeUnits + "Crossbowman/", "Crossbowman", cross, log);
             Save(YumiRig(log, yumi), RangeUnits + "Longbowman/", "Longbowman", yumi, log);
@@ -350,7 +341,7 @@ namespace TheWaningBorder.EditorTools
             var states = new[] { (1, 0, 0), (2, 1, 1), (3, 2, 3), (3, 2, 3), (3, 2, 3) };
             RenderClips("archer", "Archer", BowClips, states);
             RenderClips("crossbow", "Crossbowman", BowClips, new[] { (2, 0, 0), (2, 1, 1), (2, 2, 2), (3, 3, 3), (3, 3, 3) });
-            RenderClips("yumi", "Longbowman", YumiClips, new[] { (3, 0, 0), (3, 0, 1), (3, 0, 2), (3, 0, 3), (3, 0, 3) });
+            RenderClips("yumi", "Longbowman", BowClips, new[] { (3, 0, 0), (3, 0, 1), (3, 0, 2), (3, 0, 3) });
         }
 
         static void RenderClips(string tag, string unit, string[] clips, (int level, int weapon, int quiver)[] states)

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d382254392e37abdaa41be769b9c36c, type: 3}
+  m_Name: ChargedShot
+  m_EditorClassIdentifier: 
+  id: ChargedShot
+  displayName: Charged Shot
+  role: Military
+  effect: 
+  desc: "Crossbowman skill, used by itself: every 15 s one shot takes twice as long to loose, hits 30% harder and passes through up to 3 enemies in a line."
+  researchAt: ArcheryRange
+  minBuildingLevel: 2
+  researchTime: 40
+  prerequisites: []
+  culture: Alanthor
+  cost:
+    Supplies: 220
+    Iron: 140
+    Veilstone: 0
+  effects:
+    gatherSpeedMult: 0
+    meleeAttackSpeedMult: 0
+    meleeDefenseAdd: 0
+    meleeDamageAdd: 0
+    rangedDamageAdd: 0
+    archerRangeMult: 0
+  effectsList:
+  - Target: "passive"
+    Stat: ChargedShotDamagePct
+    Op: Set
+    Value: 30
+  - Target: "passive"
+    Stat: ChargedShotPierce
+    Op: Set
+    Value: 3
+  - Target: "passive"
+    Stat: ChargedShotCooldownSeconds
+    Op: Set
+    Value: 15
+  - Target: "passive"
+    Stat: ChargedShotCorridor
+    Op: Set
+    Value: 1.5
+  - Target: "passive"
+    Stat: ChargedShotDepth
+    Op: Set
+    Value: 8

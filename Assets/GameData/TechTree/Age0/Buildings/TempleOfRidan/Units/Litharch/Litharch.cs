@@ -41,7 +41,7 @@ namespace TheWaningBorder.Entities
         /// Create a Litharch entity using EntityCommandBuffer for deferred creation.
         /// </summary>
         public static Entity Create(EntityCommandBuffer ecb, float3 position, Faction faction)
-            => EntityBuild.Done(CreateInternal(new EcbCreator(ecb), position, faction));
+            => CreateAs(ecb, "Litharch", PresentationID, position, faction);
 
         /// <summary>
         /// Create a Litharch entity using EntityManager (immediate).
@@ -53,14 +53,22 @@ namespace TheWaningBorder.Entities
         /// AI-trained Litharchs).
         /// </summary>
         public static Entity Create(EntityManager em, float3 position, Faction faction)
-            => EntityBuild.Done(CreateInternal(new EmCreator(em), position, faction));
+            => CreateAs(em, "Litharch", PresentationID, position, faction);
 
-        private static Entity CreateInternal<TCreator>(TCreator creator, float3 position, Faction faction)
+        /// <summary>A body from the SO <paramref name="unitId"/>: this unit, or
+        /// a culture's look variant of it (decision 121).</summary>
+        public static Entity CreateAs(EntityManager em, string unitId, int presentationId, float3 position, Faction faction)
+            => EntityBuild.Done(CreateInternal(new EmCreator(em), unitId, presentationId, position, faction));
+
+        public static Entity CreateAs(EntityCommandBuffer ecb, string unitId, int presentationId, float3 position, Faction faction)
+            => EntityBuild.Done(CreateInternal(new EcbCreator(ecb), unitId, presentationId, position, faction));
+
+        private static Entity CreateInternal<TCreator>(TCreator creator, string unitId, int presentationId, float3 position, Faction faction)
             where TCreator : struct, IEntityCreator
         {
-            var def = TechCatalog.Unit("Litharch");
+            var def = TechCatalog.Unit(unitId);
 
-            var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
+            var entity = UnitSpine.Body(creator, def, presentationId, position, faction,
                 UnitClass.Support, DamageType.Magic, ArmorType.Ranged);
 
             // MovementSystem's query requires DesiredDestination. AIMilitaryManager

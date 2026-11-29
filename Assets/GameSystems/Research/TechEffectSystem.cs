@@ -143,11 +143,17 @@ namespace TheWaningBorder.Research
                         (e) => AddOrSet(em, e, new TheWaningBorder.Abilities.ShieldWallState
                         { Pct = 30f }));
                     break;
+                // The Archery Range's skills, each on the unit that owns it
+                // (decision 123: Archer Double Shot + Arrow Shower, Crossbowman
+                // Pavise + Charged Shot, Longbowman Deploy Stakes +
+                // Choreographed Volleys) - ArcherySkills.Grant decides.
+                case "DoubleShot":
+                case "ArrowShower":
+                case "Pavise":
+                case "ChargedShot":
                 case "DeployStakes":
-                    GrantPassiveToUnits(em, faction, AlanthorPassiveTarget.Archers,
-                        (e) => AddOrSet(em, e, new TheWaningBorder.Abilities.StakesState
-                        { Pct = 50f, Ready = 1,
-                          ReflectPct = TheWaningBorder.Abilities.AlanthorPassiveTuning.StakesReflectPct }));
+                case "ChoreographedVolleys":
+                    TheWaningBorder.Abilities.ArcherySkills.GrantToFaction(em, faction);
                     break;
                 case "SiegeScreens":
                     GrantPassiveToUnits(em, faction, AlanthorPassiveTarget.Siege,
@@ -160,12 +166,6 @@ namespace TheWaningBorder.Research
                 // RangingShot is a building-fired active, not stamped state:
                 // see AlanthorActiveHelper.
                 case "RangingShot":
-                    break;
-                // Choreographed Volleys is a UNIT active now, so it back-fills
-                // like the cavalry horns do — the archers already on the map
-                // have to end up holding what a newly trained one spawns with.
-                case "ChoreographedVolleys":
-                    GrantRangedAbility(em, faction, "Choreographed Volleys");
                     break;
                 // The Gatherer's Hut Guild "survey" (resource) and
                 // "reinforcement" (auto-repair / slow / stop) techs are read

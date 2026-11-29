@@ -715,7 +715,10 @@ namespace TheWaningBorder.Combat
             // The Swordsman's Reckless Attack: every Every-th swing also hits
             // all hostile units round him, and leaves him open for a moment.
             bool meleeBlow = source == TheWaningBorder.Core.HitSource.Melee;
-            if (meleeBlow && em.HasComponent<TheWaningBorder.Abilities.RecklessState>(attacker))
+            // (Each skill below is skipped while its owner has it switched
+            // off - UnitSkillSwitches, the skill button's right-click.)
+            if (meleeBlow && em.HasComponent<TheWaningBorder.Abilities.RecklessState>(attacker)
+                && TheWaningBorder.Abilities.UnitSkills.IsOn(em, attacker, TheWaningBorder.Abilities.UnitSkillId.RecklessAttack))
             {
                 var rk = em.GetComponentData<TheWaningBorder.Abilities.RecklessState>(attacker);
                 rk.Count++;
@@ -741,7 +744,8 @@ namespace TheWaningBorder.Combat
             if (meleeBlow && em.HasComponent<TheWaningBorder.Abilities.ParryState>(target))
             {
                 var parry = em.GetComponentData<TheWaningBorder.Abilities.ParryState>(target);
-                if (parry.CooldownRemaining <= 0f)
+                if (parry.CooldownRemaining <= 0f
+                    && TheWaningBorder.Abilities.UnitSkills.IsOn(em, target, TheWaningBorder.Abilities.UnitSkillId.Parry))
                 {
                     parried = true;
                     parry.CooldownRemaining = parry.CooldownSeconds;
@@ -749,13 +753,13 @@ namespace TheWaningBorder.Combat
                 }
             }
 
-            // Defender side. Shield Wall eats the first hit while planted; Deploy
-            // Stakes only answers a CHARGING attacker; Siege Screens is continuous
-            // but ranged-only. Each reduction comes off the post-bonus number.
+            // Defender side. Shield Wall eats the first hit while planted; the
+            // Pavise and Siege Screens are continuous but ranged-only. Each reduction comes off the post-bonus number.
             if (em.HasComponent<TheWaningBorder.Abilities.ShieldWallState>(target))
             {
                 var sw = em.GetComponentData<TheWaningBorder.Abilities.ShieldWallState>(target);
-                if (sw.Ready != 0)
+                if (sw.Ready != 0
+                    && TheWaningBorder.Abilities.UnitSkills.IsOn(em, target, TheWaningBorder.Abilities.UnitSkillId.ShieldWall))
                 {
                     final = (int)(final * (1f - sw.Pct / 100f));
                     sw.Ready = 0;
@@ -763,40 +767,27 @@ namespace TheWaningBorder.Combat
                     ecb.SetComponent(target, sw);
                 }
             }
-            if (em.HasComponent<TheWaningBorder.Abilities.StakesState>(target)
-                && TransientState.Active<TheWaningBorder.Abilities.Charging>(em, attacker))
+            // (Deploy Stakes is no longer answered here: the longbowman's
+            // stakes stand on the ground - StakeTrapSystem.)
+            // Pavise: a crossbowman standing behind it has more armour
+            // against ranged attacks; armour is a flat amount off the blow.
+            if (em.HasComponent<TheWaningBorder.Abilities.PaviseState>(target)
+                && em.HasComponent<DamageTypeData>(attacker)
+                && em.GetComponentData<DamageTypeData>(attacker).Value == DamageType.Ranged)
             {
-                var st = em.GetComponentData<TheWaningBorder.Abilities.StakesState>(target);
-                if (st.Ready != 0)
-                {
-                    final = (int)(final * (1f - st.Pct / 100f));
-                    st.Ready = 0;
-                    st.CooldownRemaining = TheWaningBorder.Abilities
-                        .AlanthorPassiveTuning.StakesRefreshSeconds;
-                    ecb.SetComponent(target, st);
-
-                    // The stakes bite back: half of what still landed is paid
-                    // into the horse that ran onto them. Taken from the
-                    // POST-reduction number, so the rider is answering for the
-                    // blow he actually delivered.
-                    if (st.ReflectPct > 0f && em.HasComponent<Health>(attacker))
-                    {
-                        int paid = (int)(final * (st.ReflectPct / 100f));
-                        if (paid > 0)
-                        {
-                            var atkHealth = em.GetComponentData<Health>(attacker);
-                            atkHealth.Value -= ShieldDamage.Absorb(em, attacker, TheWaningBorder.Abilities.AbilityDamageHooks.ScaleIncoming(em, attacker, paid));
-                            em.SetComponentData(attacker, atkHealth);
-                        }
-                    }
-                }
+                var pv = em.GetComponentData<TheWaningBorder.Abilities.PaviseState>(target);
+                if (pv.Ready != 0
+                    && TheWaningBorder.Abilities.UnitSkills.IsOn(em, target, TheWaningBorder.Abilities.UnitSkillId.Pavise))
+                    final -= pv.Armor;
             }
             if (em.HasComponent<TheWaningBorder.Abilities.SiegeScreens>(target)
                 && em.HasComponent<DamageTypeData>(attacker)
                 && em.GetComponentData<DamageTypeData>(attacker).Value == DamageType.Ranged)
             {
                 var ss = em.GetComponentData<TheWaningBorder.Abilities.SiegeScreens>(target);
-                if (ss.Ready != 0) final = (int)(final * (1f - ss.Pct / 100f));
+                if (ss.Ready != 0
+                    && TheWaningBorder.Abilities.UnitSkills.IsOn(em, target, TheWaningBorder.Abilities.UnitSkillId.SiegeScreens))
+                    final = (int)(final * (1f - ss.Pct / 100f));
             }
             if (parried) return 0;
             if (final < 1) final = 1;

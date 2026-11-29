@@ -86,6 +86,18 @@ namespace TheWaningBorder.Economy
         }
 
         /// <summary>
+        /// TEST TOOLS ONLY (the unit sandbox's Research tab): forget that a
+        /// faction researched a technology. Nothing is un-applied - what the
+        /// research already stamped on living units stays on them, so the
+        /// caller rebuilds those units. No match code may call this: research
+        /// is permanent in the game.
+        /// </summary>
+        public bool RevokeResearch(Faction faction, string techId)
+        {
+            return _completedByFaction.TryGetValue((int)faction, out var set) && set.Remove(techId);
+        }
+
+        /// <summary>
         /// Check if a faction meets all prerequisites for a technology.
         /// Returns true if all prerequisite techs are researched, or if there are no prerequisites.
         /// </summary>

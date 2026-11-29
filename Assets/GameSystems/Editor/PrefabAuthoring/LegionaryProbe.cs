@@ -124,7 +124,7 @@ namespace TheWaningBorder.EditorTools
         [UnityEditor.MenuItem("Waning Border/Art/Units/Probe: levy atlas colours")]
         public static void Run()
         {
-            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Spearman/Spearman.prefab");
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Militia/Militia.prefab");
             var levy = prefab.transform.Find("Levy");
             var sb = new System.Text.StringBuilder();
             foreach (var smr in levy.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true))

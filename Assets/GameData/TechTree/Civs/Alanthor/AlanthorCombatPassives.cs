@@ -88,23 +88,30 @@ namespace TheWaningBorder.Abilities
     }
 
     /// <summary>
-    /// Archery Range "Deploy Stakes" tech. The first CHARGING cavalry attacker
-    /// is reduced by Pct%, and ReflectPct% of the damage that still lands is
-    /// paid straight back into the horse. It then needs RefreshSeconds to
-    /// re-plant.
+    /// Archery Range "Deploy Stakes" tech, the LONGBOWMAN's (decision 123,
+    /// 2026-11-29: "the stakes skill should be exclusive to longbowmen and
+    /// place actual stakes in between the ranks"). A longbowman who has stood
+    /// still for StillSeconds plants a stake Forward metres in front of him -
+    /// a StakeTrap entity (DeployStakes/StakeTrap.cs) that hurts enemy units
+    /// crossing it, in proportion to their speed. He pulls it up when he
+    /// walks off. Numbers from DeployStakes.asset, copied at the grant.
     ///
-    /// The gate is a COOLDOWN, not stillness. Stakes that armed by standing
-    /// still and disarmed on any movement meant a line that had just been
-    /// repositioned — the exact moment cavalry arrives — was defenceless, and
-    /// there was no refresh rule at all: one charge disarmed the archer until
-    /// it stood again.
+    /// Until that date this was a hidden charge: the first charging rider to
+    /// hit an archer was blunted and partly reflected, on a cooldown, with
+    /// nothing on the ground. That mechanic is gone.
     /// </summary>
     public struct StakesState : IComponentData
     {
-        public float Pct;               // 50 = the charge lands at half
-        public byte Ready;              // 1 = stakes planted
-        public float CooldownRemaining; // seconds until they re-plant
-        public float ReflectPct;        // 50 = half of what lands is paid back
+        public float StillSeconds;     // StakesStillSeconds
+        public float DamagePerSpeed;   // StakesDamagePerSpeed: damage = victim MoveSpeed x this
+        public float Radius;           // StakesRadius, metres
+        public float Forward;          // StakesForward, metres in front of the bowman
+
+        public float StillTimer;
+        public float LastX, LastZ;
+        public byte HasLast;
+        /// <summary>The planted stake, Entity.Null while none stands.</summary>
+        public Entity Stake;
     }
 
     /// <summary>Siege Yard "Siege Screens" tech. Continuous while the engine is
@@ -139,9 +146,10 @@ namespace TheWaningBorder.Abilities
     public static class AlanthorPassiveTuning
     {
         public const float ShieldWallStillSeconds = 3f;  // stationary
-        public const float StakesRefreshSeconds = 20f;   // between charges answered
-        public const float StakesReflectPct = 50f;       // of what lands, paid back
         public const float SiegeScreensStillSeconds = 1f;
         public const float StillEpsilonSq = 0.01f;       // squared XZ movement tolerance
+        /// <summary>The same tolerance as a speed (0.1 m per 0.2 s), for the
+        /// systems that sample every tick.</summary>
+        public const float StillSpeed = 0.5f;
     }
 }

@@ -54,6 +54,8 @@ namespace TheWaningBorder.EditorTools
         sealed class Elite
         {
             public string name, dir, id;
+            /// <summary>The controller asset, when it is not dir + name (an Alanthor variant shares its Age 0 unit's).</summary>
+            public string ctrl;
             public string[] clips;
             public Func<Part[]> body, head, shield, back;
             public Func<int, Part[]> main, off;
@@ -235,7 +237,7 @@ namespace TheWaningBorder.EditorTools
         /// <summary>Hands each elite's rig to <paramref name="shoot"/> for its button picture.</summary>
         internal static void EliteIcons(Action<string, GameObject> shoot, StringBuilder log)
         {
-            foreach (var e in Elites().Concat(Civilians())) shoot(e.id, EliteRig(e, null, log));
+            foreach (var e in Elites().Concat(Civilians()).Concat(RaggedCivilians())) shoot(e.id, EliteRig(e, null, log));
         }
 
         internal static IEnumerable<string> ElitePrefabs() => Elites().Select(e => e.dir + e.name + ".prefab");
@@ -272,7 +274,7 @@ namespace TheWaningBorder.EditorTools
             for (int l = 2; l <= 3; l++) for (int b = 0; b <= 3; b++) list.Add(F(C, BowClips[2], 0.02f, l, b, b));
             Row("Temp/archery/variants_crossbowman.png", list.ToArray(), true);
             list.Clear();
-            for (int b = 0; b <= 3; b++) { list.Add(F(Y, YumiClips[3], 0.97f, 3, 0, b)); list.Add(F(Y, YumiClips[3], 0.05f, 3, 0, b)); }
+            for (int b = 0; b <= 3; b++) { list.Add(F(Y, BowClips[2], 0.02f, 3, 0, b)); list.Add(F(Y, BowClips[0], 0.5f, 3, 0, b)); }
             Row("Temp/archery/variants_yumi.png", list.ToArray(), true);
         }
 
@@ -290,6 +292,9 @@ namespace TheWaningBorder.EditorTools
             UnitGearIcons.Bake(go);
             return go;
         }
+
+        /// <summary>A row of objects, front only, framed for engines (SiegeKit).</summary>
+        internal static void RowShot(string png, Func<GameObject>[] make) => Row(png, make, true, 6.5f, 6.5f, 420);
 
         static void Row(string png, Func<GameObject>[] make, bool back, float pitchX = 1.75f, float height = 2.7f, int px = 260)
         {

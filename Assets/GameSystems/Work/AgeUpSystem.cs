@@ -122,6 +122,10 @@ namespace TheWaningBorder.Work
                 // Sanctuaries in place (docs/Design/Age_1_Runai.md §5.1).
                 TheWaningBorder.Entities.Sanctuary.ConvertMinesForCulture(em, faction, culture);
 
+                // 4a. Every Age 0 unit becomes its culture's own unit, at once
+                //     and in place (decision 121).
+                AgeUpUnitSwap.Convert(em, faction, culture);
+
                 // 4b. Runai: the full population cap at age-up (no Houses — the Hut
                 //     is the Waystation, docs/Design/Age_1_Runai.md §2).
                 if (culture == Cultures.Runai)

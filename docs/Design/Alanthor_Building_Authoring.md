@@ -309,7 +309,7 @@ Traps with Synty pieces (all seen in this project):
 
 - A Spearman is 2.0 m tall. Keep his prefab next to your work, always. It
   is the `prefab` field of
-  `Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Spearman/Spearman.asset`.
+  `Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Units/Spearman/Spearman.asset`.
 - Module: 2.5 m bays, 1.25 m halves, 1.0 m keep panels.
 - Wall panel height: 2.3 m (compound walls), 2.0 m (keep storeys; each tier
   is scaled a little lower than the one below).

@@ -316,6 +316,53 @@ auto-level systems stamp it on new buildings.
 
 ---
 
+## The units' panel: formations, skills, stances (2026-11-29)
+
+Selecting units shows the authored grid of **five columns** under the
+separator line: the **formations** on its top row and the **stances** on its
+bottom row (developer, 2026-11-18). **Above the separator** (developer,
+2026-11-29: "the abilities go above the separator line") are the selection's
+**automatic skills** (decision 122 in
+[Unification_Decisions](Unification_Decisions_2026-10-03.md)): one button per
+skill any selected unit of yours has. **A unit has at most three skills, so at
+most three buttons** (the three archery units have two each, all different:
+decision 123).
+
+- **Icon:** the icon of the research that grants the skill.
+- **Cooldown:** a dark dial sweeps over the button while the skill recharges,
+  with the seconds left under it (Reckless Attack counts swings instead). The
+  button is gold while the skill's effect is running.
+- **Automatic use:** a gold frame and an "AUTO" tag mean the unit uses the
+  skill by itself. This is the default for every skill. **Right-click** the
+  button to turn it off: the frame goes, the tag reads "OFF" and the icon
+  dims. Right-click again to turn it on. It applies to every selected unit
+  that has the skill; when only some have it on, the tag shows how many and a
+  right-click turns the rest on.
+- **Left-click** uses a cast skill now (Choreographed Volleys, War Horn, Full
+  Gallop, Ranging Shot), whether its automatic use is on or off.
+- **Full Gallop is one button.** The research gives a rider Galloping and the
+  sprint; the button sprints on a left-click, is gold while the rider gallops
+  or sprints, and its switch turns both off or on.
+- **Order and size:** a skill always comes in the same order, whatever else is
+  selected. **The buttons fill the whole area above the separator** (developer,
+  2026-11-29: "the icons should stretch to fill the entire upper portion of
+  the panel"): they are square and as large as their number allows, so one
+  unit type's three skills are three large buttons and a whole army's are
+  smaller. With more than five skills the **separator moves down one row** to
+  make room: the formations drop to the row directly above the stances
+  (developer, 2026-11-29). With the Shardroot's bearer selected the separator
+  stays put, because that row holds Enshrine and Drop.
+- **The highlighted unit:** with several unit types selected, a click on a
+  portrait of the selection roster highlights that type, and the panel then
+  shows **that type's skills only** (developer, 2026-11-29); the switch and a
+  cast then go to that type alone. A click on the highlighted portrait, or a
+  new selection, shows the whole selection's skills again. Formations and
+  stances always apply to the whole selection.
+
+Heroes' abilities are not in this grid; they stay on the spells bar
+([Heroes.md](Heroes.md) § 3). Code: `ActionsPanelPrefabBinder.Skills.cs`,
+`Abilities/UnitSkills/UnitSkills.cs`.
+
 ## The actions panel is a 4 x 4 grid, for every building (2026-11-18)
 
 Developer: "all buildings should preserve the 4x4 action grid." Selecting any

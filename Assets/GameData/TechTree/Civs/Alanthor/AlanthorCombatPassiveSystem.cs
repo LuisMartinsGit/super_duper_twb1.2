@@ -43,8 +43,11 @@ namespace TheWaningBorder.Abilities
             // The blow itself is spent at the damage site (CombatDamageHelper),
             // which zeroes Ready and the window; the speed it left behind is
             // taken off here, so every MoveSpeed write lives in one place.
-            foreach (var (fs, tgt, spd) in SystemAPI
-                .Query<RefRW<FirstStrike>, RefRO<Target>, RefRW<MoveSpeed>>())
+            // A unit whose Charge was switched off (UnitSkillSwitches) stays
+            // armed and never goes in.
+            var switches = SystemAPI.GetComponentLookup<UnitSkillSwitches>(true);
+            foreach (var (fs, tgt, spd, unit) in SystemAPI
+                .Query<RefRW<FirstStrike>, RefRO<Target>, RefRW<MoveSpeed>>().WithEntityAccess())
             {
                 var v = fs.ValueRO;
                 bool engaged = tgt.ValueRO.Value != Entity.Null;
@@ -60,7 +63,8 @@ namespace TheWaningBorder.Abilities
                         v.OutOfCombatTimer = 0f;
                     }
                 }
-                else if (v.Ready != 0 && engaged && v.SpeedBonus == 0f)
+                else if (v.Ready != 0 && engaged && v.SpeedBonus == 0f
+                         && UnitSkills.IsOn(switches, unit, UnitSkillId.Charge))
                 {
                     // Contact: the charge goes in.
                     v.WindowRemaining = v.WindowSeconds;
@@ -95,22 +99,7 @@ namespace TheWaningBorder.Abilities
                 sw.ValueRW = v;
             }
 
-            // Deploy Stakes: a plain refresh timer. Spending the stakes at the
-            // damage site sets CooldownRemaining; they re-plant when it runs out.
-            foreach (var st in SystemAPI.Query<RefRW<StakesState>>())
-            {
-                var v = st.ValueRO;
-                if (v.Ready == 0)
-                {
-                    v.CooldownRemaining -= dt;
-                    if (v.CooldownRemaining <= 0f)
-                    {
-                        v.CooldownRemaining = 0f;
-                        v.Ready = 1;
-                    }
-                    st.ValueRW = v;
-                }
-            }
+            // (Deploy Stakes is planted and triggered by StakeTrapSystem.)
 
             // ---- Swordsman: the parry's rest, the opening a reckless swing leaves ----
             foreach (var pr in SystemAPI.Query<RefRW<ParryState>>())

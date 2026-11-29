@@ -10,7 +10,10 @@
 //            the horse's state)
 //   Level    the Outrider's armour follows the Royal Stable 1 / 2 / 3
 //   Lance    Stone / Iron / Veilstone Lances (Lexor: the Garrison's weapon techs)
-//   Barding  Iron / Chain / Plate Barding (Lexor: always the gold)
+//   Barding  Iron / Chain / Plate Barding (Lexor: always the gold): since
+//            2026-11-26 a CAPARISON in the player's colour, its trim leather,
+//            iron, brass then gold (developer: "strapping shields to the horse
+//            and calling it armor is strange")
 //
 //   Waning Border > Art > Units > Render Cavalry   (Temp/cavalry/)
 
@@ -69,7 +72,7 @@ namespace TheWaningBorder.EditorTools
                 head = l => l switch
                 {
                     1 => new[] { new Part { prefab = KAtt + "Soldier_01.prefab", scale = 1.06f, move = new Vector3(0f, 0.065f, 0.03f) } },
-                    2 => new[] { Jingasa(false) },
+                    2 => new[] { Jingasa(1) },
                     _ => new[] { Samurai("Helmet_03"), Crest("Helmet_03", 0.02f) },
                 },
                 lance = t => new[] { Armed(J + "Weapons/J_SM_Wep_Spear_02.prefab", t, 0.95f, 0.7f) }, lances = 4, lanceTechs = LanceTechs,
@@ -79,10 +82,12 @@ namespace TheWaningBorder.EditorTools
             {
                 name = "Cataphract", id = "Alanthor_Cataphract", dir = StableUnits + "Cataphract/", ladder = "Alanthor_RoyalStable",
                 coat = "BlackBlack", gallop = "Rig_Left_Lead_Canter_RootMotion", levels = 1, hold = true,
-                body = l => new[] { Body(Samurai1, Zone.Torso | Zone.Head | Zone.UpperArm | Zone.ForeArm | Zone.Thigh), Body(Samurai3, Zone.Shin), Gilded(Shells(RSoldier, RomanShoulders)) },
-                head = l => new[] { Gilded(Roman("Helmet_05")), Mask("2") },
-                lance = t => new[] { Armed(J + "Weapons/J_SM_Wep_Spear_01.prefab", t, 1.2f, 0.9f) }, lances = 4, lanceTechs = LanceTechs,
-                shield = () => new[] { new Part { prefab = K + "Weapons/K_SM_Wep_Shield_02.prefab" } },
+                // A heavy knight (developer, 2026-11-26): the knights' plate, the
+                // samurai's great pauldrons gilded over it, the knights' great
+                // helm; a naginata, no shield.
+                body = l => new[] { Body(KSoldier, Zone.All), Gilded(Shells(Samurai3, SamuraiShoulders)) },
+                head = l => new[] { new Part { prefab = KAtt + "Soldier_01.prefab", scale = 1.06f, move = new Vector3(0f, 0.065f, 0.03f) } },
+                lance = t => new[] { Armed(J + "Weapons/J_SM_Wep_Spear_04.prefab", t, 1.25f, 0.9f) }, lances = 4, lanceTechs = LanceTechs,
                 back = Cape, bardFrom = 1, bardTo = 4, bardLadder = true,
             },
             new Mount
@@ -260,35 +265,42 @@ namespace TheWaningBorder.EditorTools
             On("Back_Back", KAtt + "King_Cape_01.prefab", new Vector3(0f, 2.17f, -0.62f), new Vector3(66f, 0f, 0f), 0.95f, (c, p) => Cloth(Mathf.Lerp(0.6f, 0.9f, V(c)))),
         };
 
-        /// <summary>1 leather, 2 iron, 3 chain with brass, 4 gilded plate.</summary>
+        // The caparison's cloths (Fantasy Kingdom hanging rugs, 1 x 1.2 m, hung
+        // from their top edge) and where they hang, in the horse's rest space.
+        const string Drape = K + "Props/K_SM_Prop_Rug_03_Draped_02.prefab";
+        const string Peytral = K + "Props/K_SM_Prop_Rug_06_Draped_01.prefab";
+        static float DrapeX = 0.44f, DrapeY = 1.52f, DrapeZ = 0.4f, DrapeScale = 0.92f;
+        static float PeytralY = 1.6f, PeytralZ = 1.08f, PeytralScale = 0.72f;
+
+        /// <summary>The barding tier as a caparison: the cloth in the player's
+        /// colour, its trim 1 leather, 2 iron, 3 brass, 4 gold.</summary>
         static Part[] Barding(int tier)
         {
-            Func<Color32, Vector3, (Role, Color32)?> metal = (c, p) =>
+            Func<Color32, Vector3, (Role, Color32)?> cloth = (c, p) =>
             {
-                float v = Mathf.Lerp(0.6f, 1f, V(c));
-                if (IsRole(c, Role.Cloth)) return Cloth(0.85f);
+                Color.RGBToHSV(c, out float h, out float s, out float v);
+                float k = Mathf.Lerp(0.6f, 1f, v);
+                bool trim = s < 0.25f || v < 0.3f || IsRole(c, Role.Gold);
+                if (!trim) return Cloth(Mathf.Lerp(0.55f, 0.92f, v));
                 switch (tier)
                 {
-                    case 1: return (Role.Matte, new Color32((byte)(124 * v), (byte)(84 * v), (byte)(54 * v), 255));
-                    case 2: return (Role.Steel, new Color32((byte)(150 * v), (byte)(156 * v), (byte)(168 * v), 255));
-                    case 3: return IsRole(c, Role.Gold) ? (Role.Brass, new Color32((byte)(206 * v), (byte)(150 * v), (byte)(82 * v), 255)) : (Role.Steel, new Color32((byte)(96 * v), (byte)(102 * v), (byte)(116 * v), 255));
-                    default: return (Role.Gold, new Color32((byte)(250 * v), (byte)(188 * v), (byte)(84 * v), 255));
+                    case 1: return (Role.Matte, new Color32((byte)(124 * k), (byte)(84 * k), (byte)(54 * k), 255));
+                    case 2: return (Role.Steel, new Color32((byte)(150 * k), (byte)(156 * k), (byte)(168 * k), 255));
+                    case 3: return (Role.Brass, new Color32((byte)(206 * k), (byte)(150 * k), (byte)(82 * k), 255));
+                    default: return (Role.Gold, new Color32((byte)(250 * k), (byte)(188 * k), (byte)(84 * k), 255));
                 }
             };
-            Func<Color32, Vector3, (Role, Color32)?> field = (c, p) => IsRole(c, Role.Gold) ? metal(c, p) : tier >= 3 && V(c) > 0.45f ? Cloth(0.8f) : metal(c, p);
             var list = new List<Part>
             {
-                // Chest plate and face plate.
-                On("Back_Forward", K + "Weapons/K_SM_Wep_Shield_03.prefab", new Vector3(0f, 1.6f, 1.17f), new Vector3(4f, 0f, 0f), 0.95f, field),
-                On("Head", K + "Weapons/K_SM_Wep_Shield_04.prefab", new Vector3(0f, 2.56f, 2.1f), new Vector3(-38f, 0f, 0f), 0.46f, metal),
+                // Across the chest.
+                On("Back_Forward", Peytral, new Vector3(0f, PeytralY, PeytralZ), Vector3.zero, PeytralScale, cloth),
             };
-            if (tier >= 2)
-                foreach (int s in new[] { -1, 1 })
-                {
-                    // Flank plates: the scutum laid along the shoulder and the haunch.
-                    list.Add(On("Back_Forward", R + "Weapons/R_SM_Wep_Shield_04.prefab", new Vector3(0.5f * s, 1.66f, 0.62f), new Vector3(0f, 90f * s, 0f), 0.72f, field, RMat));
-                    list.Add(On("Back_Back", R + "Weapons/R_SM_Wep_Shield_04.prefab", new Vector3(0.5f * s, 1.72f, -0.62f), new Vector3(0f, 90f * s, 0f), 0.72f, field, RMat));
-                }
+            foreach (int s in new[] { -1, 1 })
+            {
+                // Down each flank, fore and hind.
+                list.Add(On("Back_Forward", Drape, new Vector3(DrapeX * s, DrapeY, DrapeZ), new Vector3(0f, 90f * s, 0f), DrapeScale, cloth));
+                list.Add(On("Back_Back", Drape, new Vector3(DrapeX * s, DrapeY, -DrapeZ), new Vector3(0f, 90f * s, 0f), DrapeScale, cloth));
+            }
             return list.ToArray();
         }
 
@@ -447,6 +459,16 @@ namespace TheWaningBorder.EditorTools
 
         internal static void AuthorCavalry()
         {
+            // Drape placement without a recompile: Temp/cavalry/tune.txt,
+            // "drape x y z scale" / "peytral y z scale".
+            if (File.Exists("Temp/cavalry/tune.txt"))
+                foreach (var raw in File.ReadAllLines("Temp/cavalry/tune.txt"))
+                {
+                    var q = raw.Trim().Split(' ');
+                    float F(int k) => float.Parse(q[k], System.Globalization.CultureInfo.InvariantCulture);
+                    if (q[0] == "drape" && q.Length >= 5) { DrapeX = F(1); DrapeY = F(2); DrapeZ = F(3); DrapeScale = F(4); }
+                    if (q[0] == "peytral" && q.Length >= 4) { PeytralY = F(1); PeytralZ = F(2); PeytralScale = F(3); }
+                }
             Directory.CreateDirectory("Temp/cavalry");
             var log = new StringBuilder();
             var riderC = RiderController(log);

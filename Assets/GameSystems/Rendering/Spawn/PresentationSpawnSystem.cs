@@ -107,7 +107,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
     /// <summary>
     /// <summary>
     /// Asset-pack character prefabs — and our unit prefab VARIANTS of them
-    /// (Litharch/Scholar/Sentinel/Berserker/... are variants of ExplosiveLLC
+    /// (Litharch/Scholar/Berserker/... are variants of ExplosiveLLC
     /// Warrior characters) — inherit the pack's demo player-controller stack:
     /// WarriorAnimsFREE input/movement scripts that poll unbound input axes
     /// ("Input Button Attack is not setup" spam) and SuperCharacterController
@@ -349,6 +349,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         double t0 = UnityEngine.Time.realtimeSinceStartupAsDouble;
         CleanupDestroyedEntities();
         DrainFactionRefreshes();
+        DrainViewRebuilds();
         SpawnMissingVisuals();
         PumpPendingReclads();
         SyncTransforms();
@@ -705,13 +706,9 @@ public partial class PresentationSpawnSystem : MonoBehaviour
                 // (SwordsmanSyntyAuthor, 2026-11-13).
                 // 202 Archer: no procedural case - its SO prefab is the Synty
                 // kit (ArcheryKit).
-                case 346: authored = TheWaningBorder.Rendering.NoblemanVisual.Build(entity.Index + 346); break;
-                case 347: authored = TheWaningBorder.Rendering.BatteringRamVisual.Build(entity.Index + 347); break;
-                case 348: authored = TheWaningBorder.Rendering.TrebuchetVisual.Build(entity.Index + 348); break;
-                // The Ballista — mobile and wall-mounted — is procedural
-                // (2026-09-29); it used to render as the Hunter's human model.
-                case TheWaningBorder.Entities.Ballista.PresentationID:
-                    authored = TheWaningBorder.Rendering.BallistaVisual.Build(entity.Index + 385); break;
+                // 347 Ram, 420 Catapult, 433 Trebuchet, 385 wall Ballista: their
+                // SO prefabs are SiegeKit's Synty engines (2026-11-26); the
+                // procedural placeholders are gone.
                 // The emplacement PLATFORMS. Their engines are separate
                 // entities and reuse the mobile Ballista / Trebuchet art
                 // (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet

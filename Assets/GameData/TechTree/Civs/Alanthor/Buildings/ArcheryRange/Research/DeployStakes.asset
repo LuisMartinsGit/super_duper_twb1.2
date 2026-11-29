@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deploy Stakes
   role: Military
   effect: 
-  desc: "Crossbowman skill: the first cavalry charge against him lands at half damage and pays 50% of what it dealt back into the horse. Re-plants after 20 s."
+  desc: "Longbowman skill: after 2 s standing still he plants a stake in front of himself, so a line of longbowmen has stakes between its ranks. An enemy unit that walks onto a stake is hurt, the faster it moves the more. He pulls it up when he walks off."
   researchAt: ArcheryRange
   minBuildingLevel: 2
   researchTime: 40
@@ -33,4 +33,20 @@ MonoBehaviour:
     meleeDamageAdd: 0
     rangedDamageAdd: 0
     archerRangeMult: 0
-  effectsList: []
+  effectsList:
+  - Target: "passive"
+    Stat: StakesStillSeconds
+    Op: Set
+    Value: 2
+  - Target: "passive"
+    Stat: StakesDamagePerSpeed
+    Op: Set
+    Value: 3
+  - Target: "passive"
+    Stat: StakesRadius
+    Op: Set
+    Value: 1.2
+  - Target: "passive"
+    Stat: StakesForward
+    Op: Set
+    Value: 1.5

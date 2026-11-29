@@ -16,12 +16,12 @@ MonoBehaviour:
   displayName: Pavise
   role: Military
   effect: 
-  desc: "Crossbowman skill: after 3 s standing still, +3 ranged armour. (Mechanic coming in the next build.)"
+  desc: "Crossbowman skill: after 3 s standing still he is behind his pavise: +3 armour against ranged attacks until he moves."
   researchAt: ArcheryRange
   minBuildingLevel: 3
   researchTime: 50
   prerequisites:
-  - DeployStakes
+  - ChargedShot
   culture: Alanthor
   cost:
     Supplies: 300
@@ -34,4 +34,12 @@ MonoBehaviour:
     meleeDamageAdd: 0
     rangedDamageAdd: 0
     archerRangeMult: 0
-  effectsList: []
+  effectsList:
+  - Target: "passive"
+    Stat: PaviseStillSeconds
+    Op: Set
+    Value: 3
+  - Target: "passive"
+    Stat: PaviseRangedArmor
+    Op: Set
+    Value: 3

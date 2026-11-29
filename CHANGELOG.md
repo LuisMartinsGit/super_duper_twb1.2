@@ -11,6 +11,33 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.99] — 2026-11-29
+
+### Unit skills on the panel (2026-11-29)
+- **Skills are buttons.** Every skill a soldier uses by itself (Charge, Shield Wall, Parry, Volleys, War Horn and the rest) is a button on the units' panel, above the separator line, with its cooldown. A unit shows at most three.
+- **Automatic use has a switch.** A gold frame and "AUTO" mean the unit uses the skill by itself, which is the default. Right-click a skill to switch that off or on for the selected units; left-click a cast skill to use it now.
+- **Skills cast themselves.** Choreographed Volleys, War Horn, the Full Gallop sprint and Ranging Shot are now used by your units on their own. One cast puts every unit it reaches on the same cooldown.
+- **Highlight a unit type.** With several unit types selected, click a portrait in the selection roster to see that type's skills alone; click it again for all of them.
+
+### Archers, crossbowmen, longbowmen (2026-11-29)
+- **Two skills each, all different.** Archer: Double Shot and Arrow Shower. Crossbowman: Charged Shot and Pavise. Longbowman: Deploy Stakes and Choreographed Volleys. Each research now gives its skill to that unit only.
+- **Double Shot** (Archer): every fifth shot looses a second arrow at another enemy in range.
+- **Arrow Shower** (Archer): 10 arrows over 5 s on the patch round his target, each landing past armour. 50 s cooldown.
+- **Charged Shot** (Crossbowman, new research): every 15 s one shot takes twice as long, hits 30% harder and passes through up to 3 enemies in a line.
+- **Pavise** (Crossbowman): after 3 s standing still, +3 armour against ranged attacks until he moves.
+- **Deploy Stakes** (Longbowman): standing still, he plants a real stake in front of himself. An enemy unit that walks onto a stake is hurt, the faster it moves the more. The old hidden effect against charges is gone.
+
+### Cavalry (2026-11-29)
+- **A gallop is short.** Galloping now lasts 3 s at most and ends after trampling 3 units; the rider has to ride up to it again.
+- **Spearmen stop a gallop.** Spearmen and Militia are never trampled. A galloping rider that reaches one stops galloping, no longer passes through, and takes ten times its own trample damage.
+
+### For testers
+- **Unit Sandbox: Research tab.** Tick any technology on or off for a faction. Switching one off rebuilds the board.
+- **Unit Sandbox lists.** Units and buildings are listed by their in-game names, and pieces the game makes by itself or units nothing trains have groups of their own.
+
+### Not compatible
+- Saved games and replays from 0.0.98 do not load, and 0.0.98 cannot join a 0.0.99 multiplayer match.
+
 ## [0.0.98] — 2026-11-26
 
 ### Faster large matches (2026-11-26)

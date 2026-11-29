@@ -581,6 +581,10 @@ namespace TheWaningBorder.Combat
             // A troop on a wall-walk carries more armour — judged where the
             // shot LANDS (docs/Design/Combat_Pacing.md § Fighting from a wall-walk).
             defenseValue += CombatDamageHelper.WallTopArmorBonus(em, targetEntity, defenseValue);
+            // An Arrow Shower's arrows: "units hit lose their armour against them".
+            if (projectileEntity != Entity.Null && em.Exists(projectileEntity)
+                && em.HasComponent<TheWaningBorder.Abilities.IgnoresArmorShot>(projectileEntity))
+                defenseValue = 0;
 
             // Veilstone debuff on defender (takes more damage from projectiles)
             float borderMod = 1.0f;

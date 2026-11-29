@@ -72,6 +72,11 @@ namespace TheWaningBorder.Entities
             r["Longbowman"]  = new UnitRecipe(Longbowman.Create, Longbowman.Create, UnitClass.Ranged, 205);
             r["Scout"]       = new UnitRecipe(Scout.Create, Scout.Create, UnitClass.Scout, 206);
             r["Litharch"]    = new UnitRecipe(Litharch.Create, Litharch.Create, UnitClass.Support, 207);
+            // Alanthor's own Age 0 units (decision 121): own SOs, the Age 0 bodies.
+            r[AlanthorWorker.Id]   = new UnitRecipe(AlanthorWorker.Create, AlanthorWorker.Create, UnitClass.Economy, AlanthorWorker.PresentationID);
+            r[AlanthorScout.Id]    = new UnitRecipe(AlanthorScout.Create, AlanthorScout.Create, UnitClass.Scout, AlanthorScout.PresentationID);
+            r[AlanthorSpearman.Id] = new UnitRecipe(AlanthorSpearman.Create, AlanthorSpearman.Create, UnitClass.Melee, AlanthorSpearman.PresentationID);
+            r[AlanthorLitharch.Id] = new UnitRecipe(AlanthorLitharch.Create, AlanthorLitharch.Create, UnitClass.Support, AlanthorLitharch.PresentationID);
 
             var berserker = new UnitRecipe(Berserker.Create, Berserker.Create, UnitClass.Melee, 210);
             r["Berserker"] = r["Feraldis_Berserker"] = berserker;
@@ -115,7 +120,6 @@ namespace TheWaningBorder.Entities
             r["Runai_BazaarWagon"] = new UnitRecipe(BazaarWagon.Create, BazaarWagon.Create, UnitClass.Economy, BazaarWagon.PresentationID);
 
             // Alanthor culture units
-            r["Alanthor_Sentinel"]    = new UnitRecipe(Sentinel.Create, Sentinel.Create, UnitClass.Melee, 334);
             r["Alanthor_Crossbowman"] = new UnitRecipe(AlanthorCrossbowman.Create, AlanthorCrossbowman.Create, UnitClass.Ranged, 335);
             // Garrison Lv 1 line infantry (canonical id; the bare "Swordsman"
             // id was retired — see the fallback note above).
@@ -123,17 +127,10 @@ namespace TheWaningBorder.Entities
             r["Alanthor_Longbowman"]  = new UnitRecipe(Longbowman.Create, Longbowman.Create, UnitClass.Ranged, 205);
             r["Alanthor_Cataphract"]  = new UnitRecipe(Cataphract.Create, Cataphract.Create, UnitClass.Melee, 336);
             r["Alanthor_Outrider"]    = new UnitRecipe(Outrider.Create, Outrider.Create, UnitClass.Melee, Outrider.PresentationID);
-            // Siege Yard bolt-thrower: single-target flat bolt, +30 vs Building.
-            var ballista              = new UnitRecipe(Ballista.Create, Ballista.Create, UnitClass.Siege, Ballista.PresentationID);
-            // Ballista and Catapult are SEPARATE units as of 2026-08-27 — the
-            // Siege Yard trains all four of Ballista / Battering Ram / Catapult /
-            // Trebuchet. The Catapult is no longer an alias of the Ballista.
-            // NOTE the class is AlanthorCatapult: plain `Catapult` is the RUNAI
+            // The ballista is a wall engine only (EmplacedBallista, spawned by
+            // EmplacementCrewSystem; the mobile one was cut 2026-11-26). NOTE the class is AlanthorCatapult: plain `Catapult` is the RUNAI
             // catapult. Same player-facing word, different entity, stats and prefab.
-            r["Alanthor_Ballista"] = ballista;
             r["Alanthor_Catapult"] = new UnitRecipe(AlanthorCatapult.Create, AlanthorCatapult.Create, UnitClass.Siege, 420);
-            // Garrison Lv 2 elite duelist infantry (calculator 2026-08).
-            r["Alanthor_Nobleman"]    = new UnitRecipe(Nobleman.Create, Nobleman.Create, UnitClass.Melee, 346);
             // Siege Yard Lv 2/3 additions (calculator 2026-08): anti-building
             // ram + long-range trebuchet round out the Alanthor siege line.
             r["Alanthor_BatteringRam"] = new UnitRecipe(BatteringRam.Create, BatteringRam.Create, UnitClass.Siege, 347);

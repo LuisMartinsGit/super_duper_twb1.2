@@ -1640,6 +1640,14 @@ namespace TheWaningBorder.Multiplayer
                     if (LogCommands) TWBLog.Log($"[Lockstep] Executed SetStance {cmd.TargetEntityId} from player {cmd.PlayerIndex}");
                     break;
 
+                case LockstepCommandType.SetSkillAutoCast:
+                    // TargetEntityId: UnitSkillId in the low byte, on in bit 8.
+                    CommandRouter.SkillAutoCastDirect(em, entity,
+                        (TheWaningBorder.Abilities.UnitSkillId)(byte)(cmd.TargetEntityId & 0xFF),
+                        (cmd.TargetEntityId & 0x100) != 0);
+                    if (LogCommands) TWBLog.Log($"[Lockstep] Executed SetSkillAutoCast {cmd.TargetEntityId} from player {cmd.PlayerIndex}");
+                    break;
+
                 case LockstepCommandType.BuildingAttack:
                     // TargetEntityId 0 = clear (Stop). A target id that no
                     // longer resolves also clears — same answer on every peer.

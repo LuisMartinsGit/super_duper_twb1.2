@@ -281,7 +281,7 @@ table only says where the unit lives and what is special about it in code.
 |-----------|------------|----|-------|
 | Worker | Shelter / Fortress | `Age0/Buildings/Fortress/Units/Worker/` | Builds |
 | Scout | Shelter / Fortress | `Age0/Buildings/Fortress/Units/Scout/` | Starts unarmed; Armed Scouts sets its damage for existing and newly trained Scouts |
-| Spearman | Barracks | `Age0/Buildings/Barracks/Units/Spearman/` | The Age 0 line infantry. Age 0 is melee-only: there is no Age 0 Archer or Swordsman |
+| Militia (`Spearman`) | Barracks | `Age0/Buildings/Barracks/Units/Militia/` | The Age 0 line infantry. Age 0 is melee-only: there is no Age 0 Archer or Swordsman |
 | Litharch | Temple of Ridan | `Age0/Buildings/TempleOfRidan/Units/Litharch/` | Healer (the Shrine of Ridan is gone) |
 
 **Starting army** (`PlayerSpawnSystem`): 3 Workers, 5 Spearmen and 1 Scout
@@ -305,8 +305,7 @@ unit SO's `minBuildingLevel`.
 | Unit (id) | Trained at | Level gate | Weight tag |
 |-----------|------------|------------|------------|
 | Swordsman (`Alanthor_Swordsman`) | Garrison (the Barracks renamed) | L1 | Heavy |
-| Nobleman (`Alanthor_Nobleman`) | Garrison | L2 | Heavy |
-| Sentinel (`Alanthor_Sentinel`) | Garrison | L3 | Heavy |
+| Spearman (`Alanthor_Spearman`) | Garrison | none | Light |
 | Archer (`Alanthor_Archer`) | Archery Range | none | Light |
 | Crossbowman (`Alanthor_Crossbowman`) | Archery Range | L2 | Light |
 | Longbowman (`Alanthor_Longbowman`) | Archery Range | L3 | Light |
@@ -2182,11 +2181,30 @@ matchup used to mean editing C# and recompiling.
 
 | Piece | Where |
 |-------|-------|
-| Palette, live resync, result readout | `Presentation/UI/HUD/SandboxPanel.cs` |
+| Palette, live resync, result readout, Research tab | `Presentation/UI/Ingame/SandboxPanel.cs` |
 | Scenario hook (mounts the panel, spawns nothing) | `ScenarioSetup.SpawnSandbox` |
 | Click suppression while armed / hovering | `RTSInputManager.ShouldIgnoreWorldClick` |
 | Bottom-band HUD reservation | `GameUIManager.ReservedBottomScreenHeight` |
 | Influence erase (added for the brush) | `PlayerInfluenceMap.Erase` |
+
+### Research tab (2026-11-29)
+Every technology in the catalog, grouped by the building that researches it
+(culture-gated ones under "<building> - <culture>", the monument ruin buffs in
+a group of their own), with a tick per technology for the faction picked at the
+top. Prerequisites, level gates and costs are ignored - it is a test switch.
+
+- **ON** calls `FactionResearchState.CompleteResearch`, the same event a
+  finished research fires, so the faction's units already on the board get it.
+  Units placed afterwards get everything researched too: `Spawn` runs
+  `TechEffectSystem.ApplyCompletedTechEffects`, as `TrainingSystem` does.
+- **OFF** has no un-apply in the game (research is permanent), so it calls
+  `FactionResearchState.RevokeResearch` (test tools only) and **rebuilds the
+  board** through `RespawnAll` - every recorded placement comes back without
+  the technology, at full health and at its placed position.
+- **All listed ON / OFF** act on the rows the filter shows.
+
+Check it without a mouse: `Waning Border > Debug > Sandbox: Research Tab
+Self-Test`.
 
 ### Placing
 Two palette tabs, **Units** and **Buildings**. Pick an entry, pick a faction,
@@ -2206,20 +2224,24 @@ entity whose faction has no bank trips every system that reads one.
 
 ### Grouping
 The list is collapsed into one foldout per TechTree branch — **Age 0**,
-**Alanthor**, **Runai**, **Feraldis**, **Sects**, **The Curse**, **Other** —
-so the full roster is never dumped at once. Typing in the filter box expands
+**Alanthor**, **Runai**, **Feraldis**, **Sects**, **The Curse** — plus two
+that keep what a player never trains or places out of the real roster
+(2026-11-29): **Parts (made by the game)** (wall and palisade sections, gates
+and wall towers, the engine an emplacement mounts, the Healing Ward) and
+**Not in the game (no trainer)** (units no building's `trains[]` lists —
+derived, so a unit leaves it the day something trains it). An empty group is
+not drawn, so an Age 0 + Alanthor build shows no Runai or Feraldis header.
+Rows read **"Name  (id)"** — the name the game shows, then the id the
+factories use (the Militia is `Spearman`) — are sorted by name, and the filter
+matches either. Typing in the filter box expands
 every group with a hit; clearing it collapses back.
 
-Grouping reads **ids**, which are the runtime taxonomy ("the roster is
-culture-gated by id prefix at runtime"), mirroring the same rules
-`EntityExtractors.GetRequiredCultureForUnit` / `GetRequiredCulture` already
-ship — including their prefix-less exceptions (`Ledger` / `King Lexor` are
-Alanthor, `ThessarasBazaar` is Runai, `Mine` / `VeilstoneMine` and `FiendstoneKeep` are
-universal). Sect content is all prefixed: units `Sect_<Unit>`, chapels
-`Chapel_<SectId>`, and the five sect **buildings** `Sect_Reliquary` /
-`Sect_Stonehold` / `Sect_Veilworks` / `Sect_MendingHall` / `Sect_MusterYard` —
-their folder names drop the prefix, their ids do not. The **Other** bucket is
-the catch-all, so nothing is ever silently hidden.
+Culture comes from the **id prefix**, as it does at runtime (`Alanthor_`,
+`Runai_`, `Feraldis_`, `Sect_`; the Sect of Renewal's works are `Renewal_`).
+The prefix-less exceptions are `King Lexor`, `ArcheryRange` and
+`VaultOfAlmierra` (Alanthor); everything else without a prefix — the Mine and
+Veilstone Mine included — is Age 0. Nothing is hidden: what is not roster
+sits in the two groups above.
 
 ### Editing stats without leaving play mode
 `TechCatalog.TryGetUnit` / `TryGetBuilding` call `so.ApplyTo(cached)` on

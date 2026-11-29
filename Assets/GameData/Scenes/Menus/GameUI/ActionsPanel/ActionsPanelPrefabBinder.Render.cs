@@ -157,8 +157,18 @@ namespace TheWaningBorder.UI.Ingame
 
             SetGrid(GridMode.Authored);
             HideWorkerOnlyRow();
+            // The selection's automatic skills, in their strip above the
+            // separator (ActionsPanelPrefabBinder.Skills.cs). A selection
+            // with more than one row of them LOWERS the separator a row: the
+            // formations drop to the middle row, right above the stances, and
+            // the strip gains the room (SetSeparatorLowered).
+            CollectSkills(em, sel);
+            bool lowered = SkillsNeedLoweredSeparator(em, sel);
+            SetSeparatorLowered(lowered);
+            int first = lowered ? Cols : 0;
             int current = (int)TheWaningBorder.Input.FormationInput.CurrentShape;
-            int count = Mathf.Min(4, _slots.Length);
+            int count = Mathf.Min(4, _slots.Length - first);
+            for (int i = 0; i < _slots.Length; i++) BlankSlot(_slots[i]);
             for (int i = 0; i < count; i++)
             {
                 var shape = (FormationShape)i;
@@ -170,23 +180,22 @@ namespace TheWaningBorder.UI.Ingame
                     Enabled = true,
                     CanAfford = true,
                 };
-                FillSlot(_slots[i], b, Category.Military, null, () =>
+                FillSlot(_slots[first + i], b, Category.Military, null, () =>
                 {
                     TheWaningBorder.Input.FormationInput.RequestShape(shape);
                     _timer = RefreshInterval;   // repaint the highlight now
                 }, em);
 
                 if (i == current)
-                    foreach (var img in _slots[i].TintBg) img.color = GameUIKit.BarGold;
+                    foreach (var img in _slots[first + i].TintBg) img.color = GameUIKit.BarGold;
             }
-            // BlankSlot, not ClearSlot: a cleared cell is inactive and the
-            // GridLayoutGroup would slide the stances up beside the
-            // formations; blanks keep formations on the top row and the
-            // stances on the bottom one.
-            for (int i = count; i < _slots.Length; i++) BlankSlot(_slots[i]);
+            // (Every other cell was blanked above - BlankSlot, not ClearSlot:
+            // a cleared cell is inactive and the GridLayoutGroup would slide
+            // the stances up beside the formations.)
 
             RenderStances(em, sel);
             RenderEnshrine(em, sel);
+            RenderSkills(em);
             return count;
         }
 

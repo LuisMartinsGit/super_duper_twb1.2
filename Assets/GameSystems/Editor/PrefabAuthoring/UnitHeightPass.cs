@@ -28,7 +28,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
     public static class UnitHeightPass
     {
         const string Report = "Temp/unit-heights.txt";
-        const string Reference = "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Spearman/Spearman.prefab";
+        const string Reference = "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Militia/Militia.prefab";
 
         [MenuItem("Waning Border/Art/Scale/Units: Body Heights - Measure")]
         public static void MeasureOnly() => Run(false);

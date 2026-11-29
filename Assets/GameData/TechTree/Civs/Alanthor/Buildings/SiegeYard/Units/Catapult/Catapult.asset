@@ -41,6 +41,7 @@ MonoBehaviour:
   populationCost: 5
   minBuildingLevel: 2
   buildSpeed: 0
+  repairSpeed: 0
   gatheringSpeed: 0
   healsPerSecond: 0
   healRange: 0
@@ -53,6 +54,7 @@ MonoBehaviour:
   bonusVsTags:
   - vsTag: Building
     amount: 10
+  torchDamage: 0
   preferTargets:
   - Massed
   abilities: []

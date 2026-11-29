@@ -55,6 +55,6 @@ MonoBehaviour:
   torchDamage: 5
   preferTargets: []
   abilities: []
-  prefab: {fileID: 5985501533399917541, guid: dceefac1b3193eb46b2a6b2924d6d5eb, type: 3}
+  prefab: {fileID: 2153562721081592898, guid: 8a68d2688b872064e9542c02d6a53e39, type: 3}
   presentationId: 200
   animatorController: {fileID: 9100000, guid: a17c0de1000000000000000000000100, type: 2}

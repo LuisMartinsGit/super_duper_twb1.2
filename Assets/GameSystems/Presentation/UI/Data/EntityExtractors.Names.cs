@@ -296,18 +296,11 @@ namespace TheWaningBorder.UI.Data
         public static string GetUnitDisplayName(string unitId) =>
             string.IsNullOrEmpty(unitId) ? "" : ResolveUnitDisplayName(unitId);
 
-        /// <summary>
-        /// The unit SO "Spearman" is the MILITIA until its faction has a
-        /// culture (the SO's display name), and the Spearman from then on
-        /// (developer, 2026-11-13) - the same unit, as the Shelter is the
-        /// Fortress.
-        /// </summary>
-        public const string AgedSpearmanName = "Spearman";
-
-        /// <summary>A unit's display name for a faction of <paramref name="culture"/>.</summary>
+        /// <summary>A unit's display name for a faction of <paramref name="culture"/>:
+        /// its SO's. (The Militia and the Spearman are two units since decision
+        /// 121; the SO "Spearman" is always the Militia.)</summary>
         public static string UnitNameFor(string unitId, byte culture)
         {
-            if (unitId == "Spearman" && culture != Cultures.None) return AgedSpearmanName;
             if (TechCatalog.TryGetUnit(unitId, out var udef) && !string.IsNullOrEmpty(udef.name))
                 return udef.name;
             return unitId;
@@ -315,11 +308,6 @@ namespace TheWaningBorder.UI.Data
 
         private static string ResolveUnitDisplayName(string unitId)
         {
-            // UI that only has an id is the local player's (queue chips,
-            // notices, tooltips): name the unit as their faction has it.
-            if (unitId == "Spearman"
-                && FactionColors.GetFactionCulture(GameSettings.LocalPlayerFaction) != 0)
-                return AgedSpearmanName;
             if (TechCatalog.TryGetUnit(unitId, out var udef)
                 && !string.IsNullOrEmpty(udef.name))
                 return udef.name;
@@ -431,14 +419,6 @@ namespace TheWaningBorder.UI.Data
             if (em.HasComponent<PresentationId>(entity))
             {
                 int pid = em.GetComponentData<PresentationId>(entity).Id;
-                // 368 = the "Spearman" SO: Militia before a culture, Spearman after.
-                if (pid == 368)
-                {
-                    byte culture = em.HasComponent<FactionTag>(entity)
-                        ? (byte)FactionColors.GetFactionCulture(em.GetComponentData<FactionTag>(entity).Value)
-                        : Cultures.None;
-                    return UnitNameFor("Spearman", culture);
-                }
                 string name = GetUnitNameByPresentationId(pid);
                 if (name != null) return name;
             }
@@ -491,6 +471,12 @@ namespace TheWaningBorder.UI.Data
                 205 => "Longbowman",
                 206 => "Scout",
                 207 => "Litharch",
+                368 => "Militia",
+                // Alanthor's own Age 0 units (decision 121)
+                600 => "Worker",
+                601 => "Scout",
+                602 => "Litharch",
+                603 => "Spearman",
                 210 => "Berserker",
                 // Veilstone units
                 320 => "Crystalling",
@@ -502,7 +488,6 @@ namespace TheWaningBorder.UI.Data
                 332 => "Raider",
                 333 => "Catapult",
                 // Alanthor culture units
-                334 => "Sentinel",
                 // 405 is shared by Tinker and Caravan — PresentationId picks
                 // the VISUAL, not the identity. That pair can only be told
                 // apart by the DisplayName stamped at creation; this table is
@@ -511,7 +496,6 @@ namespace TheWaningBorder.UI.Data
                 335 => "Crossbowman",
                 336 => "Cataphract",
                 337 => "Ballista",
-                346 => "Nobleman",
                 347 => "Battering Ram",
                 348 => "Trebuchet",
                 349 => "Outrider",

@@ -26,5 +26,32 @@ namespace TheWaningBorder.Abilities
             c.Set(slot, 0f);
             em.SetComponentData(caster, c);
         }
+
+        /// <summary>
+        /// A unit that a group skill reached shares its cooldown (2026-11-29):
+        /// when <paramref name="unit"/> carries <paramref name="card"/> too,
+        /// its own slot waits the card's cooldown from now, as if it had cast
+        /// it. Without this, ten archers holding Choreographed Volleys take
+        /// turns and the group is never without it. Never shortens a longer
+        /// wait.
+        /// </summary>
+        public static void Share(EntityManager em, Entity unit, AbilityCard card)
+        {
+            if (card == null || unit == Entity.Null || !em.Exists(unit)) return;
+            if (!em.HasComponent<UnitAbilities>(unit) || !em.HasComponent<AbilityCooldowns>(unit)) return;
+            int idx = AbilityCatalog.IndexOf(card.Name);
+            if (idx < 0) return;
+            var ua = em.GetComponentData<UnitAbilities>(unit);
+            int slot = -1;
+            for (int s = 0; s < UnitAbilities.Count; s++) if (ua.Get(s) == idx) { slot = s; break; }
+            if (slot < 0) return;
+            float cd = card.EffectiveCooldown;
+            if (em.HasComponent<AbilityCooldownScale>(unit))
+                cd *= em.GetComponentData<AbilityCooldownScale>(unit).Mult;
+            var c = em.GetComponentData<AbilityCooldowns>(unit);
+            if (c.Get(slot) >= cd) return;
+            c.Set(slot, cd);
+            em.SetComponentData(unit, c);
+        }
     }
 }

@@ -358,6 +358,9 @@ namespace TheWaningBorder.AI
             // Compared as FixedStrings: a ToString per queue slot allocated a
             // managed string per item, per call, per think.
             var key = new FixedString64Bytes(unitId);
+            // ...and its culture's look variant (decision 121): an AI asks for
+            // "Worker", an Alanthor queue holds "Alanthor_Worker".
+            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(unitId, Cultures.Alanthor) ?? unitId);
             var q = _trainQueueQuery.Get(em, TrainQueueTypes);
             using var ents = q.ToEntityArray(Allocator.Temp);
             using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
@@ -368,7 +371,7 @@ namespace TheWaningBorder.AI
                 var buf = em.GetBuffer<ProductionQueueItem>(ents[i]);
                 for (int j = 0; j < buf.Length; j++)
                     if (buf[j].Kind == ProductionKind.Train
-                        && buf[j].Id == key) return true;
+                        && (buf[j].Id == key || buf[j].Id == alt)) return true;
             }
             return false;
         }
@@ -383,6 +386,9 @@ namespace TheWaningBorder.AI
         public static int CountQueued(EntityManager em, Faction faction, string unitId)
         {
             var key = new FixedString64Bytes(unitId);
+            // ...and its culture's look variant (decision 121): an AI asks for
+            // "Worker", an Alanthor queue holds "Alanthor_Worker".
+            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(unitId, Cultures.Alanthor) ?? unitId);
             var q = _trainQueueQuery.Get(em, TrainQueueTypes);
             using var ents = q.ToEntityArray(Allocator.Temp);
             using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
@@ -394,7 +400,7 @@ namespace TheWaningBorder.AI
                 var buf = em.GetBuffer<ProductionQueueItem>(ents[i]);
                 for (int j = 0; j < buf.Length; j++)
                     if (buf[j].Kind == ProductionKind.Train
-                        && buf[j].Id == key) n++;
+                        && (buf[j].Id == key || buf[j].Id == alt)) n++;
             }
             return n;
         }

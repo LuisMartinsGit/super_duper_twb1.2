@@ -27,7 +27,7 @@ namespace TheWaningBorder.EditorTools
         const string TT = "Assets/GameData/TechTree/";
         static readonly (string path, int count, bool horse)[] Mix =
         {
-            (TT + "Age0/Buildings/Barracks/Units/Spearman/Spearman.prefab", 120, false),
+            (TT + "Age0/Buildings/Barracks/Units/Militia/Militia.prefab", 120, false),
             (TT + "Civs/Alanthor/Buildings/Garrison/Units/Swordsman/Swordsman.prefab", 100, false),
             (TT + "Civs/Alanthor/Buildings/ArcheryRange/Units/Archer/Archer.prefab", 100, false),
             (TT + "Civs/Alanthor/Buildings/ArcheryRange/Units/Crossbowman/Crossbowman.prefab", 40, false),

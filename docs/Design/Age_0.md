@@ -618,13 +618,13 @@ Alanthor's Garrison unit). Spear reach — slightly longer than a sword. Its
 **bonus vs Cavalry** is the infantry leg of the counter triangle
 ([Combat_Pacing.md](Combat_Pacing.md)).
 
-**Look (2026-11-13).** In the first age the Spearman is a levy: a peasant with
-a spear gripped at its middle, no armour and no shield. It is a reskin of the
-aged-up look and plays exactly the same animations. Once its faction has aged
-up it is drawn as an armoured legionary with a helmet, a tall shield and a
-pilum — the same unit and the same stats, a different kit on the same prefab
-(`UnitAgeKit`). The cloth and the shield face are in the player's colour
-(`UnitPlayerColor`).
+Shown as the **Militia**. Its SO is
+`Age0/Buildings/Barracks/Units/Militia/Militia.asset`; the id stays `Spearman`.
+
+**Look (2026-11-26, decision 121).** A ragged levy: a peasant with a spear and
+a straw rain cape, no armour, no shield, no culture. At age-up every Militia
+becomes its culture's own unit (Alanthor: the Spearman, `Alanthor_Spearman`,
+trained at the Garrison) — see § Age-up transitions.
 
 ### Litharch
 
@@ -669,6 +669,24 @@ already in range. A move order always wins. Tunables:
 ---
 
 ## Age-up transitions
+
+### Units (decision 121, 2026-11-26)
+
+Every Age 0 unit is culture-neutral: a ragged peasant look. At age-up **every
+one of the faction's Age 0 units converts at once, in place**, into its
+culture's unit, keeping its health, orders, selection and research; the
+trainers make the culture's unit from then on. Each culture unit has its own
+SO; today its numbers copy the Age 0 SO and only the look differs, and every
+rule that names the Age 0 unit applies to it too.
+
+| Age 0 unit | Alanthor | Feraldis | Runai |
+|------------|----------|----------|-------|
+| Worker | `Alanthor_Worker` | Slave (`Feraldis_Slave`) | (none yet) |
+| Scout | `Alanthor_Scout` | Scout with its eagle | (none yet) |
+| Militia (`Spearman`) | Spearman (`Alanthor_Spearman`) | `Feraldis_Spearman` (trained after age-up; standing Militia stay) | (none yet) |
+| Litharch | `Alanthor_Litharch` | (none yet) | (none yet) |
+
+### Buildings
 
 At age-up the pre-culture buildings standing on the map are renamed,
 reskinned, and become **level 1 (free)** of their cultured variant. The
@@ -739,5 +757,9 @@ its name.
 - ~~Thessara's Crossing design~~ — done 2026-10-13, [Age_1_Runai.md §2](Age_1_Runai.md).
 
 ## The look of the Worker, the Scout and the Litharch (2026-11-25)
+
+**Since decision 121 (2026-11-26) the looks below are the ALANTHOR units'**
+(`Alanthor_Worker`, `Alanthor_Scout`, `Alanthor_Litharch`); the Age 0 units
+wear a ragged peasant look of the Militia's kind (`CivilianKit.cs`).
 
 Mixed from the three kits (CivilianKit.cs), one look each. Worker: smith apron, kimono sleeves in the player colour, a hammer in the hand his clips swing. Scout: hooded, straw cape, staff, and a paper lantern that glows, lights the ground and hangs from the hand. Litharch: the healing and cleansing priest - white and gold vestments, mitre, a staff with a pale-gold glowing crystal.

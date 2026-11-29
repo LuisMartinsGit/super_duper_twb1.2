@@ -47,7 +47,9 @@ MonoBehaviour:
   segmentLineOfSight: 0
   trains:
   - Worker
+  - Alanthor_Worker
   - Scout
+  - Alanthor_Scout
   - King Lexor
   - Feraldis_Slave
   - Feraldis_Overseer

@@ -26,6 +26,15 @@
 // than shared components. "Respawn all" covers them: it rebuilds every recorded
 // placement through the factories, so the board comes back fully current.
 //
+// The RESEARCH tab (2026-11-29, developer: "add a tab to the unit sandbox
+// scenario to allow testers to toggle research on and off") lists every
+// technology, grouped by the building that researches it, with a switch per
+// faction. ON completes the research the way a finished research does (it
+// reaches the units already placed, and Spawn applies it to the ones placed
+// later). OFF has no un-apply in the game - research is permanent - so it
+// forgets the research and REBUILDS the board through the factories, which
+// brings every unit back without it.
+//
 // Presentation-only. It reads and writes sim components through EntityManager
 // (allowed: Presentation -> Runtime), but adds no systems and is mounted only
 // for ScenarioType.Sandbox, so nothing here can reach a normal match.
@@ -81,7 +90,7 @@ namespace TheWaningBorder.UI.Ingame
         /// </summary>
         public static bool IsPlacing { get; private set; }
 
-        private enum PaletteMode { Units, Buildings, Terrain, Abilities }
+        private enum PaletteMode { Units, Buildings, Terrain, Abilities, Research }
 
         /// <summary>
         /// The three paintable map layers. Each is a DIFFERENT live grid with
@@ -105,15 +114,39 @@ namespace TheWaningBorder.UI.Ingame
         private const int CatFeraldis = 3;
         private const int CatSects = 4;
         private const int CatCurse = 5;
-        private const int CatOther = 6;
-        private const int CatCount = 7;
+        /// <summary>Pieces the game makes by itself and no player places:
+        /// wall and palisade sections, gates and wall towers (a wall is drawn
+        /// and converted), the engine an emplacement mounts, the Healing
+        /// Ward a power conjures.</summary>
+        private const int CatParts = 6;
+        /// <summary>Units no building trains - left in the data, not in the
+        /// game. Derived from every building's trains[], so a unit moves out
+        /// of here by itself the day something trains it.</summary>
+        private const int CatUntrained = 7;
+        private const int CatCount = 8;
 
         private static readonly string[] CategoryNames =
-            { "Age 0", "Alanthor", "Runai", "Feraldis", "Sects", "The Curse", "Other" };
+        {
+            "Age 0", "Alanthor", "Runai", "Feraldis", "Sects", "The Curse",
+            "Parts (made by the game)", "Not in the game (no trainer)",
+        };
 
         /// <summary>The curse's own units (Border/Units in the tree).</summary>
         private static readonly HashSet<string> CurseIds = new()
         { "Crystalling", "Godsplinter", "Veilstinger" };
+
+        /// <summary>Buildings that exist only as a piece of something else.</summary>
+        private static readonly HashSet<string> PartBuildingIds = new()
+        { "Alanthor_WallSegment", "PalisadeSegment", "Alanthor_WallGate", "Alanthor_WallTower", "Renewal_HealingWard" };
+
+        /// <summary>Alanthor's buildings whose id carries no prefix.</summary>
+        private static readonly HashSet<string> AlanthorBuildingIds = new()
+        { "ArcheryRange", "VaultOfAlmierra" };
+
+        /// <summary>Every unit id some building trains (from trains[]).</summary>
+        private readonly HashSet<string> _trainedIds = new();
+        /// <summary>id -> "Name  (id)" as the palette shows it. [0] units, [1] buildings.</summary>
+        private readonly Dictionary<string, string>[] _labels = { new(), new() };
 
         // ── records ─────────────────────────────────────────────────────────
 
@@ -172,6 +205,18 @@ namespace TheWaningBorder.UI.Ingame
         private string _castNote = "";
         private float _castNoteAt = -99f;
         private readonly List<int> _abilityHits = new List<int>();
+        // ── Research tab ────────────────────────────────────────────────
+        /// <summary>One technology row. Built once (the catalog does not
+        /// change in play), in host-building then name order.</summary>
+        private struct TechRow { public string Id, Label, Group; }
+        private readonly List<TechRow> _techRows = new List<TechRow>();
+        private readonly List<int> _techHits = new List<int>();
+        private Vector2 _techScroll;
+        private string _techFilter = "";
+        private string _lastTechFilter = null;
+        private string _techNote = "";
+        private float _techNoteAt = -99f;
+
         private bool _armedIsBuilding;
         private Faction _brushFaction = Faction.Blue;
         private int _brushCount = 1;
@@ -213,7 +258,7 @@ namespace TheWaningBorder.UI.Ingame
         private Vector2 _resultScroll;
 
         // GUI styles, built once (OnGUI must not allocate a GUIStyle per frame)
-        private GUIStyle _hdr, _row, _rowSel, _grp, _small, _box;
+        private GUIStyle _hdr, _row, _rowSel, _grp, _small, _box, _tog, _togOn;
         private bool _stylesReady;
 
         // ────────────────────────────────────────────────────────────────────
@@ -261,53 +306,191 @@ namespace TheWaningBorder.UI.Ingame
             }
             for (int c = 0; c < CatCount; c++) _filtered[c] = new List<string>();
 
+            _trainedIds.Clear();
+            foreach (var kv in TechCatalog.AllBuildings)
+                if (kv.Value?.trains != null)
+                    foreach (var t in kv.Value.trains) _trainedIds.Add(t);
+
+            _labels[0].Clear();
+            _labels[1].Clear();
             foreach (var kv in TechCatalog.AllUnits)
             {
                 if (string.IsNullOrEmpty(kv.Key)) continue;
                 _allUnitIds.Add(kv.Key);
+                _labels[0][kv.Key] = LabelOf(kv.Value?.name, kv.Key);
                 _grouped[(int)PaletteMode.Units][Categorize(kv.Key, isBuilding: false)].Add(kv.Key);
             }
             foreach (var kv in TechCatalog.AllBuildings)
             {
                 if (string.IsNullOrEmpty(kv.Key)) continue;
                 _allBuildingIds.Add(kv.Key);
+                _labels[1][kv.Key] = LabelOf(kv.Value?.name, kv.Key);
                 _grouped[(int)PaletteMode.Buildings][Categorize(kv.Key, isBuilding: true)].Add(kv.Key);
             }
 
+            // By the name the player reads, not by id.
             for (int m = 0; m < 2; m++)
+            {
+                var labels = _labels[m];
                 for (int c = 0; c < CatCount; c++)
-                    _grouped[m][c].Sort(System.StringComparer.OrdinalIgnoreCase);
+                    _grouped[m][c].Sort((x, y) => string.Compare(labels[x], labels[y],
+                        System.StringComparison.OrdinalIgnoreCase));
+            }
 
             _lastFilter = null;   // force a refilter
+
+            // Every technology, under the building that researches it.
+            _techRows.Clear();
+            foreach (var kv in TechCatalog.AllTechnologies)
+            {
+                var t = kv.Value;
+                if (t == null || string.IsNullOrEmpty(kv.Key)) continue;
+                // The six buffs a monument's ruins grant are technologies no
+                // building researches (Monuments_And_Petriarchy.md).
+                string host = !string.IsNullOrEmpty(t.researchAt) ? HostName(t.researchAt)
+                    : kv.Key.StartsWith("Ruin_") ? "Monument ruin buffs" : "(no building)";
+                if (!string.IsNullOrEmpty(t.culture)) host += "  -  " + t.culture;
+                _techRows.Add(new TechRow
+                {
+                    Id = kv.Key,
+                    Label = string.IsNullOrEmpty(t.name) || t.name == kv.Key ? kv.Key : t.name + "  (" + kv.Key + ")",
+                    Group = host,
+                });
+            }
+            _techRows.Sort((a, b) =>
+            {
+                int g = string.Compare(a.Group, b.Group, System.StringComparison.OrdinalIgnoreCase);
+                return g != 0 ? g : string.Compare(a.Label, b.Label, System.StringComparison.OrdinalIgnoreCase);
+            });
+            _lastTechFilter = null;
         }
 
-        /// <summary>
-        /// Which collapsible group an id belongs to. Mirrors the TechTree branch
-        /// layout using the same id conventions the shipping culture gates use
-        /// (EntityExtractors.GetRequiredCultureForUnit / GetRequiredCulture),
-        /// including their documented prefix-less exceptions.
-        /// </summary>
-        private static int Categorize(string id, bool isBuilding)
+        /// <summary>The research host as the player knows it.</summary>
+        private static string HostName(string buildingId)
         {
-            if (id.StartsWith("Alanthor_")) return CatAlanthor;
+            var b = TechCatalog.GetBuilding(buildingId);
+            return b != null && !string.IsNullOrEmpty(b.name) ? b.name : buildingId;
+        }
+
+        /// <summary>The visible technology rows - rebuilt on a filter change,
+        /// outside the drawing, like the ability rows.</summary>
+        private void RefreshTechFilter()
+        {
+            if (_techFilter == _lastTechFilter) return;
+            _lastTechFilter = _techFilter;
+            _techHits.Clear();
+            string f = (_techFilter ?? "").Trim();
+            for (int i = 0; i < _techRows.Count; i++)
+            {
+                if (f.Length > 0 &&
+                    _techRows[i].Label.IndexOf(f, System.StringComparison.OrdinalIgnoreCase) < 0 &&
+                    _techRows[i].Group.IndexOf(f, System.StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+                _techHits.Add(i);
+            }
+        }
+
+        /// <summary>Switch one technology for the brush faction.
+        /// <paramref name="rebuild"/> false lets "All off" rebuild once.</summary>
+        private void SetResearch(string techId, bool on, bool rebuild = true)
+        {
+            var research = TheWaningBorder.Economy.FactionResearchState.Instance;
+            if (research == null) { _techNote = "No research state in this scene"; _techNoteAt = Time.unscaledTime; return; }
+
+            if (on)
+            {
+                // Fires the same event a finished research does: every unit
+                // of the faction already on the board gets it.
+                research.CompleteResearch(_brushFaction, techId);
+                _techNote = $"{techId} ON for {FactionColors.GetColorName(_brushFaction)}";
+            }
+            else if (research.RevokeResearch(_brushFaction, techId))
+            {
+                _techNote = $"{techId} OFF for {FactionColors.GetColorName(_brushFaction)} - board rebuilt";
+                if (rebuild) RespawnAll();
+            }
+            _techNoteAt = Time.unscaledTime;
+        }
+
+        private void SetResearchForVisible(bool on)
+        {
+            var research = TheWaningBorder.Economy.FactionResearchState.Instance;
+            if (research == null) return;
+            int n = 0;
+            for (int h = 0; h < _techHits.Count; h++)
+            {
+                string id = _techRows[_techHits[h]].Id;
+                if (research.HasResearched(_brushFaction, id) == on) continue;
+                SetResearch(id, on, rebuild: false);
+                n++;
+            }
+            if (!on && n > 0) RespawnAll();
+            _techNote = $"{n} technologies {(on ? "ON" : "OFF")} for {FactionColors.GetColorName(_brushFaction)}"
+                        + (!on && n > 0 ? " - board rebuilt" : "");
+            _techNoteAt = Time.unscaledTime;
+        }
+
+        /// <summary>Open the Research tab from code (automated checks).</summary>
+        public void OpenResearchTab()
+        {
+            _mode = PaletteMode.Research;
+            _armedId = null;
+            _armedAbility = -1;
+        }
+
+        /// <summary>Place a brush from code (automated checks).</summary>
+        public void PlaceFromCode(string id, bool isBuilding, Faction faction, Vector3 centre, int count)
+        {
+            int was = _brushCount;
+            _brushCount = count;
+            PlaceBrush(id, isBuilding, faction, centre);
+            _brushCount = was;
+        }
+
+        /// <summary>Switch a technology from code (automated checks).</summary>
+        public void SetResearchFromCode(Faction faction, string techId, bool on)
+        {
+            _brushFaction = faction;
+            SetResearch(techId, on);
+        }
+
+        /// <summary>The row text: the name the game shows, then the id the
+        /// factories and the SOs use ("Militia  (Spearman)").</summary>
+        private static string LabelOf(string name, string id)
+            => string.IsNullOrEmpty(name) || name == id ? id : name + "  (" + id + ")";
+
+        private string Label(string id, bool isBuilding)
+            => _labels[isBuilding ? 1 : 0].TryGetValue(id, out var l) ? l : id;
+
+        /// <summary>
+        /// Which collapsible group an id belongs to (2026-11-29: redone
+        /// against the game as it is - the Mine is Age 0 for everyone, there
+        /// is no Bazaar, and what the game does not let a player train or
+        /// place has groups of its own instead of sitting among the real
+        /// roster). Culture comes from the id prefix, as it does at runtime.
+        /// </summary>
+        private int Categorize(string id, bool isBuilding)
+        {
+            if (isBuilding)
+            {
+                if (PartBuildingIds.Contains(id)) return CatParts;
+                if (id.StartsWith("Runai_")) return CatRunai;
+                if (id.StartsWith("Feraldis_")) return CatFeraldis;
+                // Sect buildings, and the works the Sect of Renewal's powers raise.
+                if (id.StartsWith("Sect_") || id.StartsWith("Renewal_")) return CatSects;
+                if (id.StartsWith("Alanthor_") || AlanthorBuildingIds.Contains(id)) return CatAlanthor;
+                return CatAge0;
+            }
+
+            if (CurseIds.Contains(id)) return CatCurse;
+            // The engine an emplacement building mounts.
+            if (id.Contains("Emplaced")) return CatParts;
+            if (!_trainedIds.Contains(id)) return CatUntrained;
             if (id.StartsWith("Runai_")) return CatRunai;
             if (id.StartsWith("Feraldis_")) return CatFeraldis;
-
-            // All sect content is prefixed: units are "Sect_<Unit>"
-            // (SectConfig.UnitIdFor), and the five sect BUILDINGS are
-            // "Sect_Reliquary" / "Sect_Stonehold" / "Sect_Treasury" /
-            // "Sect_MendingHall" / "Sect_MusterYard" -- their folder names drop
-            // the prefix, their ids do not.
             if (id.StartsWith("Sect_")) return CatSects;
-
-            if (!isBuilding && CurseIds.Contains(id)) return CatCurse;
-
-            // Prefix-less exceptions, straight from the shipping culture gates.
-            if (!isBuilding && (id == "Ledger" || id == "King Lexor")) return CatAlanthor;
-            if (isBuilding && id == "ThessarasBazaar") return CatRunai;
-            if (isBuilding && id == "Mine") return CatFeraldis;
-
-            // Everything else with no culture marking is pre-culture Age 0.
+            // The Alanthor hero has no prefix.
+            if (id.StartsWith("Alanthor_") || id == "King Lexor") return CatAlanthor;
             return CatAge0;
         }
 
@@ -349,6 +532,7 @@ namespace TheWaningBorder.UI.Ingame
             // either tab is opened — which is exactly how the Abilities tab
             // threw IndexOutOfRange on its first frame.
             if (_mode == PaletteMode.Abilities) { RefreshAbilityFilter(); return; }
+            if (_mode == PaletteMode.Research) { RefreshTechFilter(); return; }
             if (_mode == PaletteMode.Terrain) return;
 
             if (_filter == _lastFilter && _mode == _lastMode) return;
@@ -363,7 +547,8 @@ namespace TheWaningBorder.UI.Ingame
                 _filtered[c].Clear();
                 var src = groups[c];
                 for (int i = 0; i < src.Count; i++)
-                    if (all || src[i].IndexOf(_filter, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    if (all || Label(src[i], _mode == PaletteMode.Buildings)
+                            .IndexOf(_filter, System.StringComparison.OrdinalIgnoreCase) >= 0)
                         _filtered[c].Add(src[i]);
 
                 // A filter is a search: hiding the matches behind a collapsed
@@ -411,6 +596,10 @@ namespace TheWaningBorder.UI.Ingame
                 HandleAbilityCastInput(overPanel);
                 return;
             }
+
+            // The Research tab places nothing: it only keeps clicks on the
+            // panel from reaching the world.
+            if (_mode == PaletteMode.Research) { IsPlacing = overPanel; return; }
 
             IsPlacing = _armedId != null || overPanel;
 
@@ -565,7 +754,11 @@ namespace TheWaningBorder.UI.Ingame
             }
             else
             {
-                UnitFactory.Create(_em, id, p, faction);
+                var e = UnitFactory.Create(_em, id, p, faction);
+                // What TrainingSystem does for a trained unit: everything the
+                // faction has researched (Research tab) is on it from the start.
+                if (e != Entity.Null)
+                    TheWaningBorder.Research.TechEffectSystem.ApplyCompletedTechEffects(_em, e, faction);
             }
 
             if (record)
@@ -1168,6 +1361,11 @@ namespace TheWaningBorder.UI.Ingame
                 normal = { textColor = new Color(0.85f, 0.85f, 0.6f) }
             };
             _small = new GUIStyle(GUI.skin.label) { fontSize = 10, normal = { textColor = new Color(0.75f, 0.75f, 0.75f) } };
+            _tog = new GUIStyle(GUI.skin.toggle) { fontSize = 11 };
+            _togOn = new GUIStyle(_tog) { fontStyle = FontStyle.Bold };
+            var green = new Color(0.55f, 1f, 0.6f);
+            _togOn.normal.textColor = _togOn.onNormal.textColor = green;
+            _togOn.hover.textColor = _togOn.onHover.textColor = green;
         }
 
         private void OnGUI()
@@ -1191,8 +1389,19 @@ namespace TheWaningBorder.UI.Ingame
             DrawModeTab(PaletteMode.Units, "Units");
             DrawModeTab(PaletteMode.Buildings, "Buildings");
             DrawModeTab(PaletteMode.Terrain, "Terrain");
-            DrawModeTab(PaletteMode.Abilities, "Abilities");
             GUILayout.EndHorizontal();
+            // Five tabs do not fit one row at the panel width.
+            GUILayout.BeginHorizontal();
+            DrawModeTab(PaletteMode.Abilities, "Abilities");
+            DrawModeTab(PaletteMode.Research, "Research");
+            GUILayout.EndHorizontal();
+
+            if (_mode == PaletteMode.Research)
+            {
+                DrawResearchPalette();
+                GUILayout.EndArea();
+                return;
+            }
 
             // Abilities share only the tab strip: no roster, no faction brush,
             // no board controls — the same carve-out Terrain gets.
@@ -1213,7 +1422,7 @@ namespace TheWaningBorder.UI.Ingame
             }
 
             GUILayout.Label(_armedId != null
-                ? $"Placing {_armedId} — click ground\nRMB/Esc cancel • Ctrl+click = place one"
+                ? $"Placing {Label(_armedId, _armedIsBuilding)} — click ground\nRMB/Esc cancel • Ctrl+click = place one"
                 : "Pick something below to arm placement", _small);
 
             GUILayout.Space(4);
@@ -1270,7 +1479,8 @@ namespace TheWaningBorder.UI.Ingame
                 {
                     string id = items[i];
                     bool armed = id == _armedId;
-                    if (GUILayout.Button(armed ? "  ▸ " + id : "     " + id, armed ? _rowSel : _row))
+                    string label = Label(id, _mode == PaletteMode.Buildings);
+                    if (GUILayout.Button(armed ? "  ▸ " + label : "     " + label, armed ? _rowSel : _row))
                     {
                         if (armed) _armedId = null;
                         else { _armedId = id; _armedIsBuilding = _mode == PaletteMode.Buildings; }
@@ -1378,6 +1588,64 @@ namespace TheWaningBorder.UI.Ingame
             GUILayout.EndScrollView();
 
             if (_abilityHits.Count == 0)
+                GUILayout.Label("Nothing matches that filter.", _small);
+        }
+
+        /// <summary>
+        /// Every technology with a switch, for the faction picked at the top.
+        /// The row count never changes inside a draw (the rows come from
+        /// RefreshTechFilter), only the ticks do.
+        /// </summary>
+        private void DrawResearchPalette()
+        {
+            var research = TheWaningBorder.Economy.FactionResearchState.Instance;
+
+            GUILayout.Label("Tick a technology to research it for the faction.\n" +
+                            "ON reaches the units already placed.\n" +
+                            "OFF rebuilds the board (Respawn all).", _small);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Faction", _row, GUILayout.Width(50));
+            var prevCol = GUI.color;
+            GUI.color = FactionColors.Get(_brushFaction);
+            if (GUILayout.Button(FactionColors.GetColorName(_brushFaction), GUILayout.Height(20)))
+                _brushFaction = (Faction)(((int)_brushFaction + 1) % 8);
+            GUI.color = prevCol;
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Find", _row, GUILayout.Width(50));
+            _techFilter = GUILayout.TextField(_techFilter ?? "");
+            if (GUILayout.Button("x", GUILayout.Width(22))) _techFilter = "";
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("All listed ON", GUILayout.Height(22))) SetResearchForVisible(true);
+            if (GUILayout.Button("All listed OFF", GUILayout.Height(22))) SetResearchForVisible(false);
+            GUILayout.EndHorizontal();
+
+            int done = research != null ? research.GetCompletedCount(_brushFaction) : 0;
+            GUILayout.Label(Time.unscaledTime - _techNoteAt < 4f
+                ? _techNote
+                : $"{done} of {_techRows.Count} researched", _small);
+
+            _techScroll = GUILayout.BeginScrollView(_techScroll);
+            string group = null;
+            for (int h = 0; h < _techHits.Count; h++)
+            {
+                var row = _techRows[_techHits[h]];
+                if (row.Group != group)
+                {
+                    group = row.Group;
+                    GUILayout.Label(group, _grp);
+                }
+                bool was = research != null && research.HasResearched(_brushFaction, row.Id);
+                bool now = GUILayout.Toggle(was, " " + row.Label, was ? _togOn : _tog);
+                if (now != was) SetResearch(row.Id, now);
+            }
+            GUILayout.EndScrollView();
+
+            if (_techHits.Count == 0)
                 GUILayout.Label("Nothing matches that filter.", _small);
         }
 

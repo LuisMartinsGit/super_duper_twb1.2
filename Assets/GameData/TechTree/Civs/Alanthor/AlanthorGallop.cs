@@ -4,6 +4,13 @@
 // galloping rider takes less damage, deals more, rides through enemy units
 // trampling each once, and strikes in passing without stopping.
 //
+// Decision 123 (2026-11-29): a gallop lasts GallopMaxSeconds at most and ends
+// once it has trampled TrampleMaxUnits; either way the rider must ride up to
+// it again. SPEARMEN ARE ITS COUNTER: a Spearman is never trampled, the gallop
+// ends on him (so the horse does not pass - riding through is a galloping
+// rider's alone) and the rider takes TrampleSpearReflectPct of the hit he
+// would have dealt.
+//
 // The state lives in GallopState, stamped on the Outrider and the Cataphract
 // when the research completes (TechEffectSystem) and at spawn after it
 // (AlanthorActiveHelper.ApplySpawnPassives). Every number is the Full Gallop
@@ -30,6 +37,10 @@ namespace TheWaningBorder.Abilities
         public float DealtPct;        // 20 = deals 20 % more damage
         public float TramplePct;      // trample hit = this % of the rider's Damage
         public float TrampleReach;    // metres beyond the rider's radius
+        // Decision 123 (2026-11-29): a gallop is short and it is spent.
+        public float MaxSeconds;      // the gallop lasts at most this long
+        public byte MaxTramples;      // ... and ends after trampling this many units
+        public float SpearReflectPct; // riding onto a Spearman: this % of the trample hit, taken by the rider
 
         // Runtime.
         public float MovingSeconds;
@@ -38,6 +49,8 @@ namespace TheWaningBorder.Abilities
         public byte HasLast;
         /// <summary>1 while galloping.</summary>
         public byte Active;
+        /// <summary>Seconds this gallop has lasted.</summary>
+        public float ActiveSeconds;
     }
 
     /// <summary>The enemy units this gallop has already trampled; cleared when
@@ -62,6 +75,9 @@ namespace TheWaningBorder.Abilities
             DealtPct = TechCatalog.TechEffect(TechId, "GallopDamageDealtPct"),
             TramplePct = TechCatalog.TechEffect(TechId, "TrampleDamagePct"),
             TrampleReach = TechCatalog.TechEffect(TechId, "TrampleReach"),
+            MaxSeconds = TechCatalog.TechEffect(TechId, "GallopMaxSeconds"),
+            MaxTramples = (byte)TechCatalog.TechEffect(TechId, "TrampleMaxUnits"),
+            SpearReflectPct = TechCatalog.TechEffect(TechId, "TrampleSpearReflectPct"),
         };
 
         /// <summary>Give a rider the ability to gallop (research or spawn).</summary>

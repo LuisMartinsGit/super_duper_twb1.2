@@ -442,11 +442,14 @@ namespace TheWaningBorder.AI
         {
             var q = QC_UnitTypeIdFactionTag.Get(em, QT_UnitTypeIdFactionTag);
             var key = new FixedString64Bytes(unitId);   // no ToString per unit
+            // ...and its culture's look variant (decision 121): an AI asks for
+            // "Worker", an Alanthor queue holds "Alanthor_Worker".
+            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(unitId, Cultures.Alanthor) ?? unitId);
             int n = 0;
             using (var uids = q.ToComponentDataArray<UnitTypeId>(Allocator.Temp))
             using (var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp))
                 for (int i = 0; i < uids.Length; i++)
-                    if (facs[i].Value == faction && uids[i].Value == key)
+                    if (facs[i].Value == faction && (uids[i].Value == key || uids[i].Value == alt))
                         n++;
             return n;
         }

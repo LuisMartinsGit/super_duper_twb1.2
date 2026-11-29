@@ -56,6 +56,6 @@ MonoBehaviour:
   preferTargets: []
   abilities:
   - Scout Sight
-  prefab: {fileID: 7715456337387763382, guid: a3e0e7973e010b843b6564287c9cde9b, type: 3}
+  prefab: {fileID: 1548889499403785071, guid: 6e5439a4dca87fd4d96e9d4c1eb66281, type: 3}
   presentationId: 206
   animatorController: {fileID: 9100000, guid: d80aaf0f6a230f549932246fa14768ab, type: 2}

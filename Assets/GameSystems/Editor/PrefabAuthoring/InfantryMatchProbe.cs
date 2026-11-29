@@ -29,11 +29,11 @@ namespace TheWaningBorder.EditorTools
             var terrain = Terrain.activeTerrain;
             (string prefab, bool aged, int level, int weapon)[] line =
             {
-                ("Age0/Buildings/Barracks/Units/Spearman/Spearman", false, 1, 0),
-                ("Age0/Buildings/Barracks/Units/Spearman/Spearman", true, 1, 1),
-                ("Age0/Buildings/Barracks/Units/Spearman/Spearman", true, 2, 2),
-                ("Age0/Buildings/Barracks/Units/Spearman/Spearman", true, 3, 3),
-                ("Age0/Buildings/Barracks/Units/Spearman/Spearman", true, 3, 4),
+                ("Age0/Buildings/Barracks/Units/Militia/Militia", true, 1, 0),
+                ("Civs/Alanthor/Buildings/Garrison/Units/Spearman/Spearman", true, 1, 1),
+                ("Civs/Alanthor/Buildings/Garrison/Units/Spearman/Spearman", true, 2, 2),
+                ("Civs/Alanthor/Buildings/Garrison/Units/Spearman/Spearman", true, 3, 3),
+                ("Civs/Alanthor/Buildings/Garrison/Units/Spearman/Spearman", true, 3, 4),
                 ("Civs/Alanthor/Buildings/Garrison/Units/Swordsman/Swordsman", true, 1, 1),
                 ("Civs/Alanthor/Buildings/Garrison/Units/Swordsman/Swordsman", true, 2, 2),
                 ("Civs/Alanthor/Buildings/Garrison/Units/Swordsman/Swordsman", true, 3, 3),

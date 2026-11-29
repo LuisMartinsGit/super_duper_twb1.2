@@ -275,16 +275,20 @@ minimum range) are in [Combat_Pacing.md § The ranged ladder](Combat_Pacing.md).
 
 | Tech | Gate | Effect (rule) | Requires |
 |------|------|---------------|----------|
-| **Choreographed Volleys** | — | a unit active carried by every ranged unit: nearby allied ranged units fire faster for a few seconds ([Spells.md](Spells.md) §9) | |
+| **Double Shot** | SO | **Archer** skill: every few shots a second arrow goes at another enemy in range | |
+| **Arrow Shower** | SO | **Archer** skill, cast by itself: a run of arrows on the patch round his target, each landing past armour | Double Shot |
+| **Charged Shot** | SO | **Crossbowman** skill, used by itself: one slow shot that hits harder and passes through the enemies in line | |
+| **Pavise** | SO | **Crossbowman** skill: standing still, more armour against ranged attacks | Charged Shot |
+| **Choreographed Volleys** | SO | **Longbowman** skill, cast by itself: he and the longbowmen round him shoot faster for a few seconds ([Spells.md](Spells.md) §9) | Deploy Stakes |
 | **Fletching** | — | more attack range for every ranged unit | |
 | **Arrow Volley** | — | permanent faster fire for every ranged unit | |
-| **Deploy Stakes** | L3 | the first cavalry charge against an archer is blunted and partly reflected; the stakes re-plant | |
+| **Deploy Stakes** | SO | **Longbowman** skill: standing still he plants a real stake in front of himself (a line of them has stakes between its ranks); an enemy unit walking onto one is hurt in proportion to its speed | |
 | **Fire Arrows** | SO `minBuildingLevel` | Archers' and Longbowmen's arrows hit buildings as siege damage ([Combat_Pacing.md § Buildings](Combat_Pacing.md)) | |
 
 The arrow tiers (Stone at L1, Iron and Veilstone at L2, Shard at L3), the
 brigandine tiers and the archer veterancy tiers are **granted by the Range's
 levels** ([§ Building levels](#building-levels-2026-10-02--canonical-for-where-level-numbers-live));
-Arrow Shower is cut (decision 53). The arrow tiers are visible in flight ([Combat_Pacing.md § Arrow tips](Combat_Pacing.md)).
+Each archery unit has two skills of its own (decision 123, 2026-11-29); Arrow Shower, cut by decision 53, is back as the Archer's. The arrow tiers are visible in flight ([Combat_Pacing.md § Arrow tips](Combat_Pacing.md)).
 
 ---
 
@@ -384,6 +388,17 @@ research opens the bars and the boosts. **One Vault per faction** (2026-10-19,
 
 ---
 
+### Unit skills are automatic, with a switch (2026-11-29)
+
+Every skill in the Garrison, Archery Range, Royal Stable and Siege Yard tables
+is used by the unit by itself, and each has a button on the units' panel that
+shows its cooldown and switches its automatic use off or on with a right-click
+(decision 122, [Unification_Decisions](Unification_Decisions_2026-10-03.md);
+[Overview.md § The units' panel](Overview.md)). Choreographed Volleys, War
+Horn, the Full Gallop sprint and Ranging Shot cast themselves for a player's
+units and can still be used by hand with a left-click; one cast puts every
+unit it reaches on the same cooldown.
+
 ## Alanthor-unique buildings (new in Age 1)
 
 These exist only after the player picks Alanthor at age-up.
@@ -443,7 +458,14 @@ Cataphract); no other culture's riders gallop, and heroes do not.
    them, and every enemy unit it crosses takes trample damage (a share of the
    rider's own attack) **once per gallop**. Allies are never hurt and are
    steered around as usual. Buildings and walls still block it.
-5. **It does not stop to attack.** While galloping, a rider takes no target on
+5. **It is short, and it is spent (decision 123, 2026-11-29).** A gallop lasts
+   a few seconds at most and ends once it has trampled a few enemy units;
+   either way the rider must ride up to the next one from nothing.
+6. **Spearmen stop it.** A Spearman (the Militia included) is never trampled.
+   A galloping rider that reaches one stops galloping at once - so the horse
+   does not pass through - and takes a multiple of the trample hit it would
+   have dealt.
+7. **It does not stop to attack.** While galloping, a rider takes no target on
    its own: it keeps riding where it was sent and strikes any enemy unit in
    reach as it passes, on its normal attack timer, without turning or slowing.
    An explicit attack order still sends it at that target; the blow it lands on
@@ -462,8 +484,10 @@ none is stated here. Code: `Civs/Alanthor/AlanthorGallop*.cs`.
 
 Levels `SiegeYard/SiegeYard_Lvl1..3`. **Two engines, one job each**
 (decision 52, 2026-11-11 — the Ballista and the Catapult left the roster;
-their SOs and factories are parked for old saves and replays, and the wall's
-emplaced Ballista and Trebuchet are wall features, untouched):
+the wall's emplaced Ballista and Trebuchet are wall features, untouched).
+**The ballista is a wall engine ONLY (developer, 2026-11-26): the mobile
+Siege Yard Ballista is deleted — SO, factory and folder — and its art lives
+with `EmplacedBallista`.**
 
 | Unit | Gate | Role |
 |------|------|------|
@@ -1276,8 +1300,9 @@ that are rules rather than numbers:
   "TBD".
 - **One job per unit** (decision 52): the army is two units a kind —
   Spearman / Swordsman, Archer / Crossbowman, Outrider / Cataphract,
-  Battering Ram / Trebuchet. The Sentinel, Nobleman, Longbowman, Ballista and
-  Catapult train nowhere (their SOs and factories are parked).
+  Battering Ram / Trebuchet. The Longbowman and Catapult came back (decision
+  71). **The Sentinel, Nobleman and mobile Ballista are deleted (developer,
+  2026-11-26)** — no SO, factory or folder; the ballista exists only on walls.
 - **Cut, never to be documented again** (decision 30): Royal Guard, L2 / L3
   cavalry tiers, the Academy tech, the Wheel cart, Stone Ledgers, the
   Crucible. The Holy Scholar is cut (decision 33); the Smelter is removed
@@ -1364,8 +1389,11 @@ lists for the Garrison only. Every value is on the unit and tech SOs.
   also hits all enemies round him, and is briefly vulnerable after). Code:
   `ParryState` / `CounterState` / `RecklessState` in `AlanthorCombatPassives.cs`,
   applied at the damage site in `CombatDamageHelper`.
-- **The Age 0 Spearman is the Militia.** Same unit SO (`Spearman`): its display
-  name is Militia until the faction has a culture and Spearman from then on.
+- **The Militia and the Spearman are two units (decision 121, 2026-11-26).**
+  The Militia (`Spearman`) is Age 0's, in `Age0/Buildings/Barracks/Units/Militia/`;
+  the Spearman (`Alanthor_Spearman`) is the Garrison's, in
+  `Civs/Alanthor/Buildings/Garrison/Units/Spearman/`, with its own SO and
+  prefab. Every Militia on the field becomes a Spearman at age-up.
 - **The Swordsman does not exist in Age 0.**
 - **Panel** (the 4 x 4 grid every building uses, Overview.md § The actions
   panel, 2026-11-18): row 1 the building (Conscription and its research
@@ -1416,6 +1444,21 @@ unique; levels and weapon tiers must show; the gold shines as on buildings.
   the Royal Stable's level; lances follow the lance techs and the horse's barding
   the barding techs (Outrider and Cataphract). King Lexor rides a white horse in
   gold barding, his sword following the Garrison's weapon techs.
+- **Barding is a caparison (2026-11-26, developer: "strapping shields to the
+  horse and calling it armor is strange")**: cloth in the player's colour down
+  both flanks and across the chest, its trim leather, iron, brass, then gold
+  with the barding tier. **The Cataphract is a heavy knight** (the knights'
+  plate, gilded samurai pauldrons, the great helm) **with a naginata**, no
+  shield; the naginata follows the lance techs.
+- **The siege engines (`SiegeKit.cs`, 2026-11-26)** are the Fantasy Kingdom
+  engines with their look following the faction: the Siege Yard level (L2 a
+  banner in the player's colour, L3 two, with gilt finials), the shot techs (the
+  payload in the bucket: rough rock, dressed stone, iron ball, glowing
+  veilstone), the plating techs (iron plank panels, then studded with
+  veilstone, then spiked in gilt), and one tech each: the Ram's plank mantlet
+  (Siege Screens) and iron-shod head (Iron-Shod Ram), iron bands on the
+  Catapult's arm (Torsion Arms), ingots on the Trebuchet's weight (Counterweight
+  Tuning). The wall Ballista shows the plating only.
 - Veilstone and shard weapons are emissive (palette roles `Veil`, `Shard`).
 - Code: `ArcheryKit.cs`, `EliteKit.cs` beside `InfantryKit.cs`; any *Author ...*
   menu item writes all of them, because they share one palette.

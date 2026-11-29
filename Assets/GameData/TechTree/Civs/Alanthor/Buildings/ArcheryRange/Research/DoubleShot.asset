@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Double Shot
   role: Military
   effect: 
-  desc: "Archer skill: every fifth shot fires two arrows at two targets when more than one is in range. (Mechanic coming in the next build.)"
+  desc: "Archer skill: every fifth shot looses a second arrow at another enemy in range. With only one enemy in range the count waits."
   researchAt: ArcheryRange
   minBuildingLevel: 1
   researchTime: 30
@@ -33,4 +33,8 @@ MonoBehaviour:
     meleeDamageAdd: 0
     rangedDamageAdd: 0
     archerRangeMult: 0
-  effectsList: []
+  effectsList:
+  - Target: "passive"
+    Stat: DoubleShotEveryShots
+    Op: Set
+    Value: 5

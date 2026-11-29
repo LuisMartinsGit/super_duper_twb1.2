@@ -678,6 +678,257 @@ namespace TheWaningBorder.EditorTools
             Debug.Log("[Sandbox] Abilities tab opened.");
         }
 
+        [MenuItem("Waning Border/Debug/Sandbox: Open Research Tab")]
+        public static void OpenSandboxResearch()
+        {
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[Sandbox] play mode first"); return; }
+            var panel = Object.FindFirstObjectByType<TheWaningBorder.UI.Ingame.SandboxPanel>();
+            if (panel == null) { Debug.LogWarning("[Sandbox] no SandboxPanel — launch the sandbox first."); return; }
+            panel.OpenResearchTab();
+            Debug.Log("[Sandbox] Research tab opened.");
+        }
+
+        /// <summary>The Research tab end to end: three Spearmen placed, Charge
+        /// switched on (they must gain the skill), three more placed (they
+        /// must have it from the start), Charge switched off (none may keep it).</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Research Tab Self-Test")]
+        public static void SandboxResearchSelfTest()
+        {
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[Sandbox] play mode first"); return; }
+            var panel = Object.FindFirstObjectByType<TheWaningBorder.UI.Ingame.SandboxPanel>();
+            if (panel == null) { Debug.LogWarning("[Sandbox] no SandboxPanel — launch the sandbox first."); return; }
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var cam = Camera.main;
+            Vector3 at = cam.transform.position + cam.transform.forward * 25f; at.y = 0f;
+
+            panel.OpenResearchTab();
+            panel.PlaceFromCode("Alanthor_Spearman", false, Faction.Blue, at, 3);
+            string a = SkillCount(em);
+            panel.SetResearchFromCode(Faction.Blue, "Charge", true);
+            string b = SkillCount(em);
+            panel.PlaceFromCode("Alanthor_Spearman", false, Faction.Blue, at + new Vector3(8f, 0f, 0f), 3);
+            string c = SkillCount(em);
+            panel.SetResearchFromCode(Faction.Blue, "Charge", false);
+            string d = SkillCount(em);
+            panel.SetResearchFromCode(Faction.Blue, "Charge", true);
+            panel.SetResearchFromCode(Faction.Blue, "ShieldWall", true);
+            string e = SkillCount(em);
+            Debug.Log($"[Sandbox] research self-test: placed {a} | Charge ON {b} | 3 more {c} | Charge OFF {d} | Charge+ShieldWall ON {e}");
+        }
+
+        // "units / units holding Charge / total skills", Blue spearmen.
+        static string SkillCount(Unity.Entities.EntityManager em)
+        {
+            var q = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<UnitTypeId>());
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            int units = 0, charge = 0, skills = 0;
+            var list = new System.Collections.Generic.List<TheWaningBorder.Abilities.UnitSkillInfo>();
+            foreach (var u in ents)
+            {
+                units++;
+                list.Clear();
+                TheWaningBorder.Abilities.UnitSkills.Collect(em, u, list);
+                skills += list.Count;
+                foreach (var s in list) if (s.Id == TheWaningBorder.Abilities.UnitSkillId.Charge) charge++;
+            }
+            q.Dispose();
+            return $"{units}u/{charge}charge/{skills}skills";
+        }
+
+        // ── Archery skills + gallop probe (decision 123) ─────────────────
+
+        static Vector3 _archAt;
+
+        /// <summary>Blue: every archery skill researched, 3 Archers, 3
+        /// Crossbowmen, 6 Longbowmen facing 10 Red Swordsmen that walk in.</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Archery Test Setup")]
+        public static void ArcheryTestSetup()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var panel = Object.FindFirstObjectByType<TheWaningBorder.UI.Ingame.SandboxPanel>();
+            if (panel == null) { Debug.LogWarning("[Sandbox] launch the sandbox first."); return; }
+            _archAt = TestGround();
+            foreach (var t in new[] { "DoubleShot", "ArrowShower", "ChargedShot", "Pavise", "DeployStakes", "ChoreographedVolleys" })
+                panel.SetResearchFromCode(Faction.Blue, t, true);
+            panel.SetResearchFromCode(Faction.Red, "CavalryCharge", true);
+            panel.SetResearchFromCode(Faction.Red, "FullGallop", true);
+            panel.PlaceFromCode("Alanthor_Archer", false, Faction.Blue, _archAt + new Vector3(-8f, 0f, 0f), 3);
+            panel.PlaceFromCode("Alanthor_Crossbowman", false, Faction.Blue, _archAt, 3);
+            panel.PlaceFromCode("Alanthor_Longbowman", false, Faction.Blue, _archAt + new Vector3(8f, 0f, 0f), 6);
+            panel.PlaceFromCode("Alanthor_Swordsman", false, Faction.Red, _archAt + new Vector3(0f, 0f, 34f), 10);
+            ArcheryTestLog();
+        }
+
+        /// <summary>The middle of the map, with the camera on it.</summary>
+        static Vector3 TestGround()
+        {
+            var t = UnityEngine.Terrain.activeTerrain;
+            Vector3 at = t != null ? t.transform.position + t.terrainData.size * 0.5f : Vector3.zero;
+            at.y = 0f;
+            TheWaningBorder.CameraRig.CameraController.FocusOn(at, instant: true);
+            return at;
+        }
+
+        /// <summary>Camera onto the Blue longbowmen (or any Blue unit).</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Focus Blue")]
+        public static void FocusBlue()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var q = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<UnitTypeId>(),
+                Unity.Entities.ComponentType.ReadOnly<FactionTag>(),
+                Unity.Entities.ComponentType.ReadOnly<Unity.Transforms.LocalTransform>());
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            Unity.Mathematics.float3 sum = default; int n = 0;
+            foreach (var e in ents)
+            {
+                if (em.GetComponentData<FactionTag>(e).Value != Faction.Blue) continue;
+                string id = em.GetComponentData<UnitTypeId>(e).Value.ToString();
+                if (!id.Contains("Longbowman") && !id.Contains("Spearman")) continue;
+                sum += em.GetComponentData<Unity.Transforms.LocalTransform>(e).Position; n++;
+            }
+            q.Dispose();
+            if (n > 0) TheWaningBorder.CameraRig.CameraController.FocusOn(sum / n, instant: true);
+            var cam = Camera.main;
+            Vector3 c = n > 0 ? (Vector3)(sum / n) : Vector3.zero;
+            int renderers = 0;
+            var names = new System.Text.StringBuilder();
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if ((r.transform.position - c).sqrMagnitude > 100f) continue;
+                renderers++;
+                if (renderers <= 14)
+                    names.Append(r.transform.root.name).Append('/').Append(r.name)
+                         .Append(r.enabled && r.gameObject.activeInHierarchy ? "" : "(off)")
+                         .Append(" layer ").Append(r.gameObject.layer).Append(" scale ").Append(r.transform.lossyScale.x.ToString("F2")).Append("; ");
+            }
+            Debug.Log("[Sandbox] near renderers: " + names + " cullingMask " + cam.cullingMask);
+            var cams = new System.Text.StringBuilder("[Sandbox] cameras: ");
+            foreach (var k in Camera.allCameras)
+                cams.Append(k.name).Append(" depth ").Append(k.depth).Append(" pos ").Append(k.transform.position)
+                    .Append(" target ").Append(k.targetTexture != null ? k.targetTexture.name : "screen").Append("; ");
+            Debug.Log(cams.ToString());
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r.transform.root.name != "Stakes" && !r.transform.root.name.StartsWith("Entity_")) continue;
+                if ((r.transform.position - c).sqrMagnitude > 100f) continue;
+                Debug.Log($"[Sandbox] sample {r.transform.root.name}/{r.name}: pos {r.transform.position} bounds {r.bounds.size} " +
+                          $"visible {r.isVisible} mat {(r.sharedMaterial != null ? r.sharedMaterial.shader.name : "none")} parentActive {r.gameObject.activeInHierarchy}");
+                if (r.transform.root.name == "Stakes") break;
+            }
+            Debug.Log($"[Sandbox] focus on {n} blue units at {c}; cam {cam.transform.position} fwd {cam.transform.forward} " +
+                      $"viewport {cam.WorldToViewportPoint(c)}; renderers within 20 m: {renderers}; timeScale {Time.timeScale}");
+        }
+
+        /// <summary>Every Red unit walks onto the Blue line.</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Red Advance")]
+        public static void RedAdvance()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var q = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<UnitTypeId>(),
+                Unity.Entities.ComponentType.ReadOnly<FactionTag>());
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            foreach (var e in ents)
+                if (em.GetComponentData<FactionTag>(e).Value == Faction.Red)
+                    TheWaningBorder.Core.Commands.CommandRouter.IssueMove(em, e,
+                        new Unity.Mathematics.float3(_archAt.x, _archAt.y, _archAt.z - 6f),
+                        TheWaningBorder.Core.Commands.CommandSource.LocalPlayer);
+            q.Dispose();
+        }
+
+        /// <summary>Red Outriders ride from far off through the Blue line;
+        /// three Blue Spearmen stand in the way of half of them.</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Gallop Test Setup")]
+        public static void GallopTestSetup()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var panel = Object.FindFirstObjectByType<TheWaningBorder.UI.Ingame.SandboxPanel>();
+            if (panel == null) { Debug.LogWarning("[Sandbox] launch the sandbox first."); return; }
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            _archAt = TestGround();
+            panel.SetResearchFromCode(Faction.Red, "CavalryCharge", true);
+            panel.SetResearchFromCode(Faction.Red, "FullGallop", true);
+            panel.PlaceFromCode("Alanthor_Spearman", false, Faction.Blue, _archAt + new Vector3(-6f, 0f, 0f), 3);
+            panel.PlaceFromCode("Alanthor_Swordsman", false, Faction.Blue, _archAt + new Vector3(6f, 0f, 0f), 6);
+            panel.PlaceFromCode("Alanthor_Outrider", false, Faction.Red, _archAt + new Vector3(-6f, 0f, -45f), 2);
+            panel.PlaceFromCode("Alanthor_Outrider", false, Faction.Red, _archAt + new Vector3(6f, 0f, -45f), 2);
+            // Ride straight through and out the other side.
+            var q = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<UnitTypeId>(),
+                Unity.Entities.ComponentType.ReadOnly<FactionTag>(),
+                Unity.Entities.ComponentType.ReadOnly<Unity.Transforms.LocalTransform>());
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            foreach (var e in ents)
+            {
+                if (em.GetComponentData<FactionTag>(e).Value != Faction.Red) continue;
+                var p = em.GetComponentData<Unity.Transforms.LocalTransform>(e).Position;
+                TheWaningBorder.Core.Commands.CommandRouter.IssueMove(em, e,
+                    new Unity.Mathematics.float3(p.x, p.y, _archAt.z + 40f),
+                    TheWaningBorder.Core.Commands.CommandSource.LocalPlayer);
+            }
+            q.Dispose();
+            ArcheryTestLog();
+        }
+
+        [MenuItem("Waning Border/Debug/Sandbox: Archery Test Log")]
+        public static void ArcheryTestLog()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var sb = new System.Text.StringBuilder("[ArcheryTest]\n");
+            var q = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<UnitTypeId>(),
+                Unity.Entities.ComponentType.ReadOnly<FactionTag>());
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            var list = new System.Collections.Generic.List<TheWaningBorder.Abilities.UnitSkillInfo>();
+            foreach (var e in ents)
+            {
+                string id = em.GetComponentData<UnitTypeId>(e).Value.ToString();
+                if (id.Contains("Litharch")) continue;
+                var hp = em.HasComponent<Health>(e) ? em.GetComponentData<Health>(e) : default;
+                sb.Append(em.GetComponentData<FactionTag>(e).Value).Append(' ').Append(id).Append(' ').Append(e.Index)
+                  .Append(" hp ").Append(hp.Value).Append('/').Append(hp.Max).Append(':');
+                list.Clear();
+                TheWaningBorder.Abilities.UnitSkills.Collect(em, e, list);
+                foreach (var s in list)
+                    sb.Append("  ").Append(s.Id).Append('[').Append(s.Phase)
+                      .Append(s.Total > 0f ? $" {s.Remaining:F1}/{s.Total:F0}" : "").Append(']');
+                if (em.HasComponent<TheWaningBorder.Abilities.GallopState>(e))
+                {
+                    var g = em.GetComponentData<TheWaningBorder.Abilities.GallopState>(e);
+                    sb.Append($"  gallop active={g.Active} for {g.ActiveSeconds:F1}s moving {g.MovingSeconds:F1}s trampled {em.GetBuffer<TheWaningBorder.Abilities.GallopTrampled>(e).Length}");
+                }
+                sb.Append('\n');
+            }
+            q.Dispose();
+            var sq = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<TheWaningBorder.Abilities.StakeTrap>());
+            sb.Append("stakes on the ground: ").Append(sq.CalculateEntityCount()).Append('\n');
+            sq.Dispose();
+            var aq = em.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<TheWaningBorder.Abilities.IgnoresArmorShot>());
+            sb.Append("armour-ignoring arrows in flight: ").Append(aq.CalculateEntityCount());
+            aq.Dispose();
+            Debug.Log(sb.ToString());
+        }
+
+        /// <summary>Every id the sandbox palette lists, to a text file, so the
+        /// lists can be reviewed against the game without clicking through
+        /// the panel.</summary>
+        [MenuItem("Waning Border/Debug/Sandbox: Dump Palette")]
+        public static void DumpSandboxPalette()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in global::TechCatalog.AllUnits)
+                sb.Append("U|").Append(kv.Key).Append('|').Append(kv.Value?.name).Append('\n');
+            foreach (var kv in global::TechCatalog.AllBuildings)
+                sb.Append("B|").Append(kv.Key).Append('|').Append(kv.Value?.name).Append('|')
+                  .Append(kv.Value?.trains != null ? string.Join(",", kv.Value.trains) : "").Append('\n');
+            foreach (var kv in global::TechCatalog.AllTechnologies)
+                sb.Append("T|").Append(kv.Key).Append('|').Append(kv.Value?.name).Append('|')
+                  .Append(kv.Value?.researchAt).Append('|').Append(kv.Value?.culture).Append('\n');
+            System.IO.Directory.CreateDirectory("Temp/agent-bridge");
+            System.IO.File.WriteAllText("Temp/agent-bridge/sandbox_palette.txt", sb.ToString());
+            Debug.Log("[Sandbox] palette dumped to Temp/agent-bridge/sandbox_palette.txt");
+        }
+
         // ── Siege probe ────────────────────────────────────────────────────
 
         private const double SiegeSeconds = 30.0;

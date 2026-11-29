@@ -39,6 +39,11 @@
 //   the Market and the Vault place their cells themselves within the same
 //   sixteen.
 //
+// - UNIT: formations on the top row and stances on the bottom row of the
+//   authored 3 x 5; ABOVE the separator the selection's automatic skills,
+//   at most three a unit, each with its cooldown and its autocast switch
+//   (ActionsPanelPrefabBinder.Skills.cs).
+//
 // Button tint follows the category color scheme:
 //   green = economy, blue = defenses, brown = research,
 //   red = military, purple = religion.
@@ -324,6 +329,9 @@ namespace TheWaningBorder.UI.Ingame
                 // The worker's second build panel (ReligionPanel.cs): its
                 // twelve cells are pristine copies too, made before any bind.
                 CreateReligionPanel(template);
+                // ... and so are the cells of the units' skill strip above
+                // the separator (Skills.cs).
+                CreateSkillArea(template, grid);
             }
             // Kept inactive (the grid skips it) until Init builds the node
             // button from it or from the hexagonal template.
@@ -341,6 +349,7 @@ namespace TheWaningBorder.UI.Ingame
             // real actions.
             for (int i = 0; i < total; i++) ClearSlot(_slots[i]);
             BindReligionSlots();
+            BindSkillSlots();
 
             _gridRect = grid as RectTransform;
             _separatorRect = GameUIKit.FindDeep(transform, "Separator") as RectTransform;
@@ -534,10 +543,18 @@ namespace TheWaningBorder.UI.Ingame
 
         // ── Refresh loop ───────────────────────────────────────────────────
 
+        private string _lastRosterFocus;
+
         private void Update()
         {
             if (_slots == null || _slots.Length == 0) return;
             bool changed = _detector.Poll();
+            // A new highlight on the roster changes the skill strip at once.
+            if (!ReferenceEquals(_lastRosterFocus, UnitRosterFocus.FocusedName))
+            {
+                _lastRosterFocus = UnitRosterFocus.FocusedName;
+                changed = true;
+            }
             _timer += Time.unscaledDeltaTime;
             if (_timer >= RefreshInterval || changed)
             {
@@ -546,6 +563,8 @@ namespace TheWaningBorder.UI.Ingame
             }
             // Every frame: the button follows its node on screen.
             UpdateNodeButton();
+            // ... and the frame of a skill on automatic breathes (Skills.cs).
+            PulseSkillFrames();
         }
 
         private static EntityManager EM(out bool ok)
@@ -561,6 +580,8 @@ namespace TheWaningBorder.UI.Ingame
             if (!ok || GameSettings.IsSpectating) { SetShown(false); return; }
 
             _vaultWanted = false;
+            // The skill strip shows only while the unit mode drew skills.
+            _skillsWanted = false;
             // The religion panel shows only while the builder palette does.
             _religionWanted = false;
             // Only the builder branch below sets it again.
@@ -601,6 +622,7 @@ namespace TheWaningBorder.UI.Ingame
             // The Vault's bars ride the same panel; they show only while a
             // Vault is the selection this refresh rendered.
             ShowVaultSection(shown && _vaultWanted);
+            if (!(shown && _skillsWanted)) HideSkillArea();
             // The worker's second build panel (ReligionPanel.cs).
             ShowReligionPanel(shown && _religionWanted);
             // No tooltip teardown needed: UITooltip polls the pointer, and a

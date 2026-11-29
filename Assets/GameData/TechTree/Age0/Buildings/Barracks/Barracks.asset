@@ -43,6 +43,7 @@ MonoBehaviour:
   segmentLineOfSight: 0
   trains:
   - Spearman
+  - Alanthor_Spearman
   - Alanthor_Swordsman
   - Feraldis_Spearman
   - Feraldis_Bloodletter
@@ -78,6 +79,7 @@ MonoBehaviour:
     trainSpeedBonusPct: 0
     trains:
     - Spearman
+    - Alanthor_Spearman
     availableUpgrades: []
     attack:
       enabled: 0

@@ -9,6 +9,82 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+123. **Archery skills are two a unit, stakes stand on the ground, a gallop is short and
+     Spearmen stop it (2026-11-29, developer).** (a) **Each archery unit has its own two
+     skills, all different** ("Archer should have 2, crossbowman 2 and longbowman 2, all
+     different"): **Archer** Double Shot + Arrow Shower; **Crossbowman** Pavise + Charged Shot;
+     **Longbowman** Deploy Stakes + Choreographed Volleys. A research gives its skill to that
+     unit only (`ArcherySkills.Grant`). Each unit's second skill requires its first (Double Shot
+     -> Arrow Shower, Charged Shot -> Pavise, Deploy Stakes -> Choreographed Volleys).
+     (b) **Double Shot, Arrow Shower and Pavise are built** as their research described them, and
+     **Charged Shot is new** (developer: "single shot that takes twice as long to shoot, but
+     deals 30% more damage and pierces up to 3 enemies"): when its cooldown is over, the
+     crossbowman's next shot takes twice as long, hits harder and passes through the enemies in
+     line behind its target. Arrow Shower (cut by decision 53) is back. (c) **Deploy Stakes is
+     real stakes** ("exclusive to longbowmen and place actual stakes in between the ranks...
+     damage proportional to enemy unit speed"): a longbowman who stands still plants a stake in
+     front of himself, so a formation has a row of stakes between its ranks; an enemy ground
+     unit that walks onto a stake is hurt once per crossing, by its move speed times the SO's
+     factor; he pulls the stake up when he walks off and it goes when he dies. The old hidden
+     effect (the first charging rider blunted and reflected, on a cooldown) is removed.
+     (d) **A gallop is short and is spent** ("in effect for less time, 2-3 seconds at most...
+     trample should also be lost after damaging 3 enemy units"): Galloping lasts at most the
+     SO's seconds and ends once it has trampled the SO's number of units; the rider must ride up
+     to it again. (e) **Spearmen are its counter** ("Spearmen should be immune to trampling
+     (horses cant pass through them) and reflect a large amount of damage"): a Spearman (the
+     Militia included) is never trampled; a galloping rider that reaches one stops galloping at
+     once, so it no longer rides through units, and takes a multiple of its own trample hit.
+     Every number is on the research SOs (`DoubleShot`, `ArrowShower`, `Pavise`, `ChargedShot`,
+     `DeployStakes`, `FullGallop` `effectsList`). The cooldown of Charged Shot, the patch radius
+     of Arrow Shower, the stake's reach and damage factor and the spear reflect are FIRST VALUES
+     chosen while building, not yet balanced. Code: `ArcheryRange/Abilities/ArcherySkills/`,
+     `ArcheryRange/Abilities/DeployStakes/`, `AlanthorGallopSystem`.
+122. **A unit's automatic skills are buttons with a switch (2026-11-29, developer: "Military
+     units' automatic skills must appear as icons on the unit action UI and display cool
+     downs; the skills autocasting must also be toggleable via right clicking the button and
+     be visible. Default is autocast ON").** (a) **What counts:** every skill a normal
+     military unit uses by itself: Charge, Shield Wall, Parry, Reckless Attack, Deploy Stakes,
+     Siege Screens, Galloping, Ranging Shot, Choreographed Volleys, War Horn and the Full
+     Gallop sprint. Heroes are not included (Heroes.md § 3 is unchanged). (b) **The panel:**
+     each is a button on the units' actions panel with the icon of the research that grants
+     it, a dial and the seconds left while it recharges, and gold while its effect runs
+     (Overview.md § The units' panel). The buttons sit ABOVE the panel's separator line
+     and a unit shows at most three (developer, same day: "the abilities go above the
+     separator line"; "each unit has 3 skills so each should have max 3 buttons");
+     Galloping and the Full Gallop sprint, one research, share one button. (c) **The switch:** automatic use is ON for every skill
+     of every unit by default; a right-click on the button turns it off or on for every
+     selected unit that has the skill. A skill that is off is never used by the unit on its
+     own. The switch is per unit and per skill, travels as a lockstep command
+     (`SetSkillAutoCast`) and is kept in `UnitSkillSwitches`. (d) **The cast skills now cast
+     themselves** for a player's units (the "automatic Choreographed Volleys" of decision 71,
+     and the same for War Horn, the Full Gallop sprint and Ranging Shot): Volleys when the
+     archer is shooting, War Horn when the rider closes on a target, the sprint on a plain
+     long move with no enemy in sight, Ranging Shot when a planted engine is shooting. A
+     left-click still uses one by hand. An AI's units keep casting through its tactics tier
+     (Game_AI.md § 2a). (e) **One cast serves the group:** every unit a group skill reaches
+     that carries the skill too starts the same cooldown, so a line of archers cannot take
+     turns and keep the volley up for ever. Code: `Abilities/UnitSkills/`,
+     `Abilities/UnitAutoCastSystem/` (its numbers on `UnitAutoCastSystem.asset`),
+     `CommandRouter.Skills.cs`, `ActionsPanelPrefabBinder.Skills.cs`.
+121. **Age 0 units are culture-neutral and turn into their culture's units at age-up
+     (2026-11-26, developer: "All age 0 units must be age-agnostic (no culture, just ragged),
+     and be swapped by culture specific units after age up"; "all units convert instantly";
+     "only a new look, but they should have their separate SOs in case I change my mind").**
+     (a) The four Age 0 units - Worker, Scout, Militia (id `Spearman`), Litharch - wear a
+     ragged peasant look with no culture in it. (b) Each culture has its own unit for each,
+     with its OWN SO: Alanthor's are `Alanthor_Worker`, `Alanthor_Scout`, `Alanthor_Spearman`
+     (the Spearman, `Civs/Alanthor/Buildings/Garrison/Units/Spearman/`) and
+     `Alanthor_Litharch`. Today they copy the Age 0 SO's numbers - only the look differs - and
+     every rule that names the Age 0 unit applies to its variant too (`CultureGate.BaseUnit`).
+     (c) At age-up every one of the faction's Age 0 units on the field converts at once, in
+     place: health, orders, selection and research are kept (`AgeUpUnitSwap`). From then on
+     the trainers make the culture's unit (`CultureGate.CultureVariant`). (d) The Militia stays
+     in `Age0/Buildings/Barracks/Units/Militia/`; its id stays `Spearman` so saves, techs and
+     the AI keep working. (e) Feraldis keeps its own variants (Slave, Feraldis Spearman); the
+     Runai have none yet. Same day: the Sentinel, the Nobleman and the mobile Ballista are
+     deleted (the ballista is a wall engine only); the Cataphract is a heavy knight with a
+     naginata on a horse in a player-colour caparison; the siege engines are rebuilt from Synty
+     pieces with a look per Siege Yard level and upgrade.
 120. **A player falls the moment its last keystone does (2026-11-23, developer: "remove the
      clock or set it to 0. I need this to be instant").** `fortressRebuildGraceSeconds`
      (`EliminationSystem.asset`) is 0 and 0 now means at once (a negative value switches the

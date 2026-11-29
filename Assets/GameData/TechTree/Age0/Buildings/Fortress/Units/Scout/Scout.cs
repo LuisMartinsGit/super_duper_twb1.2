@@ -19,15 +19,23 @@ namespace TheWaningBorder.Entities
         private const string ArmedScoutsTech = "ArmedScouts";
 
         public static Entity Create(EntityManager em, float3 position, Faction faction)
-            => EntityBuild.Done(CreateInternal(new EmCreator(em), position, faction));
+            => CreateAs(em, "Scout", PresentationID, position, faction);
 
         public static Entity Create(EntityCommandBuffer ecb, float3 position, Faction faction)
-            => EntityBuild.Done(CreateInternal(new EcbCreator(ecb), position, faction));
+            => CreateAs(ecb, "Scout", PresentationID, position, faction);
 
-        private static Entity CreateInternal<TCreator>(TCreator creator, float3 position, Faction faction)
+        /// <summary>A body from the SO <paramref name="unitId"/>: this unit, or
+        /// a culture's look variant of it (decision 121).</summary>
+        public static Entity CreateAs(EntityManager em, string unitId, int presentationId, float3 position, Faction faction)
+            => EntityBuild.Done(CreateInternal(new EmCreator(em), unitId, presentationId, position, faction));
+
+        public static Entity CreateAs(EntityCommandBuffer ecb, string unitId, int presentationId, float3 position, Faction faction)
+            => EntityBuild.Done(CreateInternal(new EcbCreator(ecb), unitId, presentationId, position, faction));
+
+        private static Entity CreateInternal<TCreator>(TCreator creator, string unitId, int presentationId, float3 position, Faction faction)
             where TCreator : struct, IEntityCreator
         {
-            var def = TechCatalog.Unit("Scout");
+            var def = TechCatalog.Unit(unitId);
             float damage = def.damage;
 
             // The ArmedScouts research arms the Scout (2026-10-03, unification
@@ -44,7 +52,7 @@ namespace TheWaningBorder.Entities
 
             // Not UnitSpine.Body: the Scout has no Defense component, and its
             // damage can come from the ArmedScouts tech.
-            var entity = UnitSpine.Identity(creator, def, PresentationID, position, faction, UnitClass.Scout);
+            var entity = UnitSpine.Identity(creator, def, presentationId, position, faction, UnitClass.Scout);
             creator.AddComponent(entity, new Damage { Value = (int)damage });
             // MeleeCombatSystem's query requires AttackCooldown — without it an
             // armed scout acquires targets and swings but never deals damage.

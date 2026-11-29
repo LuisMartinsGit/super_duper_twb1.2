@@ -167,11 +167,9 @@ namespace TheWaningBorder.Core.Localization
             t["Skirmisher"] = "Escaramuçador";
             t["Raider"] = "Salteador";
             t["Catapult"] = "Catapulta";
-            t["Sentinel"] = "Sentinela";
             t["Crossbowman"] = "Besteiro";
             t["Cataphract"] = "Catafracto";
             t["Ballista"] = "Balista";
-            t["Nobleman"] = "Nobre";
             t["Battering Ram"] = "Aríete";
             t["Trebuchet"] = "Trabuco";
             t["Outrider"] = "Ginete";

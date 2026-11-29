@@ -65,26 +65,75 @@ namespace TheWaningBorder.Data
             return need == Cultures.None || need == factionCulture;
         }
 
+        // ── Age 0 units and their culture's units (decision 121) ─────────
+        //
+        // Every Age 0 unit is culture-neutral; a culture REPLACES it with its
+        // own unit at age-up. Two kinds of replacement:
+        //   LOOK variants  the culture's own SO, today with the Age 0 numbers
+        //                  (developer, 2026-11-26: "only a new look, but they
+        //                  should have their separate SOs in case I change my
+        //                  mind"). Every rule that names the Age 0 unit applies
+        //                  to them (BaseUnit), and the units on the field
+        //                  convert in place at age-up (AgeUpUnitSwap).
+        //   Feraldis       Worker -> Slave and Spearman -> Feraldis_Spearman are
+        //                  units of their own with their own rules; only the
+        //                  trainer maps to them.
+
+        static readonly string[] AgeZeroUnits = { "Spearman", "Worker", "Scout", "Litharch" };
+
+        /// <summary>The look variant of <paramref name="unitId"/> for
+        /// <paramref name="factionCulture"/>, or null when it has none.</summary>
+        public static string LookVariant(string unitId, byte factionCulture)
+        {
+            if (factionCulture != Cultures.Alanthor || string.IsNullOrEmpty(unitId)) return null;
+            for (int i = 0; i < AgeZeroUnits.Length; i++)
+                if (unitId == AgeZeroUnits[i]) return "Alanthor_" + unitId;
+            return null;
+        }
+
+        /// <summary>
+        /// The Age 0 unit a look variant stands for ("Alanthor_Worker" ->
+        /// "Worker"), else the id unchanged. Every rule that names an Age 0 unit
+        /// compares through this, so the variant behaves exactly as the unit it
+        /// replaced.
+        /// </summary>
+        public static string BaseUnit(string unitId)
+        {
+            if (unitId == null || !unitId.StartsWith("Alanthor_")) return unitId;
+            for (int i = 0; i < AgeZeroUnits.Length; i++)
+                if (unitId.Length == 9 + AgeZeroUnits[i].Length && unitId.EndsWith(AgeZeroUnits[i]))
+                    return AgeZeroUnits[i];
+            return unitId;
+        }
+
+        /// <summary><paramref name="unitId"/> is <paramref name="ageZeroId"/> or its look variant.</summary>
+        public static bool Is(string unitId, string ageZeroId) => BaseUnit(unitId) == ageZeroId;
+
         /// <summary>
         /// True when a universal unit is REPLACED by a culture's own variant,
         /// so only the variant should be offered.
         ///
         /// Feraldis fields its own Spearman (less HP, more attack -- see
-        /// docs/Design/Age_1_Feraldis.md), which supersedes the Age 0 one.
+        /// docs/Design/Age_1_Feraldis.md), which supersedes the Age 0 one;
+        /// Alanthor replaces all four Age 0 units with its look variants.
         /// </summary>
         public static bool IsSupersededByCulture(string unitId, byte factionCulture)
-            => factionCulture == Cultures.Feraldis && (unitId == "Spearman" || unitId == "Worker");
+            => (factionCulture == Cultures.Feraldis && (unitId == "Spearman" || unitId == "Worker"))
+            || LookVariant(unitId, factionCulture) != null;
 
         /// <summary>
         /// The unit a faction of <paramref name="factionCulture"/> actually
         /// trains when <paramref name="unitId"/> is asked for: the culture's
         /// own variant of a superseded unit (Feraldis: Worker → Slave, Spearman
-        /// → Feraldis_Spearman), else the id unchanged. Applied in
-        /// TrainCommandDirect, so the AI's floors and any stale order still
-        /// produce the right unit.
+        /// → Feraldis_Spearman; Alanthor: Worker → Alanthor_Worker, ...), else
+        /// the id unchanged. Applied in TrainCommandDirect and again when the
+        /// unit leaves the queue, so the AI's floors, a stale order and a unit
+        /// queued before the age-up all produce the right unit.
         /// </summary>
         public static string CultureVariant(string unitId, byte factionCulture)
         {
+            var look = LookVariant(unitId, factionCulture);
+            if (look != null) return look;
             if (!IsSupersededByCulture(unitId, factionCulture)) return unitId;
             return unitId == "Worker" ? "Feraldis_Slave" : "Feraldis_" + unitId;
         }

@@ -445,7 +445,7 @@ namespace TheWaningBorder.Bootstrap
             Units(em).Where(u => em.HasComponent<WorkerTag>(u)).ToList();
 
         private static bool IsType(EntityManager em, Entity u, string id) =>
-            em.HasComponent<UnitTypeId>(u) && em.GetComponentData<UnitTypeId>(u).Value == id;
+            em.HasComponent<UnitTypeId>(u) && TheWaningBorder.Data.CultureGate.Is(em.GetComponentData<UnitTypeId>(u).Value.ToString(), id);
 
         private static float NearestCurseToCamp(EntityManager em)
         {

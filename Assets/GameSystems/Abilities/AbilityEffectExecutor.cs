@@ -143,8 +143,14 @@ namespace TheWaningBorder.Abilities
                         break;
 
                     case AbilityEffectKind.ChargeDamagePct:
-                        ApplyToAlliedCavalry(em, caster, card.Radius,
-                            (u) => AddOrSet(em, u, new NextChargePct { Pct = e.Value, TimeRemaining = dur }));
+                        // Every rider the horn reaches shares its cooldown
+                        // (AbilityCooldownUtil.Share), here and in the two
+                        // group skills below.
+                        ApplyToAlliedCavalry(em, caster, card.Radius, (u) =>
+                        {
+                            AddOrSet(em, u, new NextChargePct { Pct = e.Value, TimeRemaining = dur });
+                            AbilityCooldownUtil.Share(em, u, card);
+                        });
                         break;
 
                     case AbilityEffectKind.FireRatePct:
@@ -152,9 +158,11 @@ namespace TheWaningBorder.Abilities
                         // RangedCombatSystem already divides its reload by, so the
                         // ability reuses the shipped mechanic rather than adding a
                         // second fire-rate path. Value 100 = double rate.
-                        ApplyToAlliedRanged(em, caster, card.Radius,
-                            (u) => AddOrSet(em, u, new VolleyBuff
-                            { Mult = 1f + e.Value / 100f, TimeRemaining = dur }));
+                        ApplyToAlliedRanged(em, caster, card.Radius, (u) =>
+                        {
+                            AddOrSet(em, u, new VolleyBuff { Mult = 1f + e.Value / 100f, TimeRemaining = dur });
+                            AbilityCooldownUtil.Share(em, u, card);
+                        });
                         break;
 
                     case AbilityEffectKind.DisarmWhileBuffed:
@@ -173,6 +181,7 @@ namespace TheWaningBorder.Abilities
                                     TransientState.Set(em, u, b);
                                 }
                                 AddOrSet(em, u, new TempDisarm { TimeRemaining = dur });
+                                AbilityCooldownUtil.Share(em, u, card);
                             });
                         }
                         break;

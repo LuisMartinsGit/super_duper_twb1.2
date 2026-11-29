@@ -319,10 +319,9 @@ namespace TheWaningBorder.Research
             switch (roster)
             {
                 case AlanthorPassiveTarget.GarrisonInfantry:
-                    return IdIs(unitId, "Spearman") || IdIs(unitId, "Swordsman")
-                        || IdIs(unitId, "Nobleman") || IdIs(unitId, "Sentinel");
+                    return IdIs(unitId, "Spearman") || IdIs(unitId, "Swordsman");
                 case AlanthorPassiveTarget.Spearmen:
-                    return unitId == "Spearman";
+                    return IdIs(unitId, "Spearman");
                 case AlanthorPassiveTarget.Swordsmen:
                     return IdIs(unitId, "Swordsman");
                 case AlanthorPassiveTarget.Archers:

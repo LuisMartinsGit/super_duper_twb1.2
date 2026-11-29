@@ -498,10 +498,10 @@ namespace TheWaningBorder.Bootstrap
             SpawnArmyRow(em, "Alanthor_Longbowman", Faction.Blue, 4, blueCenter + new float3(0, 0, -RowSpacing * 2f));
             AttackMoveAllBattalions(em, Faction.Blue, center);
 
-            // Red (east) — Alanthor: Sentinel front, Crossbowman behind, Cataphract flankers
+            // Red (east) — Alanthor: Swordsman front, Crossbowman behind, Cataphract flankers
             // Fewer battalions (expensive pop 2 units) but higher quality
             var redCenter = new float3(offset, 0, 0);
-            SpawnArmyRow(em, "Alanthor_Sentinel", Faction.Red, 2, redCenter);
+            SpawnArmyRow(em, "Alanthor_Swordsman", Faction.Red, 2, redCenter);
             SpawnArmyRow(em, "Alanthor_Crossbowman", Faction.Red, 2, redCenter + new float3(RowSpacing, 0, 0));
             SpawnArmyRow(em, "Alanthor_Cataphract", Faction.Red, 2, redCenter + new float3(RowSpacing * 0.5f, 0, ArmySpacing));
             SpawnArmyRow(em, "Alanthor_Longbowman", Faction.Red, 2, redCenter + new float3(RowSpacing * 2f, 0, 0));
@@ -1476,7 +1476,7 @@ namespace TheWaningBorder.Bootstrap
 
         /// <summary>
         /// Alanthor Vs Veilstone Horde: 2 battalions of each Alanthor battalion-tier
-        /// unit (Sentinel / Crossbowman / Cataphract = 6 battalions total) on the
+        /// unit (Swordsman / Crossbowman / Cataphract = 6 battalions total) on the
         /// south side facing a 50-unit Veilstone horde — 30 Crystallings, 15
         /// Veilstingers, 5 Godsplinters — on the north side. Both armies
         /// attack-move toward the centre on spawn.
@@ -1491,10 +1491,10 @@ namespace TheWaningBorder.Bootstrap
             float armyOffset = ArmySeparation * 0.5f;
 
             // ── Alanthor (Red, south) ──
-            // Three rows of 2 battalions: Sentinel front, Crossbowman behind,
+            // Three rows of 2 battalions: Swordsman front, Crossbowman behind,
             // Cataphract at the back (cavalry held in reserve / flank).
             var redCenter = new float3(0, 0, -armyOffset);
-            SpawnArmyRow(em, "Alanthor_Sentinel",    Faction.Red, 2, redCenter);
+            SpawnArmyRow(em, "Alanthor_Swordsman",    Faction.Red, 2, redCenter);
             SpawnArmyRow(em, "Alanthor_Crossbowman", Faction.Red, 2, redCenter + new float3(0, 0, -RowSpacing));
             SpawnArmyRow(em, "Alanthor_Cataphract",  Faction.Red, 2, redCenter + new float3(0, 0, -RowSpacing * 2f));
             SpawnArmyRow(em, "Alanthor_Longbowman",           Faction.Red, 2, redCenter + new float3(0, 0, -RowSpacing * 3f));

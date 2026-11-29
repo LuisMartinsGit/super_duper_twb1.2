@@ -255,7 +255,7 @@ namespace TheWaningBorder.Tutorial
                     if (_knownSpearmen.Add(e)) TutorialMissionState.SpearmenTrained++;
                 }
                 else if (em.HasComponent<UnitTypeId>(e)
-                         && em.GetComponentData<UnitTypeId>(e).Value == "Scout")
+                         && TheWaningBorder.Data.CultureGate.Is(em.GetComponentData<UnitTypeId>(e).Value.ToString(), "Scout"))
                 {
                     if (_knownScouts.Add(e)) TutorialMissionState.ScoutsTrained++;
                 }

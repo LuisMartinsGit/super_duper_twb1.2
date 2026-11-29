@@ -27,7 +27,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
         static readonly (string label, string path)[] Units =
         {
             ("Worker", "Assets/GameData/TechTree/Age0/Buildings/Fortress/Units/Worker/Worker.prefab"),
-            ("Spearman", "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Spearman/Spearman.prefab"),
+            ("Spearman", "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Militia/Militia.prefab"),
             ("Archer", "Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/Units/Archer/Archer.prefab"),
         };
         const string OutDir = "Temp/true-scale";

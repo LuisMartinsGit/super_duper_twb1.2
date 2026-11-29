@@ -182,20 +182,6 @@ MonoBehaviour:
     - field: "BowIdle"
       header: 
       tooltip: "Idle bow lower/raise amplitude in degrees."
-  - typeName: "TheWaningBorder.Rendering.NoblemanAnimator"
-    fields:
-    - field: "LegSwing"
-      header: 
-      tooltip: "Leg swing amplitude in degrees at full stride."
-    - field: "ArmSwing"
-      header: 
-      tooltip: "Arm swing amplitude in degrees at full stride."
-    - field: "StrideLength"
-      header: 
-      tooltip: "Stride length in meters per full walk cycle."
-    - field: "IdleSway"
-      header: 
-      tooltip: "Idle torso sway in degrees."
   - typeName: "TheWaningBorder.Rendering.SwordsmanAnimator"
     fields:
     - field: "LegSwing"

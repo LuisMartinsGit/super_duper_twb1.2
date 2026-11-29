@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Full Gallop
   role: Military
   effect: 
-  desc: "Alanthor cavalry that keep moving for 4 s gallop: they take 30% less damage, deal 20% more, ride through enemy units trampling them, and strike in passing without stopping. Also unlocks the Full Gallop active: allied cavalry within 15 m gain +40% move speed for 8 s but cannot attack during the burst. 60 s cooldown."
+  desc: "Alanthor cavalry that keep moving for 4 s gallop for up to 3 s: they take 30% less damage, deal 20% more, ride through enemy units trampling them, and strike in passing without stopping. The gallop ends after trampling 3 units. Spearmen are not trampled: they stop the gallop and the rider takes ten times the trample damage. Also unlocks the Full Gallop active: allied cavalry within 15 m gain +40% move speed for 8 s but cannot attack during the burst. 60 s cooldown."
   researchAt: RoyalStable
   minBuildingLevel: 3
   researchTime: 50
@@ -63,3 +63,15 @@ MonoBehaviour:
     Stat: TrampleReach
     Op: Set
     Value: 0.5
+  - Target: "passive"
+    Stat: GallopMaxSeconds
+    Op: Set
+    Value: 3
+  - Target: "passive"
+    Stat: TrampleMaxUnits
+    Op: Set
+    Value: 3
+  - Target: "passive"
+    Stat: TrampleSpearReflectPct
+    Op: Set
+    Value: 1000

@@ -16,12 +16,12 @@ MonoBehaviour:
   displayName: Choreographed Volleys
   role: Military
   effect: 
-  desc: "Archer skill, cast by itself: for 5 s the archers fire three times as fast, and every archer within 15 tiles joins in; all of them then wait 180 s. (The automatic cast comes in the next build; until then it is cast by hand.)"
+  desc: "Longbowman skill, cast by itself: for a few seconds he and the longbowmen round him shoot much faster; all of them then wait out the same cooldown."
   researchAt: ArcheryRange
   minBuildingLevel: 3
   researchTime: 50
   prerequisites:
-  - ArrowShower
+  - DeployStakes
   culture: 
   cost:
     Supplies: 300

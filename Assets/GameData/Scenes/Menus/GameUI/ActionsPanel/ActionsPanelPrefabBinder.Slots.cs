@@ -64,6 +64,7 @@ namespace TheWaningBorder.UI.Ingame
 
             if (slot.CooldownFill != null) slot.CooldownFill.fillAmount = 0f;
             HideBadge(slot);
+            ResetSkillChrome(slot);
         }
 
         /// <summary>Show <paramref name="text"/> on the cell's badge strip.</summary>
@@ -89,6 +90,7 @@ namespace TheWaningBorder.UI.Ingame
             slot.Click = null;
             slot.Tooltip = null;
             HideBadge(slot);
+            ResetSkillChrome(slot);
             if (slot.Root.activeSelf) slot.Root.SetActive(false);
         }
 
@@ -108,6 +110,7 @@ namespace TheWaningBorder.UI.Ingame
             if (slot.Caption != null && slot.Caption.gameObject.activeSelf)
                 slot.Caption.gameObject.SetActive(false);
             HideBadge(slot);
+            ResetSkillChrome(slot);
             if (!slot.Root.activeSelf) slot.Root.SetActive(true);
             SetGroupVisible(slot, false);
         }
@@ -165,7 +168,7 @@ namespace TheWaningBorder.UI.Ingame
 
         private static Category UnitCategory(string id)
         {
-            switch (id)
+            switch (TheWaningBorder.Data.CultureGate.BaseUnit(id))
             {
                 case "Worker":
                 case "Ledger":

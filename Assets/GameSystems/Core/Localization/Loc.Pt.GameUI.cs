@@ -28,6 +28,25 @@ namespace TheWaningBorder.Core.Localization
                 "Em fila — clique direito para cancelar e reembolsar";
             t["Research"] = "Investigação";
 
+            // ── Unit skills (ActionsPanelPrefabBinder.Skills.cs) ───────────
+            t["automatic skill"] = "habilidade automática";
+            t["AUTO"] = "AUTO";
+            t["OFF"] = "DESL.";
+            t["In effect - {0}s."] = "Em efeito - {0}s.";
+            t["In effect."] = "Em efeito.";
+            t["{0} more swings."] = "Faltam {0} golpes.";
+            t["Recharging - {0}s."] = "A recarregar - {0}s.";
+            t["Automatic use: ON"] = "Uso automático: LIGADO";
+            t["Automatic use: OFF"] = "Uso automático: DESLIGADO";
+            t["Automatic use: ON for {0} of {1}"] = "Uso automático: LIGADO em {0} de {1}";
+            t["Right-click to turn it off."] = "Clique direito para desligar.";
+            t["Right-click to turn it on."] = "Clique direito para ligar.";
+            t["Right-click to turn it on for all."] = "Clique direito para ligar em todas.";
+            t["Left-click to use it now."] = "Clique esquerdo para usar agora.";
+            t["Ranging Shot is not ready"] = "O Tiro de Ajuste não está pronto";
+            t["{0} is not ready"] = "{0} não está pronto";
+            t["Galloping"] = "Galope";
+
             // ── ActionsPanelBinder ─────────────────────────────────────────
             t["Actions"] = "Ações";
             t["Train Units"] = "Treinar Unidades";
@@ -343,8 +362,8 @@ namespace TheWaningBorder.Core.Localization
             t["In production."] = "Em produção.";
             t["#{0} in queue — right-click to cancel and refund."] =
                 "N.º {0} na fila — clique direito para cancelar e reembolsar.";
-            t["Click to pin the stats panel to this unit type for the rest of the selection."] =
-                "Clique para fixar o painel de estatísticas neste tipo de unidade durante o resto da seleção.";
+            t["Click to show this unit type's stats and skills. Click again for the whole selection."] =
+                "Clique para ver as estatísticas e as habilidades deste tipo de unidade. Clique de novo para ver toda a seleção.";
 
             // ── BuildingUpgradeAction ──────────────────────────────────────
             t["Upgrading\n{0}%"] = "A melhorar\n{0}%";

@@ -499,8 +499,12 @@ namespace TheWaningBorder.UI.Ingame
                         firstOwnedSeen = true;
                         if (_em.HasComponent<CanBuild>(e)) { builderPalette = true; break; }
                     }
+                    // A normal unit whose actives are all automatic skills
+                    // (Volleys, the horns) is drawn by the actions panel, with
+                    // its cooldown and autocast switch (2026-11-29).
                     if (_primary == Entity.Null && _em.HasComponent<UnitAbilities>(e)
-                        && AbilityQuery.ActiveSlots(_em, e, _activeSlotScratch) > 0)
+                        && AbilityQuery.ActiveSlots(_em, e, _activeSlotScratch) > 0
+                        && !UnitSkills.DrawsAllActives(_em, e))
                         _primary = e;
                 }
             }

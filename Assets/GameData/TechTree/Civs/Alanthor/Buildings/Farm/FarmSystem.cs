@@ -136,10 +136,12 @@ namespace TheWaningBorder.Economy
         private static bool BearWorker(EntityManager em, Entity farm, Faction faction)
         {
             var at = em.GetComponentData<Unity.Transforms.LocalTransform>(farm).Position;
-            var worker = UnitFactory.Create(em, "Worker", at, faction);
+            // The Farm is Alanthor's: its farmhand is the Alanthor Worker (decision 121).
+            string workerId = TheWaningBorder.Data.CultureGate.CultureVariant("Worker", CultureConfig.GetCompletedCulture(em, faction));
+            var worker = UnitFactory.Create(em, workerId, at, faction);
             if (worker == Entity.Null) return false;
             TechEffectSystem.ApplyCompletedTechEffects(em, worker, faction);
-            TheWaningBorder.Abilities.AlanthorActiveHelper.ApplySpawnPassives(em, worker, faction, "Worker");
+            TheWaningBorder.Abilities.AlanthorActiveHelper.ApplySpawnPassives(em, worker, faction, workerId);
             WallGarrison.Enter(em, worker, farm);
             return true;
         }

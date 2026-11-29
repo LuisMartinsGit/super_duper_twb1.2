@@ -2,6 +2,11 @@
 // The Worker, the Scout and the Litharch (developer, 2026-11-25), mixed from the
 // three Synty kits with InfantryKit's fusing and palette. One look each.
 //
+// Since decision 121 (2026-11-26) the looks below are the ALANTHOR units'
+// (Alanthor_Worker / _Scout / _Litharch, own SOs under Civs/Alanthor); the Age 0
+// units are ragged peasants of the Militia's kind, with no culture in them
+// (developer: "All age 0 units must be age-agnostic (no culture, just ragged)").
+//
 //   Worker    a smith's apron over a kimono, Roman sandals, a headcloth, a hammer;
 //             his own controller (idle, walk, build, mine, death)
 //   Scout     a hooded rider in shinobi trousers and a straw cape, a staff, and a
@@ -30,6 +35,57 @@ namespace TheWaningBorder.EditorTools
         const string FortUnits = "Assets/GameData/TechTree/Age0/Buildings/Fortress/Units/";
         const string LitharchDir = "Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/Units/Litharch/";
         const string WorkerAnim = FortUnits + "Worker/Animations/";
+        const string AlanthorFort = "Assets/GameData/TechTree/Civs/Alanthor/Buildings/Fortress/Units/";
+        const string AlanthorLitharch = "Assets/GameData/TechTree/Civs/Alanthor/Buildings/TempleOfRidan/Units/Litharch/";
+
+        /// <summary>Undyed sackcloth: every colour of a piece brought down to
+        /// rough beige and brown (the Age 0 look has no culture in it).</summary>
+        static (Role, Color32)? Sackcloth(Color32 c)
+        {
+            float v = V(c);
+            return Is(Role.Matte, (byte)(78 + 120 * v), (byte)(66 + 104 * v), (byte)(50 + 82 * v));
+        }
+
+        /// <summary>The Age 0 units: ragged peasants (decision 121).</summary>
+        static Elite[] RaggedCivilians() => new[]
+        {
+            new Elite
+            {
+                name = "Worker", id = "Worker", dir = FortUnits + "Worker/", clips = WorkerClips, gold = Role.Matte, tiers = 1, keepController = true,
+                body = () => LevyBody(),
+                head = () => LevyHat(),
+                off = t => Fixed(new Part { prefab = K + "Items/K_SM_Item_Hammer_04.prefab", scale = 1.15f }),
+            },
+            new Elite
+            {
+                name = "Scout", id = "Scout", dir = FortUnits + "Scout/", clips = L.Clips, gold = Role.Matte, tiers = 1,
+                body = () => LevyBody(),
+                head = () => LevyHat(),
+                back = () => new[] { Paint(Samurai("Cape_02"), (c, p) => (Role.Matte, c)) },
+                backAt = new Vector3(0f, 0.2f, -0.16f), backScale = 1f,
+                main = t => Fixed(new Part { prefab = J + "Weapons/J_SM_Wep_Staff_01.prefab", scale = 0.85f }),
+                mainAt = new Vector3(0.09f, 0.03f, -0.1f),
+                after = (root, rig, log) => Lantern(rig, log),
+            },
+            new Elite
+            {
+                name = "Litharch", id = "Litharch", dir = LitharchDir, clips = MageClips, gold = Role.Matte, tiers = 1, keepController = true,
+                // A hedge priest: the priest's robe in sackcloth, a hood, a plain
+                // staff; the crystal still glows (it is how he heals).
+                body = () => new[] { Paint(Body(KChr + "Priest_01.prefab", Zone.All), (c, p) => IsRole(c, Role.Cloth) ? Cloth(0.7f) : Sackcloth(c)) },
+                head = () => new[]
+                {
+                    new Part { prefab = JAtt + "Hood_01.prefab", headSpace = true, paint = (c, p) => Sackcloth(c) },
+                    new Part { prefab = JAtt + "Facial_Hair_04.prefab", paint = (c, p) => Is(Role.Matte, (byte)(120 + 60 * V(c)), (byte)(110 + 60 * V(c)), (byte)(100 + 60 * V(c))) },
+                },
+                main = t => Fixed(new Part { prefab = K + "Weapons/K_SM_Wep_Staff_09.prefab", scale = 1.2f, paint = (c, p) =>
+                {
+                    Color.RGBToHSV(c, out float h, out float s, out float v);
+                    if (h > 0.45f && h < 0.6f && v > 0.5f) return Is(Role.Holy, 255, 232, 176);          // the crystal
+                    return Sackcloth(c);
+                } }),
+            },
+        };
         static readonly string[] WorkerClips =
         {
             WorkerAnim + "idle.fbx", WorkerAnim + "Walk.fbx", WorkerAnim + "Build/left_loop.fbx", WorkerAnim + "death.fbx", WorkerAnim + "Mine.fbx",
@@ -54,7 +110,8 @@ namespace TheWaningBorder.EditorTools
         {
             new Elite
             {
-                name = "Worker", id = "Worker", dir = FortUnits + "Worker/", clips = WorkerClips, gold = Role.Matte, tiers = 1, keepController = true,
+                name = "Worker", id = "Alanthor_Worker", dir = AlanthorFort + "Worker/", ctrl = FortUnits + "Worker/Worker.controller",
+                clips = WorkerClips, gold = Role.Matte, tiers = 1, keepController = true,
                 body = () => new[] { Body(KChr + "Blacksmith_Male_01.prefab", Zone.Head | Zone.Torso | Zone.Thigh), Body(JGeneric, Zone.UpperArm | Zone.ForeArm), Body(RSoldier, Zone.Shin) },
                 head = () => new[] { new Part { prefab = JAtt + "Hat_04.prefab", paint = (c, p) => Cloth(Mathf.Lerp(0.5f, 0.85f, V(c))) } },
                 // His build and mine clips swing the LEFT arm.
@@ -62,7 +119,8 @@ namespace TheWaningBorder.EditorTools
             },
             new Elite
             {
-                name = "Scout", id = "Scout", dir = FortUnits + "Scout/", clips = L.Clips, gold = Role.Brass, tiers = 1,
+                name = "Scout", id = "Alanthor_Scout", dir = AlanthorFort + "Scout/", ctrl = FortUnits + "Scout/Scout.controller",
+                clips = L.Clips, gold = Role.Brass, tiers = 1,
                 body = () => new[] { Paint(Body(KChr + "Rider_01.prefab", Zone.Torso | Zone.UpperArm | Zone.ForeArm), (c, p) => Reds(c)), Body(JChr + "Shinobi_01.prefab", Zone.Head | Zone.Thigh | Zone.Shin) },
                 head = () => new[] { new Part { prefab = JAtt + "Hood_01.prefab", headSpace = true, paint = (c, p) => Cloth(Mathf.Lerp(0.45f, 0.85f, V(c))) } },
                 back = () => new[] { Paint(Samurai("Cape_02"), (c, p) => (Role.Matte, c)) },
@@ -73,7 +131,8 @@ namespace TheWaningBorder.EditorTools
             },
             new Elite
             {
-                name = "Litharch", id = "Litharch", dir = LitharchDir, clips = MageClips, tiers = 1, keepController = true,
+                name = "Litharch", id = "Alanthor_Litharch", dir = AlanthorLitharch, ctrl = LitharchDir + "Litharch.controller",
+                clips = MageClips, tiers = 1, keepController = true,
                 body = () => new[] { Paint(Body(KChr + "Priest_01.prefab", Zone.All), (c, p) => Vestment(c)) },
                 head = () => new[]
                 {
@@ -124,11 +183,12 @@ namespace TheWaningBorder.EditorTools
         {
             Directory.CreateDirectory("Temp/civilians");
             var log = new StringBuilder();
-            foreach (var e in Civilians())
+            foreach (var e in Civilians().Concat(RaggedCivilians()))
             {
+                string ctrl = e.ctrl ?? e.dir + e.name + ".controller";
                 RuntimeAnimatorController c = e.keepController
-                    ? AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(e.dir + e.name + ".controller")
-                    : L.BuildController(e.dir + e.name + ".controller", e.clips, log);
+                    ? AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ctrl)
+                    : L.BuildController(ctrl, e.clips, log);
                 if (e.name == "Litharch") AddDeath((AnimatorController)c, e.clips[3]);
                 Save(EliteRig(e, c, log), e.dir, e.name, c, log);
             }
@@ -155,8 +215,8 @@ namespace TheWaningBorder.EditorTools
         public static void RenderCivilians()
         {
             Directory.CreateDirectory("Temp/civilians");
-            foreach (var e in Civilians())
-                Row("Temp/civilians/" + e.name + ".png", e.clips.SelectMany(c => new[] { 0.15f, 0.55f }.Select<float, Func<GameObject>>(t => () =>
+            foreach (var e in Civilians().Concat(RaggedCivilians()))
+                Row("Temp/civilians/" + e.id + ".png", e.clips.SelectMany(c => new[] { 0.15f, 0.55f }.Select<float, Func<GameObject>>(t => () =>
                 {
                     var go = Posed(e.dir + e.name + ".prefab", c, t, 1, 0);
                     foreach (var h in go.GetComponentsInChildren<HangUpright>()) h.transform.rotation = Quaternion.identity;

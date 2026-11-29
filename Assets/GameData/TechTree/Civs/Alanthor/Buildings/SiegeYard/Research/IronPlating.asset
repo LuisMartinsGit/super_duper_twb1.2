@@ -34,10 +34,6 @@ MonoBehaviour:
     rangedDamageAdd: 0
     archerRangeMult: 0
   effectsList:
-  - Target: "unit:Alanthor_Ballista"
-    Stat: DefenseMelee
-    Op: Add
-    Value: 1
   - Target: "unit:Alanthor_Catapult"
     Stat: DefenseMelee
     Op: Add

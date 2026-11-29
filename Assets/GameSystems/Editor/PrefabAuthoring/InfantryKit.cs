@@ -650,8 +650,10 @@ namespace TheWaningBorder.EditorTools
         public static void RenderAll()
         {
             Directory.CreateDirectory("Temp/infantry");
-            RenderRow("spearman", "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Spearman/Spearman.prefab",
-                new[] { (false, 1, 0), (false, 1, 1), (true, 1, 0), (true, 2, 1), (true, 2, 2), (true, 3, 3), (true, 3, 4) });
+            RenderRow("militia", "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Militia/Militia.prefab",
+                new[] { (true, 1, 0), (true, 1, 1) });
+            RenderRow("spearman", "Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Units/Spearman/Spearman.prefab",
+                new[] { (true, 1, 0), (true, 2, 1), (true, 2, 2), (true, 3, 3), (true, 3, 4) });
             RenderRow("swordsman", "Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Units/Swordsman/Swordsman.prefab",
                 new[] { (true, 1, 0), (true, 1, 1), (true, 2, 2), (true, 3, 3), (true, 3, 4) });
         }

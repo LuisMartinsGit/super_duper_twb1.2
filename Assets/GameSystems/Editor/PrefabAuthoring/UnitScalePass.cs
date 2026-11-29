@@ -34,7 +34,7 @@ namespace TheWaningBorder.EditorTools
                 var parts = path.Split('/');
                 if (parts.Length < 3 || parts[parts.Length - 3] != "Units") continue;
                 // The Spearman is sized to the Worker on purpose (LegionarySpearmanAuthor).
-                if (path.EndsWith("/Barracks/Units/Spearman/Spearman.prefab")) continue;
+                if (path.EndsWith("/Barracks/Units/Militia/Militia.prefab")) continue;
                 var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (asset == null) continue;
                 var s = asset.transform.localScale;

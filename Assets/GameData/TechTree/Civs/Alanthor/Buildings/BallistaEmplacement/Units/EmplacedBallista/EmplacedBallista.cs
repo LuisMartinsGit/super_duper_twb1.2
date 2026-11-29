@@ -15,10 +15,10 @@ namespace TheWaningBorder.Entities
 {
     public static class EmplacedBallista
     {
-        /// <summary>Shares the mobile Ballista's procedural art (pid 385) — an emplaced
-        /// engine is the same machine, bolted down. Its own model can take
-        /// this pid's place without touching anything here.</summary>
-        public const int PresentationID = Ballista.PresentationID;   // the mobile engine's procedural art
+        /// <summary>pid 385: the ballista art (Ballista.prefab beside this file, SiegeKit).
+        /// The mobile Siege Yard Ballista is gone (2026-11-26): the ballista is a
+        /// wall engine only.</summary>
+        public const int PresentationID = 385;
         public const string Id = "Alanthor_EmplacedBallista";
 
         public static Entity Create(EntityManager em, float3 position, Faction faction)
@@ -36,7 +36,7 @@ namespace TheWaningBorder.Entities
             EntityBuild.Add(em, entity, default(ArcherTag));
             EntityBuild.Add(em, entity, default(SiegeTag));
             // Single-shot fire path + the CatapultVisual-driven projectile,
-            // exactly as the mobile Ballista uses.
+            // the ballista's shot.
             EntityBuild.Add(em, entity, default(CatapultTag));
             EntityBuild.Add(em, entity, default(BallistaShooterTag));
             EntityBuild.Add(em, entity, default(EmplacedEngineTag));

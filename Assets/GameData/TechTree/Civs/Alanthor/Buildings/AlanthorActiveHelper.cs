@@ -89,7 +89,11 @@ namespace TheWaningBorder.Abilities
         /// <param name="dryRun">True to only answer "would this fire?" without
         /// arming anything or starting the cooldown — the issuing peer's
         /// feedback check before the order goes out through lockstep.</param>
-        public static bool TriggerRangingShot(EntityManager em, Faction faction, bool dryRun = false)
+        /// <param name="automatic">True when UnitAutoCastSystem fires it: the
+        /// engines whose Ranging Shot was switched off (UnitSkillSwitches) are
+        /// left out. A shot ordered by hand loads every planted engine.</param>
+        public static bool TriggerRangingShot(EntityManager em, Faction faction, bool dryRun = false,
+            bool automatic = false)
         {
             if (FactionResearchState.Instance == null
                 || !FactionResearchState.Instance.HasResearched(faction, "RangingShot")) return false;
@@ -111,6 +115,7 @@ namespace TheWaningBorder.Abilities
                 // when the faction owns it; without it, arm unconditionally.
                 if (em.HasComponent<SiegeScreens>(entities[i])
                     && em.GetComponentData<SiegeScreens>(entities[i]).Ready == 0) continue;
+                if (automatic && !UnitSkills.IsOn(em, entities[i], UnitSkillId.RangingShot)) continue;
 
                 if (dryRun) return true;
                 TransientState.Set(em, entities[i], new NextShotBonus { Pct = RangingShotPct, TimeRemaining = RangingShotWindow });
@@ -123,10 +128,9 @@ namespace TheWaningBorder.Abilities
         }
 
         public static bool IsGarrisonInfantry(string id)
-            => id == "Spearman" || id == "Alanthor_Swordsman"
-            || id == "Alanthor_Nobleman" || id == "Alanthor_Sentinel";
+            => IsSpearman(id) || id == "Alanthor_Swordsman";
 
-        public static bool IsSpearman(string id) => id == "Spearman";
+        public static bool IsSpearman(string id) => TheWaningBorder.Data.CultureGate.Is(id, "Spearman");
         public static bool IsSwordsman(string id) => id == "Alanthor_Swordsman" || id == "Swordsman";
 
         /// <summary>The Swordsman passives as their techs author them (effectsList).</summary>
@@ -150,7 +154,7 @@ namespace TheWaningBorder.Abilities
             => id == "Alanthor_Archer" || id == "Archer" || id == "Alanthor_Crossbowman" || id == "Alanthor_Longbowman";
 
         public static bool IsSiege(string id)
-            => id == "Alanthor_Ballista" || id == "Alanthor_BatteringRam" || id == "Alanthor_Trebuchet"
+            => id == "Alanthor_BatteringRam" || id == "Alanthor_Trebuchet"
             || id == "Alanthor_Catapult";
 
         public static bool IsCavalry(string id)
@@ -188,18 +192,8 @@ namespace TheWaningBorder.Abilities
             }
             else if (IsArcher(unitId))
             {
-                if (rs.HasResearched(faction, "DeployStakes"))
-                    AddOrSet(em, e, new StakesState
-                    {
-                        Pct = 50f,
-                        Ready = 1,
-                        ReflectPct = AlanthorPassiveTuning.StakesReflectPct,
-                    });
-                // Choreographed Volleys is cast BY a ranged unit, so a unit
-                // trained after the research has to spawn holding it.
-                if (rs.HasResearched(faction, "ChoreographedVolleys"))
-                    AbilityAssignment.AddAbility(em, e,
-                        AbilityCatalog.IndexOf("Choreographed Volleys"));
+                // Each archery unit has its own two (decision 123).
+                ArcherySkills.Grant(em, e, faction, unitId);
             }
             else if (IsSiege(unitId))
             {
@@ -222,7 +216,7 @@ namespace TheWaningBorder.Abilities
             // (HealingWardSystem).
             // It rides in this dispatcher because this is the one hook every
             // trained unit passes through - see TrainingSystem.
-            else if (unitId == "Litharch" && rs.HasResearched(faction, "FieldHospital"))
+            else if (TheWaningBorder.Data.CultureGate.Is(unitId, "Litharch") && rs.HasResearched(faction, "FieldHospital"))
             {
                 AbilityAssignment.AddAbility(em, e, AbilityCatalog.IndexOf(TheWaningBorder.Entities.HealingWard.CardName));
             }
