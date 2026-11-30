@@ -1520,7 +1520,9 @@ namespace TheWaningBorder.Multiplayer
                             // ReligionPurchase packs the buying FACTION.
                             && cmd.Type != LockstepCommandType.ReligionPurchase
                             // Resign packs the resigning FACTION.
-                            && cmd.Type != LockstepCommandType.Resign;
+                            && cmd.Type != LockstepCommandType.Resign
+                            // MapPing packs the pinging FACTION.
+                            && cmd.Type != LockstepCommandType.MapPing;
 
             if (needsEntity)
             {
@@ -2012,6 +2014,15 @@ namespace TheWaningBorder.Multiplayer
                 case LockstepCommandType.RangingShot:
                     CommandRouter.RangingShotDirect(em, (Faction)cmd.EntityNetworkId);
                     if (LogCommands) TWBLog.Log($"[Lockstep] Executed RangingShot from player {cmd.PlayerIndex}");
+                    break;
+
+                case LockstepCommandType.LitharchServe:
+                    CommandRouter.LitharchServeDirect(em, entity, cmd.TargetEntityId);
+                    break;
+
+                case LockstepCommandType.MapPing:
+                    CommandRouter.MapPingDirect((Faction)cmd.EntityNetworkId,
+                        (TheWaningBorder.Core.MapPingKind)cmd.TargetEntityId, cmd.TargetPosition);
                     break;
 
                 case LockstepCommandType.Resign:

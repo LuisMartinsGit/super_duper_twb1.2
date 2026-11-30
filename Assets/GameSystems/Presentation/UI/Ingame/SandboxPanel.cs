@@ -137,7 +137,8 @@ namespace TheWaningBorder.UI.Ingame
 
         /// <summary>Buildings that exist only as a piece of something else.</summary>
         private static readonly HashSet<string> PartBuildingIds = new()
-        { "Alanthor_WallSegment", "PalisadeSegment", "Alanthor_WallGate", "Alanthor_WallTower", "Renewal_HealingWard" };
+        { "Alanthor_WallSegment", "PalisadeSegment", "Alanthor_WallGate", "Alanthor_WallTower", "Renewal_HealingWard",
+          "Antiquity_CelestarLookout", "Prosperity_BountyWard", "Fortitude_RepairWard" };
 
         /// <summary>Alanthor's buildings whose id carries no prefix.</summary>
         private static readonly HashSet<string> AlanthorBuildingIds = new()

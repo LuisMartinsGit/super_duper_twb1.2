@@ -74,6 +74,8 @@ namespace TheWaningBorder.UI.Ingame
 
         internal void OnMinimapClick(PointerEventData eventData)
         {
+            // The click that placed a map ping is the ping's, not a camera jump.
+            if (TheWaningBorder.UI.World.MapPings.OwnsMinimapClick) return;
             if (!TryGetWorldPosition(eventData, out float wx, out float wz)) return;
 
             if (eventData.button == PointerEventData.InputButton.Right)
@@ -82,13 +84,36 @@ namespace TheWaningBorder.UI.Ingame
                 TheWaningBorder.CameraRig.CameraController.FocusOn(new Vector3(wx, 0f, wz), instant: true);
         }
 
+        /// <summary>The rect the map's overlays are drawn in (it turns with the plate).</summary>
+        public RectTransform OverlayRect => _overlayRect;
+
+        /// <summary>Where a world position sits on the overlay, 0..1 on each axis.</summary>
+        public Vector2 WorldToOverlay01(Vector3 world) => new Vector2(
+            Mathf.InverseLerp(_boundsMin.x, _boundsMax.x, world.x),
+            Mathf.InverseLerp(_boundsMin.y, _boundsMax.y, world.z));
+
+        /// <summary>The world point under a screen position, when that
+        /// position is on the map (MapPings).</summary>
+        public bool TryScreenToWorld(Vector2 screen, out float wx, out float wz)
+        {
+            wx = 0f; wz = 0f;
+            if (_overlayRect == null) return false;
+            var canvas = _overlayRect.GetComponentInParent<Canvas>();
+            var cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            if (!RectTransformUtility.RectangleContainsScreenPoint(_overlayRect, screen, cam)) return false;
+            return TryGetWorldPosition(screen, cam, out wx, out wz);
+        }
+
         private bool TryGetWorldPosition(PointerEventData eventData, out float wx, out float wz)
+            => TryGetWorldPosition(eventData.position, eventData.pressEventCamera, out wx, out wz);
+
+        private bool TryGetWorldPosition(Vector2 screen, Camera eventCamera, out float wx, out float wz)
         {
             wx = 0f;
             wz = 0f;
             if (_overlayRect == null) return false;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                    _overlayRect, eventData.position, eventData.pressEventCamera, out Vector2 local))
+                    _overlayRect, screen, eventCamera, out Vector2 local))
                 return false;
 
             // Local space depends on the pivot: local ∈ [-pivot*size,

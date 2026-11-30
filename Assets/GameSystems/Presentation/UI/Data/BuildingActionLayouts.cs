@@ -139,12 +139,14 @@ namespace TheWaningBorder.UI.Data
                 ActionSlot.Empty,   // slot 15: the level-up
             },
 
-            // GATHERER'S HUT -> Guild (Alanthor) — one research chain,
-            // Alanthor-gated on its SOs (the hut has no research in Age 0).
+            // GATHERER'S HUT -> Guild (Alanthor) — one research, Iron
+            // Reinforcements, Alanthor-gated on its SO (the hut has no
+            // research in Age 0). Veilstone Walls and Shard Pylons, the two
+            // magical tiers above it, were removed 2026-11-29 (decision 126).
             ["GatherersHut"] = new[]
             {
                 ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,
-                ActionSlot.ChainOf("IronReinforcements", "VeilstoneWalls", "VeilsteelPylons"),
+                ActionSlot.Tech("IronReinforcements"),
                 ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,
                 ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,
                 ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,

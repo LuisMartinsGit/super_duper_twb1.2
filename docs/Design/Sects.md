@@ -37,6 +37,44 @@ The building is the sect's footprint on the map: adopting a sect unlocks it,
 and everything else the sect sells — its unit, its research — is bought there.
 Five is a real cap, not a soft one; the placement panel greys out at five.
 
+## 1b. The Litharch's ward (2026-11-29, decision 125)
+
+**Every house empowers its Litharchs with a ward.** A Litharch **serves one
+sect**, and may then plant that sect's ward:
+
+| Sect | Ward | What it does |
+|------|------|--------------|
+| Renewal | **Healing Ward** | pulses heals over allied units in its circle |
+| Antiquity | **Celestar Lookout** | each pulse, every hostile unit standing in a territory that **borders** the one the lookout stands in has a chance to be revealed to the lookout's owner (for as long as a shot's reveal lasts) |
+| Prosperity | **Bounty Ward** | an allied unit that dies inside its circle pays **its owner** back a share of its price |
+| Fortitude | **Repair Ward** | pulses repairs over damaged, finished allied buildings in its circle |
+
+**Serving.** Each Litharch chooses, once, one of the sects **its player has
+adopted**. The choice is **for that Litharch's life**: it unlocks that sect's
+ward and locks the others. A player who wants two kinds of ward trains two
+Litharchs. Serving is all a ward needs - there is no research (the Sect of
+Renewal's old Healing Ward research is retired). A Litharch that serves no
+sect has no ward at all.
+
+**Every ward** is a one-cell building the Litharch places like a building,
+within its card's reach, on any buildable ground (no territory gate); it stands
+finished at once and until destroyed (fragile, as the Healing Ward is). A team
+may keep a capped number of each KIND standing, a least distance apart.
+
+**Where the numbers are.** The circle, reach and cooldown are each ward's
+ability card (`Sects/<Sect>/Abilities/<Ward>/`); its HP, armour and sight its
+building SO beside the card; the pulse, the caps, the repair amount, the bounty
+share and the lookout's chance are on `SectWardSystem.asset`
+(`Sects/Shared/LitharchWards/`); the Healing Ward keeps `HealingWardSystem.asset`.
+
+**The AI** gives each of its Litharchs a sect as soon as one is adopted
+(Renewal first). It places Healing Wards as before; it does not yet place the
+other three.
+
+Code: `LitharchService` / `LitharchServiceRules`, `SectWards`, `SectWardSystem`
+(`Sects/Shared/LitharchWards/`), lockstep `LitharchServe`
+(`CommandRouter.IssueLitharchServe`), the choice rows in `SpellsPanelBinder`.
+
 ## 2. Casting radii — exactly four
 
 Every targeted effect uses one of these four. No other radius exists; do not
@@ -269,7 +307,9 @@ III survivors heal 25 % when it ends. **S / S / M**.
 **[BUILDING] Mending Hall** — damaged units inside heal over time; while it
 stands, your buildings slowly repair themselves out of combat.
 
-**[RESEARCH] Healing Ward** *(2026-11-18; was the Field Hospital, a 2 × 2 tent
+**[RESEARCH] - none since 2026-11-29 (decision 125).** The Healing Ward is no longer researched: a Litharch that serves the Sect of Renewal has it (§1b). The text below describes the ward itself and stands; the research that unlocked it is retired.
+
+*Was:* **[RESEARCH] Healing Ward** *(2026-11-18; was the Field Hospital, a 2 × 2 tent
 that tore itself down after two minutes)* — Litharchs gain the **Healing
 Ward**, developer: "Field hospital needs a long cooldown (shared amongst all
 litharchs). Change it to Healing ward and make it a building that occupies 1

@@ -397,13 +397,8 @@ namespace TheWaningBorder.Rendering
             new TechVisualDef { TechId = "VeilstoneSurvey2",
                 Nodes = new[] { "Veilstone_Surveying_II" },
                 ReplacesNodes = new[] { "Veilstone_Surveying_I" } },
-            new TechVisualDef { TechId = "VeilstoneWalls",
-                Nodes = new[] { "Veilstone_Walls" },
-                ReplacesNodes = new[] { "wall_low" } },
-            // No authored look yet — resolves to nothing until the artist
-            // adds a node with this name.
-            new TechVisualDef { TechId = "VeilsteelPylons",
-                Nodes = new[] { "Veilsteel_Pylons" } },
+            // (VeilstoneWalls / VeilsteelPylons: removed with their techs,
+            // decision 126.)
         };
 
         /// <summary>

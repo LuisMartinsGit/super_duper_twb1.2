@@ -126,6 +126,126 @@ namespace TheWaningBorder.AI
             /// line may be written.</summary>
             public int EconDeferrals;
             public float EconNextLog;
+
+            // ── For the observer's budget window (FillView) only ──
+            /// <summary>The weights the last Tick split income by.</summary>
+            public readonly float[] LastWeights = new float[Categories];
+            /// <summary>SimClock.Now at the last Tick (-1: never).</summary>
+            public float LastTickSim = -1f;
+            /// <summary>What the brain was doing when it last ticked the budget.</summary>
+            public AIPlan Plan;
+            public AIPosture Posture;
+            public AIPersonality Personality;
+            public AIDifficulty Difficulty;
+            public bool HasContext;
+            /// <summary>The last purchases the wallets recorded, oldest first.</summary>
+            public readonly List<Spend> Spends = new List<Spend>(MaxSpends);
+        }
+
+        private const int MaxSpends = 8;
+
+        /// <summary>One recorded purchase (RecordSpend).</summary>
+        public struct Spend
+        {
+            public float At;            // SimClock.Now
+            public AIBudgetCategory Category;
+            public Cost Cost;
+        }
+
+        /// <summary>
+        /// A COPY of one faction's budget for a person to read: the observer's
+        /// budget window (AIBudgetWindow). Nothing in the AI reads it, and
+        /// filling it changes nothing. Arrays are [wallet] or [wallet, resource]
+        /// in AIBudgetCategory / ResSupplies.. order.
+        /// </summary>
+        public sealed class View
+        {
+            public AIPlan Plan;
+            public AIPosture Posture;
+            public AIPersonality Personality;
+            public AIDifficulty Difficulty;
+            public bool HasContext;
+            /// <summary>Seconds of match time since the budget last ticked.</summary>
+            public float Age;
+            public readonly float[] Weights = new float[Categories];
+            public readonly float[,] Wallets = new float[Categories, Resources];
+            /// <summary>What each wallet owes the others, per resource.</summary>
+            public readonly float[,] Owes = new float[Categories, Resources];
+            public readonly float[] IncomePerSecond = new float[Resources];
+            public string SaveKey;
+            public float SaveShare;
+            public readonly float[] Saved = new float[Resources];
+            public readonly float[] SaveGoal = new float[Resources];
+            /// <summary>The reservation: what is held back now, and for how long.</summary>
+            public readonly float[] Held = new float[Resources];
+            public float HoldSecondsLeft;
+            public int HoldPriority;
+            public bool MilVeilClaim;
+            public float MilVeilCredit;
+            public readonly bool[] MilitaryShort = new bool[Resources];
+            public bool ArmyKnown, ArmyCanAbsorb, RateDeficit;
+            public int ArmyAlive, ArmyDesired;
+            public Cost ArmyUnitCost;
+            public bool TrainersKnown, UnitsFirst;
+            public int Trainers, TrainersIdle;
+            public readonly List<Spend> Spends = new List<Spend>(MaxSpends);
+        }
+
+        /// <summary>What the brain is doing, noted beside the budget so the
+        /// observer's window can show both. Called every think, before Tick.</summary>
+        public static void NoteContext(Faction faction, AIPlan plan, AIPosture posture,
+            AIPersonality personality, AIDifficulty difficulty)
+        {
+            var b = GetBrain(faction);
+            b.Plan = plan; b.Posture = posture; b.Personality = personality; b.Difficulty = difficulty;
+            b.HasContext = true;
+        }
+
+        /// <summary>Copy this faction's budget into <paramref name="v"/>.
+        /// False when no AI budget runs for it (a player, a replay, or an AI
+        /// that has not thought yet).</summary>
+        public static bool FillView(Faction faction, View v)
+        {
+            if (v == null || !_brains.TryGetValue(faction, out var b) || !b.Seeded) return false;
+            float now = SimClock.Now;
+            v.Plan = b.Plan; v.Posture = b.Posture; v.Personality = b.Personality; v.Difficulty = b.Difficulty;
+            v.HasContext = b.HasContext;
+            v.Age = b.LastTickSim >= 0f ? now - b.LastTickSim : -1f;
+            for (int c = 0; c < Categories; c++)
+            {
+                v.Weights[c] = b.LastWeights[c];
+                for (int r = 0; r < Resources; r++)
+                {
+                    v.Wallets[c, r] = b.Wallets[c, r];
+                    float o = 0f;
+                    for (int l = 0; l < Categories; l++) o += b.Debt[c, l, r];
+                    v.Owes[c, r] = o;
+                }
+            }
+            bool saving = b.SaveKey != null && now < b.SaveUntil;
+            v.SaveKey = saving ? b.SaveKey : null;
+            v.SaveShare = b.SaveShare;
+            for (int r = 0; r < Resources; r++)
+            {
+                v.IncomePerSecond[r] = b.IncomeEma[r];
+                v.Saved[r] = saving ? b.Saved[r] : 0f;
+                v.SaveGoal[r] = saving ? b.SaveGoal[r] : 0f;
+                v.Held[r] = ReservedAmount(b, r, now);
+                v.MilitaryShort[r] = now < b.MilitaryShortUntil[r];
+            }
+            v.HoldSecondsLeft = b.ReserveExpiry > now ? b.ReserveExpiry - now : 0f;
+            v.HoldPriority = b.ReservePriority;
+            v.MilVeilClaim = b.MilVeilClaim;
+            v.MilVeilCredit = b.MilVeilCredit;
+            v.ArmyKnown = b.ArmyStamp >= 0f && now - b.ArmyStamp <= Cfg.armyFirstStatusMaxAge;
+            v.ArmyAlive = b.ArmyAlive; v.ArmyDesired = b.ArmyDesired;
+            v.ArmyUnitCost = b.ArmyUnitCost; v.ArmyCanAbsorb = b.ArmyCanAbsorb;
+            v.RateDeficit = b.RateDeficit;
+            v.TrainersKnown = b.TrainerStamp >= 0f;
+            v.UnitsFirst = b.UnitsFirst; v.Trainers = b.Trainers; v.TrainersIdle = b.TrainersIdle;
+            v.Spends.Clear();
+            v.Spends.AddRange(b.Spends);
+            return true;
         }
 
         /// <summary>Resource indices for <see cref="IsMilitaryShort"/> — the
@@ -207,6 +327,8 @@ namespace TheWaningBorder.AI
                 }
                 b.Seeded = true;
                 b.LastTickAt = now;
+                b.LastTickSim = SimClock.Now;
+                b.LastWeights[0] = adv; b.LastWeights[1] = mil; b.LastWeights[2] = eco;
                 return;
             }
 
@@ -220,6 +342,8 @@ namespace TheWaningBorder.AI
             // clock that went backwards (a new match in the same process).
             float window = b.LastTickAt >= 0f && now > b.LastTickAt ? now - b.LastTickAt : dt;
             b.LastTickAt = now;
+            b.LastTickSim = SimClock.Now;
+            b.LastWeights[0] = adv; b.LastWeights[1] = mil; b.LastWeights[2] = eco;
             dt = window;
 
             float[] weights = { adv, mil, eco };
@@ -780,6 +904,9 @@ namespace TheWaningBorder.AI
                 if (b.Wallets[c, r] < 0f) b.Wallets[c, r] = 0f;
             // A military purchase spends the army's own earmark first.
             if (cat == AIBudgetCategory.Military) DebitMilitaryVeilstone(faction, cost.Veilstone);
+            // Kept for the observer's budget window.
+            if (b.Spends.Count >= MaxSpends) b.Spends.RemoveAt(0);
+            b.Spends.Add(new Spend { At = SimClock.Now, Category = cat, Cost = cost });
         }
 
         // ─────────────────────────────────────────────────────────────

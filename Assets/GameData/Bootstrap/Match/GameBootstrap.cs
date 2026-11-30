@@ -680,6 +680,7 @@ namespace TheWaningBorder.Bootstrap
 #if (UNITY_EDITOR || DEVELOPMENT_BUILD || TWB_DEBUG_DISPLAY) && !TWB_NO_DEBUG_DISPLAY
             managersGO.AddComponent<TheWaningBorder.UI.Ingame.StatsBoardHUD>(); // debug board on Display 2 (never in releases)
 #endif
+            managersGO.AddComponent<TheWaningBorder.UI.Ingame.AIBudgetWindow>(); // observer mode: the viewed AI's budget (F8)
             managersGO.AddComponent<TheWaningBorder.UI.Ingame.MatchSnapshotLog>(); // per-minute faction snapshot into the match logs
             managersGO.AddComponent<TheWaningBorder.Rendering.CurseBeaconVfx>(); // curse-node beacons + emergence pulses
 

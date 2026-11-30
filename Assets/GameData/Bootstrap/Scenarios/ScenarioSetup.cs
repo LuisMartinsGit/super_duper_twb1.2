@@ -402,7 +402,7 @@ namespace TheWaningBorder.Bootstrap
                 // AuraSlowdown). Add "VeilsteelPylons" back to test the Stop ward.
                 string[] guildTechs =
                 {
-                    "IronReinforcements", "VeilstoneWalls",
+                    "IronReinforcements",
                 };
                 foreach (var tech in guildTechs)
                     research.CompleteResearch(faction, tech);

@@ -73,7 +73,7 @@ namespace TheWaningBorder.Core.Save
         //   TempleOwner, ChapelTag deleted), so a format-12 snapshot cannot load.
         // 14 (2026-11-19, decision 85): VaultStorage holds each bar's resource
         //   and the trickle's carry — a format-13 snapshot's Vault cannot load.
-        public const int SaveFormatVersion = 16;
+        public const int SaveFormatVersion = 17;
 
         /// <summary>Same value; kept for existing callers.</summary>
         public const int CurrentFormat = SaveFormatVersion;

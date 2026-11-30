@@ -78,6 +78,7 @@ namespace TheWaningBorder.Abilities
         LosRampWhileStill = 12, // passive: line-of-sight grows while stationary (Scout Sight)
         ChargeDamagePct = 13,   // +Value% damage on the NEXT charge hit, for allied cavalry in radius (War Horn)
         DisarmWhileBuffed = 14, // the affected units cannot attack for the duration (Full Gallop's sprint)
+        DeploySectWard = 59,      // plant the sect ward whose SectWardKind is Value (1 Celestar Lookout, 2 Bounty Ward, 3 Repair Ward) at the aimed point; the Litharch must serve its sect (decision 125)
         DeployHealingWard = 15,   // plant a Healing Ward at the aimed point (Litharch; was DeployFieldHospital)
         SummonPledgeArmy = 16,  // spawn a temporary army around the caster, scaled by hero level (Honour thy Pledge)
         FireRatePct = 17,       // +Value% fire rate for allied RANGED units in radius (Choreographed Volleys: 100 = double)

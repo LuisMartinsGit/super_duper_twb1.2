@@ -737,6 +737,25 @@ namespace TheWaningBorder.EditorTools
 
         // ── Stable / Siege Yard panels and the religion sources (0.0.101) ─
 
+        /// <summary>Three map pings (look / attack / defend) around the spot
+        /// the camera looks at, sent as the local player through the same
+        /// command a click sends.</summary>
+        [MenuItem("Waning Border/Debug/Map Ping: Demo")]
+        public static void MapPingDemo()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var c = TheWaningBorder.CameraRig.CameraController.FocusPoint;
+            for (int k = 0; k < 3; k++)
+            {
+                float x = c.x + (k - 1) * 14f, z = c.z;
+                TheWaningBorder.Core.Commands.CommandRouter.IssueMapPing(em, GameSettings.LocalPlayerFaction,
+                    (TheWaningBorder.Core.MapPingKind)k,
+                    new Unity.Mathematics.float3(x, TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(x, z), z));
+            }
+            Debug.Log("[MapPing] demo: three pings around " + c);
+        }
+
         /// <summary>Logs both buildings' research lists, places one of each
         /// for Blue and selects the Royal Stable (its panel is then on screen).</summary>
         [MenuItem("Waning Border/Debug/Sandbox: Stable And Siege Panels")]
@@ -760,6 +779,11 @@ namespace TheWaningBorder.EditorTools
 
         [MenuItem("Waning Border/Debug/Sandbox: Select Siege Yard")]
         public static void SelectSiegeYard() => SelectBuilding<SiegeYardTag>();
+
+        /// <summary>Observer matches: selects a capital, which makes its
+        /// owner the viewed faction (the AI budget window then shows it).</summary>
+        [MenuItem("Waning Border/Debug/Observer: Select A Capital")]
+        public static void SelectACapital() => SelectBuilding<HallTag>();
 
         [MenuItem("Waning Border/Debug/Sandbox: Select Archery Range")]
         public static void SelectArcheryRange() => SelectBuilding<ArcheryRangeTag>();

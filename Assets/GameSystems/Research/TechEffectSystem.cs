@@ -160,8 +160,11 @@ namespace TheWaningBorder.Research
                         (e) => AddOrSet(em, e, new TheWaningBorder.Abilities.SiegeScreens
                         { Pct = 50f }));
                     break;
-                case "FieldHospital":   // the Healing Ward (id kept for saves and replays)
-                    GrantLitharchHealingWard(em, faction);
+                case "FieldHospital":
+                    // RETIRED (decision 125): the Healing Ward is no longer
+                    // researched. A Litharch that serves the Sect of Renewal
+                    // has it (LitharchServiceRules). The id is kept so an old
+                    // replay that names it still plays.
                     break;
                 // RangingShot is a building-fired active, not stamped state:
                 // see AlanthorActiveHelper.

@@ -97,6 +97,8 @@ namespace TheWaningBorder.Core.Multiplayer
         RetiredSetMarketSurplus = 60,  // the Market's surplus mode, removed 2026-11-16 (decision 67); ignored on playback
         MarketTrade = 61,       // CommandRouter.IssueMarketTrade (the Alanthor Market in EntityNetworkId; the good (0 supplies, 1 iron, +2 = a sale) in TargetEntityId; lots in SecondaryTargetId) - docs/Design/Age_1_Alanthor.md, The Market
         SetSkillAutoCast = 62,  // CommandRouter.IssueSkillAutoCast (unit in EntityNetworkId; UnitSkillId | on<<8 in TargetEntityId) - a unit's automatic skill switched on or off; UnitSkillSwitches changes on every peer at the same tick (2026-11-29)
+        LitharchServe = 64,     // CommandRouter.IssueLitharchServe (the Litharch in EntityNetworkId; the sect's SectConfig index in TargetEntityId) - a Litharch takes up a sect's service for life and gains its ward (decision 125, 2026-11-29)
+        MapPing = 63,           // CommandRouter.IssueMapPing (the pinging FACTION in EntityNetworkId; MapPingKind in TargetEntityId; the spot in TargetPosition) - a player marks a spot for their team; presentation only, changes no simulation state (2026-11-29)
         Resign = 57,            // CommandRouter.IssueResign (the resigning FACTION in EntityNetworkId) — the pause menu's Resign: EliminationSystem retires the faction on every peer at the same tick, exactly like an elimination, so the replay and every peer agree on when it left (2026-10-28)
     }
 

@@ -15,5 +15,5 @@ MonoBehaviour:
   scanIntervalSeconds: 1
   siegeShare: 1
   rangedShare: 0.02
-  meleeShare: 0.1
+  meleeShare: 1
   rubbleRebuildCostShare: 0.5

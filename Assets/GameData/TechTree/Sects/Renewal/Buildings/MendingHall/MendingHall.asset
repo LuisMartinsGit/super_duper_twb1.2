@@ -42,8 +42,7 @@ MonoBehaviour:
   trains:
   - Sect_ScarGuard
   - Sect_Surgeon
-  research:
-  - FieldHospital
+  research: []
   minEra: 1
   cost:
     Supplies: 280

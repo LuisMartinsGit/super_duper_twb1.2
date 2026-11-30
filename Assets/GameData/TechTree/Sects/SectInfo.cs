@@ -388,10 +388,23 @@ namespace TheWaningBorder.Economy
             _ => null,
         };
 
+        /// <summary>The ward a Litharch that serves this sect can plant
+        /// (docs/Design/Sects.md § The Litharch's ward).</summary>
+        public static string WardText(string sectId) => sectId switch
+        {
+            SectConfig.Antiquity  => Loc.T("Celestar Lookout — now and then reveals enemy units in the territories that border the one it stands in."),
+            SectConfig.Renewal    => Loc.T("Healing Ward — slowly heals allied units around it."),
+            SectConfig.Fortitude  => Loc.T("Repair Ward — slowly repairs allied buildings around it."),
+            SectConfig.Prosperity => Loc.T("Bounty Ward — an allied unit that dies inside its circle pays back part of its price."),
+            _ => null,
+        };
+
         public static string ResearchText(string sectId) => sectId switch
         {
             SectConfig.Antiquity  => Loc.T("Cartography — every territory you hold is fully visible."),
-            SectConfig.Renewal    => Loc.T("Healing Ward — your Litharchs can cast the Healing Ward spell: a fragile ward that slowly heals nearby allies until it is destroyed."),
+            // Renewal's old research (the Healing Ward) is retired: the ward
+            // comes with a Litharch's service (WardText, decision 125).
+            SectConfig.Renewal    => null,
             SectConfig.Fortitude  => Loc.T("Deep Foundations — walls, towers and gates cost less and build faster."),
             SectConfig.Prosperity => Loc.T("Charter of Works — extractors cost less to build and to level up."),
             _ => null,

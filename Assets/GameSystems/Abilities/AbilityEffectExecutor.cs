@@ -208,8 +208,8 @@ namespace TheWaningBorder.Abilities
                             float3 hpPos = TheWaningBorder.Entities.HealingWard.SiteFor(hpAim);
                             Faction hpFac = em.HasComponent<FactionTag>(caster)
                                 ? em.GetComponentData<FactionTag>(caster).Value : default;
-                            string hpWhy = TheWaningBorder.Entities.HealingWard.SiteRefusal(
-                                em, caster, card, hpPos, BuildGrid.CellSize);
+                            string hpWhy = TheWaningBorder.Sects.SectWards.SiteRefusal(
+                                em, SectWardKind.Healing, caster, card, hpPos, BuildGrid.CellSize);
                             if (hpWhy != null)
                             {
                                 AbilityCooldownUtil.Refund(em, caster, card);
@@ -218,6 +218,31 @@ namespace TheWaningBorder.Abilities
                                 break;
                             }
                             TheWaningBorder.Entities.HealingWard.Create(em, hpPos, hpFac);
+                        }
+                        break;
+
+                    case AbilityEffectKind.DeploySectWard:
+                        {
+                            // The other sects' wards (SectWards): the Healing
+                            // Ward's placement, by the ward the effect names.
+                            var wardKind = (SectWardKind)(int)e.Value;
+                            float3 wAim = em.HasComponent<AbilityAimPoint>(caster)
+                                ? em.GetComponentData<AbilityAimPoint>(caster).Position
+                                : em.HasComponent<LocalTransform>(caster)
+                                    ? em.GetComponentData<LocalTransform>(caster).Position : float3.zero;
+                            float3 wPos = TheWaningBorder.Sects.SectWards.SiteFor(wardKind, wAim);
+                            Faction wFac = em.HasComponent<FactionTag>(caster)
+                                ? em.GetComponentData<FactionTag>(caster).Value : default;
+                            string wWhy = TheWaningBorder.Sects.SectWards.SiteRefusal(
+                                em, wardKind, caster, card, wPos, BuildGrid.CellSize);
+                            if (wWhy != null)
+                            {
+                                AbilityCooldownUtil.Refund(em, caster, card);
+                                if (wFac == GameSettings.LocalPlayerFaction)
+                                    TheWaningBorder.Core.SimSignals.Notify(wWhy);
+                                break;
+                            }
+                            TheWaningBorder.Sects.SectWards.Create(em, wardKind, wPos, wFac);
                         }
                         break;
 

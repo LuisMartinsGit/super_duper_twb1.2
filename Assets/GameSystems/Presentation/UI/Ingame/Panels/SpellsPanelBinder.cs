@@ -33,7 +33,10 @@ namespace TheWaningBorder.UI.Ingame
     public class SpellsPanelBinder : MonoBehaviour
     {
         private const float PollInterval = 0.2f;
-        private const int MaxSlots = UnitAbilities.Count; // design uses 1+1 for non-heroes
+        private const int AbilitySlots = UnitAbilities.Count; // design uses 1+1 for non-heroes
+        /// <summary>Rows the panel can draw: every ability slot, plus one
+        /// "serve this sect" row per sect a Litharch may take up (decision 125).</summary>
+        private const int MaxSlots = AbilitySlots + 4;
 
         /// <summary>Height of one cast row, and the gap below it.</summary>
         private const float RowHeight = 62f;
@@ -49,6 +52,9 @@ namespace TheWaningBorder.UI.Ingame
         private readonly RectTransform[] _castFills = new RectTransform[MaxSlots];
         /// <summary>UnitAbilities slot each drawn row casts, -1 when unused.</summary>
         private readonly int[] _rowSlot = new int[MaxSlots];
+        /// <summary>The sect a "serve" row offers; null on an ability row.</summary>
+        private readonly string[] _rowServe = new string[MaxSlots];
+        private readonly System.Collections.Generic.List<string> _serveChoices = new System.Collections.Generic.List<string>(4);
         /// <summary>Scratch for AbilityQuery.ActiveSlots, reused each poll.</summary>
         private readonly int[] _activeSlotScratch = new int[MaxSlots];
         private TMP_Text _passiveLabel;
@@ -252,6 +258,13 @@ namespace TheWaningBorder.UI.Ingame
             AbilityEffectKind.ChargeDamagePct  => Signed(e.Value) + Loc.T("% damage on the next charge"),
             AbilityEffectKind.DisarmWhileBuffed=> Loc.T("cannot attack while it lasts"),
             AbilityEffectKind.DeployHealingWard => Loc.T("plants a Healing Ward that slowly heals nearby allies until it is destroyed (one blow breaks it)"),
+            AbilityEffectKind.DeploySectWard => (SectWardKind)(int)e.Value switch
+            {
+                SectWardKind.Lookout => Loc.T("plants a Celestar Lookout: now and then it reveals enemy units in the territories that border the one it stands in, until it is destroyed (one blow breaks it)"),
+                SectWardKind.Bounty  => Loc.T("plants a Bounty Ward: an allied unit that dies inside its circle pays back part of its price, until the ward is destroyed (one blow breaks it)"),
+                SectWardKind.Repair  => Loc.T("plants a Repair Ward that slowly repairs allied buildings around it until it is destroyed (one blow breaks it)"),
+                _ => Loc.T("plants a ward"),
+            },
             AbilityEffectKind.FireRatePct      => Signed(e.Value) + Loc.T("% fire rate"),
             AbilityEffectKind.SummonPledgeArmy => Loc.T("calls in a temporary army that grows with the hero's level"),
             AbilityEffectKind.ShardboundFury   => Loc.T("hurls every enemy in the radius into the air; enemy buildings take heavy damage"),
@@ -291,6 +304,13 @@ namespace TheWaningBorder.UI.Ingame
         {
             if (!_emReady || _primary == Entity.Null || !_em.Exists(_primary)) return;
             if (row < 0 || row >= MaxSlots) return;
+            // A "serve this sect" row: the Litharch takes up the service, for life.
+            if (_rowServe[row] != null)
+            {
+                TheWaningBorder.Core.Commands.CommandRouter.IssueLitharchServe(_em, _primary, _rowServe[row]);
+                _nextPoll = 0f;
+                return;
+            }
             int slot = _rowSlot[row];
             if (slot < 0) return;
 
@@ -386,13 +406,19 @@ namespace TheWaningBorder.UI.Ingame
             // HEALING WARD places a building too (Build_Grid.md § Buildings
             // raised by abilities, 2026-11-11): Cleanse's placement, with the
             // ward's ghost, footprint and test.
-            if (card != null && card.HasEffect(AbilityEffectKind.DeployHealingWard))
+            if (card != null && (card.HasEffect(AbilityEffectKind.DeployHealingWard)
+                                 || card.HasEffect(AbilityEffectKind.DeploySectWard)))
             {
                 Entity caster = _primary;
                 var c = card;
+                // Which ward: the Healing Ward's own effect, or the kind the
+                // sect-ward effect names (SectWards, decision 125).
+                SectWardKind wardKind = card.HasEffect(AbilityEffectKind.DeploySectWard)
+                    ? (SectWardKind)(int)card.EffectValue(AbilityEffectKind.DeploySectWard)
+                    : SectWardKind.Healing;
                 TheWaningBorder.UI.World.GroundPlacement.Begin(
-                    TheWaningBorder.UI.World.AbilityBuildingGhost.ForBuilding(TheWaningBorder.Entities.HealingWard.Id),
-                    TheWaningBorder.Entities.HealingWard.SizeMeters,
+                    TheWaningBorder.UI.World.AbilityBuildingGhost.ForBuilding(TheWaningBorder.Sects.SectWards.BuildingId(wardKind)),
+                    TheWaningBorder.Sects.SectWards.SizeMeters(wardKind),
                     card.Radius, AimRingColor, card.Range,
                     () =>
                     {
@@ -404,14 +430,14 @@ namespace TheWaningBorder.UI.Ingame
                     },
                     (Unity.Mathematics.float3 cursor, out Unity.Mathematics.float3 site) =>
                     {
-                        site = TheWaningBorder.Entities.HealingWard.SiteFor(cursor);
+                        site = TheWaningBorder.Sects.SectWards.SiteFor(wardKind, cursor);
                         var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
                         if (world == null || !world.IsCreated) return null;
                         var em = world.EntityManager;
                         if (!em.Exists(caster)) return Loc.T("The caster is gone");
                         if (!AbilityTargetRules.AimInSight(em, c, caster, site))
                             return Loc.T(CastTargetRules.Describe(CastTargetRefusal.NotInSight, CastTargetKind.None));
-                        return TheWaningBorder.Entities.HealingWard.SiteRefusal(em, caster, c, site);
+                        return TheWaningBorder.Sects.SectWards.SiteRefusal(em, wardKind, caster, c, site);
                     },
                     site =>
                     {
@@ -520,7 +546,7 @@ namespace TheWaningBorder.UI.Ingame
             // TWO passives (Scout Sight + the Celestar, 2026-10-19), so every
             // passive is named on the line and described in the tooltip.
             string passiveNames = null, passiveTips = null;
-            for (int sl = 0; sl < MaxSlots; sl++)
+            for (int sl = 0; sl < AbilitySlots; sl++)
             {
                 var c = AbilityCatalog.Get(ua.Get(sl));
                 if (c == null || c.Activation != AbilityActivation.Passive) continue;
@@ -529,8 +555,20 @@ namespace TheWaningBorder.UI.Ingame
                 passiveTips = passiveTips == null ? tip : passiveTips + "\n\n" + tip;
             }
 
-            _passiveLabel.text = passiveNames != null
-                ? string.Format(Loc.T("Passive: {0}"), passiveNames) : "";
+            // A Litharch names the sect it serves on the same line (decision 125).
+            string served = TheWaningBorder.Sects.LitharchServiceRules.ServedSect(_em, _primary);
+            if (served != null)
+            {
+                string line = string.Format(Loc.T("Serves {0}"), TheWaningBorder.Economy.SectInfo.ShortName(served));
+                string tip = "<b>" + line + "</b>\n" + TheWaningBorder.Economy.SectInfo.WardText(served) + "\n"
+                             + Loc.T("<i>For life: this Litharch cannot plant another sect's ward.</i>");
+                passiveNames = passiveNames == null ? line : line + "  ·  " + string.Format(Loc.T("Passive: {0}"), passiveNames);
+                passiveTips = passiveTips == null ? tip : tip + "\n\n" + passiveTips;
+                _passiveLabel.text = passiveNames;
+            }
+            else
+                _passiveLabel.text = passiveNames != null
+                    ? string.Format(Loc.T("Passive: {0}"), passiveNames) : "";
             _passiveTooltip = passiveTips;
 
             // Every UNLOCKED active gets its own row. AbilityQuery does the
@@ -539,9 +577,32 @@ namespace TheWaningBorder.UI.Ingame
             bool notControllable = _em.HasComponent<NotControllableTag>(_primary);
             bool heroCaster = _em.HasComponent<HeroLevel>(_primary);
 
+            // A Litharch that serves no sect yet is offered each sect its
+            // player has adopted, one row each, under its abilities.
+            TheWaningBorder.Sects.LitharchServiceRules.Choices(_em, _primary, _serveChoices);
+            int abilityRows = count;
+            count = Mathf.Min(MaxSlots, count + _serveChoices.Count);
+
             for (int row = 0; row < MaxSlots; row++)
             {
                 bool used = row < count;
+                _rowServe[row] = null;
+                if (used && row >= abilityRows)
+                {
+                    string sect = _serveChoices[row - abilityRows];
+                    _rowServe[row] = sect;
+                    _rowSlot[row] = -1;
+                    var serveGo = _castButtons[row].gameObject;
+                    if (!serveGo.activeSelf) serveGo.SetActive(true);
+                    _castLabels[row].text = string.Format(Loc.T("Serve {0}"), TheWaningBorder.Economy.SectInfo.ShortName(sect));
+                    _castButtons[row].interactable = !notControllable;
+                    _castBgs[row].color = GameUIKit.ButtonBg;
+                    _castLabels[row].color = GameUIKit.Gold;
+                    _activeTooltips[row] = "<b>" + _castLabels[row].text + "</b>\n"
+                        + TheWaningBorder.Economy.SectInfo.WardText(sect) + "\n"
+                        + Loc.T("<color=#C08040>This choice is for this Litharch's life: it will never plant another sect's ward.</color>");
+                    continue;
+                }
                 _rowSlot[row] = used ? _activeSlotScratch[row] : -1;
 
                 var go = _castButtons[row].gameObject;

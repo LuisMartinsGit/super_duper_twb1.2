@@ -368,6 +368,10 @@ namespace TheWaningBorder.UI.Ingame
                     ? catalog.specialBuildingMenu.GetComponentInChildren<Button>(true) : null;
                 actionsPanel.AddComponent<ActionsPanelPrefabBinder>().Init(_symbols,
                     hexButton != null ? hexButton.gameObject : null);
+                // Map pings: three buttons beside the minimap, the same
+                // hexagon over the pinged spot (UI/World/MapPings).
+                gameObject.AddComponent<TheWaningBorder.UI.World.MapPings>().Init(
+                    hexButton != null ? hexButton.gameObject : null, transform);
             }
             else
                 Debug.LogError("[GameUI] GameUICatalog.actionsPanel is unassigned - no actions panel. " +

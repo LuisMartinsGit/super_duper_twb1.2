@@ -11,6 +11,25 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.102] — 2026-11-29
+
+### Map pings (2026-11-29)
+- **Three ping buttons beside the minimap**: yellow (look here), red with crossed swords (attack here), blue with a shield (defend here). Click one, then click the ground or the minimap. You and your allies see a hexagonal marker over the spot and the icon flashing on the minimap for five seconds. Right-click or Esc cancels. Enemies do not see your pings.
+
+### Litharchs serve a sect (2026-11-29)
+- **Every Alanthor sect now gives Litharchs a ward.** Renewal: the Healing Ward. Antiquity: the **Celestar Lookout**, which now and then reveals enemy units in the territories bordering its own. Prosperity: the **Bounty Ward**, which pays back part of the price of allied units that die inside it. Fortitude: the **Repair Ward**, which slowly repairs allied buildings around it.
+- **Each Litharch chooses one sect to serve, for life.** Its ability bar offers a "Serve" row for each sect you have adopted. The choice unlocks that sect's ward and locks the others; train another Litharch for another kind of ward.
+- **The Healing Ward needs no research any more.** The Mending Hall's Healing Ward research is gone; a Litharch that serves Renewal has the ward.
+- The three new wards use the Healing Ward's model for now.
+- Saves and replays from earlier versions do not load in this one.
+
+### Changed (2026-11-29)
+- **The Guild's research is Iron Reinforcements only.** Veilstone Walls (the Slow burst) and Shard Pylons (the Stop burst) are removed.
+- **Infantry can bring down a Fortress.** Melee attacks (torches) now do full damage to it; they did a tenth. Archers and Longbowmen with Fire Arrows already did full damage. Plain arrows still barely scratch it.
+
+### AI budget window for observers (2026-11-29)
+- **F8 in observer mode shows the budget of the AI you are viewing.** Select any unit or building of an AI: the window shows its plan and posture, how its income is split between its three wallets (advancement, military, economy), what each wallet holds and owes the others, the bank and income per minute, the savings pot, what is held back for a big purchase, the army's size against what it wants, and its last eight purchases. It only reads; it changes nothing about how the AI plays. There is no budget for a human player or in a replay. The key can be rebound.
+
 ## [0.0.101] — 2026-11-29
 
 ### Religion points from cleansing and battle (2026-11-29)

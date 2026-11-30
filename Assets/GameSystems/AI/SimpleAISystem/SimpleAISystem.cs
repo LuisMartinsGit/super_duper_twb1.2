@@ -524,6 +524,8 @@ namespace TheWaningBorder.AI
                         if (rest > 0.0001f) { wAdv *= keep / rest; wEco *= keep / rest; }
                         wMil = Cfg.rateDeficitMilWeight;
                     }
+                    AIBudget.NoteContext(brain.Owner, PlanOf(brain.Owner), aiState.Posture,
+                        brain.Personality, brain.Difficulty);
                     AIBudget.Tick(em, brain.Owner, wAdv, wMil, wEco, thinkInterval, now);
 
                     // ECONOMY DISTRESS (Game_AI.md § 5i): with the income just

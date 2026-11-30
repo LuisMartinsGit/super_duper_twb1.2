@@ -53,6 +53,9 @@ namespace TheWaningBorder.AI
                     AILogger.Log(faction, "SUPPORT", $"Litharch not trained: {why}");
             }
 
+            // ── Service: an unserved Litharch takes up an adopted sect (decision 125) ──
+            TickLitharchService(em, faction, _healers);
+
             // ── Cleanse ──
             TickCleanse(em, faction, _healers, now);
 

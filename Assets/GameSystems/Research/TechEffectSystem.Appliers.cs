@@ -269,24 +269,6 @@ namespace TheWaningBorder.Research
             }
         }
 
-        /// <summary>Healing Ward (Sect of Renewal research, tech id
-        /// FieldHospital, bought at the Mending Hall) — grant the ward ability
-        /// to every existing Litharch of the faction (new Litharchs pick it up
-        /// at spawn).</summary>
-        private static void GrantLitharchHealingWard(EntityManager em, Faction faction)
-        {
-            int idx = TheWaningBorder.Abilities.AbilityCatalog.IndexOf(TheWaningBorder.Entities.HealingWard.CardName);
-            if (idx < 0) return;
-            var query = QC_LitharchTagFactionTag.Get(em, QT_LitharchTagFactionTag);
-            using var entities = query.ToEntityArray(Allocator.Temp);
-            using var factions = query.ToComponentDataArray<FactionTag>(Allocator.Temp);
-            for (int i = 0; i < entities.Length; i++)
-            {
-                if (factions[i].Value != faction) continue;
-                TheWaningBorder.Abilities.AbilityAssignment.AddAbility(em, entities[i], idx);
-            }
-        }
-
         /// <summary>Which roster an Alanthor combat passive applies to.</summary>
         private enum AlanthorPassiveTarget { GarrisonInfantry, Archers, Siege, Cavalry, Spearmen, Swordsmen }
 

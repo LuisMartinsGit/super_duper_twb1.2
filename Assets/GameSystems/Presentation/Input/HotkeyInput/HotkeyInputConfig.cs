@@ -73,6 +73,10 @@ namespace TheWaningBorder.Input
         /// <summary>Selects every military unit the player owns, map-wide.</summary>
         public KeyCode selectAllMilitary;
 
+        /// <summary>Observer mode: shows / hides the budget of the AI whose
+        /// unit or building is selected (AIBudgetWindow).</summary>
+        public KeyCode aiBudgetWindow;
+
         /// <summary>First control-group key; the rest follow it in KeyCode order.</summary>
         public KeyCode controlGroupFirst;
 

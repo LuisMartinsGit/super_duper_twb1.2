@@ -60,6 +60,12 @@ namespace TheWaningBorder.Input
             if (SandboxPanel.IsPlacing)
                 return true;
 
+            // The observer's AI budget window is IMGUI too: a click on it (to
+            // drag it) must not also change the selection underneath, which
+            // would change whose budget it shows.
+            if (AIBudgetWindow.PointerOver)
+                return true;
+
             return false;
         }
     }

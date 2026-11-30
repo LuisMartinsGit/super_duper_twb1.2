@@ -9,6 +9,32 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+127. **Infantry can bring the Fortress down (2026-11-29, developer).** "Remove the fortress'
+     immunity to siege by infantry and archers (with fire arrows)." Amends decision 69 (b): a
+     melee blow - the infantry's torches - now lands in full on the one Fortress
+     (`meleeShare` on `FortressFallSystem.asset`, 1; it was a tenth). Archers' and Longbowmen's
+     arrows with **Fire Arrows** researched already land as siege (decision 112) and so in
+     full. A plain arrow or bolt still barely scratches it (`rangedShare`, unchanged). Note
+     `meleeShare` is the share of EVERY hit that is neither siege nor an arrow, so spells and
+     the curse's blows land in full too.
+126. **The Guild keeps only Iron Reinforcements (2026-11-29, developer).** "The guilds have two
+     techs that are magical skills. Remove them." Veilstone Walls (below half HP the hut cast a
+     Slow burst) and Shard Pylons (the burst became a Stop) are deleted: their tech SOs, their
+     cell in the Guild's menu and their entries in the catalog. Iron Reinforcements (the hut
+     repairs itself out of combat) stays, at its base rate. The burst code in
+     `GathererHutReinforcementSystem` is unreachable and left for a later deletion.
+125. **Every house empowers its Litharchs with a ward; a Litharch serves one sect for life
+     (2026-11-29, developer).** Renewal: Healing Ward (as before). Antiquity: Celestar Lookout
+     ("a chance of revealing units in the territories that neighbour the territories where they
+     are placed"). Prosperity: Bounty Ward ("retrieve resources from allied units who die within
+     them"). Fortitude: Repair Ward ("like the healing ward but slowly repairs buildings in a
+     range"). "Each Litharch must select which sect it serves. This unlocks the ward from that
+     sect and locks the rest of them." Settled with the developer the same day: Prosperity gets
+     Bounty and Fortitude Repair; the choice is **permanent**; only sects the player has
+     **adopted** can be served; **serving is enough** - the Healing Ward's research (tech id
+     `FieldHospital`) is retired and no longer offered. Sects.md §1b. Numbers on the ward cards,
+     their building SOs and `SectWardSystem.asset`. The three new wards wear the Healing Ward's
+     model until they get art of their own.
 124. **Cleansing and fighting earn religion points (2026-11-29, developer).** "Every cleansing
      act that drives away or holds the curse border yields religion points. Fighting also
      yields them but fighting the curse yields more." (a) **Cleansing is paid by the ground

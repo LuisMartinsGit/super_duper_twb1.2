@@ -100,8 +100,12 @@ namespace TheWaningBorder.Economy
                 var faction = hutFactions[h].Value;
 
                 bool ironReinf = research.HasResearched(faction, "IronReinforcements");
-                bool walls = research.HasResearched(faction, "VeilstoneWalls");
-                bool pylons = research.HasResearched(faction, "VeilsteelPylons");
+                // Veilstone Walls (the Slow burst) and Shard Pylons (the Stop
+                // burst) were REMOVED on 2026-11-29 (decision 126: the Guild
+                // keeps only Iron Reinforcements). Their techs no longer
+                // exist, so neither flag can be set; the cast code below is
+                // unreachable and is left for the pass that deletes it.
+                const bool walls = false, pylons = false;
                 if (!ironReinf && !walls && !pylons) continue;
 
                 var hp = em.GetComponentData<Health>(hutEntities[h]);

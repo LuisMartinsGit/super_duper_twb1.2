@@ -55,11 +55,11 @@ namespace TheWaningBorder.Rendering
             (0, "IronReinforcements"),    //  3
             (0, null),                    //  4 (survey cut 2026-11-09)
             (2, null),                    //  5 upgrade to Lv2
-            (0, "VeilstoneWalls"),        //  6 (dissolves wall_low out)
+            (0, null),                    //  6 (Veilstone Walls removed, decision 126)
             (0, null),                    //  7 (survey cut 2026-11-09)
             (0, null),                    //  8 (survey cut 2026-11-09)
             (3, null),                    //  9 upgrade to Lv3
-            (0, "VeilsteelPylons"),       // 10 (no authored look yet)
+            (0, null),                    // 10 (Shard Pylons removed, decision 126)
             (0, null),                    // 11 (survey cut 2026-11-09)
             (0, null),                    // 12 (survey cut 2026-11-09)
             (0, null),                    // 13 (was Veilsteel Survey, cut 2026-11-09)
@@ -185,8 +185,8 @@ namespace TheWaningBorder.Rendering
             if (research != null && em.HasComponent<FactionTag>(_hut))
             {
                 var fac = em.GetComponentData<FactionTag>(_hut).Value;
-                research.CompleteResearch(fac, "VeilstoneWalls");   // Slow ward, pops at 75% HP
-                research.CompleteResearch(fac, "VeilsteelPylons");  // Stop ward, pops at 50% HP
+                // (Veilstone Walls and Shard Pylons used to be completed here
+                // to show their wards; both techs are removed, decision 126.)
                 // IronReinforcements deliberately NOT completed — auto-repair
                 // would fight the drain and stall the showcase.
             }

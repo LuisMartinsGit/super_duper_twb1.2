@@ -38,6 +38,28 @@ namespace TheWaningBorder.Core
         Discovery = 3,
     }
 
+    /// <summary>What a PLAYER's map ping says (CommandRouter.IssueMapPing).</summary>
+    public enum MapPingKind : byte
+    {
+        /// <summary>"Look here" - yellow.</summary>
+        Reference = 0,
+        /// <summary>An offensive target - red, crossed swords.</summary>
+        Attack = 1,
+        /// <summary>A place to defend - blue, a shield.</summary>
+        Defend = 2,
+    }
+
+    /// <summary>A player's map ping, for the presentation to show to the
+    /// sender's team.</summary>
+    public readonly struct SimMapPing
+    {
+        public readonly Faction Sender;
+        public readonly MapPingKind Kind;
+        public readonly float3 Position;
+        public SimMapPing(Faction sender, MapPingKind kind, float3 position)
+        { Sender = sender; Kind = kind; Position = position; }
+    }
+
     /// <summary>Which map event a sound announces (docs/Design/Alert_Sounds.md).</summary>
     public enum SimAlertKind : byte
     {
@@ -237,6 +259,23 @@ namespace TheWaningBorder.Core
         {
             if (_notices.Count == 0) { notice = default; return false; }
             notice = _notices.Dequeue();
+            return true;
+        }
+
+        private static readonly Queue<SimMapPing> _mapPings = new Queue<SimMapPing>();
+
+        /// <summary>A player pinged the map (CommandRouter.MapPingDirect).</summary>
+        public static void MapPing(Faction sender, MapPingKind kind, float3 position)
+        {
+            if (_mapPings.Count >= MaxQueued) _mapPings.Dequeue();
+            _mapPings.Enqueue(new SimMapPing(sender, kind, position));
+        }
+
+        /// <summary>Presentation only: see TryDrainNotice.</summary>
+        public static bool TryDrainMapPing(out SimMapPing ping)
+        {
+            if (_mapPings.Count == 0) { ping = default; return false; }
+            ping = _mapPings.Dequeue();
             return true;
         }
 

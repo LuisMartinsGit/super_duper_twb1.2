@@ -47,8 +47,6 @@ MonoBehaviour:
   trains: []
   research:
   - IronReinforcements
-  - VeilstoneWalls
-  - VeilsteelPylons
   minEra: 0
   cost:
     Supplies: 120

@@ -336,13 +336,11 @@ paying after the nodes run dry at minute 30 (Territory_Claims.md § 11.3) —
 and a survey no longer multiplies the Mines. The per-tier rates and the
 level scaling are on `TerritoryIncomeSystem.asset`.
 
-**Reinforcement track** — the hut defends itself.
+**Reinforcement track** — the hut mends itself. **Only Iron Reinforcements remains (2026-11-29, decision 126):** Veilstone Walls (a Slow burst) and Shard Pylons (a Stop burst), the two magical tiers above it, are removed.
 
 | Tech | Gate | Effect (rule) | Requires |
 |------|------|---------------|----------|
 | **Iron Reinforcements** | — | the hut auto-repairs once out of combat | |
-| **Veilstone Walls** | Guild L2 | below half HP the hut casts a one-shot **Slow** burst on enemies in its gather radius (long cooldown); faster repair | Iron Reinforcements |
-| **Shard Pylons** (id `VeilsteelPylons`) | Guild L3 | the burst becomes a **Stop**; faster repair still | Veilstone Walls |
 
 Implemented in `GathererHutIncomeSystem` (surveys), `GathererHutReinforcementSystem`
 (repair + slow/stop) and the level SOs.

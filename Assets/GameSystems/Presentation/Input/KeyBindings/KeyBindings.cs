@@ -16,7 +16,7 @@ namespace TheWaningBorder.Input
         AttackMove, Patrol, Stop, HoldPosition, AggressiveStance, DefensiveStance,
         CycleFormation, CycleIdleWorkers, PlanningMode, PlanningExecute,
         ReligionMenu, ReligionTree, PanUp, PanDown, PanLeft, PanRight, FollowCamera,
-        SelectNearestLitharch, SelectAllMilitary,
+        SelectNearestLitharch, SelectAllMilitary, AiBudgetWindow,
     }
 
     /// <summary>
@@ -58,6 +58,7 @@ namespace TheWaningBorder.Input
             new Entry { Action = KeyAction.FollowCamera, Label = "Follow camera on / off", Default = c => c.followCamera },
             new Entry { Action = KeyAction.SelectNearestLitharch, Label = "Select nearest Litharch", Default = c => c.selectNearestLitharch },
             new Entry { Action = KeyAction.SelectAllMilitary, Label = "Select all military units", Default = c => c.selectAllMilitary },
+            new Entry { Action = KeyAction.AiBudgetWindow, Label = "AI budget window (observer)", Default = c => c.aiBudgetWindow },
         };
 
         private static KeyCode[] _keys;

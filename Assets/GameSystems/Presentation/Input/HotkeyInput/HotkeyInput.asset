@@ -31,5 +31,6 @@ MonoBehaviour:
   followCamera: 102
   selectNearestLitharch: 108
   selectAllMilitary: 109
+  aiBudgetWindow: 289
   controlGroupFirst: 49
   controlGroupCount: 10
