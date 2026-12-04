@@ -11,6 +11,17 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.103] — 2026-12-04
+
+### Alanthor Fortress and Battle Tower (2026-12-04)
+- **The Alanthor Fortress has a new model at all three levels**: a sloped stone foot, plastered walls and tiled roofs. Level 1 is one storey under a gabled roof, level 2 adds a storey, level 3 adds the upper tiers, roof ornaments, eave lanterns and player-colour banners.
+- **The Battle Tower is rebuilt to match the Fortress**, on the same stone foot with the same walls and roofs. Level 2 adds stone pillars at the corners and a taller first storey; level 3 adds pillars all round, a third storey and roof, eave lanterns and more banners. Each level has a gilded finial, and the pillars carry gilded collars.
+- **Roof tiles now tell the level on both**, the same way as the Garrison and Archery Range: plain tile at level 1, the second tile at level 2, gold-trimmed tile at level 3.
+
+### Fixed (2026-11-30)
+- **A level-2 House had no model**, which also wrote an error to the console in every match that reached one. Its data pointed at an object that is not in the level-2 model file.
+- **Multiplayer lobby: a player who joins sees the start positions already assigned.** The joining player's lobby cleared them on arrival, so the map showed none until the host changed something.
+
 ## [0.0.102] — 2026-11-29
 
 ### Map pings (2026-11-29)

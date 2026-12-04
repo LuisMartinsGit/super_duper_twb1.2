@@ -134,6 +134,35 @@ namespace TheWaningBorder.EditorTools
                 Debug.Log("[AlanthorArtProbe] " + f + ": level " + level + ", Watch Tower beside the capital");
             }
             MountWhereAllowed(em);
+            RotateBuildings();
+        }
+
+        /// <summary>Every allied building (walls aside) turned to a random
+        /// quarter, so the review sees more than the fronts. Each run re-rolls.</summary>
+        [MenuItem("Waning Border/Debug/Alanthor Art Probe: Rotate Buildings Randomly")]
+        public static void RotateBuildings()
+        {
+            var w = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            if (w == null) return;
+            var em = w.EntityManager;
+            var q = em.CreateEntityQuery(ComponentType.ReadOnly<BuildingTag>(), ComponentType.ReadOnly<FactionTag>(),
+                ComponentType.ReadWrite<LocalTransform>(), ComponentType.Exclude<WallTag>(),
+                ComponentType.Exclude<WallHubTag>(), ComponentType.Exclude<WallSegmentTag>());
+            using var ents = q.ToEntityArray(Allocator.Temp);
+            q.Dispose();
+            int n = 0;
+            foreach (var e in ents)
+            {
+                var f = em.GetComponentData<FactionTag>(e).Value;
+                bool ally = false;
+                foreach (var (af, _) in Allies) ally |= af == f;
+                if (!ally) continue;
+                var xf = em.GetComponentData<LocalTransform>(e);
+                xf.Rotation = quaternion.RotateY(math.radians(90f * UnityEngine.Random.Range(0, 4)));
+                em.SetComponentData(e, xf);
+                n++;
+            }
+            Debug.Log($"[AlanthorArtProbe] {n} buildings turned to random quarters");
         }
 
         static readonly Dictionary<Faction, Entity> _towers = new Dictionary<Faction, Entity>();
@@ -235,6 +264,63 @@ namespace TheWaningBorder.EditorTools
             else Debug.LogWarning("[AlanthorArtProbe] no " + f + " capital");
         }
 
+        // ── Select + centre, for captures ─────────────────────────────────
+        // The building is selected, the view centred on it by measurement (the
+        // point under the middle of the screen is read back and the rig moved
+        // by the miss) and the follow camera switched on to hold it there.
+
+        [MenuItem("Waning Border/Debug/Alanthor Art Probe: View Blue Capital")]
+        public static void ViewBlueCapital() => View<HallTag>(Faction.Blue);
+        [MenuItem("Waning Border/Debug/Alanthor Art Probe: View Red Capital")]
+        public static void ViewRedCapital() => View<HallTag>(Faction.Red);
+        [MenuItem("Waning Border/Debug/Alanthor Art Probe: View Green Capital")]
+        public static void ViewGreenCapital() => View<HallTag>(Faction.Green);
+        [MenuItem("Waning Border/Debug/Alanthor Art Probe: View Blue Tower")]
+        public static void ViewBlueTower() => View<WatchTowerTag>(Faction.Blue);
+        [MenuItem("Waning Border/Debug/Alanthor Art Probe: View Red Tower")]
+        public static void ViewRedTower() => View<WatchTowerTag>(Faction.Red);
+        [MenuItem("Waning Border/Debug/Alanthor Art Probe: View Green Tower")]
+        public static void ViewGreenTower() => View<WatchTowerTag>(Faction.Green);
+
+        static void View<T>(Faction faction) where T : unmanaged, IComponentData
+        {
+            var w = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            if (w == null) return;
+            var em = w.EntityManager;
+            var q = em.CreateEntityQuery(ComponentType.ReadOnly<T>(), ComponentType.ReadOnly<FactionTag>(),
+                ComponentType.ReadOnly<LocalTransform>());
+            using var ents = q.ToEntityArray(Allocator.Temp);
+            q.Dispose();
+            var hit = Entity.Null;
+            foreach (var e in ents) if (em.GetComponentData<FactionTag>(e).Value == faction) { hit = e; break; }
+            if (hit == Entity.Null) { Debug.LogWarning($"[AlanthorArtProbe] view: no {typeof(T).Name} of {faction}"); return; }
+            HideOverlays();
+            // Follow on: it holds the camera (a building is not followed, so
+            // the view stays where it is put) and switches the screen-edge
+            // scroll off, which otherwise drags the view to the map corner
+            // whenever the pointer rests at an edge of the Game view.
+            TheWaningBorder.CameraRig.CameraController.SetFollow(true);
+            TheWaningBorder.Input.SelectionSystem.ClearSelection();
+            TheWaningBorder.Input.SelectionSystem.AddToSelection(hit);
+            Vector3 target = em.GetComponentData<LocalTransform>(hit).Position;
+            Vector3 aim = target, miss = Vector3.zero;
+            var cam = UnityEngine.Camera.main;
+            for (int i = 0; i < 3; i++)
+            {
+                TheWaningBorder.CameraRig.CameraController.FocusOn(aim, instant: true);
+                if (cam == null) break;
+                var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                if (Mathf.Abs(ray.direction.y) < 1e-4f) break;
+                Vector3 centre = ray.origin + ray.direction * ((target.y - ray.origin.y) / ray.direction.y);
+                miss = target - centre; miss.y = 0f;
+                if (miss.magnitude < 0.5f) break;
+                aim += miss;
+            }
+            Debug.Log($"[AlanthorArtProbe] view {faction} {typeof(T).Name} at {target}: rig aimed at {aim}, " +
+                      $"miss {miss.magnitude:0.0} m, cam {(cam != null ? cam.transform.position.ToString() : "none")}, " +
+                      $"yaw {em.GetComponentData<LocalTransform>(hit).Rotation.value}");
+        }
+
         [MenuItem("Waning Border/Debug/Alanthor Art Probe: Camera to Showcase")]
         public static void CameraShowcase() =>
             TheWaningBorder.CameraRig.CameraController.FocusOn(_showcaseAt, instant: true);
@@ -273,7 +359,7 @@ namespace TheWaningBorder.EditorTools
                 float fit = PresentationSpawnSystem.ComputeFootprintFitForSize(go, cells.x * 2f, cells.y * 2f, out Vector3 off);
                 go.transform.localScale *= fit;
                 float y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(x, z);
-                go.transform.SetPositionAndRotation(new Vector3(x, y, z) - off * fit, Quaternion.Euler(0, 180, 0));
+                go.transform.SetPositionAndRotation(new Vector3(x, y, z) - off * fit, Quaternion.Euler(0, 90f * UnityEngine.Random.Range(0, 4), 0));
                 _showcase.Add(go);
             }
             Debug.Log($"[AlanthorArtProbe] showcase: {items.Count} models");

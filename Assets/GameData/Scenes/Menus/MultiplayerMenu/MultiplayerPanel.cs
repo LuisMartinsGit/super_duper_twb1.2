@@ -773,7 +773,13 @@ namespace TheWaningBorder.UI.Menus.Panels
 
             // Start positions belong to the map — changing map invalidates
             // every assignment. docs/Design/Lobby_Setup.md
-            if (_selectedMapIndex != _startsMapIndex)
+            // HOST ONLY (2026-11-30): a client's assignments are the host's,
+            // read from TWB_LOBBY. A joining client's first lobby message set
+            // the map AND the assignments, then this wiped them because its
+            // own "map the starts belong to" was still unset - so a player who
+            // joined after the host had placed everyone saw an empty map until
+            // the host changed something.
+            if (_isHost && _selectedMapIndex != _startsMapIndex)
             {
                 for (int i = 0; i < LobbyConfig.Slots.Length; i++)
                     if (LobbyConfig.Slots[i] != null)
@@ -2239,6 +2245,12 @@ namespace TheWaningBorder.UI.Menus.Panels
                         LobbyConfig.Slots[i].StartCulture = cult;
                 }
             }
+
+            // The assignments just read belong to the host's map; show them
+            // (the markers exist once the preview has shown that map, and
+            // RefreshMap redraws them when the map itself changed).
+            _startsMapIndex = _selectedMapIndex;
+            MapPreview?.RefreshStartMarkers();
         }
 
         private int FindEmptySlot()
