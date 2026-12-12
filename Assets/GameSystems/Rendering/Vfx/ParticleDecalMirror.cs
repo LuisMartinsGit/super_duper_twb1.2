@@ -107,6 +107,11 @@ namespace TheWaningBorder.Rendering
                 var go = new GameObject("Decal");
                 go.transform.SetParent(transform, false);
                 var d = go.AddComponent<DecalProjector>();
+                // TERRAIN ONLY (2026-12-12), like every ground decal: with the
+                // default mask an ability, Cleanse or ward decal was painted
+                // over every building and unit inside its volume.
+                d.renderingLayerMask = GroundDecals.TerrainDecalLayerBit;
+                GroundDecals.EnsureTerrainReceives();
                 var m = new Material(cfg.decalMaterial);
                 if (_texture != null) m.SetTexture(BaseMapId, _texture);
                 m.SetFloat(GlowId, cfg.glow);

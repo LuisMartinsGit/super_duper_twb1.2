@@ -11,6 +11,22 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.106] — 2026-12-12
+
+### Controls
+- **The unit or building under the cursor is drawn lighter**, so you can see what a click will land on.
+- **A building is clicked by its footprint**, the same rectangle its selection outline draws. The click area used to wrap the whole model, flags and ground patch included, and reached over the building beside it.
+- **Selection circles are back.** Most units had lost theirs: the rings that unit skills draw were handed back faded out and reused, invisible, as selection circles.
+- **Ability, Cleanse and ward effects no longer paint over buildings and units.** They are drawn on the ground only.
+
+### Movement and combat
+- **Units walk the last stretch of a formation move** instead of creeping into place.
+- **A unit that has all but arrived fights.** Within a few steps of the point it was sent to, a unit engages enemies by its stance and the move ends there. It used to ignore the enemy beside it until it stood exactly on its spot.
+- **A unit boxed in tries the other way.** A blocked unit's second detour now goes to the opposite side of the first; both used to go the same way, so it walked the same loop twice.
+
+### Computer players
+- **An army no longer chases one enemy as a whole.** Only the soldiers who can reach the army's chosen target go for it. The rest advance on the fight and take on whatever is in front of them.
+
 ### Elimination
 - **An eliminated player is gone for good.** Units inside a Farm, a Battle Tower or a wall survived their player's elimination and came back out when the building fell. A beaten computer player kept playing with them: it claimed ground, trained soldiers and founded a new Fortress. Everything an eliminated player owns now dies, an eliminated player can place nothing, and a beaten computer player stops playing.
 

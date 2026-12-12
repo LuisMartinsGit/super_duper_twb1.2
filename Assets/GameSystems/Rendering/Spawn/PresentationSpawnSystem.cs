@@ -1660,7 +1660,31 @@ public partial class PresentationSpawnSystem : MonoBehaviour
             }
         }
 
-        return FitSelectionCollider(root, minWorldXZ, minWorldY);
+        var col = FitSelectionCollider(root, minWorldXZ, minWorldY);
+
+        // A BUILDING'S CLICK TARGET IS ITS FOOTPRINT (2026-12-12): the same
+        // rectangle its selection outline draws (BuildingSelectionContour:
+        // BuildingSize in metres, centred on the entity, turned with it), as
+        // tall as the art. The box used to wrap every renderer - the ground
+        // patch, flags, smoke, a roof overhang - so it reached over the
+        // neighbouring building and a click meant for one landed on the other.
+        if (col != null && em.Exists(entity) && em.HasComponent<BuildingSize>(entity))
+        {
+            var bs = em.GetComponentData<BuildingSize>(entity);
+            if (bs.Width > 0 && bs.Height > 0)
+            {
+                var ls = root.transform.lossyScale;
+                float sx = Mathf.Abs(ls.x) > 1e-4f ? Mathf.Abs(ls.x) : 1f;
+                float sz = Mathf.Abs(ls.z) > 1e-4f ? Mathf.Abs(ls.z) : 1f;
+                var c = col.center; var sizeL = col.size;
+                c.x = 0f; c.z = 0f;
+                sizeL.x = bs.Width / sx;
+                sizeL.z = bs.Height / sz;
+                col.center = c;
+                col.size = sizeL;
+            }
+        }
+        return col;
     }
 
     /// <summary>

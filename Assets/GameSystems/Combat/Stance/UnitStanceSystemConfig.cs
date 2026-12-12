@@ -28,6 +28,11 @@ namespace TheWaningBorder.Combat
         /// its own attack reach. It never moves to do so.</summary>
         public float retaliationWindow;
 
+        /// <summary>Metres from the ordered point inside which a moving unit
+        /// counts as arrived for acquisition: it engages by its stance and
+        /// the move ends there (2026-12-12). 0 switches it off.</summary>
+        public float arriveEngageMetres;
+
         /// <summary>After a leash breaks, no auto-acquisition for this long
         /// (s), so a fleeing target cannot tow the unit straight back out.</summary>
         public float leashReacquireCooldown;

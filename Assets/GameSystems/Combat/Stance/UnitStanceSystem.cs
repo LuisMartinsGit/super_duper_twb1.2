@@ -95,6 +95,7 @@ namespace TheWaningBorder.Combat
                 AggressiveLeash = _cfg.aggressiveLeash,
                 FormationMeleeEngage = _cfg.formationMeleeEngage,
                 RetaliationWindow = _cfg.retaliationWindow,
+                ArriveEngageMetres = _cfg.arriveEngageMetres,
                 LeashReacquireCooldown = _cfg.leashReacquireCooldown,
                 UnderFireWindow = _cfg.underFireWindow,
                 AssistRadius = _cfg.assistRadius,

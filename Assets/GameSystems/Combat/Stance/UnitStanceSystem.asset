@@ -15,6 +15,7 @@ MonoBehaviour:
   aggressiveLeash: 30
   formationMeleeEngage: 10
   retaliationWindow: 5
+  arriveEngageMetres: 3
   leashReacquireCooldown: 1.5
   underFireWindow: 2.5
   assistRadius: 5

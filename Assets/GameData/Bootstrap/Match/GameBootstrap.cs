@@ -698,6 +698,7 @@ namespace TheWaningBorder.Bootstrap
             managersGO.AddComponent<MovementLineDisplay>();      // Unit movement destination lines
             managersGO.AddComponent<FormationDebugOverlay>();   // F2: leader gimbal + member spots
             managersGO.AddComponent<UnitIndicatorSystem>();
+            managersGO.AddComponent<TheWaningBorder.UI.World.HoverTint>();
             managersGO.AddComponent<TheWaningBorder.UI.World.BuildingSelectionContour>(); // footprint contour under selected buildings     // Direction arrows + state circles
             managersGO.AddComponent<GameStatsTracker>();          // Resource/population timeline tracker (data only)
             managersGO.AddComponent<TheWaningBorder.Core.Diagnostics.MatchRecording.MatchRecorder>(); // in-memory match record for the post-game Muster Rolls

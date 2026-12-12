@@ -823,6 +823,14 @@ namespace TheWaningBorder.Navigation
 
                 float3 want = spotVel + toSpot * SpotCorrectionGain;
                 float wantSpeed = math.length(want);
+                // SETTLING IS A WALK, NOT A CRAWL (2026-12-12). With the
+                // leader stopped the spot has no velocity, so the pull alone
+                // gave a speed proportional to the distance left: a member
+                // two metres out walked, one half a metre out crept, and the
+                // last stretch took seconds - with the unit still "moving"
+                // and so not fighting. It closes at the group's pace; the
+                // integrator's arrival brake stops it on the slot.
+                if (arrivedState) wantSpeed = math.max(wantSpeed, g.GroupSpeed);
                 bool catching = wantSpeed > g.GroupSpeed;
 
                 if (HasLineOfSight(pos, spot, g.FactionIdx))

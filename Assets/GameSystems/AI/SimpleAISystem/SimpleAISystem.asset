@@ -169,6 +169,7 @@ MonoBehaviour:
   chaseWeakFraction: 0.5
   chaseLossRatio: 1
   chaseIgnoreSeconds: 30
+  focusChaseMetres: 8
   harassAnswerOdds: 3
   harassAnswerInterval: 3
   waveVsArmyRatio: 1

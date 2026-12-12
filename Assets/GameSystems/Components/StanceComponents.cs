@@ -84,6 +84,8 @@ public struct StanceSettings : IComponentData
     /// its rank only when an enemy is this close (2026-11-03, § 6x).</summary>
     public float FormationMeleeEngage;
     public float RetaliationWindow;
+    /// <summary>UnitStanceSystemConfig.arriveEngageMetres.</summary>
+    public float ArriveEngageMetres;
     public float LeashReacquireCooldown;
     public float UnderFireWindow;
     /// <summary>Stances.md §1c — how close an idle friend must stand to a

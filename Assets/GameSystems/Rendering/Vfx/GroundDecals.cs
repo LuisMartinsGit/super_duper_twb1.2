@@ -62,6 +62,11 @@ namespace TheWaningBorder.Rendering
 
             var p = _pool.Count > 0 ? _pool.Pop() : Create();
             p.material = MaterialFor(shape, tint);
+            // A RENTED DECAL STARTS OPAQUE (2026-12-12). The unit-skill rings
+            // fade their decal out and hand it back at fade 0; the next
+            // renter - a unit's selection ring, a building contour - then drew
+            // nothing at all, which is how most units lost their circle.
+            p.fadeFactor = 1f;
             p.gameObject.SetActive(true);
             return p;
         }
@@ -319,6 +324,11 @@ namespace TheWaningBorder.Rendering
         /// Opt the terrain into the decal layer. Idempotent, and repeated when
         /// the terrain is swapped — nothing receives these decals otherwise.
         /// </summary>
+        /// <summary>Make sure the active terrain receives terrain-only
+        /// decals. For projectors made outside this pool that carry
+        /// <see cref="TerrainDecalLayerBit"/> (ParticleDecalMirror).</summary>
+        public static void EnsureTerrainReceives() => OptInTerrain();
+
         static void OptInTerrain()
         {
             if (_terrainVersion == TerrainUtility.TerrainVersion) return;

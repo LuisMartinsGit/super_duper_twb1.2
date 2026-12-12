@@ -559,6 +559,19 @@ namespace TheWaningBorder.Combat
                 // ignored on the move.
                 if (!isActiveScanner && (hasUserMoveOrder || (hasDest && dd.Has != 0)))
                 {
+                    // ARRIVING IS ARRIVED (2026-12-12). A unit inside
+                    // arriveEngageMetres of its ordered point has made its
+                    // move: it engages by its stance like a standing unit and
+                    // the move ends where it is. It used to stay blind until
+                    // the last centimetre of a slow settle, with the enemy
+                    // standing beside it. Whoever gave the order, hero or not.
+                    if (Settings.ArriveEngageMetres > 0f && hasDest && dd.Has != 0
+                        && DistXZ(myPos, dd.Position) <= Settings.ArriveEngageMetres)
+                    {
+                        PlanArrivalEngage(entity, cls, myPos, hitRecently, ref plan);
+                        return;
+                    }
+
                     // A HERO OBEYS ITS MOVE ORDER (2026-11-22, Stances.md §5a).
                     // Every enemy in sight goes for a hero, so it was always
                     // "hit recently": it could never be pulled out of a fight
@@ -673,6 +686,38 @@ namespace TheWaningBorder.Combat
             /// units are driven by their wave logic and are left to it. The
             /// engagement is anchored where the unit was hit.
             /// </summary>
+            /// <summary>
+            /// A unit that has all but reached its ordered point (see
+            /// ARRIVING IS ARRIVED): the scan an idle unit of its stance would
+            /// make from here, applied like a retaliation - the move ends and
+            /// the guard point becomes where it stands. Nothing in reach of
+            /// its stance: no plan, the unit walks the last steps.
+            /// </summary>
+            private void PlanArrivalEngage(Entity entity, UnitClass cls, float3 myPos, bool hitRecently,
+                ref UnitPlan plan)
+            {
+                var myFaction = Lk.Faction[entity].Value;
+                if (myFaction == Faction.Border) return;
+                if (Lk.IsFixedMount(entity)) return;
+                var stance = Lk.EffectiveStance(entity);
+                var rules = Lk.RulesFor(entity, cls, stance, false,
+                    Lk.Los[entity].Radius, hitRecently, in Settings);
+                if (rules.Acquire == 0) return;
+
+                var scan = default(ScanOut);
+                ScanCore(entity, myPos, myFaction, in rules, in Lk, in Scan, ref scan);
+                if (scan.AnyBest == Entity.Null && scan.PrefBest == Entity.Null && scan.Near.Length == 0) return;
+
+                plan.Kind = PlanScan;
+                plan.Scanner = 0;
+                plan.Retaliate = 1;
+                plan.MyFaction = myFaction;
+                plan.MyPos = myPos;
+                plan.Pos = myPos;
+                plan.Rules = rules;
+                plan.Scan = scan;
+            }
+
             private void PlanRetaliation(Entity entity, UnitClass cls, float3 myPos, ref UnitPlan plan)
             {
                 var myFaction = Lk.Faction[entity].Value;

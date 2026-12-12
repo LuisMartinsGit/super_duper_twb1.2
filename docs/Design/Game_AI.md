@@ -4320,6 +4320,15 @@ two allied computer players with large armies took half an hour to finish Purple
   against a war victim whose Fortress is down, or against the prey of a hunt,
   every soldier above the standing floor goes.
 
+### The plain focus reaches only as far as the soldier does (2026-12-12)
+
+An army with no tactics skill gives its whole body one focus target. A soldier
+takes that order only when the focus stands within its weapon reach plus
+`focusChaseMetres` (`SimpleAISystem.asset`). One farther off attack-moves toward
+the focus instead and fights whatever it meets first, and one that held the
+order is moved onto that attack-move when the focus runs out of the distance.
+Before, forty soldiers filed after one runner past the enemies beside them.
+
 ## 8. Tech / age / culture
 
 - Age-up is a utility request (§5). Culture choice remains **Alanthor for

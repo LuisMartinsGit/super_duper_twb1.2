@@ -269,6 +269,14 @@ a ThreatsOnly scan as a non-scanner) and the apply pass in
 `TargetingSystem.Acquire.cs`, on the unit's acquisition stagger tick — the
 same deterministic, peer-stable path as every other acquisition.
 
+### 5b. Arriving is arrived (2026-12-12)
+
+A unit inside `arriveEngageMetres` (`UnitStanceSystem.asset`) of the point it was
+ordered to has made its move: it engages by its stance like a standing unit, and
+the move ends where it stands (its guard point is that spot). This applies to
+every owner and to heroes. Outside that distance § 5a still holds: a human's
+move order is obeyed and nothing is engaged on the way.
+
 ## 6. Controls
 
 | Key | Stance (rule name) | Shown to the player as |

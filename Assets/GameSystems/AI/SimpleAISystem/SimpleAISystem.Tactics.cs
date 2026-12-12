@@ -635,16 +635,55 @@ namespace TheWaningBorder.AI
                 // a target dies, and reinforcements arrive without one).
                 // Re-ordering every unit every tick resets the chase and the
                 // army never actually reaches anybody.
+                //
+                // ONLY THOSE WHO CAN REACH IT (2026-12-12). The whole body used
+                // to be ordered onto the one focus and kept the order until it
+                // died: forty soldiers filed after a single runner, past the
+                // enemies beside them, and were shot down doing it. A soldier
+                // takes the focus only when it stands within its weapon reach
+                // plus focusChaseMetres. One farther off is left alone - its
+                // stance picks the enemy in front of it - and one that holds
+                // the order while the focus has run out of that distance is
+                // released from it.
                 bool switched = focus != mission.Focus;
                 mission.Focus = focus;
+                float chase = math.max(0f, Cfg.focusChaseMetres);
+                bool haveFocusPos = em.HasComponent<LocalTransform>(focus);
+                float2 focusAt = haveFocusPos ? em.GetComponentData<LocalTransform>(focus).Position.xz : default;
                 for (int i = 0; i < body.Count; i++)
                 {
                     var u = body[i];
                     if (TransientState.Active<AbilityCastState>(em, u)) continue;
                     if (StrikingFlanker(em, mission, u)) continue;
-                    if (!switched && TransientState.Active<AttackCommand>(em, u)
-                        && em.GetComponentData<AttackCommand>(u).Target == focus)
-                        continue;   // already on it
+                    bool onIt = TransientState.Active<AttackCommand>(em, u)
+                        && em.GetComponentData<AttackCommand>(u).Target == focus;
+
+                    if (chase > 0f && haveFocusPos && em.HasComponent<LocalTransform>(u))
+                    {
+                        float d = math.distance(em.GetComponentData<LocalTransform>(u).Position.xz, focusAt);
+                        if (d > WeaponReach(em, u) + chase)
+                        {
+                            // Out of its way. An ORDER on it becomes an
+                            // attack-move toward it (a target the unit picked
+                            // itself is leashed already), and a soldier with
+                            // nothing to fight comes up the same way: it
+                            // advances on the fight and takes on whatever it
+                            // meets first.
+                            bool ownPick = TransientState.Active<UnitEngagement>(em, u)
+                                && em.GetComponentData<UnitEngagement>(u).AutoTarget == focus;
+                            bool idle = !TransientState.Active<AttackMoveCommand>(em, u)
+                                && em.HasComponent<Target>(u)
+                                && em.GetComponentData<Target>(u).Value == Entity.Null;
+                            if ((onIt && !ownPick) || idle)
+                            {
+                                var fp = em.GetComponentData<LocalTransform>(focus).Position;
+                                CommandRouter.IssueAttackMove(em, u, fp, CommandSource.AI);
+                            }
+                            continue;
+                        }
+                    }
+
+                    if (!switched && onIt) continue;   // already on it
                     CommandRouter.IssueAttack(em, u, focus, CommandSource.AI);
                 }
             }
@@ -906,6 +945,12 @@ namespace TheWaningBorder.AI
                 CommandRouter.IssueAttack(em, u, best, CommandSource.AI);
             }
         }
+
+        /// <summary>How far this unit's weapon reaches: a shooter's range,
+        /// a couple of metres for everyone else.</summary>
+        private static float WeaponReach(EntityManager em, Entity u)
+            => em.HasComponent<ArcherState>(u)
+                ? math.max(2f, em.GetComponentData<ArcherState>(u).MaxRange) : 2f;
 
         private static string ReasonWord(AITactics.FocusReason r)
             => r == AITactics.FocusReason.Counter ? "counter"

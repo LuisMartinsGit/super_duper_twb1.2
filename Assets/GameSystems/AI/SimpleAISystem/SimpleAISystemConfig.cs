@@ -849,6 +849,12 @@ namespace TheWaningBorder.AI
         /// <summary>After breaking off, the army marches past weak hostiles
         /// for this many seconds.</summary>
         public float chaseIgnoreSeconds;
+
+        /// <summary>The plain focus (an army with no tactics skill): metres
+        /// beyond its own weapon reach a soldier will go after the army's one
+        /// focus target. Farther than that it is left to fight what is in
+        /// front of it (2026-12-12). 0 = the whole body chases the focus.</summary>
+        public float focusChaseMetres;
         /// <summary>A harasser too weak to stop the army is answered by a
         /// detachment whose strength is this many times the threat
         /// (SimpleAISystem.AnswerHarasser).</summary>

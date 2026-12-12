@@ -391,6 +391,11 @@ namespace TheWaningBorder.Navigation
                     ? em.GetComponentData<TheWaningBorder.Core.Multiplayer.NetworkedEntity>(entity).NetworkId
                     : entity.Index;
                 float side = (parityKey & 1) == 0 ? 1f : -1f;
+                // THE SECOND DETOUR GOES THE OTHER WAY (2026-12-12). Both used
+                // to take the same side, so a unit boxed in on that side
+                // walked the same loop twice - round and round in a tight
+                // spot - before its order was dropped.
+                if ((tracker.SoftKicks & 1) == 0) side = -side;
                 // Perp of (dx,dz) is (-dz,dx); step back slightly too so the
                 // detour leaves the contact/orbit ring.
                 float3 detour = pos + new float3(

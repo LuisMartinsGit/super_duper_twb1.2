@@ -174,6 +174,10 @@ group keys, F1-F6 and the modifiers are fixed.
 | **Ctrl + 1–0** | Save selection as control group. |
 | **Shift + 1–0** | Add selection to control group. |
 
+**The thing under the cursor is drawn lighter** — a unit or a building — so you
+see what a click will land on. A building is clicked by its footprint, the
+rectangle its selection outline draws.
+
 ### Right-Click — Context-Sensitive
 
 Right-click does whatever makes sense for the target:
