@@ -4305,6 +4305,21 @@ tier profiles.
 - The growing wave bar stops at `waveMinPopCapShare` of the housable army
   (`SimpleAISystem.asset`).
 
+## 6aj. Out stays out, and the kill (2026-12-12)
+
+The developer's Broken Oath match: Yellow fell at 26:40 and went on playing, and
+two allied computer players with large armies took half an hour to finish Purple.
+
+- **A player is in the game while EliminationSystem says so.** The AI's test
+  (`InTheGame`) is: not eliminated, and it has its Fortress or any finished
+  keystone. It used to be "has a Fortress", so a war was called over when the
+  victim's Fortress fell although its Temple or a sect building kept it alive.
+- **An eliminated faction's brain is switched off** (`AIBrain.IsActive`), and it
+  places nothing (`CommandRouter.PlaceBuildingDirect`).
+- **The tier's largest wave does not apply to the kill** (`WaveCapLifted`):
+  against a war victim whose Fortress is down, or against the prey of a hunt,
+  every soldier above the standing floor goes.
+
 ## 8. Tech / age / culture
 
 - Age-up is a utility request (§5). Culture choice remains **Alanthor for

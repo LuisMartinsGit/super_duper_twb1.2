@@ -820,6 +820,11 @@ visible to all players and they retain any upgrades they had when converted."
 standing wins. The curse cannot win; if the last players fall together, the
 match is a draw.
 
+**Out stays out (2026-12-12).** When a faction is eliminated everything it owns
+dies, units garrisoned in a Farm, a tower or a wall included, and whatever of
+it is still alive on a later check dies then. An eliminated faction places
+nothing, and a computer player stops thinking (`EliminationSystem`).
+
 **One exception (2026-10-09): ascension** — a faction whose enshrining
 Temple survives the Shardroot's 10-minute countdown wins
 ([Curse_And_Shardroot.md §3.1c](Curse_And_Shardroot.md)).

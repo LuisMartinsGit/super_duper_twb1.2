@@ -338,11 +338,41 @@ namespace TheWaningBorder.AI
             return true;
         }
 
+        /// <summary>
+        /// Is <paramref name="f"/> still a player (2026-12-12)? Not eliminated,
+        /// and it has its Fortress or any finished keystone - the same test
+        /// EliminationSystem applies (decision 69). It used to be "has a
+        /// Fortress", so a war ended the moment the victim's Fortress fell
+        /// while its Temple or a sect building kept it alive: Red's armies
+        /// called Purple "out of the game" four minutes before it fell and
+        /// wandered off (developer's match, 2026-12-12).
+        /// </summary>
+        private static bool InTheGame(EntityManager em, Faction f)
+        {
+            if (TheWaningBorder.Core.EliminationSystem.IsEliminated(em, f)) return false;
+            return FindFactionBuilding<HallTag>(em, f) != Entity.Null
+                || TheWaningBorder.Entities.KeystoneRubbles.AnyFinished(em, f);
+        }
+
+        /// <summary>
+        /// THE KILL (2026-12-12): the tier's largest wave does not apply
+        /// against a war victim whose Fortress is down, nor against the prey
+        /// of a hunt ("all-in on it"). A Normal faction with 230 soldiers
+        /// sent 90 at a time at a beaten enemy and left the rest at home.
+        /// </summary>
+        private bool WaveCapLifted(EntityManager em, Faction faction)
+        {
+            if (HuntedPrey(faction, out _)) return true;
+            return TryGetWarVictim(em, faction, out var v) && v != faction
+                && FindFactionBuilding<HallTag>(em, v) == Entity.Null;
+        }
+
         /// <summary>Board score: territories weigh 8 (they are the economy),
-        /// standing military 1. Negative when the faction has no Hall.</summary>
+        /// standing military 1. Negative when the faction is out of the game
+        /// (<see cref="InTheGame"/>).</summary>
         private static int BoardScore(EntityManager em, Faction f)
         {
-            if (FindFactionBuilding<HallTag>(em, f) == Entity.Null) return -1;
+            if (!InTheGame(em, f)) return -1;
             return TheWaningBorder.World.Regions.TerritoryOwnership.CountOf(f) * 8
                  + CountAliveMilitary(em, f);
         }
@@ -1856,7 +1886,7 @@ namespace TheWaningBorder.AI
             TrimSiegeToShare(em, idleMilitary);
 
             // THE TIER'S LARGEST WAVE (Game_AI.md § 2): Easy never brings a big army.
-            if (profile.MaxWaveUnits > 0)
+            if (profile.MaxWaveUnits > 0 && !WaveCapLifted(em, faction))
             {
                 minUnits = math.min(minUnits, profile.MaxWaveUnits);
                 if (idleMilitary.Count > profile.MaxWaveUnits)
@@ -2903,7 +2933,8 @@ namespace TheWaningBorder.AI
             if (homeFloor > 0 && reinforcements.Count > canSend)
                 reinforcements.RemoveRange(canSend, reinforcements.Count - canSend);
 
-            if (tierNow.MaxWaveUnits > 0 && reinforcements.Count > tierNow.MaxWaveUnits)
+            if (tierNow.MaxWaveUnits > 0 && !WaveCapLifted(em, faction)
+                && reinforcements.Count > tierNow.MaxWaveUnits)
                 reinforcements.RemoveRange(tierNow.MaxWaveUnits, reinforcements.Count - tierNow.MaxWaveUnits);
 
             TrimSiegeToShare(em, reinforcements);

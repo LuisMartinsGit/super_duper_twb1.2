@@ -11,6 +11,13 @@ build always name the same number.
 
 ## [Unreleased]
 
+### Elimination
+- **An eliminated player is gone for good.** Units inside a Farm, a Battle Tower or a wall survived their player's elimination and came back out when the building fell. A beaten computer player kept playing with them: it claimed ground, trained soldiers and founded a new Fortress. Everything an eliminated player owns now dies, an eliminated player can place nothing, and a beaten computer player stops playing.
+
+### Computer players
+- **They finish a beaten enemy.** A computer player used to call its war over as soon as the enemy's Fortress fell, even though the enemy was still alive through its Temple or a sect building, and its armies wandered off. The war now lasts until the enemy is eliminated.
+- **The whole army goes in for the kill.** Against an enemy whose Fortress has fallen, or one it is hunting because it is much weaker, a computer player sends every soldier it can spare. Before, a Normal computer player sent at most 90 at a time whatever the size of its army.
+
 ## [0.0.105] — 2026-12-12
 
 ### Orders

@@ -2277,6 +2277,17 @@ namespace TheWaningBorder.Core.Commands
             // the spend, like the collision check below.
             if (IsWallMountOnlyBuilding(buildingId)) return Entity.Null;
 
+            // AN ELIMINATED FACTION PLACES NOTHING (2026-12-12), on any peer,
+            // before the spend. Yellow, beaten at 26:40, ordered a new
+            // Fortress at 27:14 with Workers the wipe had missed.
+            if (EliminationSystem.IsEliminated(em, faction))
+            {
+                LastPlacementRefusal = TheWaningBorder.World.Regions.PlacementRefusal.CapReached;
+                UnityEngine.Debug.LogWarning(
+                    $"[CommandRouter] Refused {buildingId} for {faction} — the faction is eliminated.");
+                return Entity.Null;
+            }
+
             // ONE KEYSTONE OF EACH, EVER (decision 69), re-checked at
             // execution on every peer: refused while one stands (or is a site
             // or a plan); a fallen one goes back on its rubble with its old

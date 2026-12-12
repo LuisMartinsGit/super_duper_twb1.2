@@ -97,7 +97,7 @@ namespace TheWaningBorder.AI
         /// </summary>
         private static int KnownBoardScore(EntityManager em, Faction observer, Faction f)
         {
-            if (FindFactionBuilding<HallTag>(em, f) == Entity.Null) return -1;
+            if (!InTheGame(em, f)) return -1;
             int land = TheWaningBorder.World.Regions.TerritoryOwnership.CountOf(f) * 8;
             if (f == observer) return land + CountAliveMilitary(em, f);
             KnownArmyOf(em, FindBrainEntity(em, observer), f, 0f, out int seen, out _);

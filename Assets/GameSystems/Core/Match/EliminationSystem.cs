@@ -69,9 +69,42 @@ namespace TheWaningBorder.Core
             { ComponentType.ReadOnly<MatchVerdictState>() };
         private static CachedEntityQuery QC_Verdict;
 
-        private static readonly ComponentType[] QT_FactionHealth =
-            { ComponentType.ReadOnly<FactionTag>(), ComponentType.ReadWrite<Health>() };
-        private static CachedEntityQuery QC_FactionHealth;
+        // Everything a faction owns that has health - DISABLED ENTITIES
+        // INCLUDED (2026-12-12). A unit garrisoned in a Farm, a Battle Tower
+        // or a wall is Disabled (WallGarrison), so the default query never
+        // saw it: the wipe killed the building, the building's death put its
+        // garrison back on the field alive, and an eliminated faction kept
+        // Workers and soldiers - enough to claim ground and found a Fortress.
+        private EntityQuery _factionHealthAll;
+        private EntityQuery _brains;
+
+        protected override void OnCreate()
+        {
+            _factionHealthAll = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<FactionTag>(), ComponentType.ReadWrite<Health>() },
+                Options = EntityQueryOptions.IncludeDisabledEntities,
+            });
+            _brains = GetEntityQuery(ComponentType.ReadWrite<TheWaningBorder.AI.AIBrain>());
+        }
+
+        /// <summary>
+        /// Has <paramref name="faction"/> been retired this match (beaten or
+        /// resigned)? Sim state: the verdict entity's record buffer, identical
+        /// on every peer. An eliminated faction may place nothing
+        /// (CommandRouter.PlaceBuildingDirect asks).
+        /// </summary>
+        public static bool IsEliminated(EntityManager em, Faction faction)
+        {
+            var q = QC_Verdict.Get(em, QT_Verdict);
+            if (q.IsEmptyIgnoreFilter) return false;
+            using var ents = q.ToEntityArray(Allocator.Temp);
+            if (!em.HasBuffer<EliminatedFactionRecord>(ents[0])) return false;
+            var buf = em.GetBuffer<EliminatedFactionRecord>(ents[0], true);
+            for (int i = 0; i < buf.Length; i++)
+                if (buf[i].Value == faction) return true;
+            return false;
+        }
 
         private SimCadence.Periodic _acc;
         private int _epoch = -1;
@@ -186,7 +219,6 @@ namespace TheWaningBorder.Core
             }
 
             var verdict = em.GetComponentData<MatchVerdictState>(_verdictEntity);
-            if (verdict.Decided != 0) { _resigned.Clear(); return; }
 
             // ── Alive set = registered players minus recorded eliminations ──
             var eliminated = new HashSet<Faction>();
@@ -194,6 +226,14 @@ namespace TheWaningBorder.Core
                 var buf = em.GetBuffer<EliminatedFactionRecord>(_verdictEntity);
                 for (int i = 0; i < buf.Length; i++) eliminated.Add(buf[i].Value);
             }
+
+            // OUT STAYS OUT (2026-12-12): every pass, whatever a retired
+            // faction still owns dies - a unit that left a dying building, one
+            // that finished training on the tick of the fall, a site. Nothing
+            // of it may outlive the pass that follows.
+            if (eliminated.Count > 0) SelfDestructFactionAssets(em, eliminated);
+
+            if (verdict.Decided != 0) { _resigned.Clear(); return; }
             var alive = new List<Faction>();
             for (int i = 0; i < GameSettings.TotalPlayers; i++)
             {
@@ -418,9 +458,14 @@ namespace TheWaningBorder.Core
                       AtSimSeconds = _matchSeconds,
                       Resigned = (byte)(_resigned.Contains(f) ? 1 : 0),
                   });
-                SelfDestructFactionAssets(em, f);
                 TheWaningBorder.AI.AILogger.Log(f, "VICTORY",
                     $"ELIMINATED at {_matchSeconds:0}s - {reason[f]}");
+            }
+            if (newly.Count > 0)
+            {
+                var gone = new HashSet<Faction>(newly);
+                SelfDestructFactionAssets(em, gone);
+                RetireBrains(em, gone);
             }
             // Served (or already out): a request never outlives the pass.
             _resigned.Clear();
@@ -464,23 +509,39 @@ namespace TheWaningBorder.Core
             return true;
         }
 
-        /// <summary>Health = 0 for every asset of a retired faction —
+        /// <summary>Health = 0 for every asset of the retired factions —
         /// DeathSystem owns the destruction (unit-death contract). Runs on
         /// every peer at the same tick, so the wipe is lockstep-identical.
-        /// Both elimination rules end here: nothing of an eliminated faction
-        /// survives to stand on, claim or hold a territory.</summary>
-        private static void SelfDestructFactionAssets(EntityManager em, Faction faction)
+        /// Garrisoned (Disabled) units are included: they die the moment
+        /// their building's death puts them back on the field. Nothing of an
+        /// eliminated faction survives to stand on, claim or hold a
+        /// territory.</summary>
+        private void SelfDestructFactionAssets(EntityManager em, HashSet<Faction> factions)
         {
-            var q = QC_FactionHealth.Get(em, QT_FactionHealth);
-            using var ents = q.ToEntityArray(Allocator.Temp);
-            using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
+            using var ents = _factionHealthAll.ToEntityArray(Allocator.Temp);
             for (int i = 0; i < ents.Length; i++)
             {
-                if (facs[i].Value != faction) continue;
+                if (!factions.Contains(em.GetComponentData<FactionTag>(ents[i]).Value)) continue;
                 var hp = em.GetComponentData<Health>(ents[i]);
                 if (hp.Value <= 0) continue;
                 hp.Value = 0;
                 em.SetComponentData(ents[i], hp);
+            }
+        }
+
+        /// <summary>An eliminated computer player stops thinking: its brain
+        /// is switched off (AIBrain.IsActive, the switch every AI system
+        /// already honours). Brains are not simulation state - they exist
+        /// only where the AI runs.</summary>
+        private void RetireBrains(EntityManager em, HashSet<Faction> factions)
+        {
+            using var ents = _brains.ToEntityArray(Allocator.Temp);
+            for (int i = 0; i < ents.Length; i++)
+            {
+                var brain = em.GetComponentData<TheWaningBorder.AI.AIBrain>(ents[i]);
+                if (brain.IsActive == 0 || !factions.Contains(brain.Owner)) continue;
+                brain.IsActive = 0;
+                em.SetComponentData(ents[i], brain);
             }
         }
 
