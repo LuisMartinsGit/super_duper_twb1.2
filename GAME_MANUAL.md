@@ -189,6 +189,7 @@ Right-click does whatever makes sense for the target:
 | Friendly damaged building | Repair (with workers). |
 | Friendly under-construction building | Resume building (with workers). |
 | Friendly unit (Litharch selected) | Heal. |
+| Friendly unit, units selected and no Litharch among them | Ignored: the click goes through your own and allied units to the enemy behind them (attack) or the ground (move), so a friendly body in a melee never takes an attack click. |
 | Your own finished Temple of Ridan, with the Shardroot's bearer selected | Enshrine the Shardroot: the bearer walks to the Temple and stows it there (see *Enshrining it yourself* below). |
 | Ground or resource, with only buildings selected | Set Rally Point. |
 | Enemy, with a shooting building selected (Shelter/Fortress, tower, Keep, wall tower) | Direct its fire: the enemy takes one of the building's target slots while in range; the rest keep auto-firing. The order holds if the target walks out of range, and ends when it dies or you press **Stop**. On an emplacement, its engine attacks. |

@@ -27,6 +27,17 @@ namespace TheWaningBorder.Input
         /// on a deep child.
         /// </summary>
         public static Entity EntityUnderMouse(LayerMask mask, EntityManager em)
+            => EntityUnderMouse(mask, em, null);
+
+        /// <summary>
+        /// The same pick, looking THROUGH every entity <paramref name="skip"/>
+        /// accepts: such a hit is treated as if its collider were not there,
+        /// so whatever stands behind it (or the ground) takes the click. The
+        /// right-click order pick uses it to ignore the army's own side
+        /// (SelectionOrders.OrderClickSkipsFriendlyUnits).
+        /// </summary>
+        public static Entity EntityUnderMouse(LayerMask mask, EntityManager em,
+            System.Func<Entity, bool> skip)
         {
             var cam = TheWaningBorder.Core.PresentationState.GameplayCamera;
             if (cam == null) return Entity.Null;
@@ -53,6 +64,7 @@ namespace TheWaningBorder.Input
                     var link = t.GetComponent<EntityReference>();
                     if (link != null && em.Exists(link.Entity))
                     {
+                        if (skip != null && skip(link.Entity)) break;
                         if (d < bestDist) { best = link.Entity; bestDist = d; }
                         if (d < bestBuildingDist && em.HasComponent<BuildingTag>(link.Entity))
                         {

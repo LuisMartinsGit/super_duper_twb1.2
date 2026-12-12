@@ -1001,6 +1001,46 @@ namespace TheWaningBorder.Core.Commands.Issuing
 
         public enum TargetType { Ground, Enemy, FriendlyUnit, FriendlyBuilding, Resource, Pickup }
 
+        /// <summary>
+        /// AN ARMY'S RIGHT-CLICK SEES THROUGH ITS OWN SIDE (2026-12-12). With
+        /// units selected and no healer among them, the order pick ignores
+        /// owned and allied UNITS: the click is the enemy behind them, or the
+        /// ground. In a melee the nearest body under the cursor was often a
+        /// friendly one, and that turned an attack click into a formation
+        /// move - which switches a human's weapons off until arrival.
+        /// A healer in the selection keeps friendly units clickable (the heal
+        /// order needs them). Buildings are never ignored.
+        /// </summary>
+        public bool OrderClickSkipsFriendlyUnits()
+        {
+            bool anyUnit = false;
+            foreach (var e in CurrentSelection)
+            {
+                if (!_em.Exists(e) || !IsOwnedByLocalPlayer(e)) continue;
+                if (_em.HasComponent<BuildingTag>(e)) continue;
+                if (CanHeal(e)) return false;
+                anyUnit = true;
+            }
+            return anyUnit;
+        }
+
+        /// <summary>Is <paramref name="e"/> one of the units
+        /// <see cref="OrderClickSkipsFriendlyUnits"/> looks through: an owned
+        /// or allied unit. A transport that is boarded by right-clicking it
+        /// (War Rig, War Wagon) stays clickable - that click is an order, not
+        /// a body in the way.</summary>
+        public bool IsFriendlyUnitForOrderClick(Entity e)
+        {
+            if (e == Entity.Null || !_em.Exists(e)) return false;
+            if (!_em.HasComponent<UnitTag>(e) || _em.HasComponent<BuildingTag>(e)) return false;
+            if (_em.HasComponent<ShardrootPickupTag>(e)) return false;
+            if (!_em.HasComponent<FactionTag>(e)) return false;
+            if (Alliances.AreHostile(GameSettings.LocalPlayerFaction,
+                    _em.GetComponentData<FactionTag>(e).Value)) return false;
+            if (_em.HasComponent<WarRigTag>(e) || _em.HasComponent<WarWagonTag>(e)) return false;
+            return true;
+        }
+
         public TargetType DetermineTargetType(Entity target)
         {
             if (target == Entity.Null || !_em.Exists(target))

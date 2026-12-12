@@ -201,7 +201,11 @@ namespace TheWaningBorder.Multiplayer
         // commands — divergence). Re-send the last few non-empty tick
         // payloads alongside every broadcast; the 2-tick input delay gives
         // the resends time to land before the tick executes.
-        private const int RESEND_HISTORY = 2;
+        //
+        // 3, not 2 (2026-12-12): each tick now goes out three times. The
+        // chain below turns a tick lost every time into a short stall
+        // instead of a fork, and the extra copy makes that stall rarer.
+        private const int RESEND_HISTORY = 3;
 
         /// <summary>
         /// How many ticks of sent payloads are kept for retransmission. Must
@@ -223,6 +227,41 @@ namespace TheWaningBorder.Multiplayer
         private Dictionary<int, Dictionary<int, List<LockstepCommand>>> _remoteCommands = 
             new Dictionary<int, Dictionary<int, List<LockstepCommand>>>();
         private Dictionary<int, int> _confirmedTicks = new Dictionary<int, int>();
+
+        // ── THE TICK CHAIN (2026-12-12, protocol 14) ──────────────────────
+        //
+        // A peer's confirmation used to be "the highest tick I have received
+        // from them". So a later datagram confirmed every earlier tick,
+        // including one whose own datagram never arrived: the receiver ran
+        // that tick with no commands from the sender while the sender ran it
+        // with them. Each payload was sent twice, so it took two losses in a
+        // row - and on a lossy link that happened to the one tick carrying
+        // an AI level-up order (2026-12-12, tick 25750: the host charged the
+        // bank and queued the upgrade, the client did neither; "Bank, Tech").
+        //
+        // Now every TICK datagram names the tick its sender broadcast BEFORE
+        // it and how many commands the whole tick carries. A tick confirms
+        // only when the tick before it in the sender's chain is confirmed
+        // and all of its commands are held. A missing link stalls the
+        // receiver; the sender then runs out of the receiver's confirmations,
+        // stalls too, and its stall resend (ResendRecentTicks) repairs it.
+        //
+        // The chain follows the sender's own sequence rather than "every
+        // integer", because raising the input delay mid-match legitimately
+        // skips a tick number (AdoptPeerInputDelay).
+
+        // Harness only (-twbMpLoss): never set in a player's game. Its RNG
+        // decides which datagrams are dropped and touches no simulation state.
+        private static readonly int s_lossPercent = CommandLine.Int("-twbMpLoss", 0);
+        private static readonly System.Random s_lossRng = new System.Random(12345);
+
+        /// <summary>The last tick this peer broadcast; -1 before the first.</summary>
+        private int _lastBroadcastTick = -1;
+
+        /// <summary>Per remote player: ticks received but not yet confirmed,
+        /// with the sender's previous tick and the tick's command count.</summary>
+        private readonly Dictionary<int, SortedDictionary<int, (int Prev, int Total)>> _pendingLinks
+            = new Dictionary<int, SortedDictionary<int, (int Prev, int Total)>>();
         
         // ═══════════════════════════════════════════════════════════════════════
         // SYNC VALIDATION
@@ -1179,6 +1218,8 @@ namespace TheWaningBorder.Multiplayer
             _localCommandBuffer.Clear();
             _remoteCommands.Clear();
             _confirmedTicks.Clear();
+            _pendingLinks.Clear();
+            _lastBroadcastTick = -1;
             _checksums.Clear();
             _checksumDetails.Clear();
             _pendingRemoteChecksums.Clear();
@@ -2139,8 +2180,13 @@ namespace TheWaningBorder.Multiplayer
                     count++;
                 }
 
+                // After the commands: the tick broadcast before this one and
+                // the WHOLE tick's command count (see THE TICK CHAIN). Every
+                // chunk carries both, so any one of them links the tick.
                 sb.Append("TICK|").Append(_localPlayerIndex).Append('|')
-                  .Append(tick).Append('|').Append(count).Append(body);
+                  .Append(tick).Append('|').Append(count).Append(body)
+                  .Append('|').Append(_lastBroadcastTick)
+                  .Append('|').Append(commands.Count);
 
                 payloads.Add(Encoding.UTF8.GetBytes(sb.ToString()));
                 chunkStart += count;
@@ -2191,6 +2237,7 @@ namespace TheWaningBorder.Multiplayer
             // costs nothing worth counting.
             for (int i = 0; i < payloads.Count; i++)
                 _recentTickPayloads.Add((tick, payloads[i]));
+            _lastBroadcastTick = tick;
 
             while (_recentTickPayloads.Count > 0 && _recentTickPayloads[0].Tick <= tick - RetainTicks)
                 _recentTickPayloads.RemoveAt(0);
@@ -2460,13 +2507,28 @@ namespace TheWaningBorder.Multiplayer
             if (!int.TryParse(parts[2], out int tick)) return;
             if (!int.TryParse(parts[3], out int cmdCount)) return;
 
+            // TEST HARNESS: -twbMpLoss <percent> throws away that share of the
+            // TICK datagrams this peer receives, as a lossy link would. A
+            // match run with it must stall and recover, never fork.
+            if (s_lossPercent > 0 && s_lossRng.Next(100) < s_lossPercent) return;
+
             // First contact from this player lifts the match-start barrier
             // once everyone has been heard from.
             _seenPlayers.Add(playerIndex);
             _lastHeardFrom[playerIndex] = Time.realtimeSinceStartup;
             MaybeReleaseSimGate();
 
-            _confirmedTicks[playerIndex] = Math.Max(_confirmedTicks.GetValueOrDefault(playerIndex, -1), tick);
+            // The chain fields follow the commands. A datagram without them
+            // (never sent by this build) links unconditionally.
+            int linkPrev = -1, linkTotal = 0;
+            int metaIndex = 4 + cmdCount;
+            if (cmdCount >= 0 && parts.Length >= metaIndex + 2
+                && int.TryParse(parts[metaIndex], out int parsedPrev)
+                && int.TryParse(parts[metaIndex + 1], out int parsedTotal))
+            {
+                linkPrev = parsedPrev;
+                linkTotal = parsedTotal;
+            }
 
             // Store commands only for ticks not yet executed — resends and
             // duplicates for already-processed ticks would just grow the
@@ -2512,6 +2574,19 @@ namespace TheWaningBorder.Multiplayer
                 }
             }
 
+            // Confirm through the chain - AFTER the commands above are held,
+            // because a tick confirms only once all of them are.
+            if (tick > _confirmedTicks.GetValueOrDefault(playerIndex, -1))
+            {
+                if (!_pendingLinks.TryGetValue(playerIndex, out var pending))
+                {
+                    pending = new SortedDictionary<int, (int Prev, int Total)>();
+                    _pendingLinks[playerIndex] = pending;
+                }
+                pending[tick] = (linkPrev, linkTotal);
+                AdvanceConfirmed(playerIndex, pending);
+            }
+
             // Host relays to other clients (resends included — a client may
             // still be behind the tick this host already executed).
             if (_isHost)
@@ -2519,6 +2594,34 @@ namespace TheWaningBorder.Multiplayer
                 string originalMessage = string.Join("|", parts);
                 RelayTickMessage(originalMessage, playerIndex);
             }
+        }
+
+        /// <summary>
+        /// Walk <paramref name="playerIndex"/>'s received ticks in order and
+        /// confirm each one whose predecessor is confirmed and whose commands
+        /// are all held (THE TICK CHAIN). Stops at the first gap.
+        /// </summary>
+        private void AdvanceConfirmed(int playerIndex, SortedDictionary<int, (int Prev, int Total)> pending)
+        {
+            int confirmed = _confirmedTicks.GetValueOrDefault(playerIndex, -1);
+            while (pending.Count > 0)
+            {
+                int next = 0;
+                (int Prev, int Total) link = default;
+                foreach (var kv in pending) { next = kv.Key; link = kv.Value; break; }
+
+                if (next <= confirmed) { pending.Remove(next); continue; }
+                if (link.Prev > confirmed) break;          // a tick before it is missing
+                if (link.Total > 0)
+                {
+                    int held = _remoteCommands.TryGetValue(next, out var byPlayer)
+                               && byPlayer.TryGetValue(playerIndex, out var cmds) ? cmds.Count : 0;
+                    if (held < link.Total) break;          // a chunk of it is missing
+                }
+                confirmed = next;
+                pending.Remove(next);
+            }
+            _confirmedTicks[playerIndex] = confirmed;
         }
 
         /// <summary>

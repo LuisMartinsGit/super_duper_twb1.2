@@ -46,6 +46,25 @@ namespace TheWaningBorder.Input
 
         #region Right-click routing
 
+        private System.Func<Entity, bool> _skipFriendlyUnit;
+
+        /// <summary>
+        /// What a right-click lands on. With units selected and no healer
+        /// among them the ray ignores owned and allied units
+        /// (SelectionOrders.OrderClickSkipsFriendlyUnits): an army's click is
+        /// an enemy (attack) or the ground (move), never the friendly body
+        /// that happened to stand in front. Every right-click pick - the
+        /// release, the queued Shift-click and the drag's press - goes
+        /// through here, so they always agree.
+        /// </summary>
+        private Entity PickOrderTarget()
+        {
+            if (!_orders.OrderClickSkipsFriendlyUnits())
+                return ScreenPick.EntityUnderMouse(_clickMask, _em);
+            _skipFriendlyUnit ??= _orders.IsFriendlyUnitForOrderClick;
+            return ScreenPick.EntityUnderMouse(_clickMask, _em, _skipFriendlyUnit);
+        }
+
         public void Tick()
         {
             // God-power targeting hook removed alongside GodPowerHUD —
@@ -128,7 +147,7 @@ namespace TheWaningBorder.Input
             bool shift = UnityEngine.Input.GetKey(KeyCode.LeftShift) || UnityEngine.Input.GetKey(KeyCode.RightShift);
             if (shift)
             {
-                var qTarget = ScreenPick.EntityUnderMouse(_clickMask, _em);
+                var qTarget = PickOrderTarget();
                 var qType = _orders.DetermineTargetType(qTarget);
                 var armed = _modes.AttackMove ? QueuedCommandType.AttackMove
                           : _modes.Patrol ? QueuedCommandType.Patrol
@@ -143,7 +162,7 @@ namespace TheWaningBorder.Input
             // faction's walls are walkable on that layer, so testing it first
             // swallowed right-clicks on enemy walls and on anything whose
             // screen ray crossed a wall deck on the way.
-            var target = ScreenPick.EntityUnderMouse(_clickMask, _em);
+            var target = PickOrderTarget();
             var targetType = _orders.DetermineTargetType(target);
 
             // ── Right-click on the WALL TOP (rampart): order selected units
@@ -438,7 +457,7 @@ namespace TheWaningBorder.Input
             if (!_orders.HasOwnedMovableUnit()) return;
 
             // Only OPEN GROUND drags: the same pick the release would make.
-            var target = ScreenPick.EntityUnderMouse(_clickMask, _em);
+            var target = PickOrderTarget();
             var targetType = _orders.DetermineTargetType(target);
             if (targetType != SelectionOrders.TargetType.Ground) return;
 

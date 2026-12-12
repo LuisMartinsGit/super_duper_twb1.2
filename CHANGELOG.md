@@ -11,6 +11,15 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.105] — 2026-12-12
+
+### Orders
+- **An army's right-click goes through its own side.** With units selected and no Litharch among them, a right-click ignores your own and allied units: it lands on the enemy behind them (attack) or on the ground (move). In a melee a friendly unit under the cursor used to take the click, which turned an attack order into a move. With a Litharch selected, friendly units can still be clicked to heal them.
+
+### Multiplayer
+- **Fixed a desync on a poor connection.** When a network packet carrying an order was lost twice in a row, the other player's game carried on without that order and the two games drifted apart (the match of 2026-12-12 ended this way). A game now waits for the missing packet, which is sent again, so a bad connection shows as a short pause instead.
+- Every player needs this version to join a multiplayer game.
+
 ## [0.0.104] — 2026-12-12
 
 ### Alanthor stone walls (2026-12-08)
