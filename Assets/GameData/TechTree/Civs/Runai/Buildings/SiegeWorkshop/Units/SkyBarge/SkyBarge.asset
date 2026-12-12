@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_SkyBarge
   displayName: Sky Barge
   unitClass: machinery_siege
+  description: "Flying bomber that crosses walls, cliffs and water to strike buildings. Only ranged units and ballistas can hit it."
   hp: 260
   speed: 4.2
   trainingTime: 35

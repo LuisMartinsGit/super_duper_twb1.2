@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_GrazingGrounds
   displayName: Grazing Grounds
-  role: Runai mounted trainer
-  description: Raider at L1, Horse Archer at L2, Camel Lancer at L3.
+  role: "Trains Runai cavalry"
+  description: "Trains the Raider, the Horse Archer from level 2 and the Camel Lancer from level 3. Researches lances, health, speed and the cavalry tricks."
   hp: 900
   armorType: structure_human
   defense:

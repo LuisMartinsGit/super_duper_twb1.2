@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: RenewalFortification
   m_EditorClassIdentifier: 
   id: Renewal_Fortification
-  displayName: Renewal Fortification
-  role: Raise Anew II - a walled strongpoint, permanent, notably tougher than a tower
-  description: 
+  displayName: "Fortification"
+  role: "Fortify II: a permanent bastion raised by a Fortitude power"
+  description: "Raised complete by Fortify at level II; stands until destroyed. Tougher than the tower and shoots two enemies at once."
   hp: 2800
   armorType: structure_human
   defense:

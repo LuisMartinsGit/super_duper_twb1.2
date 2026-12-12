@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Battlements
   role: Fortification
   effect: 
-  desc: "A full merlon crown, arrow loops and timber hoardings along the outer face. Every wall you own is rebuilt to it at once: 130 percent tougher than the timber you started with."
+  desc: "Raises every Stone Wall you own to the Battlemented Wall at once: much tougher, and able to carry Ballista Emplacements."
   researchAt: Alanthor_Wall
   minBuildingLevel: 0
   researchTime: 45

@@ -197,13 +197,13 @@ namespace TheWaningBorder.Economy
                     return level switch
                     {
                         1 => Spec(SectActivePowerKind.RaiseTower, SectRadius.Single, "Fortify",
-                                  "Raise a permanent, complete Tower.",
+                                  "Raise a permanent, complete Fortified Tower.",
                                   magnitude: 1f, duration: Permanent, cooldown: 120f),
                         2 => Spec(SectActivePowerKind.RaiseTower, SectRadius.Single, "Fortify",
                                   "Raise a permanent, complete Fortification.",
                                   magnitude: 2f, duration: Permanent, cooldown: 300f),
                         _ => Spec(SectActivePowerKind.RaiseTower, SectRadius.Single, "Fortify",
-                                  "Raise a permanent, complete Fortress.",
+                                  "Raise a permanent, complete Fortified Keep.",
                                   magnitude: 3f, duration: Permanent, cooldown: 600f),
                     };
             }

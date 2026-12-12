@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Mine
   displayName: Mine
-  role: Workerless ore extraction - build next to an iron or veilstone patch
-  description: Works every iron and veilstone node in range with no workers at all.
-    Slower than mining by hand, but it never depletes the ore.
+  role: "Iron extractor - built on an iron node"
+  description: "Built on an iron node in your territory; pays iron until the node runs dry, then keeps paying a small share. Its levels raise the yield. Researches Deep Shafts and Rich Seams."
   hp: 1200
   armorType: structure_human
   defense:

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Dune Riders
   role: Military
   effect: 
-  desc: "Scouts ride: faster, and they see further."
+  desc: "Scouts ride: 20% faster, and they see 20% further."
   researchAt: Fortress
   minBuildingLevel: 0
   researchTime: 30

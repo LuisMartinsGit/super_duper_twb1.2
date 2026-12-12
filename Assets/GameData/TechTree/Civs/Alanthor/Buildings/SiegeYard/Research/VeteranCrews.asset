@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Siege Yard Level 2
   role: Military
   effect: 
-  desc: "Every siege engine: +10 HP, +2 bonus damage. Granted by the level."
+  desc: "Every siege engine: +10 health, +2 bonus damage. Comes with the Siege Yard's level 2."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 2
   researchTime: 40

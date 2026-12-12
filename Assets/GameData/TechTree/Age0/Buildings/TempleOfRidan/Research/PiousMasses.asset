@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pious Masses
   role: Religion
   effect: 
-  desc: Temple healing aura rises from 3 to 6 percent of Max HP per second.
+  desc: "The Temple's healing aura rises from 3% to 6% of health per second."
   researchAt: TempleOfRidan
   minBuildingLevel: 0
   researchTime: 40

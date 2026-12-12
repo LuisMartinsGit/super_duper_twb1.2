@@ -298,33 +298,29 @@ nearest-legal search), `UI/World/GroundPlacement` + `AbilityBuildingGhost`
 
 Walls are the one deliberate exception, and only half of one.
 
-- **The wall hub is the ONE building exempt from the grid (2026-09-24).**
-  It keeps a **2 x 2 cell** footprint for placement legality, passability and
-  selection — a round tower of radius `AlanthorWall.HubRadius` = 0.7 of a wall
-  section (2.1 m), so the footprint is the tower's bounding square and the
-  curtain meets the drum with no gap — but it does **not snap**. It stands
-  exactly where it was placed.
-- **Wall segments between hubs are freeform.** The curtain runs on the exact
-  line between two hub centres at whatever angle that line has, and its
-  instances are spaced to seal that line. Segments are not quantised, not
+- **The wall hub snaps to the grid like every other building (2026-12-08).**
+  It has a **2 x 2 cell** footprint — a round tower of radius
+  `AlanthorWall.HubRadius` = 0.7 of a wall section (2.1 m), so the footprint
+  is the tower's bounding square and the curtain meets the drum with no gap.
+  From 2026-09-24 to 2026-12-08 it was exempt (see below).
+- **Wall segments between hubs are freeform.** The curtain runs from hub
+  centre to hub centre along the drawn curve, at whatever angle it has, and
+  its instances are spaced to seal it. Segments are not quantised, not
   snapped, and not required to be axis-aligned.
 
 Forcing segments onto the grid would restrict walls to 45-degree runs and
 break the terrain-sealing scan, which follows arbitrary bearings.
 
-**Why the hub had to follow the curtain out.** A wall is DRAWN, and the run
-cap inserts hubs along the stroke automatically. While the hub snapped and
-the curve did not, every inserted hub landed up to ~1.4 m off the line the
-player drew, and the wall visibly kinked at each one. Snapping the CURVE to
-match only moved the kink into the curve itself. The two have to agree, the
-curtain cannot be quantised, and so the hub is not either: a drawn wall now
-runs exactly where it was drawn, with the drum centred on it.
-
-Nothing else is exempt. The hub can afford to be because it is the only
-building that is placed as part of a continuous line rather than on its own
-patch of ground, and because its footprint is still declared — `BuildingSize`
-2 x 2, stamped on the passability grid at whatever offset it lands, exactly as
-a moving obstacle would be.
+**How a snapped hub and a drawn curve agree (2026-12-08).** A wall is DRAWN,
+and the run cap inserts hubs along the stroke. Each new hub snaps (up to
+~1.4 m from where it was drawn), and the samples of each run are shifted by
+the offsets of its two end hubs **blended along the run's arc length**
+(`CommandRouter.SnapWallPath`, shared by the executor and the draw tool's
+preview). The bend is spread over the whole run, so the wall reads straight
+through every hub. The 2026-09-24 exemption came from moving only the hub, or
+only the curve's end point, which bent both runs within one sample of the
+hub: a visible kink. Hubs already standing (and wall cells converted into
+one) do not move; the curve ends on their centre.
 
 ### Walls on the grid (2026-10-02)
 

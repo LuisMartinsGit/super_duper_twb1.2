@@ -1,14 +1,15 @@
 # The Waning Border — Player Manual
 
-A real-time strategy game of culture, conquest, and the slow tide of the
-The Border.
+A real-time strategy game of territory, the curse, and the cultures that rise
+against it.
 
 > **For game-design content** (resources, buildings, units, techs, factions,
-> sects, era progression), see **[docs/Design/](docs/Design/Overview.md)** —
-> the canonical truth source. This manual covers **player-facing UX only**:
-> controls, hotkeys, UI, victory conditions, AI personalities, multiplayer.
-> Earlier drafts of this manual carried duplicate mechanic content that
-> conflicted with Design/; those sections were retired on 2026-05-19.
+> sects, ages), see **[docs/Design/](docs/Design/Overview.md)** — the canonical
+> truth source — and for numbers the SO assets or the calculator
+> `tools/calculator/TechTree.html`. This manual covers what a **player** sees and
+> does: controls, interface, the rules of play, victory, AI opponents and
+> multiplayer. It states rules, not balance numbers; where a number appears it
+> names the asset that holds it.
 
 ---
 
@@ -17,38 +18,43 @@ The Border.
 1. [Overview](#1-overview)
 2. [Starting a Match](#2-starting-a-match)
 3. [Controls & Interface](#3-controls--interface)
-4. [Combat — Damage Math](#4-combat--damage-math)
-5. [Victory Conditions](#5-victory-conditions)
-6. [AI Opponents](#6-ai-opponents)
-7. [Multiplayer](#7-multiplayer)
-8. [Appendices](#8-appendices)
+4. [Economy & Territory](#4-economy--territory)
+5. [Combat](#5-combat)
+6. [The Curse, Religion & Heroes](#6-the-curse-religion--heroes)
+7. [Victory & Defeat](#7-victory--defeat)
+8. [AI Opponents](#8-ai-opponents)
+9. [Multiplayer](#9-multiplayer)
+10. [Appendices](#10-appendices)
 
 ---
 
 ## 1. Overview
 
-The Waning Border is an RTS in which you take command of one of three
-rising cultures on a continent slowly being consumed by the The Border.
-You start in a **neutral, pre-culture age (Age 0)**, gather supplies and
-iron, and at the right moment commit your people to a culture — **Runai**
-(nomadic traders), **Alanthor** (defensive forgemasters), or **Feraldis**
-(fierce warbands). Each culture rewrites your economy, your buildings, and
-your military doctrine.
+You lead a people on a map partly held by **the curse**. You start in a
+neutral **Age 0** with a Shelter, a few Workers and a small band of Spearmen.
+Building a culture's **landmark** ages you up into that culture: the Shelter
+becomes the **Fortress**, every Age 0 unit turns into the culture's own unit
+with the same numbers, and every building gets its first level free.
 
-Beyond the rival player factions, every map is haunted by **Veilstone Main
-Nodes** — alien growths that spawn hostile veilstone creatures and slowly
-spread border ground. Defeating, cleansing, or converting these nodes is
-at the heart of every match — and it's the only source of **Glow**, the
-late-game super-resource.
+- **Alanthor** (landmark: the Vault of Almiérra) — every edition. The demo is
+  Alanthor only, AI included.
+- **Feraldis** (Fiendstone Keep) — edition B and C; shown greyed elsewhere.
+- **Runai** (Thessara's Crossing) — edition C only; shown greyed elsewhere.
 
-**Engine:** Unity 6 with DOTS/ECS for unit simulation; classic
-MonoBehaviour UI on top.
+**Nobody gathers.** Your income is the ground you hold: each territory's
+resource nodes pay you, and more with an extractor built on them. Ground is
+taken by **standing soldiers on it**, and lost the same way. The curse holds
+its own ground, spreads cursed earth, sends waves, and hunts whoever carries
+the **Shardroot**, the one artifact on the map.
 
-**For the design-level mechanics this overview hints at:**
-- [docs/Design/Overview.md § Movement axis](docs/Design/Overview.md#north-star-the-movement-axis) — the three-way faction triangle
-- [docs/Design/Age_0.md](docs/Design/Age_0.md) — Age 0 starting buildings / units
-- [docs/Design/Age_1_*.md](docs/Design/) — per-culture full tech trees
-- [docs/Design/Overview.md § Glow economy](docs/Design/Overview.md#the-glow-economy-cross-faction) — how Glow is created and dropped
+You win by being the last side standing, or by holding a **timed victory** to
+its end: the Shardroot enshrined in your Temple, or every Sanctum held
+([§7](#7-victory--defeat)).
+
+Design references: [Overview.md](docs/Design/Overview.md),
+[Age_0.md](docs/Design/Age_0.md), [Age_1_Alanthor.md](docs/Design/Age_1_Alanthor.md),
+[Territory_Claims.md](docs/Design/Territory_Claims.md),
+[Curse_And_Shardroot.md](docs/Design/Curse_And_Shardroot.md).
 
 ---
 
@@ -58,38 +64,31 @@ MonoBehaviour UI on top.
 
 | Mode | Description |
 |---|---|
-| **Free-For-All** | Standard skirmish, 2+ player factions, no shared teams. |
-| **Solo vs. Border** | A single player against the The Border AI. |
-| **Scenario** | Pre-built maps such as *LargeMelee*, *FourWayCultures*, *WallSiege*. |
-| **Sandbox** | Unrestricted building and testing — no victory conditions. |
-| **Battalion Test** | Minimal bootstrap for testing formations. |
-| **Pathfinding Test** | A diagnostic mode for navigation. |
+| **Skirmish** | Free-for-all or teams against AI and / or human players. The main mode. |
+| **Tutorial** | Scripted missions on their own small maps ([Tutorial_Missions.md](docs/Design/Tutorial_Missions.md)). |
+| **Scenario** | Pre-built test maps. Hidden in the alpha build. |
+| **Sandbox** | Free building and testing, no victory conditions. |
+| **Observer** | A skirmish option: every slot is an AI and you watch ([§8](#observer-mode-ai-vs-ai)). |
+
+The alpha build also hides Campaign, Multiplayer and Load Game on the main
+menu ([Alpha_Build.md](docs/Design/Alpha_Build.md)).
 
 ### Starting Conditions
 
-Every faction begins identically, regardless of mode:
+Every faction starts the same way:
 
-- **Supplies:** 400
-- **Iron:** 150
-- **Veilstone:** 0
-- **Glow:** 0
-- **Age:** 0 (pre-culture / neutral aesthetic)
-- **Religion Points:** 0
-- **Starting structures:** One Shelter (your capital), placed at your spawn position.
-  At age-up it automatically becomes the **Fortress** for every culture — the
-  same building renamed, with Fortress levels L1-L3. There is no Hall, King's
-  Court or Town Hall.
-- **Starting army:** **5 Spearmen, 1 Scout and 3 Workers** — no Archers;
-  Age 0 is the melee age and the bow arrives with the Age 1 Archery Range.
-  One finished **House** stands beside the Shelter.
-- **Population cap:** the Shelter's housing plus the starting House's (both
-  set on their SOs — see the calculator `tools/calculator/TechTree.html`).
+- **Resources:** the starting supplies and iron set by the lobby's **Starting
+  resources** option (no veilstone, no religion points).
+- **Age:** 0 — no culture yet.
+- **Capital:** one **Shelter**, which becomes the **Fortress** at age-up.
+- **Army:** **5 Spearmen, 1 Scout and 3 Workers**. Age 0 is the melee age;
+  the bow arrives with the Alanthor Archery Range.
+- **Ground:** your start territory only. Claiming outward opens at age-up.
 
-The map will also have one or more **Veilstone Main Nodes** pre-placed and a
-scatter of **Cadavers** (veilstone corpses) to mine.
-
-For the full breakdown of what you can build / train / research in Age 0,
-see [docs/Design/Age_0.md](docs/Design/Age_0.md).
+The lobby also sets the map, colours and start positions
+([Lobby_Setup.md](docs/Design/Lobby_Setup.md)), teams
+([Teams.md](docs/Design/Teams.md)), fog of war, the starting age and culture,
+and the AI's personality and difficulty.
 
 ---
 
@@ -110,7 +109,6 @@ see [docs/Design/Age_0.md](docs/Design/Age_0.md).
 | Drag-select multiple | Left Click + Drag |
 | Select all identical units (on screen) | Double-click a unit (the same unit type, e.g. every Spearman; not every infantry unit) |
 | Select all identical units (map-wide) | Ctrl + Double-click |
-| Select an entire battalion | Click any of its members |
 | Clear selection | Esc, or left-click empty terrain |
 
 **Smart Military Drag:** A box drag prefers units over buildings, and
@@ -165,6 +163,9 @@ group keys, F1-F6 and the modifiers are fixed.
 | **Skill buttons** (units' panel, above the separator line; at most three a unit) | Every automatic skill of the selected units (Charge, Parry, Choreographed Volleys, War Horn, ...) with its cooldown. A gold frame and "AUTO" = the units use it by themselves (the default). **Right-click** a skill to switch that off or on; **left-click** a cast skill to use it now. With several unit types selected, click a portrait in the selection roster to see that type's skills alone; click it again for all of them. |
 | **B** | Cycle through idle Workers and center the camera. The **Idle** button in the resource panel, under the housing count, does the same and shows how many stand idle. |
 | **Z** | Enter / exit Planning Mode (queue commands visually, execute on confirm). |
+| **R** | Show / hide the religion menu (from Age 1, once a Temple of Ridan stands). |
+| **F1–F6** | Cast the first power of that sect row in the power column; **Shift + F1–F6** the second, **Ctrl + F1–F6** the third. |
+| **Delete** | Cancel the selected plan or construction site (full refund), demolish the selected building, or kill the selected units. |
 | **Esc** | Cascading: close menu → exit mode → clear selection → open menu. |
 | **L** | Select your Litharch nearest the middle of the view (the camera goes to it if it is off screen). Rebindable. |
 | **M** | Select all your military units, anywhere on the map: every unit that can attack, except Workers and Litharchs. Rebindable. |
@@ -188,7 +189,6 @@ Right-click does whatever makes sense for the target:
 | Friendly damaged building | Repair (with workers). |
 | Friendly under-construction building | Resume building (with workers). |
 | Friendly unit (Litharch selected) | Heal. |
-| Veilstone Main Node, active (Acolyte selected) | Begin Conversion ritual (Runai). |
 | Your own finished Temple of Ridan, with the Shardroot's bearer selected | Enshrine the Shardroot: the bearer walks to the Temple and stows it there (see *Enshrining it yourself* below). |
 | Ground or resource, with only buildings selected | Set Rally Point. |
 | Enemy, with a shooting building selected (Shelter/Fortress, tower, Keep, wall tower) | Direct its fire: the enemy takes one of the building's target slots while in range; the rest keep auto-firing. The order holds if the target walks out of range, and ends when it dies or you press **Stop**. On an emplacement, its engine attacks. |
@@ -242,6 +242,7 @@ Save groups with Ctrl+1..0, recall with 1..0, add to a group with
 Shift+1..9. Double-tap a number within 0.3 seconds to recall **and** center
 the camera.
 
+
 ### UI Panels
 
 | Panel | Location | Contents |
@@ -252,15 +253,16 @@ the camera.
 | **Game Stats** | Bottom-center | Population, unit count, building count, focus count. |
 | **Entity Info Panel** | Left | Portrait, HP, stats; or multi-selection grid for big groups. |
 | **Entity Action Panel** | Left | Build buttons, train queue, research. With a building selected: always a 4 x 4 grid — units it trains (or its own commands) on the top row, research below, the building's level-up in the bottom-right cell; a building with more than fits shows a page button at the start of the bottom row. With units selected: the four formation shapes (top row) and the three stances (second row). The stance the whole selection shares is lit gold; in a mixed selection every stance present is lit dimmer and its tooltip says how many units hold it. |
-| **Spell Panel** | Left | Active sect abilities with cooldowns (only after adopting a sect). |
+| **Power column** | Left edge | One row per adopted sect: its powers with their cooldown time in large type, flashing twice when ready. Click a power, or use **F1–F6** (Shift / Ctrl for the second and third). |
 | **Minimap** | Corner | Terrain, fog of war, ally / enemy markers; click to pan. |
+
 
 ### World Overlays
 
 - **Formation Preview** — Green chevrons mark each unit's destination slot and facing.
 - **Rally Point Display** — Blue marker plus a path line from the source building.
 - **Floating Health Bars** — Above every unit, colored by HP%.
-- **Floating Income** — `+10/s` style readouts above Workers and supply buildings.
+- **Floating Income** — a `+N` readout rises over a building each time it pays you.
 - **Formation Drag Preview** — Right-drag on the ground instead of clicking: a ghost marker per unit shows where each will stand, and an arrow shows the facing, before you release to commit.
 - **Movement Lines** — A selected unit's order is drawn as a line to its destination (yellow move, red attack, green build / repair / heal), with its queued steps chained on. A formation draws **one** line for the whole army, from its centre to its destination; a unit that leaves the ranks (to fight, or because it was too far away to join) draws its own.
 
@@ -273,16 +275,9 @@ When you queue a building it follows the cursor as a ghost:
   territory already has a capital, not adjacent, worker too far, no worker
   selected, unsuitable ground, something already built there, or the building's
   own rule (a free node, blood, a forest).
-- **Claiming territory with a capital** (the Shelter in Age 0, the Fortress
-  after age-up): the capital is buildable, locks the territory it stands in,
-  and is the one building you may place outside your own ground, and only
-  - in an unclaimed territory that **borders one you already hold** — no
-    hopping across the map; and
-  - while **one of your selected workers stands within 30 m** of the site.
-    Walk a worker out first, then place. The worker is named in the order, so
-    in multiplayer the claim is refused if that worker has died or wandered off
-    by the time the order runs.
-  One capital per territory. See [docs/Design/Regions.md §2](docs/Design/Regions.md).
+- **You build only on ground you own.** Territory is taken by standing soldiers on it, not by placing a building (see [§4 Territory](#territory)). Each player has **one Fortress, ever**: the Shelter you start with, which becomes the Fortress at age-up.
+- **Resource nodes take their extractor from one Mine button.** Pick Mine and the node under the cursor decides what rises: a Gatherer's Hut on a supply node, a Mine on iron, a Veilstone Mine on veilstone. Each node takes exactly one extractor and nothing else can be built on it.
+- **Rubble is rebuilt from a button over it.** A fallen Fortress, Temple or landmark leaves rubble; select Workers and use the button that appears over it (not the build palette). It costs part of the building's price.
 - **Mouse Wheel** rotates non-wall buildings in 15° steps.
 - **Wall hubs** snap to a friendly hub of the same kind within about 4.2 m, or onto a friendly wall section within 3 m (see Walls above); they are not grid-snapped.
 - **Shift + Click** to place keeps you in placement mode — drop several in a row. Each one is **added to the selected workers' build queue**; a plain click (no Shift) replaces the queue instead.
@@ -291,10 +286,91 @@ When you queue a building it follows the cursor as a ghost:
 
 ---
 
-## 4. Combat — Damage Math
+## 4. Economy & Territory
 
-> Full unit stats, costs, and roles live in [docs/Design/](docs/Design/). This
-> section covers only the runtime math the player will see in tooltips.
+### Income
+
+- **Workers only build and repair.** Once a job is done they move on by
+  themselves to unfinished buildings in their sight. **B**, or the **Idle**
+  button under your housing, finds the next idle Worker.
+- **Income is credited straight to your bank** by the ground you hold: every
+  held resource node pays a trickle, an extractor on it pays its own rate, and
+  the Fortress pays its own income. Hover a resource in the bottom-left panel
+  for where every part of it comes from.
+- **Nodes are finite.** Each shows a bar with what is left. A spent node
+  collapses together with its extractor, except a **Mine**, which stays
+  standing as *Depleted* and keeps paying a small share, and a **Gatherer's
+  Hut**, which stays standing but pays nothing. A notice warns you when a node
+  runs low.
+- **Supplies, iron and veilstone** are the three resources; **religion
+  points** are the fourth ([§6](#religion)).
+
+### Building
+
+- **Orders create plans.** A building you place is paid for at once and shows as
+  a **white plan** only you can see; it does nothing and blocks no one. It
+  becomes a real construction site when a Worker breaks ground. **Delete**
+  cancels a plan or site for a full refund. A plan belongs to the Worker
+  queued to build it: giving that Worker another order, or losing it, cancels
+  and refunds the plans no other Worker holds ([Planned_Buildings.md](docs/Design/Planned_Buildings.md)).
+- **Building levels belong to the faction.** Finishing a level-up on one
+  building levels every building of that type you own, and new ones are built
+  at that level. Only one level-up per building type runs at a time.
+- **Houses** raise your population cap.
+- **The Watch Tower** (every culture, every age) is a cheap tower that only
+  sees. The **Battle Tower** (Alanthor) shoots.
+
+### Alanthor buildings with their own rules
+
+- **Farm** — right-click it with Workers to put them to work inside; each one
+  pays supplies, and an empty Farm pays nothing. Its yield depends on its
+  **crop ring**, the free ground around it (the cursor shows **Yield NN%**
+  while placing). A Farm that is not full slowly gains a Worker of its own.
+  **Empty** puts them out; a destroyed Farm puts them out alive. The Farm cap
+  is on `Farm.asset`.
+- **Market** — one per player. Buy or sell supplies and iron **for
+  veilstone**, a lot at a time (Shift: five lots, Ctrl: twenty). **Every
+  player shares the same prices**: buying pushes a price up, selling pushes it
+  down, and prices drift back over time. A sale pays less than a purchase
+  costs.
+- **Vault of Almiérra** — the Alanthor landmark. Each bar stores **iron or
+  veilstone**, whichever is paid in first, never supplies; a **full** bar pays
+  you a trickle of that resource.
+- **Stone Wall** — replaces the Palisade for Alanthor; its level is raised by
+  research at any Wall Hub (**Battlements**, then **Shielded Ramparts**),
+  re-cladding every wall you own.
+
+### Territory
+
+- **Soldiers take ground.** Each territory has an ownership meter, filled by
+  your military units standing in it (weighted by population). When hostile
+  soldiers share it, the stronger side (allies counted together) pushes the
+  meter by the difference.
+- **Claims open at age-up**, and only into territory that borders ground
+  connected to your Fortress.
+- **Buildings hold ground**, and a Fortress or a building on a resource node
+  **locks** it. When your claim is blocked, the buildings blocking it are shown
+  to you through the fog.
+- **Held ground stays yours** after your soldiers leave. It only slips away
+  while the curse holds two or more of its nodes.
+- **Lose a territory and everything you built in it collapses.**
+- **Territory types** decide what nodes a territory has: start, normal, extra
+  iron, extra veilstone, empty, cursed veilstone-rich, iron-rich, and
+  **Sanctums** ([§7](#7-victory--defeat)).
+- **Field Intelligence** (Fortress research) marks every hostile soldier,
+  building and Worker in each territory your soldiers stand in, on explored
+  ground — the end of the hunt for a hidden last base.
+
+Rules in full: [Territory_Claims.md](docs/Design/Territory_Claims.md),
+[Veilstone_Economy.md](docs/Design/Veilstone_Economy.md).
+
+---
+
+## 5. Combat
+
+> Full unit stats, costs, and roles live in the unit SOs and the calculator
+> `tools/calculator/TechTree.html`. This section covers the rules you will see
+> in play.
 
 ### Targeting
 
@@ -340,19 +416,18 @@ Defensive was called Hold Position; the keys did not change.)
   one of your units, you see the shooter for a few seconds, even in the fog
   (stealthed units excepted). It works both ways.
 
+
 ### Damage Formula
 
 `finalDamage = max(1, baseDamage − armor) + bonusVsTags`
 
-- **Base damage** from the unit's damage component; **armor** is the target's
-  defense for that kind of attack (melee / ranged / siege / magic), subtracted
-  flat.
+- **Base damage** from the unit; **armor** is the target's defense for that
+  kind of attack (melee / ranged / siege / magic), subtracted flat.
 - **Bonus vs tags** — hard counters (e.g. Spearman vs Cavalry) add flat damage
   after armor; see [docs/Design/Combat_Pacing.md](docs/Design/Combat_Pacing.md).
-- **Height modifier:** ±4% per unit of elevation difference, capped at ±20%.
+- **Height advantage** scales damage with the difference in elevation, capped
+  both ways. Troops on a wall-walk get the wall bonus instead.
 - **Minimum damage 1** — every hit takes at least 1 HP.
-- Every unit's numbers are on its SO; read them in `tools/calculator/TechTree.html`.
-- Spell buffs (e.g., **Fortitude**) and debuffs (e.g., burning ground) multiply outgoing or reduce incoming.
 
 ### Melee
 
@@ -376,70 +451,213 @@ flanked; arrows and spells never flank. See
 Bow units have **no minimum range** (only siege engines keep a dead zone):
 
 - **Inside range:** stops, aims (AimTime), fires.
-- **Outside range:** chases until the target is in range — only for an ordered target, or on Aggressive / attack-move; a Defensive or Hold archer lets it go.
+- **Outside range:** chases until the target is in range — only for an ordered target, or on Aggressive / attack-move; a Standard or Defensive archer lets it go.
 - Range never exceeds the unit's line of sight, and rises Archer → Crossbowman → Longbowman.
 
-Projectiles travel at 30 units/sec (arrows) or 55 (siege bolts) and apply
+Projectiles fly at each unit's own projectile speed (on its SO) and apply
 damage on hit.
 
-### Special Combat Mechanics
 
-- **Healing** — Litharchs restore HP to allies in heal range. (Litharchs have **no attack** unless **Warrior Priests** is researched at the Temple of Ridan, per [Age_0.md](docs/Design/Age_0.md).)
-- **Cleanse** — every Litharch's aimed spell: pick a point in reach and the Litharch plants a **Cleansing Ward** there. The ward clears the cursed ground in a 15 m wide circle at once, then **pulses every two seconds**, each pulse pushing the curse back a little farther (you see a ring and hear a burst with every pulse) until the circle reaches its full size. It stands until it is destroyed — and **the curse goes for wards first**, so defend it. A team keeps at most six wards standing, 15 m apart; a cast past that is refused and costs no cooldown. The Litharch is free as soon as the ward lands ([Territory_Claims.md §6.9.7](docs/Design/Territory_Claims.md)).
-- **Cursed ground rots buildings** — a finished building standing on cursed ground loses HP every second, takes more damage from every hit and works at half speed (training, research, extraction). Cleanse the ground or lose the building ([Territory_Claims.md §6.9.9](docs/Design/Territory_Claims.md)).
-- **A blocked claim shows what blocks it** — while your soldiers are taking a territory and the meter will not move because its owner's Fortress or node buildings lock it (or because the territory has cursed ground in it), those structures are revealed to you through the fog and marked with a diamond (an arrow on the screen edge when off screen), for as long as the block lasts. When it is the curse that blocks you, you also see **all the cursed ground in that territory** through the fog, so you know exactly what to cleanse, plus its curse nodes. Your team-mates see them too ([Territory_Claims.md §3.1](docs/Design/Territory_Claims.md)).
-- **A Litharch serves one sect** (0.0.102). With a Litharch selected, its ability bar offers one **Serve <sect>** row for each sect you have adopted. Choosing is for that Litharch's life: it gains that sect's ward and can never plant another's, so train a second Litharch for a second kind of ward. No research is needed any more.
-  - **Healing Ward** (Renewal) - slowly heals allied units around it.
-  - **Celestar Lookout** (Antiquity) - now and then reveals enemy units in the territories that border the one it stands in.
-  - **Bounty Ward** (Prosperity) - an allied unit that dies inside its circle pays its owner back part of its price.
-  - **Repair Ward** (Fortitude) - slowly repairs allied buildings around it.
-  Every ward is a small one-cell building placed like a building within the Litharch's reach; it stands until destroyed and one blow breaks it. A team may keep only a few of each kind standing, and not close together.
-- **Battle Tower garrison** (Alanthor; called the Watch Tower until 2026-11-18) — up to 4 foot units inside a Battle Tower; each adds one target to its volley. Units ordered in from afar walk to the tower and go in on arrival; inside they leave the selection, and an **n/max** badge over the tower shows how many are in it. If the tower is destroyed they are put out alive around it.
-- **Spell Buffs** — Temporary status effects from sect spells (damage, cooldown, invulnerability).
-- **Mind Control** — Flips a unit's allegiance for a duration, then returns it.
-- **Summons** — Spawned units expire on timer or when the summoner dies.
-- **Burning Ground** — Damage-over-time zones; persistent until destroyed.
-- **Shield Bars** — Some units carry shield HP that absorbs damage and regenerates out of combat.
-- **Iconoclast aura** — Strips `NodeUntargetable` from veilstone nodes in a 12u radius, allowing other Feraldis units to damage them. The Iconoclast itself does not attack.
+### Skills
+
+Many units have **skills** of their own, unlocked by research (each archery
+unit has two: Archer — Double Shot and Arrow Shower; Crossbowman — Pavise and
+Charged Shot; Longbowman — Deploy Stakes and Choreographed Volleys). They are
+buttons on the units' panel with a cooldown dial. A **gold frame and "AUTO"**
+means the units use it by themselves (the default); **right-click** switches
+that off or on per unit type, **left-click** uses it now. One cast puts every
+unit it reaches on the same cooldown.
+
+- **Full Gallop** (cavalry) lasts a few seconds and ends after a few tramples.
+  **Spearmen cannot be trampled**: a galloping rider that reaches one stops
+  at once and takes a heavy blow back.
+- **Deploy Stakes** plants real stakes on the ground that hurt whoever runs
+  into them — the faster the victim, the more.
+
+### Buildings, Walls and Siege
+
+- **Only siege damages walls.** Ordering anything else onto a wall piece does
+  nothing ("Only siege can damage walls").
+- **Melee soldiers throw torches** at other buildings from a short distance,
+  and their torches land in full on the **Fortress** too. Plain arrows barely
+  scratch it; with **Fire Arrows** researched, Archers and Longbowmen hit
+  buildings as siege does.
+- **Shooting buildings** (Shelter / Fortress, towers, wall towers) fire by
+  themselves; select one and right-click an enemy to direct its fire.
+- **Battle Tower garrison** (Alanthor) — up to 4 foot units inside; each adds
+  one target to its volley. An **n/max** badge shows who is in it; **Empty**
+  puts them out; a destroyed tower puts them out alive.
+- **Wall-walks** (Alanthor stone wall) — right-click any part of your or an
+  ally's stone wall with foot units: they climb at the nearest hub, tower or
+  gate and stand on the wall-walk, fighting what is in reach with a damage and
+  armour bonus (bowmen also shoot further). Right-click the ground to bring
+  them down. Palisades have no wall-walk.
+- **Cursed ground rots buildings** ([§6](#the-curse)).
+
+### What you see of the enemy
+
+- **Other players' buildings show as you last saw them**: nothing appears,
+  changes or disappears without direct vision, on screen or on the minimap.
+  Your own and allied buildings are always live
+  ([Last_Seen_Buildings.md](docs/Design/Last_Seen_Buildings.md)).
+- **The alarm horn sounds only on an enemy weapon hit.** Buildings decaying on
+  cursed ground make no sound ([Alert_Sounds.md](docs/Design/Alert_Sounds.md)).
+
+### Scout Vision
+
+A Scout always sees its full line of sight (**40 m**), moving or standing
+still. (The old perch-and-bloom vision, which shrank while moving and grew
+while standing, was removed on 2026-09-29.)
+
+**Scouting Celestarii (Alanthor, passive since 2026-10-19).** Once researched
+at the Fortress, every idle Scout — standing still with no order — now and
+then reveals a random patch somewhere on the map for a few seconds, then
+waits out a cooldown. Each Scout does this on its own, so a few Scouts
+parked at home keep flashing glimpses of the map. There is no button and no
+hotkey: it is a passive (shown on the Scout's ability panel). Radius,
+duration and cooldown are on the `UseCelestar` ability SO.
 
 ### Death
 
-Dying units play a 2-second death animation; buildings collapse for 2
-seconds. The death system cleans up dangling target references so no unit
-shoots a corpse.
+Dying units play a short death animation; buildings collapse. The death
+system cleans up dangling target references so no unit shoots a corpse.
 
 ---
 
-## 5. Victory Conditions
+## 6. The Curse, Religion & Heroes
 
-There are **three paths to victory**, plus the threat of being eliminated.
+### The Curse
 
-### Path 1 — Last Faction Standing
+The curse is a hostile force on every map, not a player. It holds its own
+territories, builds **curse nodes** on resource nodes, and spreads **cursed
+ground** around them. It claims ground at double weight while its units
+stand on it, sends **waves**, and hunts only the Shardroot's bearer
+([Curse_And_Shardroot.md](docs/Design/Curse_And_Shardroot.md),
+[Territory_Claims.md](docs/Design/Territory_Claims.md)).
 
-A faction is **eliminated** when it has **no Fortress, no military building
-and no Worker**, or when it has held **no territory** for a short grace period
-(docs/Design/Territory_Claims.md § 7). Everything an eliminated faction still
-owns is destroyed. If only one player faction (or team) remains, it wins.
+- **Cursed ground rots buildings** — a finished building on it loses HP every
+  second, takes more damage from every hit and works more slowly (training,
+  research, extraction). Wards are exempt.
+- **Cleanse** — every Litharch's aimed spell plants a **Cleansing Ward** at a
+  point in reach. The ward clears the cursed ground in a circle at once, then
+  **pulses** every few seconds, each pulse pushing the curse back further
+  until the circle reaches its full size. It stands until destroyed — and
+  **the curse goes for wards first**, so defend it. A team keeps only a few
+  wards standing, spaced apart; a cast past that is refused and costs no
+  cooldown.
+- **Cursed ground fades by itself** from the edge inside territory an
+  Alanthor faction owns, never inside a living curse node's circle.
+- **A blocked claim shows what blocks it** — when the curse blocks your claim
+  you also see all the cursed ground in that territory through the fog, and its
+  curse nodes, so you know what to cleanse.
 
-- If you are eliminated → **DEFEAT** screen.
-- If you alone remain → **VICTORY** screen.
+### Religion
 
-### Path 2 — Node Victory (Culture-Specific)
+- **The Temple of Ridan** is an Age 0 building; the Litharch trains there and
+  it heals units near it. From Age 1 it opens the **religion menu** (**R**).
+- **Adopting a sect** is free, instant and final, and needs a standing Temple
+  and a free slot (six).
+- **Sects progress by themselves.** Every religion point you **earn** is
+  shared equally between your adopted sects that are not yet complete, and
+  each one unlocks its powers, levels and hero as it climbs. Points are not
+  spent on progress; your balance is spent on sect units, heroes and the
+  Temple's trades. One sect climbs at full speed, three at a third.
+- **Where points come from:** killing curse units (the bigger, the more;
+  the last hit is paid), destroying a curse node, clearing cursed ground with a
+  Cleansing Ward or a Cleanse Pulse, killing other players' units (less than
+  curse units), a standing Temple, held monuments and Sanctums, damage dealt by
+  sect units, and the **Tithe** (buys points).
+- **Powers** are cast from the **power column** on the left edge or with
+  **F1–F6** (Shift / Ctrl for the second and third power).
+- **A Litharch serves one sect for life.** With a Litharch selected, its
+  ability bar offers one **Serve &lt;sect&gt;** row per adopted sect. The
+  choice is permanent: it gains that sect's ward and can never plant
+  another's.
+  - **Healing Ward** (Renewal) — slowly heals allied units around it.
+  - **Celestar Lookout** (Antiquity) — now and then reveals enemy units in the
+    territories that border the one it stands in.
+  - **Bounty Ward** (Prosperity) — an allied unit that dies inside it pays its
+    owner back part of its price.
+  - **Repair Ward** (Fortitude) — slowly repairs allied buildings around it.
+- **Sect units** are far stronger than normal units and cost a religion point
+  each on top of their resources; cancelling one before it spawns refunds the
+  point.
+- **Litharchs** have no attack unless **Warrior Priests** is researched at the
+  Temple of Ridan.
 
-Each culture has its own win path against the The Border:
+Rules: [Religion.md](docs/Design/Religion.md),
+[Religion_Menu.md](docs/Design/Religion_Menu.md), [Sects.md](docs/Design/Sects.md).
 
-| Culture | Condition |
-|---|---|
-| **Alanthor** | All Veilstone Main Nodes must be **Cleansed by Alanthor** and held for **5 minutes**. |
-| **Runai** | All Veilstone Main Nodes must be **Converted by Runai** and held for **5 minutes**. |
-| **Feraldis** | **Destroy all** Veilstone Main Nodes — instant win, no hold time. |
+### Monuments
 
-When the condition is met the **Node Victory** banner fires and the match
-ends.
+One conquerable **monument** stands in each starting curse territory and pays
+religion points while you hold it. Its holder may pay to **explore its ruins**,
+once per player per monument, for one random blessing. One hidden monument
+reveals the Shardroot's hiding place to whoever explores it
+([Monuments_And_Petriarchy.md](docs/Design/Monuments_And_Petriarchy.md)).
 
-### Path 3 — Surrender
+### The Shardroot
 
-The **End Game** button lets you concede the match (recorded as a defeat).
+The **Shardroot** lies hidden on the map from the start and is public only
+once picked up. **Only a hero can take it**, and a hero carrying it is
+**Ascended**: very hard to kill, cleaving, and hurling crowds of enemies into
+the air by itself. Everyone can see the bearer, and the curse and every rival
+come for it. If an Ascended hero is killed, **it explodes**, killing
+everything nearby on either side, and the Shardroot drops where it fell.
+
+With the bearer selected:
+
+- **Drop** sets the Shardroot on the ground safely. The hero loses its power,
+  and any hero may take the artifact. The hero that dropped it must step away
+  before retaking it.
+- **Enshrine**, or **right-click your own finished Temple of Ridan**, walks
+  the hero to the Temple to stow it there. Your army is empowered and a
+  countdown to victory starts for everyone to see. It is very expensive: if you
+  cannot pay, the order is refused and the notice tells you the price. If the
+  Temple falls, it detonates and the Shardroot drops.
+
+### Heroes
+
+Heroes are stronger than any other unit, trained at a building, one of each.
+They level from kills, and their level and progress show on a small bar anyone
+can see; each level adds health and damage. A fallen hero trains again **at
+the same level**, for more money and time the higher it stood. **Every ability
+below level 10 casts itself** within the hero's line of sight. The **level-10
+ability is yours to cast**, on a very long cooldown, and can end the game
+([Heroes.md](docs/Design/Heroes.md)).
+
+---
+
+## 7. Victory & Defeat
+
+### Last Side Standing
+
+The last player — or team — standing wins. The curse cannot win; if the last
+players fall together the match is a draw.
+
+**Keystones.** Your **Fortress**, **Temple of Ridan**, **landmark** and every
+**sect building** are your keystones — one of each, ever. Once you have had a
+Fortress, you are **eliminated the moment the last of them falls**. A fallen
+keystone leaves **rubble**, the only place it can be built again: select
+Workers and use the button over it. Rebuilding costs part of its price and is
+possible while another keystone still stands
+([Territory_Claims.md §7](docs/Design/Territory_Claims.md)).
+
+A faction that never had a Fortress falls by the older rules instead: no
+Fortress, military building or Worker left, or no territory held for a while.
+Everything an eliminated faction still owns is destroyed.
+
+### Timed Victories
+
+Two victories run on a public countdown, shown beside the match clock for
+every player and spectator, with warning notices along the way:
+
+- **Shardroot ascension** — keep the Shardroot enshrined in your Temple until
+  its countdown ends ([§6](#the-shardroot)).
+- **Sanctum dominion** — hold **every Sanctum** on the map at once (on a map
+  with three or more, all but one is enough) until the countdown ends. Losing
+  one cancels it; taking them back starts it over. Each held Sanctum also pays
+  religion points.
 
 ### After the Match — the Game Review
 
@@ -487,16 +705,13 @@ Single-player skirmishes can be saved and every one is recorded
 - Saves and replays only open on the game version that made them.
 - Scenarios, the sandbox and the tutorial are not recorded and cannot be saved.
 
-### Game Modes Without Victory
-
-Sandbox and Battalion Test have no victory conditions — they exist for
-testing and free play.
 
 ---
 
-## 6. AI Opponents
+## 8. AI Opponents
 
-Computer-controlled factions run on the **AIBrain** with two axes:
+Computer-controlled factions have two settings: **personality** and
+**difficulty**.
 
 ### Personality
 
@@ -526,107 +741,29 @@ fortifies — never a script.
   accepts risk, raids, more barracks and fewer huts, ages up late (after
   its first wave), few towers or walls.
 
+
 ### Difficulty
 
-**Easy / Normal / Hard / Expert.** Modeled on Age of Empires IV: difficulty
-is pure behavior quality — **no AI tier ever cheats resources or vision**.
-Beginner is the gentlest: it builds and defends but never attacks, for learning the game
-(skirmish only). Cheating is the one tier that does cheat, and says so: it plays as Expert
-with more income, population and stats (skirmish only). Easy plays badly: it researches and levels one thing at a time, sends small armies in
-without scouting them and never retreats, and it wastes money on buildings it does not
-need. Each tier is a data profile:
+**Beginner / Easy / Normal / Hard / Expert / Cheating.** Difficulty is
+behaviour quality — **no tier below Cheating gets extra resources or
+vision**.
 
-| Knob | Easy | Normal | Hard | Expert |
-|---|---|---|---|---|
-| Think tick (s) | 5.0 | 2.0 | 0.5 | 0.25 |
-| Worker target (Age 0 → 1) | 8 → 12 | 12 → 18 | 16 → 24 | 20 → 30 |
-| Earliest attack | 10:00 | 7:00 | 5:00 | 4:00 |
-| Economy raids | — | ✓ | ✓ | ✓ |
-| Counter-composition | — | — | ✓ | ✓ |
-| Forward staging before attacks | — | — | ✓ | ✓ |
-| Sustained army cap | 10 | 16 | 24 | 32 |
+- **Beginner** builds and defends but never attacks — for learning the game
+  (skirmish only).
+- **Easy** plays badly: it researches and levels one thing at a time, sends
+  armies in without scouting and never retreats, builds fewer extractors, and
+  wastes money on buildings it does not need.
+- **Normal** and **Hard** close the gap step by step: faster thinking, fresher
+  scouting, earlier attacks, armies that move together and retreat.
+- **Expert** plays its best: it thinks fastest, attacks earliest, chases every
+  victory path at once and picks its targets.
+- **Cheating** plays as Expert with more income, population and stats, and
+  says so (skirmish only).
 
-### The Curse, the Wells & the Shardroot
-
-The map's **wells** (Border nodes) are the game's only veilstone source —
-each is ringed by a guarded crystal field. Every culture has one **verb**:
-**Feraldis destroys** (the well shatters into a lootable shard field),
-**Runai pacifies** (a converted well trickles veilstone to its owner),
-**Alanthor purifies** (a cleansed well generates veilstone). Every hold
-lasts **10 minutes** — but applying your verb to another well **refreshes
-all your holds** (stay active or the curse returns). Claimed wells can be
-attacked to break the hold; destroyed wells are untouchable until they
-respawn. **Hold every well on the map at once and you WIN** — reaching
-all-but-one triggers a map-wide warning, so expect company.
-
-The **SHARDROOT** lies hidden on the map. **Only a hero can take it**, and a hero
-carrying it is **Ascended**: very hard to kill, cleaving, and hurling crowds of
-enemies into the air by itself. Everyone can see the bearer, and the curse and
-every rival come for it. If an Ascended hero is killed, **it explodes**, killing
-everything nearby on either side, and the Shardroot drops where it fell.
-
-**You can choose instead.** With the bearer selected:
-
-- **Drop** sets the Shardroot on the ground safely. The hero loses its power, and any
-  hero may take the artifact. The hero that dropped it must step away before retaking it.
-- **Enshrine**, or **right-click your own finished Temple of Ridan**, walks the hero to
-  the Temple to stow it there. Your army is empowered and a 10-minute countdown to
-  victory starts for everyone to see. It is very expensive: if you cannot pay, the order
-  is refused and the notice tells you the price. If the Temple falls, it detonates and
-  the Shardroot drops.
-
-### Heroes
-
-Heroes are stronger than any other unit, trained at a building, one of each. They level
-from kills, and their level and progress show on a small bar anyone can see. A fallen hero
-trains again **at the same level**, for more money and time the higher it stood. **Every
-ability below level 10 casts itself** within the hero's line of sight. The **level-10
-ability is yours to cast**, on a very long cooldown, and can end the game.
-
-**Where Religion Points come from.** Killing curse units (the bigger, the more), destroying
-a curse node, a standing Temple, held monuments and Sanctums, the Tithe - and, since 0.0.101,
-**cleansing** and **battle**: a Cleansing Ward or a Cleanse Pulse earns for every patch of
-cursed ground it clears, including ground the curse keeps trying to retake, and every enemy
-unit you kill earns a little. The curse always pays more than other players' units do.
-
-**Sect units** are far stronger than normal units and cost **1 Religion Point each** on top
-of their resources; cancelling one before it spawns refunds the point.
-
-### Scout Vision
-
-A Scout always sees its full line of sight (**40 m**), moving or standing
-still. (The old perch-and-bloom vision, which shrank while moving and grew
-while standing, was removed on 2026-09-29.)
-
-**Scouting Celestarii (Alanthor, passive since 2026-10-19).** Once researched
-at the Fortress, every idle Scout — standing still with no order — now and
-then reveals a random patch somewhere on the map for a few seconds, then
-waits out a cooldown. Each Scout does this on its own, so a few Scouts
-parked at home keep flashing glimpses of the map. There is no button and no
-hotkey: it is a passive (shown on the Scout's ability panel). Radius,
-duration and cooldown are on the `UseCelestar` ability SO.
-
-### How the AI lays out its base
-
-Buildings may sit flush against each other, for you and for the AI. The AI
-prefers a one-cell (2 m) lane and builds flush when its ground is full, but
-it never seals its own base: every building keeps a free side, every
-production building keeps its unit exit clear, gates and the way out stay
-reachable, no open ground is walled off, and no more than a few buildings
-stand in one flush row. Mines, veilstone mines and gatherer's huts stand on
-their resource node wherever the map put it. An Alanthor AI that has planned
-a perimeter wall builds everything inside it.
-
-The AI develops every territory it holds in a fixed order: resource
-buildings on its nodes first, then watch towers facing hostile or unclaimed
-neighbours, then production buildings (so its armies are trained near the
-front), then a Fortress. A spot for that Fortress is kept free from the
-moment the territory is taken. See docs/Design/Game_AI.md §5g and §6b.
-
-The AI claims territory under the same rules you do: only territories that
-border ground it holds, and only once a worker has walked to the capital site —
-you will see a lone worker head out to a neighbouring territory a little
-before its capital foundation appears there.
+Each tier is a data profile:
+`Assets/GameSystems/AI/AISimpleDifficulty/Profiles/{Easy,Normal,Hard,Expert}.asset`.
+The AI follows the same rules you do: it claims ground with soldiers, builds
+only on ground it holds, and has one Fortress.
 
 ### Observer Mode (AI vs AI)
 
@@ -685,68 +822,68 @@ fog-of-war honest: the AI only acts on what its own units have scouted.
 
 ---
 
-## 7. Multiplayer
+## 9. Multiplayer
 
-Multiplayer is implemented as **deterministic lockstep**:
+Multiplayer is **deterministic lockstep**: every client runs the same
+simulation on the same tick. Orders travel as commands, are relayed by the
+host, and are executed by every client in the same order on the same tick
+(`LockstepManager`). Single-player skirmishes run through the same machinery
+with no network, which is what makes saves and replays exact.
 
-- Every client runs the same game logic on the same tick.
-- Commands (build, train, attack) are queued through `LockstepManager`,
-  broadcast, and executed by all clients in identical order on the same
-  tick.
-- Random number generation is seeded from the current tick to stay
-  synchronized.
-- The host acts as tie-breaker; clients send their commands to the host,
-  which echoes confirmed ticks.
+Players find each other on the local network or connect directly from the
+**Multiplayer** menu. The lobby sets colours (a 12-colour pool, taken colours
+locked out), start positions, teams and match options. Both players need the
+same game version.
 
-The lobby (`LobbyUI`, `LobbyManager`) handles player setup, color
-selection from the 12-color pool, and game-mode configuration before the
-match starts.
+**Teams** share line of sight, cannot damage each other, and receive each
+other's heals and buffs (which never stack); the last team standing wins
+([Teams.md](docs/Design/Teams.md)). **Pings** beside the minimap mark a spot
+for your team.
 
 ---
 
-## 8. Appendices
+## 10. Appendices
 
 ### A. Quick Reference Card
 
 | Need to… | Do this |
 |---|---|
-| Get iron | Select a Worker, point at an iron node in ground you hold and click the Mine button that appears over it; it pays straight into your stockpile. Supply spots (Gatherer's Hut / Guild) and veilstone outcroppings (Veilstone Mine) work the same way — these buildings are not in the build palette. Workers only build and repair. |
-| Build a wall | Pick the Palisade (every culture in Age 0; Alanthor and Feraldis after) or Stone Wall (Alanthor) and **drag** the line; hubs and sections are laid along it. |
-| Build | Select a Worker: two build panels open. The left one is a fixed grid of rows — economy, military, defence (Palisade, **Watch Tower** — a cheap sight-only tower every culture builds — Wall, Battle Tower) and a reserved fourth row. The panel beside it holds the religion buildings: in Age 0 the three age-up landmarks and the Temple; after the age-up one column of sect buildings per culture (Alanthor, Feraldis, Runai), locked until you can build them. |
-| Convert a wall section | Select the section: **Gate** (needs 4 clear sections; the gatehouse takes 3) or **Hub**; on a stone wall also **Tower** (3 clear sections), **Mount Ballista** (wall level 2+) or **Mount Trebuchet** (wall level 3) — emplacements are built by workers. |
-| Raise the stone wall's level | Select any Wall Hub and research **Battlements**, then **Shielded Ramparts** — every wall you own is re-clad at once. |
-| Garrison a Battle Tower (Alanthor) | Right-click it with **foot units** selected: they walk to it and up to **4** go inside on arrival; each one adds a target to the tower's volley. The **n/max** badge over the tower shows who is in it; **Empty** puts them out. A destroyed tower puts its men out alive. |
-| Earn supplies without a node (Alanthor) | Build a **Farm** (up to 4, on your own ground, never on a resource node) and right-click it with **Workers** selected: up to **5** go inside, and each one pays supplies every minute — an empty Farm pays nothing. **Its pay is scaled by its crop ring**: the ground around it free of buildings, rough terrain, nodes and other Farms' rings (where two rings overlap, both Farms lose it). While placing, the cursor shows **Yield NN%** for a Farm and **Farm 84% → 71%** for each of your Farms a building would cut into; a Farm's badge shows its field. Farms level L1-L3 (more supplies per Worker). Workers inside still count against population. **Empty** puts them out; a destroyed Farm puts them out alive. |
-| Trade at the Market (Alanthor) | Build the **Market** (one per player) and select it. Each resource has a column: **+** buys a lot of it with veilstone, **−** sells a lot for veilstone, and the number under the icon is what a lot costs now (Shift: five lots, Ctrl: twenty). **Every player shares the same prices**: buying pushes a price up, selling pushes it down, and it drifts back over time — so supplies somebody else dumped are cheap for you. A sale pays less than a purchase costs. |
-| Man the battlements (Alanthor stone wall) | Right-click any part of your (or an ally's) stone wall with **foot units** selected: they climb at the nearest hub, wall tower or gate on their side and stand on the wall-walk, where you can see, select and move them. Up there they fight whatever is in reach and never chase off: troops on the wall deal +15% damage and have +15% of their armour on top (hover the stats panel to see it), and bowmen also shoot further from the height. Right-click the ground to bring them down. Palisades have no wall-walk. |
+| Get income | Hold territory and build on its nodes: select a Worker, pick **Mine**, and click a node — the node decides whether a Gatherer's Hut, Mine or Veilstone Mine rises. |
+| Take ground | Stand soldiers in a territory that borders your Fortress-connected ground (from Age 1). |
+| Age up | Build your culture's landmark (Alanthor: the Vault of Almiérra) from the Worker's build palette. |
+| Build a wall | Pick the Palisade (Age 0) or Stone Wall (Alanthor) and **drag** the line; hubs and sections are laid along it. |
+| Convert a wall section | Select the section: **Gate** or **Hub**; on a stone wall also **Tower**, **Mount Ballista** (wall level 2+) or **Mount Trebuchet** (wall level 3). |
+| Garrison a Battle Tower | Right-click it with foot units selected. |
+| Man the battlements | Right-click your stone wall with foot units selected. |
+| Put Workers in a Farm | Right-click it with Workers selected. |
 | Heal a friendly unit | Right-click it with a Litharch selected. |
-| Convert a Veilstone Main Node | Channel **Acolyte** (Runai) on an active node. |
-| Destroy a Veilstone Main Node | You need **Iconoclasts** (Feraldis) to bypass node invulnerability. |
-| Save a control group | Select your units, press Ctrl+1 through Ctrl+0. |
-| Repeat-place buildings | Hold Shift while placing — stay in placement mode. |
-| Queue orders | Hold Shift and right-click along the path — targets, sites and ground (up to 15). |
+| Push back the curse | Cast a Litharch's Cleanse to plant a Cleansing Ward. |
+| Rebuild a keystone | Select Workers and use the button over its rubble. |
+| Save a control group | Select units, press Ctrl+1 through Ctrl+0. |
+| Repeat-place buildings | Hold Shift while placing. |
+| Queue orders | Hold Shift and right-click (up to 15). |
+| Cancel / refund a plan | Select it and press **Delete**. |
 
 ### B. Faction Color Pool
 
 Blue, Red, Green, Yellow, Purple, Orange, Teal, Silver, Pink, Brown,
-Black, Maroon. Pool position determines `Faction` enum index (Blue = 0 …
-White = 7+).
+Black, Maroon.
 
 ### C. Hard Caps & Limits
 
 | Stat | Cap |
 |---|---|
-| Per-resource bank | 100,000 |
-| Population | `FactionPopulation.AbsoluteMax` (300) (Runai and Feraldis are auto-set to the cap at age-up — see [docs/Design/Overview.md](docs/Design/Overview.md)) |
-| Sects per faction | 6 of 12 |
+| Population | `FactionPopulation.AbsoluteMax` |
+| Sects per faction | 6 adopted |
+| Fortresses per player | 1, ever |
 | Control groups | 10 (digits 1–9, then 0) |
-| Hold time for Alanthor / Runai node victory | 5 minutes |
+| Queued orders per unit | 15 |
 
 ### D. Spell / Ability Targeting
 
-If a sect ability needs a target, clicking its Spell Panel button enters
-**targeting mode** — the cursor changes, the next valid right-click
-executes the spell. Esc cancels.
+An aimed power or ability enters **targeting mode** when you pick it: the
+cursor shows its reach and area, and the next valid click casts it. Esc or
+right-click cancels.
 
 ### E. Planning Mode (Z)
 
@@ -756,9 +893,6 @@ execute the entire plan at once; Esc cancels.
 
 ---
 
-*This manual reflects the source code in `Assets/Scripts/` on branch
-`test/all-fixes-rolled-up`. Numbers, costs, and timings pulled from
-`Core/Settings/`, `Economy/`, and the entity definitions in
-`Entities/Units/` and `Entities/Buildings/` may diverge from the design
-truth in [docs/Design/](docs/Design/) — when in doubt about gameplay
-intent, the Design folder wins.*
+*Rules here follow [docs/Design/](docs/Design/Overview.md); when this manual
+and the Design folder disagree, the Design folder wins. Numbers live in the
+SO assets.*

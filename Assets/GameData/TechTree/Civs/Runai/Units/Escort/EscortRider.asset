@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_EscortRider
   displayName: Escort Rider
   unitClass: human_cavalry
+  description: "Mounted guard that rides with a caravan and runs down its attackers. Joins the army during The Call."
   hp: 150
   speed: 7.2
   trainingTime: 0

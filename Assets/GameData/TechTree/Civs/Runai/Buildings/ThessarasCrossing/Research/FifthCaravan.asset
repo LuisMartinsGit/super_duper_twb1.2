@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Fifth Caravan
   role: Economy
   effect: 
-  desc: "Every depot keeps one more caravan, and one more trader-warrior to guard it."
+  desc: "Every depot keeps one more caravan, up to five."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 80

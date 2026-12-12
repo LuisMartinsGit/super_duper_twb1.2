@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_HarpoonRig
   displayName: Harpoon Rig
   unitClass: siege
+  description: "Harpoons a unit and strings barbed wire to it for a few seconds. Anything crossing it, friend or foe, is cut and bleeds."
   hp: 210
   speed: 4.6
   trainingTime: 26

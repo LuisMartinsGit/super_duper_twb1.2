@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Acolyte
   m_EditorClassIdentifier: 
   id: Runai_Acolyte
-  displayName: Runai_Acolyte
+  displayName: "Acolyte"
   unitClass: human_magic
+  description: "An old Runai ritual unit. No building trains it in this build."
   hp: 90
   speed: 3
   trainingTime: 21

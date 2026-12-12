@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Wagon Laager
   role: Military
   effect: 
-  desc: "A War Wagon standing still gains armour."
+  desc: "A War Wagon that stands still for a few seconds gains armour."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 2
   researchTime: 40

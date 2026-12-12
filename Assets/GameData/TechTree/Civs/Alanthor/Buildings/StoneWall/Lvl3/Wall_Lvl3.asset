@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1ef36ff3bea4f098224b85afe5516ec, type: 3}
+  m_Name: Wall_Lvl3
+  m_EditorClassIdentifier: 
+  buildingId: Alanthor_Wall
+  culture: Alanthor
+  level: 3
+  displayName: Shielded Wall
+  upgradeCost:
+    Supplies: 0
+    Iron: 0
+    Veilstone: 0
+  upgradeSeconds: 0
+  hpMultiplier: 3
+  trainTimeMultiplier: 1
+  attackCooldownMultiplier: 1
+  maxTargets: 0
+  populationProvided: 0
+  slotIncomePerMinute: 0
+  vaultBarCapacity: 
+  vaultBarIncomePerMinute: 
+  suppliesPerWorkerPerMinute: 0
+  attack:
+    enabled: 0
+    damage: 12
+    damageType: ranged
+    range: 22
+    cooldown: 1.5
+    maxTargets: 1
+    siegeShotDamage: 0
+  firePoints: []
+  lineOfSight: 0
+  grantsTechs: []
+  prefab: {fileID: 3585475824263923746, guid: 403e1103b5ebcac43aa35a37de3b9898, type: 3}
+  hub: {fileID: 8151903035407411025, guid: 3a413ca0bab9b1c45821aeef20b11c12, type: 3}
+  segment: {fileID: 7039971459522309866, guid: 05d19ef827632964f930c0a42949dbbb, type: 3}
+  gate: {fileID: 8224739932397211436, guid: 9e3b30a6704caba4e8cfcb7ed20faa41, type: 3}
+  tower: {fileID: 9153720640269883720, guid: b99aab663756d214f9cfcc5752ccdff1, type: 3}
+  ballistaMount: {fileID: 9016562185586416237, guid: 0f7d0341e62f78341a0f96f7c5259070, type: 3}
+  trebuchetMount: {fileID: 6645290618574878570, guid: 8afb84ebccb9ad3418a694059d5fb244, type: 3}

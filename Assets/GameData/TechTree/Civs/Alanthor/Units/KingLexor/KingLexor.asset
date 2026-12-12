@@ -15,6 +15,7 @@ MonoBehaviour:
   id: King Lexor
   displayName: King Lexor
   unitClass: melee
+  description: "Alanthor's king and hero, a mounted champion. Levels up from kills; his calls and horns lift the army around him. Can carry the Shardroot."
   hp: 720
   speed: 7
   trainingTime: 45

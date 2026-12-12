@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Consecrated Ground
   role: Religion
   effect: 
-  desc: "Sanctuaries may be built on cursed outcrops, even in ground the curse holds; the node under them sleeps."
+  desc: "Sanctuaries may be built on cursed outcrops, even where the curse holds the ground; the curse node under them sleeps."
   researchAt: Runai_Sanctuary
   minBuildingLevel: 1
   researchTime: 50

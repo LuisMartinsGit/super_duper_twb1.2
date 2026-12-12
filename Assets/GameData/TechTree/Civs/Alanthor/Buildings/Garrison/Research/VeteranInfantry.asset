@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Garrison Level 2
   role: Military
   effect: 
-  desc: "Every infantryman: +10 HP, +2 bonus damage. Granted by the level."
+  desc: "Every Spearman and Swordsman: +10 health, +2 bonus damage. Comes with the Garrison's level 2."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 40

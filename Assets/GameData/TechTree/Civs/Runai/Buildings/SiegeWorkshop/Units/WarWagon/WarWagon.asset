@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_WarWagon
   displayName: War Wagon
   unitClass: machinery_siege
+  description: "A tough moving fort that carries a squad and shoots on the move. Unload drops the squad."
   hp: 700
   speed: 4.5
   trainingTime: 40

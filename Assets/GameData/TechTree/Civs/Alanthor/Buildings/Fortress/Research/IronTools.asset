@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Tools
   role: Economy
   effect: 
-  desc: "Tool tier 2 \u2014 Alanthor. Workers raise structures 30 percent faster."
+  desc: "Workers build 30% faster."
   researchAt: Fortress
   minBuildingLevel: 2
   researchTime: 40

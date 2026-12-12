@@ -14,11 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_HallOfAxes
   displayName: Hall of Axes
-  role: Feraldis ranged - throwing axes, fire and hunting bows
-  description: Feraldis's ranged building. Its throwers hurl axes and fire rather
-    than loosing arrows, which is why it is a hall and not a range. Replaces the
-    retired Thrower Camp; it is a building in its own right, NOT a cultured Archery
-    Range - the Archery Range is Alanthor-only.
+  role: "Ranged trainer: Archers, Axe Throwers and Firethrowers"
+  description: "The Feraldis ranged hall. Trains long-range Archers, hard-hitting Axe Throwers and blood-igniting Firethrowers, and researches their weapon, bleed and fire upgrades."
   hp: 600
   armorType: structure_human
   defense:

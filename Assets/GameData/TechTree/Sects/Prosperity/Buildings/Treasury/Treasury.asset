@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Sect_Treasury
   displayName: Treasury
-  role: Prosperity sect building. Trains the Collector, recruits the Guildmaster.
-  description: 
+  role: "Prosperity sect building; your extractors earn more"
+  description: "While it stands your extractors earn 15% more. Trains the Bounty Hunter and the hero Guildmaster, and researches Charter of Works. One per player."
   hp: 1700
   armorType: structure_human
   defense:

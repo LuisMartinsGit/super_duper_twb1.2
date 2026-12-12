@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Road March
   role: Military
   effect: 
-  desc: "Every Runai unit moves faster near your Waystations, not only the caravans."
+  desc: "All your units move faster near your Waystations, not only the caravans."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 35

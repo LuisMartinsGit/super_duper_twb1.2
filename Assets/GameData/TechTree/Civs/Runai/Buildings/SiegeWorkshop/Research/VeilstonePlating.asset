@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Plating
   role: Military
   effect: 
-  desc: "Siege armour tier 2."
+  desc: "Siege engines gain another +1 armour."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 2
   researchTime: 50

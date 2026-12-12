@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Siege Screens
   role: Military
   effect: 
-  desc: "Unlocks the Siege Screens passive for Alanthor siege engines: +50% ranged defense while stationary; lost the moment the engine moves."
+  desc: "Siege engines that stand still take 50% less from ranged attacks; lost as soon as they move."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 1
   researchTime: 30

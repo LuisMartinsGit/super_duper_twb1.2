@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Barbed Coils
   role: Military
   effect: 
-  desc: "The Harpoon Rig's barbed wire stands longer."
+  desc: "The Harpoon Rig's barbed wire stands 60% longer."
   researchAt: Feraldis_SiegeYard
   minBuildingLevel: 2
   researchTime: 40

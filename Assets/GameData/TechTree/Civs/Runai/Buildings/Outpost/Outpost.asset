@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_Outpost
   displayName: Runai Outpost
-  role: Trade route node / vision
-  description: 
+  role: "Retired - can no longer be built"
+  description: "An old Runai trade-route post that gave vision. Retired: no player can place it any more."
   hp: 50
   armorType: structure_human
   defense:

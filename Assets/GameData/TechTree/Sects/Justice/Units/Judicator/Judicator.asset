@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Judicator
   displayName: Judicator
   unitClass: melee
+  description: "Justice sect heavy infantry. Condemn: an enemy it marks takes 25% more damage for 6s."
   hp: 405
   speed: 5.2
   trainingTime: 21

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Shot
   role: Military
   effect: 
-  desc: "Munition tier 2: +15% damage."
+  desc: "Siege engines deal 15% more damage."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 2
   researchTime: 50

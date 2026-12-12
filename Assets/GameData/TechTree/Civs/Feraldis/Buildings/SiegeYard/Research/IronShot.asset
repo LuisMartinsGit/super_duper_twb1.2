@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Shot
   role: Military
   effect: 
-  desc: "Munition tier 1: siege deals +15% damage."
+  desc: "Siege engines deal +15% damage."
   researchAt: Feraldis_SiegeYard
   minBuildingLevel: 1
   researchTime: 45

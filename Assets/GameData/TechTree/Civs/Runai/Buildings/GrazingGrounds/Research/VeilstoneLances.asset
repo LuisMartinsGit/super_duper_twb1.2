@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Lances
   role: Military
   effect: 
-  desc: "Mounted weapon tier 2: +15% damage."
+  desc: "Grazing Grounds units deal 15% more damage."
   researchAt: Runai_GrazingGrounds
   minBuildingLevel: 2
   researchTime: 50

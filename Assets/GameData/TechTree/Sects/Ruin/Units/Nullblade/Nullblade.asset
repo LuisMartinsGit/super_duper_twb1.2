@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Nullblade
   displayName: Nullblade
   unitClass: melee
+  description: "Ruin sect infantry. Void Strike: its next blow deals heavy bonus damage, and more against the curse."
   hp: 350
   speed: 5.8
   trainingTime: 21

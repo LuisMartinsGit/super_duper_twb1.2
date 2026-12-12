@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Healing Ward
   role: Support
   effect: 
-  desc: "Sect of Renewal. Your Litharchs learn to cast the Healing Ward spell: the Litharch plants a small ward that slowly heals nearby allied units until it is destroyed. The ward is fragile: a single blow breaks it. Each Litharch recharges it on its own."
+  desc: "No longer researched: a Litharch who serves the Sect of Renewal plants the Healing Ward."
   researchAt: 
   minBuildingLevel: 0
   researchTime: 45

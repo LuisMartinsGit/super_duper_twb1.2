@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Stride I
   role: Military
   effect: 
-  desc: "Route Guard units move faster."
+  desc: "Route Guard infantry move 4% faster."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 40

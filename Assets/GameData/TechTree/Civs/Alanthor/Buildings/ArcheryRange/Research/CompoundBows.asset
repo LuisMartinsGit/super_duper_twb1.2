@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Compound Bows
   role: Military
   effect: 
-  desc: "+1 tile (2 m) range for every ranged unit."
+  desc: "+2 m range for every ranged unit."
   researchAt: ArcheryRange
   minBuildingLevel: 3
   researchTime: 50

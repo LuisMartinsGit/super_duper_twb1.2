@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veteran Crews
   role: Military
   effect: 
-  desc: "Siege engines gain health."
+  desc: "Siege engines gain 15% health."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 2
   researchTime: 45

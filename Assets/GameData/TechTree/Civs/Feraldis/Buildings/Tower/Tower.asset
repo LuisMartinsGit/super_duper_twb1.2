@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 'Feraldis_Tower'
   displayName: 'Totem Tower'
-  role: 'Defensive tower (arrow fire, detects bloody ground to empower)'
+  role: "Retired defensive tower; not buildable in this build"
+  description: "No longer part of the Feraldis defences; walls carry their own towers."
   hp: 60
   armorType: 'structure_human'
   defense:

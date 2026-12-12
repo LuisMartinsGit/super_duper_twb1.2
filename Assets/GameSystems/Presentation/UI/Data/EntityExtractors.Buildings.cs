@@ -54,6 +54,21 @@ namespace TheWaningBorder.UI.Data
         }
 
         /// <summary>
+        /// A wall piece's picture at a wall level: <c>&lt;id&gt;_L&lt;level&gt;</c>
+        /// (Render Building Icons writes one per piece and level from the
+        /// Wall_Lvl SOs and WallModuleArt.asset), else the base icon.
+        /// </summary>
+        private static UnityEngine.Texture2D GetWallIcon(string buildingId, int level)
+        {
+            string key = $"{buildingId}_L{level}";
+            if (_buildingIconCache.TryGetValue(key, out var cached)) return cached;
+            var tex = UnityEngine.Resources.Load<UnityEngine.Texture2D>($"UI/Icons/Buildings/{key}");
+            if (tex == null) tex = GetBuildingIcon(buildingId);
+            _buildingIconCache[key] = tex;
+            return tex;
+        }
+
+        /// <summary>
         /// Build the two action cells surfaced on a Gatherer's Hut with the
         /// age-up choice marker. Both cells share the same canonical cost
         /// (40 supplies + 30 iron) and the same 5-second timer — only the
@@ -211,7 +226,7 @@ namespace TheWaningBorder.UI.Data
                     Cost = gateCost,
                     Enabled = true,
                     CanAfford = canAffordGate,
-                    Icon = null,
+                    Icon = GetWallIcon(AlanthorWall.GateId, tier),
                 });
             }
 
@@ -243,7 +258,7 @@ namespace TheWaningBorder.UI.Data
                     Cost = towerCost,
                     Enabled = true,
                     CanAfford = canAffordTower,
-                    Icon = null,
+                    Icon = GetWallIcon(AlanthorWall.TowerId, tier),
                 });
             }
 
@@ -255,12 +270,12 @@ namespace TheWaningBorder.UI.Data
                 AddEmplacementAction(actions, em, faction, available,
                     "WallToBallista", "Alanthor_BallistaEmplacement",
                     Loc.T("Mount Ballista"),
-                    Loc.T("A bolt thrower on the wall: single targets, heavy against buildings. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."));
+                    Loc.T("A bolt thrower on the wall: single targets, heavy against buildings. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."), tier);
             if (masonry && roomForFitting && WallTiers.AllowsTrebuchet(tier))
                 AddEmplacementAction(actions, em, faction, available,
                     "WallToTrebuchet", "Alanthor_TrebuchetEmplacement",
                     Loc.T("Mount Trebuchet"),
-                    Loc.T("A counterweight engine on the wall: long range, splash, slow. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."));
+                    Loc.T("A counterweight engine on the wall: long range, splash, slow. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."), tier);
 
             // NO PLACEHOLDER CELLS (2026-09-24). The panel used to fill the
             // gap with disabled "No room" / "No tower" cards explaining the
@@ -294,7 +309,7 @@ namespace TheWaningBorder.UI.Data
                     Cost = hubCost,
                     Enabled = true,
                     CanAfford = canAffordHub,
-                    Icon = null,
+                    Icon = GetWallIcon(AlanthorWall.HubIdFor(palisade), tier),
                 });
             }
 
@@ -305,7 +320,7 @@ namespace TheWaningBorder.UI.Data
         /// the same card with a different id, cost and engine.</summary>
         private static void AddEmplacementAction(List<ActionButton> actions, EntityManager em,
             Faction faction, Cost available, string actionId, string buildingId,
-            string label, string subtitle)
+            string label, string subtitle, byte tier)
         {
             if (!TheWaningBorder.Data.BuildCosts.TryGet(buildingId, out var cost)) return;
             bool canAfford = !em.Equals(default(EntityManager))
@@ -318,7 +333,7 @@ namespace TheWaningBorder.UI.Data
                 Cost = cost,
                 Enabled = true,
                 CanAfford = canAfford,
-                Icon = null,
+                Icon = GetWallIcon(buildingId, tier),
             });
         }
 
@@ -690,7 +705,8 @@ namespace TheWaningBorder.UI.Data
                         building.role,
                         cost,
                         available,
-                        requirement: requirement
+                        requirement: requirement,
+                        description: building.description
                     );
 
                     // The stone wall is named for the level this faction's wall
@@ -709,7 +725,10 @@ namespace TheWaningBorder.UI.Data
                         Enabled = !eraLocked && lockReason == null,
                         CanAfford = canAfford && !eraLocked && lockReason == null,
                         ShownWhenLocked = lockReason != null && !eraLocked,
-                        Icon = GetBuildingIcon(building.id, factionCulture,
+                        // The stone hub is drawn at the faction's WALL level.
+                        Icon = building.id == AlanthorWall.HubId && !em.Equals(default(EntityManager))
+                            ? GetWallIcon(building.id, WallTiers.LevelFor(em, faction))
+                            : GetBuildingIcon(building.id, factionCulture,
                             factionCulture == Cultures.None || em.Equals(default(EntityManager)) ? 0
                                 : TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, faction, building.id))
                     });

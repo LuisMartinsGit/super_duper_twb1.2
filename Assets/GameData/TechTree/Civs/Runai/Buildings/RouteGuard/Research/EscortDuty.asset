@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Escort Duty
   role: Military
   effect: 
-  desc: "Road Wardens near a caravan take less damage."
+  desc: "Road Wardens near a caravan take 25% less damage."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 40

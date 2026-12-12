@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Swift Wheels I
   role: Economy
   effect: 
-  desc: "Speed path: caravans move faster."
+  desc: "Caravans move 20% faster."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 35

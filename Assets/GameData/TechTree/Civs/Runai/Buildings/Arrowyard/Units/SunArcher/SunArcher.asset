@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_SunArcher
   displayName: Sun Archer
   unitClass: human_ranged
+  description: "The best Runai archer: heavy hits at long range. Weak if cavalry reaches it."
   hp: 110
   speed: 5.8
   trainingTime: 26

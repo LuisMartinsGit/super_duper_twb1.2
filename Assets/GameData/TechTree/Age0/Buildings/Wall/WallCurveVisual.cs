@@ -11,6 +11,14 @@
 // source of wall art — docs/Design/Art_Direction.md § 13) is baked along the
 // curve by WallArtMesh, one mesh per segment, with the art's materials. An
 // empty slot draws nothing and is reported as missing art.
+//
+// A cell UNDER CONSTRUCTION is not in the baked mesh (2026-12-08): it is a
+// SITE of its own — one copy of the curtain prefab on the cell, playing the
+// prefab's authored build ("N [effect] - name" groups,
+// BuildingConstructionSequence) over that cell's own progress, every frame.
+// The cells build one at a time (AlanthorWall.ChainConstruction), so the
+// wall goes up piece by piece; a finished cell joins the bake and its site
+// goes. Art without groups rises as a whole instead.
 
 using System.Collections.Generic;
 using Unity.Entities;
@@ -24,10 +32,6 @@ namespace TheWaningBorder.Rendering
         public Entity Segment;
 
         const float PollSeconds = 0.25f;
-        /// <summary>Construction progress a rebuild waits for. Every 3 % was
-        /// ~33 full mesh rebuilds per segment per build; the rise reads as
-        /// continuous at 10 %, and completion always rebuilds.</summary>
-        const float ProgressStep = 0.10f;
         /// <summary>Segment mesh rebuilds allowed per frame across ALL walls.
         /// A faction-wide level-up re-clads every segment at once; spread
         /// over frames it is a ripple instead of one long hitch.</summary>
@@ -54,6 +58,20 @@ namespace TheWaningBorder.Rendering
         /// half-length of a piece that draws its own masonry.</summary>
         readonly List<float> _openHalf = new List<float>();
         readonly List<float> _arcs = new List<float>();   // each cell's arc length along the curve
+        float[] _cum;                                     // the curve's arc table, as of the last rebuild
+
+        /// <summary>A cell being built: its own copy of the module.</summary>
+        sealed class Site
+        {
+            public GameObject Holder;
+            public GameObject Art;
+            public BuildingConstructionSequence Seq;   // null: the art has no authored groups
+            public WallModuleArt BuiltFrom;
+        }
+        readonly Dictionary<Entity, Site> _sites = new Dictionary<Entity, Site>();
+        static readonly List<Entity> _gone = new List<Entity>();
+        /// <summary>Cells under construction, as of the last rebuild.</summary>
+        int _builtSiteCount = -1;
         /// <summary>Cells that EXIST, as of the last rebuild — the poll
         /// compares the same count. It used to compare it with the SOLID
         /// count, which a gate never is, so every segment holding a gate,
@@ -130,10 +148,7 @@ namespace TheWaningBorder.Rendering
                 {
                     if (!_art.OwnershipSlots.Contains(i)) { _renderer.SetPropertyBlock(null, i); continue; }
                     _mpb.Clear();
-                    _mpb.SetColor("_BaseColor", owner);
-                    _mpb.SetColor("_Color", owner);
-                    if (_art.Materials[i] != null && _art.Materials[i].HasProperty("_StripeColor"))
-                        _mpb.SetColor("_StripeColor", owner);
+                    WallModuleArt.SetOwnerTint(_mpb, _art.Materials[i], owner);
                     _renderer.SetPropertyBlock(_mpb, i);
                 }
                 _tintedFor = owner;
@@ -204,6 +219,7 @@ namespace TheWaningBorder.Rendering
                     if (Segment != Entity.Null && _em.Exists(Segment)) Rebuild();
                 }
             }
+            DriveSites();
             if (!_valid || Time.time < _nextPoll) return;
             _nextPoll = Time.time + PollSeconds;
             var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
@@ -227,6 +243,8 @@ namespace TheWaningBorder.Rendering
                     counted++;
                 }
             }
+            // A cell finished (or began): it moves between its site and the bake.
+            bool sitesChanged = counted != _builtSiteCount;
             if (counted == 0) progress = 1f;
             _progress = progress;
 
@@ -243,8 +261,7 @@ namespace TheWaningBorder.Rendering
             // mesh lives in the root's frame, so a moved root means a rebuild.
             bool moved = transform.localToWorldMatrix != _builtLocalToWorld;
             bool finished = progress >= 1f && _builtProgress < 1f;
-            if (alive != _existCount || moved || _tier != _builtTier || finished
-                || Mathf.Abs(progress - _builtProgress) >= ProgressStep)
+            if (alive != _existCount || moved || _tier != _builtTier || finished || sitesChanged)
             {
                 if (TakeRebuildBudget()) { _rebuildPending = false; Rebuild(); }
                 else _rebuildPending = true;   // picked up on a later frame
@@ -268,6 +285,7 @@ namespace TheWaningBorder.Rendering
                 // a dead cell has no transform to read, and a split segment's
                 // cells keep their spots while the curve under them changes.
                 var cum = _curve.Count >= 2 ? TheWaningBorder.Entities.AlanthorWall.ArcTable(_curve) : null;
+                _cum = cum;
                 var buf = _em.GetBuffer<WallInstanceRef>(Segment);
                 for (int i = 0; i < buf.Length; i++)
                 {
@@ -288,10 +306,13 @@ namespace TheWaningBorder.Rendering
             if (_art != null && !_builtFromArt) { ApplyMaterials(); _builtFromArt = true; }
 
             if (_art == null) { ReportMissing(); _filter.sharedMesh = null; return; }
+            // Full height: a cell still being built is left out of the bake
+            // (OpenHalfOf) and drawn by its own site.
             _mesh = WallArtMesh.Build(_art, _curve, TheWaningBorder.Entities.AlanthorWall.HubInsetMetres,
                                       _arcs, i => i < _openHalf.Count ? _openHalf[i] : -1f,
-                                      _progress, _mesh, transform.worldToLocalMatrix);
+                                      1f, _mesh, transform.worldToLocalMatrix);
             _filter.sharedMesh = _mesh;
+            SyncSites();
 
             if (_waveOld != null)
             {
@@ -359,15 +380,132 @@ namespace TheWaningBorder.Rendering
                 float span = leader && _em.HasComponent<WallGateSpan>(cell)
                     ? math.max(module, _em.GetComponentData<WallGateSpan>(cell).Metres)
                     : module;
-                return span * 0.5f;
+                if (!leader) return span * 0.5f;
+                // The gatehouse is drawn at the curtain's scale (2026-12-08)
+                // and may be longer than its span: open as wide as its body,
+                // so the two meet edge to edge.
+                var curtain = WallModuleArt.For(_tier, _culture);
+                var gate = curtain != null
+                    ? WallModuleArt.ForTier(WallModuleArt.WallPart.Gate, _tier, span, orientAlongZ: true,
+                                            explicitScale: curtain.Scale, culture: _culture)
+                    : null;
+                return gate != null ? math.max(span * 0.5f, gate.BodyHalfLength) : span * 0.5f;
             }
             if (_em.HasComponent<WallTowerTag>(cell) || _em.HasComponent<EmplacementTag>(cell))
                 return module * 0.5f;
+            if (_em.HasComponent<UnderConstruction>(cell))
+                return module * 0.5f;   // drawn by its construction site
             return -1f;
+        }
+
+        /// <summary>Is <paramref name="cell"/> a plain curtain cell being built?</summary>
+        bool IsSite(Entity cell)
+            => _em.Exists(cell) && _em.HasComponent<UnderConstruction>(cell)
+               && !_em.HasComponent<WallGateTag>(cell) && !_em.HasComponent<WallTowerTag>(cell)
+               && !_em.HasComponent<EmplacementTag>(cell);
+
+        /// <summary>
+        /// One site per cell under construction, placed on its spot on the
+        /// curve and turned along it; sites of cells that finished or died go.
+        /// Called after every rebuild (the bake and the sites always agree).
+        /// </summary>
+        void SyncSites()
+        {
+            int count = 0;
+            var buf = _em.HasBuffer<WallInstanceRef>(Segment) ? _em.GetBuffer<WallInstanceRef>(Segment) : default;
+            for (int i = 0; i < _cells.Count; i++)
+            {
+                var cell = _cells[i];
+                if (!IsSite(cell)) continue;
+                count++;
+                if (_sites.TryGetValue(cell, out var site) && site.BuiltFrom == _art && site.Holder != null)
+                {
+                    Place(site, buf.IsCreated && i < buf.Length ? (Vector3)buf[i].Position : site.Holder.transform.position, i);
+                    continue;
+                }
+                if (site != null) Kill(site);
+                site = MakeSite(cell);
+                if (site == null) { _sites.Remove(cell); continue; }
+                _sites[cell] = site;
+                Place(site, buf.IsCreated && i < buf.Length ? (Vector3)buf[i].Position : transform.position, i);
+            }
+            _gone.Clear();
+            foreach (var kv in _sites) if (!IsSite(kv.Key) || !_cells.Contains(kv.Key)) _gone.Add(kv.Key);
+            foreach (var c in _gone) { Kill(_sites[c]); _sites.Remove(c); }
+            _builtSiteCount = count;
+            DriveSites();
+        }
+
+        Site MakeSite(Entity cell)
+        {
+            if (_art == null) return null;
+            var holder = new GameObject($"WallCellSite_{cell.Index}");
+            holder.transform.SetParent(transform, false);
+            var art = WallModuleArt.Instantiate(_art, holder.transform, "Art");
+            if (art == null) { Destroy(holder); return null; }
+            WallModuleArt.ApplyOwnerColor(art, OwnerColor());
+            var seq = art.AddComponent<BuildingConstructionSequence>();
+            seq.Build();
+            if (!seq.HasSteps) { Destroy(seq); seq = null; }
+            return new Site { Holder = holder, Art = art, Seq = seq, BuiltFrom = _art };
+        }
+
+        /// <summary>On the cell's spot, on the ground, along the curve.</summary>
+        void Place(Site site, Vector3 at, int index)
+        {
+            var h = site.Holder.transform;
+            at.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(at.x, at.z);
+            Quaternion rot = h.rotation;
+            if (_cum != null && _curve.Count >= 2 && index < _arcs.Count)
+            {
+                TheWaningBorder.Entities.AlanthorWall.SampleCurve(_curve, _cum, _arcs[index], out float3 tan);
+                var f = new Vector3(tan.x, 0f, tan.z);
+                if (f.sqrMagnitude > 1e-6f) rot = Quaternion.LookRotation(f.normalized, Vector3.up);
+            }
+            h.SetPositionAndRotation(at, rot);
+            // The root carries the segment's scale; a site is drawn at 1.
+            var ls = transform.lossyScale;
+            h.localScale = new Vector3(1f / Mathf.Max(ls.x, 1e-4f), 1f / Mathf.Max(ls.y, 1e-4f), 1f / Mathf.Max(ls.z, 1e-4f));
+        }
+
+        /// <summary>Every frame: each site shows its cell's own progress.</summary>
+        void DriveSites()
+        {
+            if (_sites.Count == 0) return;
+            foreach (var kv in _sites)
+            {
+                var site = kv.Value;
+                if (site.Holder == null || !_em.Exists(kv.Key)) continue;
+                if (!_em.HasComponent<UnderConstruction>(kv.Key))
+                {
+                    // Finished: whole until the next rebuild hands it to the bake.
+                    if (site.Seq != null) { site.Seq.Complete(); site.Seq = null; }
+                    continue;
+                }
+                var uc = _em.GetComponentData<UnderConstruction>(kv.Key);
+                float ratio = uc.Total > 0f ? Mathf.Clamp01(uc.Progress / uc.Total) : 1f;
+                if (site.Seq != null) site.Seq.Apply(ratio);
+                else
+                {
+                    // No authored groups: the module rises as a whole.
+                    site.Art.SetActive(ratio > 0f);
+                    var t = site.Art.transform;
+                    var p = t.localPosition;
+                    var baseY = site.BuiltFrom.Normalise.GetColumn(3).y;
+                    t.localPosition = new Vector3(p.x, baseY - site.BuiltFrom.Height * (1f - ratio), p.z);
+                }
+            }
+        }
+
+        static void Kill(Site site)
+        {
+            if (site?.Holder != null) Destroy(site.Holder);
         }
 
         void OnDestroy()
         {
+            foreach (var kv in _sites) Kill(kv.Value);
+            _sites.Clear();
             if (_mesh != null) Destroy(_mesh);
             if (_waveOld != null) Destroy(_waveOld);
         }

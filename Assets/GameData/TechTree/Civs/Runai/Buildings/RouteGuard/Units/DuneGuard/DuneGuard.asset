@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_DuneGuard
   displayName: Dune Guard
   unitClass: human_melee
+  description: "Runai line infantry. Strong against siege engines."
   hp: 140
   speed: 5.8
   trainingTime: 18

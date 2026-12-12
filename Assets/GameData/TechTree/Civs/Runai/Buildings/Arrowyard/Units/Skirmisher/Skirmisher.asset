@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_Skirmisher
   displayName: Skirmisher
   unitClass: human_ranged
+  description: "Light javelin thrower. Strong against infantry; weak to cavalry."
   hp: 95
   speed: 6.2
   trainingTime: 18

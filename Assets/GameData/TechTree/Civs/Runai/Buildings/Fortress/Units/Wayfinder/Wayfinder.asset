@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_Wayfinder
   displayName: The Wayfinder
   unitClass: human_cavalry
+  description: "The Runai hero, a heavy rider who levels up from kills. Wayfinding, Mirage, Caravan of Swords, The Call; Exodus at level 10."
   hp: 700
   speed: 7.2
   trainingTime: 45

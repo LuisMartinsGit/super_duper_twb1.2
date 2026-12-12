@@ -1424,8 +1424,9 @@ namespace TheWaningBorder.Core.Commands
                 5 => TheWaningBorder.Data.BuildCosts.Get("Alanthor_TrebuchetEmplacement"),
                 _ => default,
             };
-            // The wall lock: no piece changes while a wall level researches.
-            if (WallsLockedForUpgrade(em, em.GetComponentData<FactionTag>(wall).Value))
+            // The wall lock: the piece running the wall-level research does
+            // not change under it (2026-12-08: only that piece).
+            if (WallPieceLockedForUpgrade(em, wall))
                 return false;
             if (upgradeType == 3 && !TheWaningBorder.Entities.AlanthorWall.CanConvertInstanceToHub(em, wall))
                 return false;
@@ -1454,18 +1455,32 @@ namespace TheWaningBorder.Core.Commands
         }
 
         /// <summary>
-        /// THE WALL LOCK, as the executors apply it: true while a wall level
-        /// (Battlements / Shielded Ramparts) is queued or researching anywhere
-        /// for <paramref name="faction"/>. Every wall-changing executor —
-        /// tower / hub / emplacement conversion, gate conversion, extending
-        /// from a standing hub, a drawn wall that attaches to a standing hub
-        /// or cell — refuses on it BEFORE its spend, so a stale panel or a
-        /// command already in flight cannot slip through, and every peer
-        /// refuses identically. Cancelling the research lifts it.
+        /// True while a wall level (Battlements / Shielded Ramparts) is queued
+        /// or researching anywhere for <paramref name="faction"/>. Since
+        /// 2026-12-08 this no longer locks the faction's walls; see
+        /// WallPieceLockedForUpgrade for what it still locks.
         /// docs/Design/Age_1_Alanthor.md § The four wall levels
         /// </summary>
         public static bool WallsLockedForUpgrade(EntityManager em, Faction faction)
             => TheWaningBorder.Entities.WallTiers.LevelResearchActive(em, faction);
+
+        /// <summary>
+        /// THE WALL LOCK (2026-12-08): only the wall piece whose queue holds a
+        /// wall-level research is locked; it is not converted (tower, gate,
+        /// hub, emplacement) while it researches. Every other piece converts
+        /// freely, and new walls may be drawn from or onto any hub, during
+        /// the research; whatever stands when it lands is re-clad with the
+        /// rest. Executors refuse on this BEFORE their spend, identically on
+        /// every peer. Until 2026-12-08 one research locked every wall piece.
+        /// docs/Design/Age_1_Alanthor.md § The four wall levels
+        /// </summary>
+        public static bool WallPieceLockedForUpgrade(EntityManager em, Entity piece)
+        {
+            if (piece == Entity.Null || !em.Exists(piece) || !em.HasComponent<FactionTag>(piece)) return false;
+            return TheWaningBorder.Entities.WallTiers.TryGetLevelResearch(
+                       em, em.GetComponentData<FactionTag>(piece).Value, out var host, out _, out _)
+                   && host == piece;
+        }
 
         /// <summary>
         /// Fiendstone Keep wing construction with the cost charged in the

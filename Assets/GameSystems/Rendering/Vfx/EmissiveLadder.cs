@@ -29,6 +29,14 @@ namespace TheWaningBorder.Rendering
         /// to be found by its light alone.</summary>
         public static readonly Color Shardroot = Hdr(0xA8F4FF, 6.0f);
 
+        /// <summary>The Fortress's six floating crystals — a deeper blue than
+        /// raw veilstone (worked stone, not the outcrop), never the player
+        /// colour. Their fire takes the same blue.</summary>
+        public static readonly Color FortressCrystal = Hdr(0x2F7BFF, 1.4f);
+
+        /// <summary>The white-blue heart inside each Fortress crystal.</summary>
+        public static readonly Color FortressCrystalCore = Hdr(0xA6D2FF, 4.0f);
+
         /// <summary>The Sanctum landmark's crystals — pale white-gold: sanctity,
         /// never veilstone (cyan) nor the curse (purple), and whiter than the
         /// orange windows so it does not read as a building.</summary>

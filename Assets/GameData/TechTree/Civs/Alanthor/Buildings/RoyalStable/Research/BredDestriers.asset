@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bred Destriers
   role: Military
   effect: 
-  desc: "+0.24 m/s movement speed for every rider."
+  desc: "+0.24 m/s speed for every rider."
   researchAt: Alanthor_RoyalStable
   minBuildingLevel: 2
   researchTime: 40

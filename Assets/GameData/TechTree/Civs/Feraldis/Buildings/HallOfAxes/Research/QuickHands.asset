@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Quick Hands
   role: Military
   effect: 
-  desc: Hall of Axes units throw faster.
+  desc: "Archers, Axe Throwers and Firethrowers attack 15% faster."
   researchAt: Feraldis_HallOfAxes
   minBuildingLevel: 2
   researchTime: 45

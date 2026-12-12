@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Spearman
   displayName: Militia
   unitClass: human_melee
+  description: "A levy with a spear, the only soldier of Age 0. Good against cavalry. Becomes your culture's spearman at age-up."
   hp: 90
   speed: 4
   trainingTime: 15.4

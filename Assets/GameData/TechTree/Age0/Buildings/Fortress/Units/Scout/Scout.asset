@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Scout
   displayName: Scout
   unitClass: human_scout
+  description: "Fast and far-sighted: explores and keeps watch. Unarmed until you research Armed Scouts."
   hp: 60
   speed: 5
   trainingTime: 18.2

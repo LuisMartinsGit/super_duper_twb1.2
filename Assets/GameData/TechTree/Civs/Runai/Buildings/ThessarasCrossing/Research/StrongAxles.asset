@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Strong Axles I
   role: Economy
   effect: 
-  desc: "Caravan durability: caravans are tougher."
+  desc: "Caravans gain 40% health."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 35

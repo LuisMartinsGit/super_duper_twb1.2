@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Blood-Burners
   role: Military
   effect: 
-  desc: "Cavalry gain the Blood-Burners active: a speed burst during which they can still attack."
+  desc: "Cavalry gain Blood-Burners: a short speed burst during which they can still attack."
   researchAt: Feraldis_Pasture
   minBuildingLevel: 2
   researchTime: 45

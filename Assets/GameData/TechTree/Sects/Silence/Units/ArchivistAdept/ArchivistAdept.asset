@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_ArchivistAdept
   displayName: Archivist Adept
   unitClass: magic
+  description: "Silence sect caster. Dispel: strips every buff and debuff from a target."
   hp: 310
   speed: 5
   trainingTime: 21

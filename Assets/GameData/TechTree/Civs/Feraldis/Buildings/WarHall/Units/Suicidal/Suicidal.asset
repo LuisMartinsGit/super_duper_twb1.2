@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_Suicidal
   displayName: Suicidal
   unitClass: human_melee
+  description: "A tough runner with no weapon: explodes when it reaches enemies or is killed, leaving a large blood pool for your army."
   hp: 220
   speed: 6.5
   trainingTime: 8.4

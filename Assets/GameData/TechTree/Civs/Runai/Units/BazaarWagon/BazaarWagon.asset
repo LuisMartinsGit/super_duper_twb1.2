@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_BazaarWagon
   displayName: Bazaar Wagon
   unitClass: economy
+  description: "The packed form of the retired Thessara's Bazaar. No longer used."
   hp: 600
   speed: 3
   trainingTime: 0

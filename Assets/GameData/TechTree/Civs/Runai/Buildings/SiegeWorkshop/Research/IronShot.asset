@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Shot
   role: Military
   effect: 
-  desc: "Munition tier 1: +10% damage."
+  desc: "Siege engines deal 10% more damage."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 1
   researchTime: 40

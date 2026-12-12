@@ -735,7 +735,7 @@ namespace TheWaningBorder.UI.Ingame
                 return BuildCommandHelper.IsValidBuildPosition(_em, p,
                         BuildCommandHelper.GetBuildingSize(WallHubId), WallHubId)
                     && MeetsTerritoryRequirement(fac, p, WallHubId);
-            });
+            }, WallHubId);
             // The whole length must be clear — buildings, obstacles, other
             // walls, impassable ground — not just the hub spots. Where the
             // stroke joins a standing hub or cell it may touch that wall.
@@ -786,17 +786,6 @@ namespace TheWaningBorder.UI.Ingame
             if (!tool.AllHubsValid)
             {
                 PlayerNotificationSystem.NotifyError(Loc.T("Wall crosses ground you cannot build on"));
-                CancelPlacementPreviewOnly();
-                return;
-            }
-            // The executor refuses a wall that attaches to a standing hub or
-            // cell while a wall level researches; say so instead of letting
-            // the order vanish.
-            bool touchesStanding = _drawStartHub != Entity.Null || _drawStartCell != Entity.Null
-                || endHub != Entity.Null || endCell != Entity.Null;
-            if (touchesStanding && CommandRouter.WallsLockedForUpgrade(_em, fac))
-            {
-                PlayerNotificationSystem.NotifyError(Loc.T("Walls are being upgraded"));
                 CancelPlacementPreviewOnly();
                 return;
             }

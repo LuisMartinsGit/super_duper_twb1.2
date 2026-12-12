@@ -508,6 +508,45 @@ namespace TheWaningBorder.Entities
         }
 
         /// <summary>
+        /// Build <paramref name="pieces"/> ONE AT A TIME, in the order given
+        /// (2026-12-08, developer: "builds one segment at a time; once the
+        /// first segment is 1/3rd done, start the next; second hub is last"):
+        /// each fresh self-building piece starts when the one before it is a
+        /// third done, and keeps its own build time. Pieces already building,
+        /// built, or not self-building are skipped and do not hold up the
+        /// line. Sim code — runs identically on every peer.
+        /// </summary>
+        public static void ChainConstruction(EntityManager em, System.Collections.Generic.IReadOnlyList<Entity> pieces)
+        {
+            float start = 0f;
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                var e = pieces[i];
+                if (e == Entity.Null || !em.Exists(e)) continue;
+                if (!em.HasComponent<UnderConstruction>(e) || !em.HasComponent<AutoConstructTag>(e)) continue;
+                var uc = em.GetComponentData<UnderConstruction>(e);
+                if (uc.Progress > 0f) continue;
+                // Already in the line (a second call on a longer list): the
+                // line continues from it, so calling again is harmless.
+                if (em.HasComponent<WallBuildDelay>(e))
+                {
+                    start = em.GetComponentData<WallBuildDelay>(e).Remaining + uc.Total / 3f;
+                    continue;
+                }
+                if (start > 0f) em.AddComponentData(e, new WallBuildDelay { Remaining = start });
+                start += uc.Total / 3f;
+            }
+        }
+
+        /// <summary>A segment's cells in order along it (from its first hub).</summary>
+        public static void AppendCells(EntityManager em, Entity segment, System.Collections.Generic.List<Entity> into)
+        {
+            if (segment == Entity.Null || !em.Exists(segment) || !em.HasBuffer<WallInstanceRef>(segment)) return;
+            var buf = em.GetBuffer<WallInstanceRef>(segment);
+            for (int i = 0; i < buf.Length; i++) into.Add(buf[i].Instance);
+        }
+
+        /// <summary>
         /// A segment whose modules follow a DRAWN curve instead of the chord
         /// between its hubs (docs/Design/Age_1_Alanthor.md § Drawing walls).
         /// <paramref name="path"/> runs from hub A's centre to hub B's centre;
@@ -1110,6 +1149,8 @@ namespace TheWaningBorder.Entities
                         em.SetComponentData(inst, new Health { Value = 1, Max = hp.Max });
                     }
                 }
+                // Out from the hub, one cell at a time.
+                ChainConstruction(em, made);
             }
             return true;
         }

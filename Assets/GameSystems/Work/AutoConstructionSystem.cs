@@ -64,7 +64,19 @@ namespace TheWaningBorder.Work
                 if (IsDead(em, site)) continue;
 
                 var uc = em.GetComponentData<UnderConstruction>(site);
-                uc.Progress += dt;
+                // A wall piece waiting its turn in the build line
+                // (WallBuildDelay, AlanthorWall.ChainConstruction): count the
+                // wait down; any time left over this tick goes to the build.
+                float step = dt;
+                if (em.HasComponent<WallBuildDelay>(site))
+                {
+                    var wait = em.GetComponentData<WallBuildDelay>(site);
+                    wait.Remaining -= dt;
+                    if (wait.Remaining > 0f) { em.SetComponentData(site, wait); continue; }
+                    step = -wait.Remaining;
+                    em.RemoveComponent<WallBuildDelay>(site);
+                }
+                uc.Progress += step;
 
                 if (uc.Progress >= uc.Total)
                 {

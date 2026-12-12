@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shield Wall
   role: Military
   effect: 
-  desc: "Spearman skill: the first incoming attack while he stands still is reduced by 30%; recharges after 3 s."
+  desc: "Spearman skill: the first blow he takes while standing still is cut by 30%. It rearms after a moment standing still."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 30

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_SiegeCaravan
   displayName: Siege Caravan
   unitClass: machinery_siege
+  description: "Slow long-range engine that tears down buildings. Needs an escort."
   hp: 260
   speed: 3
   trainingTime: 45

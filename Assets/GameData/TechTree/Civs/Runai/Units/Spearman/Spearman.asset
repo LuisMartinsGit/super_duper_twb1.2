@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Spearman
   m_EditorClassIdentifier: 
   id: Runai_Spearman
-  displayName: Runai_Spearman
+  displayName: "Runai Spearman"
   unitClass: human_melee
+  description: "Old Runai spearman, no longer trained. Strong against cavalry."
   hp: 130
   speed: 5.6
   trainingTime: 18.9

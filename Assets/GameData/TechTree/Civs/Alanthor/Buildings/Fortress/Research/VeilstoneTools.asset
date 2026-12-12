@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Tools
   role: Economy
   effect: 
-  desc: "Tool tier 3 \u2014 Alanthor. Workers raise structures 50 percent faster."
+  desc: "Workers build 50% faster."
   researchAt: Fortress
   minBuildingLevel: 3
   researchTime: 45

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_Trebuchet
   displayName: Trebuchet
   unitClass: machinery_siege
+  description: "The longest-ranged engine: batters buildings from far away. Cannot hit anything close."
   hp: 300
   speed: 2.4
   trainingTime: 120

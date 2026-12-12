@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Scaling Hooks
   role: Military
   effect: 
-  desc: "Runai infantry climb onto an enemy wall's rampart anywhere along it."
+  desc: "Your infantry climb onto an enemy wall's rampart anywhere along it and fight on top or drop inside."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 50

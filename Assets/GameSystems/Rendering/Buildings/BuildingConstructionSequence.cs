@@ -113,6 +113,38 @@ namespace TheWaningBorder.Rendering
 
         public bool HasSteps => _steps.Count > 0;
 
+        /// <summary>
+        /// True while this sequence still owns <paramref name="r"/>'s look: the
+        /// renderer is in a step that has not finished (pending, or wearing the
+        /// step's own wave materials). Another effect must leave it alone, or
+        /// the two capture each other's temporary materials as "originals" and
+        /// hand them back after they were destroyed: a magenta building
+        /// (2026-12-08, a wall upgraded while a piece was being built).
+        /// BuildingDissolveTransition asks this.
+        /// </summary>
+        public bool Controls(Renderer r)
+        {
+            if (r == null) return false;
+            for (int i = 0; i < _steps.Count; i++)
+            {
+                var s = _steps[i];
+                if (s.State == State.Done) continue;
+                for (int j = 0; j < s.Renderers.Length; j++)
+                    if (s.Renderers[j] == r) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Does an unfinished construction sequence above
+        /// <paramref name="r"/> own its look? (See <see cref="Controls"/>.)</summary>
+        public static bool UnderConstruction(Renderer r)
+        {
+            if (r == null) return false;
+            foreach (var seq in r.GetComponentsInParent<BuildingConstructionSequence>(true))
+                if (seq.Controls(r)) return true;
+            return false;
+        }
+
         // ═════════════════════════════════════════════════════════════════
         // Reading the prefab
         // ═════════════════════════════════════════════════════════════════

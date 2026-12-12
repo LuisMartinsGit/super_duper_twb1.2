@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: VaultOfAlmierra
   displayName: "Vault of Almi\xE9rra"
-  role: Banking (four bars of income bonus)
-  description: "The Alanthor landmark. Four bars of paid-in resources: a full bar
-    raises the income of the resource it boosts. Withdrawing returns everything and
-    empties every bar."
+  role: "Alanthor landmark - a bank of income bars"
+  description: "The Alanthor age-up landmark, one per player and one of your keystones. Pay resources into its bars; each full bar pays its own income every minute. The Coffers open more bars."
   hp: 3000
   armorType: structure_human
   defense:

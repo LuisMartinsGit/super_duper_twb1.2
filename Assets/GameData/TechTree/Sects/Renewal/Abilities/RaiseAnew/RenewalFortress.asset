@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: RenewalFortress
   m_EditorClassIdentifier: 
   id: Renewal_Fortress
-  displayName: Renewal Fortress
-  role: Raise Anew III - a permanent keep that anchors a position
-  description: 
+  displayName: "Fortified Keep"
+  role: "Fortify III: a permanent keep raised by a Fortitude power"
+  description: "Raised complete by Fortify at level III; stands until destroyed. The toughest of the three, it shoots two enemies at once."
   hp: 3600
   armorType: structure_human
   defense:

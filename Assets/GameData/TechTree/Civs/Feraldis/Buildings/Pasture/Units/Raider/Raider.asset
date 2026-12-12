@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_Raider
   displayName: Raider
   unitClass: human_cavalry
+  description: "Fast light cavalry. Its strikes leave enemy buildings burning; best at raiding undefended economies."
   hp: 110
   speed: 7.5
   trainingTime: 7

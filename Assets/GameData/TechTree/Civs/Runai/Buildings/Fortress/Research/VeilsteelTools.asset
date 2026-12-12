@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Tools
   role: Economy
   effect: 
-  desc: "Tool tier 4 - Runai. Workers build faster still."
+  desc: "Workers build faster still."
   researchAt: Fortress
   minBuildingLevel: 3
   researchTime: 60

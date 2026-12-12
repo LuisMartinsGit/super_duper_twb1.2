@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_Pasture
   displayName: Rig Yard
-  role: Feraldis cavalry - Raider at L1, War Chariot at L2
-  description: Feraldis cavalry house. There is no Royal Stable analogue for Feraldis;
-    all cavalry trains here.
+  role: "Cavalry trainer: Raiders and War Chariots"
+  description: "All Feraldis cavalry trains here: fast Raiders that set buildings burning and War Chariots that mow down infantry. Researches cavalry weapons, Bloodrites and Blood-Burners."
   hp: 900
   armorType: structure_human
   defense:

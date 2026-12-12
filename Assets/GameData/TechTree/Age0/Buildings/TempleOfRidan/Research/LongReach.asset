@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Long Reach
   role: Religion
   effect:
-  desc: "Litharchs heal from further away."
+  desc: "Litharchs heal from 2 m farther away."
   researchAt: TempleOfRidan
   minBuildingLevel: 2
   researchTime: 40

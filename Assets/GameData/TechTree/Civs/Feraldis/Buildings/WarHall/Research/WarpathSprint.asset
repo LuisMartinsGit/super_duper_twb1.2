@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Warpath Sprint
   role: Military
   effect: 
-  desc: Feraldis infantry out of combat for a few seconds run faster.
+  desc: "Feraldis infantry run 20% faster after 3 s out of combat."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 40

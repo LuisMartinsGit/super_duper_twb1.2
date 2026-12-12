@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Prosperity_BountyWard
   displayName: Bounty Ward
-  role: Bounty Ward - a one-cell ward a Litharch of Prosperity plants; an allied unit that dies in its circle pays back part of its price (SectWardSystem.asset, the card's Radius)
-  description: 
+  role: "Prosperity Litharch ward; allied units that die near it repay you"
+  description: "Planted by a Litharch who serves Prosperity. An allied unit that dies in its circle pays its owner back 30% of its price. Breaks at one blow; up to 4 per team."
   hp: 1
   armorType: structure_human
   defense:

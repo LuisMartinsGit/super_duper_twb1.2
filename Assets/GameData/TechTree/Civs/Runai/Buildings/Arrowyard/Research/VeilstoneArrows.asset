@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone-Tipped Javelins
   role: Military
   effect: 
-  desc: "Ranged weapon tier 2: +18% damage."
+  desc: "Arrowyard units deal 18% more damage."
   researchAt: Runai_Arrowyard
   minBuildingLevel: 2
   researchTime: 50

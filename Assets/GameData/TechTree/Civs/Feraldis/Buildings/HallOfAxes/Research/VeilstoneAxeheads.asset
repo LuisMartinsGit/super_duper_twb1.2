@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Axeheads
   role: Military
   effect: 
-  desc: "Thrown weapon tier 2: ranged units deal +15% damage."
+  desc: "Ranged units deal a further +15% damage."
   researchAt: Feraldis_HallOfAxes
   minBuildingLevel: 2
   researchTime: 50

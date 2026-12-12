@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_TradeHub
   displayName: Runai Trade Hub
-  role: Trade bonus / Caravan spawn
-  description: 
+  role: "Retired - can no longer be built"
+  description: "An old Runai trade hub that sent out caravans. Retired: caravans now come from Trading Posts and Mines."
   hp: 60
   armorType: structure_human
   defense:

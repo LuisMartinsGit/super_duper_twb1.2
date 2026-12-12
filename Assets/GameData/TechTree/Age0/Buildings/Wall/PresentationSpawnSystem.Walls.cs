@@ -502,6 +502,21 @@ public partial class PresentationSpawnSystem
         var hubGo = WallModuleArt.Instantiate(hubArt, root.transform, "Hub");
         if (hubGo != null)
         {
+            // A hub UNDER CONSTRUCTION plays its prefab's authored build
+            // ("N [effect] - name" groups) over its own progress; the view
+            // sync drives it through BuildingRiseData (2026-12-08). Art
+            // without groups keeps the plain sink.
+            if (_em.HasComponent<UnderConstruction>(entity))
+            {
+                var seq = hubGo.AddComponent<BuildingConstructionSequence>();
+                var rise = root.AddComponent<BuildingRiseData>();
+                if (rise.UseSequence(seq))
+                {
+                    var uc = _em.GetComponentData<UnderConstruction>(entity);
+                    seq.Apply(uc.Total > 0f ? Mathf.Clamp01(uc.Progress / uc.Total) : 1f);
+                }
+                else { Object.Destroy(rise); Object.Destroy(seq); }
+            }
             ApplyWallOwnerColor(hubGo, entity);
             float top = Mathf.Max(2f, hubArt.Height);
             var hubCol = root.AddComponent<BoxCollider>();
@@ -582,16 +597,17 @@ public partial class PresentationSpawnSystem
         if (_em.HasComponent<WallGateSpan>(entity))
             span = Mathf.Max(ModuleLen, _em.GetComponentData<WallGateSpan>(entity).Metres);
 
-        // Authored gatehouse art wins, at the curtain's scale for the same
-        // reason the hub is (see CreateProceduralWallHub).
-        // Every gatehouse is FITTED to the span (2026-10-11): the curtain's
-        // swept mesh leaves exactly WallGateSpan open for it (WallOpenings),
-        // so a gatehouse drawn at any other length showed a sliver of
-        // missing wall at each side. The timber gate used to keep the
-        // curtain's scale, and was the one that did.
+        // Authored gatehouse art wins, at the CURTAIN's scale like every
+        // other wall piece (2026-12-08). Fitting it to the 9 m span drew the
+        // stone gatehouse at 0.47 against the set's 0.60 — visibly smaller
+        // than the hubs either side. The curtain now opens as wide as the
+        // gatehouse's body instead (WallCurveVisual.OpenHalfOf, from
+        // WallModuleArt.BodyHalfLength), so it still meets the wall edge to
+        // edge, which is what the 2026-10-11 fit was for.
         byte gateTier = WallArtTierOf(entity, out byte gateCulture);
         var gateArt = WallModuleArt.ForTier(WallModuleArt.WallPart.Gate, gateTier,
             span, orientAlongZ: true,
+            explicitScale: WallArtScale(gateTier, gateCulture),
             culture: gateCulture);
         if (WallModuleArt.Instantiate(gateArt, root.transform, "Gatehouse") != null)
         {
@@ -610,7 +626,7 @@ public partial class PresentationSpawnSystem
             // Colliders on the flanks only, so a click never blocks the
             // passage — the same rule the procedural gatehouse follows.
             float top = Mathf.Max(3f, gateArt.Height);
-            float third = span / 3f;
+            float third = Mathf.Max(span, gateArt.BodyHalfLength * 2f) / 3f;
             for (int side = -1; side <= 1; side += 2)
             {
                 var jc = new GameObject(side < 0 ? "ColL" : "ColR");

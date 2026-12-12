@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_GreatForge
   displayName: Great Forge
-  role: "The Feraldis industrial heart \u2014 bays turn slaves, veilstone and iron
-    into veilstone and iron."
-  description: 
+  role: "Bays turn slaves and iron into veilstone, and veilstone into iron"
+  description: "One per faction. Buy up to four bays, each running one recipe: Soulforge (slaves to veilstone), Smelt (iron to veilstone) or Arms Export (veilstone to iron). Slaves crewing it speed every bay."
   hp: 1800
   armorType: structure_human
   defense:

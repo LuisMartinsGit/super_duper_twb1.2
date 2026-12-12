@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: FiendstoneKeep
   displayName: Fiendstone Keep
-  role: Fortified training + supply (Age 0 choice)
-  description: Fortified keep and one of the three Age 0 choice buildings. Trains
-    non-religious, non-siege military faster than normal, generates modest Supplies,
-    and fires arrow volleys at attackers (Feraldis +50% HP, Alanthor -50%).
+  role: "Feraldis landmark - ages your faction into Feraldis"
+  description: "The Feraldis age-up landmark, one per player and one of your keystones. A fortified keep that shoots volleys at attackers; its research adds targets, a ballista bolt and a trebuchet shot."
   hp: 3000
   armorType: structure_human
   defense:

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Market Rights
   role: Economy
   effect: 
-  desc: "Waystations become markets: a shorter, safer, poorer sale."
+  desc: "Waystations become markets: a shorter, safer trip that pays less than a Fortress."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 45

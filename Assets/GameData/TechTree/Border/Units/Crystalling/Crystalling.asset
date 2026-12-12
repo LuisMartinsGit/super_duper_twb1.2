@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Crystalling
   displayName: Crystalling
   unitClass: magic
+  description: "A small curse creature that comes in swarms."
   hp: 35
   speed: 5.5
   trainingTime: 8

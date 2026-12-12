@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_EscortGuard
   displayName: Escort Guard
   unitClass: human_melee
+  description: "Melee guard that rides with a caravan and fights what threatens it. Joins the army during The Call."
   hp: 130
   speed: 6.4
   trainingTime: 0

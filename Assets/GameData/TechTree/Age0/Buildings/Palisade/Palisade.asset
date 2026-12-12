@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Palisade
   displayName: Palisade
-  role: "A timber fence every culture can draw in Age 0 \u2014 Feraldis keep it for
-    the whole game"
-  description: 
+  role: "Timber wall every culture can draw from Age 0"
+  description: "Drawn hub to hub; you pay per hub and per 3 m section. Sections can become gates. Only siege engines can break it."
   hp: 600
   armorType: structure_human
   defense:

@@ -231,7 +231,7 @@ namespace TheWaningBorder.UI.Ingame
                 Id = "EnshrineShardroot",
                 Label = Loc.T("Enshrine"),
                 Tooltip = "<b>" + Loc.T("Enshrine the Shardroot") + "</b>\n"
-                          + Loc.T("Carry it to your nearest Temple of Ridan and enshrine it there: "
+                          + Loc.T("The bearer carries it to your Temple of Ridan and enshrines it there: "
                                   + "every unit of yours is empowered and the ascension countdown begins. "
                                   + "Or right-click your Temple with the bearer selected.")
                           + "\n" + Loc.T("Cost: "),

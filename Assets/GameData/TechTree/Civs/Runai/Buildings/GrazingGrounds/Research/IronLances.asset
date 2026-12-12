@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Lances
   role: Military
   effect: 
-  desc: "Mounted weapon tier 1: +10% damage."
+  desc: "Grazing Grounds units deal 10% more damage."
   researchAt: Runai_GrazingGrounds
   minBuildingLevel: 1
   researchTime: 40

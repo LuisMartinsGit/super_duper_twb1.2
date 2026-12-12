@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Tinker
   displayName: Tinker
   unitClass: economy
+  description: "Sect field engineer: builds and repairs, but cannot fight. Not trained in this build."
   hp: 80
   speed: 3.2
   trainingTime: 21

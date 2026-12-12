@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Antiquity_CelestarLookout
   displayName: Celestar Lookout
-  role: Celestar Lookout - a one-cell ward a Litharch of Antiquity plants; each pulse it may reveal hostile units in the territories bordering its own (SectWardSystem.asset)
-  description: 
+  role: "Antiquity Litharch ward; spots enemies in neighbouring territories"
+  description: "Planted by a Litharch who serves Antiquity. Every 2s each enemy unit in a territory bordering its own has a 10% chance to be revealed to you. Breaks at one blow; up to 4 per team."
   hp: 1
   armorType: structure_human
   defense:

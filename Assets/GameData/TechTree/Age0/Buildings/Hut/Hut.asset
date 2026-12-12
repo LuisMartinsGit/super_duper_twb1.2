@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Hut
   displayName: Hut
-  role: Provides population
-  description: Population housing for Age 0 (the 'House'). Each one raises the population
-    cap. Its post-age-up behavior splits per culture.
+  role: "Housing - raises your population cap"
+  description: "Each one raises your population cap. For Alanthor it becomes the House, whose levels house more."
   hp: 1000
   armorType: structure_human
   defense:

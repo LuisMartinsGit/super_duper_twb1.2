@@ -29,6 +29,7 @@ namespace TheWaningBorder.Core.Localization
             AddSects(t);
             AddTutorial(t);
             AddData(t);
+            AddContent(t);   // last: the 2026-12 copy pass overrides older entries
             return t;
         }
     }

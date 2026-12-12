@@ -43,6 +43,7 @@
 // the Age-0 slots show). Other cultures fall back to the panel's generic
 // layout (units in row 0, research from row 1) - on the same 4 x 4 grid.
 
+using TheWaningBorder.Core.Localization;
 using System.Collections.Generic;
 using Unity.Entities;
 using TheWaningBorder.Core;
@@ -308,7 +309,11 @@ namespace TheWaningBorder.UI.Data
             if (TechCatalog.TryGetUnit(slot.Id, out var unit))
             {
                 name = EntityInfoExtractor.UnitNameFor(slot.Id, GetFactionCulture(em, faction));
-                effect = unit.unitClass;
+                string cls = EntityActionExtractor.UnitClassLabel(unit);
+                effect = string.IsNullOrEmpty(unit.description)
+                    ? Loc.T(cls ?? "")
+                    : (cls != null ? "<color=#b0a890>" + Loc.T(cls) + "</color>\n" : "")
+                      + Loc.T(unit.description);
                 // The real duration this building will charge, not the SO
                 // base — same fix as the roster tooltip in
                 // EntityExtractors.Training. Conscription, the building's
@@ -324,7 +329,8 @@ namespace TheWaningBorder.UI.Data
                     };
             }
 
-            string req = buildingLevel < slot.MinLevel ? $"Requires Lv {slot.MinLevel}" : null;
+            string req = buildingLevel < slot.MinLevel
+                ? string.Format(Loc.T("Requires Lv {0}"), slot.MinLevel) : null;
             bool locked = req != null;
             bool afford = !locked && FactionEconomy.CanAfford(em, faction, cost);
 
@@ -348,7 +354,8 @@ namespace TheWaningBorder.UI.Data
         {
             TechCatalog.TryGetTechnology(techId, out var tech);
             string name = tech != null ? tech.name : techId;
-            string effect = tech != null ? (tech.desc ?? tech.effect) : "";
+            string effect = tech != null
+                ? Loc.T(string.IsNullOrEmpty(tech.desc) ? tech.effect : tech.desc) : "";
             float time = tech != null ? tech.researchTime : 0f;
             Cost cost = tech != null && tech.cost != null ? new Cost
             {
@@ -359,7 +366,9 @@ namespace TheWaningBorder.UI.Data
             // The SO's gates, in the order a player can act on them.
             string req = null;
             int minLevel = tech != null ? tech.minBuildingLevel : 0;
-            if (buildingLevel < minLevel) req = $"Requires Lv {minLevel}";
+            if (buildingLevel < minLevel)
+                req = string.Format(Loc.T(tech != null && tech.researchAt == "TempleOfRidan"
+                    ? "Requires sect level {0}" : "Requires Lv {0}"), minLevel);
             else if (tech?.prerequisites != null)
             {
                 foreach (var prereq in tech.prerequisites)
@@ -367,7 +376,7 @@ namespace TheWaningBorder.UI.Data
                     if (string.IsNullOrEmpty(prereq)) continue;
                     if (research != null && research.HasResearched(faction, prereq)) continue;
                     TechCatalog.TryGetTechnology(prereq, out var pre);
-                    req = $"Requires {(pre != null ? pre.name : prereq)}";
+                    req = string.Format(Loc.T("Requires {0}"), Loc.T(pre != null ? pre.name : prereq));
                     break;
                 }
             }
@@ -429,10 +438,13 @@ namespace TheWaningBorder.UI.Data
         private static string Tip(string name, string effect, Cost cost, float time, string requirement)
         {
             var sb = new System.Text.StringBuilder(128);
-            sb.Append(name);
+            // Every part through Loc.T: the "\n" + Loc.T("Cost: ") marker is
+            // the one ActionsPanelPrefabBinder.ExpandTooltip splits on, so an
+            // untranslated "Cost: " left the cost icons out in Portuguese.
+            sb.Append("<b>").Append(Loc.T(name)).Append("</b>");
             if (!string.IsNullOrEmpty(effect)) sb.Append('\n').Append(effect);
-            if (time > 0f) sb.Append($"\nTime: {time:0}s");
-            if (!cost.IsZero) sb.Append("\nCost: ");   // icon line rendered by the panel
+            if (time > 0f) sb.Append('\n').Append(string.Format(Loc.T("Time: {0}s"), time.ToString("0")));
+            if (!cost.IsZero) sb.Append("\n" + Loc.T("Cost: "));   // icon line rendered by the panel
             if (!string.IsNullOrEmpty(requirement)) sb.Append('\n').Append(requirement);
             return sb.ToString();
         }

@@ -32,10 +32,10 @@ namespace TheWaningBorder.Economy
         // ─────────────────────────────────────────────────────────────────
         public static string Lore(string sectId) => Loc.T(sectId switch
         {
-            SectConfig.Antiquity   => "The Registry: surveyors, engineers and keepers of the Old Empire's seals, lenses and glow-engines.",
+            SectConfig.Antiquity   => "The Registry: surveyors, engineers and keepers of the Old Empire's seals, lenses and engines.",
             SectConfig.Renewal     => "The Hospices: healers of the poor, whose mending returns a body to the moment before the wound.",
-            SectConfig.Fortitude   => "The Wardens: keepers of walls and watch-fires, whose veilstone stores glow and lets it loose.",
-            SectConfig.Prosperity  => "The Guild: workshops and counting rooms where glow-fed engines make time run faster.",
+            SectConfig.Fortitude   => "The Wardens: keepers of walls and watch-fires, whose stones store time and let it loose.",
+            SectConfig.Prosperity  => "The Guild: workshops and counting rooms where veilstone engines make time run faster.",
             SectConfig.Silence     => "A doctrine of stillness — to stand is to be unkillable.",
             SectConfig.Justice     => "Every wound your soldiers take is debt; their gods collect at sword-point.",
             SectConfig.Veneration  => "Each kill is a hymn. Each hymn makes the next blow strike truer.",
@@ -52,10 +52,10 @@ namespace TheWaningBorder.Economy
         // ─────────────────────────────────────────────────────────────────
         public static string PassiveDescription(string sectId) => Loc.T(sectId switch
         {
-            SectConfig.Antiquity   => "While a Reliquary stands, your sect powers recharge faster.",
+            SectConfig.Antiquity   => "While a Reliquary stands, your sect powers recharge 15% faster.",
             SectConfig.Renewal     => "While a Mending Hall stands, your buildings slowly repair themselves out of combat.",
-            SectConfig.Fortitude   => "While a Stonehold stands, your walls and towers shoot further and harder (Arrow Slits).",
-            SectConfig.Prosperity  => "While a Treasury stands, your extractors earn more.",
+            SectConfig.Fortitude   => "While a Stonehold stands, your walls and towers shoot 20% further and hit 25% harder (Arrow Slits).",
+            SectConfig.Prosperity  => "While a Treasury stands, your extractors earn 15% more.",
             SectConfig.Silence     => "Steadfast Vigil — your units gain armor while holding position.",
             SectConfig.Justice     => "Marked for Sentence — any unit that kills one of yours takes bonus damage from your army.",
             SectConfig.Veneration  => "Fervor — your unit kills grant a stacking damage and attack-rate buff.",
@@ -255,25 +255,25 @@ namespace TheWaningBorder.Economy
             switch (sectId)
             {
                 case SectConfig.Antiquity:
-                    return Loc.T("Reliquary — a study vault for recovered glow artifacts. While it " +
-                           "stands your sect powers recharge faster. One per faction. Trains the " +
+                    return Loc.T("Reliquary — a vault for recovered Old Empire artifacts. While it " +
+                           "stands your sect powers recharge 15% faster. One per player. Trains the " +
                            "Artificer, recruits the Archivist of Hours, researches Cartography.");
                 case SectConfig.Renewal:
-                    return Loc.T("Mending Hall — an open-sided infirmary. Damaged units inside heal; " +
+                    return Loc.T("Mending Hall — an open-sided infirmary. Damaged units standing in it heal; " +
                            "while it stands your buildings repair themselves out of combat. One per " +
-                           "faction. Trains the Scar Guard, recruits the Surgeon, researches Healing Ward.");
+                           "player. Trains the Scar Guard and recruits the Surgeon.");
                 case SectConfig.Fortitude:
-                    return Loc.T("Stonehold — a windowless blockhouse that blocks paths. While it " +
-                           "stands your garrisoned walls and towers gain range and damage. One per " +
-                           "faction. Trains the Sallyguard, recruits the Warden, researches Deep Foundations.");
+                    return Loc.T("Stonehold — a windowless blockhouse. While it " +
+                           "stands your walls and towers shoot 20% further and hit 25% harder. One per " +
+                           "player. Trains the Sallyguard, recruits the Warden, researches Deep Foundations.");
                 case SectConfig.Prosperity:
-                    return Loc.T("Treasury — while it stands your extractors earn more. One per " +
-                           "faction. Trains the Bounty Hunter, recruits the Guildmaster, researches " +
+                    return Loc.T("Treasury — while it stands your extractors earn 15% more. One per " +
+                           "player. Trains the Bounty Hunter, recruits the Guildmaster, researches " +
                            "Charter of Works.");
                 case SectConfig.War:
                     return Loc.T("Muster Yard — a stockade of training posts and armourers' " +
-                           "racks. Every per-battalion upgrade you apply anywhere in the " +
-                           "faction costs 50% less; the discount does not stack. Limit 5. " +
+                           "racks. While it stands your equipment upgrades cost 50% less. " +
+                           "One per player. " +
                            "Trains the Warbreaker, researches Endless Muster.");
             }
 
@@ -363,7 +363,7 @@ namespace TheWaningBorder.Economy
                 SectConfig.Wrath       => "Deeper spite — the bleeding wound deals the killing blow.",
                 _                      => "Deeper devotion improves every lever this sect grants.",
             });
-            return string.Format(Loc.T("At the chapel you can spend RP + resources to upgrade Passive (P), Building (B), Unit bonus (U), and Active power (A) — each I → II → III, scaling effects to 1.5× and 2.0× of the listed Lv I numbers.  {0}"), flavour);
+            return string.Format(Loc.T("This sect sells no research of its own.  {0}"), flavour);
         }
 
         // ─────────────────────────────────────────────────────────────────
@@ -372,18 +372,18 @@ namespace TheWaningBorder.Economy
         // ─────────────────────────────────────────────────────────────────
         public static string SectUnitText(string sectId) => sectId switch
         {
-            SectConfig.Antiquity  => Loc.T("Artificer — long-range anti-armour glow-lance. Stasis Bolt: its target is slowed (move and attack) for a few seconds. Weak to cavalry and fast melee."),
+            SectConfig.Antiquity  => Loc.T("Artificer — long-range marksman. Stasis Bolt: every hit slows its target's movement and attacks for 3s. Weak to cavalry and fast melee."),
             SectConfig.Renewal    => Loc.T("Scar Guard — heavy melee shock. Borrowed Breath: more damage the lower its HP. Weak to ranged focus fire."),
-            SectConfig.Fortitude  => Loc.T("Sallyguard — anti-siege striker. Stored Strike: charges out of combat; the first blow after deals double. Bonus vs siege. Weak to archers."),
+            SectConfig.Fortitude  => Loc.T("Sallyguard — halberdier. Stored Strike: charges out of combat; the first blow after deals double. Weak to archers."),
             SectConfig.Prosperity => Loc.T("Bounty Hunter — fast melee. Every 30 seconds it casts Bounty on one nearby enemy unit weaker than itself: the target takes 60% of its health, and if it dies within 10s you are paid half its cost. Weak to heavy infantry."),
             _ => null,
         };
 
         public static string HeroText(string sectId) => sectId switch
         {
-            SectConfig.Antiquity  => Loc.T("Archivist of Hours — L1 Catalogued: slowed enemies near it take +20% damage. L3 Stamp of Record: one enemy's abilities go on cooldown. L6 Recall: it and nearby allies jump back to where they stood 5s ago."),
-            SectConfig.Renewal    => Loc.T("Surgeon — L1 Cauterize: allies nearby are immune to damage over time. L3 Bloodletting: allies drop to 35% HP and attack 25% faster for 10s. L6 Lancet: one enemy bleeds and cannot be healed for 10s."),
-            SectConfig.Fortitude  => Loc.T("Warden — L1 Drillmaster: Sallyguards nearby charge twice as fast. L3 Sally Forth: allies gain speed and Sallyguards are fully charged. L6 Challenge: enemies nearby, siege included, must attack the Warden for 6s."),
+            SectConfig.Antiquity  => Loc.T("Archivist of Hours — L1 Catalogued: slowed enemies near it take +20% damage. L3 Stamp of Record: one enemy's abilities go on cooldown. L6 Recall: it and nearby allies jump back to where they stood 5s ago. L10 Stop the Hours: every enemy unit on the map is frozen and enemy heroes' abilities go on cooldown."),
+            SectConfig.Renewal    => Loc.T("Surgeon — L1 Cauterize: allies nearby are immune to damage over time. L3 Bloodletting: your units nearby attack faster but take more damage for a time. L6 Lancet: one enemy bleeds and cannot be healed for 10s. L10 The Great Rewind: your whole army is healed and the recently fallen return."),
+            SectConfig.Fortitude  => Loc.T("Warden — L1 Drillmaster: Sallyguards nearby charge twice as fast. L3 Sally Forth: allies gain speed and Sallyguards are fully charged. L6 Challenge: enemies nearby, siege included, must attack the Warden for 6s. L10 The Realm Holds: hostile units on your ground lose most of their health and your buildings cannot be hurt for a time."),
             SectConfig.Prosperity => Loc.T("Guildmaster — L1 Bounty: enemy units in a small aimed circle take 40% of their health, and each that dies within 10s pays you half its cost; the circle grows with his level. L3 Stake: the extractor under him pays 5% more until it takes damage. L6 Liquidate: demolish one of your buildings for half of everything put into it. L10 Windfall: for 40s everything that dies near him, his own side included, pays you 10% of its cost."),
             _ => null,
         };
@@ -395,7 +395,7 @@ namespace TheWaningBorder.Economy
             SectConfig.Antiquity  => Loc.T("Celestar Lookout — now and then reveals enemy units in the territories that border the one it stands in."),
             SectConfig.Renewal    => Loc.T("Healing Ward — slowly heals allied units around it."),
             SectConfig.Fortitude  => Loc.T("Repair Ward — slowly repairs allied buildings around it."),
-            SectConfig.Prosperity => Loc.T("Bounty Ward — an allied unit that dies inside its circle pays back part of its price."),
+            SectConfig.Prosperity => Loc.T("Bounty Ward — an allied unit that dies inside its circle pays its owner back 30% of its price."),
             _ => null,
         };
 
@@ -405,8 +405,8 @@ namespace TheWaningBorder.Economy
             // Renewal's old research (the Healing Ward) is retired: the ward
             // comes with a Litharch's service (WardText, decision 125).
             SectConfig.Renewal    => null,
-            SectConfig.Fortitude  => Loc.T("Deep Foundations — walls, towers and gates cost less and build faster."),
-            SectConfig.Prosperity => Loc.T("Charter of Works — extractors cost less to build and to level up."),
+            SectConfig.Fortitude  => Loc.T("Deep Foundations — walls, gates, towers and the Stonehold cost 20% less and build 30% faster."),
+            SectConfig.Prosperity => Loc.T("Charter of Works — Gatherer's Huts, Mines and Veilstone Mines cost 20% less to build and to level up."),
             _ => null,
         };
 

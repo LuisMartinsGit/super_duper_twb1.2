@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Stone Weapons
   role: Military Offense
   effect: 
-  desc: "+1 damage for every infantryman."
+  desc: "+1 damage for your Militia, Spearmen and Swordsmen."
   researchAt: Barracks
   minBuildingLevel: 0
   researchTime: 30

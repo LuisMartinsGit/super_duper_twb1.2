@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Fortitude_RepairWard
   displayName: Repair Ward
-  role: Repair Ward - a one-cell ward a Litharch of Fortitude plants; it slowly repairs allied buildings around it (SectWardSystem.asset, the card's Radius)
-  description: 
+  role: "Fortitude Litharch ward; repairs allied buildings around it"
+  description: "Planted by a Litharch who serves Fortitude. Every 2s it repairs each damaged, finished allied building in its circle by 4 HP. Breaks at one blow; up to 4 per team."
   hp: 1
   armorType: structure_human
   defense:

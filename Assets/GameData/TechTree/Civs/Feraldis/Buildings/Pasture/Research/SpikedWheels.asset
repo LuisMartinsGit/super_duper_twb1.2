@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Spiked Wheels
   role: Military
   effect: 
-  desc: "War Chariots' bladed wheels hit harder."
+  desc: "War Chariot wheels deal 75% more damage to the infantry they drive through."
   researchAt: Feraldis_Pasture
   minBuildingLevel: 1
   researchTime: 40

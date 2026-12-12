@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bloodrites II (Cavalry)
   role: Military
   effect: 
-  desc: "Blood ladder tier 2: frenzy makes cavalry hit harder and lasts longer after leaving blood."
+  desc: "Frenzied cavalry deal +10% damage, and their frenzy lingers 1 s longer after they leave blood."
   researchAt: Feraldis_Pasture
   minBuildingLevel: 2
   researchTime: 55

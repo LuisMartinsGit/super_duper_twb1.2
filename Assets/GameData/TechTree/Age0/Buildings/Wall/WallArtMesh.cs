@@ -32,6 +32,11 @@ namespace TheWaningBorder.Rendering
         static readonly List<Vector3> _verts = new List<Vector3>();
         static readonly List<Vector3> _norms = new List<Vector3>();
         static readonly List<Vector2> _uvs = new List<Vector2>();
+        // Vertex colours: the wind-driven banner cloth (Synty Foliage) reads
+        // its sway weights from them, so a baked flag must keep them. Pieces
+        // without any get white. Only written when some piece has colours.
+        static readonly List<Color32> _cols = new List<Color32>();
+        static bool _anyCols;
         static readonly List<List<int>> _subs = new List<List<int>>();
         // A module piece's source arrays, read ONCE per (mesh, sub-mesh) —
         // Append used to pull vertices, normals, UVs and triangles out of the
@@ -42,12 +47,14 @@ namespace TheWaningBorder.Rendering
             public Vector3[] Verts;
             public Vector3[] Norms;   // null when the source has none
             public Vector2[] Uvs;     // null when the source has none
+            public Color32[] Cols;    // null when the source has none
             public int[] Tris;
         }
         static readonly Dictionary<(Mesh, int), SourcePiece> _sources = new Dictionary<(Mesh, int), SourcePiece>();
         static readonly List<Vector3> _srcVerts = new List<Vector3>();
         static readonly List<Vector3> _srcNorms = new List<Vector3>();
         static readonly List<Vector2> _srcUvs = new List<Vector2>();
+        static readonly List<Color32> _srcCols = new List<Color32>();
         static readonly List<int> _srcTris = new List<int>();
         // The solid runs between openings (WallOpenings), per rebuild.
         static readonly List<(float a, float b)> _runs = new List<(float a, float b)>();
@@ -59,12 +66,14 @@ namespace TheWaningBorder.Rendering
             mesh.GetVertices(_srcVerts);
             mesh.GetNormals(_srcNorms);
             mesh.GetUVs(0, _srcUvs);
+            mesh.GetColors(_srcCols);
             mesh.GetTriangles(_srcTris, subMesh);
             sp = new SourcePiece
             {
                 Verts = _srcVerts.ToArray(),
                 Norms = _srcNorms.Count == _srcVerts.Count ? _srcNorms.ToArray() : null,
                 Uvs = _srcUvs.Count == _srcVerts.Count ? _srcUvs.ToArray() : null,
+                Cols = _srcCols.Count == _srcVerts.Count ? _srcCols.ToArray() : null,
                 Tris = _srcTris.ToArray(),
             };
             _sources[(mesh, subMesh)] = sp;
@@ -99,7 +108,10 @@ namespace TheWaningBorder.Rendering
             if (s1 - s0 < 0.5f) { s0 = math.max(0f, total * 0.5f - 0.75f); s1 = math.min(total, total * 0.5f + 0.75f); }
             float halfLen = art.Length * 0.5f;
 
-            _verts.Clear(); _norms.Clear(); _uvs.Clear();
+            _verts.Clear(); _norms.Clear(); _uvs.Clear(); _cols.Clear();
+            _anyCols = false;
+            foreach (var piece in art.Pieces)
+                if (piece.Mesh != null && SourceOf(piece.Mesh, piece.SubMesh).Cols != null) { _anyCols = true; break; }
             while (_subs.Count < art.Materials.Count) _subs.Add(new List<int>());
             for (int i = 0; i < _subs.Count; i++) _subs[i].Clear();
 
@@ -147,6 +159,7 @@ namespace TheWaningBorder.Rendering
             mesh.SetVertices(_verts);
             mesh.SetNormals(_norms);
             if (_uvs.Count == _verts.Count) mesh.SetUVs(0, _uvs);
+            if (_anyCols && _cols.Count == _verts.Count) mesh.SetColors(_cols);
             mesh.subMeshCount = art.Materials.Count;
             for (int i = 0; i < art.Materials.Count; i++) mesh.SetTriangles(_subs[i], i);
             mesh.RecalculateBounds();
@@ -205,6 +218,7 @@ namespace TheWaningBorder.Rendering
                 }
                 else _norms.Add(Vector3.up);
                 _uvs.Add(uvs != null ? uvs[i] : Vector2.zero);
+                if (_anyCols) _cols.Add(src.Cols != null ? src.Cols[i] : (Color32)Color.white);
             }
             var srcTris = src.Tris;
             for (int i = 0; i < srcTris.Length; i++) tris.Add(baseIndex + srcTris[i]);
@@ -223,6 +237,7 @@ namespace TheWaningBorder.Rendering
                 _verts.Add(m.MultiplyPoint3x4(verts[i]));
                 _norms.Add(norms != null ? m.MultiplyVector(norms[i]).normalized : Vector3.up);
                 _uvs.Add(uvs != null ? uvs[i] : Vector2.zero);
+                if (_anyCols) _cols.Add(src.Cols != null ? src.Cols[i] : (Color32)Color.white);
             }
             var srcTris = src.Tris;
             for (int i = 0; i < srcTris.Length; i++) tris.Add(baseIndex + srcTris[i]);

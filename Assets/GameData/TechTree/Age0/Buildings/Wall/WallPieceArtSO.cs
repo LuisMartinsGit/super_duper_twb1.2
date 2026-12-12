@@ -1,14 +1,12 @@
 // WallPieceArtSO.cs
-// ONE WALL PIECE AT ONE WALL LEVEL (docs/Design/Art_Direction.md § 13,
-// 2026-10-21). Each lives in its own folder beside its .blend and .fbx, and
-// nothing else:
+// ONE PALISADE PIECE (docs/Design/Art_Direction.md § 13, 2026-10-21). Each
+// lives in its own folder beside its .blend and .fbx, and nothing else:
 //
-//   Civs/Alanthor/Buildings/StoneWall/Lvl<N>/<Piece>/   the Stone Wall, levels 1-3
 //   Age0/Buildings/Palisade/Lvl0/<Piece>/               the palisade, level 0
 //
-// A folder exists only where the piece exists at that level (a Ballista
-// mount from level 2, a Trebuchet from 3, the hub is a tower at 3).
-// WallModuleArt.asset lists every one of these (Waning Border > Art > Bind
+// The stone wall (levels 1-3) no longer uses these: since 2026-12-08 each of
+// its levels is ONE WallLevelDefSO (StoneWall/Wall_Lvl1..3.asset) with a slot
+// per part. WallModuleArt.asset lists these pieces (Waning Border > Art > Bind
 // Building Art fills the list and each SO's prefab from its folder's FBX);
 // WallModuleArt.TierPrefab picks by part and level.
 

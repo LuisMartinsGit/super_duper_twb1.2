@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Sallyguard
   displayName: Sallyguard
   unitClass: melee
+  description: "Sect halberdier. Stored Strike: after resting out of combat, its next blow deals double damage. Weak to archers."
   hp: 405
   speed: 5
   trainingTime: 22

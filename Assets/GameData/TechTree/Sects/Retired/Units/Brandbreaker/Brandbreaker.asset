@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Brandbreaker
   displayName: Brandbreaker
   unitClass: siege
+  description: "Siege-breaker whose War Cry slows nearby enemies. Not trained in this build."
   hp: 150
   speed: 4
   trainingTime: 21

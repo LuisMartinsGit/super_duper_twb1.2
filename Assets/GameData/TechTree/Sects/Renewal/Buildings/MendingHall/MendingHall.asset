@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Sect_MendingHall
   displayName: Mending Hall
-  role: Renewal sect building. Trains the Scar Guard, recruits the Surgeon.
-  description: 
+  role: "Renewal sect building; heals damaged units standing in it"
+  description: "Damaged allied units standing in it heal 4% of their health per second, and while it stands your buildings repair themselves out of combat. Trains the Scar Guard and the hero Surgeon."
   hp: 1500
   armorType: structure_human
   defense:

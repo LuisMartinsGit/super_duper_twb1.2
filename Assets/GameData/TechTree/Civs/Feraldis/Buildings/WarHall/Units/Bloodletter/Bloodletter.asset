@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_Bloodletter
   displayName: Bloodletter
   unitClass: human_melee
+  description: "Fast light infantry whose whirling strikes hit every enemy around its target and make them all bleed."
   hp: 90
   speed: 6.8
   trainingTime: 6.3

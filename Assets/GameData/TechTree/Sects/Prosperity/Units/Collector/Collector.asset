@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Collector
   displayName: Bounty Hunter
   unitClass: melee
+  description: "Fast sect skirmisher. Every 30s it strikes a weaker enemy nearby for 60% of its health; if that enemy dies soon after, you get half its cost."
   hp: 325
   speed: 6.4
   trainingTime: 18

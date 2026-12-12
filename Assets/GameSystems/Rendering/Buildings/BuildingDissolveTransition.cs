@@ -324,6 +324,10 @@ namespace TheWaningBorder.Rendering
             foreach (var r in renderers)
             {
                 if (r is ParticleSystemRenderer) continue;
+                // A part of the NEW view still being built is revealed by its
+                // own construction effect; the wave leaves it alone, or each
+                // would restore the other's destroyed materials (magenta).
+                if (root == _newGo && BuildingConstructionSequence.UnderConstruction(r)) continue;
                 var originals = r.sharedMaterials;
                 if (originals == null || originals.Length == 0) continue;
 
@@ -348,6 +352,16 @@ namespace TheWaningBorder.Rendering
             }
         }
 
+        /// <summary>Is <paramref name="r"/> still wearing these wave materials?</summary>
+        private static bool StillWears(Renderer r, Material[] instances)
+        {
+            var cur = r.sharedMaterials;
+            if (instances == null || cur.Length != instances.Length) return false;
+            for (int i = 0; i < cur.Length; i++)
+                if (!ReferenceEquals(cur[i], instances[i])) return false;
+            return true;
+        }
+
         private void BuildOverlayOn(GameObject root)
         {
             if (root == null) return;
@@ -358,6 +372,8 @@ namespace TheWaningBorder.Rendering
                 if (mf == null || mf.sharedMesh == null) continue;
                 var srcRenderer = mf.GetComponent<MeshRenderer>();
                 if (srcRenderer == null) continue;
+                // No seam on a part the wave does not dress (see BindLitDissolve).
+                if (root == _newGo && BuildingConstructionSequence.UnderConstruction(srcRenderer)) continue;
 
                 var overlayGo = new GameObject($"WaveOverlay_{mf.name}");
                 overlayGo.transform.SetParent(mf.transform, worldPositionStays: false);
@@ -436,7 +452,11 @@ namespace TheWaningBorder.Rendering
             for (int i = 0; i < _newBindings.Count; i++)
             {
                 var b = _newBindings[i];
-                if (b.Renderer != null && b.Originals != null)
+                // Hand the originals back only while the renderer still wears
+                // the wave's materials: if something else (a construction
+                // step) has dressed it since, its materials are the current
+                // truth and ours may already be destroyed (2026-12-08).
+                if (b.Renderer != null && b.Originals != null && StillWears(b.Renderer, b.Instances))
                     b.Renderer.sharedMaterials = b.Originals;
                 DestroyMaterials(b.Instances);
             }
@@ -445,7 +465,7 @@ namespace TheWaningBorder.Rendering
                 var b = _oldBindings[i];
                 // Deactivate mode: the old branch may be shown again some day
                 // — hand its original materials back before hiding it.
-                if (!_destroyOld && b.Renderer != null && b.Originals != null)
+                if (!_destroyOld && b.Renderer != null && b.Originals != null && StillWears(b.Renderer, b.Instances))
                     b.Renderer.sharedMaterials = b.Originals;
                 DestroyMaterials(b.Instances);
             }

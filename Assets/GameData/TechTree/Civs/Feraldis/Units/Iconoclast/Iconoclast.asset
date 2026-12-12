@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Iconoclast
   m_EditorClassIdentifier: 
   id: Feraldis_Iconoclast
-  displayName: Feraldis_Iconoclast
+  displayName: "Corruptor"
   unitClass: human_magic
+  description: "A slow, heavy ritualist with no role in the current game. Not trained in this build."
   hp: 280
   speed: 3.2
   trainingTime: 47.6

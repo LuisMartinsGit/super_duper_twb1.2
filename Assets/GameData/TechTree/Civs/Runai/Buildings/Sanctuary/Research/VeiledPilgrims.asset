@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veiled Pilgrims
   role: Religion
   effect: 
-  desc: "Curse units never auto-target your caravans, trader-warriors or workers."
+  desc: "Curse units never pick your caravans, escorts or workers as targets."
   researchAt: Runai_Sanctuary
   minBuildingLevel: 1
   researchTime: 40

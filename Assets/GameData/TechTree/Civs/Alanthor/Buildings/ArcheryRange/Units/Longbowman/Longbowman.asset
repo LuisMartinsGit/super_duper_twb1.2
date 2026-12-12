@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_Longbowman
   displayName: Longbowman
   unitClass: human_ranged
+  description: "The longest-reaching bow, strong against infantry; plants stakes to hold a line. Skills: Deploy Stakes, Choreographed Volleys."
   hp: 80
   speed: 4
   trainingTime: 15.4

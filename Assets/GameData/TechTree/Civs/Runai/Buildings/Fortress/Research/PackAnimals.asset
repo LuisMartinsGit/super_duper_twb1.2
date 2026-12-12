@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pack Animals
   role: Economy
   effect: 
-  desc: "Caravans carry more cargo."
+  desc: "Caravans carry 40% more cargo."
   researchAt: Fortress
   minBuildingLevel: 1
   researchTime: 40

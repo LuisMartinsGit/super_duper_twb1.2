@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_WallTower
   displayName: Wall Tower
-  role: "Wall tower \u2014 a curtain module converted into a ranged tower"
+  role: "A wall section turned into a tower that shoots"
   description: 
   hp: 900
   armorType: structure_human

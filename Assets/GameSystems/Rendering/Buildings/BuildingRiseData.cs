@@ -50,6 +50,23 @@ namespace TheWaningBorder.Rendering
         public bool HasPieces => _sequence != null
             || (_initialized && _pieces != null && _pieces.Length > 0);
 
+        /// <summary>
+        /// Forward the rise to an authored sequence that lives BELOW this
+        /// root — a wall hub's art is one child of the hub's root, and its
+        /// "N [effect]" groups are that child's children (2026-12-08). False
+        /// (nothing changed) when the art has no authored groups.
+        /// </summary>
+        public bool UseSequence(BuildingConstructionSequence sequence)
+        {
+            if (sequence == null) return false;
+            sequence.Build();
+            if (!sequence.HasSteps) return false;
+            _initialized = true;
+            _sequence = sequence;
+            _pieces = new Transform[0];
+            return true;
+        }
+
         public void Init()
         {
             if (_initialized) return;

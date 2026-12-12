@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_Vault
   displayName: Runai Vault
-  role: Banking (tariff synergy)
-  description: 
+  role: "Retired - can no longer be built"
+  description: "The old Runai treasury. Retired: no player can place it any more."
   hp: 60
   armorType: structure_human
   defense:

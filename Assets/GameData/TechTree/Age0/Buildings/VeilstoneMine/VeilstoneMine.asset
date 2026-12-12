@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: VeilstoneMine
   displayName: Veilstone Mine
-  role: Veilstone extraction - built on a veilstone outcropping
-  description: Cuts veilstone from the outcropping it stands on, adding to the territory
-    yield. Upgrading draws more per minute - and empties the seam sooner.
+  role: "Veilstone extractor - built on a veilstone outcrop"
+  description: "Built on a veilstone outcrop in your territory; pays veilstone until the seam runs dry. Its levels raise the yield steeply."
   hp: 1200
   armorType: structure_human
   defense:

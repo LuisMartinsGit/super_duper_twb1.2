@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Wagon Archers
   role: Economy
   effect: 
-  desc: "Retaliating fire: caravans shoot back at what attacks them."
+  desc: "Caravans shoot back at whatever attacks them."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 40

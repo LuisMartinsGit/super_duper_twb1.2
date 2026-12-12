@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Wool Vestments
   role: Religion
   effect:
-  desc: "Litharchs gain melee and ranged armour."
+  desc: "Litharchs: +1 melee and +1 ranged armour."
   researchAt: TempleOfRidan
   minBuildingLevel: 2
   researchTime: 40

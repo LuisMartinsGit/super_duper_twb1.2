@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Ashblade
   displayName: Ashblade
   unitClass: melee
+  description: "Ash sect swordsman. Ignite: its next three blows deal extra fire damage."
   hp: 350
   speed: 6.4
   trainingTime: 21

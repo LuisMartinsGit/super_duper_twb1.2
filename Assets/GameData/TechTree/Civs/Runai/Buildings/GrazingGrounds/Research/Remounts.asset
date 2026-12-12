@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Remounts
   role: Military
   effect: 
-  desc: "Cavalry heal while out of combat."
+  desc: "Cavalry that take no damage for a few seconds heal over time."
   researchAt: Runai_GrazingGrounds
   minBuildingLevel: 1
   researchTime: 35

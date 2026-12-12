@@ -206,6 +206,19 @@ namespace TheWaningBorder.Work
                             .BuildSpeedMultiplier(siteFaction);
                     }
 
+                    // A wall piece still waiting its turn in the build line
+                    // (WallBuildDelay): the worker shortens the wait, so the
+                    // line keeps its order.
+                    if (em.HasComponent<WallBuildDelay>(site))
+                    {
+                        var wait = em.GetComponentData<WallBuildDelay>(site);
+                        // At or below zero, AutoConstructionSystem ends the
+                        // wait on its next tick.
+                        wait.Remaining -= buildRate * dt;
+                        em.SetComponentData(site, wait);
+                        continue;
+                    }
+
                     uc.Progress += buildRate * dt;
 
                     if (uc.Progress >= uc.Total)

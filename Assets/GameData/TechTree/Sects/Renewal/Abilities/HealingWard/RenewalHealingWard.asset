@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Renewal_HealingWard
   displayName: Healing Ward
-  role: Healing Ward - a one-cell ward a Litharch plants; it stands until destroyed
-    and pulses heals over allied units (HealingWardSystem.asset, the card's Radius)
-  description: 
+  role: "Renewal Litharch ward; heals allied units around it"
+  description: "Planted by a Litharch who serves Renewal. Every 2s it heals each wounded allied unit in its circle by 3 HP. Breaks at one blow; up to 4 per team."
   hp: 1
   armorType: structure_human
   defense:

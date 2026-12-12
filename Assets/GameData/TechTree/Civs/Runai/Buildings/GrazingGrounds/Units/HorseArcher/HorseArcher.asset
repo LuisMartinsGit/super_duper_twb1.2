@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_HorseArcher
   displayName: Horse Archer
   unitClass: human_cavalry
+  description: "Mounted archer. Strong against infantry and can hit flying machines; fires on the move after Parthian Shot."
   hp: 140
   speed: 7
   trainingTime: 26

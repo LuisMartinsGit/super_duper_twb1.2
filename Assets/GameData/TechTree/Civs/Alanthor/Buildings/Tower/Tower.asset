@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Alanthor_Tower
   displayName: Battle Tower
   role: Defensive tower with long range
-  description: 
+  description: "A stand-alone tower that shoots at enemies in range. Its levels make it tougher and hit harder."
   hp: 1050
   armorType: structure_human
   defense:

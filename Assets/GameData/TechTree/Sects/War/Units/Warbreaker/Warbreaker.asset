@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Warbreaker
   displayName: Warbreaker
   unitClass: melee
+  description: "War sect heavy infantry: a slow, hard-hitting frontline bruiser."
   hp: 460
   speed: 5.5
   trainingTime: 21

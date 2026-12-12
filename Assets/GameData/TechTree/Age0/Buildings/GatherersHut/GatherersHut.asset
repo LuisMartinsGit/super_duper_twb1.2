@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: GatherersHut
   displayName: Gatherer's Hut
-  role: Area resource trickle (no stacking)
-  description: Early Age 0 supply generator. Emits a +Supplies aura over a small
-    radius. At age-up it transforms into the culture's signature economy structure
-    (wall anchor / trade wagon / Hunting or Logging station).
+  role: "Supply extractor - built on a supply node"
+  description: "Built on a supply node in your territory; pays supplies until the node runs dry, then stands on as Depleted. For Alanthor it becomes the Guild, which researches the Surveys."
   hp: 800
   armorType: structure_human
   defense:

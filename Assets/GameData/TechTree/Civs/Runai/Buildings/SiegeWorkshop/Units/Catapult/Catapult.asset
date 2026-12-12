@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_Catapult
   displayName: Catapult
   unitClass: machinery_siege
+  description: "Old Runai catapult, no longer trained: the Sky Barge replaced it. Lobs stones that wreck buildings."
   hp: 200
   speed: 3.4
   trainingTime: 30

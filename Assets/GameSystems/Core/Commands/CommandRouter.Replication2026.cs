@@ -264,22 +264,21 @@ namespace TheWaningBorder.Core.Commands
             // Only a faction that may raise this kind of wall (palisade: Age 0
             // and Feraldis; stone: Alanthor) — before the spend, every peer.
             if (!TheWaningBorder.Entities.WallTiers.CanBuild(em, faction, palisade)) return Entity.Null;
+            string hubId = TheWaningBorder.Entities.AlanthorWall.HubIdFor(palisade);
+            // The hub stands on the 2 m build grid like every other building
+            // (2026-12-08; it was exempt from 2026-09-24). A drawn wall's
+            // curve is shifted onto the snapped hubs by SnapWallPath before
+            // it gets here, so snapping again is a no-op for it.
+            // docs/Design/Build_Grid.md § 5
+            pos = BuildGrid.Snap(pos, hubId);
+
             // Own ground only — before the spend (WallLineOnOwnGround).
             if (!WallPointOnOwnGround(em, faction, pos)) return Entity.Null;
 
-            string hubId = TheWaningBorder.Entities.AlanthorWall.HubIdFor(palisade);
             if (!BuildCosts.TryGet(hubId, out var cost)) cost = default;
             if (!TheWaningBorder.Economy.FactionEconomy.Spend(em, faction, cost, TheWaningBorder.Economy.SpendCategory.Buildings))
                 return Entity.Null;
 
-            // NO GRID SNAP (2026-09-24). The wall hub is the one building
-            // exempt from the 2 m build grid: a wall is DRAWN, the run cap
-            // inserts hubs along the stroke, and while the hub snapped and the
-            // curtain did not, every inserted hub landed up to ~1.4 m off the
-            // drawn line and the wall visibly kinked at each one. The hub keeps
-            // its 2 x 2 footprint for placement, passability and selection --
-            // it simply stands where it was put.
-            // docs/Design/Build_Grid.md § 5
             pos.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(pos.x, pos.z);
 
             // Dispatcher, not AlanthorWall.CreateHub direct -- see the same
@@ -349,10 +348,10 @@ namespace TheWaningBorder.Core.Commands
         {
             const float BuildSeconds = 30f;
             if (sourceHub == Entity.Null || !em.Exists(sourceHub)) return Entity.Null;
-            // The wall lock: a standing hub cannot be built on from while a
-            // wall level researches (docs/Design/Age_1_Alanthor.md § The four
-            // wall levels).
-            if (WallsLockedForUpgrade(em, faction)) return Entity.Null;
+            // No wall lock here (2026-12-08): a hub may be built on from while
+            // a wall level researches, the researching one included; the new
+            // wall is re-clad with the rest when the research lands.
+            // docs/Design/Age_1_Alanthor.md § The four wall levels
 
             // The wall grows in its OWN kind: a palisade hub extends palisade,
             // a stone hub stone, and neither ever joins the other. A faction
@@ -423,6 +422,11 @@ namespace TheWaningBorder.Core.Commands
             Entity segment = TheWaningBorder.Entities.AlanthorWall.CreateSegment(
                 em, sourceHub, hub, faction);
             TagSegmentAutoConstruct(em, segment, BuildSeconds);
+            // One piece at a time, from the standing hub out; the new hub last.
+            var order = new System.Collections.Generic.List<Entity>();
+            TheWaningBorder.Entities.AlanthorWall.AppendCells(em, segment, order);
+            order.Add(hub);
+            TheWaningBorder.Entities.AlanthorWall.ChainConstruction(em, order);
             return hub;
         }
 
@@ -708,12 +712,12 @@ namespace TheWaningBorder.Core.Commands
         public static Entity ConvertWallCellToHubDirect(EntityManager em, float3 pos, Faction faction,
             bool palisade = false)
         {
-            // The wall lock: a standing cell is not converted while a wall
-            // level researches.
-            if (WallsLockedForUpgrade(em, faction)) return Entity.Null;
             if (!TheWaningBorder.Entities.WallTiers.CanBuild(em, faction, palisade)) return Entity.Null;
             Entity cell = FindWallCellNear(em, pos, faction, WallPathCellSnap, palisade);
             if (cell == Entity.Null) return Entity.Null;
+            // The wall lock: only the piece running a wall-level research is
+            // not converted (2026-12-08).
+            if (WallPieceLockedForUpgrade(em, cell)) return Entity.Null;
             if (!BuildCosts.TryGet(TheWaningBorder.Entities.AlanthorWall.HubIdFor(palisade), out var cost)) cost = default;
             if (!TheWaningBorder.Economy.FactionEconomy.Spend(em, faction, cost, TheWaningBorder.Economy.SpendCategory.Buildings))
                 return Entity.Null;
@@ -721,26 +725,86 @@ namespace TheWaningBorder.Core.Commands
         }
 
         /// <summary>
-        /// Where a run's curve ENDS at <paramref name="hub"/>.
-        ///
-        /// A hub this order raised (NewHub) ends at the point the player drew:
-        /// the hub snapped to the build grid, the wall did not, and bending the
-        /// wall onto the snapped centre is what made inserted run-cap hubs kink
-        /// the line. An EXISTING hub (or a wall cell converted into one) is a
-        /// thing already standing on the ground, so the wall has to actually
-        /// reach its centre — there is nothing to keep straight.
-        /// docs/Design/Age_1_Alanthor.md § Drawing walls
+        /// Where a run's curve ends at a hub: the hub's own centre, for every
+        /// kind (2026-12-08). A NEW hub used to end at the point the player
+        /// drew, because the hub was off-grid only so that would be true; now
+        /// hubs snap and SnapWallPath has already moved the drawn point (and
+        /// eased the run's samples) onto the snapped centre, so the two agree.
+        /// docs/Design/Build_Grid.md § 5
         /// </summary>
-        static float3 CurveEndFor(EntityManager em, Entity hub, WallPathKind kind, float3 drawn)
-        {
-            if (kind != WallPathKind.NewHub)
-                return em.GetComponentData<Unity.Transforms.LocalTransform>(hub).Position;
-            // The drawn point carries the ground height sampled at its own XZ,
-            // which is what the swept mesh wants to follow.
-            return drawn;
-        }
+        static float3 CurveEndFor(EntityManager em, Entity hub)
+            => em.GetComponentData<Unity.Transforms.LocalTransform>(hub).Position;
 
         /// <summary>
+        /// Puts a drawn wall on the build grid (2026-12-08) — the one place
+        /// both the executor (every peer) and the draw tool's preview do it,
+        /// so the preview shows exactly what the order will raise.
+        ///
+        /// Every NEW hub point snaps to the 2 m grid with the hub's footprint.
+        /// The samples between two hubs are then shifted by the two ends'
+        /// offsets blended along the run's arc length: the curve leaves one
+        /// snapped hub and arrives at the next with the shape the player drew,
+        /// bent by at most ~1.4 m spread over the whole run instead of at one
+        /// point. That spread is what the 2026-09-24 kink lacked: then only
+        /// the hub moved, and both runs meeting at it bent toward it within a
+        /// single sample. Standing hubs and cells (ExistingHub, CellHub) do not
+        /// move here; their run still ends on their centre (CurveEndFor).
+        /// Ground height is re-sampled at every moved point.
+        /// Writes into <paramref name="outPts"/> (cleared first).
+        /// docs/Design/Build_Grid.md § 5
+        /// </summary>
+        public static void SnapWallPath(
+            System.Collections.Generic.IReadOnlyList<float3> pts,
+            System.Collections.Generic.IReadOnlyList<WallPathKind> kinds,
+            string hubId,
+            System.Collections.Generic.List<float3> outPts)
+        {
+            outPts.Clear();
+            int n = pts.Count;
+            for (int i = 0; i < n; i++) outPts.Add(pts[i]);
+            if (n == 0) return;
+
+            float3 OffsetAt(int i)
+            {
+                var k = i < kinds.Count ? kinds[i] : WallPathKind.Point;
+                if (k != WallPathKind.NewHub) return float3.zero;
+                float3 s = BuildGrid.Snap(pts[i], hubId);
+                return new float3(s.x - pts[i].x, 0f, s.z - pts[i].z);
+            }
+
+            int a = -1;                  // index of the run's opening hub
+            float3 offA = float3.zero;
+            for (int i = 0; i < n; i++)
+            {
+                var k = i < kinds.Count ? kinds[i] : WallPathKind.Point;
+                bool isHub = k != WallPathKind.Point;
+                bool last = i == n - 1;
+                if (!isHub && !last) continue;
+
+                float3 offB = isHub ? OffsetAt(i) : float3.zero;
+                int from = a < 0 ? 0 : a;
+                // Arc length of this run, start hub to this hub.
+                float total = 0f;
+                for (int j = from + 1; j <= i; j++) total += math.distance(pts[j - 1].xz, pts[j].xz);
+                float along = 0f;
+                for (int j = from; j <= i; j++)
+                {
+                    if (j > from) along += math.distance(pts[j - 1].xz, pts[j].xz);
+                    float t = total > 1e-4f ? along / total : 0f;
+                    // No opening hub (a path that starts on a Point): the
+                    // first stretch eases from zero.
+                    float3 oA = a < 0 ? float3.zero : offA;
+                    float3 off = j == i ? offB : (j == from && a >= 0 ? offA : math.lerp(oA, offB, t));
+                    if (off.x == 0f && off.z == 0f) continue;
+                    float3 q = pts[j] + off;
+                    q.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(q.x, q.z);
+                    outPts[j] = q;
+                }
+                a = i; offA = offB;
+            }
+        }
+
+/// <summary>
         /// Executor — every peer. Walks the samples; at each hub point it
         /// raises (or finds, or converts a wall cell into) the hub and, if
         /// there is a previous hub, lays a curved segment along the samples
@@ -758,6 +822,13 @@ namespace TheWaningBorder.Core.Commands
             // The whole drawn wall is ONE kind; a faction that may not raise
             // it is refused whole, before any spend, on every peer.
             if (!TheWaningBorder.Entities.WallTiers.CanBuild(em, faction, palisade)) return;
+            // Onto the build grid first, so every check, the cost and the
+            // laid curve all see the wall that will actually stand.
+            {
+                var snapped = new System.Collections.Generic.List<float3>(pts.Count);
+                SnapWallPath(pts, kinds, TheWaningBorder.Entities.AlanthorWall.HubIdFor(palisade), snapped);
+                pts = snapped;
+            }
             int hubCount = 0;
             bool touchesStanding = false;
             for (int i = 0; i < kinds.Count; i++)
@@ -773,7 +844,9 @@ namespace TheWaningBorder.Core.Commands
             // spend, on every peer. A free-standing new wall is still allowed;
             // it rises at the current level and is re-clad with the rest when
             // the research lands.
-            if (touchesStanding && WallsLockedForUpgrade(em, faction)) return;
+            // (No wall lock since 2026-12-08: a drawn wall may join standing
+            // hubs and cells while a wall level researches; a cell that is
+            // itself running the research is refused in ConvertWallCellToHubDirect.)
 
             // A drawn wall is refused WHOLE if any of it leaves its owner's
             // ground — before a single hub is paid for (WallLineOnOwnGround).
@@ -798,6 +871,9 @@ namespace TheWaningBorder.Core.Commands
             Entity prev = Entity.Null;
             float3 prevEnd = default;
             var sub = new System.Collections.Generic.List<float3>();
+            // The build ORDER: first hub, each run's cells, its end hub,
+            // and on — one piece at a time (AlanthorWall.ChainConstruction).
+            var order = new System.Collections.Generic.List<Entity>();
             for (int i = 0; i < pts.Count; i++)
             {
                 var k = i < kinds.Count ? kinds[i] : WallPathKind.Point;
@@ -829,30 +905,24 @@ namespace TheWaningBorder.Core.Commands
                 if (prev != Entity.Null && prev != hub
                     && !TheWaningBorder.Entities.AlanthorWall.AreHubsConnected(em, prev, hub))
                 {
-                    // The sub-path runs END to END, and for a hub the ORDER
-                    // raised itself that end is the point the player DREW, not
-                    // the hub's grid-snapped centre (2026-09-24).
-                    //
-                    // A hub is a building and snaps to the 2 m grid; the drawn
-                    // curve does not. Pulling the curve onto the snapped centre
-                    // bent both runs meeting at an inserted run-cap hub toward
-                    // it by up to ~1.4 m, and the wall visibly kinked at every
-                    // one. Meeting at the drawn point instead keeps the two
-                    // runs collinear and lets the drum CLIP the curtain, which
-                    // is the cheaper error by a wide margin.
-                    // docs/Design/Age_1_Alanthor.md § Drawing walls
+                    // The sub-path runs hub centre to hub centre; SnapWallPath
+                    // already eased the samples onto the snapped hubs.
+                    // docs/Design/Build_Grid.md § 5
                     var curve = new System.Collections.Generic.List<float3>(sub.Count + 2);
                     curve.Add(prevEnd);
                     curve.AddRange(sub);
-                    curve.Add(CurveEndFor(em, hub, k, pts[i]));
+                    curve.Add(CurveEndFor(em, hub));
                     // Pay for this run's modules (checked affordable above).
                     if (!TheWaningBorder.Economy.FactionEconomy.Spend(em, faction,
                             WallRunCost(palisade, PolylineLength(curve)), TheWaningBorder.Economy.SpendCategory.Buildings)) return;
                     var segment = TheWaningBorder.Entities.AlanthorWall.CreateSegmentAlong(em, prev, hub, curve, faction);
                     TagSegmentAutoConstruct(em, segment, BuildSeconds);
+                    TheWaningBorder.Entities.AlanthorWall.AppendCells(em, segment, order);
                 }
+                order.Add(hub);
+                TheWaningBorder.Entities.AlanthorWall.ChainConstruction(em, order);
                 prev = hub;
-                prevEnd = CurveEndFor(em, hub, k, pts[i]);
+                prevEnd = CurveEndFor(em, hub);
                 sub.Clear();
             }
         }

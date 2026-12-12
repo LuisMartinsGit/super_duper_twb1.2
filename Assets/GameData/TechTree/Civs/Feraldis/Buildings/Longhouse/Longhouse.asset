@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_Longhouse
   displayName: Longhouse
-  role: Batch-trains melee (5 or 10) with small discount
-  description: 
+  role: "Retired; your Barracks becomes the Longhouse at age-up"
+  description: "Not buildable. Feraldis melee, the Berserker included, trains at the Longhouse your Barracks becomes."
   hp: 50
   armorType: structure_human
   defense:

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_RoadWarden
   displayName: Road Warden
   unitClass: human_melee
+  description: "Heavy infantry that guards the roads. Strong against cavalry; takes less damage near caravans with Escort Duty."
   hp: 180
   speed: 5.4
   trainingTime: 22

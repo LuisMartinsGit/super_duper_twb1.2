@@ -936,26 +936,25 @@ matter, and the button disappears from all of them the moment it is queued
 anywhere. A hub therefore carries a `ProductionQueueItem` buffer **and a
 `ProductionState`** like any other research host.
 
-**The walls are LOCKED while a level researches (2026-09-27).** From the
-moment `Battlements` or `ShieldedRamparts` is queued anywhere until it lands
-or is cancelled:
+**Only the researching hub is locked while a level researches (2026-12-08;
+from 2026-09-27 every wall piece was).** From the moment `Battlements` or
+`ShieldedRamparts` is queued until it lands or is cancelled:
 
-- **every wall-changing action is greyed**, with the tooltip *"Walls are being
-  upgraded"*: Build Wall on a hub, and Convert to Gate / Tower / Hub, Mount
-  Ballista / Trebuchet on a module. A drawn wall that **attaches to a standing
-  hub or cell** is refused whole; a free-standing new wall may still be drawn
-  (it rises at the current level and is re-clad with the rest when the
-  research lands). Gate Open / Close and Replace Equipment stay live — they
-  change no wall.
+- **the piece running the research is not converted**: its Convert to Gate /
+  Tower / Hub and Mount Ballista / Trebuchet are greyed with *"Walls are being
+  upgraded"*. Every other piece converts as usual, Build Wall works on every
+  hub (the researching one too), and a drawn wall may join any standing hub
+  or cell. Whatever stands, or is still being built, when the research lands
+  is re-clad with the rest.
 - **the level button becomes its progress**: an *"Upgrading: <tech> (N%)"*
   cell stands where it was, and the panel's progress bar follows the research
   on whichever hub is running it.
 - **a Cancel Upgrade cell** (on any of the faction's wall pieces, and the
   running slot in the hub's queue strip) stops it and refunds the full price.
 - The lock is enforced by the **executors**, not just the panel
-  (`CommandRouter.WallsLockedForUpgrade`, read from `WallTiers.LevelResearchActive`),
-  so a stale panel or an order already in flight is refused identically on
-  every lockstep peer. The AI's wall doctrine waits the lock out.
+  (`CommandRouter.WallPieceLockedForUpgrade`: the piece is the host
+  `WallTiers.TryGetLevelResearch` names), so a stale panel or an order already
+  in flight is refused identically on every lockstep peer.
 - **A tech is one-shot per faction.** The research executor refuses a tech
   already researched or already queued in ANY of the faction's queues before
   charging.

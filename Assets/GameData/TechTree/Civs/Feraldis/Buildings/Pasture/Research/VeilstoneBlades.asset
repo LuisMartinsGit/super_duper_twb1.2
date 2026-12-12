@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Blades
   role: Military
   effect: 
-  desc: "Cavalry weapon tier 2: cavalry deal +15% damage."
+  desc: "Cavalry deal a further +15% damage."
   researchAt: Feraldis_Pasture
   minBuildingLevel: 2
   researchTime: 50

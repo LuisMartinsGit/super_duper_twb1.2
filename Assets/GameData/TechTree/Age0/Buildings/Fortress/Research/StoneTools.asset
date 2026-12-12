@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Stone Tools
   role: Economy
   effect: 
-  desc: "Better tools: workers raise structures 15 percent faster."
+  desc: "Workers build 15% faster."
   researchAt: Fortress
   minBuildingLevel: 0
   researchTime: 30

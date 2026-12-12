@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Barracks
   displayName: Barracks
-  role: "Train infantry \u2014 basics at L1, advanced at L2"
-  description: Primary melee training building. Produces Spearmen and researches
-    melee upgrades. Becomes the culture's melee structure (Garrison / Route Guard
-    / Longhouse) at age-up.
+  role: "Trains infantry; becomes the Garrison at age-up"
+  description: "Trains the Militia in Age 0. At age-up it becomes your culture's infantry hall, whose levels unlock stronger infantry, and it researches the infantry upgrades."
   hp: 1600
   armorType: structure_human
   defense:

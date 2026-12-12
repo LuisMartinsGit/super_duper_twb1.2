@@ -1097,11 +1097,11 @@ namespace TheWaningBorder.UI.Ingame
                   .Append(string.Format(Loc.T("{0} RP/min"), FormatRate(sanctumRp)));
             sb.Append('\n').Append(string.Format(blood
                     ? Loc.T("Drawing blood pays points: every kill and every sacrifice, more at the Blood Altar. {0}/{1} toward the next Religion Point.")
-                    : Loc.T("Killing curse units pays points — {0}/{1} toward the next Religion Point."),
+                    : Loc.T("Killing curse units and other players' units, and clearing cursed ground, pay points — {0}/{1} toward the next Religion Point."),
                     have, need));
             if (rpPerMinute >= 0.05f)
                 sb.Append("\n<i>").Append(Loc.T("The coloured number under the amount is the income per minute.")).Append("</i>");
-            sb.Append("\n<i>").Append(Loc.T("Spent on the Temple, sects, sect powers and sect heroes.")).Append("</i>");
+            sb.Append("\n<i>").Append(Loc.T("Spent on sect units, sect heroes and the Temple's trades.")).Append("</i>");
             _religionTip = sb.ToString();
         }
 

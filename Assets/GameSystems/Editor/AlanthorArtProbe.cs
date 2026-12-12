@@ -17,6 +17,10 @@
 //   Showcase    — every Alanthor model (and the edition A base forms) laid out
 //                 in a grid south of Blue's capital, fitted to its footprint,
 //                 as plain GameObjects — the art review in the game's light.
+//   Draw Wall   — a curved stone wall through the real executor
+//                 (PlaceWallPathDirect), off-grid hub points, left under
+//                 construction: the hub grid snap and an upgrade mid-build
+//                 (2026-12-08).
 //   Lay Walls   — a stone run and a palisade run beside Blue's capital, each
 //                 with a gatehouse, a wall tower and both engine mounts: every
 //                 WallModuleArt slot of the level in play (Raise re-levels them).
@@ -193,6 +197,96 @@ namespace TheWaningBorder.EditorTools
             LayRun(em, cap + new float3(-21f, 0, 30f), palisade: false);
             LayRun(em, cap + new float3(-21f, 0, 44f), palisade: true);
             Debug.Log("[AlanthorArtProbe] walls laid");
+        }
+
+        /// <summary>
+        /// A drawn wall through the real executor (PlaceWallPathDirect), left
+        /// under construction: off-grid hub points, a gentle curve and a
+        /// middle hub, so the grid snap and an upgrade mid-build can be seen.
+        /// </summary>
+        [MenuItem("Waning Border/Debug/Alanthor Art Probe: Draw Wall (under construction)")]
+        public static void DrawWall()
+        {
+            var w = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            if (w == null || !TryCapital(out var cap)) { Debug.LogWarning("[AlanthorArtProbe] no Blue capital"); return; }
+            var em = w.EntityManager;
+            var pts = new List<float3>();
+            var kinds = new List<TheWaningBorder.Core.Commands.CommandRouter.WallPathKind>();
+            // Pay for it, then take the first chord around the capital (radius,
+            // bearing, length) that stays on Blue's ground and clear.
+            TheWaningBorder.Economy.FactionEconomy.Add(em, Faction.Blue, new TheWaningBorder.Core.Cost { Supplies = 20000, Iron = 20000, Veilstone = 20000 });
+            float3 at = default;
+            bool found = false;
+            int owned = 0;
+            for (int gx = -24; gx <= 24; gx++)
+            for (int gz = -24; gz <= 24; gz++)
+                if (TheWaningBorder.Core.Commands.CommandRouter.WallPointOnOwnGround(em, Faction.Blue, cap + new float3(gx * 5f, 0, gz * 5f))) owned++;
+            Debug.Log($"[AlanthorArtProbe] Blue owns {owned}/2401 sample points within 120 m; capital owned=" +
+                      TheWaningBorder.Core.Commands.CommandRouter.WallPointOnOwnGround(em, Faction.Blue, cap));
+            // Terrain trees near the capital: a wall among them cannot be seen.
+            var trees = new List<Vector2>();
+            var ter = Terrain.activeTerrain;
+            if (ter != null)
+            {
+                var td = ter.terrainData; var tp = ter.transform.position;
+                foreach (var ti in td.treeInstances)
+                {
+                    var wp = new Vector2(tp.x + ti.position.x * td.size.x, tp.z + ti.position.z * td.size.z);
+                    if ((wp - new Vector2(cap.x, cap.z)).sqrMagnitude < 200f * 200f) trees.Add(wp);
+                }
+            }
+            bool NearTree(List<float3> line)
+            {
+                foreach (var q in line)
+                    foreach (var t in trees)
+                        if ((t - new Vector2(q.x, q.z)).sqrMagnitude < 7f * 7f) return true;
+                return false;
+            }
+            int tried = 0, ownOk = 0;
+            foreach (float len in new[] { 36f, 24f })
+            for (int ring = 4; ring <= 24 && !found; ring++)
+            for (int k = 0; k < ring * 8 && !found; k++)
+            for (int ai = 0; ai < 4 && !found; ai++)
+            {
+                // Rings of 5 m sample points around the capital, outward.
+                float ra = k * math.PI * 2f / (ring * 8);
+                float ang = ai * math.PI / 4f;
+                var radial = new float3(math.cos(ang), 0, math.sin(ang));
+                var along = new float3(-radial.z, 0, radial.x);
+                // Off-grid on purpose: +0.7 m so every hub has to snap.
+                var mid = cap + new float3(math.cos(ra), 0, math.sin(ra)) * (ring * 5f) + new float3(0.7f, 0, 0.7f);
+                if (!TheWaningBorder.Core.Commands.CommandRouter.WallPointOnOwnGround(em, Faction.Blue, mid)) continue;
+                tried++;
+                pts.Clear(); kinds.Clear();
+                const int N = 20;
+                for (int i = 0; i <= N; i++)
+                {
+                    float t = i / (float)N;
+                    var p = mid + along * ((t - 0.5f) * len) + radial * (3f * math.sin(t * math.PI));
+                    p.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(p.x, p.z);
+                    pts.Add(p);
+                    kinds.Add(i == 0 || i == N || i == N / 2
+                        ? TheWaningBorder.Core.Commands.CommandRouter.WallPathKind.NewHub
+                        : TheWaningBorder.Core.Commands.CommandRouter.WallPathKind.Point);
+                }
+                var sn = new List<float3>();
+                TheWaningBorder.Core.Commands.CommandRouter.SnapWallPath(pts, kinds, "Alanthor_Wall", sn);
+                bool own = TheWaningBorder.Core.Commands.CommandRouter.WallLineOnOwnGround(em, Faction.Blue, sn);
+                if (own) ownOk++;
+                if (own && !NearTree(sn) && TheWaningBorder.Core.Commands.CommandRouter.WallLineClear(em, Faction.Blue, sn, new List<float3>(), false))
+                { at = mid; found = true; Debug.Log($"[AlanthorArtProbe] drawing at {mid} dir={ai * 45} len={len}"); }
+            }
+            Debug.Log($"[AlanthorArtProbe] chords tried={tried} onOwnGround={ownOk} found={found}");
+            var created = new List<Entity>();
+            TheWaningBorder.Core.Commands.CommandRouter.PlaceWallPathDirect(em, pts, kinds, Faction.Blue, created);
+            var sb = new System.Text.StringBuilder();
+            foreach (var h in created)
+            {
+                var p = em.GetComponentData<LocalTransform>(h).Position;
+                sb.Append($" ({p.x:F2},{p.z:F2}) onGrid={BuildGrid.IsSnapped(p, new int2(4, 4))}");
+            }
+            _wallsAt = at;
+            Debug.Log($"[AlanthorArtProbe] drew wall: {created.Count} hubs{sb}");
         }
 
         static float3 _wallsAt;

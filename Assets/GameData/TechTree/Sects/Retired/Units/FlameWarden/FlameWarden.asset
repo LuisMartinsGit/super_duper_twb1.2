@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_FlameWarden
   displayName: Flame Warden
   unitClass: melee
+  description: "Light infantry whose Sanction roots an enemy for 2s. Not trained in this build."
   hp: 150
   speed: 3.8
   trainingTime: 21

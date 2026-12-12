@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Plating
   role: Military
   effect: 
-  desc: "Siege armour tier 3."
+  desc: "Siege engines gain another +1 armour."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 3
   researchTime: 60

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Long-Haul Tariffs
   role: Economy
   effect: 
-  desc: "A higher distance premium, and a higher cap on it."
+  desc: "Long trips pay a bigger distance bonus, with a higher cap on it."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 45

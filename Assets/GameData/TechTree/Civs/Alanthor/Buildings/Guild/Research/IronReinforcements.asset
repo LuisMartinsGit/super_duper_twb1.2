@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron reinforcements
   role: Defense
   effect: 
-  desc: "Alanthor Guild. Gatherer's Huts auto-repair after 10s without taking damage (5 HP/s out of combat). (behaviour-by-id)"
+  desc: "Your Guilds repair themselves once they have gone 10 s without taking damage."
   researchAt: GatherersHut
   minBuildingLevel: 0
   researchTime: 30

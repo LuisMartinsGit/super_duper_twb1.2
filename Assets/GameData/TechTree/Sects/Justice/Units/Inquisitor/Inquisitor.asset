@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Inquisitor
   displayName: Inquisitor
   unitClass: support
+  description: "Unarmed Justice support. Every 10s it frees a nearby ally from a freeze. Cannot fight."
   hp: 110
   speed: 3.2
   trainingTime: 21

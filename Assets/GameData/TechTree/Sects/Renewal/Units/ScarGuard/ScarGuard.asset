@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_ScarGuard
   displayName: Scar Guard
   unitClass: melee
+  description: "Heavy sect shock infantry. Borrowed Breath: hits harder the more wounded it is. Weak to focused ranged fire."
   hp: 430
   speed: 5.5
   trainingTime: 22

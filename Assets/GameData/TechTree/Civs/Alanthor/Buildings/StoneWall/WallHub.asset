@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_Wall
   displayName: Stone Wall
-  role: "Alanthor's walkable stone wall \u2014 Battlements and Shielded Ramparts
-    are researched at its hubs"
-  description: 
+  role: "Alanthor's stone wall - walkable, upgraded at its hubs"
+  description: "Drawn hub to hub like the palisade but far tougher, and your troops can walk it. Battlements and Shielded Ramparts raise every wall you own; sections become gates, towers and emplacements."
   hp: 600
   armorType: structure_human
   defense:

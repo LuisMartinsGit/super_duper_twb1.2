@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ranging Marks
   role: Military
   effect: 
-  desc: "+1 tile (2 m) range for the Catapult and the Trebuchet."
+  desc: "+2 m range for the Catapult and the Trebuchet."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 1
   researchTime: 30

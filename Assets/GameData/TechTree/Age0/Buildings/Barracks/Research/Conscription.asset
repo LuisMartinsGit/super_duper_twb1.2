@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Conscription
   role: Military Training
   effect: 
-  desc: Standing levies train 15 percent faster at every military building.
+  desc: "Every military building trains 15% faster."
   researchAt: Barracks
   minBuildingLevel: 0
   researchTime: 35

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_Archer
   displayName: Archer
   unitClass: human_ranged
+  description: "The everyday bow: cheap, quick to shoot, strong against light infantry. Skills: Double Shot, Arrow Shower."
   hp: 80
   speed: 4
   trainingTime: 14

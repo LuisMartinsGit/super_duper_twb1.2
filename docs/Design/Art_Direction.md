@@ -167,6 +167,7 @@ ladder is the only thing that glows:
 | Faction lanterns / sconces | faction *glow* colour (§4.2) | × 3.0 | yes |
 | Veilstone outcropping crystals | `#5FD8E8` | × 3.0 | yes |
 | Sanctum crystals (the landmark, §6.3) | `#FFE6A8` white-gold | × 3.5 (rune inlay × 1.6) | yes, soft |
+| Fortress crystals (the six floating over Fortress 4, with blue fire; never player colour) | `#2F7BFF` shell, `#A6D2FF` core | × 1.4 shell, × 4.0 core | yes |
 | Curse crystals (well, pockets) | `#B14BFF` | × 4.0 | yes, strongest static glow |
 | Curse pool | `#7FCB3A` | × 2.0 | faint |
 | Veil seams (ground fissures near the curse) | `#3AD6FF` → `#8E5CF0` by proximity | × 3.0 | yes |

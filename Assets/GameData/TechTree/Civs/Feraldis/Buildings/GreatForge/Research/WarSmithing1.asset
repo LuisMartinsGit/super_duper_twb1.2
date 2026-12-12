@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: War Smithing I
   role: Military
   effect: 
-  desc: Unlocks the veilstone weapon tier at every Feraldis trainer.
+  desc: "Unlocks the Veilstone weapon upgrades at the Longhouse, Hall of Axes, Rig Yard and Engine Works."
   researchAt: Feraldis_GreatForge
   minBuildingLevel: 2
   researchTime: 50

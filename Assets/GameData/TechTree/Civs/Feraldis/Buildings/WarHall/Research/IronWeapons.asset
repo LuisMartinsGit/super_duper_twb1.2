@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Weapons
   role: Military
   effect: 
-  desc: "Melee weapon tier 2: melee units deal +15% damage."
+  desc: "Melee units deal +15% damage."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 40

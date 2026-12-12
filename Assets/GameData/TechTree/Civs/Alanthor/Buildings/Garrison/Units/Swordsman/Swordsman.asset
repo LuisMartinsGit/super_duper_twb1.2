@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_Swordsman
   displayName: Swordsman
   unitClass: human_melee
+  description: "Armoured line infantry: tougher than the Spearman and steadier in a long fight. Skills: Parry, Reckless Attack."
   hp: 150
   speed: 3.6
   trainingTime: 16.8

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Worker
   displayName: Worker
   unitClass: human_support
+  description: "Builds and repairs - the only unit that does."
   hp: 70
   speed: 3.2
   trainingTime: 22.4

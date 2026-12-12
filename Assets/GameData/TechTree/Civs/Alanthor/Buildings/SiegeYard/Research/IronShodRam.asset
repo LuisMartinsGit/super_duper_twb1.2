@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron-Shod Ram
   role: Military
   effect: 
-  desc: "Battering Ram skill: +100 HP."
+  desc: "Battering Ram: +60 health."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 2
   researchTime: 40

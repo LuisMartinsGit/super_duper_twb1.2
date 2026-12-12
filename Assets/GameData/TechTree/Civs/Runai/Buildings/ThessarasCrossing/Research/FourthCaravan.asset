@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Fourth Caravan
   role: Economy
   effect: 
-  desc: "Every depot keeps one more caravan, and one more trader-warrior to guard it."
+  desc: "Every depot keeps one more caravan."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 70

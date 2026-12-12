@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Brace
   role: Military
   effect: 
-  desc: "Spearman skill: cavalry that charges a spearman standing his ground takes his bonus damage twice. (Mechanic coming in the next build.)"
+  desc: "Spearman skill: cavalry that charges a Spearman standing his ground takes his bonus damage twice. Not active in this build."
   researchAt: Barracks
   minBuildingLevel: 3
   researchTime: 50

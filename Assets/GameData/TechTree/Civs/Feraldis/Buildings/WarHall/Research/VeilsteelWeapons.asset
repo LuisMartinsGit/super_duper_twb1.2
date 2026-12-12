@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Weapons
   role: Military
   effect: 
-  desc: "Melee weapon tier 4: melee units deal +15% damage."
+  desc: "Melee units deal a further +15% damage."
   researchAt: Barracks
   minBuildingLevel: 3
   researchTime: 60

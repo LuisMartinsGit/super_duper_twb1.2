@@ -96,9 +96,11 @@ namespace TheWaningBorder.Core.Commands.Types
             }
             Faction faction = em.GetComponentData<FactionTag>(segment).Value;
 
-            // The wall lock: no conversion while a wall level is researching
-            // (docs/Design/Age_1_Alanthor.md § The four wall levels).
-            if (CommandRouter.WallsLockedForUpgrade(em, faction)) return false;
+            // The wall lock: the piece running a wall-level research is not
+            // converted; every other piece is (2026-12-08,
+            // docs/Design/Age_1_Alanthor.md § The four wall levels).
+            if (CommandRouter.WallPieceLockedForUpgrade(em, segment)
+                || CommandRouter.WallPieceLockedForUpgrade(em, focusInstance)) return false;
 
             // The placement rule, re-checked on every peer BEFORE the spend:
             // a gatehouse needs a clear run of FreeRunForGate modules around

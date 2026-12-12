@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Armed Scouts
   role: Military Offense
   effect: 
-  desc: "Arms your Scouts with blades: Scouts gain a melee attack. Until researched Scouts are vision-only."
+  desc: "Gives your Scouts a blade so they can fight. Until then they only watch."
   researchAt: Fortress
   minBuildingLevel: 0
   researchTime: 30

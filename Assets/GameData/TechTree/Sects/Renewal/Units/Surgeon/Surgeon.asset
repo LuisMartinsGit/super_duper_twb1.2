@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Surgeon
   displayName: Surgeon
   unitClass: melee
+  description: "Renewal's hero, built for long fights. Cauterize, Bloodletting and Lancet; The Great Rewind (level 10) heals your army and brings back the fallen."
   hp: 700
   speed: 6.2
   trainingTime: 45

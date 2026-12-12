@@ -141,7 +141,7 @@ namespace TheWaningBorder.UI.World
                 else if (challenger == me)
                 {
                     if (locked)
-                        Add(t, string.Format(Loc.T("{0} is locked — raze its extractors"), name),
+                        Add(t, string.Format(Loc.T("{0} is locked — raze the buildings that lock it"), name),
                             100f, Dim(ColorOf(holder)));
                     else
                         Add(t, string.Format(Loc.T("Taking {0}  {1}%"), name, pct), value, ColorOf(holder));

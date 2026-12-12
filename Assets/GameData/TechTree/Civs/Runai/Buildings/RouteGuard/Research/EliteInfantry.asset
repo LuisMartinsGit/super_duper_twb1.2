@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Infantry
   role: Military
   effect: 
-  desc: "Route Guard units gain health."
+  desc: "Route Guard infantry gain 20% health."
   researchAt: Barracks
   minBuildingLevel: 3
   researchTime: 55

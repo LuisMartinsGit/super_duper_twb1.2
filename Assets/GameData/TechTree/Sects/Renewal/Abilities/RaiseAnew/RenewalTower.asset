@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: RenewalTower
   m_EditorClassIdentifier: 
   id: Renewal_Tower
-  displayName: Renewal Tower
-  role: Raise Anew I - a modest, permanent watch post conjured mid-fight
-  description: 
+  displayName: "Fortified Tower"
+  role: "Fortify I: a permanent tower raised by a Fortitude power"
+  description: "Raised complete by the Sect of Fortitude's Fortify power; stands until destroyed and shoots enemies in range."
   hp: 1500
   armorType: structure_human
   defense:

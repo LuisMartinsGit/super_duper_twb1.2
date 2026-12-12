@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shielded Ramparts
   role: Fortification
   effect: 
-  desc: "Iron bands at the coping and great shields hung along the outer face: 200 percent HP over the timber you started with, and every curtain module gains two garrison slots for infantry or archers. Every wall you own is re-clad at once."
+  desc: "Raises every wall you own to the Shielded Wall at once: the toughest wall, and the one Trebuchet Emplacements need."
   researchAt: Alanthor_Wall
   minBuildingLevel: 0
   researchTime: 60

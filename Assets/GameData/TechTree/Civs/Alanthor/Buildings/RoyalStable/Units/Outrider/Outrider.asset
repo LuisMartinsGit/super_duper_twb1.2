@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_Outrider
   displayName: Outrider
   unitClass: human_cavalry
+  description: "Fast light cavalry: rides down archers and raids. Gallops through enemy lines once Full Gallop is researched."
   hp: 130
   speed: 6
   trainingTime: 15.4

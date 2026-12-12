@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Forced March
   role: Military
   effect: 
-  desc: "+0.2 m/s movement speed for every infantryman."
+  desc: "+0.2 m/s speed for your Militia, Spearmen and Swordsmen."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 40

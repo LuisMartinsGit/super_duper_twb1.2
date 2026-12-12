@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Voice of the Veil
   role: Religion
   effect: 
-  desc: "The curse is at peace with you, and Veilbound reaches every curse unit far around your Sanctuaries."
+  desc: "The curse is at peace with you, and Veilbound reaches curse units far around your Sanctuaries. Holding the Shardroot breaks the peace."
   researchAt: Runai_Sanctuary
   minBuildingLevel: 3
   researchTime: 120

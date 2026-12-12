@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_RoyalStable
   displayName: Royal Stable
-  role: Heavy-cavalry trainer (Cataphract).
-  description: 
+  role: "Trains cavalry - Cataphract at L3"
+  description: "Trains Outriders, and Cataphracts from level 3. Researches horse speed, lances, barding, the charge and the gallop."
   hp: 1600
   armorType: structure_human
   defense:

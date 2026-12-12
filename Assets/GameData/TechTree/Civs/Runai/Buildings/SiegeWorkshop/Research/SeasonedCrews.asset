@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Seasoned Crews
   role: Military
   effect: 
-  desc: "Siege engines gain health."
+  desc: "Siege engines gain 10% health."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 1
   researchTime: 35

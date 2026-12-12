@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 'Feraldis_Foundry'
   displayName: 'Fiend Foundry'
-  role: 'Forging & weapons'
+  role: "Retired forge; not buildable in this build"
+  description: "Replaced by the Great Forge."
   hp: 60
   armorType: 'structure_human'
   defense:

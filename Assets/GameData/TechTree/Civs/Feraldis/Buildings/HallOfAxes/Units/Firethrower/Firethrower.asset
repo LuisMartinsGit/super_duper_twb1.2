@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_Firethrower
   displayName: Firethrower
   unitClass: human_ranged
+  description: "Its shots set blood on the ground alight, burning everything standing in the pool. Spends your frenzy ground for area damage."
   hp: 100
   speed: 5
   trainingTime: 12.6

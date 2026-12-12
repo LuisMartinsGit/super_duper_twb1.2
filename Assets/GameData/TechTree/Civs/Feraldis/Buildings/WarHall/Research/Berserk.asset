@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Berserk
   role: Military
   effect: 
-  desc: "Berserkers at a quarter HP go berserk: far more attack and more speed."
+  desc: "Berserkers below a quarter of their health deal 50% more damage and move 20% faster."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 40

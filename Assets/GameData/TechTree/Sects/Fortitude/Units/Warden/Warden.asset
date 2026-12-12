@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Warden
   displayName: Warden
   unitClass: melee
+  description: "Fortitude's hero, who holds home ground and kills siege. Drillmaster, Sally Forth and Challenge; The Realm Holds (level 10) crushes invaders on your ground."
   hp: 860
   speed: 5.2
   trainingTime: 45

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Weapons
   role: Military
   effect: 
-  desc: "Route Guard weapon tier 4: +20% damage."
+  desc: "Route Guard infantry deal 20% more damage."
   researchAt: Barracks
   minBuildingLevel: 3
   researchTime: 60

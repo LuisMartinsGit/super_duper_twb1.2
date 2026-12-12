@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_Hunter
   displayName: Axe Thrower
   unitClass: human_ranged
+  description: "Short range, heavy damage. Its axes make targets bleed, painting the ground your army frenzies on."
   hp: 90
   speed: 5.7
   trainingTime: 9.8

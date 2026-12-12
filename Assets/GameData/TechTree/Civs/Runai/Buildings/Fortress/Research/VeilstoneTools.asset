@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Tools
   role: Economy
   effect: 
-  desc: "Tool tier 3 - Runai. Workers build faster."
+  desc: "Workers build faster again."
   researchAt: Fortress
   minBuildingLevel: 3
   researchTime: 50

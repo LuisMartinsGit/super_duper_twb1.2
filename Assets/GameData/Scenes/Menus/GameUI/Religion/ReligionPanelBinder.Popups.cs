@@ -184,7 +184,7 @@ namespace TheWaningBorder.UI.Ingame
                 }
             }
             string note = culture == Cultures.None
-                ? Loc.T("Every sect costs the full price until you age up. Prices drop for your culture after age-up.")
+                ? Loc.T("Adopting a sect is free, and final: it cannot be undone.")
                 : Loc.T("Adopting is final and cannot be undone.");
             _pickerNote.text = completes != null ? completes + "\n<color=#A8A38F>" + note + "</color>" : note;
         }

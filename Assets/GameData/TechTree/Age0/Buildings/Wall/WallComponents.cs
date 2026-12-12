@@ -201,3 +201,17 @@ public struct WallGarrisonedIn : IComponentData
     /// <summary>Half the building's footprint (metres) at entry.</summary>
     public float Half;
 }
+
+/// <summary>
+/// A self-building wall piece WAITING ITS TURN (2026-12-08). A drawn wall is
+/// built ONE PIECE AT A TIME along the line — its first hub, then each
+/// curtain cell in order, then the next hub — and each piece starts when the
+/// one before it is a third done (AlanthorWall.ChainConstruction sets this).
+/// While Remaining &gt; 0 the piece's UnderConstruction does not advance
+/// (AutoConstructionSystem counts it down; a worker sent to the site counts
+/// it down faster). Every piece still takes its own build time.
+/// </summary>
+public struct WallBuildDelay : IComponentData
+{
+    public float Remaining;   // seconds before this piece starts building
+}

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_Arrowyard
   displayName: Arrowyard
-  role: Runai ranged trainer
-  description: Skirmisher at L1, Slinger at L2, Sun Archer at L3.
+  role: "Trains Runai ranged infantry"
+  description: "Trains the Skirmisher, the Slinger from level 2 and the Sun Archer from level 3. Researches ranged damage, health, speed and range."
   hp: 800
   armorType: structure_human
   defense:

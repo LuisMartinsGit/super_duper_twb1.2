@@ -11,6 +11,29 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.104] — 2026-12-12
+
+### Alanthor stone walls (2026-12-08)
+- **The stone wall has new models at all three levels**: hub, curtain, gate and tower each have their own model per wall level, and the level-2 wall carries its own ballista mount. Walls fly player-colour flags, and the level-3 wall has player-colour beams.
+- **A drawn wall is built one piece at a time along the line**: the first hub, then each section in order, then the next hub. Each piece starts when the one before it is a third done.
+- **Wall hubs snap to the build grid** like every other building. The drawn line is shifted smoothly onto the snapped hubs, so the wall still reads straight through each one.
+- **A wall-level research no longer locks all your walls.** Only the piece running the research cannot be converted while it runs. Every other piece converts as usual, and walls can be drawn from or onto any hub. Whatever stands when the research lands is raised to the new level with the rest.
+- **Wall buttons have pictures.** The hub, gate, tower and engine buttons show the piece at your current wall level.
+
+### Alanthor Fortress (2026-12-12)
+- **The level-1 Fortress has a new model with six crystals** floating over its posts, turning slowly and burning with blue fire. The crystals are always blue, never the player colour.
+
+### Text and tooltips (2026-12)
+- **Every unit, building and research has a short description** in its tooltip saying what it is for. Unit tooltips name the unit's class (Heavy infantry, Ranged, Siege engine, Hero) in plain words.
+- **Sect texts state their numbers**: how much faster, further, harder or cheaper each passive, ward and research is.
+- **The Portuguese translation covers the new descriptions**, and research and training tooltips are translated in full. Cost icons were missing from tooltips in Portuguese.
+- The Shardroot's text now says that only a hero can take it. Two tutorial cards described rules that had changed and are corrected.
+- The game manual is rewritten to match the current game.
+
+### Fixed
+- **A wall upgraded while one of its pieces was still being built could turn magenta.**
+- Saves and replays from earlier versions do not load in this one.
+
 ## [0.0.103] — 2026-12-04
 
 ### Alanthor Fortress and Battle Tower (2026-12-04)

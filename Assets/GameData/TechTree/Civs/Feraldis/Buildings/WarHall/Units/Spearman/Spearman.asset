@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_Spearman
   displayName: Spearman
   unitClass: human_melee
+  description: "Cheap, quick infantry and the Feraldis answer to cavalry, with a bonus against mounted units."
   hp: 100
   speed: 5.5
   trainingTime: 4.9

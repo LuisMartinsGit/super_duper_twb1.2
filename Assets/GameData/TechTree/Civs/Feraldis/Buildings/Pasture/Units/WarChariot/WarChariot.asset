@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_WarChariot
   displayName: War Chariot
   unitClass: human_cavalry
+  description: "Heavy cavalry that leaves a blood trail and cuts down enemy infantry it drives through with its bladed wheels."
   hp: 180
   speed: 7
   trainingTime: 14

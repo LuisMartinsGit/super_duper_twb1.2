@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pen Expansion
   role: Economy
   effect: 
-  desc: Every Slave Pen holds more slaves.
+  desc: "Each Slave Pens building holds 2 more slaves."
   researchAt: Fortress
   minBuildingLevel: 2
   researchTime: 45

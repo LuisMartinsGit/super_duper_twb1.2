@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Scouting Celestarii
   role: Utility
   effect: 
-  desc: "Every Scout gains the Celestar passive: while idle, it periodically reveals a random patch anywhere on the map (behaviour-by-id)."
+  desc: "Every Scout gains the Celestar: while idle, it now and then reveals a random patch of the map."
   researchAt: Fortress
   minBuildingLevel: 0
   researchTime: 30

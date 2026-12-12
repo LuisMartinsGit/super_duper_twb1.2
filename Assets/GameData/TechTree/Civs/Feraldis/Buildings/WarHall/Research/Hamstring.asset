@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hamstring
   role: Military
   effect: 
-  desc: Feraldis melee hits slow their target.
+  desc: "Feraldis melee hits slow their target by 25% for 2 s."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 45

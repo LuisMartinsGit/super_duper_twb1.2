@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_HuntingLodge
   displayName: Hunting Lodge
-  role: Upgraded hut; bonus near wildlife
-  description: 
+  role: "Retired; not buildable in this build"
+  description: "An old hut upgrade with no role in the current game."
   hp: 30
   armorType: structure_human
   defense:

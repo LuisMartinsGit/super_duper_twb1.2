@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_CorpseEngine
   displayName: Corpse Engine
   unitClass: siege
+  description: "Lobs splash shots that hurt buildings and infantry most. Every impact leaves a blood pool your army frenzies on."
   hp: 230
   speed: 4.2
   trainingTime: 27

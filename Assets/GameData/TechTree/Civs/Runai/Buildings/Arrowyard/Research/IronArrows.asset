@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron-Tipped Javelins
   role: Military
   effect: 
-  desc: "Ranged weapon tier 1: +12% damage."
+  desc: "Arrowyard units deal 12% more damage."
   researchAt: Runai_Arrowyard
   minBuildingLevel: 1
   researchTime: 40

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_BallistaEmplacement
   displayName: Ballista Emplacement
-  role: Fixed anti-armour battery
-  description: 
+  role: "Wall-mounted bolt thrower - needs a Battlemented wall"
+  description: "Converted from a wall section. Its Emplaced Ballista shoots far and hits hard but slowly, and cannot hit what stands right below the wall."
   hp: 1000
   armorType: structure_human
   defense:

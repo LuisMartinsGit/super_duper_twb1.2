@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_Archer
   displayName: Archer
   unitClass: human_ranged
+  description: "Outranges most archers but hits lightly. Covers the approach while the rest of the army closes in."
   hp: 90
   speed: 5.2
   trainingTime: 14

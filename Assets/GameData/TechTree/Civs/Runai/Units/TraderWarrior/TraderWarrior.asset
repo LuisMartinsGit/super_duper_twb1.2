@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_TraderWarrior
   displayName: Trader-Warrior
   unitClass: human_melee
+  description: "Old caravan guard, replaced by the escort squads. No longer appears."
   hp: 150
   speed: 6.4
   trainingTime: 0

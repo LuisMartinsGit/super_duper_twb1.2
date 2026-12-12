@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Draught Furnaces
   role: Economy
   effect: 
-  desc: Every Forge bay works faster.
+  desc: "Every Forge bay works 30% faster."
   researchAt: Feraldis_GreatForge
   minBuildingLevel: 1
   researchTime: 50

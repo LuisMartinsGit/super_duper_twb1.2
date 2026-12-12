@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Incendiary Shot
   role: Military
   effect: 
-  desc: "Catapult skill: its stones leave burning ground. (Mechanic coming in the next build.)"
+  desc: "Catapult skill: its stones leave burning ground. Not active in this build."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 3
   researchTime: 50

@@ -517,7 +517,7 @@ namespace TheWaningBorder.UI.World
         /// executor skips as already connected — either way a gap.
         /// </summary>
         public void ComputeLayout(CommandRouter.WallPathKind startKind, CommandRouter.WallPathKind endKind,
-            float3? endSnap, System.Func<float3, bool> isLegal)
+            float3? endSnap, System.Func<float3, bool> isLegal, string hubId = null)
         {
             _points.Clear(); _kinds.Clear(); _hubs.Clear(); _hubValid.Clear();
             Problem = PathProblem.None;
@@ -589,13 +589,19 @@ namespace TheWaningBorder.UI.World
                 // No snap substitution here: BuildPath already bent the
                 // path's tail onto the snap target, so the last point IS it.
                 var p = new float3(xz.x, TerrainUtility.GetHeight(xz.x, xz.y), xz.y);
-                // Nothing on a drawn wall is grid-snapped (2026-09-24) -- not
-                // the curve and not the hubs on it. The hub is the one building
-                // exempt from the build grid precisely so a drawn wall runs
-                // where it was drawn; snapping either half kinked the line at
-                // every hub the run cap inserted.
-                // docs/Design/Build_Grid.md § 5
                 _points.Add(p); _kinds.Add(k);
+            }
+            // New hubs snap to the build grid and the curve eases onto them
+            // (2026-12-08) -- the executor's own SnapWallPath, so the preview
+            // is the wall the order raises. docs/Design/Build_Grid.md § 5
+            if (!string.IsNullOrEmpty(hubId))
+            {
+                CommandRouter.SnapWallPath(new List<float3>(_points), _kinds, hubId, _points);
+            }
+            for (int j = 0; j < _points.Count; j++)
+            {
+                var p = _points[j];
+                var k = _kinds[j];
                 if (k == CommandRouter.WallPathKind.NewHub)
                 {
                     _hubs.Add(p);

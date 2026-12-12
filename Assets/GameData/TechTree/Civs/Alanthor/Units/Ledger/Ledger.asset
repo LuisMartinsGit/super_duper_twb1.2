@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Ledger
   displayName: Ledger
   unitClass: melee
+  description: "The court's automaton, one per player: a hero that speeds up an economy building with Automate Facility and fights hard."
   hp: 760
   speed: 5.6
   trainingTime: 45

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veteran Riders
   role: Military
   effect: 
-  desc: "Mounted units gain health."
+  desc: "Grazing Grounds units gain 15% health."
   researchAt: Runai_GrazingGrounds
   minBuildingLevel: 2
   researchTime: 45

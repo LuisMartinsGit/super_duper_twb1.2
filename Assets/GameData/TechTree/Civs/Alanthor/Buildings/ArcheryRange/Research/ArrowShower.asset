@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Arrow Shower
   role: Military
   effect: 
-  desc: "Archer skill, cast by itself: 10 arrows over 5 s on the patch round his target; each lands on an enemy unit there past its armour. 50 s cooldown."
+  desc: "Archer skill, cast by itself: 10 arrows fall over 5 s on the area round his target, each past armour. 50 s cooldown."
   researchAt: ArcheryRange
   minBuildingLevel: 2
   researchTime: 40

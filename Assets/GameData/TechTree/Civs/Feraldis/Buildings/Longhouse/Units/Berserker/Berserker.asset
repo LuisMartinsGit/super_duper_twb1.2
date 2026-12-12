@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Berserker
   m_EditorClassIdentifier: 
   id: Feraldis_Berserker
-  displayName: Feraldis_Berserker
+  displayName: "Berserker"
   unitClass: human_melee
+  description: "Elite heavy infantry. With Berserk researched it hits far harder and runs faster once below a quarter of its health."
   hp: 150
   speed: 5.8
   trainingTime: 18.2

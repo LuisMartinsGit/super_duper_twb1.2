@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Shot
   role: Military
   effect: 
-  desc: "Munition tier 3: siege deals +15% damage."
+  desc: "Siege engines deal a further +15% damage."
   researchAt: Feraldis_SiegeYard
   minBuildingLevel: 3
   researchTime: 65

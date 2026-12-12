@@ -391,7 +391,7 @@ namespace TheWaningBorder.UI.Data
                 info.Faction = "Neutral";
                 info.CurrentHealth = null;
                 info.MaxHealth = null;
-                info.Description = Loc.T("The Shardroot lies here. Any unit that reaches it takes it at once -- right-click it with a unit to claim it. King Lexor bears it as the Shardbound King.");
+                info.Description = Loc.T("The Shardroot lies here. Only a hero can take it: walk a hero to it, or right-click it with a hero selected.");
             }
 
             // A monument (Monuments_And_Petriarchy.md): no health, nothing to fight.
@@ -411,7 +411,7 @@ namespace TheWaningBorder.UI.Data
                 if (buffId != null)
                 {
                     var buff = TechCatalog.GetTechnology(buffId);
-                    info.Description += "\n" + buff.name + ": " + buff.desc;
+                    info.Description += "\n" + Loc.T(buff.name) + ": " + Loc.T(buff.desc);
                 }
                 else
                 {
@@ -889,7 +889,7 @@ namespace TheWaningBorder.UI.Data
                     Label = Loc.T("Explore the Ruins"),
                     Tooltip = TheWaningBorder.Entities.Monument.HasExplored(ms, GameSettings.LocalPlayerFaction)
                         ? string.Format(Loc.T("Already explored: {0}"),
-                            TechCatalog.GetTechnology(TheWaningBorder.Entities.Monument.BuffOf(ms)).desc)
+                            Loc.T(TechCatalog.GetTechnology(TheWaningBorder.Entities.Monument.BuffOf(ms)).desc))
                         : Loc.T("Explore the ruins to activate this monument's buff, for good. It may also show you where the Shardroot lies."),
                     Cost = cost,
                     Enabled = can,
@@ -1041,7 +1041,7 @@ namespace TheWaningBorder.UI.Data
         /// ungarrison and Replace Equipment stay live — they change no wall.</summary>
         private static readonly HashSet<string> WallLockedActionIds = new HashSet<string>
         {
-            "BuildWall", "WallSegmentToGate", "WallInstanceToTower",
+            "WallSegmentToGate", "WallInstanceToTower",
             "WallToBallista", "WallToTrebuchet", "WallInstanceToHub",
         };
 
@@ -1049,11 +1049,11 @@ namespace TheWaningBorder.UI.Data
         /// THE WALL LOCK, as the panel shows it (docs/Design/Age_1_Alanthor.md
         /// § The four wall levels). From the moment a wall level is queued
         /// anywhere for <paramref name="faction"/> until it completes or is
-        /// cancelled: every wall-changing action is greyed with the reason,
-        /// a progress cell stands where the level button was, a Cancel cell
+        /// cancelled: the piece running it has its conversions greyed with
+        /// the reason (only that piece since 2026-12-08), a progress cell stands where the level button was, a Cancel cell
         /// refunds it, and the panel's progress bar follows the research on
         /// whichever hub is running it. The executors refuse the same actions
-        /// on the same test (CommandRouter.WallsLockedForUpgrade), so the grey
+        /// on the same test (CommandRouter.WallPieceLockedForUpgrade), so the grey
         /// is a courtesy, not the lock. Nothing is stored: when the research
         /// ends or is cancelled the next refresh simply stops applying it.
         /// </summary>
@@ -1069,7 +1069,10 @@ namespace TheWaningBorder.UI.Data
 
             string lockTip = Loc.T("Walls are being upgraded. Wall actions return when the upgrade finishes or is cancelled.");
             if (info.Actions == null) info.Actions = new List<ActionButton>();
-            for (int i = 0; i < info.Actions.Count; i++)
+            // Only the piece running the research is locked (2026-12-08):
+            // every other piece converts, and any hub builds walls, while it
+            // runs (CommandRouter.WallPieceLockedForUpgrade).
+            for (int i = 0; entity == host && i < info.Actions.Count; i++)
             {
                 var b = info.Actions[i];
                 if (b.Id == null || !WallLockedActionIds.Contains(b.Id)) continue;
@@ -1134,16 +1137,53 @@ namespace TheWaningBorder.UI.Data
             };
         }
 
+        /// <summary>A readable class for a unit's tooltip ("Heavy infantry",
+        /// "Siege engine", "Hero"), read from its tags; the SO's unitClass
+        /// is an internal code ("human_melee") and was shown raw.</summary>
+        public static string UnitClassLabel(UnitDef u)
+        {
+            if (u == null) return null;
+            bool Has(string tag)
+            {
+                if (u.tags == null) return false;
+                foreach (var t in u.tags)
+                    if (t != null && string.Equals(t.Trim('\'', ' '), tag,
+                            System.StringComparison.OrdinalIgnoreCase)) return true;
+                return false;
+            }
+            string baseId = TheWaningBorder.Data.CultureGate.BaseUnit(u.id) ?? u.id;
+            if (Has("Hero")) return "Hero";
+            if (Has("Siege")) return "Siege engine";
+            if (u.unitClass == "human_scout") return "Scout";
+            if (baseId == "Worker" || Has("Worker")) return "Builder";
+            if (baseId == "Litharch") return "Priest";
+            if (Has("Cavalry")) return Has("Heavy") ? "Heavy cavalry" : "Light cavalry";
+            if (u.damageType == "magic" || Has("Religious")) return "Caster";
+            if (Has("Ranged")) return "Ranged";
+            if (Has("Infantry")) return Has("Heavy") ? "Heavy infantry" : "Light infantry";
+            return null;
+        }
+
         /// <summary>
         /// Build a rich-text tooltip for an action button.
         /// Shows name, cost (color-coded), training time, and any requirement lines in red.
         /// </summary>
-        private static string BuildTooltip(string name, string subtitle, Cost cost, Cost available, float trainingTime = 0f, string requirement = null)
+        private static string BuildTooltip(string name, string subtitle, Cost cost, Cost available, float trainingTime = 0f, string requirement = null, string description = null)
         {
             var sb = new System.Text.StringBuilder(128);
             sb.Append($"<b>{Loc.T(name)}</b>");
+            // A short subtitle is a class tag beside the name ("Heavy
+            // infantry"); a long one is a sentence (a tech's desc, a
+            // building's role) and gets a line of its own.
             if (!string.IsNullOrEmpty(subtitle))
-                sb.Append($"  <color=#b0a890>({Loc.T(subtitle)})</color>");
+            {
+                if (subtitle.Length <= 32)
+                    sb.Append($"  <color=#b0a890>({Loc.T(subtitle)})</color>");
+                else
+                    sb.Append($"\n<color=#d8d0c0>{Loc.T(subtitle)}</color>");
+            }
+            if (!string.IsNullOrEmpty(description))
+                sb.Append($"\n<color=#c8c0b0>{Loc.T(description)}</color>");
 
             // Cost line. The "\n" + Loc.T("Cost: ") composition is a CONTRACT:
             // ActionsPanelPrefabBinder.ExpandTooltip splits on the exact same

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bloodrites II (Ranged)
   role: Military
   effect: 
-  desc: "Blood ladder tier 2: frenzy makes ranged units hit harder and lasts longer after leaving blood."
+  desc: "Frenzied ranged units deal +10% damage, and their frenzy lingers 1 s longer after they leave blood."
   researchAt: Feraldis_HallOfAxes
   minBuildingLevel: 2
   researchTime: 55

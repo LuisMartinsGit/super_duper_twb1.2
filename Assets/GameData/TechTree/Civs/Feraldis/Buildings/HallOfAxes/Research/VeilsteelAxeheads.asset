@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Axeheads
   role: Military
   effect: 
-  desc: "Thrown weapon tier 3: ranged units deal +15% damage."
+  desc: "Ranged units deal a further +15% damage."
   researchAt: Feraldis_HallOfAxes
   minBuildingLevel: 3
   researchTime: 60

@@ -218,8 +218,11 @@ namespace TheWaningBorder.EditorTools
             EditorUtility.SetDirty(cfg);
             TheWaningBorder.Rendering.WallModuleArt.Invalidate();
 
+            // The palisade from its pieces; the stone wall from its Wall_Lvl SOs.
             GameObject Model(TheWaningBorder.Rendering.WallModuleArt.WallPart part, int lv)
-                => pieces.FirstOrDefault(p => p.part == part && p.level == lv)?.prefab;
+                => lv == 0
+                    ? pieces.FirstOrDefault(p => p.part == part && p.level == lv)?.prefab
+                    : cfg.stoneLevels?.FirstOrDefault(l => l != null && l.level == lv)?.Part(part);
             void SetBase(string id, GameObject prefab)
             {
                 var so = buildings.FirstOrDefault(b => b.id == id);

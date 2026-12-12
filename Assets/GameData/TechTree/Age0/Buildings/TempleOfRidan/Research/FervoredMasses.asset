@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Fervored Masses
   role: Religion
   effect: 
-  desc: Temple healing aura rises from 6 to 15 percent of Max HP per second.
+  desc: "The Temple's healing aura rises from 6% to 15% of health per second."
   researchAt: TempleOfRidan
   minBuildingLevel: 0
   researchTime: 50

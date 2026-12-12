@@ -164,8 +164,12 @@ namespace TheWaningBorder.UI.Data
                         string.Join(", ", tech.prerequisites));
                 if (levelLocked)
                 {
-                    string levelReq = string.Format(Loc.T("Requires Lv {0} {1}"),
-                        minLv, Loc.T(buildingDef.name ?? buildingId));
+                    // The Temple has no levels: its research is gated by the
+                    // highest level among your sects (ResearchHostLevel).
+                    string levelReq = buildingId == "TempleOfRidan"
+                        ? string.Format(Loc.T("Requires sect level {0}"), minLv)
+                        : string.Format(Loc.T("Requires Lv {0} {1}"),
+                            minLv, Loc.T(buildingDef.name ?? buildingId));
                     requirement = requirement == null ? levelReq : levelReq + "\n" + requirement;
                 }
 

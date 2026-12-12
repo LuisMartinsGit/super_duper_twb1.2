@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Blood Boilers
   role: Military
   effect: 
-  desc: Feraldis engines move faster on blood.
+  desc: "Siege engines move 20% faster while frenzied on blood."
   researchAt: Feraldis_SiegeYard
   minBuildingLevel: 2
   researchTime: 40

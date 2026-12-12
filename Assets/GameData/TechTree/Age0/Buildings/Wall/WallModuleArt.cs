@@ -21,7 +21,9 @@
 //     rest (the default 35 m ground plane);
 //   * the remainder is measured, and a NORMALISING matrix is worked out that
 //     turns the module into the sim's own frame: long horizontal axis along
-//     +Z (the wall's run), base at y = 0, length exactly InstanceSpacing.
+//     +Z (the wall's run), ground at y = 0 (an "origin" child where the
+//     art has one, else its lowest point), length exactly InstanceSpacing
+//     (for the curtain: its roof's length, where it has a roof).
 //     So the art does not have to be authored to the game's numbers — it is
 //     fitted to them.
 
@@ -61,6 +63,12 @@ namespace TheWaningBorder.Rendering
         public float Scale { get; private set; }
         /// <summary>Its height after normalising, for the construction rise.</summary>
         public float Height { get; private set; }
+        /// <summary>Half its length along the wall (+Z) at GROUND level, after
+        /// normalising: the parts standing in the first metre above the
+        /// ground, so eaves and roofs that overhang are not counted (the
+        /// whole piece when nothing stands there). The gatehouse's opening
+        /// in the curtain is this wide (WallCurveVisual.OpenHalfOf).</summary>
+        public float BodyHalfLength { get; private set; }
         public bool IsValid => Pieces.Count > 0;
         /// <summary>The prefab the pieces came from, for the paths that
         /// instantiate a module rather than baking it (a straight segment's
@@ -70,6 +78,7 @@ namespace TheWaningBorder.Rendering
         /// instantiated module so it matches the baked ones exactly.</summary>
         public Matrix4x4 Normalise { get; private set; }
 
+        static readonly List<Vector3> _bodyVerts = new List<Vector3>();
         static readonly Dictionary<(GameObject, float, bool), WallModuleArt> _cache
             = new Dictionary<(GameObject, float, bool), WallModuleArt>();
 
@@ -111,21 +120,32 @@ namespace TheWaningBorder.Rendering
         public static GameObject TierPrefab(WallPart part, byte tier)
         {
             var cfg = Cfg;
-            if (cfg == null || cfg.pieces == null) return null;
+            if (cfg == null) return null;
             if (tier == 0) return PieceModel(cfg, part, 0);
             // Stone and up fall back DOWN to Stone, never to the palisade.
             for (int t = System.Math.Min((int)tier, TheWaningBorder.Entities.WallTiers.MaxLevel); t >= 1; t--)
             {
-                var p = PieceModel(cfg, part, t);
+                var p = LevelModel(cfg, part, t);
                 if (p != null) return p;
             }
             return null;
         }
 
+        /// <summary>The palisade's piece (level 0).</summary>
         static GameObject PieceModel(WallModuleArtConfig cfg, WallPart part, int level)
         {
+            if (cfg.pieces == null) return null;
             foreach (var p in cfg.pieces)
                 if (p != null && p.part == part && p.level == level && p.prefab != null) return p.prefab;
+            return null;
+        }
+
+        /// <summary>The stone wall's part at a level: its Wall_Lvl SO's slot.</summary>
+        static GameObject LevelModel(WallModuleArtConfig cfg, WallPart part, int level)
+        {
+            if (cfg.stoneLevels == null) return null;
+            foreach (var l in cfg.stoneLevels)
+                if (l != null && l.level == level) return l.Part(part);
             return null;
         }
 
@@ -321,10 +341,52 @@ namespace TheWaningBorder.Rendering
                 alongX = Mathf.Abs(d.x) > Mathf.Abs(d.z);
                 break;
             }
+            // The CURTAIN's ROOF sets the repeat (2026-12-08): the roofs must
+            // meet from one copy to the next, and the walls under them may
+            // run longer (the end faces that show when a neighbour is
+            // breached). IsPitchPart does not name roofs, so they are
+            // measured here, along the axis chosen above.
+            // Only the curtain is fitted this way (explicitScale null): every
+            // other piece is drawn at the curtain's scale.
+            if (explicitScale == null)
+            {
+                bool haveRoof = false;
+                Bounds roof = default;
+                foreach (var k in kept)
+                {
+                    var rend = k.f.GetComponent<MeshRenderer>();
+                    bool isRoof = k.f.gameObject.name.IndexOf("roof", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!isRoof && rend != null)
+                        foreach (var m in rend.sharedMaterials)
+                            if (m != null && IsRoofMaterial(m.name)) { isRoof = true; break; }
+                    if (!isRoof) continue;
+                    if (!haveRoof) { roof = k.world; haveRoof = true; }
+                    else roof.Encapsulate(k.world);
+                }
+                if (haveRoof && (alongX ? roof.size.x : roof.size.z) > 1e-4f)
+                {
+                    var c = pitchBounds.center; var sz = pitchBounds.size;
+                    if (alongX) { c.x = roof.center.x; sz.x = roof.size.x; }
+                    else        { c.z = roof.center.z; sz.z = roof.size.z; }
+                    pitchBounds = new Bounds(c, sz);
+                }
+            }
+
             float rawLength = alongX ? pitchBounds.size.x : pitchBounds.size.z;
             if (rawLength <= 1e-4f) return null;
 
             float scale = explicitScale ?? (fitLength / rawLength);
+
+            // GROUND: an "origin" child marks it (2026-12-08) — footings
+            // authored below it are buried, not lifted out of the ground.
+            // Without one, the lowest point of the model is the ground.
+            float groundY = total.min.y;
+            foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
+            {
+                if (!string.Equals(t.name, "origin", System.StringComparison.OrdinalIgnoreCase)) continue;
+                groundY = rootInv.MultiplyPoint3x4(t.position).y;
+                break;
+            }
 
             // ALONG the wall: centred on the DEFINING part, so copies line up
             // on the timbers and the overlap hangs off both ends evenly.
@@ -337,10 +399,24 @@ namespace TheWaningBorder.Rendering
             // round towers put at the drum's centre — its tallest part is one
             // quarter of the drum and sat ~1.6 m off.
             var centre = pitchBounds.center;
-            if (!orientAlongZ) centre = Vector3.zero;
+            // A free-standing piece is centred on its FOOTPRINT (2026-12-08):
+            // the parts standing at ground level, so a body authored off its
+            // pivot (the level 2 hub sat 0.15 m off) still lands on the
+            // footprint, and a roof or flag that reaches out does not pull it.
+            if (!orientAlongZ)
+            {
+                float band = 1f / Mathf.Max(explicitScale ?? (fitLength / rawLength), 1e-4f);
+                bool haveFoot = false; Bounds foot = default;
+                foreach (var k in kept)
+                {
+                    if (k.world.max.y < groundY + 0.05f || k.world.min.y > groundY + band) continue;
+                    if (!haveFoot) { foot = k.world; haveFoot = true; } else foot.Encapsulate(k.world);
+                }
+                centre = haveFoot ? new Vector3(foot.center.x, 0f, foot.center.z) : Vector3.zero;
+            }
             else if (alongX) centre.z = total.center.z;
             else centre.x = total.center.x;
-            var toOrigin = Matrix4x4.Translate(new Vector3(-centre.x, -total.min.y, -centre.z));
+            var toOrigin = Matrix4x4.Translate(new Vector3(-centre.x, -groundY, -centre.z));
             var turn = (orientAlongZ && alongX)
                 ? Matrix4x4.Rotate(Quaternion.Euler(0f, 90f, 0f)) : Matrix4x4.identity;
             var fit = Matrix4x4.Scale(Vector3.one * scale);
@@ -349,11 +425,39 @@ namespace TheWaningBorder.Rendering
             var art = new WallModuleArt
             {
                 Length = rawLength * scale,
-                Height = total.size.y * scale,
+                Height = (total.max.y - groundY) * scale,   // above ground only
                 Scale = scale,
                 Prefab = prefab,
                 Normalise = normalise,
             };
+            // The body's length at ground level (BodyHalfLength): measured on
+            // the VERTICES standing in the first metre — a part's bounding box
+            // also counts a sloped footing's buried end and opened the gate's
+            // curtain 0.7 m too wide each side. A model whose big faces have
+            // no vertex in that band falls back to the parts that cross it.
+            if (orientAlongZ)
+            {
+                bool haveVert = false, haveBody = false;
+                float vertHalf = 0f, bodyHalf = 0f, allHalf = 0f;
+                foreach (var k in kept)
+                {
+                    var m = normalise * k.local;
+                    var b = TransformBounds(m, k.f.sharedMesh.bounds);
+                    float h = Mathf.Max(Mathf.Abs(b.min.z), Mathf.Abs(b.max.z));
+                    allHalf = Mathf.Max(allHalf, h);
+                    if (b.max.y < 0.05f || b.min.y > 1f) continue;
+                    bodyHalf = Mathf.Max(bodyHalf, h); haveBody = true;
+                    if (!k.f.sharedMesh.isReadable) continue;
+                    k.f.sharedMesh.GetVertices(_bodyVerts);
+                    foreach (var v in _bodyVerts)
+                    {
+                        var p = m.MultiplyPoint3x4(v);
+                        if (p.y < 0.05f || p.y > 1f) continue;
+                        vertHalf = Mathf.Max(vertHalf, Mathf.Abs(p.z)); haveVert = true;
+                    }
+                }
+                art.BodyHalfLength = haveVert ? vertHalf : haveBody ? bodyHalf : allHalf;
+            }
             foreach (var k in kept)
             {
                 var rend = k.f.GetComponent<MeshRenderer>();
@@ -365,9 +469,9 @@ namespace TheWaningBorder.Rendering
                     // baked, and half a wall is worse than the procedural one.
                     Debug.LogWarning($"[WallModuleArt] '{mesh.name}' is not Read/Write enabled — " +
                                      "wall art ignored, falling back to the procedural wall. " +
-                                     "TechTreeModelPostprocessor sets this on import, so seeing " +
-                                     "this means the model was imported before it existed: " +
-                                     "right-click the FBX and Reimport.");
+                                     "WallArtReadablePostprocessor sets this for every model a wall " +
+                                     "piece uses, so seeing this means it has not swept since: run " +
+                                     "Waning Border > Art > Make Wall Art Bakeable.");
                     return null;
                 }
                 var local = normalise * k.local;
@@ -403,12 +507,12 @@ namespace TheWaningBorder.Rendering
         /// </summary>
         public static bool IsOwnershipPart(string nodeName, string materialName, Color color)
         {
+            // ROOFS keep their own colour (2026-12-08, supersedes the
+            // 2026-10-02 "roofing takes the player's colour"): the player's
+            // colour on a wall is its FLAGS (WallFlagDecorator). Checked first,
+            // so a roof material named "*_Player" is not tinted either.
+            if (IsRoofMaterial(materialName)) return false;
             if (NameSaysOwnership(nodeName) || NameSaysOwnership(materialName)) return true;
-            // ROOFING takes the player's colour too (2026-10-02): the castle
-            // kit's slate roof is its own MATERIAL (Castle_Roof_01) on its own
-            // sub-mesh, so a hoarding's roof is tinted and its timber is not.
-            // By material only — a node merely NAMED roof may carry a finial.
-            if (IsRoofMaterial(materialName)) return true;
 
             // Faction blue, saturated. Not "anything bluish": a grey-blue
             // slate roof must not become the player's colour.
@@ -476,16 +580,8 @@ namespace TheWaningBorder.Rendering
 
                     // Read first: the procedural pieces already carry a block with
                     // their colour, metallic and smoothness in it.
-                    // A roof wears the VIVID player tint every building's roof
-                    // wears (BuildingFactionColorMarker.PlayerTint); posts and
-                    // cloth take the swatch itself.
-                    var tint = IsRoofMaterial(mat != null ? mat.name : null)
-                        ? BuildingFactionColorMarker.PlayerTint(owner) : owner;
                     rend.GetPropertyBlock(_tintBlock);
-                    _tintBlock.SetColor("_BaseColor", tint);
-                    _tintBlock.SetColor("_Color", tint);
-                    if (mat != null && mat.HasProperty("_StripeColor"))
-                        _tintBlock.SetColor("_StripeColor", owner);
+                    SetOwnerTint(_tintBlock, mat, owner);
                     rend.SetPropertyBlock(_tintBlock);
                     continue;
                 }
@@ -499,16 +595,97 @@ namespace TheWaningBorder.Rendering
                     var m = mats[i];
                     if (!nodeOwns && !IsOwnershipPart(null, m != null ? m.name : null, BaseColorOf(m)))
                         continue;
-                    var slotTint = IsRoofMaterial(m != null ? m.name : null)
-                        ? BuildingFactionColorMarker.PlayerTint(owner) : owner;
                     rend.GetPropertyBlock(_tintBlock, i);
-                    _tintBlock.SetColor("_BaseColor", slotTint);
-                    _tintBlock.SetColor("_Color", slotTint);
-                    if (m != null && m.HasProperty("_StripeColor"))
-                        _tintBlock.SetColor("_StripeColor", owner);
+                    SetOwnerTint(_tintBlock, m, owner);
                     rend.SetPropertyBlock(_tintBlock, i);
                 }
             }
+        }
+
+        // Synty's Foliage graph (the wind-driven banners) multiplies its
+        // texture by these instead of _BaseColor.
+        static readonly string[] FoliageColors =
+            { "_Trunk_Base_Color", "_Trunk_Noise_Color", "_Leaf_Base_Color", "_Leaf_Noise_Color", "_Leaf_Noise_Large_Color" };
+
+        /// <summary>
+        /// Put the owner's colour for one ownership material into a property
+        /// block — shared by the instantiated pieces (ApplyOwnerColor) and the
+        /// baked curtain (WallCurveVisual). A "*_Player" material (the white
+        /// banner cloth, Banner_Samurai_Player) wears the vivid player tint the
+        /// same banner wears on every other building
+        /// (BuildingFactionColorMarker.PlayerTint); posts and stripes take the
+        /// swatch itself.
+        /// </summary>
+        public static void SetOwnerTint(MaterialPropertyBlock block, Material mat, Color owner)
+        {
+            // A PALETTE part (the level 3 lacquer beam): its red swatches take
+            // the player's colour, every other swatch (the gold boss) stays.
+            if (mat != null && mat.name.IndexOf(PlayerPaletteTag, System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                var pal = PlayerPalette(mat, owner);
+                if (pal != null) block.SetTexture(PaletteProp, pal);
+                return;
+            }
+            bool playerMat = mat != null
+                && mat.name.IndexOf("_Player", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            var tint = playerMat ? BuildingFactionColorMarker.PlayerTint(owner) : owner;
+            block.SetColor("_BaseColor", tint);
+            block.SetColor("_Color", tint);
+            if (mat != null)
+            {
+                if (mat.HasProperty("_StripeColor")) block.SetColor("_StripeColor", owner);
+                foreach (var p in FoliageColors) if (mat.HasProperty(p)) block.SetColor(p, tint);
+            }
+        }
+
+        // ── Player palettes ──
+        // A material named "*_PlayerPalette" (Al_Lacquer_PlayerPalette, on the
+        // level 3 wall's horizontal beams — WallBeamPlayerColour) samples a
+        // small swatch palette. Its RED swatches are repainted in the owner's
+        // colour, once per owner colour, and handed to the renderer through
+        // its property block: one shared material still serves every faction.
+        public const string PlayerPaletteTag = "_PlayerPalette";
+        const string PaletteProp = "_Albedo_Map";   // Synty Generic_Basic's albedo
+        static readonly Dictionary<(Texture, Color), Texture2D> _palettes = new Dictionary<(Texture, Color), Texture2D>();
+
+        static Texture2D PlayerPalette(Material mat, Color owner)
+        {
+            if (!mat.HasProperty(PaletteProp)) return null;
+            var src = mat.GetTexture(PaletteProp);
+            if (src == null) return null;
+            if (_palettes.TryGetValue((src, owner), out var cached) && cached != null) return cached;
+
+            // Read through a render target: the palette need not be readable.
+            var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32,
+                                                RenderTextureReadWrite.sRGB);
+            var prev = RenderTexture.active;
+            Graphics.Blit(src, rt);
+            RenderTexture.active = rt;
+            var tex = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false)
+            { name = src.name + "_Owner", filterMode = src.filterMode, wrapMode = TextureWrapMode.Clamp };
+            tex.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
+            RenderTexture.active = prev;
+            RenderTexture.ReleaseTemporary(rt);
+
+            var tint = BuildingFactionColorMarker.PlayerTint(owner);
+            Color.RGBToHSV(tint, out float th, out float ts, out float tv);
+            var px = tex.GetPixels32();
+            for (int i = 0; i < px.Length; i++)
+            {
+                Color c = px[i];
+                Color.RGBToHSV(c, out float h, out float s, out float v);
+                // Lacquer red (163,23,15) and its shade (102,13,10): red hue,
+                // strongly saturated. Gold (219,158,41) is orange and keeps.
+                bool red = (h < 0.03f || h > 0.97f) && s > 0.7f;
+                if (!red) continue;
+                var n = Color.HSVToRGB(th, ts, Mathf.Clamp01(tv * v / 0.64f));
+                n.a = c.a;
+                px[i] = n;
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            _palettes[(src, owner)] = tex;
+            return tex;
         }
 
         static Bounds TransformBounds(Matrix4x4 m, Bounds b)

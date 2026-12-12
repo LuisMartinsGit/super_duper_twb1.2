@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Archery Range Level 2
   role: Military
   effect: 
-  desc: "Every archer: +10 HP, +2 bonus damage. Granted by the level."
+  desc: "Every archer: +10 health, +2 bonus damage. Comes with the Archery Range's level 2."
   researchAt: ArcheryRange
   minBuildingLevel: 2
   researchTime: 40

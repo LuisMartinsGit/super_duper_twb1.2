@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bellows II
   role: Economy
   effect: 
-  desc: Every Forge bay spends less (tier 2).
+  desc: "Smelt and Arms Export bays use 45% less input for the same output."
   researchAt: Feraldis_GreatForge
   minBuildingLevel: 2
   researchTime: 60

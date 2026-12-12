@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_WarRig
   displayName: War Rig
   unitClass: siege
+  description: "The flagship engine: a heavy cannon that fires on the move and carries a squad of infantry to unload at the breach."
   hp: 650
   speed: 4
   trainingTime: 40

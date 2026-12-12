@@ -45,4 +45,4 @@ MonoBehaviour:
   - {x: -2.8387241, y: 4.062986, z: -2.7886324}
   lineOfSight: 0
   grantsTechs: []
-  prefab: {fileID: 7646223963695624410, guid: 2e5b6236cb3e2d94299fc0596078e394, type: 3}
+  prefab: {fileID: 7646223963695624410, guid: f3c80829c9b7f2146b7aa58fed45d728, type: 3}

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Overcharge
   role: Military
   effect: 
-  desc: "The War Rig gains Overcharge: a cannon damage burst that costs the rig HP."
+  desc: "War Rigs gain Overcharge: double cannon damage for 6 s, at the cost of a tenth of the rig's health."
   researchAt: Feraldis_SiegeYard
   minBuildingLevel: 3
   researchTime: 55

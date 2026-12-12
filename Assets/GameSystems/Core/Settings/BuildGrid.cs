@@ -86,30 +86,20 @@ public static class BuildGrid
     }
 
     /// <summary>
-    /// The one building id that does NOT snap (2026-09-24). A wall is DRAWN,
-    /// and the run cap inserts hubs along the stroke; while the hub snapped
-    /// and the curtain did not, every inserted hub landed up to ~1.4 m off the
-    /// drawn line and the wall visibly kinked at each one. The hub keeps its
-    /// 2 x 2 footprint for placement legality, passability and selection -- it
-    /// simply stands where it was put. docs/Design/Build_Grid.md § 5.
-    ///
-    /// The exemption lives HERE, in the one place every placement path funnels
-    /// through (BuildingFactory.Create, CommandRouter's placement executor,
-    /// the worker panel's ghost, the wall draw tool), because an exemption
-    /// applied at four call sites is an exemption that will be three next
-    /// month.
+    /// No building is grid-exempt any more (2026-12-08). The wall hub was,
+    /// from 2026-09-24, because an inserted run-cap hub that snapped while
+    /// the drawn curve did not kinked the wall. Hubs snap again: the drawn
+    /// curve is now shifted onto the snapped hubs smoothly along each run
+    /// (CommandRouter.SnapWallPath), so nothing kinks.
+    /// docs/Design/Build_Grid.md § 5. The hook stays so a future exemption
+    /// has one place to live.
     /// </summary>
-    public const string GridExemptBuildingId = "Alanthor_Wall";
-    /// <summary>The palisade hub is a wall hub too (docs/Design/Age_0.md § Palisade).</summary>
-    public const string GridExemptPalisadeId = "Palisade";
-
-    /// <summary>True when this building is placed off-grid.</summary>
-    public static bool IsGridExempt(string buildingId)
-        => buildingId == GridExemptBuildingId || buildingId == GridExemptPalisadeId;
+    public static bool IsGridExempt(string buildingId) => false;
 
     /// <summary>
     /// Snap using the footprint registered for <paramref name="buildingId"/>,
-    /// or pass the position straight through for a grid-exempt building.
+    /// or pass the position straight through for a grid-exempt building
+    /// (there are none today).
     /// </summary>
     public static float3 Snap(float3 world, string buildingId)
         => IsGridExempt(buildingId)

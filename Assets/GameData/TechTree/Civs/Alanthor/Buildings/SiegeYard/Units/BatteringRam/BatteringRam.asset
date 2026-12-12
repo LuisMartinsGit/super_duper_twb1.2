@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_BatteringRam
   displayName: Battering Ram
   unitClass: machinery_siege
+  description: "Smashes buildings and gates up close. Slow and helpless on its own: keep it escorted."
   hp: 320
   speed: 2.8
   trainingTime: 25.2

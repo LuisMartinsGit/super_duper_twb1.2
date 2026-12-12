@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Barbed Heads
   role: Military
   effect: 
-  desc: Every Feraldis bleed lasts longer.
+  desc: "Every bleed your units inflict lasts 50% longer."
   researchAt: Feraldis_HallOfAxes
   minBuildingLevel: 1
   researchTime: 40

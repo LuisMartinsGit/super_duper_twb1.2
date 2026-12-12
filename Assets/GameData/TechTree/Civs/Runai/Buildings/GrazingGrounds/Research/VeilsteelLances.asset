@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Lances
   role: Military
   effect: 
-  desc: "Mounted weapon tier 3: +20% damage."
+  desc: "Grazing Grounds units deal 20% more damage."
   researchAt: Runai_GrazingGrounds
   minBuildingLevel: 3
   researchTime: 60

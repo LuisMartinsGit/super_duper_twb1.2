@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Stone Arrows
   role: Military Offense
   effect: 
-  desc: "+1 damage for every archer (not towers)."
+  desc: "+1 damage for every ranged unit."
   researchAt: ArcheryRange
   minBuildingLevel: 1
   researchTime: 30

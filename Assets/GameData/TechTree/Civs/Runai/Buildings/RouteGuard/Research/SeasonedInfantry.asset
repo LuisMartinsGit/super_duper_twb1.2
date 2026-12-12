@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Seasoned Infantry
   role: Military
   effect: 
-  desc: "Route Guard units gain health."
+  desc: "Route Guard infantry gain 10% health."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 35

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_Cataphract
   displayName: Cataphract
   unitClass: human_cavalry
+  description: "Heavy armoured cavalry, the hardest-hitting rider you train. Spearmen and Crossbowmen are its counter."
   hp: 230
   speed: 5.6
   trainingTime: 28

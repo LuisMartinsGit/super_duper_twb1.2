@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard-Tipped Javelins
   role: Military
   effect: 
-  desc: "Ranged weapon tier 3: +24% damage."
+  desc: "Arrowyard units deal 24% more damage."
   researchAt: Runai_Arrowyard
   minBuildingLevel: 3
   researchTime: 60

@@ -1,22 +1,27 @@
 using UnityEngine;
 using TheWaningBorder.Core.Settings;
+using TheWaningBorder.Data;
 
 namespace TheWaningBorder.Rendering
 {
     /// <summary>
-    /// The authored wall art: every <see cref="WallPieceArtSO"/> — one wall
-    /// part at one wall level (0 Palisade, 1 Stone, 2 Battlemented,
-    /// 3 Shielded), each in its own folder beside its .blend and .fbx
-    /// (docs/Design/Art_Direction.md § 13). The asset is WallModuleArt.asset,
-    /// beside WallModuleArt.cs; Waning Border > Art > Bind Building Art fills
-    /// the list. A part with no piece at a level draws nothing and is logged.
+    /// The authored wall art. The palisade (level 0) is one
+    /// <see cref="WallPieceArtSO"/> per part (Age0/Buildings/Palisade/Lvl0/);
+    /// the stone wall is one <see cref="WallLevelDefSO"/> per level, 1 Stone,
+    /// 2 Battlemented, 3 Shielded (Civs/Alanthor/Buildings/StoneWall/
+    /// Wall_Lvl1..3.asset), each holding every part's prefab at that level.
+    /// The asset is WallModuleArt.asset, beside WallModuleArt.cs. A part with
+    /// no prefab at a level draws nothing and is logged.
     /// </summary>
     [CreateAssetMenu(menuName = "Waning Border/Component Config/Rendering/WallModuleArt",
                      fileName = "WallModuleArt")]
     public sealed class WallModuleArtConfig : ScriptableObject, IComponentConfig
     {
-        /// <summary>Every wall piece, any part, any level.</summary>
+        /// <summary>The palisade's pieces (level 0); Bind Building Art fills the list.</summary>
         public WallPieceArtSO[] pieces;
+
+        /// <summary>The stone wall, one complete set per level (Wall_Lvl1..3).</summary>
+        public WallLevelDefSO[] stoneLevels;
 
         /// <summary>
         /// A CULTURE's own wall set, used in place of the level ladder above

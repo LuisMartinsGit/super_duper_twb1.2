@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Reckless Attack
   role: Military
   effect: 
-  desc: "Swordsman: every fourth swing also hits all enemies within 2 m of him, and for 1 s afterwards he takes 30% more damage."
+  desc: "Swordsman skill: every fourth swing also hits all enemies within 2 m of him, and for 1 s afterwards he takes 30% more damage."
   researchAt: Barracks
   minBuildingLevel: 3
   researchTime: 50

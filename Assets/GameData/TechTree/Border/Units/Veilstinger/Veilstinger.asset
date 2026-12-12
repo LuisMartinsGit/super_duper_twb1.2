@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Veilstinger
   displayName: Veilstinger
   unitClass: ranged
+  description: "A curse archer that shoots from range and hurts buildings."
   hp: 35
   speed: 4
   trainingTime: 35

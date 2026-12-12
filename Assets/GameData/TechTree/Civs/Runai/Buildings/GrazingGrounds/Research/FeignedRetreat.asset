@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Feigned Retreat
   role: Military
   effect: 
-  desc: "Wounded cavalry ride faster."
+  desc: "Cavalry below half health ride 30% faster."
   researchAt: Runai_GrazingGrounds
   minBuildingLevel: 3
   researchTime: 45

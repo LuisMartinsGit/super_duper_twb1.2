@@ -15,9 +15,7 @@ MonoBehaviour:
   id: Lookout
   displayName: Watch Tower
   role: Sees far, does not fight
-  description: A cheap timber lookout every culture can raise in any age. It gives
-    a wide line of sight and nothing else - no attack, no garrison, no levels, and
-    it is not converted at age-up.
+  description: "A cheap timber lookout every culture can raise in any age. It sees far and does nothing else - no attack, no garrison, no levels."
   hp: 600
   armorType: structure_human
   defense:

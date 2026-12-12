@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Parry
   role: Military
   effect: 
-  desc: "Swordsman: turns one melee attack aside completely, then needs 8 s before he can parry again."
+  desc: "Swordsman skill: turns one melee attack aside completely, then needs 8 s before he can parry again."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 40

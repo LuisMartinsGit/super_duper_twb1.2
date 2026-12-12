@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_MirageRider
   displayName: Mirage Rider
   unitClass: human_cavalry
+  description: "A decoy rider conjured by the Wayfinder's Mirage. Deals no damage and fades after a short time."
   hp: 60
   speed: 7.6
   trainingTime: 0

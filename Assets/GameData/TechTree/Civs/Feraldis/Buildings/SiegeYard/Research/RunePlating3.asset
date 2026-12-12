@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Rune Plating III
   role: Military
   effect: 
-  desc: "Siege armour tier 3: +2 armour on every engine."
+  desc: "Siege engines gain a further +2 armour."
   researchAt: Feraldis_SiegeYard
   minBuildingLevel: 3
   researchTime: 55

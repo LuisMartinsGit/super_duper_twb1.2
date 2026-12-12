@@ -296,8 +296,8 @@ namespace TheWaningBorder.UI.Ingame
                 NoteSeconds = 12f,
                 Body = "You only know what you can see: use your <b>Scout</b> to find what is "
                      + "out there, because powers can only be aimed at ground in sight.\n"
-                     + "Armies grow three ways: <b>building levels</b>, which count for every "
-                     + "building of that type, <b>research</b> and <b>unit ranks</b>.",
+                     + "Armies grow two ways: <b>building levels</b>, which count for every "
+                     + "building of that type, and <b>research</b>.",
             },
 
             // ── 4. Culture ─────────────────────────────────────────────────
@@ -439,10 +439,10 @@ namespace TheWaningBorder.UI.Ingame
                 Chapter = Ch7,
                 Title = "Adopt a sect",
                 Cards = new[] { "19", "21" },
-                Body = "The <b>religion panel</b> on the right (<b>R</b>) shows the sects. "
-                     + "Adopting one costs RP, cheaper for a sect of your own culture, and "
-                     + "the choice is final.\n"
-                     + "It unlocks the sect's first power and lets you raise its building.",
+                Body = "The <b>religion menu</b> on the right (<b>R</b>) shows the sects. "
+                     + "Adopting one is free, and the choice is final.\n"
+                     + "Every religion point you earn fills its reserve: its powers and its level "
+                     + "light up by themselves, and you can raise its building.",
                 Grant = Cost.Of(supplies: 800, iron: 600, veilstone: 400), RpGrant = 3,
                 GrantLabel = "sect materials and 3 Religion Points",
                 Done = (t, em, f) => t.AdoptedSect(em, f) != null,
@@ -451,10 +451,11 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch7,
                 Title = "Cast a sect power",
-                Body = "Each sect has a row of cells: <b>A</b>, <b>B</b> and a wildcard power. "
-                     + "Click a lit one, or press <b>F1-F6</b>, and pick a target in sight.\n"
-                     + "RP unlocks the other powers, and the sect's level — also bought with "
-                     + "RP — is the level of every power it has.",
+                Body = "Powers are cast from the <b>column on the left edge</b>, one row per sect. "
+                     + "Click a lit one, or press <b>F1-F6</b> (Shift / Ctrl for the second and "
+                     + "third), and pick a target in sight.\n"
+                     + "The other powers and the sect's level arrive as its reserve fills; the "
+                     + "level is the level of every power it has.",
                 Done = (t, em, f) => t.AnySectPowerOnCooldown(em, f),
             },
             new Step
@@ -529,8 +530,9 @@ namespace TheWaningBorder.UI.Ingame
                 Title = "Three ways to win",
                 Cards = new[] { "26" },
                 NoteSeconds = 14f,
-                Body = "<b>Be the last player standing.</b> A faction is out with no Fortress, "
-                     + "military building or Worker left, or after too long with no territory.\n"
+                Body = "<b>Be the last player standing.</b> Once you have had a Fortress, you are "
+                     + "out when the last of your keystones falls: Fortress, Temple, landmark "
+                     + "and sect buildings.\n"
                      + "<b>Keep the Shardroot in your Temple</b> through its countdown, or "
                      + "<b>hold every Sanctum</b> through theirs. Everyone can see those timers.\n"
                      + "Open the <b>Field Guide</b> from the pause menu to read any card again.",

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Communion
   role: Religion
   effect: 
-  desc: "Your units regenerate in ground the curse holds."
+  desc: "Your units slowly heal while they stand on cursed ground."
   researchAt: Runai_Sanctuary
   minBuildingLevel: 2
   researchTime: 60

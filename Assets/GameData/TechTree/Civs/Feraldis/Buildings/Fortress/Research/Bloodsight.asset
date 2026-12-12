@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bloodsight
   role: Military
   effect: 
-  desc: Your Scouts see bleeding enemies through the fog.
+  desc: "Your Scouts reveal bleeding enemies near them through the fog."
   researchAt: Fortress
   minBuildingLevel: 0
   researchTime: 35

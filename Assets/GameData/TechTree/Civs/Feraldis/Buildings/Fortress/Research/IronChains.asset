@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Chains
   role: Economy
   effect: 
-  desc: "Slave work tier 1: crews earn more and stoke the Forge harder."
+  desc: "Slaves work 10% harder: crewed extractors earn more and the Great Forge runs faster."
   researchAt: Fortress
   minBuildingLevel: 1
   researchTime: 50

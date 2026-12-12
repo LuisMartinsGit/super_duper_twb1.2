@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Axeheads
   role: Military
   effect: 
-  desc: "Thrown weapon tier 1: ranged units deal +15% damage."
+  desc: "Ranged units deal +15% damage."
   researchAt: Feraldis_HallOfAxes
   minBuildingLevel: 1
   researchTime: 40

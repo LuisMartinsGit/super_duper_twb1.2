@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Swift Rites
   role: Religion
   effect:
-  desc: "Litharch abilities (Cleanse, Cleanse Pulse) recharge faster."
+  desc: "Litharch abilities recharge 25% faster."
   researchAt: TempleOfRidan
   minBuildingLevel: 2
   researchTime: 40

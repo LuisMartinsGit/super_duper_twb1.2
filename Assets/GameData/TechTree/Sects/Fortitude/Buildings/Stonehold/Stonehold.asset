@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Sect_Stonehold
   displayName: Stonehold
-  role: Fortitude sect building. Trains the Sallyguard, recruits the Warden.
-  description: 
+  role: "Fortitude sect building; your walls and towers shoot further"
+  description: "A windowless blockhouse. While it stands your walls and towers shoot 20% further and hit 25% harder. Trains the Sallyguard and the hero Warden, and researches Deep Foundations."
   hp: 3600
   armorType: structure_human
   defense:

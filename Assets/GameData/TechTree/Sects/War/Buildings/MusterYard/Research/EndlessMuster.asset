@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Endless Muster
   role: Military
   effect: 
-  desc: Sect of War. Military buildings train two units at once. Queue depth is unchanged.
+  desc: "Each building trains the first two units in its queue at once. Queue length is unchanged."
   researchAt: Sect_MusterYard
   minBuildingLevel: 0
   researchTime: 50

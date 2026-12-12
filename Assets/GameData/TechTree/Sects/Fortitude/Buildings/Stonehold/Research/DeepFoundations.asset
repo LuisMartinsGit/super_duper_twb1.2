@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deep Foundations
   role: Defense
   effect: 
-  desc: Sect of Fortitude. Defensive structures cost 20% less and build 30% faster.
+  desc: "Walls, gates, towers and the Stonehold cost 20% less and build 30% faster."
   researchAt: Sect_Stonehold
   minBuildingLevel: 0
   researchTime: 45

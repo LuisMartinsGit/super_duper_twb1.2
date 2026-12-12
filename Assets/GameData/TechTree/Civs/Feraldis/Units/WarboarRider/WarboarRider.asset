@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: WarboarRider
   m_EditorClassIdentifier: 
   id: 'Feraldis_WarboarRider'
-  displayName: 'Feraldis_WarboarRider'
+  displayName: "Warboar Rider"
   unitClass: 'human_cavalry'
+  description: "Boar-mounted shock cavalry, replaced by the Rig Yard's Raider and War Chariot. Not trained in this build."
   hp: 160
   speed: 7
   trainingTime: 28

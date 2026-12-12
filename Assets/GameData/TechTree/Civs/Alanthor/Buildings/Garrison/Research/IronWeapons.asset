@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Weapons
   role: Military
   effect: 
-  desc: "+1 damage for every infantryman."
+  desc: "+1 damage for your Militia, Spearmen and Swordsmen."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 40

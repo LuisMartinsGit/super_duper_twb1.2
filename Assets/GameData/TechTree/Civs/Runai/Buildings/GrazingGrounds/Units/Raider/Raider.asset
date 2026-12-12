@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_Raider
   displayName: Raider
   unitClass: human_cavalry
+  description: "The fastest Runai cavalry. Runs down archers and caravans; weak to spears."
   hp: 150
   speed: 7.6
   trainingTime: 22

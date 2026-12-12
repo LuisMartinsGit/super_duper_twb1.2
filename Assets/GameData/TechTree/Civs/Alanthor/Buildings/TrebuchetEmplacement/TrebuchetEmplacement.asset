@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_TrebuchetEmplacement
   displayName: Trebuchet Emplacement
-  role: Fixed siege battery
-  description: 
+  role: "Wall-mounted trebuchet - needs a Shielded wall"
+  description: "Converted from a wall section. Its Emplaced Trebuchet hurls stones very far onto an area, but cannot hit what is close."
   hp: 1400
   armorType: structure_human
   defense:

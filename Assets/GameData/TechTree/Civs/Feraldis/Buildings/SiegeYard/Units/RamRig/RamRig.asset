@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Feraldis_RamRig
   displayName: Ram Rig
   unitClass: siege
+  description: "A fragile bomb on wheels: explodes on reaching its target building or when destroyed, hurting everything nearby, your own units included."
   hp: 150
   speed: 5.2
   trainingTime: 22

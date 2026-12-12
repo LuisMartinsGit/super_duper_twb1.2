@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veteran Infantry
   role: Military
   effect: 
-  desc: "Route Guard units gain health."
+  desc: "Route Guard infantry gain 15% health."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 45

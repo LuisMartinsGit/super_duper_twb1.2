@@ -99,10 +99,11 @@ namespace TheWaningBorder.UI.Data
 
                 string tooltip = BuildTooltip(
                     unit.name,
-                    unit.unitClass,
+                    UnitClassLabel(unit),
                     cost,
                     available,
-                    trainingTime: trainTime
+                    trainingTime: trainTime,
+                    description: unit.description
                 );
                 // The Power number belongs HERE above all: the training button
                 // is where a player is actually choosing between units, and
@@ -288,7 +289,7 @@ namespace TheWaningBorder.UI.Data
                 {
                     Id = lithId,
                     Label = Loc.T(lithUnit.name),
-                    Tooltip = BuildTooltip(lithUnit.name, lithUnit.unitClass, cost, available, trainingTime: lithUnit.trainingTime),
+                    Tooltip = BuildTooltip(lithUnit.name, UnitClassLabel(lithUnit), cost, available, trainingTime: lithUnit.trainingTime, description: lithUnit.description),
                     Cost = cost,
                     Enabled = true,
                     CanAfford = FactionEconomy.CanAfford(em, faction, cost),

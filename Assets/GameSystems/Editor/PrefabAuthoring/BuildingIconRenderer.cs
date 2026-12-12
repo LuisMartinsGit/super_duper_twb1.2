@@ -43,10 +43,20 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             {
                 var so = AssetDatabase.LoadAssetAtPath<TheWaningBorder.Data.BuildingLevelDefSO>(AssetDatabase.GUIDToAssetPath(guid));
                 if (so == null || string.IsNullOrEmpty(so.buildingId)) continue;
+                // A wall level's own prefab slot is its old curtain module:
+                // the hub button shows the level's HUB (WallLevelDefSO.hub).
+                if (so is TheWaningBorder.Data.WallLevelDefSO wl && wl.hub != null)
+                {
+                    string wn = $"{so.buildingId}_{so.culture}_L{so.level}";
+                    if (Render(wl.hub, wn, log)) { ok++; written.Add(wn); }
+                    continue;
+                }
                 if (so.prefab == null) { skipped++; log.AppendLine($"skip {so.buildingId} {so.culture} L{so.level}: no prefab"); continue; }
                 string name = $"{so.buildingId}_{so.culture}_L{so.level}";
                 if (Render(so.prefab, name, log)) { ok++; written.Add(name); }
             }
+
+            RenderWallPieces(log, written, ref ok);
 
             AssetDatabase.Refresh();
             foreach (var name in written)
@@ -64,6 +74,54 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             log.AppendLine($"-- {ok} icons written, {skipped} skipped -> {OutDir}");
             File.WriteAllText(Path.Combine(OutDir, "..", "building-icons.txt"), log.ToString());
             Debug.Log("[BuildingIconRenderer]\n" + log);
+        }
+
+        // ── The wall's pieces, per wall level (2026-12-08) ──
+        // The wall draws its art from WallModuleArt.asset (palisade, level 0)
+        // and the Wall_Lvl1..3 SOs, not from the pieces' own BuildingDefSOs,
+        // so their icons are rendered from there: <id>_L<level>.png, read by
+        // the build menu's hub cell and a segment's Convert / Mount cells
+        // (EntityActionExtractor.GetWallIcon). The base <id>.png of a stone
+        // piece is its level 1 look.
+        static readonly (TheWaningBorder.Rendering.WallModuleArt.WallPart part, string id)[] WallIds =
+        {
+            (TheWaningBorder.Rendering.WallModuleArt.WallPart.Hub, "Alanthor_Wall"),
+            (TheWaningBorder.Rendering.WallModuleArt.WallPart.Curtain, "Alanthor_WallSegment"),
+            (TheWaningBorder.Rendering.WallModuleArt.WallPart.Gate, "Alanthor_WallGate"),
+            (TheWaningBorder.Rendering.WallModuleArt.WallPart.Tower, "Alanthor_WallTower"),
+            (TheWaningBorder.Rendering.WallModuleArt.WallPart.BallistaMount, "Alanthor_BallistaEmplacement"),
+            (TheWaningBorder.Rendering.WallModuleArt.WallPart.TrebuchetMount, "Alanthor_TrebuchetEmplacement"),
+        };
+
+        static void RenderWallPieces(StringBuilder log, List<string> written, ref int ok)
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:WallModuleArtConfig"))
+            {
+                var cfg = AssetDatabase.LoadAssetAtPath<TheWaningBorder.Rendering.WallModuleArtConfig>(AssetDatabase.GUIDToAssetPath(guid));
+                if (cfg == null || cfg.pieces == null) continue;
+                foreach (var (part, id) in WallIds)
+                    foreach (var piece in cfg.pieces)
+                    {
+                        if (piece == null || piece.part != part || piece.level != 0 || piece.prefab == null) continue;
+                        // The palisade's hub is its own building.
+                        string name = (part == TheWaningBorder.Rendering.WallModuleArt.WallPart.Hub ? "Palisade" : id) + "_L0";
+                        if (Render(piece.prefab, name, log)) { ok++; written.Add(name); }
+                        break;
+                    }
+            }
+            foreach (var guid in AssetDatabase.FindAssets("t:WallLevelDefSO"))
+            {
+                var l = AssetDatabase.LoadAssetAtPath<TheWaningBorder.Data.WallLevelDefSO>(AssetDatabase.GUIDToAssetPath(guid));
+                if (l == null) continue;
+                foreach (var (part, id) in WallIds)
+                {
+                    var prefab = l.Part(part);
+                    if (prefab == null) continue;
+                    string name = $"{id}_L{l.level}";
+                    if (Render(prefab, name, log)) { ok++; written.Add(name); }
+                    if (l.level == 1 && Render(prefab, id, log) && !written.Contains(id)) written.Add(id);
+                }
+            }
         }
 
         static bool Render(GameObject prefab, string name, StringBuilder log)

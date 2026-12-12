@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hardened Escorts II
   role: Military
   effect: 
-  desc: "Escort durability: escorts are tougher still."
+  desc: "Escorts gain another 30% health and +1 armour."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 50

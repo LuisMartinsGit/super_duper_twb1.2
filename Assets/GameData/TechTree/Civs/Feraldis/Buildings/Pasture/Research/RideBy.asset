@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ride-By
   role: Military
   effect: 
-  desc: Raiders strike without stopping.
+  desc: "Raiders attack while riding, without stopping."
   researchAt: Feraldis_Pasture
   minBuildingLevel: 3
   researchTime: 50

@@ -18,6 +18,7 @@ namespace TheWaningBorder.Data
         public string id;
         public string name;
         public string unitClass;        // e.g., "melee", "ranged", "support", "siege"
+        public string description;      // one or two player-facing sentences: what the unit is for
         
         // ==================== Core Stats ====================
         public float hp;

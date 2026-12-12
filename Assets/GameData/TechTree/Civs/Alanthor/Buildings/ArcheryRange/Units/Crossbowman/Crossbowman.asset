@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_Crossbowman
   displayName: Crossbowman
   unitClass: human_ranged
+  description: "Slow, heavy bolts that punch through armour: the answer to heavy troops. Skills: Charged Shot, Pavise."
   hp: 85
   speed: 3.6
   trainingTime: 15.4

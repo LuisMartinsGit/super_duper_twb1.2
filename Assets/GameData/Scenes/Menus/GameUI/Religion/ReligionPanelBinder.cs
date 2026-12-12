@@ -325,7 +325,7 @@ namespace TheWaningBorder.UI.Ingame
             plate.rectTransform.sizeDelta = new Vector2(290f, 42f);
             _fontText = Label(plate.transform, "Text", "", 24f, Color.white, TextAlignmentOptions.Center);
             _fontText.fontStyle = FontStyles.Bold;
-            UITooltip.Bind(font.gameObject, () => Loc.T("The font fills as you earn: curse kills, sect units' damage, monuments and Sanctums. Each time it is full it pours one point, split equally between the sects still filling."));
+            UITooltip.Bind(font.gameObject, () => Loc.T("The font fills as you earn: killing curse units and other players' units, clearing cursed ground, sect units' damage, monuments and Sanctums. Each time it is full it pours one point, split equally between the sects still filling."));
             var fontCaption = GameUIKit.Text(_body, "FontCaption", Loc.T("Each full font pours one point into your sects"),
                 20f, GameUIKit.TextDim, TextAlignmentOptions.Center, wrap: false);
             Place(fontCaption.rectTransform, Pad, 204f, fontW, 30f);

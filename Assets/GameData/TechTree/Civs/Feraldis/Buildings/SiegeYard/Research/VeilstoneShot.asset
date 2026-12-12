@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Shot
   role: Military
   effect: 
-  desc: "Munition tier 2: siege deals +15% damage."
+  desc: "Siege engines deal a further +15% damage."
   researchAt: Feraldis_SiegeYard
   minBuildingLevel: 2
   researchTime: 55

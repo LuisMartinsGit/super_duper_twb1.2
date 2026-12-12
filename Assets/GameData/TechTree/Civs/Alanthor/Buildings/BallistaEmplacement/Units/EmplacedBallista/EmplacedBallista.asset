@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_EmplacedBallista
   displayName: Emplaced Ballista
   unitClass: machinery_siege
+  description: "Mounted on a wall: long-range bolts that hit hard but slowly. Cannot hit anything right below the wall."
   hp: 260
   speed: 0
   trainingTime: 10.5

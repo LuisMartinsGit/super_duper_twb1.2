@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Weapons
   role: Military
   effect: 
-  desc: "Route Guard weapon tier 2: +10% damage."
+  desc: "Route Guard infantry deal 10% more damage."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 40

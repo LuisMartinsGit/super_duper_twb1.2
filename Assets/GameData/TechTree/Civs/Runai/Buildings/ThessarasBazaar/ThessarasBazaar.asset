@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: ThessarasBazaar
   displayName: Thessara's Bazaar
-  role: Mobile trade HQ / Tariffs / Trains light military
-  description: 
+  role: "Retired - can no longer be built"
+  description: "The old mobile Runai headquarters. Retired: Thessara's Crossing is the Runai landmark now."
   hp: 100
   armorType: structure_human
   defense:

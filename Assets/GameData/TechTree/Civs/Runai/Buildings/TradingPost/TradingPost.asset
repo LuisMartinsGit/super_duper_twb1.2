@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_TradingPost
   displayName: Trading Post
-  role: production
-  description: 
+  role: "Retired - can no longer be built"
+  description: "The old stand-alone Trading Post. Retired: a Runai Gatherer's Hut becomes the Trading Post at age-up."
   hp: 800
   armorType: structure_human
   defense:

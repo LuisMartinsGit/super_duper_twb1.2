@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Blades
   role: Military
   effect: 
-  desc: "Cavalry weapon tier 1: cavalry deal +15% damage."
+  desc: "Cavalry deal +15% damage."
   researchAt: Feraldis_Pasture
   minBuildingLevel: 1
   researchTime: 40

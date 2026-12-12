@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Alanthor_Litharch
   displayName: Litharch
   unitClass: human_support
+  description: "A priest: heals allies near him and clears cursed ground with Cleanse and Cleanse Pulse. Can serve one sect for life and gain its ward."
   hp: 70
   speed: 3.6
   trainingTime: 16.8

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Plating
   role: Military
   effect: 
-  desc: "+1 melee and +1 ranged armour for every siege engine."
+  desc: "Siege engines: +1 ranged armour, and +1 melee armour for all but the Battering Ram."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 1
   researchTime: 30

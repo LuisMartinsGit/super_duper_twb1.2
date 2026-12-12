@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "Charter of Works"
   role: Economy
   effect: 
-  desc: "Sect of Prosperity. Extractors cost less to build and to level up."
+  desc: "Gatherer's Huts, Mines and Veilstone Mines cost 20% less to build and to level up."
   researchAt: Sect_Treasury
   minBuildingLevel: 0
   researchTime: 50

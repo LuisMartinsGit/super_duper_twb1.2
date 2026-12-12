@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Wall Gate
   role: "Gatehouse \u2014 one structure three modules wide, converted from a wall
     module"
-  description: 
+  description: "Cut into a wall, three sections wide. It opens for your own and allied units and stays shut to enemies."
   hp: 500
   armorType: structure_human
   defense:

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Drill
   role: Military
   effect: 
-  desc: "+0.2 m/s movement speed for every infantryman."
+  desc: "+0.2 m/s speed for your Militia, Spearmen and Swordsmen."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 30

@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_WarTotem
   displayName: War Totem
-  role: "Feraldis territory \u2014 plant on a blood pool; drinks blood into Fervor
-    and claims ground"
-  description: 
+  role: "Plant on blood; drinks it to hold ground and power rites"
+  description: "Planted only on blood, even in territory no one owns, and holds that ground. Drinks nearby blood to grow through three tiers and spends it on timed rites such as Bloodlust and Hunger."
   hp: 500
   armorType: structure_human
   defense:

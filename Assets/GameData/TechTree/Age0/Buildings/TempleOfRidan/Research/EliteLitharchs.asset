@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Litharchs
   role: Religion
   effect:
-  desc: "Litharchs gain health."
+  desc: "Litharchs: +15 health."
   researchAt: TempleOfRidan
   minBuildingLevel: 3
   researchTime: 50

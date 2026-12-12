@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Shot
   role: Military
   effect: 
-  desc: "Munition tier 3: +20% damage."
+  desc: "Siege engines deal 20% more damage."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 3
   researchTime: 60

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_Sanctuary
   displayName: Sanctuary
-  role: Runai veilstone shrine - built atop an outcrop, Inactive or Cursed
-  description: Never drains its outcrop. Buys veilstone with religion points; a slow religion trickle; the curse sleeps under it.
+  role: "Runai shrine built atop a veilstone outcrop"
+  description: "Never drains its outcrop: it makes religion points (more on a cursed one) and trades them for veilstone. The curse sends nothing against a territory that holds one."
   hp: 800
   armorType: structure_human
   defense:

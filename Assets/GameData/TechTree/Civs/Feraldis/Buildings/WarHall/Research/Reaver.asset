@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Reaver
   role: Military
   effect: 
-  desc: "Veterancy tier 2: Longhouse infantry +10% HP."
+  desc: "Spearmen, Bloodletters, Suicidals and Berserkers gain a further +10% HP."
   researchAt: Barracks
   minBuildingLevel: 2
   researchTime: 40

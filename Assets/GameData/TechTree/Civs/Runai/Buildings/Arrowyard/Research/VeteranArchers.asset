@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veteran Archers
   role: Military
   effect: 
-  desc: "Arrowyard units gain health."
+  desc: "Arrowyard units gain 15% health."
   researchAt: Runai_Arrowyard
   minBuildingLevel: 2
   researchTime: 45

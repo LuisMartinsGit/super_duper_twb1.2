@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Desert Cloaks
   role: Military
   effect: 
-  desc: "Route Guard units gain armour."
+  desc: "Route Guard infantry gain +1 armour."
   researchAt: Barracks
   minBuildingLevel: 3
   researchTime: 45

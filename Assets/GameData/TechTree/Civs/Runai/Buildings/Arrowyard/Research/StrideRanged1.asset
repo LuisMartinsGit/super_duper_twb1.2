@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Archer Stride I
   role: Military
   effect: 
-  desc: "Arrowyard units move faster."
+  desc: "Arrowyard units move 4% faster."
   researchAt: Runai_Arrowyard
   minBuildingLevel: 1
   researchTime: 40

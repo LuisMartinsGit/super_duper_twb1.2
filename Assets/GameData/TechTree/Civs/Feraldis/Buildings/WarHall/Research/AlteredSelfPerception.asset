@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Altered Self-Perception
   role: Military
   effect: 
-  desc: "At 1 HP a Berserker becomes invulnerable for 10 s, then dies unless healed."
+  desc: "At 1 HP a Berserker becomes invulnerable for 10 s, then dies unless healed above a tenth of its health."
   researchAt: Barracks
   minBuildingLevel: 3
   researchTime: 55

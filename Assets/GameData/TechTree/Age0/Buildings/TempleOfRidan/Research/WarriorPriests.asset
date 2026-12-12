@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Warrior Priests
   role: Religion
   effect: 
-  desc: "Litharchs take up arms: gain a melee attack (6 damage every 1.5 seconds)."
+  desc: "Litharchs take up arms: a melee attack of 6 damage every 1.5 s."
   researchAt: TempleOfRidan
   minBuildingLevel: 0
   researchTime: 35

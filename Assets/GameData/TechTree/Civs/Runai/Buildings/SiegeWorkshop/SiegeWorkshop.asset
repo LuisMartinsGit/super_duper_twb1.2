@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_SiegeWorkshop
   displayName: Wagonworks
-  role: Train siege engines
-  description: 
+  role: "Trains Runai siege engines, flying ones included"
+  description: "Trains the flying Sky Barge, the War Wagon from level 2 and the Siege Caravan from level 3. Researches siege damage, armour and health."
   hp: 1100
   armorType: structure_human
   defense:

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deploy Stakes
   role: Military
   effect: 
-  desc: "Longbowman skill: after 2 s standing still he plants a stake in front of himself, so a line of longbowmen has stakes between its ranks. An enemy unit that walks onto a stake is hurt, the faster it moves the more. He pulls it up when he walks off."
+  desc: "Longbowman skill: after 2 s standing still he plants a stake in front of him. Enemies that walk onto it are hurt, more the faster they move. He pulls it up when he moves on."
   researchAt: ArcheryRange
   minBuildingLevel: 2
   researchTime: 40

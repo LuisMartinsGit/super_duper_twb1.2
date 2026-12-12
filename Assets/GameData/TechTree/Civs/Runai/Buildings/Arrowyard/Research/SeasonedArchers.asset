@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Seasoned Archers
   role: Military
   effect: 
-  desc: "Arrowyard units gain health."
+  desc: "Arrowyard units gain 10% health."
   researchAt: Runai_Arrowyard
   minBuildingLevel: 1
   researchTime: 35

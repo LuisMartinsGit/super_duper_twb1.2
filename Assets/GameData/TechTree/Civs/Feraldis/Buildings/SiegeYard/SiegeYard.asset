@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_SiegeYard
   displayName: Engine Works
-  role: Train siege engines
-  description: 
+  role: "Trains the Feraldis siege engines"
+  description: "Builds four engines: the exploding Ram Rig, the Harpoon Rig, the blood-spattering Corpse Engine and the infantry-carrying War Rig. Researches munitions, plating and engine skills."
   hp: 50
   armorType: structure_human
   defense:

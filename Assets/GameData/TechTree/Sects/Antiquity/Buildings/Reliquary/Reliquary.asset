@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Sect_Reliquary
   displayName: Reliquary
-  role: Antiquity sect building. Trains the Artificer, recruits the Archivist of
-    Hours.
-  description: 
+  role: "Antiquity sect building; your sect powers recharge faster"
+  description: "While it stands your sect powers recharge 15% faster. Trains the Artificer and the hero Archivist of Hours, and researches Cartography. One per player."
   hp: 1800
   armorType: structure_human
   defense:

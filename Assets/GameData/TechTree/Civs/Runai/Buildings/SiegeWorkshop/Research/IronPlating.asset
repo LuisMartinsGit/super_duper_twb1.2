@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Plating
   role: Military
   effect: 
-  desc: "Siege armour tier 1."
+  desc: "Siege engines gain +1 armour."
   researchAt: Runai_SiegeWorkshop
   minBuildingLevel: 1
   researchTime: 40

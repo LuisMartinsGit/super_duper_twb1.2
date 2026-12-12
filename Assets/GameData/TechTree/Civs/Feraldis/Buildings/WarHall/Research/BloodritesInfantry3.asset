@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bloodrites III (Infantry)
   role: Military
   effect: 
-  desc: "Blood ladder tier 3: frenzy makes infantry hit harder and lasts longer after leaving blood."
+  desc: "Frenzied infantry deal +15% damage, and their frenzy lingers 1.5 s longer after they leave blood."
   researchAt: Barracks
   minBuildingLevel: 3
   researchTime: 65

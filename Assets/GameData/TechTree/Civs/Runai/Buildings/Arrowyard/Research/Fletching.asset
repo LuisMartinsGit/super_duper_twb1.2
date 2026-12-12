@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Fletching
   role: Military
   effect: 
-  desc: "Arrowyard units reach further."
+  desc: "Arrowyard units shoot 12% further."
   researchAt: Runai_Arrowyard
   minBuildingLevel: 1
   researchTime: 35

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: TempleOfRidan
   displayName: Temple of Ridan
-  role: production
-  description: 
+  role: "Religion: trains Litharchs, heals allies around it"
+  description: "One per player and one of your keystones. Trains Litharchs, slowly heals allied units around it, and researches the Litharch upgrades as your sects grow."
   hp: 3000
   armorType: structure_human
   defense:

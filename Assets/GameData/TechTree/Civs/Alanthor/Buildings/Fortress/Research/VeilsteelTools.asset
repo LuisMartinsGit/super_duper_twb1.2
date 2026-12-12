@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Tools
   role: Economy
   effect: 
-  desc: "Tool tier 4 \u2014 Alanthor. Workers raise structures 75 percent faster."
+  desc: "Workers build 75% faster."
   researchAt: Fortress
   minBuildingLevel: 3
   researchTime: 50

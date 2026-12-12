@@ -252,8 +252,6 @@ Transform:
   - {fileID: 8071258042398463245}
   - {fileID: 6023434973776767969}
   - {fileID: 4446601872706210478}
-  - {fileID: 396707245109945180}
-  - {fileID: 4786168897872267956}
   m_Father: {fileID: 7837355710895129655}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2868143872319695715
@@ -1539,7 +1537,7 @@ PrefabInstance:
     - target: {fileID: 8740399543446951626, guid: 7f7de6e27f6faeb479f2407c339b9732, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1627,7 +1625,7 @@ PrefabInstance:
     - target: {fileID: 1691258911007440876, guid: dacdc616e34032c4f9dab5d14e18c847, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 2005512294847407644, guid: dacdc616e34032c4f9dab5d14e18c847, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_Trim_End_01
@@ -1759,7 +1757,7 @@ PrefabInstance:
     - target: {fileID: 1691258911007440876, guid: dacdc616e34032c4f9dab5d14e18c847, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 2005512294847407644, guid: dacdc616e34032c4f9dab5d14e18c847, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_Trim_End_01
@@ -1825,7 +1823,7 @@ PrefabInstance:
     - target: {fileID: 486662484915074360, guid: aa5ba19cd6af7b642b3e479db6f133c3, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 8164141720709370971, guid: aa5ba19cd6af7b642b3e479db6f133c3, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_Trim_Top_01
@@ -2345,7 +2343,7 @@ PrefabInstance:
     - target: {fileID: 796318539101297340, guid: 22607de168066c04aa11e834b69e9017, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 6239462160717887178, guid: 22607de168066c04aa11e834b69e9017, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_01
@@ -2539,7 +2537,7 @@ PrefabInstance:
     - target: {fileID: 98357494666023962, guid: 940b6e4867d1f124d832ed76d01ac49d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 2461844522276940037, guid: 940b6e4867d1f124d832ed76d01ac49d, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_Trim_Cap_01
@@ -2649,7 +2647,7 @@ PrefabInstance:
     - target: {fileID: 8740399543446951626, guid: 7f7de6e27f6faeb479f2407c339b9732, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2935,7 +2933,7 @@ PrefabInstance:
     - target: {fileID: 486662484915074360, guid: aa5ba19cd6af7b642b3e479db6f133c3, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 8164141720709370971, guid: aa5ba19cd6af7b642b3e479db6f133c3, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_Trim_Top_01
@@ -3363,7 +3361,7 @@ PrefabInstance:
     - target: {fileID: 8740399543446951626, guid: 7f7de6e27f6faeb479f2407c339b9732, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3813,7 +3811,7 @@ PrefabInstance:
     - target: {fileID: 8740399543446951626, guid: 7f7de6e27f6faeb479f2407c339b9732, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3885,68 +3883,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2603434723174190930, guid: 036849db2e93ab149bf3a0bbd454a36b, type: 3}
   m_PrefabInstance: {fileID: 2811119494552607015}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &2978124697869315922
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 6926272272314950289}
-    m_Modifications:
-    - target: {fileID: 6950284921928826716, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_Name
-      value: J_SM_Bld_Roof_Trim_Cap_02
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 7.05
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -3.52
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: d291f655a5ae259428404673e4bb3907, type: 3}
---- !u!4 &4786168897872267956 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-  m_PrefabInstance: {fileID: 2978124697869315922}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2980543749205832798
 PrefabInstance:
@@ -4511,7 +4447,7 @@ PrefabInstance:
     - target: {fileID: 8740399543446951626, guid: 7f7de6e27f6faeb479f2407c339b9732, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4639,7 +4575,7 @@ PrefabInstance:
     - target: {fileID: 8740399543446951626, guid: 7f7de6e27f6faeb479f2407c339b9732, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5349,7 +5285,7 @@ PrefabInstance:
     - target: {fileID: 8270480116534470722, guid: 9178e1dde0360f14194b29cf64a99853, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6069,7 +6005,7 @@ PrefabInstance:
     - target: {fileID: 796318539101297340, guid: 22607de168066c04aa11e834b69e9017, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 6239462160717887178, guid: 22607de168066c04aa11e834b69e9017, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_01
@@ -6873,7 +6809,7 @@ PrefabInstance:
     - target: {fileID: 8270480116534470722, guid: 9178e1dde0360f14194b29cf64a99853, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7583,7 +7519,7 @@ PrefabInstance:
     - target: {fileID: 8270480116534470722, guid: 9178e1dde0360f14194b29cf64a99853, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7773,7 +7709,7 @@ PrefabInstance:
     - target: {fileID: 8740399543446951626, guid: 7f7de6e27f6faeb479f2407c339b9732, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8098,68 +8034,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2028665392693201473, guid: 22b0bb5f6c786d44682583692dadc2c8, type: 3}
   m_PrefabInstance: {fileID: 7977784195144517273}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &7980075900491810490
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 6926272272314950289}
-    m_Modifications:
-    - target: {fileID: 6950284921928826716, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_Name
-      value: J_SM_Bld_Roof_Trim_Cap_02
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 7.05
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 1.7199999
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: d291f655a5ae259428404673e4bb3907, type: 3}
---- !u!4 &396707245109945180 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7728053692487853542, guid: d291f655a5ae259428404673e4bb3907, type: 3}
-  m_PrefabInstance: {fileID: 7980075900491810490}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8079795516338372474
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8237,7 +8111,7 @@ PrefabInstance:
     - target: {fileID: 1691258911007440876, guid: dacdc616e34032c4f9dab5d14e18c847, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 2005512294847407644, guid: dacdc616e34032c4f9dab5d14e18c847, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_Trim_End_01
@@ -8347,7 +8221,7 @@ PrefabInstance:
     - target: {fileID: 8270480116534470722, guid: 9178e1dde0360f14194b29cf64a99853, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8555,7 +8429,7 @@ PrefabInstance:
     - target: {fileID: 1691258911007440876, guid: dacdc616e34032c4f9dab5d14e18c847, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 2005512294847407644, guid: dacdc616e34032c4f9dab5d14e18c847, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_Trim_End_01
@@ -8621,7 +8495,7 @@ PrefabInstance:
     - target: {fileID: 796318539101297340, guid: 22607de168066c04aa11e834b69e9017, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 6239462160717887178, guid: 22607de168066c04aa11e834b69e9017, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_01
@@ -8793,7 +8667,7 @@ PrefabInstance:
     - target: {fileID: 8740399543446951626, guid: 7f7de6e27f6faeb479f2407c339b9732, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8815,7 +8689,7 @@ PrefabInstance:
     - target: {fileID: 796318539101297340, guid: 22607de168066c04aa11e834b69e9017, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 6239462160717887178, guid: 22607de168066c04aa11e834b69e9017, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_01
@@ -8881,7 +8755,7 @@ PrefabInstance:
     - target: {fileID: 98357494666023962, guid: 940b6e4867d1f124d832ed76d01ac49d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ee02b57bced1d7144a00224ac13d9c5f, type: 2}
+      objectReference: {fileID: 2100000, guid: f31b6f7678e98bc4da082d61f4ed02b5, type: 2}
     - target: {fileID: 2461844522276940037, guid: 940b6e4867d1f124d832ed76d01ac49d, type: 3}
       propertyPath: m_Name
       value: J_SM_Bld_Roof_Trim_Cap_01

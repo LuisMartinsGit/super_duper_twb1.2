@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Arrows
   role: Military
   effect: 
-  desc: "+1 damage for every archer."
+  desc: "+1 damage for every ranged unit."
   researchAt: ArcheryRange
   minBuildingLevel: 2
   researchTime: 40

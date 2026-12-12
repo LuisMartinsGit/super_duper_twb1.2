@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deep Shafts
   role: Economy
   effect: 
-  desc: "Every iron and veilstone slot your Mines and Veilstone Mines work pays +20%."
+  desc: "Your Mines and Veilstone Mines pay 20% more."
   researchAt: Mine
   minBuildingLevel: 0
   researchTime: 40

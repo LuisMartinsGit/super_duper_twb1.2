@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Choreographed Volleys
   role: Military
   effect: 
-  desc: "Longbowman skill, cast by itself: for a few seconds he and the longbowmen round him shoot much faster; all of them then wait out the same cooldown."
+  desc: "Longbowman skill, cast by itself: for 5 s he and the longbowmen around him shoot much faster; then they all share a 60 s cooldown."
   researchAt: ArcheryRange
   minBuildingLevel: 3
   researchTime: 50

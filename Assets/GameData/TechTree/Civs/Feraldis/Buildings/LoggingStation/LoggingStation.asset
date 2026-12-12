@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_LoggingStation
   displayName: Logging Station
-  role: Upgraded hut; bonus near trees
-  description: 
+  role: "Retired; not buildable in this build"
+  description: "An old hut upgrade with no role in the current game."
   hp: 30
   armorType: structure_human
   defense:

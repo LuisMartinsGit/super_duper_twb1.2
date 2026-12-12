@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: ArcheryRange
   displayName: Archery Range
-  role: "Train ranged units \u2014 Archer at L1, Crossbowman at L2"
-  description: Ranged training building. Its level unlocks the archer ladder (Archer
-    at L1, Crossbowman at L2) and grants the arrow / armour / experience tiers; it
-    researches the volley / fletching / stakes techs.
+  role: "Trains archers - Crossbowman at L2, Longbowman at L3"
+  description: "Trains Archers, Crossbowmen from level 2 and Longbowmen from level 3. Its levels toughen every archer; it researches arrows, armour, range, the archers' skills and Fire Arrows."
   hp: 1600
   armorType: structure_human
   defense:

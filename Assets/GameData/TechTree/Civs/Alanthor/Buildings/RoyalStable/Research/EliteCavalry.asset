@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Royal Stable Level 3
   role: Military
   effect: 
-  desc: "Every rider: +15 HP, +3 bonus damage. Granted by the level."
+  desc: "Every rider: +15 health, +3 bonus damage. Comes with the Royal Stable's level 3."
   researchAt: Alanthor_RoyalStable
   minBuildingLevel: 3
   researchTime: 50

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sect_Artificer
   displayName: Artificer
   unitClass: ranged
+  description: "Long-range sect marksman. Stasis Bolt: every hit slows its target's movement and attacks for 3s. Weak to cavalry and fast melee."
   hp: 310
   speed: 4.8
   trainingTime: 24

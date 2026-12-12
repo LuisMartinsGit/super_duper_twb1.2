@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Runai_CamelLancer
   displayName: Camel Lancer
   unitClass: human_cavalry
+  description: "Heavy cavalry. Strong against other cavalry; weak to spears."
   hp: 260
   speed: 6.6
   trainingTime: 30

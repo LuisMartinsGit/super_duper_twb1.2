@@ -28,7 +28,7 @@ namespace TheWaningBorder.UI.Data
                 string owner = (int)ms.Holder >= 8 ? Loc.T("Derelict") : ms.Holder.ToString();
                 string line = string.Format(Loc.T("Monument - {0}"), owner);
                 string buff = ms.Explored != 0 ? TheWaningBorder.Entities.Monument.BuffOf(ms) : null;
-                return buff != null ? line + " - " + TechCatalog.GetTechnology(buff).name : line;
+                return buff != null ? line + " - " + Loc.T(TechCatalog.GetTechnology(buff).name) : line;
             }
             if (em.HasComponent<CountingHouseState>(entity))
             {

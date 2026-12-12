@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Mason Guild
   role: Defense
   effect: 
-  desc: Alanthor. +30% HP on all your buildings (behaviour-by-id).
+  desc: "+30% health for all your buildings."
   researchAt: Fortress
   minBuildingLevel: 2
   researchTime: 35

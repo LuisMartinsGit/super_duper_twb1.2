@@ -23,6 +23,7 @@ namespace TheWaningBorder.Data
         public string id;
         public string displayName;
         public string unitClass;
+        public string description;
 
         public float hp = 100f;
         public float speed = 5f;
@@ -95,6 +96,7 @@ namespace TheWaningBorder.Data
             def.id             = id;
             def.name           = string.IsNullOrEmpty(displayName) ? id : displayName;
             def.unitClass      = unitClass ?? "";
+            def.description    = description ?? "";
             def.hp             = hp;
             def.speed          = speed;
             def.trainingTime   = trainingTime;
@@ -134,6 +136,7 @@ namespace TheWaningBorder.Data
             id             = def.id;
             displayName    = def.name;
             unitClass      = def.unitClass;
+            description    = def.description;
             hp             = def.hp;
             speed          = def.speed;
             trainingTime   = def.trainingTime;

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veteran Litharchs
   role: Religion
   effect:
-  desc: "Litharchs gain health."
+  desc: "Litharchs: +10 health."
   researchAt: TempleOfRidan
   minBuildingLevel: 2
   researchTime: 40
