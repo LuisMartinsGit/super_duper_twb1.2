@@ -35,6 +35,20 @@ namespace TheWaningBorder.EditorTools
         [MenuItem("Waning Border/Scenarios/Create Scene For Wall Drawing")]
         public static void CreateWallDrawing() => Clone("WallDrawing");
 
+        [MenuItem("Waning Border/Scenarios/Create Scene For Bound Trial")]
+        public static void CreateBoundTrial()
+        {
+            Clone("BoundTrial");
+            // Highfold snow: blood reads on it as on nothing else.
+            var data = AssetDatabase.LoadAssetAtPath<TerrainData>(Root + "_TerrainData/Scenario_BoundTrial_Terrain.asset");
+            data.terrainLayers = new[] { AssetDatabase.LoadAssetAtPath<TerrainLayer>("Assets/GameData/Scenes/Maps/Highfold/Grass.terrainlayer") };
+            // Its real size from the start: the ground masks take their bounds
+            // from the terrain before the scenario spawns anything.
+            data.size = new Vector3(240f, data.size.y, 240f);
+            EditorUtility.SetDirty(data);
+            AssetDatabase.SaveAssetIfDirty(data);
+        }
+
         /// <summary>
         /// Clone the template scene into `Scenario_&lt;name&gt;.unity` and give
         /// it a private copy of the terrain. Existing scenes are left alone —

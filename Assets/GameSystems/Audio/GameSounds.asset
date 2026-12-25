@@ -1,0 +1,362 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5eb30ab221a4434cbb2480eb1bf8bf6a, type: 3}
+  m_Name: GameSounds
+  m_EditorClassIdentifier:
+  cues:
+  - id: UiClick
+    clips:
+    - {fileID: 8300000, guid: b96052da50c8a9743ab72110f22d3b0c, type: 3}
+    - {fileID: 8300000, guid: f70ddc5ebea156a43bb4e391f8cec029, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.05
+  - id: UiOpen
+    clips:
+    - {fileID: 8300000, guid: be844bcf53c6dc64dabc73bc1193d3b1, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.2
+  - id: UiConfirm
+    clips:
+    - {fileID: 8300000, guid: 0688768b27fbd5c49acfc0f41ed2539c, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.1
+  - id: UiCancel
+    clips:
+    - {fileID: 8300000, guid: ffb2b7d3b8edbaf40abb4bc7927d4fd9, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.1
+  - id: UiRefused
+    clips:
+    - {fileID: 8300000, guid: f3f497ea2c261734b9edb8c68284de0f, type: 3}
+    volume: 0.8
+    minGapSeconds: 0.4
+  - id: Notice
+    clips:
+    - {fileID: 8300000, guid: e7f0fcac5cfd64a43acab3d17af8fe73, type: 3}
+    volume: 0.6
+    minGapSeconds: 3
+  - id: Message
+    clips:
+    - {fileID: 8300000, guid: dc4c0474254d7b54985605af3da6b236, type: 3}
+    volume: 0.75
+    minGapSeconds: 2
+  - id: SelectInfantry
+    clips:
+    - {fileID: 8300000, guid: 0ed84a78d2d06b54ba7dc92210c56a8d, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.25
+  - id: SelectArcher
+    clips:
+    - {fileID: 8300000, guid: 7144964d55cee824aa3d973703b48795, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.25
+  - id: SelectCavalry
+    clips:
+    - {fileID: 8300000, guid: 5fa15955227efbc44b304be47b28e7e1, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.25
+  - id: SelectWorker
+    clips:
+    - {fileID: 8300000, guid: 0747a429501ccba4d95017370bedb3eb, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.25
+  - id: SelectCaster
+    clips:
+    - {fileID: 8300000, guid: 23c2d445b4bdb8242bf32ae01d4874a8, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.25
+  - id: SelectGroup
+    clips:
+    - {fileID: 8300000, guid: 17dbb7eeae1313842a9ca4967f296be8, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.25
+  - id: OrderMove
+    clips:
+    - {fileID: 8300000, guid: b502657b894c0f14895ec433cff15b2c, type: 3}
+    - {fileID: 8300000, guid: b184ad6e89bd11e498a5a901a9638c36, type: 3}
+    - {fileID: 8300000, guid: e2b4b5b67715ffe44b49b3b440373142, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.6
+  - id: OrderMoveCavalry
+    clips:
+    - {fileID: 8300000, guid: 2de3b25e826e3734bb421c766a5b3db1, type: 3}
+    - {fileID: 8300000, guid: d7edfeb5ad4dd674fa664bbd71deccfc, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.6
+  - id: OrderAttack
+    clips:
+    - {fileID: 8300000, guid: 84c4d3d05150a9f40b358c5740e6cbeb, type: 3}
+    - {fileID: 8300000, guid: e45f8314e81a3134bbd6e161b7994c67, type: 3}
+    - {fileID: 8300000, guid: 51bb21658a893d64b9150c098b53680b, type: 3}
+    - {fileID: 8300000, guid: 0a91a1e82ce4d9445b1eea91e4fb2b02, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.6
+  - id: OrderAttackCavalry
+    clips:
+    - {fileID: 8300000, guid: c36d3ad0ec54dd14a8aaff065865838f, type: 3}
+    - {fileID: 8300000, guid: cde468cb4e9008242896be2397c84431, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.6
+  - id: OrderHold
+    clips:
+    - {fileID: 8300000, guid: bd70096eba7c11e4991b241e611c6f5a, type: 3}
+    - {fileID: 8300000, guid: 47df335c021061f458064bec670acb08, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.5
+  - id: OrderPatrol
+    clips:
+    - {fileID: 8300000, guid: f32273df92d1eda46950093d786194d1, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.5
+  - id: OrderRally
+    clips:
+    - {fileID: 8300000, guid: 499fd86f51935c945a56fb12cb54629a, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.3
+  - id: OrderStop
+    clips:
+    - {fileID: 8300000, guid: 38f69ea3c1281714faf1f26748144d1d, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.5
+  - id: OrderBuild
+    clips:
+    - {fileID: 8300000, guid: 799ade4be9421f949b1e71bbb0c141c2, type: 3}
+    - {fileID: 8300000, guid: 2974dd28b42cff449847009f75fc132a, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.5
+  - id: ConstructionComplete
+    clips:
+    - {fileID: 8300000, guid: 4b53bc26db6021c4bbc64e0ff0fe995e, type: 3}
+    volume: 0.8
+    minGapSeconds: 3
+  - id: UnitReady
+    clips:
+    - {fileID: 8300000, guid: 51ff4f0bc8c6d264284754eb9dc6dbb3, type: 3}
+    volume: 0.75
+    minGapSeconds: 3
+  - id: ResearchComplete
+    clips:
+    - {fileID: 8300000, guid: 4bb62f44406972941aaa19e0754b5151, type: 3}
+    volume: 0.85
+    minGapSeconds: 2
+  - id: ResourceDepleted
+    clips:
+    - {fileID: 8300000, guid: d2a17f4d9cef6dd4d8514d57681ea49c, type: 3}
+    volume: 0.85
+    minGapSeconds: 4
+  - id: TerritoryLost
+    clips:
+    - {fileID: 8300000, guid: 21c9b4e0f6b64bd49803df00dda6c0f6, type: 3}
+    volume: 0.9
+    minGapSeconds: 4
+  - id: Trade
+    clips:
+    - {fileID: 8300000, guid: 4baf716b1cea17d4cbfebb5c7d3ce3bb, type: 3}
+    - {fileID: 8300000, guid: aba343f07f415524f88a304673b4388b, type: 3}
+    - {fileID: 8300000, guid: bc2b7c50c5a842e4d89c3f760588c742, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.5
+  - id: MeleeHit
+    clips:
+    - {fileID: 8300000, guid: 6584a50354513bf46bf67f8f21ba8b22, type: 3}
+    - {fileID: 8300000, guid: b18148f676c8ca44d8259da009788ed5, type: 3}
+    - {fileID: 8300000, guid: 0faefda7cd2fd7745bc651b9d0f330be, type: 3}
+    - {fileID: 8300000, guid: 77ca403c333daef4aa2746e6e809a39e, type: 3}
+    - {fileID: 8300000, guid: cd195eb6f7ec739449d6d7eff96a4863, type: 3}
+    - {fileID: 8300000, guid: 8ca6fa631eadf86468e160618ef4324b, type: 3}
+    - {fileID: 8300000, guid: 55b0c03e570d86b4481a0652a63b1b94, type: 3}
+    - {fileID: 8300000, guid: 9c7b8301ecc7c20499eea4fe0d7ad85e, type: 3}
+    - {fileID: 8300000, guid: 983da0d18b4f74f40a298a724eece9b5, type: 3}
+    - {fileID: 8300000, guid: 080311a368227dd4b9fa28ad61e57bc3, type: 3}
+    - {fileID: 8300000, guid: 019572516c8a45a4b991a41781ef17f4, type: 3}
+    - {fileID: 8300000, guid: f9eb8bcb0c93244489d44e29bb9325dc, type: 3}
+    - {fileID: 8300000, guid: c41474a02eb31c24e98f8d1a0b37ac71, type: 3}
+    - {fileID: 8300000, guid: 6d5228ad9946c7145947336c619a6c6a, type: 3}
+    volume: 0.6
+    minGapSeconds: 0.09
+  - id: ChargeHit
+    clips:
+    - {fileID: 8300000, guid: c41474a02eb31c24e98f8d1a0b37ac71, type: 3}
+    - {fileID: 8300000, guid: 9c7b8301ecc7c20499eea4fe0d7ad85e, type: 3}
+    - {fileID: 8300000, guid: 080311a368227dd4b9fa28ad61e57bc3, type: 3}
+    - {fileID: 8300000, guid: 577b6ec590f713a49bf9691498a2bd32, type: 3}
+    volume: 0.8
+    minGapSeconds: 0.25
+  - id: ArrowHit
+    clips:
+    - {fileID: 8300000, guid: 94516c88ea98a6746a377b1a9bb17d91, type: 3}
+    - {fileID: 8300000, guid: 48f0c0e4801ad9b439509c8be83849e5, type: 3}
+    - {fileID: 8300000, guid: 4104e0b4847751748a9c55a179553033, type: 3}
+    volume: 0.5
+    minGapSeconds: 0.1
+  - id: BoltHit
+    clips:
+    - {fileID: 8300000, guid: 9c7b8301ecc7c20499eea4fe0d7ad85e, type: 3}
+    - {fileID: 8300000, guid: 7bc2f6878b7641248983ce46f74e749c, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.2
+  - id: ArrowShot
+    clips:
+    - {fileID: 8300000, guid: 19e821b33c9f1b9408e9399190fc02df, type: 3}
+    - {fileID: 8300000, guid: 00043f18bf13a1849ba08204f03f802c, type: 3}
+    - {fileID: 8300000, guid: 8f3f5f6721ea4234995fc75b33b01116, type: 3}
+    volume: 0.5
+    minGapSeconds: 0.1
+  - id: BoltShot
+    clips:
+    - {fileID: 8300000, guid: 8a82aadbc0145ac4d8d40f760993c2e8, type: 3}
+    volume: 0.8
+    minGapSeconds: 0.25
+  - id: StoneShot
+    clips:
+    - {fileID: 8300000, guid: 41842634bb979e945a9f226b79ff9078, type: 3}
+    volume: 0.85
+    minGapSeconds: 0.3
+  - id: StoneImpact
+    clips:
+    - {fileID: 8300000, guid: 9d4830526fdb70f4e9ec40931aaeb308, type: 3}
+    - {fileID: 8300000, guid: 777fdfabafa00de449bd38552b0c4753, type: 3}
+    volume: 0.9
+    minGapSeconds: 0.3
+  - id: CrystalShot
+    clips:
+    - {fileID: 8300000, guid: 98a07b542fa889140b565756c0a53f3f, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.6
+  - id: BuildingDestroyed
+    clips:
+    - {fileID: 8300000, guid: b99d0e5c94a5f794c916dde6e05027cf, type: 3}
+    - {fileID: 8300000, guid: 777fdfabafa00de449bd38552b0c4753, type: 3}
+    - {fileID: 8300000, guid: 7bc2f6878b7641248983ce46f74e749c, type: 3}
+    volume: 0.9
+    minGapSeconds: 0.8
+  - id: SpellHeal
+    clips:
+    - {fileID: 8300000, guid: c56cbd3b9909a9e4fbd8a6030f1ad371, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.8
+  - id: SpellShield
+    clips:
+    - {fileID: 8300000, guid: 7dfd34ee6b98e004580fac6625c4e4e8, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.8
+  - id: SpellBless
+    clips:
+    - {fileID: 8300000, guid: e143cfa907391034a9e0ba807d7ca625, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.8
+  - id: SpellCurse
+    clips:
+    - {fileID: 8300000, guid: 05874a18a8e89664b8fc129a3aabc8e5, type: 3}
+    - {fileID: 8300000, guid: 8cc9b3f4c6d92eb4fa5fe035641a5bb6, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.8
+  - id: SpellRune
+    clips:
+    - {fileID: 8300000, guid: 3e983bf01e49dec40a93963707fda6f9, type: 3}
+    - {fileID: 8300000, guid: ecfc31c65d0928940b961fe77e290898, type: 3}
+    volume: 0.65
+    minGapSeconds: 0.8
+  - id: CavalryCharge
+    clips:
+    - {fileID: 8300000, guid: a339d2864a0acd442a5793b04f60ff2b, type: 3}
+    - {fileID: 8300000, guid: ce9de9e25f7484f47b776d9041d80782, type: 3}
+    - {fileID: 8300000, guid: 0160dda405a00c1408a75cbcb518f027, type: 3}
+    volume: 0.85
+    minGapSeconds: 1.5
+  - id: BuildWork
+    clips:
+    - {fileID: 8300000, guid: 7ef23c60044b1354ca8227b3efbe8e83, type: 3}
+    - {fileID: 8300000, guid: 3c1be31beaffb754e90135e6d20f8502, type: 3}
+    - {fileID: 8300000, guid: b42272c35b0f1c8439a1263fc469f2d2, type: 3}
+    - {fileID: 8300000, guid: 799ade4be9421f949b1e71bbb0c141c2, type: 3}
+    - {fileID: 8300000, guid: 6e09179b346352341a7a10816c653bf2, type: 3}
+    volume: 0.55
+    minGapSeconds: 0.7
+  - id: Village
+    clips:
+    - {fileID: 8300000, guid: ce39c06b3dce8084fa3ef2be0fffe3ce, type: 3}
+    - {fileID: 8300000, guid: 98ed90c0053784f4285741a3427581fb, type: 3}
+    - {fileID: 8300000, guid: 179997cfc793cde488a3d7d386b1fd65, type: 3}
+    - {fileID: 8300000, guid: 3175880edccacc64182c1cc0b3b33a11, type: 3}
+    - {fileID: 8300000, guid: ccb0a3afc0376814db21181b481e06c0, type: 3}
+    - {fileID: 8300000, guid: e36bc75e8cb30db42ba98e68e5996048, type: 3}
+    - {fileID: 8300000, guid: b1bca1e5155b6f0488c15e7d93f9d7a7, type: 3}
+    volume: 0.4
+    minGapSeconds: 2
+  - id: Wild
+    clips:
+    - {fileID: 8300000, guid: 7bb740be1570b6e4ab2e626b49706342, type: 3}
+    - {fileID: 8300000, guid: 9efd18370f644be499993d6215140416, type: 3}
+    - {fileID: 8300000, guid: bf0fa14b8ede6eb4ab3fbf5c974cf54e, type: 3}
+    - {fileID: 8300000, guid: ed71d6050dad14e4bb9cb9dfad2496d1, type: 3}
+    - {fileID: 8300000, guid: 49edad00d2c785a4f946f8e26d9258ea, type: 3}
+    volume: 0.4
+    minGapSeconds: 2
+  - id: Hooves
+    clips:
+    - {fileID: 8300000, guid: ecd4850236d53024d84eeefa8c10d6b3, type: 3}
+    - {fileID: 8300000, guid: b550ce7e3f330a44cac78d79193decf4, type: 3}
+    - {fileID: 8300000, guid: c75268c4b58d9de418dea6c1f682bed0, type: 3}
+    - {fileID: 8300000, guid: ad3d1f04348a55a4ab9a28d98d8230d7, type: 3}
+    - {fileID: 8300000, guid: 5c4b7358c4d2d6b47967dec2084366ee, type: 3}
+    - {fileID: 8300000, guid: c5d4551d7e63008479f2df897be4d2e6, type: 3}
+    volume: 0.5
+    minGapSeconds: 1.3
+  - id: CavalryBody
+    clips:
+    - {fileID: 8300000, guid: 5896b9b473b56c44c83fe52beacf25cd, type: 3}
+    - {fileID: 8300000, guid: ce9de9e25f7484f47b776d9041d80782, type: 3}
+    - {fileID: 8300000, guid: a339d2864a0acd442a5793b04f60ff2b, type: 3}
+    - {fileID: 8300000, guid: 52aae6118137024468ec9fc61d217340, type: 3}
+    volume: 0.6
+    minGapSeconds: 1.5
+  - id: Footsteps
+    clips:
+    - {fileID: 8300000, guid: bc3b976df9e1ef04bbecb25dddd8f020, type: 3}
+    - {fileID: 8300000, guid: 4219ff058b565be4f974910f5e1417f5, type: 3}
+    - {fileID: 8300000, guid: 42a033bb09a75fd438b685569c76aadf, type: 3}
+    - {fileID: 8300000, guid: 219d94b2a71ea454f930798a5c75a49f, type: 3}
+    volume: 0.45
+    minGapSeconds: 1.1
+  - id: TerritoryGained
+    clips:
+    - {fileID: 8300000, guid: 82a3523670329e846bdd528c395e3eda, type: 3}
+    volume: 0.9
+    minGapSeconds: 4
+  - id: UnderAttackBase
+    clips:
+    - {fileID: 8300000, guid: 49ed9dc209a67c346ae46bb81220e807, type: 3}
+    volume: 0.9
+    minGapSeconds: 0
+  - id: UnderAttackTroops
+    clips:
+    - {fileID: 8300000, guid: 5e66cae3f1aa95d45a6ec47034f7916b, type: 3}
+    volume: 0.9
+    minGapSeconds: 0
+  interfaceVolume: 0.8
+  worldVolume: 0.9
+  worldVoices: 14
+  worldSpatialBlend: 0.8
+  worldMinDistance: 35
+  worldMaxDistance: 150
+  pitchJitter: 0.06
+  sceneRadius: 50
+  sceneIntervalSeconds: 0.6
+  movedDistance: 0.4
+  footstepsMinUnits: 5
+  cavalryBodyMinUnits: 5
+  villageMinSeconds: 5
+  villageMaxSeconds: 12
+  wildMinSeconds: 9
+  wildMaxSeconds: 22
+  eventGraceSeconds: 5

@@ -15,7 +15,8 @@ MonoBehaviour:
   id: Alanthor_Spearman
   displayName: Spearman
   unitClass: human_melee
-  description: "Cheap line infantry: beats cavalry and stops a gallop dead. Skills: Shield Wall, Charge."
+  description: 'Cheap line infantry: beats cavalry and stops a gallop dead. Skills:
+    Shield Wall, Charge.'
   hp: 90
   speed: 4
   trainingTime: 15.4
@@ -60,4 +61,4 @@ MonoBehaviour:
   abilities: []
   prefab: {fileID: 2807669789003912367, guid: b0425411700afd84baf1a7acf32796c2, type: 3}
   presentationId: 603
-  animatorController: {fileID: 9100000, guid: 7936c927d36d3244d937bef2e6130c1d, type: 2}
+  animatorController: {fileID: 9100000, guid: b74a6739b3b099847b384ef1625ad6e0, type: 2}

@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Winter Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: b09809bae046ba54192e4f8b1b96bd5a, type: 3}
+  relief: {fileID: 18700000, guid: afbc75361c1ce5040adc616956238b38, type: 3}
+  maskA: {fileID: 2800000, guid: 2fed1992cae14b1458f59e35c5b0860a, type: 3}
+  maskB: {fileID: 2800000, guid: 7276d4bbc346dd140b6d9d402a81119a, type: 3}
+  lavaLight: {fileID: 0}
+  cliff: {x: 0.7, y: 0.52}
+  first:
+    slice: 0
+    tile: 12
+    secondTile: 17.5
+    turned: 0.8
+    bounce: {x: 0.62, y: 0.6, z: 0.56}
+    covers:
+    - name: Wind drift
+      slice: 1
+      tile: 14
+      edge: 0.6
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Heath under snow
+      slice: 5
+      tile: 9
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Trodden snow
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Frozen earth
+      slice: 7
+      tile: 9
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Needle floor
+      slice: 6
+      tile: 9
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Snow blocks
+      slice: 4
+      tile: 8.5
+      edge: 0.32
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Bare slate
+      slice: 11
+      tile: 8.5
+      edge: 0.2
+      brightness: 1.65
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    extra:
+      name: Swept flags
+      slice: 9
+      tile: 9.5
+      secondTile: 9.5
+      turned: 0
+      edge: 0.24
+      brightness: 1
+  second:
+    slice: 1
+    tile: 14
+    secondTile: 19
+    turned: 0.35
+    bounce: {x: 0.62, y: 0.6, z: 0.56}
+    covers:
+    - name: Deep snow
+      slice: 0
+      tile: 12
+      edge: 0.6
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Snow crust
+      slice: 2
+      tile: 11
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Trodden snow
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Slate scree
+      slice: 10
+      tile: 9
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Needle floor
+      slice: 6
+      tile: 9
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Snow blocks
+      slice: 4
+      tile: 8.5
+      edge: 0.32
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Bare slate
+      slice: 11
+      tile: 8.5
+      edge: 0.2
+      brightness: 1.65
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    extra:
+      name: Tarn ice
+      slice: 8
+      tile: 13
+      secondTile: 20.15
+      turned: 0.45
+      edge: 0.3
+      brightness: 1

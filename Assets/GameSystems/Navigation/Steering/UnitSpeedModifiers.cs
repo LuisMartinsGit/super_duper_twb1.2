@@ -71,6 +71,7 @@ namespace TheWaningBorder.Navigation
             [ReadOnly] internal ComponentLookup<Fortified> Fort;
             [ReadOnly] internal ComponentLookup<SpellBuff> Buff;
             [ReadOnly] internal ComponentLookup<FactionTag> Faction;
+            [ReadOnly] internal ComponentLookup<BoundGlow> Bound;
 
             /// <summary>[tech * ResearchFactions + faction] = 1 when researched.</summary>
             [ReadOnly] internal NativeArray<byte> Research;
@@ -97,6 +98,7 @@ namespace TheWaningBorder.Navigation
                     Fort = state.GetComponentLookup<Fortified>(true),
                     Buff = state.GetComponentLookup<SpellBuff>(true),
                     Faction = state.GetComponentLookup<FactionTag>(true),
+                    Bound = state.GetComponentLookup<BoundGlow>(true),
                     Research = new NativeArray<byte>(TechCount * ResearchFactions, Allocator.Persistent),
                 };
             }
@@ -118,6 +120,7 @@ namespace TheWaningBorder.Navigation
                 Fort.Update(ref state);
                 Buff.Update(ref state);
                 Faction.Update(ref state);
+                Bound.Update(ref state);
 
                 // The table and config are only ever read for a FeraldisUnitTag
                 // unit (SpeedMult and IgnoresSlows both test it first), so with
@@ -198,6 +201,7 @@ namespace TheWaningBorder.Navigation
             if (lk.Frenzy.HasComponent(e) && lk.Siege.HasComponent(e)
                 && Researched(ref lk, e, TechBloodBoilers))
                 m *= lk.BloodBoilersSpeed;
+            if (lk.Bound.HasComponent(e)) m *= lk.Bound[e].SpeedMult;
             return m;
         }
 

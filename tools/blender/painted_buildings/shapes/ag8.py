@@ -1,0 +1,42 @@
+"""Age 0 builds by hand: a fire first, then the frame of the hall is tipped up truss by truss, thatch is thrown up bundle by bundle, stakes are knocked in, lookouts planked, hides stretched, and the painted banner is hoisted last."""
+from site8 import *
+def plan(f):
+    s = Site(f); s.T_ = 14.; t, lo, hi, c = s.tab, s.lo, s.hi, s.c; n = len(c); R = np.random.default_rng(5); rnd = R.random(n); a01 = ((np.arctan2(c[:, 1], c[:, 0]) + .75*math.pi) % (2*math.pi))/(2*math.pi); d3 = hi-lo; z = lambda m: np.clip((lo[m, 2]-lo[m, 2].min())/max(float(np.ptp(lo[m, 2])), .1), 0, 1)
+    s.lay(np.ones(n, bool), .5, .02)
+    def ends(i): v = s.T[s.P == i].reshape(-1, 3); a, b = v[v[:, 2] < v[:, 2].min() + .12*max(float(np.ptp(v[:, 2])), .2)].mean(0), v[v[:, 2] > v[:, 2].max() - .12*max(float(np.ptp(v[:, 2])), .2)].mean(0); return a, b
+    def tip(ix, t0, d=.040, turn=1.25, way=None):
+        """A pole set on its foot and pushed upright."""
+        for j, i in enumerate(ix): a, b = ends(i); o = np.array([*(way if way is not None else a[:2]/max(np.hypot(*a[:2]), .3)), 0.]); ax = np.cross([0, 0, 1], o); t.put([i], t0=t0[j] if np.ndim(t0) else t0, d=d, c=a, D=0, W=ax*turn, ease=SLAM, fade=.22, arc=0)
+    def hoist(m, t0, d=.030, share=.75):
+        """Beams are handed up from the ground."""
+        q = c[m]; o = q[:, :2]/np.maximum(np.hypot(q[:, 0], q[:, 1]), .3)[:, None]; t.put(m, t0=t0, d=d, D=np.concatenate([o*.35, -(q[:, 2:]-.5)*share], 1), W=np.stack([o[:, 1]*.35, -o[:, 0]*.35, .25*(rnd[m]-.5)], 1), ease=GLIDE, fade=.15, arc=.25)
+    def toss(m, t0, d=.026):
+        """Bundles of straw fly up from below, turning, and are pressed down."""
+        q = c[m]; o = q[:, :2]/np.maximum(np.hypot(q[:, 0], q[:, 1]), .3)[:, None]; t.put(m, t0=t0, d=d, D=np.concatenate([o*1.3, -(q[:, 2:]-.8)*.85], 1), W=np.stack([1.6*(rnd[m]-.5), 1.2*(R.random(m.sum())-.5), 2.0*(rnd[m]-.5)], 1), ease=GROW, fade=.18, arc=.8)
+    ram = lambda m, a, b, d=.018: t.put(m, t0=a + (b-a)*a01[m], d=d, D=np.array([0, 0, .9]), W=0, ease=SLAM, fade=.25)
+    tie = lambda m, t0: t.put(m, t0=t0, d=.010, D=0, W=0, fade=.95, ease=EVEN); peg = np.isin(s.nm, ("lashing", "rope", "roof rope", "straw tie", "bale rope", "rope loop", "peg", "strewn straw", "loose straw", "earth"))
+    # fire and camp
+    m = s.group("Hearth"); s.lay(m, .020 + .020*z(m), .012, up=.35)
+    # the hall: end frames, then eaves and ridge, then rafters
+    H = s.group("Hall frame"); tall = np.where(H & (s.nm == "log") & (d3[:, 2] > 1.2))[0]; tip(tall, .060 + .055*np.clip((c[tall, 0]+2.6)/4.8, 0, 1), way=(-1, 0)); q = H & (s.nm == "log") & (d3[:, 2] <= 1.2); s.lay(q, .10, .02); q = H & (s.nm == "fork"); hoist(q, .150 + .02*rnd[q]); q = H & (s.nm == "tie log"); hoist(q, .165 + .015*rnd[q]); q = H & (s.nm == "eave log"); hoist(q, .180 + .02*z(q), .035); q = H & (s.nm == "ridge log"); hoist(q, .215, .045); q = np.where(H & (s.nm == "rafter"))[0]; hoist(np.isin(np.arange(n), q), .255 + .05*np.clip((c[:, 0]+2.5)/4.6, 0, 1)[np.isin(np.arange(n), q)], .030)
+    m = s.group("Hall gable"); hoist(m, .290 + .07*np.clip((c[m, 1]+.1)/3.2, 0, 1), .024, .5); m = s.group("Thatch"); zz = np.clip((c[m, 2]-2.6)/3.6, 0, 1); toss(m, .345 + .200*zz + .03*rnd[m]); q = m & np.isin(s.nm, ("verge roll", "verge roll end")); toss(q, .545 + .02*np.clip((c[q, 2]-2.6)/3.6, 0, 1)); q = m & np.isin(s.nm, ("ridge roll", "ridge roll end")); hoist(q, .580, .03); q = m & (s.nm == "crossed pole"); s.lay(q, .610 + .02*np.clip((c[q, 0]+2.5)/4.6, 0, 1), .014, up=.6)
+    m = s.group("Roof ropes") & ~peg; s.lay(m, .640 + .02*rnd[m], .012, up=.3); m = s.group("Roof patches") & ~peg; [s.unit(np.arange(n) == i, .625 + .018*j, .024, D=(0, 0, .5), W=(.5, 0, 0), ease=GROW, fade=.4) for j, i in enumerate(np.where(m)[0])]
+    # corners and lookouts, bottom to top
+    def lookout(g, a, b):
+        m = s.group(g); k = a + (b-a)*z(m) + .010*rnd[m]; hoist(m, k, .024, .6); q = np.where(m & np.isin(s.nm, ("log", "brace", "ladder pole")) & (d3[:, 2] > 1.1))[0]; tip(q, a + .030*np.arange(len(q))/max(len(q), 1), .034); q = m & np.isin(s.nm, ("stake", "stake point")); ram(q, a + (b-a)*.55, b + .02); q = m & np.isin(s.nm, ("roof patch",)); t.put(q, t0=b + .015, d=.024, D=np.array([0, 0, .45]), W=0, ease=GROW, fade=.4, arc=0); q = m & np.isin(s.nm, ("basket leg", "basket bar", "iron spike", "basket hoop", "basket coals")); q.any() and s.unit(q, b + .035, .018, D=(0, 0, .7), ease=FALL, fade=.4)
+        q = m & np.isin(s.nm, ("rung",)); s.lay(q, a + .040 + .025*z(q), .010, up=.2) if q.any() else None
+    lookout("High lookout", .20, .40); lookout("Right lookout", .26, .52); lookout("Near corner", .16, .36); lookout("Left corner", .30, .46)
+    q = np.where(s.group("High lookout") & (s.nm == "mast"))[0]; tip(q, .655, .034); q = s.group("High lookout") & np.isin(s.nm, ("yard pole", "mast point")); hoist(q, .690, .03, .3)
+    m = s.group("Palisade"); hoist(m, .50 + .05*a01[m], .020, .5); ram(m & np.isin(s.nm, ("stake", "stake point")), .42, .56); m = s.group("Wall planks"); hoist(m, .52 + .05*z(m) + .02*rnd[m], .022, .6)
+    m = s.group("Gate"); hoist(m, .53 + .06*z(m) + .01*rnd[m], .022, .5); ram(m & np.isin(s.nm, ("stake", "stake point")), .50, .54); m = s.group("Gate hoarding"); hoist(m, .600 + .08*z(m) + .01*rnd[m], .022, .5); q = m & (np.char.find(s.mt, "thatch") >= 0); toss(q, .690 + .05*np.clip((c[q, 2]-7)/1.1, 0, 1) + .01*rnd[q])
+    m = s.group("Yard"); s.lay(m, .745 + .07*rnd[m]*.6 + .03*z(m), .012, up=.4); m = s.group("Canopy"); s.lay(m, .80, .016); q = m & (s.nm == "patched cloth"); s.unit(q, .815, .030, D=(0, 0, .15), ease=GROW, fade=.3); t.put(q, g=np.array([.10, .10, .6])); m = s.group("Barrier"); hoist(m, .845 + .02*rnd[m], .020, .6)
+    # knots, pegs and loose straw after what they hold
+    for g in dict.fromkeys(s.gp):
+        q = s.group(g) & peg
+        if q.any() and not g.startswith("Old") and g not in ("Fallen stones", "Old tree", "Grass"): oth = s.group(g) & ~peg; e = t.t0[oth] + t.d[oth]; C = c[oth]; ix = np.where(q)[0]; tie(ix, np.array([float(np.median(np.sort(e[np.argsort(((C-c[i])**2).sum(1))[:3]]))) + .012 for i in ix]) if oth.any() else .5)
+    m = s.group("Banners"); q = np.where(m & (s.nm == "banner pole"))[0]; tip(q, .860 + .012*np.arange(len(q)), .032); q = m & (s.nm == "rope"); tie(q, .905); q = m & (s.mt == "pban0"); s.unroll(q, .912 + .010*np.arange(q.sum()), .034)
+    # the ruin itself stays as it is; only what is in the way is cleared
+    old = np.array([g.startswith("Old stones:") or g in ("Fallen stones", "Ring stone", "Cracks", "Old tree", "Grass", "Underground base", "Ivy", "Earth") for g in s.gp]); q = json.load(open(RU + "A_site1.json"))["pieces"]; key = lambda p: (p[0], p[1], *(round(float(x), 2) for x in p[3])); have = {key(p): i for i, p in enumerate(q)}; mine = np.array([key(p) in have for p in s.pieces]); t.put(old, t0=-1., d=.01, D=0, W=0, fade=0, arc=0); m = old & ~mine & ~np.isin(s.gp, ("Underground base", "Cracks")) & (np.array([p[0] in ("megaw", "megat", "mossm", "treeb", "gdry", "ggrn") for p in s.pieces])); t.put(m, t0=.050, d=.010, fade=.9); s.wave = (.004, .05)
+    z_ = np.load(RU + "A_site1.npz"); same = {key(p) for p in s.pieces}; use = [i for i, p in enumerate(q) if key(p) not in same and p[2] not in ("Underground base",) and not p[2].startswith("Old stones") and p[2] != "Cracks"]; mp = np.full(len(q), -1); mp[use] = np.arange(len(use)); k = mp[z_["P"]] >= 0; pcs = [tuple(q[i]) for i in use]; T2 = Table(len(pcs)); b_ = np.array([p[3] for p in pcs]); T2.c = (b_[:, :3]+b_[:, 3:])/2; T2.put(slice(None), t1=.006 + .05*np.random.default_rng(3).random(len(pcs)), d1=.016, kind=1); s.stones = old.copy(); n0 = len(s.pieces); s.add(z_["T"][k].astype(float), z_["N"][k].astype(float), z_["U"][k].astype(float), mp[z_["P"][k]], pcs, T2)
+    T, N, U, P, pcs = old6.hidden(s.f, s.pieces[:n0]); T2 = Table(len(pcs)); T2.c = np.array([[(p[3][k_]+p[3][k_+3])/2 for k_ in range(3)] for p in pcs]).reshape(-1, 3); T2.put(slice(None), t1=.40, d1=.002); s.add(T.astype(float), N.astype(float), U.astype(float), P.astype(int), [tuple(p) for p in pcs], T2)
+    s.shine = np.isin(s.mt, ("coalm",)); s.delay = np.zeros(len(s.pieces)); s.work_fire = [dict(xy=(0, .45), z=lambda V: .60, size=lambda V: .62*float(es(.045, .075, V))*(1-float(es(1.0, 1.05, V))), W=74)]; heavy = np.where(np.isin(s.nm, ("stake", "log", "rafter", "thatch", "deck plank")) & (s.tab.t0 > .05))[0]; s.landing(heavy, 90, .34, .42); return s

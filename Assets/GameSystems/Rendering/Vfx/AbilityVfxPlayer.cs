@@ -67,6 +67,12 @@ namespace TheWaningBorder.Rendering
 
         private void Play(EntityManager em, AbilityVfxSignals.Landed l, AbilityVfxPlayerConfig cfg)
         {
+            // The sound of the cast, at the caster (docs/Design/Sound_Effects.md).
+            if (TheWaningBorder.Audio.GameSounds.ForAbility(l.Card, out var sound)
+                && TheWaningBorder.Audio.GameSounds.Ready(sound)
+                && VfxSpawn.TryVisibleView(l.Caster, out var caster))
+                TheWaningBorder.Audio.GameSounds.PlayAt(sound, caster.transform.position, seen: true);
+
             var prefab = l.Card.Vfx;
             if (!VfxSpawn.HasParticles(prefab)) return;
             bool aroundCaster = l.Card.Targeting == AbilityTargeting.Area && !l.Card.AimedAtPoint;

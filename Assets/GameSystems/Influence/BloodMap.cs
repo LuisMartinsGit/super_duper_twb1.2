@@ -1,7 +1,8 @@
 // BloodMap.cs
 // Independent single-channel grid tracking blood spilled on the ground.
-// Every non-Border unit death deposits blood at its position (DeathSystem
-// hook), scaled by the unit's max HP. Blood fades very slowly, so old
+// Every unit death deposits blood at its position (DeathSystem hook),
+// scaled by the unit's max HP; Border units and machines tagged
+// BloodlessTag (the Ledger) leave none. Blood fades very slowly, so old
 // battlefields stay stained for minutes.
 //
 // Configured/decayed alongside PlayerInfluenceMap by InfluenceMapSystem;

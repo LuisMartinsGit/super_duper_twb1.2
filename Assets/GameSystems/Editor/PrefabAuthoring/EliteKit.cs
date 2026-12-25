@@ -11,7 +11,7 @@
 //   Antiquity   Artificer (crossbow), Archivist of Hours (crystal staff)
 //   King Lexor  CavalryKit
 //
-// Written by Author Archery Units / Author Garrison Infantry (one run writes
+// Written by Author Garrison Infantry (one run writes
 // everything: the palette is shared).
 //   Waning Border > Art > Units > Render Elite Units   (Temp/elite/)
 
@@ -258,24 +258,6 @@ namespace TheWaningBorder.EditorTools
             // Each unit's weapon tiers: the only thing that changes.
             foreach (var e in elites)
                 Row("Temp/elite/" + e.name + "_tiers.png", Enumerable.Range(0, e.ranged ? 4 : 5).Select<int, Func<GameObject>>(t => () => Posed(e.dir + e.name + ".prefab", e.clips[0], 0.2f, 1, t)).ToArray(), false);
-        }
-
-        /// <summary>Every variant of the Archery Range units: level by level, and each tier.</summary>
-        [MenuItem("Waning Border/Art/Units/Render Archery Variants")]
-        public static void RenderArcheryVariants()
-        {
-            Directory.CreateDirectory("Temp/archery");
-            string A = RangeUnits + "Archer/Archer.prefab", C = RangeUnits + "Crossbowman/Crossbowman.prefab", Y = RangeUnits + "Longbowman/Longbowman.prefab";
-            Func<GameObject> F(string p, string clip, float t, int level, int weapon, int quiver) => () => Posed(p, clip, t, level, weapon, quiver);
-            var list = new List<Func<GameObject>>();
-            for (int l = 1; l <= 3; l++) for (int b = 0; b <= 2; b++) list.Add(F(A, BowClips[2], 0.02f, l, b, l));
-            Row("Temp/archery/variants_archer.png", list.ToArray(), true);
-            list.Clear();
-            for (int l = 2; l <= 3; l++) for (int b = 0; b <= 3; b++) list.Add(F(C, BowClips[2], 0.02f, l, b, b));
-            Row("Temp/archery/variants_crossbowman.png", list.ToArray(), true);
-            list.Clear();
-            for (int b = 0; b <= 3; b++) { list.Add(F(Y, BowClips[2], 0.02f, 3, 0, b)); list.Add(F(Y, BowClips[0], 0.5f, 3, 0, b)); }
-            Row("Temp/archery/variants_yumi.png", list.ToArray(), true);
         }
 
         static GameObject Posed(string prefab, string clipPath, float t, int level, int weapon, int quiver = -1)

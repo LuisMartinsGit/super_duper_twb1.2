@@ -25,6 +25,11 @@
 //     territories — NEVER a territory of its own (Regions.md § Region kinds).
 //   * the second ground layer is MOSS (meadow.png) in the hollows; bare.png
 //     adds worn earth to the dirt layer.
+//
+// THE LOOK (2026-12-24) is TerrainCitadelPass's, which runs at the end of every
+// build: a painted ground, a conifer forest under snow in the north, the ruins
+// of a citadel in the south. What is painted and planted here is what that
+// pass starts from (NoWalk above all), and what shows if it fails.
 
 using UnityEditor;
 using UnityEngine;
@@ -89,6 +94,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                 mat.SetFloat("_Waves_height", 0.12f);
                 mat.SetColor("_Wave_Direction", new Color(1f, 0.1f, 0f, 0f));
             },
+            Dress = TerrainCitadelPass.Run,
+            Bake = TerrainCitadelPass.BakeLobby,
         };
 
         [MenuItem("Waning Border/Maps/Build Fiendstone Pass (1024m, 6 players)")]

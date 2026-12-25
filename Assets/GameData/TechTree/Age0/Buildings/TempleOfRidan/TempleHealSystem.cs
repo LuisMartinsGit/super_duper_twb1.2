@@ -123,10 +123,9 @@ namespace TheWaningBorder.Economy
                 else if (research.HasResearched(faction, "HeightenedMasses")) rate = 0.03f;
             }
 
-            // Culture modifier: Runai +30%, Feraldis -30%.
+            // Culture modifier: Runai +30%. Feraldis heal as Alanthor do (2026-12-20).
             byte culture = FactionColors.GetFactionCulture(faction);
             if (culture == Cultures.Runai) rate *= 1.3f;
-            else if (culture == Cultures.Feraldis) rate *= 0.7f;
 
             return rate;
         }

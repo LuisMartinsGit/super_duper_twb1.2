@@ -5,7 +5,7 @@
 // primitives (Smelter idiom — per-part URP/Lit material, metallic/smoothness
 // contrast, small deterministic tilts, colliders destroyed). Player-color
 // accents (Shield_Face, Tunic_Trim, shoulder Pennon) are tinted at runtime
-// by SpearmanAnimator via EntityReference (LedgerVisual.TryTint pattern) —
+// by SpearmanAnimator via EntityReference —
 // the orchestrator adds EntityReference after Build returns, so the
 // animator guards for it being absent.
 

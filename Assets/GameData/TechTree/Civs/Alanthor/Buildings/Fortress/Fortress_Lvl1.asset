@@ -39,10 +39,10 @@ MonoBehaviour:
     maxTargets: 1
     siegeShotDamage: 0
   firePoints:
-  - {x: 2.7433264, y: 4.062986, z: -2.7881126}
-  - {x: 2.6980305, y: 4.062986, z: 2.7940454}
-  - {x: -2.839169, y: 4.062986, z: 2.7935452}
-  - {x: -2.8387241, y: 4.062986, z: -2.7886324}
+  - {x: 3.62, y: 4.9, z: -3.62}
+  - {x: 3.62, y: 4.9, z: 3.62}
+  - {x: -3.62, y: 4.9, z: 3.62}
+  - {x: -3.62, y: 4.9, z: -3.62}
   lineOfSight: 0
   grantsTechs: []
-  prefab: {fileID: 7646223963695624410, guid: f3c80829c9b7f2146b7aa58fed45d728, type: 3}
+  prefab: {fileID: 1380846980014318746, guid: 9b84e35bb3a6d6e4a8b785ee44c90689, type: 3}

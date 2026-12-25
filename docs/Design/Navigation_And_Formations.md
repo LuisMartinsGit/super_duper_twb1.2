@@ -70,6 +70,14 @@ for sources. Where this doc and code disagree, this doc wins.
   cross — an army many times wider than the gate it is led through — and the
   old rule (reset its stuck counter, never give up) pinned it there for the rest
   of the match.
+- **A solid body is walked round** (2026-12-24). Units pass through one another;
+  the crowd forces only spread them. A unit tagged `SolidBodyTag` (the Ledger, on
+  its five legs) is too large for that: whoever would come within the two
+  collision radii of it in the next 0.6 s, as both mean to go now, is steered
+  aside (`SteeringSystem`, Layer 6). A squad parts before it and closes behind it,
+  its own formation included. It is still walked through by a unit that attacks it
+  or whose destination lies under it, and where there is no room beside it, as in
+  a gate. Units standing still do not step aside.
 - Determinism (lockstep multiplayer) is a hard constraint: integer math in
   fields, locked force order in steering, fixed iteration orders.
 

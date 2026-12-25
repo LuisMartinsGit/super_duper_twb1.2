@@ -578,15 +578,15 @@ namespace TheWaningBorder.Input
                     float3 s = slots[i];
                     disc.transform.rotation = slotRot;
                     disc.transform.position = new Vector3(s.x,
-                        TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(s.x, s.z) + y, s.z);
+                        TheWaningBorder.World.Terrain.TerrainUtility.GetDrawnHeight(s.x, s.z, centre.y) + y, s.z);
                 }
                 for (int i = slots.Count; i < _shown; i++)
                     if (i < _discs.Count) _discs[i].SetActive(false);
                 _shown = slots.Count;
 
                 // Arrow: press point -> cursor, with a two-wing head.
-                Vector3 a = new Vector3(centre.x, 0f, centre.z);
-                Vector3 b = new Vector3(cursor.x, 0f, cursor.z);
+                Vector3 a = new Vector3(centre.x, centre.y, centre.z);
+                Vector3 b = new Vector3(cursor.x, centre.y, cursor.z);
                 Vector3 dir = b - a;
                 float len = dir.magnitude;
                 if (len < 1e-3f) { _arrow.enabled = false; return; }
@@ -609,7 +609,7 @@ namespace TheWaningBorder.Input
             }
 
             private static Vector3 Lift(Vector3 p, float y)
-                => new Vector3(p.x, TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(p.x, p.z) + y, p.z);
+                => new Vector3(p.x, TheWaningBorder.World.Terrain.TerrainUtility.GetDrawnHeight(p.x, p.z, p.y) + y, p.z);
 
             private void Ensure(WorldClickInputConfig cfg)
             {
@@ -768,6 +768,7 @@ namespace TheWaningBorder.Input
         /// </summary>
         private static float3 SnapDestinationOffImpassable(float3 point)
         {
+            point = Nav.NavGridQuery.OntoItsLevel(point);   // the foot of a pier is not the bridge on it
             var water = TheWaningBorder.World.Terrain.WaterPlane.Instance;
             bool underwater = water != null && point.y < water.WalkLine;
 
@@ -782,6 +783,11 @@ namespace TheWaningBorder.Input
                 return point; // no walkable cell within snap radius — leave as-is
 
             snapped.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(snapped.x, snapped.z);
+            // A click on a bridge's parapet means the bridge, not the ground
+            // under it: keep the level that was clicked.
+            if (TheWaningBorder.World.Terrain.BridgeSurface.HasOverpass)
+                snapped.y = TheWaningBorder.World.Terrain.TerrainUtility
+                    .GetSurfaceHeight(snapped.x, snapped.z, point.y);
             return snapped;
         }
 

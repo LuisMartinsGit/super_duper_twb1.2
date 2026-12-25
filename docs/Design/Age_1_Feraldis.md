@@ -1,5 +1,195 @@
 # Age 1 — Feraldis
 
+> **2026-12-20, second direction: BLOOD POOLS, RITUAL SITES, THRALL LINES AND
+> RUNES (developer direction).** This block wins over the one below it where
+> they disagree. Rules marked * are defaults the developer has not confirmed.
+> **Built so far: the Blood Pool and Glow rules, the runes, and the Great Forge back in the build menu.** The rest is design.
+>
+> **Glow (built).** This replaces the Glow paragraph of the block below; the
+> faction income (Hall of Masters level, Veilstone Mines, the split between
+> units) is gone.
+>
+> - A giant **rises empty**.
+> - It makes a very small amount of Glow by itself, always: `glowRegen` on its
+>   ritual (`Ritual/Rituals.asset`), plus what full Blood Pools add.
+> - It **soaks up the blood it stands on** whenever it has room for more Glow,
+>   and the blood leaves the ground.
+> - Glow pays for its attacks (a drain while it fights*) and its abilities.
+> - **Fighting with no Glow is paid in health**, up to `burnHealthCap` in all*;
+>   that health comes back only at its own site, out of a fight. Health is
+>   spent on fighting only, never to refill Glow. The per-unit switch stays.
+> - With no Glow and that health spent, it stiffens (slow and weak) until it
+>   has drunk enough to wake*.
+>
+> **Fiendstone Keep.** It researches the upgrades that benefit **every** giant
+> (techs with `researchAt` the Keep). Not built. Proposed first set*: more Glow
+> made, a larger Glow store, more Glow from blood, a wider reach for soaking
+> blood, a higher health cap for fighting dry, faster mending at the site.
+> Open: whether the Keep still draws a giant of its own.
+>
+> **Blood Pool (built).** A pool's store is counted in sacrificed lives and
+> holds `poolCapacity` of them (`Ritual/Rituals.asset`). A Slave or Thrall
+> thrown in is one life; blood spilled around the pool still runs in as
+> fractions of a life (`poolLivesPerBlood`)*. **A giant costs resources (its
+> unit SO's price) and blood (`slaves` on its ritual).** The resources are paid
+> when the ritual is begun; the blood is taken in whole lives out of the
+> faction's pools, at once if they hold enough and otherwise as they fill*.
+> A pool therefore holds several giants' worth. Slaves and Thralls may still
+> be sent to the site itself and count as blood*. The site's button shows the
+> blood cost and what the pools hold. **While a pool is full it adds
+> `poolFullGlow` Glow a second to every great unit of its faction**, each full
+> pool adding its own*. A pool no longer refuels the units standing beside it*.
+>
+> **Ritual sites.** One site, one kind of giant, as below; but a site is now a
+> whole production building for its arm, as an Alanthor trainer is:
+>
+> - it draws its giant for a number of sacrifices (`slaves` on the ritual);
+> - it trains **the Thrall of its arm**;
+> - it researches an **upgrade ladder for both**, passive skills included
+>   (techs with `researchAt` the site).
+>
+> | Site | Giant (name*) | Its Thrall (name*) |
+> |---|---|---|
+> | Hall of Blood | Undead Berserker: **Reaver** | **Thrall** (spear; exists) |
+> | Hall of Arrows | Arrow Engine: **Hailbringer** | **Thrall Hurler** (thrown axes) |
+> | Hall of Wheels | Mechanical Chariot: **Trampler** | **Thrall Rider** |
+> | Hall of Stones | Siege Engine: **Wallbreaker** | **Thrall Hauler** (a light ram)* |
+> | Fiendstone Keep | Special Giant: **the Crowned** | none* |
+>
+> Open: whether the three-rank **paths** stay beside the ladder or the ladder
+> replaces them (until decided they stand); whether a site's ladder is gated by
+> site levels.
+>
+> **Runes (built 2026-12-20).** Every giant has three rune slots: **Utility**,
+> **Attack** and **Wildcard**, six runes to choose from for each; a rune goes
+> only in the slot of its own kind*. Every rune works through a clock: a
+> duration, a delay, a cooldown, a ramp, or time itself.
+>
+> - **The Great Forge is back** in the Feraldis build menu, with its bays as
+>   they were. Runes can be bought only while the faction owns a finished Great
+>   Forge; the unit may be anywhere*.
+> - A rune is **bought for one unit** (iron and veilstone, `fitIron` /
+>   `fitVeilstone` on the rune's entry in `BoundBindings.asset`) and fitted at
+>   once; there is no research*. Buying another rune for a full slot loses the
+>   old one, with no refund*.
+> - Runes are the unit's own: they are **lost when it falls***, unless it wore
+>   the Second Life.
+> - **Where**: with a giant selected, the middle row of the actions panel shows
+>   the three slots. A click on a slot opens its six runes with their prices; a
+>   click on one buys and fits it. A fitted rune that is an ability gets a cast
+>   button beside the slots, showing the seconds it runs or recharges. With
+>   several giants selected a purchase or a cast goes to each of them.
+> - Buying and casting are lockstep orders (`FeraldisOp.RuneFit` / `RuneCast`);
+>   rules in `Civs/Feraldis/Ritual/GreatRunes.cs`, clocks in `RuneState`.
+>
+> | Slot | Rune | Rule |
+> |---|---|---|
+> | Utility | First Breath | the opening seconds of every fight drain no Glow |
+> | | Thirst | for a few seconds after what it was fighting dies, it draws more Glow from blood |
+> | | the Deep Well | holds more Glow; refills faster the longer it has rested |
+> | | the Short Road | after some seconds out of a fight it moves fast, until it fights again |
+> | | Stillness | cast: stands almost still for a few seconds, gains armour and mends |
+> | | the Returning Hour | cast: after a delay it is back where it stood, with at least the health it had |
+> | Attack | Fury | cast: a few seconds of speed and damage |
+> | | Mounting Wrath | damage climbs each second of fighting, to a cap; peace resets it |
+> | | the Wail | cast: a blast round it that echoes once more a moment later |
+> | | Echoes | every blow lands a second time, weaker, after a delay |
+> | | Lingering Wounds | its wounds bleed for a long time (blocking healing meanwhile is not built) |
+> | | the Stopped Heart | on a fixed beat its next blow holds the target still for a moment |
+> | Wildcard | Rebuke | cast: throws enemies clear, then turns shots back for a few seconds |
+> | | Unbinding | when it falls it bursts and leaves a pool of blood (no fuse yet) |
+> | | the Stolen Hour | cast: every enemy in the circle is held in place for a short time |
+> | | the Borrowed Hour | cast: full Glow now, none at all coming in for a while afterwards |
+> | | the Second Life | when it falls its building draws it again after a wait, free, with its runes; the rune then rests a long time (kept on the building) |
+> | | Ages | grows stronger for every minute it has stayed alive, to a cap; death resets it |
+>
+> Every number (prices, seconds, shares, caps) is on the rune's entry in
+> `BoundBindings.asset`. Items marked * are defaults awaiting confirmation.
+
+> **2026-12-20: GREAT UNITS AND RITUAL BUILDINGS (developer direction).** This
+> block wins over everything below it that disagrees; the rest of the document
+> is history for the buildings and units named here as retired. Numbers:
+> `Ritual/Rituals.asset`, `Bound/BoundBindings.asset` (the `<Path>_1..3`
+> entries), `Economy/FeraldisEconomy.asset` and the unit SOs. Rules marked *
+> are defaults the developer has not confirmed.
+>
+> **Population.** Feraldis never reach the full cap: they stop at 100, which
+> holds Slaves and **Thralls** (cheap infantry, `Feraldis_Spearman`). Huts never
+> level. A finished Hut houses 5 and produces one free Slave a minute while
+> there is room. Slaves cost population; their separate cap is gone.
+>
+> **Buildings.** Age 0 as every culture. The landmark is the Fiendstone Keep.
+> The capital becomes the **Hall of Masters** (the only building that levels,
+> with the Labor Camp and the Mine). Temple exactly as Alanthor's: no Blood
+> Altar, no sacrifice there (kills and field sacrifices still pay religion
+> points). Then the four ritual buildings, the **Mine** and **Labor Camp**, the
+> **Blood Pool** and the **Veilstone Mine**. Retired: War Totem (the Great Forge returned the same day, see Runes above),
+> Hunting Lodge, Logging Station, Foundry, every older Feraldis soldier and
+> engine except the Thrall, the Overseer and Harkon Fiend.
+>
+> **Ritual buildings.** One building, one great unit. The kind of building is
+> the kind of unit, its path add-ons are the unit's loadout, and any number may
+> be built:
+>
+> | Building | Draws | Paths |
+> |---|---|---|
+> | Hall of Blood (the Barracks; also trains Thralls*) | Undead Berserker | Butcher (damage), Bulwark (tank) |
+> | Hall of Arrows | Arrow Engine: ten targets a volley | Rain (rate of fire), Barbs (bleed), Pitch (fire) |
+> | Hall of Wheels | Mechanical Chariot: tramples | War Banner (buff), Dread (debuff), Juggernaut (heavy cavalry) |
+> | Hall of Stones | Siege Engine: enormous hits, very slow | Breaker (walls), Harvester (armies) |
+> | Fiendstone Keep* | Special Giant | the Rune of Rebuke, or one path the player owns on any ritual building |
+>
+> - **Drawing** costs resources and a drove of Slaves. Idle Slaves walk in by
+>   themselves* and die there, leaving blood; then the ritual runs its time.
+>   Calling it off returns the resources, never the Slaves.
+> - **Paths.** A building takes one path, three ranks. To change it, demolish the
+>   building and raise another. The unit puts a new rank on only at its own
+>   building and out of a fight. The Keep's choice is fixed while a giant stands.
+> - **The bond.** Destroying the building kills its unit.
+> - **Revival.** If only the unit dies, its building takes sacrifices to bring it
+>   back: lives alone (`reviveShare` of the number that drew it*), no resources,
+>   then the ritual's time. It returns with everything built onto the building.
+>   Slaves and Thralls sent there count at once; the Revive button also calls the
+>   idle Slaves. Lives already given are kept if the calling is stopped.
+> - **Who is sacrificed.** Slaves and Thralls, one life each, for a drawing, a
+>   revival or the Blood Pool. Slaves walk in by themselves; Thralls only when
+>   ordered, and never out of a selection that holds other soldiers.
+> - Great units cost no population* but count on the territory meter*.
+> - The unit's ordinary wounds and burned health mend at its own building*.
+>
+> **Glow** works as in [Feraldis_The_Bound.md](Feraldis_The_Bound.md): refill
+> always, drain only while fighting, blood when empty, then up to half its own
+> health, then slow and weak. The refill is **one income per faction split among
+> its great units*** (`sharedGlowIncome` turns that off), raised by the Hall of
+> Masters' level and by each finished Veilstone Mine up to a cap. Burning health
+> starts on, with a switch per unit.
+>
+> **Crews.** Mines and Labor Camps earn nothing without Slaves. Each Slave at
+> work has a chance every minute of dying, which leaves blood. Idle Slaves
+> replace the dead up to the number the player put there*.
+>
+> **Build menu.** After the age-up it lists the Hut, Labor Camp, Mine and
+> Veilstone Mine, the four ritual buildings, the Palisade and Lookout, and the
+> Blood Pool. The Labor Camp and Mine can still be built from the button over
+> their node. The Temple and sect buildings are in the religion panel.
+>
+> **Blood Pool.** Up to three*. Drinks the blood spilled around it into a store
+> and refuels great units beside it; Slaves thrown in fill it too.
+>
+> **Veilstone Mine (after age-up).** Stands beside cursed veilstone (a cursed
+> outcrop, or any outcrop on cursed ground), one for each outcrop, on owned,
+> free or curse-held ground but never a rival's*. The curse refills a cursed
+> outcrop, so it does not run out; once the outcrop is clean it does. It takes a
+> crew like the other mines, does not suffer cursed-ground decay and does not lock its
+> territory*. On a map with no cursed veilstone any outcrop will do*.
+> **The curse never attacks Slaves or Veilstone Mines*** (`curseSparesSlaves`): it
+> comes for soldiers, great units and every other building. Cursed ground does not
+> hurt them either. Rival players can
+> still raid them.
+>
+> **AI.** Until it can play these rules the AI does not pick Feraldis unless the
+> lobby forces it (`aiPicksFeraldis`).
+
 > **2026-11-09 ([decision 42](Unification_Decisions_2026-10-03.md)):** veilsteel no longer exists. Every veilsteel price is veilstone (2 per veilsteel); the Great Forge's Veilsteel bay turns iron into veilstone; the curse-node bounty pays veilstone only; the tech names read "Shard …" (ids unchanged). Ground no longer decays when its soldiers leave — see Territory_Claims.md § 2.2.
 
 > **2026-11-07:** heroes changed. [Heroes.md](Heroes.md) is canon for hero stats, levels, auto-cast (no manual hero abilities below level 10; reach = the hero's line of sight), level-10 abilities, revival at the same level, and who carries the Shardroot. Text here that disagrees is out of date.
@@ -283,7 +473,9 @@ The five values (`killPtsPerCost`, `killPtsMin`, `sacrificePtsPerCost`,
 
 ### 6.1 The standing rules (2026-08-05, unchanged)
 
-1. Blood is real ground state (`BloodMap`).
+1. Blood is real ground state (`BloodMap`). A unit's death leaves some; the
+   curse's units and machines tagged `BloodlessTag` (the Ledger, 2026-12-24)
+   leave none.
 2. **Frenzy on blood**: every Feraldis unit standing on blood fights harder
    and faster (values on the Frenzy config).
 3. Bleeding drips blood — every bleed paints the ground its own army

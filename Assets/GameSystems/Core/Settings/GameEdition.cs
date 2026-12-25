@@ -10,8 +10,9 @@
 // the other cultures' data and art out of the build (Editor/EditionContent).
 // The EDITOR has no define: it reads the edition picked under
 // Waning Border > Edition, so the developer can play the demo or a preview
-// from the same project. It defaults to A, which is exactly what the game
-// offered before editions existed (Feraldis and Runai both "coming soon").
+// from the same project. Until a pick is made the Editor plays as B
+// (2026-12-20): Feraldis is the culture being built, so the lobby's START WITH
+// CULTURE offers it without a visit to the menu. Pick A to play the demo.
 //
 // CultureConfig.IsComingSoon is the one gate every culture choice reads (the
 // age-up menu, the landmark buttons, the AI's pick, the lobby's start age,
@@ -43,12 +44,17 @@ public static class GameEdition
     // the main thread, at domain load — and the Edition menu writes through
     // SetEditorPick. A player build with no define skipped PlayerBuild and its
     // strip; 'A' (the demo) is the one safe reading of it.
+#if UNITY_EDITOR
+    private const string EditorDefault = "B";
+    private static char _editorPick = 'B';
+#else
     private static char _editorPick = 'A';
+#endif
 
 #if UNITY_EDITOR
     [UnityEditor.InitializeOnLoadMethod]
     private static void LoadEditorPick() =>
-        _editorPick = Parse(UnityEditor.EditorPrefs.GetString(EditorPrefKey, "A"));
+        _editorPick = Parse(UnityEditor.EditorPrefs.GetString(EditorPrefKey, EditorDefault));
 
     /// <summary>Waning Border > Edition. Editor only.</summary>
     public static void SetEditorPick(string edition)

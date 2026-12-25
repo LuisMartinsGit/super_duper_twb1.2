@@ -107,9 +107,16 @@ namespace TheWaningBorder.UI.Ingame
         private static readonly HashSet<string> EconomyBuildings = new()
         {
             "Hut", "GatherersHut", "Mine", "VeilstoneMine",
-            "Feraldis_GreatForge", "Runai_Sanctuary",
+            "Runai_Sanctuary",
             "Feraldis_HuntingLodge", "Feraldis_LoggingStation",
             "Alanthor_Farm", "Alanthor_Market",
+        };
+        // The Feraldis blood buildings: purple, and side by side in the
+        // palette's last row (developer, 2026-12-20). Not ReligionBuildings,
+        // which is the list the worker's SECOND panel draws.
+        private static readonly HashSet<string> RitualBuildings = new()
+        {
+            "Feraldis_BloodPool", "Feraldis_GreatForge",
         };
         // The Fortress sits in the Defense row of the build palette
         // (2026-10-22), so it is tinted with the row.
@@ -137,7 +144,9 @@ namespace TheWaningBorder.UI.Ingame
             // Economy: Farm, House, Market (decision 55). The extractors -
             // Guild, Mine, Veilstone Mine - are not palette entries: they are
             // built from the button over their node (NodeButton.cs).
-            new[] { "Alanthor_Farm", "Hut", "Alanthor_Market", "Feraldis_GreatForge" },
+            // Feraldis list theirs as well (2026-12-20): they have no Farm or
+            // Market, and their Veilstone Mine stands beside the curse.
+            new[] { "Alanthor_Farm", "Hut", "Alanthor_Market", "GatherersHut", "Mine", "VeilstoneMine" },
             // Military: Garrison (Barracks), Archery Range, Royal Stable, Siege Yard
             new[] { "Barracks", "ArcheryRange", "Alanthor_RoyalStable", "Alanthor_SiegeYard",
                     "Feraldis_HallOfAxes", "Feraldis_Pasture", "Feraldis_SiegeYard",
@@ -156,7 +165,7 @@ namespace TheWaningBorder.UI.Ingame
             // Temple after an age-up that never raised one (RenderBuilder).
             // The landmarks, the Temple and the sect buildings are drawn in
             // the worker's second panel (ReligionPanel.cs), never here.
-            new[] { "Feraldis_WarTotem", "TempleOfRidan" },
+            new[] { "Feraldis_BloodPool", "Feraldis_GreatForge", "Feraldis_WarTotem", "TempleOfRidan" },
         };
         /// <summary>Columns of the build palette (the action grid keeps Cols).</summary>
         // 4 x 4 since 2026-11-13 (developer): a perfect square. The palette

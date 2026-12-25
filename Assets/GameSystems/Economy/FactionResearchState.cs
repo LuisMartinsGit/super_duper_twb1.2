@@ -81,6 +81,9 @@ namespace TheWaningBorder.Economy
 
             if (set.Add(techId))
             {
+                // Presentation: the "research complete" sound (docs/Design/Sound_Effects.md).
+                if (faction == GameSettings.LocalPlayerFaction)
+                    TheWaningBorder.Core.SimSignals.Sound(TheWaningBorder.Core.SimSound.ResearchComplete);
                 OnTechCompleted?.Invoke(faction, techId);
             }
         }

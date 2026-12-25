@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Volcano Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: 7e6786df7d670784ba2d7da0bd8a70e5, type: 3}
+  relief: {fileID: 18700000, guid: 51518806d8ec6604b95f8508eea6caeb, type: 3}
+  maskA: {fileID: 2800000, guid: 898a961da7bb9134eb03af20528a3464, type: 3}
+  maskB: {fileID: 2800000, guid: 7eb48beba0b1efe41a6702b58f10dce3, type: 3}
+  lavaLight: {fileID: 2800000, guid: 4834ed41add153b42bca8aa27e517305, type: 3}
+  cliff: {x: 0.7, y: 0.52}
+  first:
+    slice: 0
+    tile: 10.5
+    secondTile: 15.5
+    turned: 0.9
+    bounce: {x: 0.42, y: 0.34, z: 0.25}
+    covers:
+    - name: Ropy lava
+      slice: 1
+      tile: 9
+      edge: 0.24
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Cinder
+      slice: 3
+      tile: 8.6
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Ash
+      slice: 2
+      tile: 11
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Moss
+      slice: 4
+      tile: 8.2
+      edge: 0.28
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Clinker
+      slice: 5
+      tile: 9.4
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Column heads
+      slice: 6
+      tile: 9.2
+      edge: 0.2
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Bare cliff
+      slice: 9
+      tile: 8
+      edge: 0.2
+      brightness: 1
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+  second:
+    slice: 2
+    tile: 11
+    secondTile: 16.5
+    turned: 0.6
+    bounce: {x: 0.42, y: 0.34, z: 0.25}
+    covers:
+    - name: Lava plates
+      slice: 0
+      tile: 10.5
+      edge: 0.22
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Cinder
+      slice: 3
+      tile: 8.6
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: First grass
+      slice: 7
+      tile: 8.8
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Sulphur
+      slice: 8
+      tile: 8
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Clinker
+      slice: 5
+      tile: 9.4
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Column heads
+      slice: 6
+      tile: 9.2
+      edge: 0.2
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Bare cliff
+      slice: 9
+      tile: 8
+      edge: 0.2
+      brightness: 1
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   sunPitch: 42
   sunHeading: -35
   sunColor: {r: 1, g: 0.95, b: 0.87, a: 1}
-  sunIntensity: 1.5
+  sunIntensity: 2.7
   shadowStrength: 0.75
   ambientSkyColor: {r: 0.36, g: 0.45, b: 0.62, a: 1}
   ambientEquatorColor: {r: 0.34, g: 0.42, b: 0.46, a: 1}

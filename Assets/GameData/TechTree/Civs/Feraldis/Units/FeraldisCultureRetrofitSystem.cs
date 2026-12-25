@@ -12,8 +12,7 @@
 //   Worker → SLAVE (2026-10-12, docs/Design/Age_1_Feraldis.md §2-3). It
 //            stays a builder (WorkerTag / CanBuild kept) and gains SlaveTag:
 //            it may staff an extractor or the Great Forge, feed the
-//            Soulforge and be sacrificed. It leaves the army population — the
-//            slave cap (Slave Pens) bounds it instead.
+//            Soulforge and be sacrificed. It costs population like a thrall.
 //   Scout  → loses the huge scout-sight (and its settle ramp) and gains an
 //            EAGLE that circles it carrying its own vision.
 
@@ -106,9 +105,8 @@ namespace TheWaningBorder.Combat
                 if (em.HasComponent<UnitTypeId>(e)) em.SetComponentData(e, id); else em.AddComponentData(e, id);
                 var name = new DisplayName { Value = "Slave" };
                 if (em.HasComponent<DisplayName>(e)) em.SetComponentData(e, name); else em.AddComponentData(e, name);
-                // Slaves are bounded by the slave cap, not the army population.
                 if (em.HasComponent<PopulationCost>(e))
-                    em.SetComponentData(e, new PopulationCost { Amount = 0 });
+                    em.SetComponentData(e, new PopulationCost { Amount = TechCatalog.Unit("Feraldis_Slave").populationCost });
                 TheWaningBorder.Entities.FeraldisSlave.GrantFieldSacrifice(em, e);
             }
             targets.Dispose();

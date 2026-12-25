@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbfea7584ca84534c8ab62a8f18e0fef, type: 3}
+  m_Name: Forest
+  m_EditorClassIdentifier: 
+  supplies:
+  - {fileID: -5217738659595706021, guid: dc5205d0df9337a9def14ae3bb0f5c21, type: 3}
+  - {fileID: -1826069352107902358, guid: dc5205d0df9337a9def14ae3bb0f5c21, type: 3}
+  - {fileID: -998736993875074543, guid: dc5205d0df9337a9def14ae3bb0f5c21, type: 3}
+  - {fileID: -3741788572260735592, guid: dc5205d0df9337a9def14ae3bb0f5c21, type: 3}
+  iron:
+  - {fileID: 8992933955021683308, guid: 2e5a9e07126f7c9e308a8085a567abc9, type: 3}
+  - {fileID: -2287626249732706155, guid: 2e5a9e07126f7c9e308a8085a567abc9, type: 3}
+  - {fileID: 5665149091844287522, guid: 2e5a9e07126f7c9e308a8085a567abc9, type: 3}
+  - {fileID: -3792328304257780831, guid: 2e5a9e07126f7c9e308a8085a567abc9, type: 3}
+  veilstone:
+  - {fileID: -6607123806495477023, guid: f0b0d9b896c72d247d53cc38fad9d92d, type: 3}
+  - {fileID: -4791251430660185356, guid: f0b0d9b896c72d247d53cc38fad9d92d, type: 3}
+  - {fileID: 4630548434566371658, guid: f0b0d9b896c72d247d53cc38fad9d92d, type: 3}
+  - {fileID: -4821742785821867128, guid: f0b0d9b896c72d247d53cc38fad9d92d, type: 3}
+  suppliesMaterial: {fileID: 2100000, guid: 2bab564a48af2144fbda071cc5639376, type: 2}
+  ironMaterial: {fileID: 2100000, guid: 234cb3c6d20f2854c9d403e7e128e9cb, type: 2}
+  veilstoneMaterial: {fileID: 2100000, guid: 8c3afea691db40d4ca6c4139b6a4ff50, type: 2}
+  bedMaterial: {fileID: 2100000, guid: ab81fb30410eff043baccb9301e133d4, type: 2}

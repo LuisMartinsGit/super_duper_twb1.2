@@ -36,9 +36,22 @@ namespace TheWaningBorder.Feraldis
                 case FeraldisOp.MeltDown:
                     return CanMelt(em, actor) && SameFaction(em, target, faction)
                         && em.HasComponent<GreatForgeTag>(target);
-                case FeraldisOp.Sacrifice:
-                    return CanSacrifice(em, actor) && SameFaction(em, target, faction)
-                        && em.HasComponent<TempleOfRidanTag>(target);
+                case FeraldisOp.RitualDraw:
+                    return Rituals.RefuseDraw(em, actor) == null;
+                case FeraldisOp.RitualCancel:
+                    return em.HasComponent<RitualHall>(actor);
+                case FeraldisOp.RitualPath:
+                    return Rituals.RefusePath(em, actor, (byte)arg) == null;
+                case FeraldisOp.Offer:
+                    return Rituals.CanBeOffered(em, actor) && SameFaction(em, target, faction)
+                        && Rituals.TakesOfferings(em, target);
+                case FeraldisOp.CastRelic:
+                case FeraldisOp.Unravel:
+                    return em.HasComponent<GreatUnit>(actor);
+                case FeraldisOp.RuneFit:
+                    return GreatRunes.RefuseFit(em, actor, arg / 256, (byte)(arg % 256)) == null;
+                case FeraldisOp.RuneCast:
+                    return GreatRunes.RefuseCast(em, actor, arg) == null;
                 case FeraldisOp.FieldSacrifice:
                     return em.HasComponent<SlaveTag>(actor);
                 case FeraldisOp.ForgeAddBay:
@@ -64,7 +77,14 @@ namespace TheWaningBorder.Feraldis
             {
                 case FeraldisOp.Staff:     StartErrand(em, actor, target, FeraldisErrandKind.Staff); break;
                 case FeraldisOp.MeltDown:  StartErrand(em, actor, target, FeraldisErrandKind.MeltDown); break;
-                case FeraldisOp.Sacrifice: StartErrand(em, actor, target, FeraldisErrandKind.Sacrifice); break;
+                case FeraldisOp.Offer:     StartErrand(em, actor, target, FeraldisErrandKind.Offer); break;
+                case FeraldisOp.RitualDraw:   Rituals.Draw(em, actor); break;
+                case FeraldisOp.RitualCancel: Rituals.Cancel(em, actor); break;
+                case FeraldisOp.RitualPath:   Rituals.TakePath(em, actor, (byte)arg); break;
+                case FeraldisOp.CastRelic:    BoundBindings.CastDirect(em, actor, out _); break;
+                case FeraldisOp.Unravel:      BoundBindings.UnravelDirect(em, actor, arg != 0); break;
+                case FeraldisOp.RuneFit:      GreatRunes.Fit(em, actor, arg / 256, (byte)(arg % 256)); break;
+                case FeraldisOp.RuneCast:     GreatRunes.Cast(em, actor, arg); break;
                 case FeraldisOp.FieldSacrifice: FeraldisSacrifice.FieldSacrifice(em, actor); break;
                 case FeraldisOp.ForgeAddBay:     GreatForge.AddBay(em, actor); break;
                 case FeraldisOp.ForgeSetRecipe:  GreatForge.SetRecipe(em, actor, arg / 8, (ForgeRecipe)(arg % 8)); break;
@@ -79,7 +99,7 @@ namespace TheWaningBorder.Feraldis
 
         // ── errands ──────────────────────────────────────────────────────
 
-        private static void StartErrand(EntityManager em, Entity unit, Entity building, FeraldisErrandKind kind)
+        internal static void StartErrand(EntityManager em, Entity unit, Entity building, FeraldisErrandKind kind)
         {
             var errand = new FeraldisErrand { Building = building, Kind = kind, StuckSeconds = 0f };
             if (em.HasComponent<FeraldisErrand>(unit)) em.SetComponentData(unit, errand);
@@ -95,10 +115,6 @@ namespace TheWaningBorder.Feraldis
             => em.HasComponent<UnitTag>(unit) && !em.HasComponent<SlaveTag>(unit)
                && !em.HasComponent<UniqueUnitTag>(unit) && !em.HasComponent<CanBuild>(unit)
                && !em.HasComponent<WarRigTag>(unit);
-
-        public static bool CanSacrifice(EntityManager em, Entity unit)
-            => em.HasComponent<UnitTag>(unit) && !em.HasComponent<UniqueUnitTag>(unit)
-               && !em.HasComponent<SectUniqueUnitTag>(unit);
 
         private static bool SameFaction(EntityManager em, Entity e, Faction faction)
             => e != Entity.Null && em.Exists(e) && em.HasComponent<FactionTag>(e)

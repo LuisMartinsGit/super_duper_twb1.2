@@ -210,6 +210,11 @@ namespace TheWaningBorder.Combat
                             ? state.EntityManager.GetComponentData<LastDamagedByFaction>(dead).Value
                             : bVictim;
                         TheWaningBorder.Core.Diagnostics.MatchScore.NoteBuildingRazed(bVictim, razer, bAttributed);
+                        // Presentation: the collapse is heard where it stood
+                        // (docs/Design/Sound_Effects.md).
+                        if (state.EntityManager.HasComponent<Unity.Transforms.LocalTransform>(dead))
+                            TheWaningBorder.Core.SimSignals.Sound(TheWaningBorder.Core.SimSound.BuildingDestroyed,
+                                state.EntityManager.GetComponentData<Unity.Transforms.LocalTransform>(dead).Position, bVictim);
                     }
 
                     // A LOST BUILDING IS A RECORDED EVENT.
@@ -270,14 +275,16 @@ namespace TheWaningBorder.Combat
 
                         // --- Terrain Influence: Feraldis blood accumulation ---
                         // Veilstone units (BorderTag + BorderUnitTag) do not bleed — they
-                        // shatter. Only organic non-veilstone units spill blood
-                        // onto the blood map (TheWaningBorder.Influence.BloodMap).
-                        bool isBorderUnit = state.EntityManager.HasComponent<BorderTag>(dead);
+                        // shatter. Nor does a machine tagged BloodlessTag (the Ledger).
+                        // Every other unit spills blood onto the blood map
+                        // (TheWaningBorder.Influence.BloodMap).
+                        bool bloodless = state.EntityManager.HasComponent<BorderTag>(dead)
+                            || state.EntityManager.HasComponent<BloodlessTag>(dead);
                         // Exposure kills shed no blood (§2.5b loop damping):
                         // the curse must never farm its own blood-spawner —
                         // only real combat deaths feed blood-curse births.
                         bool curseKilled = state.EntityManager.HasComponent<CurseKilledTag>(dead);
-                        if (!isBorderUnit && !curseKilled
+                        if (!bloodless && !curseKilled
                             && state.EntityManager.HasComponent<LocalTransform>(dead))
                         {
                             float3 pos = state.EntityManager.GetComponentData<LocalTransform>(dead).Position;

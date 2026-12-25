@@ -57,6 +57,8 @@ namespace TheWaningBorder.Core.Localization
             t["FULLSCREEN"] = "ECRÃ INTEIRO";
             t["MASTER VOLUME"] = "VOLUME GERAL";
             t["MUSIC VOLUME"] = "VOLUME DA MÚSICA";
+            t["EFFECTS VOLUME"] = "VOLUME DOS EFEITOS";
+            t["Clicks, voices, weapons and the world."] = "Cliques, vozes, armas e o mundo.";
             t["LANGUAGE"] = "IDIOMA";
             t["VISUALS"] = "VISUAL";
             t["INK OUTLINES"] = "CONTORNOS A TINTA";

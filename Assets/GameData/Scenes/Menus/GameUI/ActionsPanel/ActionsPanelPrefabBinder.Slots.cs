@@ -159,6 +159,7 @@ namespace TheWaningBorder.UI.Ingame
 
         private static Category BuildingCategory(string id)
         {
+            if (RitualBuildings.Contains(id)) return Category.Religion;
             if (EconomyBuildings.Contains(id)) return Category.Economy;
             if (DefenseBuildings.Contains(id)) return Category.Defense;
             if (id == "TempleOfRidan") return Category.Temple;

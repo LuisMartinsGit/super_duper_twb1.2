@@ -435,6 +435,12 @@ namespace TheWaningBorder.Work
             if (em.HasComponent<Buildable>(building)) drop.Add(ComponentType.ReadWrite<Buildable>());
             em.RemoveComponent(building, new ComponentTypeSet(drop));
 
+            // Presentation: the "building ready" sound for the local player's own
+            // (docs/Design/Sound_Effects.md). Wall pieces finish by the dozen.
+            if (em.HasComponent<FactionTag>(building) && !em.HasComponent<WallTag>(building)
+                && em.GetComponentData<FactionTag>(building).Value == GameSettings.LocalPlayerFaction)
+                TheWaningBorder.Core.SimSignals.Sound(TheWaningBorder.Core.SimSound.ConstructionComplete);
+
             // Post-game chart milestone: landmark (Vault/Keep)
             // completed. Only one completion path can fire per site — the
             // UnderConstruction removal above gates the other path out.

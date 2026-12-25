@@ -6,6 +6,8 @@
 //   3. obstacle-avoidance -- sample S1 cost field at a look-ahead cell
 //   4. cohesion         -- pull weakly toward the cluster centroid
 //   5. flow blend       -- add the M1 flow direction, then normalise
+//   6. solid bodies     -- turn the result aside from a unit too large to walk
+//                          through (SolidBodyTag); none in the match, no change
 //
 // The order above is LOCKED per the architecture's DR-1 row and must
 // match the architecture's Cross-cutting decisions. Reordering the
@@ -59,6 +61,12 @@ namespace TheWaningBorder.Navigation
         private ComponentLookup<FormationSlotMemory> _slotMemoryLookup;
         private ComponentLookup<Target> _targetLookup;
         private ComponentLookup<TheWaningBorder.Abilities.GallopState> _gallopLookup;
+        private EntityQuery _solidQuery;
+        private ComponentLookup<SolidBodyTag> _solidLookup;
+        private ComponentLookup<Radius> _radiusLookup;
+        private ComponentLookup<FlowDesiredDir> _flowLookup;
+        private ComponentLookup<MoveSpeed> _speedLookup;
+        private ComponentLookup<FormationSpeedOverride> _paceLookup;
 
         [BurstCompile(FloatMode = FloatMode.Deterministic, FloatPrecision = FloatPrecision.High)]
         public void OnCreate(ref SystemState state)
@@ -86,6 +94,13 @@ namespace TheWaningBorder.Navigation
             _slotMemoryLookup = state.GetComponentLookup<FormationSlotMemory>(isReadOnly: true);
             _targetLookup = state.GetComponentLookup<Target>(isReadOnly: true);
             _gallopLookup = state.GetComponentLookup<TheWaningBorder.Abilities.GallopState>(isReadOnly: true);
+            _solidQuery = SystemAPI.QueryBuilder().WithAll<SolidBodyTag, LocalTransform>()
+                .WithNone<DeathAnimationState>().Build();
+            _solidLookup = state.GetComponentLookup<SolidBodyTag>(isReadOnly: true);
+            _radiusLookup = state.GetComponentLookup<Radius>(isReadOnly: true);
+            _flowLookup = state.GetComponentLookup<FlowDesiredDir>(isReadOnly: true);
+            _speedLookup = state.GetComponentLookup<MoveSpeed>(isReadOnly: true);
+            _paceLookup = state.GetComponentLookup<FormationSpeedOverride>(isReadOnly: true);
         }
 
         public void OnUpdate(ref SystemState state)
@@ -116,6 +131,11 @@ namespace TheWaningBorder.Navigation
             _slotMemoryLookup.Update(ref state);
             _targetLookup.Update(ref state);
             _gallopLookup.Update(ref state);
+            _solidLookup.Update(ref state);
+            _radiusLookup.Update(ref state);
+            _flowLookup.Update(ref state);
+            _speedLookup.Update(ref state);
+            _paceLookup.Update(ref state);
 
             var job = new AccumulateSteeringForcesJob
             {
@@ -133,7 +153,14 @@ namespace TheWaningBorder.Navigation
                 SlotMemoryLookup = _slotMemoryLookup,
                 TargetLookup = _targetLookup,
                 GallopLookup = _gallopLookup,
+                Solids = _solidQuery.ToEntityArray(state.WorldUpdateAllocator),
+                SolidLookup = _solidLookup,
+                RadiusLookup = _radiusLookup,
+                FlowLookup = _flowLookup,
+                SpeedLookup = _speedLookup,
+                PaceLookup = _paceLookup,
                 Flags = cost.Flags,
+                Decks = NavDeckField.View(in grid),
             };
             state.Dependency = job.ScheduleParallel(_hasComponentQuery, state.Dependency);
         }
@@ -258,6 +285,24 @@ namespace TheWaningBorder.Navigation
         [ReadOnly] public ComponentLookup<Target> TargetLookup;
         [ReadOnly] public ComponentLookup<TheWaningBorder.Abilities.GallopState> GallopLookup;
         [ReadOnly] public NativeArray<byte> Flags;
+        /// <summary>The second walking level; inert on maps without overpasses.</summary>
+        public NavDeckNodes Decks;
+
+        // Layer 6 only.
+        /// <summary>Every solid body in the match: none in most.</summary>
+        [ReadOnly] public NativeArray<Entity> Solids;
+        [ReadOnly] public ComponentLookup<SolidBodyTag> SolidLookup;
+        [ReadOnly] public ComponentLookup<Radius> RadiusLookup;
+        [ReadOnly] public ComponentLookup<FlowDesiredDir> FlowLookup;
+        [ReadOnly] public ComponentLookup<MoveSpeed> SpeedLookup;
+        [ReadOnly] public ComponentLookup<FormationSpeedOverride> PaceLookup;
+
+        /// <summary>How far ahead, in seconds, a unit sees a meeting with a solid body.</summary>
+        private const float SolidLookAhead = 0.6f;
+        /// <summary>Beyond this distance no meeting is that near.</summary>
+        private const float SolidSight = 10f;
+        /// <summary>Push aside, per metre by which the two would overlap.</summary>
+        private const float SolidPushWeight = 3.0f;
 
         // Within this radius of the goal, BOTH the flow contribution
         // AND the perpendicular unit-avoidance sidestep are scaled by
@@ -346,7 +391,7 @@ namespace TheWaningBorder.Navigation
             if (DestLookup.HasComponent(self))
             {
                 var d = DestLookup[self];
-                if (d.Has != 0)
+                if (d.Has != 0 && Decks.OnLevelOf(pos, d.Position))   // right under it is not near it
                 {
                     float ddx = d.Position.x - pos.x;
                     float ddz = d.Position.z - pos.z;
@@ -405,6 +450,10 @@ namespace TheWaningBorder.Navigation
                         // (we never write through this handle).
                         if (!TransformLookup.HasComponent(other)) continue;
                         float3 otherPos = TransformLookup[other].Position;
+
+                        // One on the bridge and one under it are not neighbours.
+                        if (Decks.HasDecks != 0 && math.abs(otherPos.y - pos.y) > NavDeckNodes.LevelGap)
+                            continue;
 
                         float3 toMe = pos - otherPos;
                         toMe.y = 0f;
@@ -575,7 +624,7 @@ namespace TheWaningBorder.Navigation
                     int sx = (int)math.floor((sample.x - GridOrigin.x) / GridCellSize);
                     int sz = (int)math.floor((sample.z - GridOrigin.z) / GridCellSize);
                     if (sx < 0 || sx >= CostWidth || sz < 0 || sz >= CostHeight) continue;
-                    if (IsCellBlocked(sx, sz, selfFactionIdx))
+                    if (IsCellBlocked(sx, sz, pos.y, selfFactionIdx))
                     {
                         wallBlockedAhead = true;
                         hitDist = probe;
@@ -596,10 +645,10 @@ namespace TheWaningBorder.Navigation
 
                     bool leftClear = lX >= 0 && lX < CostWidth
                         && lZ >= 0 && lZ < CostHeight
-                        && !IsCellBlocked(lX, lZ, selfFactionIdx);
+                        && !IsCellBlocked(lX, lZ, pos.y, selfFactionIdx);
                     bool rightClear = rX >= 0 && rX < CostWidth
                         && rZ >= 0 && rZ < CostHeight
-                        && !IsCellBlocked(rX, rZ, selfFactionIdx);
+                        && !IsCellBlocked(rX, rZ, pos.y, selfFactionIdx);
 
                     // Keep separation Layer 1's contribution -- otherwise
                     // crowded units would interpenetrate.
@@ -632,7 +681,7 @@ namespace TheWaningBorder.Navigation
                     // signed along the flow is the slide; the fixed side order
                     // below is kept only for a head-on hit, where the wall
                     // gives no direction.
-                    float3 tangent = WallTangent(hitX, hitZ, fwd, selfFactionIdx);
+                    float3 tangent = WallTangent(hitX, hitZ, fwd, pos.y, selfFactionIdx);
                     bool tangentClear = math.lengthsq(tangent) > 0f
                         && !IsWorldBlocked(pos + tangent * SideProbeDist, selfFactionIdx);
 
@@ -726,6 +775,10 @@ namespace TheWaningBorder.Navigation
                 force += fwd * (FlowWeight * arrivalScale);
             }
 
+            // ── Layer 6: round a solid body (2026-12-24) ────────────
+            for (int i = 0; i < Solids.Length; i++)
+                force = RoundSolidBody(self, Solids[i], pos, in flow, force, selfFactionIdx);
+
             // Normalise to a unit vector. If the accumulator is essentially
             // zero (no neighbours, no flow), report HasValue=0 so the
             // MovementSystem falls back to the next preference (raw flow,
@@ -744,6 +797,70 @@ namespace TheWaningBorder.Navigation
             dst.HasValue = 1;
         }
 
+        /// <summary>
+        /// Turns <paramref name="force"/> aside from a body too large to walk
+        /// through (SolidBodyTag) when, as both mean to go now, the two would
+        /// meet within <see cref="SolidLookAhead"/>: a squad parts before the
+        /// Ledger and closes behind it. Formation-mates too: their slots stand
+        /// further apart than the two radii.
+        /// Left as it is for a unit that attacks the body or whose own way ends
+        /// in it, and where there is no room to go round (it stands in a gate):
+        /// that one is walked through, like any other unit.
+        /// </summary>
+        private float3 RoundSolidBody(Entity self, Entity body, float3 pos,
+            in FlowDesiredDir flow, float3 force, byte selfFactionIdx)
+        {
+            float3 rel = pos - TransformLookup[body].Position;
+            if (Decks.HasDecks != 0 && math.abs(rel.y) > NavDeckNodes.LevelGap) return force;
+            rel.y = 0f;
+            if (body == self || math.lengthsq(rel) > SolidSight * SolidSight) return force;
+            if (SolidLookup.HasComponent(self) || !DestLookup.HasComponent(self)) return force;
+            if (TargetLookup.HasComponent(self) && TargetLookup[self].Value == body) return force;
+
+            RadiusLookup.TryGetComponent(self, out var mine);
+            RadiusLookup.TryGetComponent(body, out var its);
+            float ring = mine.Value + its.Value;
+            var dest = DestLookup[self];
+            float3 toGoal = dest.Position - pos;
+            toGoal.y = 0f;
+            if (dest.Has == 0 || math.lengthsq(rel + toGoal) < ring * ring) return force;
+
+            // Where it will be from me when we are nearest, looking no further
+            // ahead than my own goal.
+            FlowLookup.TryGetComponent(body, out var bodyFlow);
+            float3 going = Going(self, in flow);
+            float3 closing = going - Going(body, in bodyFlow);
+            float ahead = math.min(SolidLookAhead,
+                math.length(toGoal) / math.max(0.1f, math.length(going)));
+            float closingSq = math.lengthsq(closing);
+            float t = closingSq > 1e-4f
+                ? math.clamp(-math.dot(rel, closing) / closingSq, 0f, ahead) : 0f;
+            float3 miss = rel + closing * t;
+            float dist = math.length(miss);
+            if (dist >= ring) return force;
+
+            // Head-on, everyone keeps to the right.
+            float3 aside = dist > 1e-3f ? miss / dist
+                : math.normalizesafe(new float3(closing.z, 0f, -closing.x), new float3(1f, 0f, 0f));
+            float into = math.max(0f, -math.dot(force, aside));
+            float3 round = force + aside * (into + (ring - dist) * SolidPushWeight);
+            return IsWorldBlocked(pos + math.normalizesafe(round) * SideProbeDist, selfFactionIdx)
+                ? force : round;
+        }
+
+        /// <summary>The way a unit means to go, at the pace it goes there; zero
+        /// while it stands.</summary>
+        private float3 Going(Entity e, in FlowDesiredDir flow)
+        {
+            if (flow.HasValue == 0 || !DestLookup.HasComponent(e) || DestLookup[e].Has == 0)
+                return float3.zero;
+            SpeedLookup.TryGetComponent(e, out var speed);
+            float pace = speed.Value;
+            if (PaceLookup.HasComponent(e) && PaceLookup.IsComponentEnabled(e) && PaceLookup[e].Value > 0f)
+                pace = PaceLookup[e].Value;
+            return math.normalizesafe(new float3(flow.Value.x, 0f, flow.Value.z)) * pace;
+        }
+
         // World-space wrapper around IsCellBlocked: maps a world position to
         // its cost-field cell and reports blocked. Out-of-grid samples are
         // treated as NOT blocked so map-edge units aren't shoved inward.
@@ -759,7 +876,7 @@ namespace TheWaningBorder.Navigation
         /// its perpendicular, signed to agree with the flow. Integer cell
         /// reads and a fixed summation order: deterministic.
         /// </summary>
-        private float3 WallTangent(int hx, int hz, float3 fwd, byte selfFactionIdx)
+        private float3 WallTangent(int hx, int hz, float3 fwd, float y, byte selfFactionIdx)
         {
             float nx = 0f, nz = 0f;
             for (int dz = -1; dz <= 1; dz++)
@@ -768,7 +885,7 @@ namespace TheWaningBorder.Navigation
                 if (dx == 0 && dz == 0) continue;
                 int cx = hx + dx, cz = hz + dz;
                 if (cx < 0 || cx >= CostWidth || cz < 0 || cz >= CostHeight) continue;
-                if (!IsCellBlocked(cx, cz, selfFactionIdx)) { nx += dx; nz += dz; }
+                if (!IsCellBlocked(cx, cz, y, selfFactionIdx)) { nx += dx; nz += dz; }
             }
             float len = math.sqrt(nx * nx + nz * nz);
             if (len < 1e-4f) return float3.zero;          // buried: no wall face
@@ -783,7 +900,7 @@ namespace TheWaningBorder.Navigation
             int sx = (int)math.floor((world.x - GridOrigin.x) / GridCellSize);
             int sz = (int)math.floor((world.z - GridOrigin.z) / GridCellSize);
             if (sx < 0 || sx >= CostWidth || sz < 0 || sz >= CostHeight) return false;
-            return IsCellBlocked(sx, sz, selfFactionIdx);
+            return IsCellBlocked(sx, sz, world.y, selfFactionIdx);
         }
 
         // Faction-aware "is this cell blocked for me?" probe.
@@ -791,10 +908,17 @@ namespace TheWaningBorder.Navigation
         //   Cost == 254 -> blocked unless gate owner (Flags & 0x07)
         //                  matches the unit's faction
         //   Cost <  254 -> walkable
-        private bool IsCellBlocked(int x, int z, byte selfFactionIdx)
+        // On a map with overpasses the answer depends on the height y of the
+        // unit that asks: a deck at its level is open whatever lies under it,
+        // and ground far below its feet is an edge, not a way.
+        private bool IsCellBlocked(int x, int z, float y, byte selfFactionIdx)
         {
             int idx = z * CostWidth + x;
             byte c = Cost[idx];
+            if (Decks.HasDecks != 0)
+                return !Decks.CanStand(idx, y, c != NavCostField.CostImpassable
+                    && (c != NavCostField.CostConditional
+                        || (byte)(Flags[idx] & NavCostField.FlagOwnerMask) == selfFactionIdx));
             if (c == NavCostField.CostImpassable) return true;
             if (c == NavCostField.CostConditional)
             {

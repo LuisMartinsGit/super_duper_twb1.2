@@ -59,6 +59,7 @@ namespace TheWaningBorder.UI.Ingame
         public static void OpenFieldGuide(Transform parent)
         {
             var v = Ensure(parent);
+            TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.UiOpen);
             v._cards.Clear();
             v._cards.AddRange(FieldGuide);
             v._at = 0;

@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: TempleOfRidan
   displayName: Temple of Ridan
-  role: "Religion: trains Litharchs, heals allies around it"
-  description: "One per player and one of your keystones. Trains Litharchs, slowly heals allied units around it, and researches the Litharch upgrades as your sects grow."
+  role: 'Religion: trains Litharchs, heals allies around it'
+  description: One per player and one of your keystones. Trains Litharchs, slowly
+    heals allied units around it, and researches the Litharch upgrades as your sects
+    grow.
   hp: 3000
   armorType: structure_human
   defense:
@@ -32,9 +34,7 @@ MonoBehaviour:
   suppliesInterval: 0
   slotIncomePerMinute: []
   vaultBarCapacity: 
-  vaultBarBonus: 0
   vaultSubBars: 0
-  vaultBarResource: 
   maxPerFaction: 1
   cropRingMeters: 0
   marketSuppliesLot: 0
@@ -50,6 +50,7 @@ MonoBehaviour:
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -76,10 +77,12 @@ MonoBehaviour:
   firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 8615948163009206344, guid: 391a26d605778d541badafb0e88fe4ad, type: 3}
+  prefab: {fileID: 4748616317317606887, guid: becf318808c2f9c48b1c5d9b26e5d160, type: 3}
   culturePrefabs:
   - culture: Alanthor
     prefab: {fileID: 815774184676531782, guid: 56729d55fc42b7f48ba0cde965a3e119, type: 3}
+  - culture: Feraldis
+    prefab: {fileID: 6931785480616682108, guid: 3dc4f565b3595254f87a0a8949750ee8, type: 3}
   presentationId: 521
   prefabPath: 
   canUpgradeTo: []

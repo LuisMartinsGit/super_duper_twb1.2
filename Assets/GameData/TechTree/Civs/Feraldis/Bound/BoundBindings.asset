@@ -1,0 +1,654 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3375f2423c9d24880fe3d1e869c41e7, type: 3}
+  m_Name: BoundBindings
+  m_EditorClassIdentifier: 
+  baseGlow: 100
+  baseRefill: 0.6
+  refillPerForgeLevel: 0.2
+  refillPerVeilstoneTerritory: 0.2
+  veilstoneTerritoryCap: 4
+  fightingLinger: 3
+  feedUntilShare: 0.35
+  drinkRadius: 3.5
+  drinkInterval: 0.5
+  drinkShare: 0.22
+  glowPerDrink: 22
+  minimumBlood: 0.12
+  burnHealthPerSecond: 22
+  glowPerHealth: 0.25
+  burnLimitShare: 0.5
+  forgeRadius: 14
+  forgeRestorePerSecond: 30
+  stiffSpeed: 0.5
+  stiffDamage: 0.5
+  wakeShare: 0.12
+  cleaveRadius: 2.2
+  cleaveShare: 0.3
+  hookSpeed: 22
+  hookStopDistance: 2.4
+  pushSpeed: 26
+  runeHoldSlow: 0.95
+  bindings:
+  - id: "HookedAxes"
+    displayName: "Hooked Axes"
+    description: "Its blows make enemies bleed, and bleeding leaves blood to drink."
+    kind: 0
+    known: 1
+    fitIron: 60
+    fitVeilstone: 20
+    drain: 2.5
+    bleedDamagePerSecond: 6
+    bleedSeconds: 5
+  - id: "ChainHook"
+    displayName: "Chain Hook"
+    description: "Drags a distant enemy into reach."
+    kind: 0
+    researchIron: 100
+    researchVeilstone: 80
+    researchSeconds: 12
+    fitIron: 80
+    fitVeilstone: 50
+    drain: 3.5
+    hookRange: 16
+    hookInterval: 5
+  - id: "RuneMaul"
+    displayName: "Rune Maul"
+    description: "Siege damage: breaks walls and buildings."
+    kind: 0
+    researchIron: 150
+    researchVeilstone: 100
+    researchSeconds: 15
+    fitIron: 120
+    fitVeilstone: 60
+    drain: 3.5
+    siegeDamage: 1
+    damageMultiplier: 1.25
+  - id: "WitchfireCenser"
+    displayName: "Witchfire Censer"
+    description: "Burns every enemy around it, and the blood under it too."
+    kind: 0
+    researchIron: 120
+    researchVeilstone: 140
+    researchSeconds: 15
+    fitIron: 60
+    fitVeilstone: 90
+    drain: 5
+    fireRadius: 4.5
+    fireInterval: 0.8
+    fireDamage: 5
+    fireBurnsBlood: 0.12
+  - id: "GravePlate"
+    displayName: "Grave Plate"
+    description: "More armour, but slower. Costs no Glow."
+    kind: 1
+    known: 1
+    fitIron: 90
+    fitVeilstone: 10
+    armourMelee: 3
+    armourRanged: 3
+    speedMultiplier: 0.88
+  - id: "ThornedIron"
+    displayName: "Thorned Iron"
+    description: "Returns part of every melee blow to the striker."
+    kind: 1
+    researchIron: 120
+    researchVeilstone: 60
+    researchSeconds: 12
+    fitIron: 100
+    fitVeilstone: 30
+    drain: 2
+    armourMelee: 1
+    thorns: 0.35
+  - id: "WardStones"
+    displayName: "Ward Stones"
+    description: "Strong armour against arrows, bolts and siege."
+    kind: 1
+    researchIron: 80
+    researchVeilstone: 160
+    researchSeconds: 15
+    fitIron: 40
+    fitVeilstone: 100
+    drain: 4
+    armourRanged: 8
+    armourSiege: 10
+  - id: "VeilstoneHeart"
+    displayName: "Veilstone Heart"
+    description: "Holds more Glow."
+    kind: 2
+    known: 1
+    fitIron: 20
+    fitVeilstone: 80
+    extraGlow: 50
+  - id: "RuneOfThirst"
+    displayName: "Rune of Thirst"
+    description: "Draws twice as much Glow from blood."
+    kind: 2
+    researchIron: 60
+    researchVeilstone: 120
+    researchSeconds: 12
+    fitIron: 20
+    fitVeilstone: 70
+    thirstMultiplier: 2
+  - id: "WakingFury"
+    displayName: "Waking Fury"
+    description: "Ability: a burst of speed and damage."
+    kind: 3
+    known: 1
+    fitIron: 40
+    fitVeilstone: 60
+    castGlow: 25
+    castCooldown: 20
+    castSeconds: 8
+    castSpeedMultiplier: 1.5
+    castDamageMultiplier: 1.6
+  - id: "DeathWail"
+    displayName: "Death Wail"
+    description: "Ability: blasts every enemy around it."
+    kind: 3
+    researchIron: 100
+    researchVeilstone: 180
+    researchSeconds: 15
+    fitIron: 40
+    fitVeilstone: 100
+    castGlow: 35
+    castCooldown: 15
+    castRadius: 8
+    castDamage: 55
+  - id: "Unbinding"
+    displayName: "Unbinding"
+    description: "Explodes when it falls and leaves a pool of blood."
+    kind: 3
+    researchIron: 80
+    researchVeilstone: 140
+    researchSeconds: 12
+    fitIron: 20
+    fitVeilstone: 80
+    deathRadius: 8
+    deathDamage: 120
+    deathBlood: 1
+  - id: "RuneOfRebuke"
+    displayName: "Rune of Rebuke"
+    description: "Ability: throws every enemy clear, then turns enemy shots back at the shooter for 3 seconds."
+    kind: 3
+    researchIron: 80
+    researchVeilstone: 200
+    researchSeconds: 15
+    fitIron: 30
+    fitVeilstone: 110
+    castGlow: 35
+    castCooldown: 18
+    castSeconds: 3
+    castRadius: 7
+    castPush: 2
+    castReflects: 1
+  - id: "Butcher_1"
+    displayName: "Butcher"
+    description: "Heavier blows; what it hits bleeds."
+    kind: 4
+    known: 1
+    drain: 1.5
+    damageMultiplier: 1.2
+    bleedDamagePerSecond: 6
+    bleedSeconds: 5
+  - id: "Butcher_2"
+    displayName: "Butcher"
+    description: "Much heavier blows and deeper wounds."
+    kind: 4
+    known: 1
+    drain: 2.5
+    damageMultiplier: 1.45
+    bleedDamagePerSecond: 9
+    bleedSeconds: 5
+  - id: "Butcher_3"
+    displayName: "Butcher"
+    description: "The heaviest blows; wounds that pour."
+    kind: 4
+    known: 1
+    drain: 3.5
+    damageMultiplier: 1.75
+    bleedDamagePerSecond: 12
+    bleedSeconds: 5
+  - id: "Bulwark_1"
+    displayName: "Bulwark"
+    description: "More health and armour; a tenth of each blow is returned."
+    kind: 4
+    known: 1
+    drain: 1
+    armourMelee: 3
+    armourRanged: 3
+    armourSiege: 2
+    maxHealthMultiplier: 1.15
+    speedMultiplier: 0.95
+    thorns: 0.1
+  - id: "Bulwark_2"
+    displayName: "Bulwark"
+    description: "Much more health and armour; a fifth of each blow is returned."
+    kind: 4
+    known: 1
+    drain: 1.5
+    armourMelee: 5
+    armourRanged: 5
+    armourSiege: 4
+    maxHealthMultiplier: 1.3
+    speedMultiplier: 0.92
+    thorns: 0.2
+  - id: "Bulwark_3"
+    displayName: "Bulwark"
+    description: "The most health and armour; nearly a third of each blow is returned."
+    kind: 4
+    known: 1
+    drain: 2
+    armourMelee: 8
+    armourRanged: 8
+    armourSiege: 6
+    maxHealthMultiplier: 1.5
+    speedMultiplier: 0.9
+    thorns: 0.3
+  - id: "Rain_1"
+    displayName: "Rain"
+    description: "Looses a quarter faster."
+    kind: 4
+    known: 1
+    drain: 2
+    attackRateMultiplier: 1.25
+  - id: "Rain_2"
+    displayName: "Rain"
+    description: "Looses half again as fast."
+    kind: 4
+    known: 1
+    drain: 3
+    attackRateMultiplier: 1.55
+  - id: "Rain_3"
+    displayName: "Rain"
+    description: "Looses nearly twice as fast."
+    kind: 4
+    known: 1
+    drain: 4
+    attackRateMultiplier: 1.9
+  - id: "Barbs_1"
+    displayName: "Barbs"
+    description: "Its arrows cause bleeding."
+    kind: 4
+    known: 1
+    drain: 1.5
+    bleedDamagePerSecond: 4
+    bleedSeconds: 4
+  - id: "Barbs_2"
+    displayName: "Barbs"
+    description: "Deeper wounds that last longer."
+    kind: 4
+    known: 1
+    drain: 2.5
+    bleedDamagePerSecond: 7
+    bleedSeconds: 5
+  - id: "Barbs_3"
+    displayName: "Barbs"
+    description: "The deepest wounds."
+    kind: 4
+    known: 1
+    drain: 3.5
+    bleedDamagePerSecond: 10
+    bleedSeconds: 6
+  - id: "Pitch_1"
+    displayName: "Pitch"
+    description: "Its arrows set blood alight."
+    kind: 4
+    known: 1
+    drain: 2
+    damageMultiplier: 1.1
+    igniteRadius: 1.5
+    igniteDamagePerSecond: 4
+    igniteSeconds: 4
+  - id: "Pitch_2"
+    displayName: "Pitch"
+    description: "Wider, hotter fires."
+    kind: 4
+    known: 1
+    drain: 3
+    damageMultiplier: 1.2
+    igniteRadius: 2.2
+    igniteDamagePerSecond: 7
+    igniteSeconds: 5
+  - id: "Pitch_3"
+    displayName: "Pitch"
+    description: "The widest, hottest fires."
+    kind: 4
+    known: 1
+    drain: 4
+    damageMultiplier: 1.35
+    igniteRadius: 3
+    igniteDamagePerSecond: 11
+    igniteSeconds: 6
+  - id: "Banner_1"
+    displayName: "War Banner"
+    description: "A banner your whole army fights better beside."
+    kind: 4
+    known: 1
+    drain: 1.5
+    auraRadius: 12
+    auraAllyDamage: 1.1
+    auraAllySpeed: 1.05
+    auraAllyArmour: 1
+  - id: "Banner_2"
+    displayName: "War Banner"
+    description: "A stronger banner with a longer reach."
+    kind: 4
+    known: 1
+    drain: 2.5
+    auraRadius: 14
+    auraAllyDamage: 1.15
+    auraAllySpeed: 1.1
+    auraAllyArmour: 2
+  - id: "Banner_3"
+    displayName: "War Banner"
+    description: "The strongest banner."
+    kind: 4
+    known: 1
+    drain: 3.5
+    auraRadius: 16
+    auraAllyDamage: 1.2
+    auraAllySpeed: 1.15
+    auraAllyArmour: 3
+  - id: "Dread_1"
+    displayName: "Dread"
+    description: "Enemies near it slow down and take harm."
+    kind: 4
+    known: 1
+    drain: 1.5
+    auraRadius: 10
+    auraEnemySlow: 0.15
+    fireRadius: 6
+    fireInterval: 1
+    fireDamage: 2
+  - id: "Dread_2"
+    displayName: "Dread"
+    description: "A wider, heavier dread."
+    kind: 4
+    known: 1
+    drain: 2.5
+    auraRadius: 12
+    auraEnemySlow: 0.25
+    fireRadius: 7
+    fireInterval: 1
+    fireDamage: 4
+  - id: "Dread_3"
+    displayName: "Dread"
+    description: "The widest, heaviest dread."
+    kind: 4
+    known: 1
+    drain: 3.5
+    auraRadius: 14
+    auraEnemySlow: 0.35
+    fireRadius: 8
+    fireInterval: 1
+    fireDamage: 6
+  - id: "Juggernaut_1"
+    displayName: "Juggernaut"
+    description: "Thicker plates, a harder trample."
+    kind: 4
+    known: 1
+    drain: 1.5
+    trampleDamage: 15
+    armourMelee: 2
+    armourRanged: 2
+    damageMultiplier: 1.15
+  - id: "Juggernaut_2"
+    displayName: "Juggernaut"
+    description: "Thicker still."
+    kind: 4
+    known: 1
+    drain: 2.5
+    trampleDamage: 30
+    armourMelee: 3
+    armourRanged: 3
+    damageMultiplier: 1.3
+  - id: "Juggernaut_3"
+    displayName: "Juggernaut"
+    description: "Nothing on foot stops it."
+    kind: 4
+    known: 1
+    drain: 3.5
+    trampleDamage: 50
+    armourMelee: 5
+    armourRanged: 5
+    damageMultiplier: 1.5
+  - id: "Breaker_1"
+    displayName: "Breaker"
+    description: "Hits buildings much harder."
+    kind: 4
+    known: 1
+    drain: 1.5
+    bonusVsBuilding: 120
+  - id: "Breaker_2"
+    displayName: "Breaker"
+    description: "Hits buildings harder still."
+    kind: 4
+    known: 1
+    drain: 2.5
+    bonusVsBuilding: 240
+  - id: "Breaker_3"
+    displayName: "Breaker"
+    description: "Brings down whole buildings."
+    kind: 4
+    known: 1
+    drain: 3.5
+    bonusVsBuilding: 400
+  - id: "Harvester_1"
+    displayName: "Harvester"
+    description: "A wider burst."
+    kind: 4
+    known: 1
+    drain: 1.5
+    splashRadius: 1.5
+    damageMultiplier: 1.1
+  - id: "Harvester_2"
+    displayName: "Harvester"
+    description: "A wider, harder burst."
+    kind: 4
+    known: 1
+    drain: 2.5
+    splashRadius: 3
+    damageMultiplier: 1.25
+  - id: "Harvester_3"
+    displayName: "Harvester"
+    description: "The widest burst; whole lines fall."
+    kind: 4
+    known: 1
+    drain: 3.5
+    splashRadius: 4.5
+    damageMultiplier: 1.45
+  - id: "Rune_FirstBreath"
+    displayName: "Rune of First Breath"
+    description: "The first seconds of every fight drain no Glow."
+    kind: 5
+    known: 1
+    fitIron: 80
+    fitVeilstone: 30
+    freeFightSeconds: 8
+  - id: "Rune_Thirst"
+    displayName: "Rune of Thirst"
+    description: "For a few seconds after its prey dies it draws twice the Glow from blood."
+    kind: 5
+    known: 1
+    fitIron: 60
+    fitVeilstone: 40
+    thirstMultiplier: 2
+    thirstSecondsAfterKill: 6
+  - id: "Rune_DeepWell"
+    displayName: "Rune of the Deep Well"
+    description: "Holds more Glow, and regains it faster the longer it has rested."
+    kind: 5
+    known: 1
+    fitIron: 80
+    fitVeilstone: 50
+    extraGlow: 60
+    restRefillPerSecond: 0.05
+    restRefillCap: 1.5
+  - id: "Rune_ShortRoad"
+    displayName: "Rune of the Short Road"
+    description: "After some seconds out of a fight it moves fast, until its next fight."
+    kind: 5
+    known: 1
+    fitIron: 70
+    fitVeilstone: 30
+    restSpeedAfter: 6
+    restSpeedMultiplier: 1.5
+  - id: "Rune_Stillness"
+    displayName: "Rune of Stillness"
+    description: "Ability: stands almost still for a few seconds, takes far less damage and mends."
+    kind: 5
+    known: 1
+    fitIron: 90
+    fitVeilstone: 60
+    castGlow: 15
+    castCooldown: 60
+    castSeconds: 6
+    castSpeedMultiplier: 0.05
+    castArmour: 12
+    castHealPerSecond: 60
+  - id: "Rune_ReturningHour"
+    displayName: "Rune of the Returning Hour"
+    description: "Ability: after a delay it is back where it stood, with the health it had."
+    kind: 5
+    known: 1
+    fitIron: 90
+    fitVeilstone: 70
+    castGlow: 20
+    castCooldown: 90
+    castSeconds: 8
+    castReturns: 1
+  - id: "Rune_Fury"
+    displayName: "Rune of Fury"
+    description: "Ability: a few seconds of speed and damage."
+    kind: 6
+    known: 1
+    fitIron: 60
+    fitVeilstone: 60
+    castGlow: 25
+    castCooldown: 20
+    castSeconds: 8
+    castSpeedMultiplier: 1.5
+    castDamageMultiplier: 1.6
+  - id: "Rune_MountingWrath"
+    displayName: "Rune of Mounting Wrath"
+    description: "Its damage climbs each second it fights, to a cap. A few seconds of peace reset it."
+    kind: 6
+    known: 1
+    fitIron: 90
+    fitVeilstone: 50
+    drain: 1
+    wrathPerSecond: 0.03
+    wrathCap: 0.6
+  - id: "Rune_Wail"
+    displayName: "Rune of the Wail"
+    description: "Ability: blasts every enemy around it, and the blast echoes once a moment later."
+    kind: 6
+    known: 1
+    fitIron: 60
+    fitVeilstone: 100
+    castGlow: 35
+    castCooldown: 20
+    castRadius: 8
+    castDamage: 55
+    castEchoDelay: 1.5
+    castEchoShare: 0.6
+  - id: "Rune_Echoes"
+    displayName: "Rune of Echoes"
+    description: "Every blow lands a second time, weaker, after a delay."
+    kind: 6
+    known: 1
+    fitIron: 90
+    fitVeilstone: 60
+    drain: 1
+    echoShare: 0.4
+    echoDelay: 0.8
+  - id: "Rune_LingeringWounds"
+    displayName: "Rune of Lingering Wounds"
+    description: "What it wounds bleeds for a long time."
+    kind: 6
+    known: 1
+    fitIron: 80
+    fitVeilstone: 40
+    bleedDamagePerSecond: 8
+    bleedSeconds: 12
+  - id: "Rune_StoppedHeart"
+    displayName: "Rune of the Stopped Heart"
+    description: "On a fixed beat its next blow holds the target where it stands for a moment."
+    kind: 6
+    known: 1
+    fitIron: 80
+    fitVeilstone: 60
+    holdInterval: 8
+    holdSeconds: 1.5
+  - id: "Rune_Rebuke"
+    displayName: "Rune of Rebuke"
+    description: "Ability: throws every enemy clear, then turns enemy shots back at the shooter for a few seconds."
+    kind: 7
+    known: 1
+    fitIron: 60
+    fitVeilstone: 110
+    castGlow: 35
+    castCooldown: 18
+    castSeconds: 3
+    castRadius: 7
+    castPush: 2
+    castReflects: 1
+  - id: "Rune_Unbinding"
+    displayName: "Rune of Unbinding"
+    description: "Bursts when it falls and leaves a pool of blood."
+    kind: 7
+    known: 1
+    fitIron: 40
+    fitVeilstone: 80
+    deathRadius: 8
+    deathDamage: 120
+    deathBlood: 1
+  - id: "Rune_StolenHour"
+    displayName: "Rune of the Stolen Hour"
+    description: "Ability: every enemy in the circle is held where it stands for a short time."
+    kind: 7
+    known: 1
+    fitIron: 80
+    fitVeilstone: 100
+    castGlow: 30
+    castCooldown: 75
+    castRadius: 9
+    castHoldSeconds: 4
+  - id: "Rune_BorrowedHour"
+    displayName: "Rune of the Borrowed Hour"
+    description: "Ability: full Glow now, and none at all coming in for a while afterwards."
+    kind: 7
+    known: 1
+    fitIron: 60
+    fitVeilstone: 90
+    castCooldown: 120
+    castFillsGlow: 1
+    castStarveSeconds: 45
+  - id: "Rune_SecondLife"
+    displayName: "Rune of the Second Life"
+    description: "When it falls it rises again at its building after a wait, with its runes and no sacrifices. Rests a long time between uses."
+    kind: 7
+    known: 1
+    fitIron: 120
+    fitVeilstone: 150
+    reviveSeconds: 45
+    reviveCooldown: 600
+  - id: "Rune_Ages"
+    displayName: "Rune of Ages"
+    description: "Grows stronger for every minute it has stayed alive, to a cap. Death resets it."
+    kind: 7
+    known: 1
+    fitIron: 100
+    fitVeilstone: 80
+    agePerMinute: 0.05
+    ageCap: 0.5

@@ -1,4 +1,4 @@
-﻿// ActionsPanelPrefabBinder.Render.cs
+// ActionsPanelPrefabBinder.Render.cs
 // What the grid shows for the current selection: the worker palette and
 // every building menu on the 4 x 4 grid (building actions, research rows,
 // paging, the level-up in the bottom-right cell), and the unit formations on
@@ -50,7 +50,9 @@ namespace TheWaningBorder.UI.Ingame
                 if (!b.Enabled && !b.ShownWhenLocked) continue;   // era-locked → hidden in this panel
                 // Extractors are built from the button over their node
                 // (NodeButton.cs), never from the palette.
-                if (TheWaningBorder.World.Regions.TerritoryOwnership.IsExtractor(b.Id)) continue;
+                // Feraldis list them here too.
+                if (TheWaningBorder.World.Regions.TerritoryOwnership.IsExtractor(b.Id)
+                    && CultureConfig.GetCompletedCulture(em, OwnFaction(em)) != Cultures.Feraldis) continue;
                 // ONE FORTRESS, EVER (decision 69): it is never placed from
                 // the palette. Any other keystone whose rubble lies (Temple,
                 // sect building) stays in its cell, greyed — it is rebuilt from
@@ -169,6 +171,13 @@ namespace TheWaningBorder.UI.Ingame
             int current = (int)TheWaningBorder.Input.FormationInput.CurrentShape;
             int count = Mathf.Min(4, _slots.Length - first);
             for (int i = 0; i < _slots.Length; i++) BlankSlot(_slots[i]);
+            // A great unit's open rune slot takes the whole grid
+            // (ActionsPanelPrefabBinder.Runes.cs).
+            if (RenderRunePage(em, sel))
+            {
+                RenderSkills(em);
+                return count;
+            }
             for (int i = 0; i < count; i++)
             {
                 var shape = (FormationShape)i;
@@ -194,6 +203,7 @@ namespace TheWaningBorder.UI.Ingame
             // the stances up beside the formations.)
 
             RenderStances(em, sel);
+            RenderRunes(em, sel, lowered);
             RenderEnshrine(em, sel);
             RenderSkills(em);
             return count;

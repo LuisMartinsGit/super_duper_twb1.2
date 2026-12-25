@@ -108,9 +108,12 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                     {
                         if (body.top <= 0.05f)
                         { sb.AppendLine($"  no body (stub) {shortPath}  root {was:F3}  [{who}]"); continue; }
-                        // Not a man: the Ledger is a knee-high pentapod.
-                        if (body.top < 1.2f)
-                        { sb.AppendLine($"  not a man     {shortPath}  root {was:F3}, body {body.top:F2} m  [{who}]"); continue; }
+                        // Not a man: the Ledger is a five-legged machine, sized by LedgerHeroAuthor.
+                        // Men with textures of their own, whose bounds leave room for a flying scarf or a
+                        // thrust spear: the Scout and the Alanthor's soldiers, sized by their authors.
+                        if (body.top < 1.2f || root.GetComponent<TheWaningBorder.Rendering.LedgerRig>() != null
+                            || (root.TryGetComponent<TheWaningBorder.Rendering.UnitPlayerColor>(out var colour) && colour.Painted))
+                        { sb.AppendLine($"  own author    {shortPath}  root {was:F3}, body {body.top:F2} m  [{who}]"); continue; }
                         k = reference.top / body.top; how = $"body {body.top:F3} m";
                     }
                     sb.AppendLine($"  {(apply ? "SET " : "needs")} {k:F3} (was {was:F3})  {how} at scale 1 -> {(mounted ? body.torso : body.top) * k:F3} m  {shortPath}  [{who}]");

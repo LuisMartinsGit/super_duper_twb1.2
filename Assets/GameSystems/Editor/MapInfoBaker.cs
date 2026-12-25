@@ -26,6 +26,11 @@ namespace TheWaningBorder.Core.Maps.EditorTools
     {
         private const string IndexPath = "Assets/UI/Resources/MapInfoIndex.asset";
         private const int ThumbnailSize = 512;
+        /// <summary>The capture is taken this many times larger and averaged
+        /// down (2026-12-23): at 512 px over a whole map the terrain falls to
+        /// its coarsest LOD (stairs along every shore) and rocks and trees are
+        /// a pixel wide, so a straight capture came out jagged.</summary>
+        private const int Supersample = 4;
 
         // ── Keep the thumbnail honest ──────────────────────────────────
         // The bake is a snapshot of the markers with no other invalidation.
@@ -344,7 +349,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                 cam.clearFlags = CameraClearFlags.SolidColor;
                 cam.backgroundColor = new Color(0.031f, 0.047f, 0.059f);
 
-                rt = new RenderTexture(ThumbnailSize, ThumbnailSize, 24);
+                const int full = ThumbnailSize * Supersample;
+                rt = new RenderTexture(full, full, 24);
 
                 // URP does not support Camera.Render(); go through the SRP
                 // render-request path, falling back for built-in.
@@ -362,9 +368,11 @@ namespace TheWaningBorder.Core.Maps.EditorTools
 
                 var prev = RenderTexture.active;
                 RenderTexture.active = rt;
-                var tex = new Texture2D(ThumbnailSize, ThumbnailSize, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, ThumbnailSize, ThumbnailSize), 0, 0);
+                var shot = new Texture2D(full, full, TextureFormat.RGB24, false);
+                shot.ReadPixels(new Rect(0, 0, full, full), 0, 0);
                 RenderTexture.active = prev;
+                var tex = AverageDown(shot);
+                Object.DestroyImmediate(shot);
 
                 DrawRegionLattice(tex, min, size, regions);
                 tex.Apply();
@@ -384,6 +392,28 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                 }
                 Object.DestroyImmediate(go);
             }
+        }
+
+        private static Texture2D AverageDown(Texture2D shot)
+        {
+            var from = shot.GetPixels32();
+            var to = new Color32[ThumbnailSize * ThumbnailSize];
+            const int n = Supersample * Supersample, full = ThumbnailSize * Supersample;
+            for (int y = 0; y < ThumbnailSize; y++)
+                for (int x = 0; x < ThumbnailSize; x++)
+                {
+                    int r = n / 2, g = n / 2, b = n / 2;
+                    for (int sy = 0; sy < Supersample; sy++)
+                        for (int sx = 0; sx < Supersample; sx++)
+                        {
+                            var c = from[(y * Supersample + sy) * full + x * Supersample + sx];
+                            r += c.r; g += c.g; b += c.b;
+                        }
+                    to[y * ThumbnailSize + x] = new Color32((byte)(r / n), (byte)(g / n), (byte)(b / n), 255);
+                }
+            var tex = new Texture2D(ThumbnailSize, ThumbnailSize, TextureFormat.RGB24, false);
+            tex.SetPixels32(to);
+            return tex;
         }
 
         private static void RegisterInIndex(MapInfo info)

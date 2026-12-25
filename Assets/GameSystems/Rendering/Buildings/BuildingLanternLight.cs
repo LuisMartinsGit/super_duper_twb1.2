@@ -40,6 +40,7 @@ namespace TheWaningBorder.Rendering
         {
             if (go == null || Cfg == null) return;
             if (go.GetComponent<BuildingLanternLight>() != null) return;
+            if (go.GetComponent<PaintedBuilding>() != null) return;      // it lights the ground with its own lamps
             if (!em.HasComponent<BuildingSize>(entity)) return;
             if (em.HasComponent<FactionTag>(entity)
                 && em.GetComponentData<FactionTag>(entity).Value == Faction.Border) return;

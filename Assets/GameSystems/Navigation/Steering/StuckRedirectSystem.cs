@@ -87,6 +87,20 @@ public struct GuardSuppressed : IComponentData, IEnableableComponent
     public const float Epsilon = 0.5f;
 }
 
+/// <summary>
+/// Maps with overpasses only (docs/Design/Navigation_And_Formations.md §5):
+/// where a unit stood when it last made way. There the straight line to the
+/// goal says little: the pocket under a bridge lies a few metres off and a
+/// walk of a hundred metres round, and a unit on that walk gets no nearer for
+/// half a minute. Whoever leaves the spot is travelling, not orbiting.
+/// </summary>
+public struct TravelAnchor : IComponentData
+{
+    public float2 At;
+    /// <summary>Legs walked since the unit last came nearer to its goal.</summary>
+    public int Legs;
+}
+
 /// <summary>Stamped on a DEPOSIT entity when a worker provably could not
 /// reach it (no-progress redirect fired). The worker pickers (AI allocator
 /// + depletion auto-find) skip marked nodes until <see cref="Until"/>, so
@@ -136,6 +150,15 @@ namespace TheWaningBorder.Navigation
         /// receded).</summary>
         private const float UnreachableMarkSeconds = 45f;
 
+        /// <summary>Maps with overpasses: a unit this far from where its count
+        /// began has made way. Wider than any orbit round a contact point,
+        /// and even the slowest engine walks it inside the fuse.</summary>
+        private const float TravelLeg = 8f;
+        /// <summary>...for so many legs in a row without coming nearer: the
+        /// longest way round there is, and then some. Past it the fuse counts
+        /// again, so nobody circles a big obstacle for ever.</summary>
+        private const int MaxTravelLegs = 50;
+
         private SimCadence.Periodic _acc;
         private EntityQuery _needQuery;
 
@@ -170,6 +193,9 @@ namespace TheWaningBorder.Navigation
             // changes inside the iteration.
             var stuck = new NativeList<Entity>(16, Allocator.Temp);
             var nearStuck = new NativeList<Entity>(16, Allocator.Temp);
+            bool overpasses = NavDeckField.IsLive;
+            var anchors = GetComponentLookup<TravelAnchor>(false);
+            var needAnchor = new NativeList<Entity>(16, Allocator.Temp);
 
             foreach (var (tracker, xf, dd, entity) in SystemAPI
                 .Query<RefRW<StuckTracker>, RefRO<LocalTransform>, RefRO<DesiredDestination>>()
@@ -226,7 +252,26 @@ namespace TheWaningBorder.Navigation
                     // was just reset to MaxValue).
                     t.BestDist = dist;
                     t.NoProgressTime = 0f;
+                    if (overpasses && anchors.HasComponent(entity))
+                        anchors[entity] = new TravelAnchor { At = xf.ValueRO.Position.xz };
                     continue;
+                }
+
+                if (overpasses)
+                {
+                    float2 here = xf.ValueRO.Position.xz;
+                    if (!anchors.HasComponent(entity)) needAnchor.Add(entity);
+                    else
+                    {
+                        var a = anchors[entity];
+                        if (a.Legs < MaxTravelLegs
+                            && math.distancesq(a.At, here) > TravelLeg * TravelLeg)
+                        {
+                            anchors[entity] = new TravelAnchor { At = here, Legs = a.Legs + 1 };
+                            t.NoProgressTime = 0f;
+                            continue;
+                        }
+                    }
                 }
 
                 // CROWDED ARRIVAL (rally jitter fix, 2026-07-12): near the
@@ -249,6 +294,11 @@ namespace TheWaningBorder.Navigation
                     else stuck.Add(entity);
                 }
             }
+
+            for (int i = 0; i < needAnchor.Length; i++)
+                em.AddComponentData(needAnchor[i], new TravelAnchor
+                { At = em.GetComponentData<LocalTransform>(needAnchor[i]).Position.xz });
+            needAnchor.Dispose();
 
             // Pass 2: redirect (structural changes allowed now). VeilField +
             // sim time fetched once here — SystemAPI is not available in

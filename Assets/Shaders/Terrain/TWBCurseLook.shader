@@ -1,43 +1,40 @@
 // TWBCurseLook.shader
-// THE CURSE LOOK (2026-10-16): the one material — Resources/Curse.mat — that
-// says what cursed ground looks like. TerrainOverlayMaterialBinder copies its
-// Curse properties onto the terrain at match start, and every frame in the
-// Editor so edits show live in Play mode.
+// THE CURSE LOOK: the one material - Resources/Curse.mat - that says what the
+// curse looks like, on ground, water, rock and as standing crystal alike.
+// CurseField.cs publishes its properties to every shader at match start, and
+// every frame in the Editor, so edits show live in Play mode.
+// docs/Design/Art_Direction.md § 6.6.
 //
-// PREVIEW: this shader draws the terrain's OWN curse code
-// (TWBGroundLooks.hlsl) over a plain ground, lit by URP's PBR lighting like
-// the terrain (so the crystal faces reflect), with the curse ramping from
-// none at the left edge (u = 0) to full at the right (u = 1) — the jagged
-// front and the full crystal field side by side. Waning Border > Art >
-// Ground Look Preview opens a scene with it on a big panel. "Preview only"
-// fields never reach the terrain (the front's noise scale is the terrain
-// material's own, shared with every overlay edge).
+// PREVIEW: this shader draws what lies under the crystal layer (Shaders/Curse),
+// over a plain ground lit like the terrain, with the edge down the middle: clean
+// ground on the left, cursed on the right. Waning Border > Art > Ground Look
+// Preview opens a scene with it on a big panel. The layer itself is real geometry
+// and is only seen in a match. "Preview only" fields never reach one.
 Shader "TWB/Terrain/Curse Look"
 {
     Properties
     {
-        [Header(Crystal maps)]
-        _CurseAlbedo("Crystal Colour", 2D) = "white" {}
-        [Normal] _CurseNormal("Crystal Normal", 2D) = "bump" {}
-        _CurseHeight("Crystal Height (relief)", 2D) = "gray" {}
-        _CurseRoughness("Crystal Roughness", 2D) = "gray" {}
-        _CurseOcclusion("Crystal Occlusion", 2D) = "white" {}
-        _CurseTiling("Tiling (m per repeat)", Float) = 6.0
-        _CurseHeightScale("Relief Depth (m)", Float) = 0.12
-        _CurseNormalStrength("Normal Strength", Float) = 1.5
-        [Header(Colour and shine)]
-        _CurseTint("Tint (purple pole)", Color) = (0.62, 0.35, 0.9, 1)
-        _CurseTint2("Tint (greenish pole)", Color) = (0.45, 0.85, 0.55, 1)
-        _CurseSmoothness("Max Smoothness (reflection)", Range(0,1)) = 0.95
-        _CurseMetallic("Metallic", Range(0,1)) = 0.35
-        _CurseSparkleScale("Glint Scale (per m)", Float) = 3.0
-        [Header(Front)]
-        _CurseJaggedness("Front Jaggedness", Float) = 0.6
-        _CurseShelfHeight("Shelf Height above ground (m)", Float) = 0.5
+        [Header(The layer as a flat map)]
+        [NoScaleOffset] _CurseCrustData("Crust Data (RG facet normal, B cut edges, A height)", 2D) = "grey" {}
+        _CurseTiling("Preview only: Tile (m), 16 in the game", Float) = 16
+        _CurseBend("How Far Facets Bend What Lies Beneath (m)", Range(0, 2)) = 0.55
+        _CurseFacetLight("Light In The Cut Edges Within", Range(0, 1)) = 0.2
+        _CurseFlash("Facet Flash In The Sun", Range(0, 2)) = 0.4
+        [Header(Colour)]
+        _CurseDeep("Deep: No Light Gets Here", Color) = (0.169, 0.122, 0.255, 1)
+        _CurseBody("Body: Light In It", Color) = (0.576, 0.651, 0.388, 1)
+        _CurseTip("Tips And Cut Edges", Color) = (0.933, 0.961, 0.788, 1)
+        _CurseWorldShows("The World's Own Colour Left Inside", Range(0, 1)) = 0.3
+        _CurseGlow("Glow", Color) = (0.767, 1, 0.584, 1)
+        _CurseGlowStrength("Glow Strength", Range(0, 4)) = 1.4
+        [Header(Edge)]
+        _CurseEdgeWidth("Line Half Width (m)", Range(0.02, 0.5)) = 0.12
+        _CurseEdgeStrength("Line Strength", Range(0, 3)) = 0.7
+        _CurseEdgeSpill("Light Spilt On Clean Ground", Range(0, 1)) = 0.1
+        _CurseEdgeShadow("Dark Contour Outside The Line", Range(0, 1)) = 0.85
         [Header(Preview only)]
         _PreviewGround("Preview Ground Colour", Color) = (0.36, 0.33, 0.24, 1)
-        _PreviewSize("Preview Size (m)", Float) = 40.0
-        _PreviewEdgeNoise("Preview Front Noise Scale", Float) = 0.15
+        _PreviewSize("Preview Size (m)", Float) = 40
     }
     SubShader
     {
@@ -47,45 +44,30 @@ Shader "TWB/Terrain/Curse Look"
             Name "Preview"
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-            TEXTURE2D(_CurseAlbedo); SAMPLER(sampler_CurseAlbedo);
-            TEXTURE2D(_CurseNormal); TEXTURE2D(_CurseHeight);
-            TEXTURE2D(_CurseRoughness); TEXTURE2D(_CurseOcclusion);
+            TEXTURE2D(_CurseCrustData);  SAMPLER(sampler_CurseCrustData);
             CBUFFER_START(UnityPerMaterial)
-                float4 _CurseAlbedo_ST;
-                float4 _CurseNormal_ST;
-                float4 _CurseHeight_ST;
-                float4 _CurseRoughness_ST;
-                float4 _CurseOcclusion_ST;
-                half4 _CurseTint;
-                half4 _CurseTint2;
-                float _CurseTiling;
-                float _CurseHeightScale;
-                float _CurseNormalStrength;
-                float _CurseSmoothness;
-                float _CurseMetallic;
-                float _CurseSparkleScale;
-                float _CurseJaggedness;
-                float _CurseShelfHeight;
-                half4 _PreviewGround;
+                float4 _CurseDeep, _CurseBody, _CurseTip, _CurseGlow;
+                float _CurseTiling, _CurseBend, _CurseFacetLight, _CurseFlash;
+                float _CurseWorldShows, _CurseGlowStrength;
+                float _CurseEdgeWidth, _CurseEdgeStrength, _CurseEdgeSpill, _CurseEdgeShadow;
+                float4 _PreviewGround;
                 float _PreviewSize;
-                float _PreviewEdgeNoise;
             CBUFFER_END
-            #define _OverlayNoiseScale _PreviewEdgeNoise
 
-            // The shared code also carries the blood look; it is not drawn
-            // here, but its inputs must exist for it to compile.
-            TEXTURE2D(_BloodAlbedo); SAMPLER(sampler_BloodAlbedo);
-            TEXTURE2D(_BloodHeight);
-            half4 _BloodTint, _BloodDriedTint, _BloodGutsTint;
-            float _BloodTiling, _BloodHeightScale, _BloodNormalStrength, _BloodSmoothness,
-                  _BloodDrySmoothness, _BloodDryness, _BloodPatchScale, _BloodNoiseScale;
+            #define TWBC_UNIFORM static
+            #include "../Curse/TWBCurseLook.hlsl"
 
-            #include "TWBGroundLooks.hlsl"
+            // The match reads these from CurseField's maps; here the edge runs down
+            // the middle of the panel.
+            #define TWBC_FIELD(xz) float4((xz).x - _PreviewSize * 0.5, 0.0, 1.0, 1.0)
+            #define TWBC_CRUSTDATA(uv, dx, dy) SAMPLE_TEXTURE2D_GRAD(_CurseCrustData, sampler_CurseCrustData, uv, dx, dy)
+            #include "../Curse/TWBCurseGround.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings   { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; };
@@ -101,20 +83,29 @@ Shader "TWB/Terrain/Curse Look"
 
             half4 frag(Varyings i) : SV_Target
             {
-                float3 lookPos = float3(i.uv.x * _PreviewSize, 0, i.uv.y * _PreviewSize);
-                half3 viewWS = (half3)GetWorldSpaceNormalizeViewDir(i.positionWS);
+                _TWBCurseDeep = float4(_CurseDeep.rgb, _CurseWorldShows);
+                _TWBCurseBody = _CurseBody;
+                _TWBCurseTip = _CurseTip;
+                _TWBCurseGlow = float4(_CurseGlow.rgb, _CurseGlowStrength);
+                _TWBCurseEdge = float4(_CurseEdgeWidth, _CurseEdgeStrength, _CurseEdgeSpill, _CurseEdgeShadow);
+                _TWBCurseGround = float4(_CurseTiling, _CurseFacetLight, _CurseBend, _CurseFlash);
 
-                half3 albedo = _PreviewGround.rgb;
-                half3 normalTS = half3(0, 0, 1);
-                half smoothness = 0.15h, metallic = 0.0h, occlusion = 1.0h;
-                TWB_ApplyCurseLook(lookPos, (half)saturate(i.uv.x), viewWS,
-                                   albedo, normalTS, smoothness, metallic, occlusion);
+                float3 at = float3(i.uv.x, 0.0, i.uv.y) * _PreviewSize;
+                float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                Light sun = GetMainLight();
+                TWBCShell shell = TWBC_Shell(at, float3(0.0, 1.0, 0.0), sun.direction, _Time.y, 0.0);
+                float2 seen = at.xz + shell.bend;
+                float3 albedo = _PreviewGround.rgb * lerp(0.75, 1.25, TWBC_Fbm(seen * 1.3));
+                float smoothness = 0.15, metallic = 0.0, occlusion = 1.0;
+                float3 emission;
+                float3 facet = TWBC_FacetNormal(shell, float3(0.0, 1.0, 0.0));
+                TWBC_Seal(shell, at, facet, sun.direction, view, _Time.y, albedo, smoothness, metallic, occlusion, emission);
 
                 InputData input = (InputData)0;
                 input.positionWS = i.positionWS;
                 input.positionCS = i.positionCS;
-                input.normalWS = normalize(half3(normalTS.x, normalTS.z, normalTS.y));
-                input.viewDirectionWS = viewWS;
+                input.normalWS = facet;
+                input.viewDirectionWS = view;
                 input.bakedGI = SampleSH(input.normalWS);
                 input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
                 input.shadowMask = half4(1, 1, 1, 1);
@@ -124,7 +115,8 @@ Shader "TWB/Terrain/Curse Look"
                 surf.metallic = metallic;
                 surf.smoothness = smoothness;
                 surf.occlusion = occlusion;
-                surf.normalTS = normalTS;
+                surf.emission = emission;
+                surf.normalTS = half3(0, 0, 1);
                 surf.alpha = 1;
                 return UniversalFragmentPBR(input, surf);
             }

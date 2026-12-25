@@ -43,6 +43,18 @@ namespace TheWaningBorder.World.Terrain
         /// bridges exist on the map.</summary>
         public static bool HasAny => _all.Count > 0;
 
+        [Tooltip("Units walk on this bridge AND on the ground it passes high over. One such bridge switches " +
+                 "the map to the two-level planner (NavDeckNodes; docs/Design/Navigation_And_Formations.md §5).")]
+        public bool overpass;
+
+        private static int _overpasses;
+        private bool _countedOverpass;
+
+        /// <summary>This map has overpasses: ground with a deck high above it is
+        /// walked on both levels, and nothing is built under or on a bridge.
+        /// False on every map that does not ask for it.</summary>
+        public static bool HasOverpass => _overpasses > 0;
+
         private readonly List<Piece> _pieces = new List<Piece>();
         private Vector2 _aabbMin;   // world XZ bounds for quick reject
         private Vector2 _aabbMax;
@@ -142,6 +154,7 @@ namespace TheWaningBorder.World.Terrain
             if (_pieces.Count > 0)
             {
                 _all.Add(this);
+                if (overpass) { _overpasses++; _countedOverpass = true; }
                 Version++;
             }
             else
@@ -150,6 +163,7 @@ namespace TheWaningBorder.World.Terrain
 
         void OnDestroy()
         {
+            if (_countedOverpass) { _overpasses--; _countedOverpass = false; }
             if (_all.Remove(this)) Version++;
         }
 

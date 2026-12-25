@@ -51,6 +51,27 @@ namespace TheWaningBorder.Core.Commands.Issuing
 
         private List<Entity> CurrentSelection => _selection();
 
+        /// <summary>The order's confirmation sound (docs/Design/Sound_Effects.md):
+        /// heard when the selection holds a unit of the player's that
+        /// <paramref name="builders"/> allows, the mounted one when a rider is
+        /// among them. Presentation only.</summary>
+        private void Confirm(TheWaningBorder.Audio.Sfx onFoot, TheWaningBorder.Audio.Sfx mounted,
+            bool builders = false)
+        {
+            var selection = CurrentSelection;
+            if (selection == null) return;
+            bool any = false, rider = false;
+            foreach (var e in selection)
+            {
+                if (!_em.Exists(e) || !_em.HasComponent<UnitTag>(e) || !IsOwnedByLocalPlayer(e)) continue;
+                if (builders && !_em.HasComponent<CanBuild>(e)) continue;
+                any = true;
+                if (_em.HasComponent<UnitTagsData>(e)
+                    && (_em.GetComponentData<UnitTagsData>(e).Mask & (uint)UnitTagBits.Cavalry) != 0) rider = true;
+            }
+            if (any) TheWaningBorder.Audio.GameSounds.Play(rider ? mounted : onFoot);
+        }
+
         /// <summary>
         /// Send every OWNED unit in a selection to a point. Static because the
         /// minimap issues this without owning a SelectionOrders instance — it
@@ -222,7 +243,10 @@ namespace TheWaningBorder.Core.Commands.Issuing
         ///   slaves  → an extractor or the Great Forge: staff it (a damaged or
         ///             unfinished one is repaired / built as usual instead)
         ///   soldiers → the Great Forge: Melt Down
-        ///   any unit → the Blood Altar: sacrifice
+        ///   slave, Thrall → a ritual building or a Blood Pool: dies for it. A slave
+        ///   mends a damaged building first unless the ritual has been called, and
+        ///   Thralls go only when the selection is nothing but slaves and Thralls,
+        ///   so an army sent to a pool to refuel does not lose them
         ///   infantry → a War Rig: board it
         /// Returns false when nothing in the selection takes a Feraldis order,
         /// so the caller falls through to its usual handling.
@@ -239,7 +263,13 @@ namespace TheWaningBorder.Core.Commands.Issuing
             bool damaged = _em.HasComponent<Health>(target)
                 && _em.GetComponentData<Health>(target).Value < _em.GetComponentData<Health>(target).Max;
             bool forge = _em.HasComponent<GreatForgeTag>(target);
-            bool altar = _em.HasComponent<TempleOfRidanTag>(target);
+            bool ritual = TheWaningBorder.Feraldis.Rituals.TakesOfferings(_em, target);
+            bool called = !_em.HasComponent<RitualHall>(target)
+                || _em.GetComponentData<RitualHall>(target).Stage == RitualStage.Gathering;
+            bool onlyLives = ritual;
+            if (ritual)
+                foreach (var e in CurrentSelection)
+                    if (_em.Exists(e) && !TheWaningBorder.Feraldis.Rituals.CanBeOffered(_em, e)) { onlyLives = false; break; }
             bool rig = _em.HasComponent<WarRigTag>(target);
             bool staffable = TheWaningBorder.Feraldis.FeraldisEconomy.CrewSlots(_em, target) > 0;
 
@@ -251,10 +281,10 @@ namespace TheWaningBorder.Core.Commands.Issuing
                 if (_em.HasComponent<SlaveTag>(e))
                 {
                     if (staffable && !damaged) op = FeraldisOp.Staff;
-                    else if (altar) op = FeraldisOp.Sacrifice;
+                    else if (ritual && (called || !damaged)) op = FeraldisOp.Offer;
                 }
+                else if (onlyLives) op = FeraldisOp.Offer;
                 else if (forge && TheWaningBorder.Feraldis.FeraldisOrders.CanMelt(_em, e)) op = FeraldisOp.MeltDown;
-                else if (altar && TheWaningBorder.Feraldis.FeraldisOrders.CanSacrifice(_em, e)) op = FeraldisOp.Sacrifice;
                 else if (rig && TheWaningBorder.Feraldis.WarRig.CanLoad(_em, e, target)) op = FeraldisOp.RigLoad;
                 if (op == FeraldisOp.None) continue;
                 CommandRouter.IssueFeraldisOrder(_em, e, target, op, 0, default, CommandSource.LocalPlayer);
@@ -413,6 +443,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         {
             var selection = CurrentSelection;
             if (selection == null || selection.Count == 0) return;
+            Confirm(TheWaningBorder.Audio.Sfx.OrderStop, TheWaningBorder.Audio.Sfx.OrderStop);
             var issued = new HashSet<Entity>();
 
             foreach (var e in selection)
@@ -440,7 +471,10 @@ namespace TheWaningBorder.Core.Commands.Issuing
 
         /// <summary>Put every owned unit of the selection in a stance.</summary>
         public void IssueStanceToSelection(UnitStanceMode stance)
-            => IssueStanceToOwnedUnits(_em, CurrentSelection, stance, GameSettings.LocalPlayerFaction);
+        {
+            if (stance == UnitStanceMode.Hold) Confirm(TheWaningBorder.Audio.Sfx.OrderHold, TheWaningBorder.Audio.Sfx.OrderHold);
+            IssueStanceToOwnedUnits(_em, CurrentSelection, stance, GameSettings.LocalPlayerFaction);
+        }
 
         /// <summary>
         /// Put every owned UNIT of a selection in a stance. Static for the
@@ -508,6 +542,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
                 if (!CanHoldRally(_em, e)) continue;
 
                 CommandRouter.SetRallyPoint(_em, e, position, targetEntity, CommandSource.LocalPlayer);
+                TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.OrderRally);
             }
         }
 
@@ -538,6 +573,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
             // order dropped by the combat system anyway; leaving them alone
             // keeps whatever they were doing.
             bool wall = IsWallPiece(target);
+            Confirm(TheWaningBorder.Audio.Sfx.OrderAttack, TheWaningBorder.Audio.Sfx.OrderAttackCavalry);
 
             var issued = new HashSet<Entity>();
             foreach (var e in CurrentSelection)
@@ -705,6 +741,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         {
             if (!_em.HasComponent<LocalTransform>(targetBuilding)) return;
             var buildPos = _em.GetComponentData<LocalTransform>(targetBuilding).Position;
+            Confirm(TheWaningBorder.Audio.Sfx.OrderBuild, TheWaningBorder.Audio.Sfx.OrderBuild, builders: true);
 
             foreach (var e in CurrentSelection)
             {
@@ -720,6 +757,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         public void IssueRepairCommands(Entity targetBuilding)
         {
             if (!_em.HasComponent<LocalTransform>(targetBuilding)) return;
+            Confirm(TheWaningBorder.Audio.Sfx.OrderBuild, TheWaningBorder.Audio.Sfx.OrderBuild, builders: true);
 
             foreach (var e in CurrentSelection)
             {
@@ -741,6 +779,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
 
         public void IssuePatrolCommands(float3 destination)
         {
+            Confirm(TheWaningBorder.Audio.Sfx.OrderPatrol, TheWaningBorder.Audio.Sfx.OrderPatrol);
             var issued = new HashSet<Entity>();
             foreach (var e in CurrentSelection)
             {
@@ -793,6 +832,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         {
             var units = CollectOwnedMovableSelection();
             if (units.Count == 0) return;
+            Confirm(TheWaningBorder.Audio.Sfx.OrderMove, TheWaningBorder.Audio.Sfx.OrderMoveCavalry);
             CommandRouter.IssueFormationMove(_em, units, clickWorld,
                 Shape, CommandSource.LocalPlayer);
         }
@@ -808,6 +848,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         {
             var units = CollectOwnedMovableSelection();
             if (units.Count == 0) return;
+            Confirm(TheWaningBorder.Audio.Sfx.OrderMove, TheWaningBorder.Audio.Sfx.OrderMoveCavalry);
             CommandRouter.IssueFormationMove(_em, units, centre,
                 Shape, arriveFacing, columns, CommandSource.LocalPlayer);
         }

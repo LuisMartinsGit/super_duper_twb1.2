@@ -15,7 +15,7 @@ MonoBehaviour:
   buildingId: Feraldis_HallOfAxes
   culture: Feraldis
   level: 2
-  displayName: Hall of Axes
+  displayName: Hall of Arrows
   upgradeCost:
     Supplies: 600
     Iron: 300

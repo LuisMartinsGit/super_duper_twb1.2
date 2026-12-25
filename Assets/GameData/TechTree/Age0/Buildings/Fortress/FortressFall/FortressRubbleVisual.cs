@@ -4,7 +4,8 @@
 // over the footprint, where each KeystoneRubble entity stands. Removed when
 // the entity goes (the building is rebuilt, or its owner is out). Presentation only; mounted on RuntimeManagers
 // by GameBootstrap. The scatter is derived from the position, so a heap looks
-// the same on every machine and every visit.
+// the same on every machine and every visit. A painted building lies there in
+// its own pieces instead (PaintedRemains, docs/Design/Art_Direction.md § 6.8).
 
 using System.Collections.Generic;
 using Unity.Collections;
@@ -47,14 +48,15 @@ namespace TheWaningBorder.Rendering
                 {
                     _seen.Add(ents[i]);
                     if (_heaps.TryGetValue(ents[i], out var h) && h != null) continue;
-                    _heaps[ents[i]] = Build(xfs[i].Position, xfs[i].Rotation);
+                    if (!PaintedRemains.Show(em, ents[i], out var heap)) heap = Build(xfs[i].Position, xfs[i].Rotation);
+                    if (heap != null) _heaps[ents[i]] = heap;
                 }
             }
             _gone.Clear();
             foreach (var kv in _heaps) if (!_seen.Contains(kv.Key)) _gone.Add(kv.Key);
             foreach (var e in _gone)
             {
-                if (_heaps[e] != null) Destroy(_heaps[e]);
+                if (_heaps[e] != null && !PaintedRemains.LetGo(_heaps[e])) Destroy(_heaps[e]);
                 _heaps.Remove(e);
             }
         }

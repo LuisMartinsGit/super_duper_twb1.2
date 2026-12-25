@@ -1,7 +1,9 @@
 // PresentationSpawnSystem.IronDeposit.cs
-// Iron deposit visual: Shatter Stone MetalOre wrapper prefabs with the
-// legacy procedural mesh as fallback. Co-located with the resource per the
-// TechTree convention. Partial of PresentationSpawnSystem.
+// Iron deposit visual. Since 2026-12-25 the painted outcrops of
+// ResourceNodeVisual.cs; the Shatter Stone MetalOre wrapper prefabs, and the
+// legacy procedural mesh behind them, are drawn only when that art is missing.
+// Co-located with the resource per the TechTree convention. Partial of
+// PresentationSpawnSystem.
 
 using System;
 using UnityEngine;
@@ -37,6 +39,9 @@ public partial class PresentationSpawnSystem
     /// </summary>
     private GameObject CreateProceduralIronDeposit(Vector3 center, Entity entity)
     {
+        var painted = CreatePaintedNode(NodeKind.Iron, center, entity);
+        if (painted != null) return painted;
+
         if (_ironDepositPrefabs == null)
         {
             _ironDepositPrefabs = new GameObject[IronDepositPrefabPaths.Length];

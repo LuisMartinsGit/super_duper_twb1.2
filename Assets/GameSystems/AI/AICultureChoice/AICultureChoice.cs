@@ -98,7 +98,7 @@ namespace TheWaningBorder.AI
             if (!CultureConfig.IsComingSoon(Cultures.Runai) && (score < 0f ? -score : score) <= Cfg.runaiBand)
                 return Cultures.Runai;
             return CultureConfig.Playable(
-                score > 0f ? Cultures.Feraldis : Cultures.Alanthor);
+                Cfg.aiPicksFeraldis && score > 0f ? Cultures.Feraldis : Cultures.Alanthor);
         }
 
         /// <summary>

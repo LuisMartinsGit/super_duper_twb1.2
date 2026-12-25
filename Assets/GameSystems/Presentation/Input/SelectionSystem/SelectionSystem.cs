@@ -296,7 +296,32 @@ namespace TheWaningBorder.Input
                 {
                     BoxSelect(_dragScreenRect);
                 }
+                PlaySelectionSound();
             }
+        }
+
+        /// <summary>The sound of what was just selected (docs/Design/Sound_Effects.md):
+        /// one unit answers by its kind, several as a group, a building with a
+        /// click. Nothing for an empty click or somebody else's things.</summary>
+        private void PlaySelectionSound()
+        {
+            if (_selection.Count == 0) return;
+            var first = _selection[0];
+            if (!_em.Exists(first) || !IsOwnedByPlayer(first)) return;
+
+            var sound = TheWaningBorder.Audio.Sfx.UiClick;
+            if (_em.HasComponent<UnitTag>(first))
+            {
+                uint mask = _em.HasComponent<UnitTagsData>(first)
+                    ? _em.GetComponentData<UnitTagsData>(first).Mask : 0u;
+                if (_selection.Count > 1) sound = TheWaningBorder.Audio.Sfx.SelectGroup;
+                else if ((mask & (uint)UnitTagBits.Worker) != 0) sound = TheWaningBorder.Audio.Sfx.SelectWorker;
+                else if ((mask & (uint)UnitTagBits.Religious) != 0) sound = TheWaningBorder.Audio.Sfx.SelectCaster;
+                else if ((mask & (uint)UnitTagBits.Cavalry) != 0) sound = TheWaningBorder.Audio.Sfx.SelectCavalry;
+                else if ((mask & (uint)UnitTagBits.Ranged) != 0) sound = TheWaningBorder.Audio.Sfx.SelectArcher;
+                else sound = TheWaningBorder.Audio.Sfx.SelectInfantry;
+            }
+            TheWaningBorder.Audio.GameSounds.Play(sound);
         }
 
         #endregion
@@ -791,10 +816,10 @@ namespace TheWaningBorder.Input
             if (_em.HasComponent<Radius>(e))
                 radius = _em.GetComponentData<Radius>(e).Value;
 
-            // Use terrain height for Y — the ECS entity Y may be stale since
-            // MovementSystem only moves in XZ. The visual is always at terrain height
-            // (synced by PresentationSpawnSystem.SyncTransforms), so bounds must match.
-            float terrainY = TerrainUtility.GetHeight(pos.x, pos.z);
+            // The visual stands on the surface under the unit (synced by
+            // PresentationSpawnSystem.SyncTransforms), so bounds must match: the
+            // terrain, or the deck of the bridge it is on.
+            float terrainY = TerrainUtility.GetSurfaceHeight(pos.x, pos.z, pos.y);
             Vector3 center = new Vector3(pos.x, terrainY, pos.z);
             Vector3 size = new Vector3(radius * 2, radius * 2, radius * 2);
 

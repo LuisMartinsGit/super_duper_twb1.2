@@ -15,7 +15,7 @@ MonoBehaviour:
   buildingId: Feraldis_Pasture
   culture: Feraldis
   level: 2
-  displayName: Rig Yard
+  displayName: Hall of Wheels
   upgradeCost:
     Supplies: 700
     Iron: 350

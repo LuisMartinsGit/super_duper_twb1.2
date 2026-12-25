@@ -68,6 +68,41 @@ namespace TheWaningBorder.Core
         Countdown = 2,
     }
 
+    /// <summary>Something that happened in the match and has a sound
+    /// (docs/Design/Sound_Effects.md). The presentation picks the clip.</summary>
+    public enum SimSound : byte
+    {
+        ConstructionComplete = 0,
+        UnitReady = 1,
+        ResearchComplete = 2,
+        ResourceDepleted = 3,
+        TerritoryLost = 4,
+        /// <summary>Heard where it stood; carries a position and the owner.</summary>
+        BuildingDestroyed = 5,
+        Trade = 6,
+        TerritoryGained = 7,
+    }
+
+    /// <summary>One sound event. Position and Faction mean something only for the
+    /// kinds heard in the world.</summary>
+    public readonly struct SimSoundEvent
+    {
+        public readonly SimSound Kind;
+        public readonly float3 Position;
+        public readonly Faction Faction;
+        public SimSoundEvent(SimSound kind, float3 position, Faction faction)
+        { Kind = kind; Position = position; Faction = faction; }
+    }
+
+    /// <summary>A hostile hit on something of the local player's: where, and
+    /// whether it was a building (the base) or a unit (the troops).</summary>
+    public readonly struct SimAttack
+    {
+        public readonly float3 Position;
+        public readonly bool Building;
+        public SimAttack(float3 position, bool building) { Position = position; Building = building; }
+    }
+
     /// <summary>A message for the player, already localised by the caller.</summary>
     public readonly struct SimNotice
     {
@@ -158,7 +193,7 @@ namespace TheWaningBorder.Core
         private static readonly Queue<SimMatchEnd> _matchEnd = new Queue<SimMatchEnd>();
         private static readonly Queue<SimGain> _gains = new Queue<SimGain>();
         private static readonly Queue<SimAlertKind> _alerts = new Queue<SimAlertKind>();
-        private static readonly Queue<float3> _attacks = new Queue<float3>();
+        private static readonly Queue<SimAttack> _attacks = new Queue<SimAttack>();
 
         /// <summary>An important map event: the presentation plays its sound.</summary>
         public static void Alert(SimAlertKind kind)
@@ -176,17 +211,49 @@ namespace TheWaningBorder.Core
         }
 
         /// <summary>A hostile hit landed on something of the local player's.</summary>
-        public static void UnderAttack(float3 position)
+        public static void UnderAttack(float3 position, bool building)
         {
             if (_attacks.Count >= MaxQueued) _attacks.Dequeue();
-            _attacks.Enqueue(position);
+            _attacks.Enqueue(new SimAttack(position, building));
+        }
+
+        private static readonly Queue<SimSoundEvent> _sounds = new Queue<SimSoundEvent>();
+
+        /// <summary>Something with a sound happened (see <see cref="SimSound"/>).</summary>
+        public static void Sound(SimSound kind, float3 position = default, Faction faction = default)
+        {
+            if (_sounds.Count >= MaxQueued) _sounds.Dequeue();
+            _sounds.Enqueue(new SimSoundEvent(kind, position, faction));
         }
 
         /// <summary>Presentation only: see TryDrainNotice.</summary>
-        public static bool TryDrainUnderAttack(out float3 position)
+        public static bool TryDrainSound(out SimSoundEvent sound)
         {
-            if (_attacks.Count == 0) { position = default; return false; }
-            position = _attacks.Dequeue();
+            if (_sounds.Count == 0) { sound = default; return false; }
+            sound = _sounds.Dequeue();
+            return true;
+        }
+
+        private static int _fights;
+
+        /// <summary>A hostile weapon hit was given or taken by the local player:
+        /// the music's measure of "in combat" (docs/Design/Music.md). A count, so
+        /// it cannot grow when nothing drains it.</summary>
+        public static void Fight() { if (_fights < int.MaxValue) _fights++; }
+
+        /// <summary>Presentation only: the hits counted since the last call.</summary>
+        public static int TakeFights()
+        {
+            int n = _fights;
+            _fights = 0;
+            return n;
+        }
+
+        /// <summary>Presentation only: see TryDrainNotice.</summary>
+        public static bool TryDrainUnderAttack(out SimAttack attack)
+        {
+            if (_attacks.Count == 0) { attack = default; return false; }
+            attack = _attacks.Dequeue();
             return true;
         }
 
@@ -297,6 +364,8 @@ namespace TheWaningBorder.Core
             _gains.Clear();
             _alerts.Clear();
             _attacks.Clear();
+            _fights = 0;
+            _sounds.Clear();
         }
     }
 }

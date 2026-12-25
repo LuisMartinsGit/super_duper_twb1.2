@@ -359,7 +359,10 @@ namespace TheWaningBorder.UI.World
             float3 spot;
             if (minimap != null && minimap.TryScreenToWorld(screen, out float wx, out float wz))
             {
-                spot = new float3(wx, TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(wx, wz), wz);
+                // Seen from above: where one way passes over another, the upper one.
+                spot = new float3(wx, TheWaningBorder.World.Terrain.BridgeSurface.HasOverpass
+                    ? TheWaningBorder.World.Terrain.TerrainUtility.GetSurfaceHeight(wx, wz, float.MaxValue)
+                    : TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(wx, wz), wz);
             }
             else
             {

@@ -107,7 +107,7 @@ namespace TheWaningBorder.UI.World
             // colour change the player is meant to read is buried in the
             // ore. Ground rallies keep hugging the terrain.
             float rallyLift = gatherRally ? ResourceRallyLift : 0.2f;
-            float rallyY = TerrainUtility.GetHeight(rally.Position.x, rally.Position.z) + rallyLift;
+            float rallyY = TerrainUtility.GetDrawnHeight(rally.Position.x, rally.Position.z, rally.Position.y) + rallyLift;
             float buildingY = TerrainUtility.GetHeight(buildingPos.x, buildingPos.z) + 0.5f;
 
             Vector3 rallyWorld = new Vector3(rally.Position.x, rallyY, rally.Position.z);
@@ -126,7 +126,7 @@ namespace TheWaningBorder.UI.World
                 float t = (float)s / segments;
                 float x = Mathf.Lerp(buildWorld.x, rallyWorld.x, t);
                 float z = Mathf.Lerp(buildWorld.z, rallyWorld.z, t);
-                float y = TerrainUtility.GetHeight(x, z) + 0.3f;
+                float y = TerrainUtility.GetDrawnHeight(x, z, Mathf.Lerp(buildingY - 0.5f, rallyY - rallyLift, t)) + 0.3f;
                 r.Line.SetPosition(s, new Vector3(x, y, z));
             }
         }

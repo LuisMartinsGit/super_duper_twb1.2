@@ -163,6 +163,17 @@ public enum ScenarioType
     // gallops; Green has not and is the control. GallopTestDriver orders the
     // passes and logs both lanes. docs/Design/Age_1_Alanthor.md § Galloping.
     GallopTest = 33,
+
+    // The Bound Trial (2026-12-19): three Barrow Reavers, a Great Forge, blood
+    // on the ground and Red waves. docs/Design/Feraldis_The_Bound.md.
+    BoundTrial = 34,
+
+    // Great Unit Stand (2026-12-20): twelve Feraldis great units, each bonded
+    // to its own ritual building at the top rank of a path, and 100 Thralls,
+    // against a full-population Alanthor army that marches on them. Both
+    // sides hold every research and building level of their culture.
+    // docs/Design/Age_1_Feraldis.md, amendment 2026-12-20.
+    GreatUnitStand = 35,
 }
 
 /// <summary>

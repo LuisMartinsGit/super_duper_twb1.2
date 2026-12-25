@@ -96,11 +96,11 @@ namespace TheWaningBorder.EditorTools
                 Debug.Log($"[LedgerProbe]   renderer '{r.gameObject.name}' enabled={r.enabled} " +
                           $"bounds={r.bounds.center}±{r.bounds.extents}");
 
-            var walker = view.GetComponent<TheWaningBorder.Rendering.LedgerWalker>();
-            var binder = view.GetComponent<TheWaningBorder.Rendering.LedgerRigBinder>();
+            var rig = view.GetComponent<TheWaningBorder.Rendering.LedgerRig>();
+            var hero = view.GetComponent<TheWaningBorder.Rendering.LedgerHero>();
             var death = view.GetComponent<TheWaningBorder.Rendering.LedgerDisassembly>();
-            Debug.Log($"[LedgerProbe] walker={(walker ? (walker.enabled ? "enabled" : "DISABLED") : "MISSING")} " +
-                      $"binder={(binder ? (binder.enabled ? "enabled" : "DISABLED") : "MISSING")} " +
+            Debug.Log($"[LedgerProbe] rig={(rig ? (rig.enabled ? "enabled" : "DISABLED") : "MISSING")} " +
+                      $"hero={(hero ? (hero.enabled ? "enabled" : "DISABLED") : "MISSING")} " +
                       $"disassembly={(death ? "present" : "MISSING")}");
 
             // The exact test FloatingHealthBars runs.

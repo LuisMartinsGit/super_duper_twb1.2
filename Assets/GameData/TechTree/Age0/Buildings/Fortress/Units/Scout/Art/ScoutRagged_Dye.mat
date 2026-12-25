@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ScoutRagged_Dye
+  m_Shader: {fileID: 4800000, guid: 803a2747bb6465a4eb844f1c81152747, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _ClothTex:
+        m_Texture: {fileID: 2800000, guid: 72eba48507fce234aa7f5f4718b5ec8b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionTex:
+        m_Texture: {fileID: 2800000, guid: ebb7b6c9f19aa334bb8571296135bf5e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LutTex:
+        m_Texture: {fileID: 2800000, guid: 77f3ceebf54cf614a89c052157380dc7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 46ae1260bfcdebc4db3f1788405aaece, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Floor: 0.32142857
+    - _Keep: 0.62
+    m_Colors:
+    - _Dye: {r: 0.2, g: 0.55, b: 1, a: 1}
+    - _Tone: {r: 8, g: 0.52, b: 20, a: 52}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

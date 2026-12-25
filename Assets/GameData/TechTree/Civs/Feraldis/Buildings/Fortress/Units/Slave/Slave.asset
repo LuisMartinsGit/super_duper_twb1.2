@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Feraldis_Slave
   displayName: Slave
   unitClass: human_support
-  description: "Builds, repairs and crews Work Camps, Mines and the Great Forge to raise their output. Can feed the Soulforge or be sacrificed for religion points."
+  description: "Builds, repairs and works the Labor Camps and Mines, which earn nothing without slaves and sometimes kill them. Droves of them are sacrificed to raise a great unit."
   hp: 80
   speed: 6
   trainingTime: 20
@@ -39,7 +39,7 @@ MonoBehaviour:
     Supplies: 50
     Iron: 0
     Veilstone: 0
-  populationCost: 0
+  populationCost: 1
   minBuildingLevel: 0
   buildSpeed: 0
   gatheringSpeed: 0

@@ -18,11 +18,10 @@ MonoBehaviour:
   effect: 
   desc: "Melee units deal a further +15% damage."
   researchAt: Barracks
-  minBuildingLevel: 3
+  minBuildingLevel: 1
   researchTime: 60
   prerequisites:
   - Feraldis_VeilstoneWeapons
-  - Feraldis_WarSmithing2
   culture: Feraldis
   cost:
     Supplies: 0

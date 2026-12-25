@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac00798f73eb8bf439ba855efbfa35f8, type: 3}
+  m_Name: Forest Dust
+  m_EditorClassIdentifier: 
+  supplies:
+    paint: {fileID: 2800000, guid: 148e535c765e07acb5f11d42c85fb971, type: 3}
+    arrival: {fileID: 2800000, guid: e4dbd48265328e6272551e43ec5cd75e, type: 3}
+  iron:
+    paint: {fileID: 2800000, guid: e9197255f64d8ce6f79d4a8215ab9867, type: 3}
+    arrival: {fileID: 2800000, guid: 7c236063e809d5fb771b625749855bc8, type: 3}
+  veilstone:
+    paint: {fileID: 2800000, guid: 77a1cf87e35f772d341e4e34bf2d24c8, type: 3}
+    arrival: {fileID: 2800000, guid: d0f81a9721620c89f4b982c23a61bc6d, type: 3}
+  bed:
+    paint: {fileID: 2800000, guid: 9f7fd7ca78fb61ccabaa0b304ec4ef7f, type: 3}
+    arrival: {fileID: 2800000, guid: 094c3df3caa2478ed153660ec9b36ab1, type: 3}
+  pile: 0.022
+  bounce: {x: 1, y: 0.92, z: 0.8}

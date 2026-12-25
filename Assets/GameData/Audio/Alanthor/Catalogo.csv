@@ -1,0 +1,261 @@
+﻿N.º;Categoria;Nome;Ficheiro WAV;Duração (s);Uso sugerido;Pico (dBFS);Quando tocar
+1;Alertas e território;Inimigo avistado · vigia;WAV/01_Alertas/Inimigo_Avistado_01.wav;1,4;2D;-5,4;Primeiro contacto com um grupo inimigo visível.
+2;Alertas e território;Inimigo avistado · patrulha;WAV/01_Alertas/Inimigo_Avistado_02.wav;1,2;2D;-4,0;Contacto de uma patrulha longe da base.
+3;Alertas e território;Território conquistado;WAV/01_Alertas/Territorio_Conquistado.wav;2;2D;-5,0;A zona acaba de passar para o teu controlo.
+4;Alertas e território;Território perdido;WAV/01_Alertas/Territorio_Perdido.wav;2;2D;-4,2;Perda efetiva da zona, após a disputa.
+5;Alertas e território;Sob ataque · base;WAV/01_Alertas/Sob_Ataque_01.wav;1,65;2D;-5,5;Primeiro dano num edifício da base.
+6;Alertas e território;Sob ataque · tropas;WAV/01_Alertas/Sob_Ataque_02.wav;1,95;2D;-4,1;Ataque a tropas fora do campo de visão da câmara.
+7;Interface;Clique · madeira;WAV/02_Interface/Clique_01.wav;1;2D;-9,0;Botões de uso frequente.
+8;Interface;Clique · latão;WAV/02_Interface/Clique_02.wav;1;2D;-9,0;Alternativa curta para botões e opções.
+9;Interface;Confirmar;WAV/02_Interface/Confirmar.wav;1;2D;-9,0;Aceitar uma opção ou confirmar uma construção.
+10;Interface;Cancelar;WAV/02_Interface/Cancelar.wav;1;2D;-9,0;Fechar o painel ou abandonar uma ação.
+11;Interface;Abrir painel;WAV/02_Interface/Abrir_Painel.wav;1,35;2D;-10,0;Abrir o mapa, o livro de tecnologias ou uma missão.
+12;Interface;Ação recusada;WAV/02_Interface/Acao_Recusada.wav;1;2D;-9,0;Ordem impossível, alvo inválido ou falta de recursos.
+13;Seleção de unidades;Infantaria;WAV/03_Selecao/Selecionar_Infantaria.wav;1,1;2D;-8,0;Selecionar um soldado de infantaria.
+14;Seleção de unidades;Arqueiro;WAV/03_Selecao/Selecionar_Arqueiro.wav;1;2D;-8,0;Selecionar uma unidade de tiro.
+15;Seleção de unidades;Cavalaria;WAV/03_Selecao/Selecionar_Cavalaria.wav;1,15;2D;-8,0;Selecionar uma unidade montada.
+16;Seleção de unidades;Trabalhador;WAV/03_Selecao/Selecionar_Trabalhador.wav;1;2D;-8,0;Selecionar um trabalhador ou construtor.
+17;Seleção de unidades;Mago;WAV/03_Selecao/Selecionar_Mago.wav;1,25;2D;-8,0;Selecionar uma unidade que lança feitiços.
+18;Seleção de unidades;Seleção múltipla;WAV/03_Selecao/Selecionar_Grupo.wav;1,15;2D;-8,0;Uma vez ao selecionar um grupo, seja qual for a dimensão.
+19;Ordens;Marcha · estrada;WAV/04_Ordens/Marcha_01.wav;1,8;2D;-7,0;Confirmar movimento de infantaria.
+20;Ordens;Marcha · formação;WAV/04_Ordens/Marcha_02.wav;1,75;2D;-7,0;Alternar com Marcha 01 para grupos a pé.
+21;Ordens;Marcha · cavalaria;WAV/04_Ordens/Marcha_Cavalaria.wav;1,5;2D;-7,0;Ordem aceite por um grupo montado.
+22;Ordens;Ataque · espada;WAV/04_Ordens/Ataque_01.wav;1,3;2D;-7,0;Confirmar ordem de ataque direto.
+23;Ordens;Ataque · escudo;WAV/04_Ordens/Ataque_02.wav;1,15;2D;-7,0;Ordem de ataque a uma formação de infantaria.
+24;Ordens;Ataque · carga;WAV/04_Ordens/Ataque_03.wav;1,4;2D;-7,7;Confirmação de carga ou ataque em força.
+25;Espadas;Corte ligeiro;WAV/05_Espadas/Golpe_01.wav;1;3D;-6,2;O início do arco da lâmina, com ou sem acerto.
+26;Espadas;Corte largo;WAV/05_Espadas/Golpe_02.wav;1,35;3D;-9,2;Golpe horizontal de espada longa.
+27;Espadas;Estocada;WAV/05_Espadas/Golpe_03.wav;1;3D;-8,5;Movimento rápido em frente.
+28;Espadas;Choque de lâminas;WAV/05_Espadas/Choque_01.wav;1;3D;-6,0;No contacto entre duas espadas.
+29;Espadas;Defesa com a lâmina;WAV/05_Espadas/Choque_02.wav;1,1;3D;-6,0;Desvio de um golpe a curta distância.
+30;Espadas;Aparar com força;WAV/05_Espadas/Choque_03.wav;1,25;3D;-7,3;Bloqueio de um golpe pesado.
+31;Impactos;Pancada seca;WAV/06_Impactos/Impacto_01.wav;1;3D;-5,0;Golpe em tecido ou proteção leve.
+32;Impactos;Pancada pesada;WAV/06_Impactos/Impacto_02.wav;1;3D;-5,1;Impacto contundente num alvo protegido.
+33;Impactos;Escudo de madeira;WAV/06_Impactos/Escudo.wav;1;3D;-5,0;Bloqueio com escudo de madeira.
+34;Impactos;Armadura de placas;WAV/06_Impactos/Armadura.wav;1,2;3D;-5,0;Arma pesada atinge uma couraça.
+35;Impactos;Muralha de pedra;WAV/06_Impactos/Pedra.wav;1,9;3D;-7,4;Projétil de cerco contra uma fortificação.
+36;Impactos;Madeira partida;WAV/06_Impactos/Madeira.wav;1,35;3D;-5,3;Dano estrutural num portão ou paliçada.
+37;Arco e flecha;Disparo · arco curto;WAV/07_Flechas/Disparo_01.wav;1,3;3D;-7,0;No instante em que o arqueiro larga a corda.
+38;Arco e flecha;Disparo · arco longo;WAV/07_Flechas/Disparo_02.wav;1,5;3D;-7,0;Alternativa mais pesada para a largada da corda.
+39;Arco e flecha;Flecha em voo;WAV/07_Flechas/Voo_01.wav;1,1;3D;-13,7;Flecha isolada passa perto da câmara.
+40;Arco e flecha;Salva em voo;WAV/07_Flechas/Voo_02.wav;1,55;3D;-12,0;Várias flechas atravessam o campo de visão.
+41;Arco e flecha;Flecha cravada;WAV/07_Flechas/Acerto_Madeira.wav;1;3D;-7,0;A ponta entra em madeira ou num alvo macio.
+42;Arco e flecha;Flecha desviada;WAV/07_Flechas/Acerto_Metal.wav;1,1;3D;-9,3;A ponta resvala em metal.
+43;Feitiços;Fogo · lançamento;WAV/08_Feiticos/Fogo_Lancar.wav;1,75;3D;-7,1;Ao libertar uma bola de fogo.
+44;Feitiços;Fogo · explosão;WAV/08_Feiticos/Fogo_Impacto.wav;1,8;3D;-7,0;Ao atingir o alvo ou o terreno.
+45;Feitiços;Gelo · lançamento;WAV/08_Feiticos/Gelo_Lancar.wav;1,9;3D;-6,1;Ao lançar uma rajada de gelo.
+46;Feitiços;Gelo · estilhaços;WAV/08_Feiticos/Gelo_Impacto.wav;1,55;3D;-6,0;Ao partir o gelo no impacto.
+47;Feitiços;Relâmpago;WAV/08_Feiticos/Relampago.wav;1,65;3D;-7,0;Na descarga elétrica, no ponto de impacto.
+48;Feitiços;Cristal · canalização;WAV/08_Feiticos/Cristal_Lancar.wav;2;3D;-8,4;Enquanto o cristal acumula energia.
+49;Feitiços;Cristal · descarga;WAV/08_Feiticos/Cristal_Impacto.wav;1,9;3D;-6,7;Quando a energia do cristal atinge o alvo.
+50;Feitiços;Cura;WAV/08_Feiticos/Cura.wav;1,95;3D;-10,4;Ao recuperar vida, uma vez por aplicação.
+51;Feitiços;Barreira;WAV/08_Feiticos/Barreira.wav;2;3D;-6,2;Ao ativar um escudo mágico.
+52;Feitiços;Maldição;WAV/08_Feiticos/Maldicao.wav;2;3D;-9,6;Ao aplicar um efeito negativo persistente.
+53;Feitiços;Teletransporte;WAV/08_Feiticos/Teletransporte.wav;1,9;3D;-7,4;Ao reaparecer no destino.
+54;Notificações;Aviso simples;WAV/09_Notificacoes/Aviso.wav;1,25;2D;-8,8;Nova indicação de baixa prioridade.
+55;Notificações;Mensagem recebida;WAV/09_Notificacoes/Mensagem.wav;1,25;2D;-7,0;Mensagem de um aliado ou entrada no diário.
+56;Notificações;Recursos recebidos;WAV/09_Notificacoes/Recursos.wav;1,3;2D;-7,0;Entrega de uma recompensa ou tributo.
+57;Notificações;Construção concluída;WAV/09_Notificacoes/Construcao.wav;1,2;2D;-7,0;Edifício pronto para utilização.
+58;Notificações;Unidade pronta;WAV/09_Notificacoes/Recrutamento.wav;1,25;2D;-7,0;Conclusão de um lote de treino.
+59;Notificações;Investigação concluída;WAV/09_Notificacoes/Investigacao.wav;1,65;2D;-7,0;Melhoria normal. Reserva a faixa 07 para grandes marcos.
+60;Notificações;Recurso esgotado;WAV/09_Notificacoes/Recurso_Esgotado.wav;1,4;2D;-8,0;A mina ou outra fonte de recursos deixou de produzir.
+61;Cavalos e respiração;Relincho breve;WAV/10_Cavalos_Voz/061_Relincho_breve.wav;1,0;3D;-8,9;Ao ver outro cavalo por perto.
+62;Cavalos e respiração;Relincho de alerta;WAV/10_Cavalos_Voz/062_Relincho_de_alerta.wav;1,7;3D;-12,6;A montada deteta uma ameaça.
+63;Cavalos e respiração;Relincho de sobressalto;WAV/10_Cavalos_Voz/063_Relincho_de_sobressalto.wav;1,65;3D;-10,6;Ao sofrer uma interrupção brusca.
+64;Cavalos e respiração;Relincho agudo;WAV/10_Cavalos_Voz/064_Relincho_agudo.wav;1,45;3D;-11,3;Ao separar a montada do grupo.
+65;Cavalos e respiração;Chamamento longo;WAV/10_Cavalos_Voz/065_Chamamento_longo.wav;1,8;3D;-14,2;A chamar a manada ao longe.
+66;Cavalos e respiração;Relincho grave;WAV/10_Cavalos_Voz/066_Relincho_grave.wav;1,6;3D;-12,8;Resposta de um cavalo mais pesado.
+67;Cavalos e respiração;Sopro de narinas;WAV/10_Cavalos_Voz/067_Sopro_de_narinas.wav;1,5;3D;-6,0;Ao parar depois do galope.
+68;Cavalos e respiração;Respiração tranquila;WAV/10_Cavalos_Voz/068_Respiracao_tranquila.wav;1,3;3D;-6,0;Pausa no estábulo.
+69;Cavalos e respiração;Resfolegar curto;WAV/10_Cavalos_Voz/069_Resfolegar_curto.wav;1,0;3D;-6,0;Enquanto espera junto ao cavaleiro.
+70;Cavalos e respiração;Bufar de impaciência;WAV/10_Cavalos_Voz/070_Bufar_de_impaciencia.wav;1,0;3D;-6,0;A montada espera uma ordem.
+71;Cavalos e respiração;Murmúrio grave;WAV/10_Cavalos_Voz/071_Murmurio_grave.wav;1,0;3D;-6,0;Antes de receber alimento.
+72;Cavalos e respiração;Expiração dupla;WAV/10_Cavalos_Voz/072_Expiracao_dupla.wav;1,55;3D;-8,0;Ao recuperar o fôlego.
+73;Cascos e pisos;Passo em calçada;WAV/11_Cavalos_Cascos/073_Passo_em_calcada.wav;1,6;3D;-7,0;Patrulha lenta no centro da vila.
+74;Cascos e pisos;Passo em terra;WAV/11_Cavalos_Cascos/074_Passo_em_terra.wav;1,0;3D;-7,0;Patrulha num caminho de terra batida.
+75;Cascos e pisos;Passo em madeira;WAV/11_Cavalos_Cascos/075_Passo_em_madeira.wav;1,55;3D;-7,0;Avanço numa ponte de tábuas.
+76;Cascos e pisos;Passo na água;WAV/11_Cavalos_Cascos/076_Passo_na_agua.wav;1,65;3D;-7,0;Atravessar um vau a passo.
+77;Cascos e pisos;Passo na lama;WAV/11_Cavalos_Cascos/077_Passo_na_lama.wav;1,35;3D;-7,0;Travessia lenta de solo molhado.
+78;Cascos e pisos;Passo em gravilha;WAV/11_Cavalos_Cascos/078_Passo_em_gravilha.wav;1,7;3D;-7,0;Chegar a uma pedreira.
+79;Cascos e pisos;Trote em calçada;WAV/11_Cavalos_Cascos/079_Trote_em_calcada.wav;1,65;3D;-7,0;Trote numa rua pavimentada.
+80;Cascos e pisos;Trote em terra;WAV/11_Cavalos_Cascos/080_Trote_em_terra.wav;1,75;3D;-7,0;Avançar por um campo seco.
+81;Cascos e pisos;Trote em madeira;WAV/11_Cavalos_Cascos/081_Trote_em_madeira.wav;1,8;3D;-7,0;Atravessar um tabuleiro de madeira.
+82;Cascos e pisos;Trote na água;WAV/11_Cavalos_Cascos/082_Trote_na_agua.wav;1,6;3D;-7,0;Trote curto ao longo da margem.
+83;Cascos e pisos;Trote na lama;WAV/11_Cavalos_Cascos/083_Trote_na_lama.wav;1,9;3D;-7,0;Trote depois de chover.
+84;Cascos e pisos;Trote em gravilha;WAV/11_Cavalos_Cascos/084_Trote_em_gravilha.wav;1,75;3D;-7,0;Subir um caminho de cascalho.
+85;Cascos e pisos;Galope em calçada;WAV/11_Cavalos_Cascos/085_Galope_em_calcada.wav;1,6;3D;-7,0;Carga por uma rua de pedra.
+86;Cascos e pisos;Galope em terra;WAV/11_Cavalos_Cascos/086_Galope_em_terra.wav;1,85;3D;-8,5;Galope de uma montada pesada.
+87;Cascos e pisos;Galope em madeira;WAV/11_Cavalos_Cascos/087_Galope_em_madeira.wav;1,85;3D;-7,0;Passagem rápida sobre a ponte.
+88;Cascos e pisos;Galope na água;WAV/11_Cavalos_Cascos/088_Galope_na_agua.wav;1,85;3D;-7,0;Atravessar o rio à carga.
+89;Cascos e pisos;Galope na lama;WAV/11_Cavalos_Cascos/089_Galope_na_lama.wav;1,7;3D;-7,0;Galope em terreno alagado.
+90;Cascos e pisos;Galope em gravilha;WAV/11_Cavalos_Cascos/090_Galope_em_gravilha.wav;1,75;3D;-7,4;Galope junto à muralha.
+91;Cascos e pisos;Travagem em pedra;WAV/11_Cavalos_Cascos/091_Travagem_em_pedra.wav;1,2;3D;-7,0;A montada trava à entrada do portão.
+92;Cascos e pisos;Travagem em terra;WAV/11_Cavalos_Cascos/092_Travagem_em_terra.wav;1,05;3D;-7,2;Paragem brusca no caminho.
+93;Cascos e pisos;Casco a raspar;WAV/11_Cavalos_Cascos/093_Casco_a_raspar.wav;1,35;3D;-7,9;Espera impaciente no pátio.
+94;Cascos e pisos;Salto e aterragem;WAV/11_Cavalos_Cascos/094_Salto_e_aterragem.wav;1,65;3D;-8,6;Aterragem após transpor um obstáculo.
+95;Cascos e pisos;Arranque;WAV/11_Cavalos_Cascos/095_Arranque.wav;1,75;3D;-7,0;A montada parte do repouso.
+96;Cascos e pisos;Viragem apertada;WAV/11_Cavalos_Cascos/096_Viragem_apertada.wav;1,35;3D;-8,3;Mudança rápida de direção.
+97;Arreios e estábulo;Subir à sela;WAV/12_Cavalos_Arreios/097_Subir_a_sela.wav;1,75;3D;-8,0;O cavaleiro monta.
+98;Arreios e estábulo;Estribo;WAV/12_Cavalos_Arreios/098_Estribo.wav;1,0;3D;-8,0;O pé entra no estribo.
+99;Arreios e estábulo;Freio;WAV/12_Cavalos_Arreios/099_Freio.wav;1,0;3D;-8,0;O cavalo mexe a cabeça.
+100;Arreios e estábulo;Puxar as rédeas;WAV/12_Cavalos_Arreios/100_Puxar_as_redeas.wav;1,0;3D;-8,0;Ao dar ordem de parar.
+101;Arreios e estábulo;Alforges;WAV/12_Cavalos_Arreios/101_Alforges.wav;1,4;3D;-8,0;Transferir carga para a montada.
+102;Arreios e estábulo;Apertar a cilha;WAV/12_Cavalos_Arreios/102_Apertar_a_cilha.wav;1,65;3D;-8,0;Equipar uma montada.
+103;Arreios e estábulo;Desmontar;WAV/12_Cavalos_Arreios/103_Desmontar.wav;1,75;3D;-8,0;O cavaleiro salta para o chão.
+104;Arreios e estábulo;Feno;WAV/12_Cavalos_Arreios/104_Feno.wav;1,55;3D;-8,0;Colocar feno na manjedoura.
+105;Arreios e estábulo;Alimentação;WAV/12_Cavalos_Arreios/105_Alimentacao.wav;1,85;3D;-8,5;Cavalo a comer em repouso.
+106;Arreios e estábulo;Bebedouro;WAV/12_Cavalos_Arreios/106_Bebedouro.wav;2,0;3D;-8,0;Cavalo a beber junto ao poço.
+107;Arreios e estábulo;Sacudir a crina;WAV/12_Cavalos_Arreios/107_Sacudir_a_crina.wav;1,0;3D;-8,0;A montada sacode a cabeça.
+108;Arreios e estábulo;Porta da boxe;WAV/12_Cavalos_Arreios/108_Porta_da_boxe.wav;1,1;3D;-11,1;Entrada ou saída do estábulo.
+109;Cavalaria em ação;Patrulha montada;WAV/13_Cavalaria/109_Patrulha_montada.wav;1,55;3D;-6,0;Dois cavaleiros em ronda.
+110;Cavalaria em ação;Batedor;WAV/13_Cavalaria/110_Batedor.wav;1,65;3D;-6,0;Batedor a passar a trote.
+111;Cavalaria em ação;Cavaleiro pesado;WAV/13_Cavalaria/111_Cavaleiro_pesado.wav;1,4;3D;-6,0;Cavaleiro de armadura a passo.
+112;Cavalaria em ação;Patrulha do vau;WAV/13_Cavalaria/112_Patrulha_do_vau.wav;1,8;3D;-7,5;Cavaleiro a aproximar-se da margem.
+113;Cavalaria em ação;Formar a linha;WAV/13_Cavalaria/113_Formar_a_linha.wav;1,9;3D;-10,7;A cavalaria reúne-se antes da carga.
+114;Cavalaria em ação;Montada assustada;WAV/13_Cavalaria/114_Montada_assustada.wav;1,6;3D;-10,2;A montada recua face ao perigo.
+115;Cavalaria em ação;Carga ligeira;WAV/13_Cavalaria/115_Carga_ligeira.wav;1,7;3D;-6,0;Pequeno grupo em aceleração.
+116;Cavalaria em ação;Carga pesada;WAV/13_Cavalaria/116_Carga_pesada.wav;1,95;3D;-6,0;Avanço de cavaleiros de armadura.
+117;Cavalaria em ação;Carga na ponte;WAV/13_Cavalaria/117_Carga_na_ponte.wav;1,85;3D;-6,0;Coluna de cavalos atravessa a ponte.
+118;Cavalaria em ação;Carga no vau;WAV/13_Cavalaria/118_Carga_no_vau.wav;2,0;3D;-8,0;Cavalaria atravessa a água em formação.
+119;Cavalaria em ação;Passagem pela câmara;WAV/13_Cavalaria/119_Passagem_pela_camara.wav;1,75;3D;-8,4;Um cavaleiro passa a galope.
+120;Cavalaria em ação;Dispersão;WAV/13_Cavalaria/120_Dispersao.wav;1,75;3D;-9,1;A formação quebra após o choque.
+121;Gritos individuais;Brado seco;WAV/14_Gritos/121_Brado_seco.wav;1,0;3D;-9,0;Uma chamada curta à infantaria.
+122;Gritos individuais;Brado duplo;WAV/14_Gritos/122_Brado_duplo.wav;1,0;3D;-9,4;O comandante marca o passo.
+123;Gritos individuais;Grito de carga;WAV/14_Gritos/123_Grito_de_carga.wav;1,3;3D;-8,3;Arranque para o ataque.
+124;Gritos individuais;Chamadas espaçadas;WAV/14_Gritos/124_Chamadas_espacadas.wav;1,55;3D;-8,9;Reunir soldados dispersos.
+125;Gritos individuais;Grito curto de cavaleira;WAV/14_Gritos/125_Grito_curto_de_cavaleira.wav;1,0;3D;-7,2;Incentivo à montada.
+126;Gritos individuais;Impulso duplo;WAV/14_Gritos/126_Impulso_duplo.wav;1,0;3D;-6,4;Aceleração da cavalaria.
+127;Gritos individuais;Grito de sentinela;WAV/14_Gritos/127_Grito_de_sentinela.wav;1,0;3D;-9,7;Perigo avistado junto à muralha.
+128;Gritos individuais;Brado ascendente;WAV/14_Gritos/128_Brado_ascendente.wav;1,2;3D;-11,6;Início de uma investida.
+129;Gritos individuais;Grito de esforço;WAV/14_Gritos/129_Grito_de_esforco.wav;1,0;3D;-8,0;Erguer uma arma pesada.
+130;Gritos individuais;Esforço grave;WAV/14_Gritos/130_Esforco_grave.wav;1,0;3D;-6,8;Ataque curto com machado.
+131;Gritos individuais;Esforço duplo;WAV/14_Gritos/131_Esforco_duplo.wav;1,0;3D;-6,0;Sequência de dois movimentos.
+132;Gritos individuais;Grito prolongado;WAV/14_Gritos/132_Grito_prolongado.wav;1,05;3D;-9,6;Fase final de um golpe em arco.
+133;Gritos individuais;Rugido de desafio;WAV/14_Gritos/133_Rugido_de_desafio.wav;1,55;3D;-7,5;O líder prepara o assalto.
+134;Gritos individuais;Apelo distante;WAV/14_Gritos/134_Apelo_distante.wav;1,6;3D;-8,5;Um soldado chama outra unidade.
+135;Gritos individuais;Aviso agudo;WAV/14_Gritos/135_Aviso_agudo.wav;1,0;3D;-11,0;Reação imediata a um perigo.
+136;Gritos individuais;Grito rouco;WAV/14_Gritos/136_Grito_rouco.wav;1,3;3D;-6,0;Forçar uma passagem entre inimigos.
+137;Gritos em grupo;Chamamento em uníssono;WAV/15_Coros/137_Chamamento_em_unissono.wav;1,3;3D;-9,1;Uma linha de soldados responde à ordem.
+138;Gritos em grupo;Assalto coletivo;WAV/15_Coros/138_Assalto_coletivo.wav;2,0;3D;-9,3;Uma formação avança a correr.
+139;Gritos em grupo;Resposta da guarda;WAV/15_Coros/139_Resposta_da_guarda.wav;1,3;3D;-9,4;Uma guarnição responde ao capitão.
+140;Gritos em grupo;Grito de batalha;WAV/15_Coros/140_Grito_de_batalha.wav;1,85;3D;-9,9;O grupo entra em confronto.
+141;Gritos em grupo;Aclamação;WAV/15_Coros/141_Aclamacao.wav;1,95;3D;-10,5;Receção de um herói.
+142;Gritos em grupo;Desafio da muralha;WAV/15_Coros/142_Desafio_da_muralha.wav;1,7;3D;-8,1;Defesa coletiva de um portão.
+143;Gritos em grupo;Alarme da multidão;WAV/15_Coros/143_Alarme_da_multidao.wav;1,7;3D;-11,7;Civis surpreendidos por uma incursão.
+144;Gritos em grupo;Clamor de vitória;WAV/15_Coros/144_Clamor_de_vitoria.wav;1,8;3D;-10,0;Conquista local durante a partida.
+145;Gritos em grupo;Lamento coletivo;WAV/15_Coros/145_Lamento_coletivo.wav;1,55;3D;-10,0;Perda de um objetivo importante.
+146;Gritos em grupo;Duas fileiras;WAV/15_Coros/146_Duas_fileiras.wav;1,95;3D;-9,1;Uma fileira responde à outra.
+147;Gritos em grupo;Grito de cerco;WAV/15_Coros/147_Grito_de_cerco.wav;1,55;3D;-8,4;Pelotão prepara o aríete.
+148;Gritos em grupo;Vanguarda;WAV/15_Coros/148_Vanguarda.wav;2,0;3D;-10,9;Uma voz inicia o grito e o grupo acompanha.
+149;Ordens gritadas;Marchar;WAV/16_Ordens_Vocais/149_Marchar.wav;1,1;2D;-9,3;Confirmação vocal de movimento.
+150;Ordens gritadas;Acelerar;WAV/16_Ordens_Vocais/150_Acelerar.wav;1,55;2D;-10,3;O grupo recebe uma ordem de corrida.
+151;Ordens gritadas;Cavalaria em frente;WAV/16_Ordens_Vocais/151_Cavalaria_em_frente.wav;1,25;2D;-7,5;Partida de um grupo de cavaleiros.
+152;Ordens gritadas;Suster posição;WAV/16_Ordens_Vocais/152_Suster_posicao.wav;1,0;2D;-8,6;Ordem de manter a linha.
+153;Ordens gritadas;Reagrupar;WAV/16_Ordens_Vocais/153_Reagrupar.wav;1,55;2D;-9,9;A guarda volta à formação.
+154;Ordens gritadas;Atacar;WAV/16_Ordens_Vocais/154_Atacar.wav;1,0;2D;-8,9;Aceitação de uma ordem de ataque.
+155;Ordens gritadas;Lançar a carga;WAV/16_Ordens_Vocais/155_Lancar_a_carga.wav;1,75;2D;-9,4;Ordem para a cavalaria pesada.
+156;Ordens gritadas;Avançar com escudos;WAV/16_Ordens_Vocais/156_Avancar_com_escudos.wav;1,3;2D;-7,9;Ordem à infantaria pesada.
+157;Ordens gritadas;Soltar a salva;WAV/16_Ordens_Vocais/157_Soltar_a_salva.wav;2,0;2D;-8,2;Ordem de fogo aos arqueiros.
+158;Ordens gritadas;Preparar o aríete;WAV/16_Ordens_Vocais/158_Preparar_o_ariete.wav;2,0;2D;-7,3;Comando de ataque à porta.
+159;Ordens gritadas;Bater em retirada;WAV/16_Ordens_Vocais/159_Bater_em_retirada.wav;1,35;2D;-13,6;Aviso para recuar sob pressão.
+160;Ordens gritadas;Investida do herói;WAV/16_Ordens_Vocais/160_Investida_do_heroi.wav;1,55;2D;-12,0;Ativação de uma habilidade ofensiva.
+161;Recolha e construção;Abater árvore;WAV/17_Oficios/161_Abater_arvore.wav;1,45;3D;-7,4;Primeiro golpe do lenhador.
+162;Recolha e construção;Machado no tronco;WAV/17_Oficios/162_Machado_no_tronco.wav;1,0;3D;-7,0;Golpe fundo de machado.
+163;Recolha e construção;Ramo partido;WAV/17_Oficios/163_Ramo_partido.wav;1,0;3D;-7,7;Ao cortar o último ramo.
+164;Recolha e construção;Mineração;WAV/17_Oficios/164_Mineracao.wav;1,0;3D;-7,0;Pico em minério duro.
+165;Recolha e construção;Extrair pedra;WAV/17_Oficios/165_Extrair_pedra.wav;1,7;3D;-7,0;Soltar um bloco da pedreira.
+166;Recolha e construção;Colheita;WAV/17_Oficios/166_Colheita.wav;1,85;3D;-8,3;Ceifa de um feixe de cereal.
+167;Recolha e construção;Empilhar tábuas;WAV/17_Oficios/167_Empilhar_tabuas.wav;1,0;3D;-7,0;Entrega de madeira na obra.
+168;Recolha e construção;Pregar;WAV/17_Oficios/168_Pregar.wav;1,0;3D;-7,0;Montagem da estrutura.
+169;Recolha e construção;Malho;WAV/17_Oficios/169_Malho.wav;1,0;3D;-7,0;Encaixar as vigas.
+170;Recolha e construção;Elevar carga;WAV/17_Oficios/170_Elevar_carga.wav;1,95;3D;-7,0;Acionar a roldana.
+171;Recolha e construção;Assentar pedra;WAV/17_Oficios/171_Assentar_pedra.wav;1,0;3D;-7,9;Colocar uma pedra na fundação.
+172;Recolha e construção;Concluir telhado;WAV/17_Oficios/172_Concluir_telhado.wav;2,0;3D;-7,0;Últimas tábuas da cobertura.
+173;Forja e oficina;Bigorna;WAV/18_Forja/173_Bigorna.wav;1,0;3D;-11,0;Um golpe de martelo no ferro.
+174;Forja e oficina;Rebites;WAV/18_Forja/174_Rebites.wav;1,0;3D;-7,0;Fixar uma peça de armadura.
+175;Forja e oficina;Arrefecer aço;WAV/18_Forja/175_Arrefecer_aco.wav;2,0;3D;-7,0;Mergulhar a lâmina na água.
+176;Forja e oficina;Ferramentas;WAV/18_Forja/176_Ferramentas.wav;1,0;3D;-7,0;Mudar de utensílio.
+177;Forja e oficina;Martelo pesado;WAV/18_Forja/177_Martelo_pesado.wav;1,0;3D;-8,2;Moldar a cabeça do martelo.
+178;Forja e oficina;Ferraduras;WAV/18_Forja/178_Ferraduras.wav;1,05;3D;-10,7;Ajustar ferraduras na bigorna.
+179;Forja e oficina;Barra de ferro;WAV/18_Forja/179_Barra_de_ferro.wav;1,0;3D;-11,1;Repor metal no suporte.
+180;Forja e oficina;Carvão;WAV/18_Forja/180_Carvao.wav;2,0;3D;-8,2;Alimentar o lume da forja.
+181;Cerco e muralhas;Catapulta armada;WAV/19_Cerco/181_Catapulta_armada.wav;2,0;3D;-6,6;Tensionar a catapulta.
+182;Cerco e muralhas;Catapulta disparada;WAV/19_Cerco/182_Catapulta_disparada.wav;1,15;3D;-5,0;Soltar a alavanca.
+183;Cerco e muralhas;Balista;WAV/19_Cerco/183_Balista.wav;1,2;3D;-5,0;Disparar uma seta pesada.
+184;Cerco e muralhas;Pedra no ar;WAV/19_Cerco/184_Pedra_no_ar.wav;1,95;3D;-5,0;Passagem do projétil pesado.
+185;Cerco e muralhas;Aríete;WAV/19_Cerco/185_Ariete.wav;1,3;3D;-8,2;Golpe de aríete.
+186;Cerco e muralhas;Brecha;WAV/19_Cerco/186_Brecha.wav;1,85;3D;-7,6;Rutura da primeira defesa.
+187;Cerco e muralhas;Portão aberto;WAV/19_Cerco/187_Portao_aberto.wav;1,95;3D;-6,7;Soltar o portão da muralha.
+188;Cerco e muralhas;Portão fechado;WAV/19_Cerco/188_Portao_fechado.wav;1,85;3D;-6,2;Bloquear a entrada da vila.
+189;Cerco e muralhas;Levantar grade;WAV/19_Cerco/189_Levantar_grade.wav;1,5;3D;-5,0;Abrir a entrada fortificada.
+190;Cerco e muralhas;Baixar grade;WAV/19_Cerco/190_Baixar_grade.wav;1,25;3D;-5,2;Fechar a passagem inimiga.
+191;Cerco e muralhas;Trancar;WAV/19_Cerco/191_Trancar.wav;1,0;3D;-5,0;Prender a tranca no portão.
+192;Cerco e muralhas;Queda da torre;WAV/19_Cerco/192_Queda_da_torre.wav;1,9;3D;-7,5;Desabamento de uma estrutura alta.
+193;Armas e projéteis;Armar besta;WAV/20_Arsenal/193_Armar_besta.wav;1,0;3D;-6,0;Encaixe do mecanismo da besta.
+194;Armas e projéteis;Disparar besta;WAV/20_Arsenal/194_Disparar_besta.wav;1,0;3D;-6,0;Soltar o virote.
+195;Armas e projéteis;Rajada de virotes;WAV/20_Arsenal/195_Rajada_de_virotes.wav;1,7;3D;-6,4;Disparo de várias bestas.
+196;Armas e projéteis;Arremesso de lança;WAV/20_Arsenal/196_Arremesso_de_lanca.wav;1,1;3D;-9,6;Soltar um dardo pesado.
+197;Armas e projéteis;Lança no escudo;WAV/20_Arsenal/197_Lanca_no_escudo.wav;1,0;3D;-6,3;Ponta contra bordo metálico.
+198;Armas e projéteis;Cabo de lança;WAV/20_Arsenal/198_Cabo_de_lanca.wav;1,15;3D;-6,0;Bloqueio com madeira.
+199;Armas e projéteis;Mangual;WAV/20_Arsenal/199_Mangual.wav;1,05;3D;-6,0;Rodar a corrente da arma.
+200;Armas e projéteis;Maça;WAV/20_Arsenal/200_Maca.wav;1,0;3D;-8,4;Acerto no elmo.
+201;Armas e projéteis;Machado de guerra;WAV/20_Arsenal/201_Machado_de_guerra.wav;1,0;3D;-7,5;Golpe no escudo de tábuas.
+202;Armas e projéteis;Choque de escudos;WAV/20_Arsenal/202_Choque_de_escudos.wav;1,0;3D;-7,5;Primeiro contacto das linhas.
+203;Armas e projéteis;Adaga;WAV/20_Arsenal/203_Adaga.wav;1,0;3D;-8,6;Ataque a curta distância.
+204;Armas e projéteis;Lâmina desviada;WAV/20_Arsenal/204_Lamina_desviada.wav;1,0;3D;-7,8;Aparar com a guarda da espada.
+205;Armas e projéteis;Arco em tensão;WAV/20_Arsenal/205_Arco_em_tensao.wav;1,45;3D;-6,0;Preparar a flecha.
+206;Armas e projéteis;Dardo no chão;WAV/20_Arsenal/206_Dardo_no_chao.wav;1,0;3D;-6,0;O disparo falhou o alvo.
+207;Runas e magia;Turbilhão;WAV/21_Runas/207_Turbilhao.wav;1,6;3D;-9,4;Redemoinho que empurra tropas.
+208;Runas e magia;Veneno;WAV/21_Runas/208_Veneno.wav;1,05;3D;-6,2;Criar uma poça nociva.
+209;Runas e magia;Lodo vivo;WAV/21_Runas/209_Lodo_vivo.wav;1,9;3D;-6,9;Surgimento de uma criatura do pântano.
+210;Runas e magia;Vento gelado;WAV/21_Runas/210_Vento_gelado.wav;1,8;3D;-6,8;Congelar uma área.
+211;Runas e magia;Bênção;WAV/21_Runas/211_Bencao.wav;1,55;3D;-9,0;Reforçar aliados.
+212;Runas e magia;Estilhaçar barreira;WAV/21_Runas/212_Estilhacar_barreira.wav;1,55;3D;-6,9;Esgotar a proteção de um escudo.
+213;Runas e magia;Runa ativa;WAV/21_Runas/213_Runa_ativa.wav;2,0;3D;-11,6;Ativar uma inscrição.
+214;Runas e magia;Artefacto desperto;WAV/21_Runas/214_Artefacto_desperto.wav;2,0;3D;-6,8;Ligar um mecanismo antigo.
+215;Runas e magia;Portal aberto;WAV/21_Runas/215_Portal_aberto.wav;2,0;3D;-8,0;Abrir um portal de viagem.
+216;Runas e magia;Aura sombria;WAV/21_Runas/216_Aura_sombria.wav;1,9;3D;-7,6;Aplicar uma aura de fraqueza.
+217;Runas e magia;Raízes;WAV/21_Runas/217_Raizes.wav;1,8;3D;-7,7;Imobilizar tropas em terreno natural.
+218;Runas e magia;Purificação;WAV/21_Runas/218_Purificacao.wav;2,0;3D;-9,3;Remover uma maldição.
+219;Aldeia e floresta;Capoeira;WAV/22_Aldeia/219_Capoeira.wav;1,5;3D;-11,5;Movimento junto às aves.
+220;Aldeia e floresta;Ovelha;WAV/22_Aldeia/220_Ovelha.wav;1,5;3D;-16,0;Ovelha no pasto.
+221;Aldeia e floresta;Cão de guarda;WAV/22_Aldeia/221_Cao_de_guarda.wav;2,0;3D;-10,6;Reação próxima do canil.
+222;Aldeia e floresta;Cão distante;WAV/22_Aldeia/222_Cao_distante.wav;1,0;3D;-13,0;Resposta nos limites da aldeia.
+223;Aldeia e floresta;Corvos;WAV/22_Aldeia/223_Corvos.wav;1,85;3D;-16,2;Árvores junto ao campo de batalha.
+224;Aldeia e floresta;Bando a levantar voo;WAV/22_Aldeia/224_Bando_a_levantar_voo.wav;1,9;3D;-9,0;Unidades perturbam aves próximas.
+225;Aldeia e floresta;Pombo;WAV/22_Aldeia/225_Pombo.wav;1,3;3D;-14,6;Junto ao pombal.
+226;Aldeia e floresta;Pássaro;WAV/22_Aldeia/226_Passaro.wav;1,4;3D;-14,0;Margem de uma clareira.
+227;Aldeia e floresta;Pica-pau;WAV/22_Aldeia/227_Pica_pau.wav;1,7;3D;-9,0;Árvore isolada na floresta.
+228;Aldeia e floresta;Arbusto;WAV/22_Aldeia/228_Arbusto.wav;1,4;3D;-9,0;Passagem de um batedor entre ramos.
+229;Porto e rio;Remo;WAV/23_Porto/229_Remo.wav;1,0;3D;-8,0;Primeira remada após uma ordem.
+230;Porto e rio;Corda de amarração;WAV/23_Porto/230_Corda_de_amarracao.wav;1,4;3D;-8,0;Largar amarras.
+231;Porto e rio;Âncora;WAV/23_Porto/231_Ancora.wav;1,1;3D;-8,0;Lançar a âncora ao mar.
+232;Porto e rio;Casco no cais;WAV/23_Porto/232_Casco_no_cais.wav;1,6;3D;-8,0;Embarcação encosta à ponte.
+233;Porto e rio;Içar vela;WAV/23_Porto/233_Icar_vela.wav;2,0;3D;-9,7;Abrir a vela ao vento.
+234;Porto e rio;Pequena onda;WAV/23_Porto/234_Pequena_onda.wav;1,6;3D;-8,8;Água contra a doca.
+235;Porto e rio;Pesca;WAV/23_Porto/235_Pesca.wav;2,0;3D;-8,0;Recolher a rede do rio.
+236;Porto e rio;Desembarque;WAV/23_Porto/236_Desembarque.wav;1,85;3D;-8,0;Primeiros soldados em terra.
+237;Movimento de tropas;Botas pesadas;WAV/24_Infantaria/237_Botas_pesadas.wav;1,1;3D;-7,0;Dois passos em piso duro.
+238;Movimento de tropas;Armadura em marcha;WAV/24_Infantaria/238_Armadura_em_marcha.wav;1,0;3D;-7,6;Passagem de um guarda.
+239;Movimento de tropas;Corrida leve;WAV/24_Infantaria/239_Corrida_leve.wav;1,25;3D;-7,0;Corrida de um batedor.
+240;Movimento de tropas;Marcha cerrada;WAV/24_Infantaria/240_Marcha_cerrada.wav;1,35;3D;-7,1;Passagem de uma formação.
+241;Movimento de tropas;Mudança de direção;WAV/24_Infantaria/241_Mudanca_de_direcao.wav;1,25;3D;-8,4;Girar com o equipamento.
+242;Movimento de tropas;Aterrar;WAV/24_Infantaria/242_Aterrar.wav;1,0;3D;-9,1;Soldado salta para o chão.
+243;Movimento de tropas;Travessia a pé;WAV/24_Infantaria/243_Travessia_a_pe.wav;1,75;3D;-7,0;Soldados cruzam um riacho.
+244;Movimento de tropas;Passo furtivo;WAV/24_Infantaria/244_Passo_furtivo.wav;1,8;3D;-7,0;Infiltração junto ao bosque.
+245;Comandos e avisos;Reforços;WAV/25_Sinais/245_Reforcos.wav;1,0;2D;-6,0;Chegada de forças amigas.
+246;Comandos e avisos;Recuar;WAV/25_Sinais/246_Recuar.wav;1,4;2D;-8,3;Ordem de abandonar a frente.
+247;Comandos e avisos;Ponto de reunião;WAV/25_Sinais/247_Ponto_de_reuniao.wav;1,0;2D;-6,0;Definir local de encontro.
+248;Comandos e avisos;Patrulhar;WAV/25_Sinais/248_Patrulhar.wav;1,0;2D;-6,0;Definir percurso circular.
+249;Comandos e avisos;Manter posição;WAV/25_Sinais/249_Manter_posicao.wav;1,0;2D;-6,0;Fixar a formação.
+250;Comandos e avisos;Cancelar treino;WAV/25_Sinais/250_Cancelar_treino.wav;1,0;2D;-6,0;Remover elemento da fila.
+251;Comandos e avisos;Alerta de cerco;WAV/25_Sinais/251_Alerta_de_cerco.wav;1,55;2D;-7,6;Máquina inimiga avistada.
+252;Comandos e avisos;Muralha em perigo;WAV/25_Sinais/252_Muralha_em_perigo.wav;1,95;2D;-9,6;Muralha prestes a ceder.
+253;Comércio e recursos;Pagamento;WAV/26_Mercado/253_Pagamento.wav;1,95;2D;-9,2;Transferência de ouro.
+254;Comércio e recursos;Bolsa de moedas;WAV/26_Mercado/254_Bolsa_de_moedas.wav;1,1;2D;-8,0;Recolha de um pequeno tesouro.
+255;Comércio e recursos;Caixa de mercadoria;WAV/26_Mercado/255_Caixa_de_mercadoria.wav;1,0;2D;-8,0;Entrega de materiais.
+256;Comércio e recursos;Caravana;WAV/26_Mercado/256_Caravana.wav;2,0;2D;-8,0;Chegada de uma carroça.
+257;Comércio e recursos;Livro de contas;WAV/26_Mercado/257_Livro_de_contas.wav;1,85;2D;-8,0;Abrir a gestão económica.
+258;Comércio e recursos;Desbloquear;WAV/26_Mercado/258_Desbloquear.wav;1,0;2D;-8,0;Aceder a uma nova opção.
+259;Comércio e recursos;Reserva cheia;WAV/26_Mercado/259_Reserva_cheia.wav;1,05;2D;-8,0;Capacidade de armazenamento atingida.
+260;Comércio e recursos;Acordo comercial;WAV/26_Mercado/260_Acordo_comercial.wav;2,0;2D;-10,7;Aceitar uma troca.

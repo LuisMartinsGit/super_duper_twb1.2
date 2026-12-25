@@ -1322,11 +1322,21 @@ gate, same mechanism as King Lexor (live unit or queued order both count).
 - Feedback VFX: automated buildings carry a golden rising-spark aura for the
   boost; a larger golden burst plays at the building when the ability lands.
 
-Visual identity (2026-08-02): a **legless floating automaton** hovering on a
-**forcefield disc** tinted the owning player's colour, with a low synthesized
-hum. The open-frame torso is **full of cogwheels** (spinning constantly), it
-has **four articulated arms**, and at its centre floats a **shining crystal in
-the player's colour**, pulsing with its machinery.
+Visual identity (2026-12-24): an **open book of accounts on five long spider
+legs**, twice as tall as a Spearman: brass over midnight enamel, dark pages with
+cyan holographic runes above them, two arms, cogwheels and a counter. A **large
+shining crystal in the player's colour** powers it and feeds the neon lines that
+run down to its shins. Its motion is code, not clips (`LedgerRig`): the feet stay
+planted and only the upper body turns. It works a holographic screen while it
+casts Automate Facility and folds its covers round the crystal under Iron Frame
+(`LedgerHero`). When it dies it shuts down, then falls apart (`LedgerDisassembly`).
+
+Its body counts (2026-12-24): the collision radius on its unit SO reaches out to
+its legs. Units on the move walk round it
+([Navigation_And_Formations.md §1](Navigation_And_Formations.md)), enemies fight it
+from outside its legs, and it strikes from its own edge
+([Stances.md](Stances.md), *Attack reach*). It is a machine: wounded or destroyed, it
+leaves no blood.
 
 ### King Lexor
 
@@ -1402,36 +1412,64 @@ lists for the Garrison only. Every value is on the unit and tech SOs.
   (`ActionIcons`, rendered by `UnitGearIcons`). A building's menu uses the
   builder's grid.
 
-### The infantry's look (2026-11-25)
+### The soldiers' look (2026-12-25)
+
+Developer: "Take this approach and do the Alanthor garrison and archery range
+units" - the Ledger's approach, step by step with his word on each step. The
+Spearman, the Swordsman, the Archer, the Crossbowman and the Longbowman have
+models, textures and animations of their own. They replace the kit mixes of
+2026-11-25.
+
+- **One idea for all five: a big brass arm works the weapon**, driven by a
+  crystal tank on his back. Level 1 is a sprung brace of leather, level 2 a
+  brass forearm and hand, level 3 the whole arm with its tank. A new level or
+  weapon still arrives through the dissolve.
+- **The player's colour is his cloth**: coat, cape and crest, the Archer's cap
+  and the face of the Spearman's shield. Brass, steel and leather are the same
+  for everyone.
+- **Each has an outline of his own**:
+
+| | Known by | Levels |
+|---|---|---|
+| Spearman | the tall shield, the longest pole | 1 a plank shield, a plain cap; 2 a crest, a gear for a shield boss; 3 the gear's middle glows |
+| Swordsman | a closed helmet, a half-cape, a small round shield | from level 2; 3 the brass shoulder, greaves, a longer cape |
+| Archer | a cap over a visor with two round lenses | only the arm changes |
+| Crossbowman | a wide-brimmed hat, a short cape, a winding wheel on the arm | from level 2; 3 the brass shoulder, greaves |
+| Longbowman | bare head, a bow taller than he is, his stakes on his back | level 3 only |
+
+- **The Swordsman's half-cape flies only when he runs**, as the Scout's scarf.
+- **Every weapon tier has its own shape**: wood, knapped stone, forged iron,
+  grown veilstone. Spear and sword follow the Garrison's weapon techs. The
+  Archer's bow follows the bow techs (plain, recurve, compound). The arrows of
+  all three, and the crossbow itself, follow the arrow techs.
+- **The string lets go when the arrow appears.** `UnitShotClip.releaseSeconds`
+  on the prefab says when his Attack clip looses; `UnitAnimationSync` starts the
+  clip that much before the shot is due. A Charged Shot that is being held back
+  shows as a held aim (state `Hold`).
+- **How it is built**: models, textures and clips are made outside Unity and lie
+  in each unit's `Art/` folder, the shared weapons and textures in
+  `Buildings/Art/Soldiers/`. *Waning Border > Art > Units > Author Alanthor
+  Soldiers* (`AlanthorSoldierAuthor.cs`) writes the materials, controllers and
+  prefabs from them, *Render Alanthor Soldier Icons* the pictures on the
+  buttons, *Check Alanthor Soldiers* poses and measures them.
+
+### The kit's infantry (2026-11-25)
 
 Developer: mix items from all kits (Roman, samurai, knight) into something
-unique; levels and weapon tiers must show; the gold shines as on buildings.
+unique; the gold shines as on buildings. Since 2026-12-25 this is the look of
+the **Militia** (peasant, straw hat) and, below, of the sect units, the heroes
+and the mounted units.
 
-- **Body, helmet and shield change at every Garrison level**, each through the
-  dissolve. Level 1 carries no gold, level 2 brass, level 3 gold that glows.
-
-| | Spearman (scutum) | Swordsman (cape) |
-|---|---|---|
-| Age 0 | Militia: peasant, straw hat | - |
-| 1 | ashigaru cuirass, Roman helmet, shoulders and sandals, wooden scutum | knight's coat and helmet, ashigaru sleeves, Roman sandals, round shield |
-| 2 | laced samurai plate, Roman shoulders, knight's boots, kabuto with a Roman crest, white wings | knight's coat under samurai shoulders, sleeves and greaves, moon kabuto, lion shield |
-| 3 | gold-chested samurai, gilded Roman shoulders, horned kabuto with the transverse crest, gold wings | samurai plate over the knight's skirt, mask, mane, gold-rimmed knight's shield |
-
-- **Weapon tiers**: none, stone (dark), iron (cross spear / katana), veilstone
-  (cyan blade), shard (bright blade: naginata / twin-bladed sword).
+- **Weapon tiers**: stone is dark, iron bright, veilstone a cyan blade, shard a
+  brighter one.
 - **How it is built**: `InfantryKit.cs` fuses kit parts onto the Roman soldier's
   skeleton and repaints them into one palette (`Barracks/Units/Art/Infantry.mat`)
   whose cells are gold, steel, player cloth, glow or matte. Change a recipe
   there, then *Waning Border > Art > Units > Author Garrison Infantry* and
   *Render Unit and Weapon Icons*. The prefabs do not need the Synty materials.
 
-### The archers', sect units' and heroes' look (2026-11-25)
+### The sect units', heroes' and riders' look (2026-11-25)
 
-- **Archer**: a body and headgear per Archery Range level (kimono; ashigaru
-  cuirass and jingasa; laced plate, gilt jingasa), a bow per bow tech, arrows in
-  the quiver per arrow tech. **Crossbowman** (levels 2 and 3): the crossbow and
-  bolts follow the arrow tech. **Longbowman**: a Yumi archer, one look; the
-  arrows follow the arrow tech.
 - **Sect units and heroes are elite**: full gold, ONE look each, drawn
   `eliteScale` larger (`UnitWorldScale.asset`; every hero and every sect unit,
   any culture, the Ledger included). Only their weapon changes, with the
@@ -1457,8 +1495,9 @@ unique; levels and weapon tiers must show; the gold shines as on buildings.
   Catapult's arm (Torsion Arms), ingots on the Trebuchet's weight (Counterweight
   Tuning). The wall Ballista shows the plating only.
 - Veilstone and shard weapons are emissive (palette roles `Veil`, `Shard`).
-- Code: `ArcheryKit.cs`, `EliteKit.cs` beside `InfantryKit.cs`; any *Author ...*
-  menu item writes all of them, because they share one palette.
+- Code: `EliteKit.cs`, `CavalryKit.cs` and `ArcheryKit.cs` (the bows and crossbows
+  they still use) beside `InfantryKit.cs`; any *Author ...* menu item of the kit
+  writes all of them, because they share one palette.
 
 ## Remaining open questions
 

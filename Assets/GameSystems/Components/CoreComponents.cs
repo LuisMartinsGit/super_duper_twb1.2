@@ -163,6 +163,18 @@ public struct Radius : IComponentData
 }
 
 /// <summary>
+/// A unit too large to walk through: the Ledger on its five legs. Its size is its
+/// <see cref="Radius"/>. Others walk round it (SteeringSystem), and it strikes from
+/// the edge of its body, so that it reaches whoever can reach it
+/// (MeleeCombatSystem.Reach). A unit without this tag is walked through and strikes
+/// from its centre, however wide it is.
+/// </summary>
+public struct SolidBodyTag : IComponentData { }
+
+/// <summary>Nothing to bleed: it leaves no blood on the ground, wounded or destroyed.</summary>
+public struct BloodlessTag : IComponentData { }
+
+/// <summary>
 /// Vision range for fog of war and target acquisition.
 /// </summary>
 public struct LineOfSight : IComponentData

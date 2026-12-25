@@ -25,8 +25,18 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
         const int Size = 256;
 
         [MenuItem("Waning Border/Art/Render Building Icons")]
-        public static void RenderAll()
+        public static void RenderAll() => RenderAll(false);
+
+        /// <summary>Only the painted buildings' (Art_Direction.md § 6.8):
+        /// every other icon stays as it is.</summary>
+        [MenuItem("Waning Border/Art/Painted Buildings/4 Draw Their Icons")]
+        public static void RenderPainted() => RenderAll(true);
+
+        static bool _paintedOnly;
+
+        static void RenderAll(bool paintedOnly)
         {
+            _paintedOnly = paintedOnly;
             Directory.CreateDirectory(OutDir);
             var log = new StringBuilder();
             int ok = 0, skipped = 0;
@@ -37,6 +47,8 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 var so = AssetDatabase.LoadAssetAtPath<TheWaningBorder.Data.BuildingDefSO>(AssetDatabase.GUIDToAssetPath(guid));
                 if (so == null || string.IsNullOrEmpty(so.id)) continue;
                 if (so.prefab == null) { skipped++; log.AppendLine($"skip {so.id}: no prefab"); continue; }
+                // A wall piece's base icon is its stone look (RenderWallPieces).
+                if (paintedOnly && System.Array.Exists(WallIds, w => w.id == so.id)) continue;
                 if (Render(so.prefab, so.id, log)) { ok++; written.Add(so.id); }
             }
             foreach (var guid in AssetDatabase.FindAssets("t:BuildingLevelDefSO"))
@@ -72,7 +84,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 if (dirty) imp.SaveAndReimport();
             }
             log.AppendLine($"-- {ok} icons written, {skipped} skipped -> {OutDir}");
-            File.WriteAllText(Path.Combine(OutDir, "..", "building-icons.txt"), log.ToString());
+            File.WriteAllText(paintedOnly ? "Temp/painted-icons.txt" : Path.Combine(OutDir, "..", "building-icons.txt"), log.ToString());
             Debug.Log("[BuildingIconRenderer]\n" + log);
         }
 
@@ -126,6 +138,12 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
 
         static bool Render(GameObject prefab, string name, StringBuilder log)
         {
+            // A painted building has its front on its other side, and goes on
+            // under the ground.
+            if (prefab.GetComponent<TheWaningBorder.Rendering.PaintedBuilding>() != null)
+                return PaintedBuildingIcons.Draw(prefab, $"{OutDir}/{name}.png", log);
+            if (_paintedOnly) return false;
+
             var created = new List<GameObject>();
             var stage = new Vector3(0f, -4500f, 0f);
             try

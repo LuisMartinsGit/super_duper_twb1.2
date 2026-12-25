@@ -140,7 +140,11 @@ namespace TheWaningBorder.UI.Ingame
             TheWaningBorder.Core.Commands.Issuing.SelectionOrders.IssueMoveToOwnedUnits(
                 world.EntityManager,
                 TheWaningBorder.Input.SelectionSystem.CurrentSelection,
-                new float3(wx, TerrainUtility.GetHeight(wx, wz), wz),
+                // Seen from above, the point clicked is on the deck where an overpass
+                // crosses: that height tells the route which level was meant.
+                new float3(wx, BridgeSurface.HasOverpass
+                    ? TerrainUtility.GetSurfaceHeight(wx, wz, float.MaxValue)
+                    : TerrainUtility.GetHeight(wx, wz), wz),
                 GameSettings.LocalPlayerFaction,
                 TheWaningBorder.Input.FormationInput.CurrentShape);
         }

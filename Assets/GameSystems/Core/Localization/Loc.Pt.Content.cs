@@ -247,7 +247,7 @@ namespace TheWaningBorder.Core.Localization
             t["Deposit all the {0} that fits ({1})"] = "Depositar todo o {0} que cabe ({1})";
             t["Desert Cloaks"] = "Mantos do Deserto";
             t["Draught Furnaces"] = "Fornos de Tiragem";
-            t["Drawing blood pays points: every kill and every sacrifice, more at the Blood Altar. {0}/{1} toward the next Religion Point."] = "Derramar sangue paga pontos: cada morte e cada sacrifício, mais no Altar de Sangue. {0}/{1} até ao próximo Ponto de Religião.";
+            t["Drawing blood pays points: every kill and every slave sacrificed. {0}/{1} toward the next Religion Point."] = "Derramar sangue paga pontos: cada morte e cada escravo sacrificado. {0}/{1} até ao próximo Ponto de Religião.";
             t["Drawn hub to hub like the palisade but far tougher, and your troops can walk it. Battlements and Shielded Ramparts raise every wall you own; sections become gates, towers and emplacements."] = "Traça-se de pilar a pilar como a paliçada, mas é muito mais resistente e as tuas tropas podem percorrê-la. Ameias e Muralhas Blindadas melhoram todas as tuas muralhas; as secções tornam-se portões, torres e posições.";
             t["Drawn hub to hub; you pay per hub and per 3 m section. Sections can become gates. Only siege engines can break it."] = "Traça-se de pilar a pilar; pagas por pilar e por cada secção de 3 m. As secções podem tornar-se portões. Só os engenhos de cerco a conseguem derrubar.";
             t["Dune Guard"] = "Guarda das Dunas";

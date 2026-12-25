@@ -45,6 +45,7 @@ public class PlanningModeOverlay : MonoBehaviour
     public static void Toggle()
     {
         _isActive = !_isActive;
+        TheWaningBorder.Audio.GameSounds.Play(_isActive ? TheWaningBorder.Audio.Sfx.UiOpen : TheWaningBorder.Audio.Sfx.UiCancel);
         if (!_isActive)
             _plans.Clear();
     }

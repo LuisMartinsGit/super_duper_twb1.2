@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac00798f73eb8bf439ba855efbfa35f8, type: 3}
+  m_Name: Forest Rain
+  m_EditorClassIdentifier: 
+  supplies:
+    paint: {fileID: 2800000, guid: 4752a830619ffb31410eefbe639317f2, type: 3}
+    arrival: {fileID: 2800000, guid: d048d53560a9ea412edb8109c9fe11cc, type: 3}
+  iron:
+    paint: {fileID: 2800000, guid: fa7db2e3fb4a56d08c19ccf74eab7b6e, type: 3}
+    arrival: {fileID: 2800000, guid: c96f7ccf4250284a2fafe1495dd129ca, type: 3}
+  veilstone:
+    paint: {fileID: 2800000, guid: 9399027a9aeed3c584ba8cc346d411f1, type: 3}
+    arrival: {fileID: 2800000, guid: 7f38ae3f8462792d7fa9302730813dd9, type: 3}
+  bed:
+    paint: {fileID: 2800000, guid: 7c4bbce3dfcc6c133b153143941f38be, type: 3}
+    arrival: {fileID: 2800000, guid: 1f13109e25ed83fbb1fc42f5a7fd32e7, type: 3}
+  pile: 0
+  bounce: {x: 0.62, y: 0.66, z: 0.72}

@@ -1,5 +1,5 @@
 // TerrainOverlayMaterialBinder.cs
-// Restores the ORIGINAL curse/blood/territory ground renderer (2026-08-03):
+// Restores the ORIGINAL blood/territory ground renderer (2026-08-03):
 // the per-pixel TWB/Terrain/Lit overlay stack (TWBTerrainOverlays.hlsl fed
 // by InfluenceMaskTexture's world-space masks — SC2-creep-style noise-eroded
 // fronts, no alphamap writes, no ticks, no flicker).
@@ -10,8 +10,8 @@
 // gives it MapMagic's own material, so the overlay shader never ran and the
 // ground fell back to the row-amortized splat painter (visible flicker).
 // This binder closes that gap: it assigns the TWBTerrain material
-// (Resources/TWBTerrain.mat — curse rock + purple tint, blood, slate,
-// all wired) as every active terrain's materialTemplate, and
+// (Resources/TWBTerrain.mat — blood, slate, all wired) as every active
+// terrain's materialTemplate, and
 // keeps re-asserting it in case MapMagic regenerates or swaps materials.
 //
 // The shader is a faithful copy of URP Terrain/Lit, so the terrain's own
@@ -21,7 +21,8 @@
 // copied onto the terrain here — at load, and every frame in the Editor so a
 // tweak shows live:
 //   Resources/Blood.mat  (TWB/Terrain/Blood Look)  — blood on the ground
-//   Resources/Curse.mat  (TWB/Terrain/Curse Look)  — cursed ground
+// (Resources/Curse.mat is not the terrain's alone: ground, water, rock and
+// crystal all wear it, so CurseField publishes it to every shader, 2026-12-24.)
 // Every property of a look material is copied by name, so adding one to its
 // shader (and to TWBTerrainLit's) needs no code. The terrain uses a runtime
 // COPY of TWBTerrain.mat, so no asset is written in Play mode.
@@ -38,10 +39,10 @@ namespace TheWaningBorder.Influence
         private const float CheckInterval = 1f;
 
         private Material _material;   // runtime copy of Resources/TWBTerrain
-        private Material[] _looks;    // Resources/Blood, Resources/Curse
+        private Material[] _looks;    // Resources/Blood
         private float _nextCheck;
 
-        private static readonly string[] LookMaterials = { "Blood", "Curse" };
+        private static readonly string[] LookMaterials = { "Blood" };
 
         // ─── Auto-mount on gameplay scenes ────────────────────────────────
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -70,11 +71,10 @@ namespace TheWaningBorder.Influence
             if (template == null)
             {
                 Debug.LogWarning("[TerrainOverlayMaterialBinder] Resources/TWBTerrain.mat missing — " +
-                                 "ground overlays (curse/blood/territory) will not render.");
+                                 "ground overlays (blood/territory) and the curse's shell will not render.");
                 return;
             }
             _material = new Material(template) { name = "TWBTerrain (runtime)" };
-            Current = _material;
 
             _looks = new Material[LookMaterials.Length];
             for (int i = 0; i < LookMaterials.Length; i++)
@@ -89,13 +89,8 @@ namespace TheWaningBorder.Influence
 
         private void OnDestroy()
         {
-            if (Current == _material) Current = null;
             if (_material != null) Destroy(_material);
         }
-
-        /// <summary>The terrain material in use this match (the runtime copy),
-        /// or null. Read by CurseShelfRenderer for the shared edge noise.</summary>
-        public static Material Current { get; private set; }
 
         /// <summary>Copy every property of each look material onto the terrain.</summary>
         private void ApplyLooks()
@@ -107,9 +102,9 @@ namespace TheWaningBorder.Influence
         /// <summary>
         /// Copy every property <paramref name="from"/>'s shader declares onto
         /// <paramref name="to"/>, by name — the ones <paramref name="to"/>
-        /// has. Shared with CurseShelfRenderer.
+        /// has.
         /// </summary>
-        public static void CopyProperties(Material from, Material to)
+        private static void CopyProperties(Material from, Material to)
         {
             if (from == null || to == null) return;
             var shader = from.shader;
@@ -138,7 +133,7 @@ namespace TheWaningBorder.Influence
         {
             if (_material == null) return;
 #if UNITY_EDITOR
-            ApplyLooks();   // live: tweak Blood.mat / Curse.mat in Play mode and see it
+            ApplyLooks();   // live: tweak Blood.mat in Play mode and see it
 #endif
             if (Time.time < _nextCheck) return;
             _nextCheck = Time.time + CheckInterval;

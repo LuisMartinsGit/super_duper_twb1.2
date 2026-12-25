@@ -67,14 +67,6 @@ Shader "TWB/Terrain/Blood Look"
                 float _PreviewSize;
             CBUFFER_END
 
-            // The shared code also carries the curse look; it is not drawn
-            // here, but its inputs must exist for it to compile.
-            TEXTURE2D(_CurseAlbedo); SAMPLER(sampler_CurseAlbedo);
-            TEXTURE2D(_CurseNormal); TEXTURE2D(_CurseHeight);
-            TEXTURE2D(_CurseRoughness); TEXTURE2D(_CurseOcclusion);
-            half4 _CurseTint, _CurseTint2;
-            float _CurseTiling, _CurseHeightScale, _CurseNormalStrength, _CurseSmoothness,
-                  _CurseMetallic, _CurseJaggedness, _CurseSparkleScale;
             static const float _OverlayNoiseScale = 0.15;
 
             #include "TWBGroundLooks.hlsl"

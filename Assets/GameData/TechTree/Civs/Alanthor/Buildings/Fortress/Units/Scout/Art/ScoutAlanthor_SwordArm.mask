@@ -1,0 +1,155 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ScoutAlanthor_SwordArm
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+  m_Elements:
+  - m_Path: 
+    m_Weight: 0
+  - m_Path: Scout
+    m_Weight: 0
+  - m_Path: Scout/root
+    m_Weight: 0
+  - m_Path: Scout/root/hips
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/clav.L
+    m_Weight: 1
+  - m_Path: Scout/root/hips/spine/chest/clav.L/upper.L
+    m_Weight: 1
+  - m_Path: Scout/root/hips/spine/chest/clav.L/upper.L/fore.L
+    m_Weight: 1
+  - m_Path: Scout/root/hips/spine/chest/clav.L/upper.L/fore.L/hand.L
+    m_Weight: 1
+  - m_Path: Scout/root/hips/spine/chest/clav.L/upper.L/fore.L/hand.L/sword
+    m_Weight: 1
+  - m_Path: Scout/root/hips/spine/chest/clav.L/upper.L/fore.L/twist.L
+    m_Weight: 1
+  - m_Path: Scout/root/hips/spine/chest/clav.R
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/clav.R/upper.R
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/clav.R/upper.R/fore.R
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/clav.R/upper.R/fore.R/hand.R
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/clav.R/upper.R/fore.R/hand.R/light
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/clav.R/upper.R/fore.R/hand.R/light/lamp
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/clav.R/upper.R/fore.R/twist.R
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/neck
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/neck/head
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/neck/head/pony.0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/neck/head/pony.0/pony.1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfA.0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfA.0/scarfA.1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfA.0/scarfA.1/scarfA.2
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfA.0/scarfA.1/scarfA.2/scarfA.3
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfA.0/scarfA.1/scarfA.2/scarfA.3/scarfA.4
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfA.0/scarfA.1/scarfA.2/scarfA.3/scarfA.4/scarfA.5
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfB.0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfB.0/scarfB.1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfB.0/scarfB.1/scarfB.2
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfB.0/scarfB.1/scarfB.2/scarfB.3
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scarfB.0/scarfB.1/scarfB.2/scarfB.3/scarfB.4
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scope
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scope/orbit
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeA.0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeA.0/scopeA.1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeA.0/scopeA.1/scopeA.2
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeA.0/scopeA.1/scopeA.2/scopeA.3
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeA.0/scopeA.1/scopeA.2/scopeA.3/scopeA.4
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeA.0/scopeA.1/scopeA.2/scopeA.3/scopeA.4/scopeA.5
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeB.0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeB.0/scopeB.1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeB.0/scopeB.1/scopeB.2
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeB.0/scopeB.1/scopeB.2/scopeB.3
+    m_Weight: 0
+  - m_Path: Scout/root/hips/spine/chest/scopeB.0/scopeB.1/scopeB.2/scopeB.3/scopeB.4
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailL.a0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailL.a0/tailL.a1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailL.a0/tailL.a1/tailL.a2
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailL.b0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailL.b0/tailL.b1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailL.b0/tailL.b1/tailL.b2
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailR.a0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailR.a0/tailR.a1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailR.a0/tailR.a1/tailR.a2
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailR.b0
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailR.b0/tailR.b1
+    m_Weight: 0
+  - m_Path: Scout/root/hips/tailR.b0/tailR.b1/tailR.b2
+    m_Weight: 0
+  - m_Path: Scout/root/hips/thigh.L
+    m_Weight: 0
+  - m_Path: Scout/root/hips/thigh.L/shin.L
+    m_Weight: 0
+  - m_Path: Scout/root/hips/thigh.L/shin.L/foot.L
+    m_Weight: 0
+  - m_Path: Scout/root/hips/thigh.L/shin.L/foot.L/toe.L
+    m_Weight: 0
+  - m_Path: Scout/root/hips/thigh.R
+    m_Weight: 0
+  - m_Path: Scout/root/hips/thigh.R/shin.R
+    m_Weight: 0
+  - m_Path: Scout/root/hips/thigh.R/shin.R/foot.R
+    m_Weight: 0
+  - m_Path: Scout/root/hips/thigh.R/shin.R/foot.R/toe.R
+    m_Weight: 0
+  - m_Path: Scout_Body
+    m_Weight: 0
+  - m_Path: Scout_Hand
+    m_Weight: 0
+  - m_Path: Scout_Scarf
+    m_Weight: 0
+  - m_Path: Scout_Sword
+    m_Weight: 0
+  - m_Path: Scout_Telescope
+    m_Weight: 0

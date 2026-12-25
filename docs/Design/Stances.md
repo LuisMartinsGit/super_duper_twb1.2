@@ -44,7 +44,9 @@ the player picks another stance.
   The one exception is the **assist rule** of [§1c](#1c-standing-by-a-struck-neighbour)
   (2026-10-25): an idle Defensive unit standing right next to a friend that
   is being hit goes for that friend's attacker.
-- *Attack reach* is the unit's own: melee `1.5 m` to the target's surface,
+- *Attack reach* is the unit's own: melee `1.5 m` to the target's surface
+  (a solid body, the Ledger, reaches that far from its edge, not its centre:
+  `MeleeCombatSystem.Reach`, 2026-12-24),
   ranged the unit's `MaxRange` (ArcherState). A Defensive unit whose
   attacker steps out of reach lets it go; it never follows. (A ranged unit
   with a minimum range still backs off from a target inside it — that is

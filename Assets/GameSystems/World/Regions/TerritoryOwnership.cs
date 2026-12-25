@@ -454,6 +454,11 @@ namespace TheWaningBorder.World.Regions
                        em, worldX, worldZ, 4f, out _, out var sKind)
                 && sKind == VeilstoneNodeKind.Cursed)
                 return PlacementRefusal.None;
+            // Feraldis mine beside the curse, on ground nobody else holds
+            // (Age_1_Feraldis.md, amendment 2026-12-20).
+            if ((owner == Curse || owner == Natural)
+                && TheWaningBorder.Feraldis.CurseMines.Applies(em, faction, buildingId))
+                return PlacementRefusal.None;
             if (owner == Curse) return PlacementRefusal.HeldByCurse;
             if (owner != Natural) return PlacementRefusal.HeldByRival;
 
@@ -748,6 +753,7 @@ namespace TheWaningBorder.World.Regions
             {
                 string id = MineIds[i];
                 if (!MayBuildMine(em, faction, id)) continue;
+                if (TheWaningBorder.Feraldis.CurseMines.Applies(em, faction, id)) continue;
                 // The Runai Sanctuary is the Runai's only.
                 if (id == "Runai_Sanctuary"
                     && CultureConfig.GetCompletedCulture(em, faction) != Cultures.Runai) continue;
@@ -1057,6 +1063,8 @@ namespace TheWaningBorder.World.Regions
         NeedsTemple,
         /// <summary>A sect building of a sect the faction has not adopted.</summary>
         SectNotAdopted,
+        /// <summary>A Feraldis Veilstone Mine away from cursed veilstone.</summary>
+        NeedsCursedVeilstone,
     }
 
     /// <summary>
@@ -1097,6 +1105,7 @@ namespace TheWaningBorder.World.Regions
                 PlacementRefusal.NotOnTradeRoute  => "Waystations must stand on a trade route, between a depot and a market",
                 PlacementRefusal.NeedsTemple      => "Sect buildings need a standing Temple of Ridan",
                 PlacementRefusal.SectNotAdopted   => "Adopt this sect first",
+                PlacementRefusal.NeedsCursedVeilstone => "Must stand beside cursed veilstone that has no mine yet",
                 _                                 => "Invalid placement",
             };
             return TheWaningBorder.Core.Localization.Loc.T(en);

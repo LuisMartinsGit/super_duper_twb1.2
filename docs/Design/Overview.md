@@ -178,6 +178,9 @@ reads as **neutral**. Rules:
 
 ### Population model (cross-faction summary)
 
+> **2026-12-20:** Feraldis stop at 100 population (Slaves and Thralls); their great units cost none.
+> [Age_1_Feraldis.md](Age_1_Feraldis.md), top block.
+
 The rules; the numbers (pop per House level, pop the capital provides, each
 unit's pop cost) are on the SOs. The game-wide hard cap is
 `FactionPopulation.AbsoluteMax` in code.

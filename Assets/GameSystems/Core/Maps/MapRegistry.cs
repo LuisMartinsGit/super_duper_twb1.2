@@ -126,6 +126,9 @@ namespace TheWaningBorder.Core.Maps
                                // above an escarpment (2026-10-18)
             "TrineHollow",     // 3P, 640 m, three-fold bowl: rim, terraces,
                                // a rich basin (2026-10-18)
+            "Stillspan",       // 4P, 640 m, four plateaus in a sea of mist,
+                               // joined by bridges that cross over and under
+                               // each other (2026-12-25)
             // The v2 maps (2026-11-14): each map's concept on HALF the ground,
             // players closer, redrawn so every territory still holds real
             // buildings (units were halved, the grid and buildings were not).

@@ -46,5 +46,9 @@ namespace TheWaningBorder.AI
         /// economy culture, Runai, when the edition ships it. The economy
         /// personalities sit inside it. docs/Design/Age_1_Runai.md §10.</summary>
         public float runaiBand;
+
+        /// <summary>Off while the AI cannot play the great-unit Feraldis
+        /// (docs/Design/Age_1_Feraldis.md, amendment 2026-12-20).</summary>
+        public bool aiPicksFeraldis;
     }
 }

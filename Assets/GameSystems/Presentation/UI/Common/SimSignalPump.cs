@@ -80,7 +80,7 @@ namespace TheWaningBorder.UI.Common
             while (SimSignals.TryDrainAlert(out var alert))
                 if (!silent) AlertSounds.MapEvent(alert);
             while (SimSignals.TryDrainUnderAttack(out var hit))
-                if (!silent && !GameSettings.IsSpectating) AlertSounds.UnderAttack(hit);
+                if (!silent && !GameSettings.IsSpectating) AlertSounds.UnderAttack(hit.Position, hit.Building);
 
             if (SimSignals.TryDrainMatchEnd(out var end))
                 ShowMatchEnd(end);

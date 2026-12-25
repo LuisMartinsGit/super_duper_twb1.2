@@ -535,6 +535,10 @@ namespace TheWaningBorder.Border
             var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
             if (grid == null || !grid.IsMaskReady) return true;
             var p = new float3(_minX + (x + 0.5f) * CellSize, 0f, _minZ + (y + 0.5f) * CellSize);
+            // A bridge over a chasm is a way across, not ground to curse (maps
+            // with overpasses; elsewhere a deck-only cell reads as it always did).
+            if (TheWaningBorder.World.Terrain.BridgeSurface.HasOverpass
+                && grid.IsBridgeDeckOnly(grid.WorldToCell(p))) return false;
             return grid.GetCell(grid.WorldToCell(p)) != TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked;
         }
 

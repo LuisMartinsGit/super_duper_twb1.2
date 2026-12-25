@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac00798f73eb8bf439ba855efbfa35f8, type: 3}
+  m_Name: Citadel Rain
+  m_EditorClassIdentifier: 
+  supplies:
+    paint: {fileID: 2800000, guid: 23078d02fbee0ebb25012f75662bb2a5, type: 3}
+    arrival: {fileID: 2800000, guid: 817f2279e9122a5b171b3153f54050cc, type: 3}
+  iron:
+    paint: {fileID: 2800000, guid: 2754d348df22e26cfb657a1050a272bc, type: 3}
+    arrival: {fileID: 2800000, guid: cc4d31087f4516f9b0c23ec0f759a284, type: 3}
+  veilstone:
+    paint: {fileID: 2800000, guid: bbe8b6e9457e44287f8d26def3ba9041, type: 3}
+    arrival: {fileID: 2800000, guid: f6b3b3240e6818285ac00be78074df83, type: 3}
+  bed:
+    paint: {fileID: 2800000, guid: df7082eb12748dfa8c3b0a9dc034ffdf, type: 3}
+    arrival: {fileID: 2800000, guid: 3d17352b88f614f8e66e3bb663b9e715, type: 3}
+  pile: 0
+  bounce: {x: 0.62, y: 0.66, z: 0.72}

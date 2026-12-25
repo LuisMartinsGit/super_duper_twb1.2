@@ -42,10 +42,10 @@ namespace TheWaningBorder.Audio
             }
         }
 
-        /// <summary>A hostile hit landed on something of the local player's. The horn
+        /// <summary>A hostile hit landed on something of the local player's. The alarm
         /// repeats slowly while a fight stays in one place, sooner when a new one opens
         /// elsewhere.</summary>
-        public static void UnderAttack(Vector3 at)
+        public static void UnderAttack(Vector3 at, bool building)
         {
             var cfg = Cfg;
             if (cfg == null) return;
@@ -57,7 +57,10 @@ namespace TheWaningBorder.Audio
             if (sameArea && since < cfg.attackRepeatSeconds) return;
             self._lastAttack = Time.unscaledTime;
             self._lastAttackAt = at;
-            self.Play("UnderAttack", cfg.underAttackClip, cfg.underAttackVolume);
+            // The alarm itself is a sound effect (GameSounds.asset): one for the
+            // base, one for troops in the field.
+            Debug.Log(building ? "[Alert] UnderAttack (base)" : "[Alert] UnderAttack (troops)");
+            GameSounds.Play(building ? Sfx.UnderAttackBase : Sfx.UnderAttackTroops);
         }
 
         /// <summary>Something important happened on the map. One event often posts

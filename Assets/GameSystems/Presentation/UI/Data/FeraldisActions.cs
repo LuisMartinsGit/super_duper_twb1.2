@@ -4,6 +4,8 @@
 //
 //   Great Forge  one button per bay (click: next recipe), and Add Bay —
 //                or, with every bay bought, Upgrade Bay (the lowest one)
+//   Ritual buildings  draw the great unit, build its path (2026-12-20)
+//   Blood Pool   its store
 //   War Totem    its tier / blood readout and the four rites
 //
 // Every click is a CommandRouter.IssueFeraldisOrder — the order travels as a
@@ -113,6 +115,131 @@ namespace TheWaningBorder.UI.Data
             return list;
         }
 
+        private const string DrawId = "Ritual_Draw";
+        private const string CancelId = "Ritual_Cancel";
+        private const string PathPrefix = "Ritual_Path_";
+
+        /// <summary>A ritual building's great unit and path add-ons (amendment 2026-12-20), or null.</summary>
+        public static List<ActionButton> RitualButtons(EntityManager em, Entity e)
+        {
+            var d = Rituals.DefOf(em, e);
+            if (d == null || !em.HasComponent<RitualHall>(e) || !Owned(em, e)) return null;
+            var me = GameSettings.LocalPlayerFaction;
+            var s = em.GetComponentData<RitualHall>(e);
+            var unit = TechCatalog.Unit(d.unit);
+            string name = Loc.T(unit.name);
+            var list = new List<ActionButton>();
+            bool fallen = s.Fallen != 0;
+            int need = Rituals.Needed(d, s);
+
+            if (s.Stage != RitualStage.Idle)
+                list.Add(new ActionButton
+                {
+                    Id = CancelId,
+                    Label = s.Stage == RitualStage.Gathering
+                        ? string.Format(Loc.T("Blood {0}/{1}"), s.Given, need)
+                        : string.Format(Loc.T("Rising in {0:0} s"), s.Left),
+                    Tooltip = name + "\n" + (s.Stage == RitualStage.Gathering
+                            ? Loc.T("Blood comes out of your Blood Pools as they fill. Idle slaves walk in by themselves, and slaves or Thralls right-clicked onto this building count too.")
+                            : Loc.T("The ritual is under way."))
+                        + (!fallen ? "\n" + Loc.T("Click: call it off. The price comes back, the dead do not.")
+                            : s.Stage == RitualStage.Gathering ? "\n" + Loc.T("Click: stop calling slaves. Those already given still count.") : ""),
+                    Enabled = !fallen || s.Stage == RitualStage.Gathering, CanAfford = true,
+                });
+            else if (fallen)
+                list.Add(new ActionButton
+                {
+                    Id = DrawId,
+                    Label = string.Format(Loc.T("Revive {0} {1}/{2}"), name, s.Given, need),
+                    Tooltip = string.Format(Loc.T("{0} is dead. {1} blood and {2:0} seconds of ritual bring it back with everything built onto this building. It costs no resources."),
+                            name, need, d.seconds)
+                        + "\n" + string.Format(Loc.T("Your Blood Pools hold {0}."), Rituals.BloodHeld(em, me))
+                        + "\n" + Loc.T("Click: take the blood from your pools and call every idle slave still needed. Or right-click this building with slaves or Thralls."),
+                    Enabled = true, CanAfford = true,
+                });
+            else
+            {
+                bool stands = Rituals.UnitAlive(em, s);
+                var cost = Rituals.DrawCost(d);
+                list.Add(new ActionButton
+                {
+                    Id = DrawId, Cost = cost,
+                    Label = stands ? string.Format(Loc.T("{0} stands"), name)
+                        : string.Format(Loc.T("Draw {0}"), name) + "\n" + string.Format(Loc.T("Blood {0}"), d.slaves),
+                    Tooltip = name + "\n" + Loc.T(unit.description) + "\n"
+                        + string.Format(Loc.T("Costs its price and {0} blood, then {1:0} seconds of ritual. Your Blood Pools hold {2}; what is missing is taken as the pools fill, or from slaves and Thralls sent here. One for each building; if the building falls, it falls too."),
+                            d.slaves, d.seconds, Rituals.BloodHeld(em, me))
+                        + (stands ? "\n" + Loc.T("Its great unit still stands") : ""),
+                    Enabled = !stands, CanAfford = FactionEconomy.CanAfford(em, me, cost),
+                });
+            }
+
+            if (d.borrows) Borrowed(em, e, d, s, list);
+            else
+                for (int i = 0; i < d.paths.Length; i++)
+                {
+                    var p = d.paths[i];
+                    byte id = (byte)(i + 1);
+                    if (s.Path != 0 && s.Path != id || s.RankPath != 0 && s.RankPath != id) continue;
+                    bool building = s.RankPath == id, done = s.Rank >= p.ranks.Length;
+                    var rank = p.ranks[System.Math.Min(s.Rank, p.ranks.Length - 1)];
+                    var cost = Rituals.RankCost(rank);
+                    string next = Loc.T(p.displayName) + " " + RomanLevel((byte)System.Math.Min(s.Rank + 1, p.ranks.Length));
+                    list.Add(new ActionButton
+                    {
+                        Id = PathPrefix + id, Cost = building || done ? default : cost,
+                        Label = building ? string.Format("{0}\n{1:0} s", next, s.RankLeft) : next,
+                        Tooltip = next + "\n" + Loc.T(p.description) + "\n" + Loc.T(BoundBindings.Get(BoundBindings.IndexOf(rank.binding)).description)
+                            + "\n" + (done ? Loc.T("Complete") : s.Path == 0
+                                ? Loc.T("This building takes one path only. To change it, demolish the building.")
+                                : Loc.T("The unit puts it on at this building, out of a fight.")),
+                        Enabled = !building && !done, CanAfford = FactionEconomy.CanAfford(em, me, cost),
+                    });
+                }
+            return list;
+        }
+
+        /// <summary>The Keep's giant: its relic, or a path built on another ritual building.</summary>
+        private static void Borrowed(EntityManager em, Entity e, RitualDef d, RitualHall s, List<ActionButton> list)
+        {
+            void Add(byte id, string name, string text)
+            {
+                string no = Rituals.RefusePath(em, e, id);
+                list.Add(new ActionButton
+                {
+                    Id = PathPrefix + id, Label = s.Path == id ? "> " + name : name,
+                    Tooltip = name + "\n" + text + "\n" + (no == null ? Loc.T("Choose it before the giant is drawn.") : Loc.T(no)),
+                    Enabled = no == null, CanAfford = true,
+                });
+            }
+            var relic = BoundBindings.Get(BoundBindings.IndexOf(d.relic));
+            Add(0, Loc.T(relic.displayName), Loc.T(relic.description));
+            var all = Rituals.Cfg.rituals;
+            for (int r = 0; r < all.Length; r++)
+            {
+                if (all[r].borrows) continue;
+                for (int i = 0; i < all[r].paths.Length; i++)
+                    if (Rituals.RankOwned(em, GameSettings.LocalPlayerFaction, all[r], i) > 0)
+                        Add(Rituals.Borrow(r, i), Loc.T(all[r].paths[i].displayName), Loc.T(all[r].paths[i].description));
+            }
+        }
+
+        /// <summary>The Blood Pool's store, as a cell that does nothing, or null.</summary>
+        public static List<ActionButton> PoolButtons(EntityManager em, Entity e)
+        {
+            if (!em.HasComponent<BloodPoolState>(e) || em.HasComponent<UnderConstruction>(e) || !Owned(em, e)) return null;
+            return new List<ActionButton>
+            {
+                new ActionButton
+                {
+                    Id = "Ritual_Pool",
+                    Label = string.Format(Loc.T("Blood {0:0.#}/{1:0}"), em.GetComponentData<BloodPoolState>(e).Stored, Rituals.Cfg.poolCapacity),
+                    Tooltip = Loc.T("Holds the blood of sacrifices. Rituals spend it before they call slaves, and while it is full every great unit regains Glow faster. Blood spilled nearby runs in. Right-click it with slaves or Thralls to throw them in."),
+                    Enabled = false, CanAfford = true,
+                },
+            };
+        }
+
         private const string SanctuaryTradeId = "SanctuaryTrade";
 
         /// <summary>The Runai Sanctuary's RP-for-veilstone trade (Age_1_Runai.md §5.1),
@@ -141,6 +268,17 @@ namespace TheWaningBorder.UI.Data
         public static bool TryExecute(EntityManager em, Entity e, string id)
         {
             if (string.IsNullOrEmpty(id)) return false;
+            if (id == DrawId || id == CancelId)
+            {
+                CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, id == DrawId ? FeraldisOp.RitualDraw : FeraldisOp.RitualCancel);
+                return true;
+            }
+            if (id.StartsWith(PathPrefix, System.StringComparison.Ordinal)
+                && byte.TryParse(id.Substring(PathPrefix.Length), out byte path))
+            {
+                CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, FeraldisOp.RitualPath, path);
+                return true;
+            }
             if (id == SanctuaryTradeId)
             {
                 CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, FeraldisOp.SanctuaryTrade);

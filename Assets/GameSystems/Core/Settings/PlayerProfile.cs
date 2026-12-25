@@ -71,6 +71,8 @@ namespace TheWaningBorder.Core.Config
             public int Fullscreen = -1;           // -1 = leave whatever the player has
             public float MasterVolume = 100f;
             public float MusicVolume = 50f;
+            /// <summary>Sound effects, 0-100 (docs/Design/Sound_Effects.md).</summary>
+            public float EffectsVolume = 100f;
             /// <summary>Simulation rate. 1.0 by default (2026-10-16): game
             /// time is real time, and single-player runs at the same pace as
             /// multiplayer (which is always 1.0). It was 0.75, which ran every
@@ -242,6 +244,13 @@ namespace TheWaningBorder.Core.Config
         {
             get => Load().MusicVolume;
             set { Load().MusicVolume = value; Save(); }
+        }
+
+        /// <summary>0-100. Sound effects: interface, voices, weapons, the world.</summary>
+        public static float EffectsVolume
+        {
+            get => Load().EffectsVolume;
+            set { Load().EffectsVolume = value; Save(); }
         }
 
         /// <summary>

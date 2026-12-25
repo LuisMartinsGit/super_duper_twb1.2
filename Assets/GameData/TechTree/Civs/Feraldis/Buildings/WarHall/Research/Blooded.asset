@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Blooded
   role: Military
   effect: 
-  desc: "Spearmen, Bloodletters, Suicidals and Berserkers gain +10% HP."
+  desc: "Thralls gain +10% HP."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 40

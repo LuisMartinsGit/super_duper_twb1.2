@@ -35,7 +35,6 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         { 203, "Prefabs/Units/Worker" },                  // legacy worker PID 203 (no prefab; the Worker is PID 200)
         { 206, "Prefabs/Units/Scout" },                  // Scout.PresentationID = 206
         { 207, "Prefabs/Units/Litharch" },               // Litharch.PresentationID = 207
-        { 250, "Prefabs/Units/Ledger" },                 // Ledger.PresentationID = 250 — floating automaton (built by WireLedgerVisuals)
         // Feraldis fire-and-blood roster: every unit now carries its own prefab
         // on its SO (2026-10-12); only the Eagle (no SO) is still listed here.
         { 345, "Prefabs/Units/Scout" },                  // Eagle.PresentationID = 345 (placeholder art)
@@ -90,12 +89,6 @@ public partial class PresentationSpawnSystem : MonoBehaviour
     /// <summary>Ledger (pentapod automaton). Its death is a DISASSEMBLY rather
     /// than a death clip — see LedgerDisassembly.</summary>
     private const int LedgerPresentationId = 250;
-
-    // Phase-lock "draw lead": seconds before the reload completes that the
-    // draw→shoot is cued, so the bow's release lands on the arrow spawn. ≈ draw
-    // (61f) + the recoil up to the loose (~most of 41f) @ 60 fps. Tunable — see
-    // UnitAnimationSync.AttackCycleSeconds.
-    private const float LongbowmanAttackCycleSeconds = 1.45f;
 
     // Building model orientation offset. Authoring convention: building
     // prefabs + procedural meshes face -Z, but the default RTS camera
@@ -908,9 +901,9 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         if (_em.HasComponent<MoveSpeed>(entity))
         {
             // Ledger: a clockwork automaton comes APART when it dies. Attached
-            // outside the Animator branch below on purpose — LedgerWalker
-            // disables the Animator (its gait is procedural), so anything gated
-            // on one would never be added to a Ledger at all.
+            // outside the Animator branch below on purpose — its motion is code
+            // (LedgerRig) and its prefab has no Animator, so anything gated on
+            // one would never be added to a Ledger at all.
             if (presentationId == LedgerPresentationId)
             {
                 goInst.AddComponent<TheWaningBorder.Rendering.LedgerDisassembly>();
@@ -946,13 +939,6 @@ public partial class PresentationSpawnSystem : MonoBehaviour
                     TechCatalog.TryGetController(presentationId, out var soController))
                 {
                     animator.runtimeAnimatorController = soController;
-                }
-
-                if (presentationId == LongbowmanPresentationId)
-                {
-                    // Sync the draw→shoot cycle to the unit's fire rate so
-                    // exactly one cycle plays per arrow (not ~1.5).
-                    animSync.AttackCycleSeconds = LongbowmanAttackCycleSeconds;
                 }
 
                 // Longbowman corpses linger in their final death pose then

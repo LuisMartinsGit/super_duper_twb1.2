@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbfea7584ca84534c8ab62a8f18e0fef, type: 3}
+  m_Name: Savannah
+  m_EditorClassIdentifier: 
+  supplies:
+  - {fileID: -643527883219124955, guid: 32ccc492a5350ea281f4e1e61b9b6bcf, type: 3}
+  - {fileID: -6555801679368011906, guid: 32ccc492a5350ea281f4e1e61b9b6bcf, type: 3}
+  - {fileID: 6142045270519662389, guid: 32ccc492a5350ea281f4e1e61b9b6bcf, type: 3}
+  - {fileID: -7122064634902200423, guid: 32ccc492a5350ea281f4e1e61b9b6bcf, type: 3}
+  iron:
+  - {fileID: -151672761878347944, guid: 77a99faae8ce9b231587e5c3736a8fde, type: 3}
+  - {fileID: -2023606719008524199, guid: 77a99faae8ce9b231587e5c3736a8fde, type: 3}
+  - {fileID: 4359477885461630400, guid: 77a99faae8ce9b231587e5c3736a8fde, type: 3}
+  - {fileID: -7065277457070439327, guid: 77a99faae8ce9b231587e5c3736a8fde, type: 3}
+  veilstone:
+  - {fileID: -4704217324601301559, guid: ad73dab6d5753f4024a2f2c5731b49e0, type: 3}
+  - {fileID: 143766131492898670, guid: ad73dab6d5753f4024a2f2c5731b49e0, type: 3}
+  - {fileID: 1325569647839962730, guid: ad73dab6d5753f4024a2f2c5731b49e0, type: 3}
+  - {fileID: -858418893199803639, guid: ad73dab6d5753f4024a2f2c5731b49e0, type: 3}
+  suppliesMaterial: {fileID: 2100000, guid: 1245188151750e946aa4dca9bf6a952a, type: 2}
+  ironMaterial: {fileID: 2100000, guid: 905b95be6d35f83419bcd6af14b2a5c7, type: 2}
+  veilstoneMaterial: {fileID: 2100000, guid: 817338b88a5806b4e9191139577724a0, type: 2}
+  bedMaterial: {fileID: 2100000, guid: 0c5a869fc6d52f94cb1382eb21b4302e, type: 2}

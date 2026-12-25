@@ -1,7 +1,8 @@
 // PresentationSpawnSystem.SupplyNode.cs
-// Supply node visual — a low ring of grain sheaves. Partial of
-// PresentationSpawnSystem, co-located with the node per the TechTree
-// convention.
+// Supply node visual. Since 2026-12-25 the painted fields of ResourceNodeVisual.cs;
+// what is built here, a low ring of grain sheaves, is drawn only when their art is
+// missing. Partial of PresentationSpawnSystem, co-located with the node per the
+// TechTree convention.
 //
 // Procedural rather than a prefab because the node's whole job is to be read at
 // a glance from RTS camera height: "a Gatherer's Hut goes here". It has to be
@@ -22,6 +23,9 @@ public partial class PresentationSpawnSystem
 
     private GameObject CreateProceduralSupplyNode(Vector3 center, Entity entity)
     {
+        var painted = CreatePaintedNode(TheWaningBorder.Rendering.NodeKind.Supplies, center, entity);
+        if (painted != null) return painted;
+
         float radius = _em.HasComponent<Radius>(entity)
             ? _em.GetComponentData<Radius>(entity).Value
             : TheWaningBorder.Entities.SupplyNode.NodeRadius;

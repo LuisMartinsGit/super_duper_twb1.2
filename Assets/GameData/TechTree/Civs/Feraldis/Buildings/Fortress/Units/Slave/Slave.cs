@@ -8,9 +8,8 @@ namespace TheWaningBorder.Entities
     /// Feraldis_Slave — the Feraldis builder and economy body
     /// (docs/Design/Age_1_Feraldis.md §3). It IS a Worker (builds, repairs)
     /// plus <see cref="SlaveTag"/>: it staffs extractors and the Great Forge,
-    /// feeds the Soulforge and can be sacrificed. Its stats are the
-    /// Feraldis_Slave SO's; it costs no army population (the slave cap bounds
-    /// it — FeraldisEconomy.SlaveCap).
+    /// and is sacrificed to raise a great unit. Its stats are the
+    /// Feraldis_Slave SO's.
     /// </summary>
     public static class FeraldisSlave
     {

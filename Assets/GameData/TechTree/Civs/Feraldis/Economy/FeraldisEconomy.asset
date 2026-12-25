@@ -17,7 +17,7 @@ MonoBehaviour:
   crewSlotsVeilstoneMine: 4
   crewSlotsForge: 4
   crewRadius: 7
-  crewIncomeAtZero: 0.4
+  crewIncomeAtZero: 0
   crewIncomeAtFull: 1.25
   overseerRadius: 16
   overseerWorkMultiplier: 1.25
@@ -26,8 +26,10 @@ MonoBehaviour:
   - 1.1
   - 1.15
   errandReach: 3
-  slaveCapFortress: 6
-  penExpansionBonus: 2
+  populationCap: 100
+  hutSlaveSeconds: 60
+  crewDeathChancePerMinute: 0.1
+  crewDeathBlood: 0.5
   razeBountyShare: 0.25
   pillageShare: 0.15
   siphonPerSecond: 3
@@ -38,12 +40,7 @@ MonoBehaviour:
   curseNodeVeilstone: 200
   meltRefundShare: 0.12
   sacrificePtsPerCost: 0.1
-  altarSacrificeMultiplier: 3
-  altarSacrificeRadius: 14
   killPtsPerCost: 0.1
   killPtsMin: 1
-  altarBloodRadius: 6
-  altarBloodAmount: 0.6
-  altarBloodInterval: 5
   fieldSacrificeBlood: 0.8
   fieldSacrificeRing: 6

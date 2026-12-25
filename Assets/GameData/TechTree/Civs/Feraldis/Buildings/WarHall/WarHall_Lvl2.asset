@@ -15,7 +15,7 @@ MonoBehaviour:
   buildingId: Barracks
   culture: Feraldis
   level: 2
-  displayName: Longhouse
+  displayName: Hall of Blood
   upgradeCost:
     Supplies: 600
     Iron: 300

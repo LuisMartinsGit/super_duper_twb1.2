@@ -411,6 +411,13 @@ namespace TheWaningBorder.World
             var owner = em.GetComponentData<FactionTag>(building).Value;
             var p = em.GetComponentData<LocalTransform>(building).Position;
 
+            // A Feraldis mine beside the curse is paid wherever it stands.
+            if (em.HasComponent<CurseMine>(building))
+            {
+                y.Veilstone = TheWaningBorder.Feraldis.CurseMines.PerMinute(em, building);
+                return y;
+            }
+
             // Territory-paid: only while its faction holds the ground.
             int territory = RegionMap.RegionAt(p.x, p.z);
             if (territory < 0 || TerritoryOwnership.OwnerOf(territory) != (int)owner) return y;
@@ -647,6 +654,11 @@ namespace TheWaningBorder.World
                 }
             }
 
+            // Mines beside the curse pay from no territory of ours.
+            float curse = TheWaningBorder.Feraldis.CurseMines.FactionPerMinute(em, faction);
+            inc.Territory.Veilstone += curse;
+            inc.TerritorySplit[PartExtractor * ResCount + 2] += curse;
+
             inc.Buildings.Supplies = PassiveSupplies(em, faction);
             inc.CapitalSupplies = CapitalSupplies(em, faction);
             inc.Buildings.Iron = PassivePerMinute<IronIncome>(
@@ -828,7 +840,7 @@ namespace TheWaningBorder.World
         // census and paid from its own list.
         static readonly ComponentType[] QT_Mine = { ComponentType.ReadOnly<MineTag>(), ComponentType.ReadOnly<LocalTransform>(), ComponentType.Exclude<DepletedMine>() };
         static readonly ComponentType[] QT_SpentMine = { ComponentType.ReadOnly<MineTag>(), ComponentType.ReadOnly<DepletedMine>(), ComponentType.ReadOnly<LocalTransform>(), ComponentType.ReadOnly<FactionTag>() };
-        static readonly ComponentType[] QT_VeilstoneMine = { ComponentType.ReadOnly<VeilstoneMineTag>(), ComponentType.ReadOnly<LocalTransform>() };
+        static readonly ComponentType[] QT_VeilstoneMine = { ComponentType.ReadOnly<VeilstoneMineTag>(), ComponentType.ReadOnly<LocalTransform>(), ComponentType.Exclude<CurseMine>() };
         static readonly ComponentType[] QT_MissingSupply = { ComponentType.ReadOnly<SupplyNodeTag>(), ComponentType.ReadOnly<LocalTransform>(), ComponentType.Exclude<NodeReserve>() };
         static CachedEntityQuery QC_MissingSupply;
         static readonly ComponentType[] QT_MissingIron = { ComponentType.ReadOnly<IronMineTag>(), ComponentType.ReadOnly<LocalTransform>(), ComponentType.Exclude<NodeReserve>() };
@@ -1093,6 +1105,12 @@ namespace TheWaningBorder.World
             public float At(int level)
                 => level <= 0 ? EmptySlotPerMinute : level == 1 ? L1 : level == 2 ? L2 : L3;
         }
+
+        /// <summary>A Feraldis mine beside cursed veilstone, its crew aside:
+        /// the same rate as one standing on its outcrop.</summary>
+        internal static float CurseMineRate(EntityManager em, Entity mine, Entity outcrop)
+            => LadderFor(VeilstoneMineId, Cultures.Feraldis).At(LevelOf(em, mine)) * FeraldisVeilstoneMultiplier
+               * MineTechMultiplier(em.GetComponentData<FactionTag>(mine).Value) * TerritoryResources.PurityMultiplier(em, outcrop);
 
         private static SlotLadder LadderFor(string buildingId, byte culture)
         {

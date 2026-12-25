@@ -250,6 +250,8 @@ namespace TheWaningBorder.Core.Commands.Types
         private static bool TryGetLevelCost(EntityManager em, Entity building, Faction faction,
             string buildingId, byte level, out Cost cost)
         {
+            cost = default;
+            if (NeverLevels(em, faction, buildingId)) return false;
             if (!BuildingUpgradeConfig.TryGetCost(em, faction, buildingId, level, out cost)) return false;
             // Charter of Works (Prosperity): extractor levels cost less.
             float m = TheWaningBorder.Economy.SectResearchEffects.LevelCostMultiplier(faction, buildingId);
@@ -258,6 +260,12 @@ namespace TheWaningBorder.Core.Commands.Types
                                (int)(cost.Veilstone * m));
             return true;
         }
+
+        /// <summary>A Feraldis Hut never levels, and a ritual building grows by its
+        /// path instead (docs/Design/Age_1_Feraldis.md, amendment 2026-12-20).</summary>
+        private static bool NeverLevels(EntityManager em, Faction faction, string buildingId)
+            => (buildingId == "Hut" || TheWaningBorder.Feraldis.Rituals.IsRitualBuilding(buildingId))
+               && CultureConfig.GetCompletedCulture(em, faction) == Cultures.Feraldis;
 
         /// <summary>
         /// Map building entity -> upgrade-system-known id ("Fortress" / "Barracks"

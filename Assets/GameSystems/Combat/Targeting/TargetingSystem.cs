@@ -73,6 +73,10 @@ namespace TheWaningBorder.Combat
         /// deck is ~3-5m above the underpass — unreachable). Shared meaning
         /// with MeleeCombatSystem's gate.</summary>
         public const float MeleeMaxHeightDelta = 2f;
+        /// <summary>...and across which a building's body cannot reach on a map
+        /// with overpasses: more than its pivot is off on the steepest ground
+        /// it can be placed on, less than the free height under a bridge.</summary>
+        public const float BuildingLevelGap = 5f;
 
         /// <summary>
         /// Whether a height gap stops a melee strike. The gate exists for
@@ -84,11 +88,18 @@ namespace TheWaningBorder.Combat
         /// stands on a bridge deck, so the exemption opens no deck/underpass
         /// hole; an attacker on a RAMPART still keeps the gate, so a wall's
         /// garrison cannot hack at buildings on the ground below it.
+        /// ON A MAP WITH OVERPASSES (2026-12-25) it did open one: a squad on
+        /// the bridge took the building below for a target, struck it through
+        /// seven metres of air when it stood close, and otherwise walked off
+        /// the long way down to it. There a building a whole level up or down
+        /// is out of reach like anything else.
         /// </summary>
         public static bool MeleeHeightBlocks(float attackerY, float targetY,
             bool targetIsBuilding, bool attackerOnRampart)
         {
-            if (targetIsBuilding && !attackerOnRampart) return false;
+            if (targetIsBuilding && !attackerOnRampart)
+                return TheWaningBorder.Navigation.NavDeckField.TwoLevels
+                    && math.abs(attackerY - targetY) > BuildingLevelGap;
             return math.abs(attackerY - targetY) > MeleeMaxHeightDelta;
         }
 
@@ -407,6 +418,7 @@ namespace TheWaningBorder.Combat
                 Stealth = SystemAPI.GetComponentLookup<StealthTag>(true),
                 StealthRevealed = SystemAPI.GetComponentLookup<StealthRevealed>(true),
                 Targets = SystemAPI.GetComponentLookup<Target>(true),
+                CurseSpared = SystemAPI.GetComponentLookup<CurseSpared>(true),
             };
 
             // =============================================================================
@@ -565,6 +577,8 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<StealthTag> Stealth;
             [ReadOnly] public ComponentLookup<StealthRevealed> StealthRevealed;
             [ReadOnly] public ComponentLookup<Target> Targets;
+            /// <summary>Feraldis slaves and Veilstone Mines: the curse passes them by.</summary>
+            [ReadOnly] public ComponentLookup<CurseSpared> CurseSpared;
 
             /// <summary>Stealthed and not exposed — the two
             /// TransientState.Active tests, through lookups.</summary>

@@ -33,6 +33,15 @@ namespace TheWaningBorder.Combat
         /// Defensive / Hold stances acquire by it (TargetingSystem.AttackReach).</summary>
         internal const float MeleeRange = 1.5f;
 
+        /// <summary>The body <see cref="MeleeRange"/> was measured with: a soldier's.</summary>
+        private const float SoldierRadius = 0.5f;
+
+        /// <summary>Melee reach from a unit's centre. A solid body's
+        /// (SolidBodyTag) counts from its edge, so that it reaches whoever
+        /// stands close enough to strike it.</summary>
+        internal static float Reach(bool solid, float radius)
+            => solid ? MeleeRange + math.max(0f, radius - SoldierRadius) : MeleeRange;
+
         // Height damage modifier settings
         private const float HeightDamageScale = 0.04f; // 4% per unit height diff
         private const float MaxHeightBonus = 0.20f;    // Cap at +20%

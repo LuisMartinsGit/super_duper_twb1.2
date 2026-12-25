@@ -21,6 +21,7 @@ MonoBehaviour:
   attackUpPrefab: {fileID: 7042460137364555477, guid: 9c5255fe92a3b05408397f04563af965, type: 3}
   frenziedPrefab: {fileID: 1989413823170049497, guid: f8ed1fa46c39cba4483cae05f733d0bb, type: 3}
   scalePerMetre: 0.5
+  buffMaxMetres: 2.6
   hitHeightFraction: 0.55
   hitCooldownSeconds: 0.35
   maxHitsPerFrame: 12

@@ -588,15 +588,21 @@ Cursed ground is a field over the whole map in **build cells** (Build_Grid.md,
 2 m). A cell is cursed or clean; a cursed cell remembers the curse node that
 **feeds** it. It is simulation state — every lockstep peer computes the same
 field, it is in the state hash and in saved games — and it is the ONE answer
-to "is this ground cursed": the debuff, the claim rule, the terrain crystal,
-the crystal shelf, the minimap and the AI's route-finding all read it.
+to "is this ground cursed": the debuff, the claim rule, the crystal shell
+drawn over it, the minimap and the AI's route-finding all read it.
 Water, cliffs and other impassable cells are never cursed: a cell must lie in
 a territory AND on walkable terrain (not blocked by the PassabilityGrid's
 terrain mask: mountains, cliff faces, deep water, forest), which every peer
-reads identically. Buildings do not block it. The drawn look obeys the same
-rule (2026-10-17): the curse halo is scaled by each mask texel's walkable
-share, so the crystal ground and shelf stop at a mountain's foot instead of
-climbing it.
+reads identically. Buildings do not block it.
+
+**The drawn edge is the damage edge (2026-12-24, developer: "There must be a
+CLEAR edge to the crystal curse (this is important for gameplay because units
+inside take damage)", "cell field is the truth source").** On ground one can
+walk, the shell ends at the cells' border, in one bright line
+([Art_Direction.md](Art_Direction.md) §6.6). The look alone goes further where
+nobody can stand: it climbs the cliffs, outcrops and trees that border cursed
+ground (this replaces the 2026-10-17 rule that it stops at a mountain's foot).
+Those cells are still never cursed, and no line is drawn along them.
 
 #### 6.9.2 How it spreads
 

@@ -199,7 +199,8 @@ namespace TheWaningBorder.Bootstrap
                 if (culture == Cultures.Runai && !em.HasComponent<RunaiPopOverride>(cultureBank))
                     em.AddComponent<RunaiPopOverride>(cultureBank);
                 if (culture == Cultures.Feraldis && !em.HasComponent<FeraldisPopOverride>(cultureBank))
-                    em.AddComponent<FeraldisPopOverride>(cultureBank);
+                    em.AddComponentData(cultureBank, new FeraldisPopOverride
+                        { Max = TheWaningBorder.Feraldis.FeraldisEconomy.Cfg.populationCap });
             }
 
             // Spawn the Temple of Ridan so the promoted faction has its

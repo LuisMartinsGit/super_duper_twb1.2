@@ -1,3 +1,5 @@
+// Under the curse the water stops and seals: the crystal shell lies on it as on
+// the ground (Shaders/Curse, docs/Design/Art_Direction.md § 6.6).
 Shader "Custom/AnimatedWater"
 {
     Properties
@@ -18,7 +20,8 @@ Shader "Custom/AnimatedWater"
     
     SubShader
     {
-        Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
+        // Before the other see-through things, so that the crystal layer can lie on it.
+        Tags { "Queue"="Transparent-20" "RenderType"="Transparent" "IgnoreProjector"="True" }
         LOD 200
         
         Blend SrcAlpha OneMinusSrcAlpha
@@ -31,10 +34,16 @@ Shader "Custom/AnimatedWater"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
-            #pragma target 3.0
+            #pragma target 3.5
             
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
+            #include "Assets/Shaders/Curse/TWBCurseField.hlsl"
+            #include "Assets/Shaders/Curse/TWBCurseGround.hlsl"
+
+            // The sun, as URP hands it to every shader.
+            float4 _MainLightPosition;
+            float4 _MainLightColor;
             
             struct appdata
             {
@@ -143,6 +152,9 @@ Shader "Custom/AnimatedWater"
                 float noise = fbm(worldPos.xz * _RippleScale + time * 0.15, 4);
                 wave.y += noise * 0.3 * _WaveHeight;
                 
+                // What is sealed lies still.
+                wave *= 1.0 - saturate(TWBC_ReachAt(worldPos.xz) / 0.9);
+                
                 v.vertex.xyz += wave * _WaveHeight;
                 
                 // Calculate normal
@@ -219,6 +231,20 @@ Shader "Custom/AnimatedWater"
                 
                 // Alpha
                 finalColor.a = lerp(waterColor.a * 0.9, 0.96, fresnel * 0.3);
+                
+                // The curse
+                float3 toSun = _MainLightPosition.xyz;
+                float3 view = normalize(_WorldSpaceCameraPos - i.worldPos);
+                TWBCShell shell = TWBC_Shell(i.worldPos, float3(0.0, 1.0, 0.0), toSun, time, 1.0);
+                float3 facet = TWBC_FacetNormal(shell, float3(0.0, 1.0, 0.0));
+                float3 inIt = finalColor.rgb;
+                float smoothness = 0.0, metallic = 0.0, occlusion = 1.0;
+                float3 light;
+                TWBC_Seal(shell, i.worldPos, facet, toSun, view, time, inIt, smoothness, metallic, occlusion, light);
+                float3 falls = _MainLightColor.rgb * TWBC_Through(dot(facet, toSun)) + max(ShadeSH9(half4(facet, 1.0)), 0.0);
+                float alpha = lerp(finalColor.a, 0.96, shell.cursed);
+                finalColor.rgb = lerp(inIt, inIt * falls, shell.cursed) + light / alpha;
+                finalColor.a = alpha;
                 
                 UNITY_APPLY_FOG(i.fogCoord, finalColor);
                 

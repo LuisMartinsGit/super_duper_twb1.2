@@ -193,6 +193,7 @@ namespace TheWaningBorder.Navigation
                 Grid = grid,
                 Cost = cost.Cost,
                 CostFlags = cost.Flags,
+                Decks = NavDeckField.View(in grid),
                 UseGoalField = useGoalField,
                 GoalSlotIndex = useGoalField ? goalCache.SlotIndex : _dummySlotIndex,
                 GoalAlias = useGoalField ? goalCache.Alias : _dummyAlias,
@@ -306,6 +307,10 @@ namespace TheWaningBorder.Navigation
         public NavGridSingleton Grid;
         [ReadOnly] public NativeArray<byte> Cost;
         [ReadOnly] public NativeArray<byte> CostFlags;
+        /// <summary>The second walking level; inert on maps without overpasses.
+        /// Where it is live LeaderPos.y is the height the leader walks at
+        /// (0 on every other map, where nobody reads it).</summary>
+        public NavDeckNodes Decks;
 
         public bool UseGoalField;
         [ReadOnly] public NativeHashMap<GoalFlowKey, int> GoalSlotIndex;
@@ -598,10 +603,13 @@ namespace TheWaningBorder.Navigation
                 float3 toDest = g.Destination - g.LeaderPos;
                 toDest.y = 0f;
                 float destDistSq = math.lengthsq(toDest);
+                // Passing under (or over) the destination is not arriving.
+                bool onItsLevel = Decks.OnLevelOf(g.LeaderPos, g.Destination);
 
-                if (destDistSq <= FormationGroup.ArriveDistance * FormationGroup.ArriveDistance)
+                if (onItsLevel
+                    && destDistSq <= FormationGroup.ArriveDistance * FormationGroup.ArriveDistance)
                 {
-                    g.LeaderPos = new float3(g.Destination.x, 0f, g.Destination.z);
+                    g.LeaderPos = Grounded(new float3(g.Destination.x, g.LeaderPos.y, g.Destination.z));
                     g.State = FormationGroup.StateArrived;
                 }
                 else
@@ -654,7 +662,8 @@ namespace TheWaningBorder.Navigation
                     float destDist = math.sqrt(destDistSq);
                     // No direction = no field answer yet: the leader waits.
                     float stepLen = hasDir
-                        ? math.min(g.GroupSpeed * lagScale * turnScale * Dt, destDist)
+                        ? math.min(g.GroupSpeed * lagScale * turnScale * Dt,
+                            onItsLevel ? destDist : float.MaxValue)
                         : 0f;
                     float3 next = g.LeaderPos + wheelFacing * stepLen;
 
@@ -662,10 +671,10 @@ namespace TheWaningBorder.Navigation
                     // allowed to walk out of it.
                     bool leaderInBlockedCell = !IsLeaderCellPassable(g.LeaderPos, g.FactionIdx);
 
-                    if (leaderInBlockedCell || IsLeaderCellPassable(next, g.FactionIdx))
+                    if (leaderInBlockedCell || LeaderMayStep(g.LeaderPos, next, g.FactionIdx))
                     {
                         g.Facing = wheelFacing;
-                        g.LeaderPos = next;
+                        g.LeaderPos = Grounded(next);
                         g.StallTicks = 0;
                         if (Dt > 1e-6f)
                         {
@@ -689,10 +698,10 @@ namespace TheWaningBorder.Navigation
                         // Facing (nearly) on the flow, yet the cell ahead is
                         // blocked: step along the FLOW itself.
                         float3 flowNext = g.LeaderPos + dir * stepLen;
-                        if (hasDir && IsLeaderCellPassable(flowNext, g.FactionIdx))
+                        if (hasDir && LeaderMayStep(g.LeaderPos, flowNext, g.FactionIdx))
                         {
                             g.Facing = wheelFacing;
-                            g.LeaderPos = flowNext;
+                            g.LeaderPos = Grounded(flowNext);
                             g.StallTicks = 0;
                             if (Dt > 1e-6f)
                             {
@@ -911,6 +920,24 @@ namespace TheWaningBorder.Navigation
             return math.lengthsq(f) > 1e-6f ? f : facing;
         }
 
+        /// <summary>Can the leader walk from here to there this tick? On a map
+        /// with overpasses the step must lead along surfaces that join, or it
+        /// would walk into the side of a ramp its men cannot climb.</summary>
+        private bool LeaderMayStep(float3 from, float3 to, byte factionIdx)
+            => Decks.HasDecks != 0
+                ? Decks.MayStep(Cost, CostFlags, from, to, factionIdx)
+                : IsLeaderCellPassable(to, factionIdx);
+
+        /// <summary>The leader on the surface it walks: y follows the deck or the
+        /// ground at its height. Unchanged on maps without overpasses.</summary>
+        private float3 Grounded(float3 leader)
+        {
+            if (Decks.HasDecks == 0) return leader;
+            int c = Decks.CellAt(leader);
+            if (c >= 0) leader.y = Decks.SurfaceAt(c, leader.y);
+            return leader;
+        }
+
         /// <summary>Detach a unit from formation travel: it keeps whatever
         /// order it is executing, at its own speed. Enable-bit flips only.</summary>
         private void Detach(Entity u)
@@ -940,8 +967,12 @@ namespace TheWaningBorder.Navigation
             float3 direct = dest - from;
             direct.y = 0f;
             float lenSq = math.lengthsq(direct);
-            if (lenSq <= 1e-8f) return float3.zero;
-            direct *= math.rsqrt(lenSq);
+            if (lenSq <= 1e-8f)
+            {
+                if (Decks.OnLevelOf(from, dest)) return float3.zero;
+                direct = float3.zero;   // right under it: only a field knows the way up
+            }
+            else direct *= math.rsqrt(lenSq);
 
             if (HasLineOfSight(from, dest, factionIdx))
                 return direct;
@@ -955,11 +986,16 @@ namespace TheWaningBorder.Navigation
                 int lz = (int)math.floor((from.z - Grid.Origin.z) / Grid.CellSize);
                 if (lx >= 0 && lx < Grid.Width && lz >= 0 && lz < Grid.Height)
                 {
-                    bool goalOnDeck = Cost[gz * Grid.Width + gx] == NavCostField.CostBridgeDeckOnly;
+                    int own = Decks.NodeAt(lz * Grid.Width + lx, from.y);
+                    Decks.Variants(Cost, gz * Grid.Width + gx, dest.y, out int firstVariant, out int lastVariant);
                     bool sawNoField = false;
-                    for (byte variant = 0; variant <= 1; variant++)
+                    for (int v0 = firstVariant; v0 <= lastVariant; v0++)
                     {
-                        if (variant == GoalFlowKey.VariantGround && goalOnDeck) continue;
+                        byte variant = (byte)v0;
+                        // The ground variant ends beside every deck. Asked by a
+                        // leader ON one it answers "not covered", which means
+                        // wait, and the whole formation stood on the bridge.
+                        if (variant == GoalFlowKey.VariantGround && Decks.IsDeckLevel(own)) continue;
                         var key = new GoalFlowKey
                         {
                             GoalCell = new int2(gx / quant, gz / quant),
@@ -985,7 +1021,7 @@ namespace TheWaningBorder.Navigation
                             sawNoField = true;
                             continue;
                         }
-                        byte d = GoalDirPool[meta.DirOffset + lz * Grid.Width + lx];
+                        byte d = GoalDirPool[meta.DirOffset + own];
                         // NotCovered: the field is being extended to here, and
                         // the leader waits like its men (no straight line into
                         // the rock, 2026-11-04). NoDirection falls to the
@@ -1019,6 +1055,12 @@ namespace TheWaningBorder.Navigation
             if (x < 0 || x >= Grid.Width || z < 0 || z >= Grid.Height) return false;
             int idx = z * Grid.Width + x;
             byte c = Cost[idx];
+            // Two levels: a deck at the leader's height carries it whatever
+            // stands below, and ground far below or above it is not under foot.
+            if (Decks.HasDecks != 0)
+                return Decks.CanStand(idx, pos.y, c != NavCostField.CostImpassable
+                    && (c != NavCostField.CostConditional
+                        || (byte)(CostFlags[idx] & NavCostField.FlagOwnerMask) == factionIdx));
             if (c == NavCostField.CostImpassable) return false;
             if (c == NavCostField.CostBridgeDeckOnly) return false;
             if (c == NavCostField.CostConditional)
@@ -1038,6 +1080,11 @@ namespace TheWaningBorder.Navigation
 
             if (x0 < 0 || x0 >= Grid.Width || z0 < 0 || z0 >= Grid.Height) return false;
             if (x1 < 0 || x1 >= Grid.Width || z1 < 0 || z1 >= Grid.Height) return false;
+
+            if (Decks.HasDecks != 0)
+                return Decks.CanSee(Cost, CostFlags,
+                    Decks.NodeAt(z0 * Grid.Width + x0, from.y),
+                    Decks.NodeAt(z1 * Grid.Width + x1, to.y), selfFactionIdx);
 
             int dx = math.abs(x1 - x0);
             int dz = math.abs(z1 - z0);

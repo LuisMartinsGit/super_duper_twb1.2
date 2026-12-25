@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 947335022c825ff4ea212d711c4198a4, type: 3}
+  m_Name: CurseSkin
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: b94af4a228775c04e9a948e7b3a1a5b7, type: 2}
+  lookEvery: 0.5
+  buildingReach: 5
+  footSpacing: 1.6
+  footShare: 0.7
+  footSize: {x: 0.35, y: 0.85}

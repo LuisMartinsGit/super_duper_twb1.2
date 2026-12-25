@@ -17,6 +17,9 @@
 // face) so an opening gate never sweeps its doors through the besiegers.
 // Naming only has to say "this is a door".
 //
+// A PAINTED gate (Art_Direction.md § 6.8) swings its leaves in its shader, broken
+// or whole: this only tells it how far.
+//
 // Reads WallGateState.IsOpen, which GateStateSystem owns (proximity, or the
 // player's seal). Presentation only: never writes the sim.
 
@@ -47,6 +50,8 @@ namespace TheWaningBorder.Rendering
         /// which one looked shut.</summary>
         private readonly List<Quaternion> _shut = new List<Quaternion>();
 
+        PaintedBuilding _painted;
+
         const float PollSeconds = 0.2f;
         float _nextPoll;
         float _open;            // 0 shut .. 1 open
@@ -65,6 +70,8 @@ namespace TheWaningBorder.Rendering
         public int BindDoors(Transform root)
         {
             if (root == null) return 0;
+            _painted = root.GetComponentInChildren<PaintedBuilding>(true);
+            if (_painted != null) return 2;
 
             var leaves = new List<Transform>();
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
@@ -151,7 +158,7 @@ namespace TheWaningBorder.Rendering
 
         void LateUpdate()
         {
-            if (_leaves.Count == 0) return;
+            if (_leaves.Count == 0 && _painted == null) return;
 
             if (Time.time >= _nextPoll)
             {
@@ -185,6 +192,7 @@ namespace TheWaningBorder.Rendering
 
         void Apply()
         {
+            if (_painted != null) _painted.Doors(_open * _open * (3f - 2f * _open));
             float a = _open * OpenAngle;
             for (int i = 0; i < _leaves.Count; i++)
             {

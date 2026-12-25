@@ -14,8 +14,10 @@
 //             emission the buildings' gold has (GoldGlowPass) and a metallic
 //             highlight. Kit atlases are up to 4096 px and are not used at all.
 //
-// LegionarySpearmanAuthor and SwordsmanSyntyAuthor assemble the prefabs.
-// docs/Design/Age_1_Alanthor.md, The infantry's look.
+// LegionarySpearmanAuthor assembles the Militia, EliteKit, CivilianKit and CavalryKit the
+// rest. The Alanthor's Spearman and Swordsman, once mixed here, are modelled by hand
+// since 2026-12-25 (AlanthorSoldierAuthor).
+// docs/Design/Age_1_Alanthor.md, The kit's infantry.
 
 using System;
 using System.Collections.Generic;
@@ -490,7 +492,6 @@ namespace TheWaningBorder.EditorTools
             JSoldier = JChr + "Soldier_Male_01.prefab", Samurai1 = JChr + "Samurai_Male_01.prefab", Samurai2 = JChr + "Samurai_Male_02.prefab", Samurai3 = JChr + "Samurai_Male_03.prefab";
         static readonly int[] RomanShoulders = { 3, 4, 5, 6 };
         static readonly int[] SamuraiShoulders = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-        const Zone Bare = Zone.All & ~Zone.Shin;
 
         /// <summary>The Militia: the peasant in the player's vest under a straw rain cape.</summary>
         internal static Part[] LevyBody() => new[]
@@ -498,26 +499,6 @@ namespace TheWaningBorder.EditorTools
             new Part { prefab = KPeasant, paint = (c, p) =>
                 // The brown vest and skirt are the player's colour.
                 Mathf.Abs(c.r - 140) < 10 && Mathf.Abs(c.g - 100) < 10 && Mathf.Abs(c.b - 68) < 10 ? Cloth(0.8f) : null },
-        };
-
-        internal static Part[] SpearmanBody(int level) => level switch
-        {
-            // Ashigaru cuirass and Roman shoulder guards, sandalled.
-            1 => new[] { new Part { prefab = JSoldier, zones = Bare, painted = true }, Body(RSoldier, Zone.Shin), Shells(RSoldier, RomanShoulders) },
-            // Laced samurai plate, Roman shoulder guards, knight's boots.
-            2 => new[] { Body(Samurai2, Bare), Body(KSoldier, Zone.Shin), Shells(RSoldier, RomanShoulders) },
-            // The gold-chested samurai, gilded Roman shoulder guards.
-            _ => new[] { Body(Samurai1, Zone.All), new Part { prefab = RSoldier, material = RMat, islands = RomanShoulders, paint = (c, p) => IsRole(c, Role.Steel) ? Gilt(c) : null } },
-        };
-
-        internal static Part[] SwordsmanBody(int level) => level switch
-        {
-            // A knight's coat over ashigaru sleeves, Roman sandals.
-            1 => new[] { Body(KSoldier, Zone.Head | Zone.Torso | Zone.Thigh), Body(JSoldier, Zone.UpperArm | Zone.ForeArm), Body(RSoldier, Zone.Shin) },
-            // The coat under laced samurai shoulders, samurai sleeves and greaves.
-            2 => new[] { Body(KSoldier, Zone.Head | Zone.Torso | Zone.Thigh), Body(Samurai2, Zone.UpperArm | Zone.ForeArm | Zone.Shin), Shells(Samurai3, SamuraiShoulders) },
-            // Full samurai plate over the knight's skirt.
-            _ => new[] { Body(Samurai3, Zone.Head | Zone.Torso | Zone.UpperArm | Zone.ForeArm | Zone.Shin), Body(KSoldier, Zone.Thigh) },
         };
 
         static (Role, Color32)? Gilt(Color32 c)
@@ -535,15 +516,6 @@ namespace TheWaningBorder.EditorTools
 
         internal static Part[] LevyHat() => new[] { Samurai("Hat_02") };
 
-        internal static Part[] SpearmanHelmet(int level) => level switch
-        {
-            1 => new[] { Roman("Helmet_01") },
-            // Kabuto under a Roman crest.
-            2 => new[] { Samurai("Helmet_03"), Crest("Helmet_03", 0.02f) },
-            // The horned kabuto, the mask, and the great transverse crest.
-            _ => new[] { Samurai("Helmet_04"), Samurai("Mask_01"), Crest("Helmet_02", 0.02f) },
-        };
-
         static Part Crest(string piece, float up)
         {
             var p = Roman(piece, IsCrest);
@@ -557,35 +529,10 @@ namespace TheWaningBorder.EditorTools
             paint = (c, p) => Cloth(Mathf.Lerp(0.6f, 0.95f, V(c))),
         };
 
-        internal static Part[] SwordsmanHelmet(int level) => level switch
-        {
-            1 => new[] { new Part { prefab = KChr.Replace("K_SM_Chr_", "Attachments/K_SM_Chr_Attach_") + "Soldier_01.prefab", scale = 1.06f, move = new Vector3(0f, 0.065f, 0.03f) } },
-            // The moon-crested kabuto over a half mask.
-            2 => new[] { Samurai("Helmet_02") },
-            // The moon kabuto, the mask, and a mane in the player's colour.
-            _ => new[] { Samurai("Helmet_02"), Samurai("Mask_02"), Mane() },
-        };
-
         // ── Recipes: shields ───────────────────────────────────────────
 
         static Part Scutum(Func<Color32, Vector3, (Role, Color32)?> paint)
             => new Part { prefab = R + "Weapons/R_SM_Wep_Shield_04.prefab", material = RMat, paint = paint };
-
-        internal static Part[] SpearmanShield(int level) => level switch
-        {
-            // Wood; then white wings on the player's colour; then gold ones.
-            1 => new[] { Scutum((c, p) => IsRole(c, Role.Cloth) ? Is(Role.Matte, 138, 98, 62) : IsRole(c, Role.Gold) ? Is(Role.Matte, 92, 62, 40) : null) },
-            2 => new[] { Scutum((c, p) => IsRole(c, Role.Gold) && V(c) > 0.7f ? Is(Role.Matte, 232, 228, 214) : null) },
-            _ => new[] { Scutum((c, p) => IsRole(c, Role.Gold) || (!IsRole(c, Role.Cloth) && V(c) > 0.35f) ? Gilt(c) : null) },
-        };
-
-        internal static Part[] SwordsmanShield(int level) => level switch
-        {
-            1 => new[] { new Part { prefab = R + "Weapons/R_SM_Wep_Shield_02.prefab", material = RMat, painted = true } },
-            2 => new[] { new Part { prefab = R + "Weapons/R_SM_Wep_Shield_01.prefab", material = RMat, painted = true } },
-            // The knight's gold-rimmed shield, its field the player's colour.
-            _ => new[] { new Part { prefab = K + "Weapons/K_SM_Wep_Shield_03.prefab", paint = (c, p) => IsRole(c, Role.Cloth) ? Is(Role.Veil, 95, 216, 232) : V(c) > 0.5f && !IsRole(c, Role.Gold) ? Cloth(0.85f) : null } },
-        };
 
         internal static Part[] Cape() => new[] { Roman("Cape_01") };
 
@@ -631,8 +578,6 @@ namespace TheWaningBorder.EditorTools
         {
             ResetPalette();
             LegionarySpearmanAuthor.Author();
-            SwordsmanSyntyAuthor.Author();
-            AuthorArchery();
             AuthorElites();
             AuthorCivilians();
             AuthorCavalry();
@@ -644,18 +589,14 @@ namespace TheWaningBorder.EditorTools
             File.WriteAllText("Temp/infantry/palette.txt", log.ToString());
         }
 
-        /// <summary>Both prefabs at every level and weapon tier, front and back
-        /// (Temp/infantry/states_*.png), drawn in blue.</summary>
+        /// <summary>The Militia with both his spears, front and back
+        /// (Temp/infantry/militia_*.png), drawn in blue.</summary>
         [MenuItem("Waning Border/Art/Units/Render Garrison Infantry")]
         public static void RenderAll()
         {
             Directory.CreateDirectory("Temp/infantry");
             RenderRow("militia", "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Militia/Militia.prefab",
                 new[] { (true, 1, 0), (true, 1, 1) });
-            RenderRow("spearman", "Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Units/Spearman/Spearman.prefab",
-                new[] { (true, 1, 0), (true, 2, 1), (true, 2, 2), (true, 3, 3), (true, 3, 4) });
-            RenderRow("swordsman", "Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Units/Swordsman/Swordsman.prefab",
-                new[] { (true, 1, 0), (true, 1, 1), (true, 2, 2), (true, 3, 3), (true, 3, 4) });
         }
 
         static void RenderRow(string tag, string prefab, (bool aged, int level, int weapon)[] states)
@@ -668,7 +609,7 @@ namespace TheWaningBorder.EditorTools
                 for (int c = 0; c < LegionarySpearmanAuthor.Clips.Length; c++)
                 {
                     for (int i = stage.transform.childCount - 1; i >= 0; i--) Object.DestroyImmediate(stage.transform.GetChild(i).gameObject);
-                    var clip = LegionarySpearmanAuthor.Clip((tag == "swordsman" ? SwordsmanSyntyAuthor.Clips : LegionarySpearmanAuthor.Clips)[c]);
+                    var clip = LegionarySpearmanAuthor.Clip(LegionarySpearmanAuthor.Clips[c]);
                     for (int i = 0; i < states.Length; i++)
                     {
                         var rig = Object.Instantiate(asset, stage.transform);

@@ -110,7 +110,7 @@ namespace TheWaningBorder.EditorTools
                 var sb = Line(fac);
                 if (FactionEconomy.TryGetResources(em, fac, out var r))
                     sb.Append($"S{r.Supplies} I{r.Iron} V{r.Veilstone} RP{FactionReligionPointsHelper.GetBalance(em, fac)} ");
-                sb.Append($"slaves {FeraldisEconomy.SlaveCount(em, fac)}/{FeraldisEconomy.SlaveCap(em, fac)} ");
+                
             }
 
             using (var q = em.CreateEntityQuery(ComponentType.ReadOnly<StaffAssignment>(), ComponentType.ReadOnly<FactionTag>()))

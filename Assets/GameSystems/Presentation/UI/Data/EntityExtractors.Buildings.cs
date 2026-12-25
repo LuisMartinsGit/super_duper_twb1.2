@@ -442,7 +442,7 @@ namespace TheWaningBorder.UI.Data
             // Forge. The Longhouse and the Totem Tower are retired — the
             // Berserker trains at the War Hall again.
             "Feraldis_HallOfAxes", "Feraldis_Pasture", "Feraldis_SiegeYard",
-            "Feraldis_WarTotem", "Feraldis_GreatForge",
+            "Feraldis_WarTotem", "Feraldis_GreatForge", "Feraldis_BloodPool",
             // Sect buildings — one per sect, each capped at 5 per faction and
             // only offered once that sect is adopted. Both gates are enforced
             // in GetBuildingActions; CommandRouter.IssuePlaceBuilding is the

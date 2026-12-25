@@ -225,6 +225,10 @@ namespace TheWaningBorder.EditorTools
                 "MUSIC VOLUME", "The score only.", keepPill: false);
             Slider(kit, musicCell, "MusicSlider", "MusicValue");
 
+            var effectsCell = Cell(kit, Row(kit, audio, "EffectsRow"), "OptEffects",
+                "EFFECTS VOLUME", "Clicks, voices, weapons and the world.", keepPill: false);
+            Slider(kit, effectsCell, "EffectsSlider", "EffectsValue");
+
             Header(kit, audio, "LanguageHeader", "LANGUAGE");
             var languageRow = Row(kit, audio, "LanguageRow");
             languageRow.GetComponent<LayoutElement>().minHeight = 140f;

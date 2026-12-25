@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac00798f73eb8bf439ba855efbfa35f8, type: 3}
+  m_Name: Volcano Ash
+  m_EditorClassIdentifier: 
+  supplies:
+    paint: {fileID: 2800000, guid: 973bf0f9df36d9e66d13b4a05d30888f, type: 3}
+    arrival: {fileID: 2800000, guid: 03e4ae7ef3354e5bc1eb6c1c6bc5934e, type: 3}
+  iron:
+    paint: {fileID: 2800000, guid: 402aa8490146e80e56c9ed262fde6b05, type: 3}
+    arrival: {fileID: 2800000, guid: a9e6167e3f9378db71d98f504251ea49, type: 3}
+  veilstone:
+    paint: {fileID: 2800000, guid: 688615e1c6c1c3dd1ea007fc2a4f686b, type: 3}
+    arrival: {fileID: 2800000, guid: 42cce65f5af7a037227ac1666707a69a, type: 3}
+  bed:
+    paint: {fileID: 2800000, guid: afd126cda1a3a191fd7d93bc969943c5, type: 3}
+    arrival: {fileID: 2800000, guid: 749495a113b088d6a117711124f67860, type: 3}
+  pile: 0.026
+  bounce: {x: 0.8, y: 0.74, z: 0.72}

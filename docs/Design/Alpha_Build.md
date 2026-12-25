@@ -199,7 +199,8 @@ it. A culture an edition does not ship shows as locked, exactly as both did
 in the demo before editions.
 
 **The Editor** plays as the edition picked under **Waning Border > Edition**
-(default A). Player builds ignore that pick.
+(default B since 2026-12-20, so the lobby's START WITH CULTURE offers
+Feraldis; pick A to play the demo). Player builds ignore that pick.
 
 **Building and releasing.** Only `PlayerBuild` may build a player
 (`EditionBuildGate` refuses the Build Settings window, which would carry no

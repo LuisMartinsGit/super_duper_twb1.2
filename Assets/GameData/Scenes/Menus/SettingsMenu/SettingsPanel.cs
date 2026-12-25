@@ -48,8 +48,8 @@ namespace TheWaningBorder.UI.Menus.Panels
         TMP_Dropdown _dragPriority;
         TMP_Dropdown _hudScale;
         MenuToggleSwitch _fullscreenSwitch, _inkSwitch;
-        Slider _master, _music;
-        TMP_Text _masterValue, _musicValue, _status;
+        Slider _master, _music, _effects;
+        TMP_Text _masterValue, _musicValue, _effectsValue, _status;
 
         Resolution[] _resolutions = Array.Empty<Resolution>();
         float _statusTimer;
@@ -98,6 +98,7 @@ namespace TheWaningBorder.UI.Menus.Panels
             // MusicManager reads the profile in Awake; this covers the case
             // where it already exists and no-ops before that.
             MusicManager.SetVolume(Mathf.Clamp01(PlayerProfile.MusicVolume / 100f));
+            GameSounds.SetVolume(Mathf.Clamp01(PlayerProfile.EffectsVolume / 100f));
         }
 
         /// <summary>Stored as an int, so a hand-edited or older settings.json
@@ -149,6 +150,8 @@ namespace TheWaningBorder.UI.Menus.Panels
             _inkSwitch        = FindSwitch("InkOutlinesToggle", "InkOutlinesState");
             _master           = Find<Slider>("MasterSlider");
             _music            = Find<Slider>("MusicSlider");
+            _effects          = Find<Slider>("EffectsSlider");
+            _effectsValue     = Find<TMP_Text>("EffectsValue");
             _masterValue      = Find<TMP_Text>("MasterValue");
             _musicValue       = Find<TMP_Text>("MusicValue");
             _status           = Find<TMP_Text>("Status");
@@ -162,6 +165,7 @@ namespace TheWaningBorder.UI.Menus.Panels
 
             if (_master != null) _master.onValueChanged.AddListener(v => Show(_masterValue, v));
             if (_music != null) _music.onValueChanged.AddListener(v => Show(_musicValue, v));
+            if (_effects != null) _effects.onValueChanged.AddListener(v => Show(_effectsValue, v));
 
             if (_status != null) _status.text = string.Empty;
         }
@@ -292,6 +296,8 @@ namespace TheWaningBorder.UI.Menus.Panels
             if (_music != null) _music.SetValueWithoutNotify(PlayerProfile.MusicVolume);
             Show(_masterValue, PlayerProfile.MasterVolume);
             Show(_musicValue, PlayerProfile.MusicVolume);
+            if (_effects != null) _effects.SetValueWithoutNotify(PlayerProfile.EffectsVolume);
+            Show(_effectsValue, PlayerProfile.EffectsVolume);
         }
 
         /// <summary>
@@ -438,6 +444,11 @@ namespace TheWaningBorder.UI.Menus.Panels
             {
                 MusicManager.SetVolume(Mathf.Clamp01(_music.value / 100f));
                 PlayerProfile.MusicVolume = _music.value;
+            }
+            if (_effects != null)
+            {
+                GameSounds.SetVolume(Mathf.Clamp01(_effects.value / 100f));
+                PlayerProfile.EffectsVolume = _effects.value;
             }
 
             // The name writes through its own setter, so this one call covers

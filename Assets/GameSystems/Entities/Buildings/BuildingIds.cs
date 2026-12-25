@@ -68,6 +68,7 @@ namespace TheWaningBorder.Entities
             // 2026-10-12: the Hall of Axes was missing (its training panel showed
             // no units) and the Great Forge is new (docs/Design/Age_1_Feraldis.md).
             if (em.HasComponent<HallOfAxesTag>(entity)) return "Feraldis_HallOfAxes";
+            if (em.HasComponent<BloodPoolTag>(entity)) return TheWaningBorder.Entities.BloodPool.BuildingId;
             if (em.HasComponent<GreatForgeTag>(entity)) return TheWaningBorder.Entities.GreatForge.BuildingId;
             if (em.HasComponent<PastureTag>(entity)) return "Feraldis_Pasture";
             if (em.HasComponent<MineTag>(entity)) return "Mine";

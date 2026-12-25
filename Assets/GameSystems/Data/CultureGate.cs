@@ -183,7 +183,12 @@ namespace TheWaningBorder.Data
                // The Runai redesign (docs/Design/Age_1_Runai.md §4.7, 2026-10-13).
                || buildingId == "Runai_Outpost" || buildingId == "Runai_TradeHub"
                || buildingId == "Runai_TradingPost" || buildingId == "ThessarasBazaar"
-               || buildingId == "Runai_Vault";
+               || buildingId == "Runai_Vault"
+               // The great-unit roster (docs/Design/Age_1_Feraldis.md, amendment 2026-12-20).
+               // The Great Forge is back (same doc, § Runes): runes are bought while one stands.
+               || buildingId == "Feraldis_WarTotem"
+               || buildingId == "Feraldis_HuntingLodge" || buildingId == "Feraldis_LoggingStation"
+               || buildingId == "Feraldis_Foundry";
 
         /// <summary>
         /// True when a faction of <paramref name="factionCulture"/> may place

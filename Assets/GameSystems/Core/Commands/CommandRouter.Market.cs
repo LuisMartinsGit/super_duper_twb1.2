@@ -61,7 +61,11 @@ namespace TheWaningBorder.Core.Commands
         public static void MarketTradeDirect(EntityManager em, Entity market, int goodAndSide, int lots)
         {
             bool buy = (goodAndSide & MarketSellFlag) == 0;
-            Market.Trade(em, market, goodAndSide & ~MarketSellFlag, lots, buy);
+            int done = Market.Trade(em, market, goodAndSide & ~MarketSellFlag, lots, buy);
+            // Presentation: the sound of a deal struck (docs/Design/Sound_Effects.md).
+            if (done > 0 && em.HasComponent<FactionTag>(market)
+                && em.GetComponentData<FactionTag>(market).Value == GameSettings.LocalPlayerFaction)
+                SimSignals.Sound(SimSound.Trade);
         }
     }
 }

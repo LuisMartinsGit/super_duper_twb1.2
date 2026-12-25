@@ -183,7 +183,7 @@ namespace TheWaningBorder.UI.Data
             // The capital: the Shelter in Age 0 (its stamped name), the
             // Fortress for every culture from age-up (docs/Design/Age_0.md
             // § The Shelter). There is no cultured HQ name any more.
-            if (isHall) return TheWaningBorder.Entities.Fortress.AgedName;
+            if (isHall) return culture == Cultures.Feraldis ? "Hall of Masters" : TheWaningBorder.Entities.Fortress.AgedName;
 
             if (isBarracks) return CulturedBarracksName(culture);
 
@@ -196,15 +196,8 @@ namespace TheWaningBorder.UI.Data
             // was already broken (the Archery Range is minEra 2 and never stands
             // in Age 0) and is superseded here.
 
-            // FERALDIS (docs/Design/Age_1_Feraldis.md §2, 2026-10-12): the
-            // Gatherer's Hut is the Work Camp, the House the Slave Pens and the
-            // Temple of Ridan the Blood Altar. (The Raider Camp is retired.)
-            if (culture == Cultures.Feraldis)
-            {
-                if (isTemple) return "Blood Altar";
-                if (isHouse)  return "Slave Pens";
-                if (isHut)    return "Work Camp";
-            }
+            // FERALDIS (docs/Design/Age_1_Feraldis.md, amendment 2026-12-20).
+            if (culture == Cultures.Feraldis && isHut) return "Labor Camp";
             return null;
         }
 
@@ -213,7 +206,7 @@ namespace TheWaningBorder.UI.Data
         {
             Cultures.Alanthor => "Garrison",
             Cultures.Runai    => "Route Guard",
-            Cultures.Feraldis => "Longhouse",
+            Cultures.Feraldis => "Hall of Blood",
             _ => null,
         };
 
@@ -235,11 +228,9 @@ namespace TheWaningBorder.UI.Data
                 return lvl.displayName;
             switch (buildingId)
             {
-                case "Fortress":     return TheWaningBorder.Entities.Fortress.AgedName;
+                case "Fortress":     return culture == Cultures.Feraldis ? "Hall of Masters" : TheWaningBorder.Entities.Fortress.AgedName;
                 case "Barracks":     return CulturedBarracksName(culture);
-                case "GatherersHut": return culture == Cultures.Feraldis ? "Work Camp" : null;
-                case "Hut":          return culture == Cultures.Feraldis ? "Slave Pens" : null;
-                case "TempleOfRidan": return culture == Cultures.Feraldis ? "Blood Altar" : null;
+                case "GatherersHut": return culture == Cultures.Feraldis ? "Labor Camp" : null;
                 default:             return null;
             }
         }

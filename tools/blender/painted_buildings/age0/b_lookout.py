@@ -1,0 +1,26 @@
+"""Watch Tower, 4 x 4 m: four tall trunks leaning together, a plank deck behind a woven breastwork, a small straw roof, a signal fire on a boom, a ladder. Cheap and quick, only there to see from."""
+from kit0 import *
+from reg0 import building
+@building("lookout", "Watch Tower", 2, 2, 1.75, "4 x 4 m")
+def lookout():
+    base(2, 2, 1.75, 5); yard(2, 2, 5, green=9, straw_=14, pebbles=8, amp=.20, sq=3.2); zd = 3.42; f, t = 1.50, .86; c = (.05, .05); zt = 5.18
+    L = [((c[0]+x*f, c[1]+y*f), (c[0]+x*t, c[1]+y*t)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; at_ = lambda k, z: V((*L[k][0], 0)).lerp(V((*L[k][1], zd)), z/zd)
+    group("Old stones"); [oldstone(.62, .56, .46 + .10*(k % 2), (at_(k, 0).x*1.02, at_(k, 0).y*1.02, -.14), 11+k, 20*k+8, chips=3, taper=.86, name="foot stone") for k in range(4)]; oldstone(.60, .48, .98, (-1.52, .34, -.08), 16, 62, rx=6, ry=-4, chips=3, taper=.82) if False else None
+    group("Legs"); [trunk(at_(k, .16), at_(k, zd+.02), .118, .092, 8, name="tower leg", ends=(0, 0)) for k in range(4)]
+    for z, w in ((1.14, .060), (2.26, .054)):
+        for k in range(4): p, q = at_(k, z + .07*(k % 2)), at_((k+1) % 4, z + .07*(k % 2)); d = (q-p).normalized(); log(p - d*.20, q + d*.20, w, w*.9, 6, name="cross log"); [lash(x, d, w+.012, .13, 6, 3) for x in (p, q)]
+    [(log(at_(k, .42), at_((k+1) % 4, 1.14), .044, n=6, name="brace"), log(at_((k+1) % 4, 1.30), at_(k, 2.24), .042, n=6, name="brace"), log(at_(k, 2.40), at_((k+1) % 4, zd-.12), .040, n=6, name="brace")) for k in range(4)]
+    group("Deck"); [trunk((c[0]-1.20, c[1]+y, zd-.02), (c[0]+1.20, c[1]+y, zd), .078, .070, 7, name="deck beam") for y in (-.80, .80)]; deck0(c, 2.16, 2.16, zd+.07, 0, 5, .045, .06, joists=False); s_ = 1.04; q = [(c[0]+x*s_, c[1]+y*s_) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; zf = zd+.115
+    group("Breastwork"); [log((*p, zd-.06), (p[0], p[1], zt), .062, .050, 7, name="roof post") for p in q]
+    for i in range(4):
+        a, b = V(q[i]), V(q[(i+1) % 4]); d = (b-a).normalized(); o = V((d.y, -d.x)); a, b = a + d*.05 + o*.03, b - d*.05 + o*.03; b2 = b if i != 2 else a + (b-a)*.44
+        panel(tuple(a), tuple(b2), zf, zf+.82, "awicker" if i % 2 else "wattlem", lean=.05, name="woven breastwork"); log((*(a - o*.03), zf+.86), (*(b2 - o*.03), zf+.88), .034, n=5, m="apole", name="breast rail")
+    [stake((p[0] + (.06 if p[0] > c[0] else -.06), p[1] + (.06 if p[1] > c[1] else -.06), zd-.10), (0, 0, 1), 1.16, .052, 60+i, "alog", "apale", 6, 2.6) for i, p in enumerate(q)]
+    group("Thatch"); [log((*(V(q[i]) + (V(q[i]) - V(q[(i+1) % 4])).normalized()*.20), zt-.02), (*(V(q[(i+1) % 4]) + (V(q[(i+1) % 4]) - V(q[i])).normalized()*.20), zt+.02), .048, n=6, name="roof log") for i in range(4)]; P = eyebrow(c, 1.30, zt-.02, .07, 6.24, 270, 0, 25, 0, .05, (.05, .04), .03, 8, sq=5.0); [log((*p, zt), P(.125 + .25*((i+2) % 4), .97)[0], .032, n=5, name="rafter") for i, p in enumerate(q)]; straw(P, (2*math.pi*1.02, 1.64), 32, 5, .095, 8, closed=True, wild=.045, eave=.10); roll0([P(k/16, .0)[0] + P(k/16, 0)[1]*.02 - V((0, 0, .02)) for k in range(17)], .046, 5, "thatchm", .5, "eave roll", 28)
+    top = V((c[0]+.05, c[1]+.04, 6.13)); lathe([(.21, -.06), (.17, .06), (.10, .16), (.13, .27), (.19, .34)], 8, tuple(top), "thatchm", name="straw knot", smooth=0); torus(tuple(top + V((0, 0, .17))), .112, .016, None, "arope", 8, 4, name="knot tie"); [tube([P(k/20, v)[0] + P(k/20, v)[1]*.112 for k in range(21)], .010, "arope", 4, "roof rope", cap=False, smooth=0) for v in (.22, .62)]; patch0(P, .645, .44, .74, .62, (2*math.pi*1.02, 1.64), 1, .112, "pcl0p", turn=4); patch0(P, .88, .40, .60, .56, (2*math.pi*1.02, 1.64), 2, .112, "ahide", turn=-10)
+    group("Ladder"); a, b = V((c[0]+.62, -1.76, .02)), V((c[0]+.62, 1.0, 0)); [ladder0((-.72, 1.80, .02), (-.52, 1.20, zd+1.05), .40, (1, 0, .02))]
+    group("Signal"); p = V((q[1][0], q[1][1], zf+1.00)); e = p + V((.38, -.38, .42)); log(p - V((.62, -.62, .34)), e, .040, .030, 6, name="signal boom"); [lash(p, (e-p), .046, .10, 6, 3)]; links(e - V((0, 0, .02)), e - V((0, 0, .30)), .08, .012); fb = e - V((0, 0, .66)); lathe([(.06, 0), (.15, .10), (.19, .30)], 8, tuple(fb), "firon", name="fire pan", smooth=0); torus(tuple(fb + V((0, 0, .30))), .19, .016, None, "firon", 8, 4, name="pan rim"); [rope0(fb + V((.18*C(a), .18*Sn(a), .30)), e - V((0, 0, .30)), 0, .009) for a in (45, 165, 285)]; lathe([(.15, .20), (.10, .30), (0, .33)], 8, tuple(fb), "coalm", name="hearth coals", smooth=0); fire((fb.x, fb.y, fb.z+.26), .52, 3, 4, .07, 14)
+    h = V((c[0]-.20, c[1]-.72, zf+.90)); tube([h + V((-.36, 0, -.10)), h + V((-.12, .02, .02)), h + V((.14, .02, .06)), h + V((.34, -.02, .22))], [.022, .042, .070, .108], "hornt", 8, "watch horn", smooth=50)
+    group("Banners"); mark((c[0]-.06, c[1]-s_-.12, zf+.80), (1, 0, 0), .74, 1.48, 2); mark((c[0]-s_-.12, c[1]+.04, zf+.78), (0, -1, 0), .74, 1.40, 4)
+    group("Foot"); firewood((1.50, .20, .02), 90, (4, 3, 2), .56, .058, 4); [rope0(at_(k, 3.3), V((*[1.84*(1 if v > 0 else -1) for v in L[k][0]], .10)), .03, .013) for k in ()]; sack0((-1.50, .10, .02), .95, 20); wickers((-1.56, -.42, .02), .18, .25, (7, "crag"), 3); cheval((.0, -1.52, .02), 4, 1.30, 3, .74); log((-.60, 1.62, .10), (.10, 1.70, .10), .10, .094, 7, name="seat log") if False else None
+    moss(.46, 11)

@@ -11,7 +11,9 @@ namespace TheWaningBorder.EditorTools
     /// prefab that SO shows, one point per tower: the top of its fighting gallery (the
     /// Synty Hoarding_Corner pieces), else of the parts named Tower, else the top of
     /// the building when it has no tower. Spires are left out, since nobody shoots from
-    /// a spike. Run it again after changing a shooter's art.
+    /// a spike. A prefab that says it itself, with empties named Fire_point (the painted
+    /// buildings, PaintedBuildingPass), is taken at its word. Run it again after changing
+    /// a shooter's art.
     /// </summary>
     public static class BuildingFirePointBaker
     {
@@ -61,6 +63,9 @@ namespace TheWaningBorder.EditorTools
                     size.x, size.y, out _, out Vector3 offset);
                 go.transform.localScale = Vector3.one * scale;
                 go.transform.position = -offset * scale;
+
+                var said = go.GetComponentsInChildren<Transform>(true).Where(t => t.name == PaintedBuildingPass.FirePoint).ToList();
+                if (said.Count > 0) return said.Select(t => new Vector3(-t.position.x, t.position.y, -t.position.z)).ToArray();
 
                 var parts = go.GetComponentsInChildren<MeshRenderer>(true)
                     .Select(r => (renderer: r, path: PathBelow(go.transform, r.transform)))

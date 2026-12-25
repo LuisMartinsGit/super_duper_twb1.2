@@ -8,7 +8,8 @@
 //   1. A NODE SITE is legal only when that whole square is buildable ground
 //      (inside the map, no water, no slope over 15°, every passability cell
 //      open, no building or obstacle on it), outside every player start's
-//      clearing (StartClearing, Territory_Claims.md §11), and it keeps one
+//      clearing (StartClearing, Territory_Claims.md §11), off the map's own
+//      roads (ClearWays), and it keeps one
 //      clear cell from every other node. Every node factory resolves its position through
 //      TryResolve, so the authored markers, the fallback scatters, the
 //      coverage passes and the curse's precipitation all obey it. An illegal
@@ -148,6 +149,10 @@ namespace TheWaningBorder.Entities
             // THE START CLEARING (Territory_Claims.md §11): no node's square
             // reaches into the clear ground around a player start.
             if (StartClearing.Covers(c, h)) return false;
+
+            // A map's own roads and the mouths of its bridges stay open
+            // (ClearWays; Stillspan is the first map that lays any).
+            if (ClearWays.Covers(c, h)) return false;
 
             // Other nodes: footprints may not overlap, and keep one cell clear.
             const float reach = BuildGrid.ResourceNodeMeters + Gap;

@@ -105,7 +105,7 @@ move out of code into `DayNightCycle.asset` (§11, Pass 1, task 1).
 |---|---|---|---|
 | `sunPitch` / `sunHeading` | 50 / −30 | **42 / −35** | lower = longer shadows, more form on buildings |
 | `sunColor` | `#FFF4E0` | **`#C8D4E6`** | **superseded 2026-11-25: warm, see the header.** cool, NOT saturated blue. `#8FA6C8` @ 0.75 was the first draft: on screen it was simply dark — night, not dusk — and desaturating the base on top of it left nothing to pop |
-| `sunIntensity` | 1.5 | **1.45** | the mood is in the COLOUR of the light, not its absence. Same strength as before, cool instead of warm |
+| `sunIntensity` | 1.5 | **1.45** | **superseded 2026-12-24: 2.7.** Eleven maps and both tutorials carried Unity's stock directional light beside the sun. It cast no shadows and washed the sun's out. It is gone, and the sun gives its share of the light too, so those maps measure as bright as before. The mood is in the COLOUR of the light, not its absence |
 | `ambientSkyColor` | `#B3BFCC` | **`#4A5F88`** | navy |
 | `ambientEquatorColor` | `#808080` | **`#335161`** | teal-navy; this is the colour of "night" |
 | `ambientGroundColor` | `#4D4738` | **`#1A1C2A`** | |
@@ -141,8 +141,11 @@ Shadows: soft, strength 0.8, distance 120 m, 2 cascades — unchanged.
 > as `#3F5A3A`. The Hollow Table remap multipliers (Pass 1, task 2) were
 > derived that way from each source texture's measured mean.
 
-**Curse:** crust base `#4B3A63`, crack/crystal pole `#8E5CF0` (purple pole,
-`_CurseTint`), pool/decay pole `#7FCB3A` (green pole, `_CurseTint2`).
+**Curse ground and everything it takes (2026-12-24, §6.6):** crystal where no
+light gets `#2D2540` (violet, `_CurseDeep`), crystal with light in it `#88A882`
+(sickly green, `_CurseBody`), tips and cut edges `#F0F6DC` (`_CurseTip`), on
+`Resources/Curse.mat`. **Curse nodes and creatures** stay purple `#8E5CF0`,
+their pool `#7FCB3A`.
 **Veilstone (resource):** `#5FD8E8` cyan. The two never share a hue.
 
 **Fire (from [Fire.md](Fire.md)):** ember crack `#FF6A2A`, ash `#2A2A2C`.
@@ -170,6 +173,7 @@ ladder is the only thing that glows:
 | Fortress crystals (the six floating over Fortress 4, with blue fire; never player colour) | `#2F7BFF` shell, `#A6D2FF` core | × 1.4 shell, × 4.0 core | yes |
 | Curse crystals (well, pockets) | `#B14BFF` | × 4.0 | yes, strongest static glow |
 | Curse pool | `#7FCB3A` | × 2.0 | faint |
+| Curse shell (§6.6): the edge line, cut edges and tips of its crystal | `#C4FF95` | × 1.4, the edge line at 0.7 of it, all else far below | the edge line, softly |
 | Veil seams (ground fissures near the curse) | `#3AD6FF` → `#8E5CF0` by proximity | × 3.0 | yes |
 | Ember cracks (burning ground) | `#FF6A2A` | × 3.0 | yes, flickers |
 | Territory border line, owned | owner glow colour | × 4.0 | yes |
@@ -297,6 +301,8 @@ footprint side ≥ 8 m (`BuildingLanternLight.asset`). The renderer is
 Forward+ so the count is not a per-object limit, but the budget is a
 design choice: light pools mark the *important* buildings. Placed in
 WORLD units, not local: building roots carry an arbitrary authored scale.
+A painted building (§6.8) brings lamps and fires of its own and gets none of
+these.
 
 ## 5. Ground
 
@@ -323,7 +329,7 @@ through value noise — is kept exactly. What changes is what each channel
 
 | Channel | Now | Target |
 |---|---|---|
-| `_TWB_CultureMask.A` (curse) | grass albedo hue-shifted to purple + sparkle | **crust**: `_CurseAlbedo` cracked grey-violet, `_CurseNormal` for the cracks, **new `_CurseEmission`** mask (cracks only) × `_CurseTint` HDR. Green pole (`_CurseTint2`) drives the pool ring at pocket centres. Sparkle kept at the rim only |
+| `_TWB_CultureMask.A` | unused since 2026-12-24 | — (the curse left the mask: it is a field of its own, drawn from the cells that hurt, §6.6) |
 | `_TWB_CultureMask.R` (Alanthor) | white slate bricks | unchanged texture, tint down to `#737068` limestone |
 | `_TWB_CultureMask.G/.B` (Feraldis / Runai) | placeholder tints | Feraldis: ash + ember cracks via the Fire states; Runai: sand `#B59A6B` drift. Both are Pass 2+ and gated on those cultures' art |
 | `_TWB_BloodMask.R` (blood) | spatters + puddles | unchanged |
@@ -337,8 +343,9 @@ becomes. Ash floor is that document's Ash state.
 ### 5.3 Wet & sparkle
 
 Smoothness stays low everywhere (hand-painted look) except blood
-(`_BloodSmoothness`, unchanged) and the curse crust cracks, which get
-smoothness 0.6 so the emissive reads as glassy.
+(`_BloodSmoothness`, unchanged). The curse's crystal (§6.6) keeps to the same
+0.30 ceiling: its faces catch the sun by a painted flash, whole face on or
+off, never by a mirror highlight.
 
 ## 6. Curse & veilstone objects
 
@@ -350,7 +357,9 @@ an outcropping is *cyan* only; a pocket is *purple* buds around a *green*
 pool. `Faction.Border` in `FactionColors` keeps its cyan for the minimap /
 UI (where it denotes veilstone territory), and the in-world curse reads
 purple from the terrain and crystals — "purple ground IS the scoreboard"
-([Curse_And_Shardroot.md](Curse_And_Shardroot.md)).
+([Curse_And_Shardroot.md](Curse_And_Shardroot.md)). The ground and things it has
+taken are violet in the depth and **sickly green in the light** (2026-12-24,
+§6.6; fluorite is both): the violet says *curse*, the green says *taken*.
 
 ### 6.2 Objects
 
@@ -358,7 +367,7 @@ purple from the terrain and crystals — "purple ground IS the scoreboard"
 |---|---|---|---|
 | Well (LargeNode) | authored gem-cluster prefab, procedural spire fallback | purple crystal cluster (3–5 spires, HDR × 4) on a crust disc, mist at the base, ring of bone / dead growth | `Assets/MISC/SineVFX/TranslucentCrystals`, `Assets/Shaders/Crystal.shader`, Hovl "Magic effects pack" for mist |
 | Pocket (SmallNode) | purple spheres | 2–3 crystal buds + a green pool decal (`GroundDecals`, `#7FCB3A` × 2) + a thin mist puff | same |
-| Veilstone outcropping | cyan gem cluster | unchanged shape, cyan HDR × 3, cyan veil seam radiating from it (§5.2) | existing prefab cache in `ResourceNodes/VeilstoneOutcropping/` |
+| Veilstone outcropping | cyan gem cluster | unchanged shape, cyan HDR × 3, cyan veil seam radiating from it (§5.2) | existing prefab cache in `ResourceNodes/VeilstoneOutcropping/`. **Since 2026-12-25 painted, one of sixteen: §6.7** |
 | Hold-radius ring (the "river") | — | see §8.2 | |
 | Bone piles | — | scattered inside crust at pockets and wells | Synty FK `SM_Deadbody_Pile_01/02`, `SM_Dead_Guard_*` |
 
@@ -369,12 +378,16 @@ each one must carry information, or it is noise at zoom:
 
 | Element in the reference | What it means here | Source of truth |
 |---|---|---|
-| Purple cracked crust | Blighted territory | `_TWB_CultureMask.A`, Regions.md |
+| Crystal shell over the ground, ending in one bright cut line | cursed ground: **the line is where the damage starts** | `CurseGroundSystem`'s cells, Territory_Claims.md §6.9; §6.6 |
+| Grass standing as crystal blades; rocks, shrubs and water sealed | the curse has this too | §6.6 |
 | Purple crystals | a well or a pocket, and its held state | Curse_And_Shardroot.md |
 | Green pool | a pocket's centre | Curse_And_Shardroot.md |
-| Cyan crystals + cyan seams | veilstone, minable | ResourceNodes |
+| Cyan crystals + cyan seams | veilstone, minable | ResourceNodes; §6.7 |
+| Snow, wet, dust or ash on a resource node | the map's weather, nothing more: the node holds what it holds | §6.7 |
 | White-gold crystal spires in a ring of standing stones, gold motes, a floating shard | a **Sanctum** — the territory whose holder earns Religion Points; the crystal marks the ground, not who holds it | Territory_Claims.md §11; §6.5 |
 | Orange ember cracks | burning / burnt ground | Fire.md |
+| Lava and glowing cracks on Trine Hollow v2 | the map's volcanoes: scenery on ground nobody can walk on, never a hazard (2026-12-24) | [Maps/V2_Maps.md](Maps/V2_Maps.md) § Trine Hollow v2 |
+| Snow, icicles and green-grey ice on Broken Oath | winter, nothing more: ice is walked on, a pine stands only where nobody can walk, and none of it is ever cyan or purple (2026-12-25) | [Maps/Broken_Oath.md](Maps/Broken_Oath.md) § The look |
 | Magenta boundary river | the well's hold radius while a verb is in progress | Curse_And_Shardroot.md |
 | Aurora veil along a border | this ground is the curse's — its edge, in place of a line | §6.4 |
 | Bones | inside curse crust only | §6.2 |
@@ -384,8 +397,10 @@ each one must carry information, or it is noise at zoom:
 | Warm windows | any complete building (dark = under construction / abandoned) | §4.3 |
 | Earthen trails and plazas | sites joined within one territory; someone builds or walks here | Roads.md |
 | Stone roads and paved plazas | an Age 1 culture holds this ground and the buildings are finished | Roads.md §5 |
-| Dust puffs at a building's foot | construction progressed (one Hovl puff per 5 % built) | `BuildingEffectSystem.asset` |
+| Dust puffs at a building's foot | construction progressed (one Hovl puff per 5 % built; a painted building has its own dust, §6.8) | `BuildingEffectSystem.asset` |
 | Grey smoke plume from a roof | a finished building below half health; it grows as health falls and fades once repaired above 60 % (Hovl "Smoke loop", URP material in `GameData/Art/Vfx/`) | `BuildingEffectSystem.asset` |
+| A painted building broken down and on fire | less than half its health is left, or less than a fifth; repaired past that, it puts itself together again | `PaintedBuildingArt.asset`; §6.8 |
+| Old stones standing in rubble | a Fortress stood here: the ruin under it never falls | §6.8 |
 | Green rising crosses on a unit | that unit was just healed — any heal source, never building repair (Lana `Regeneration_health`) | `UnitHealVfx.asset` |
 | An ability's own effect on its target | the ability landed; timed ones loop for their duration, passive auras loop on the carrier (each ability's `<Name>_Effect.prefab`, `AbilityDefSO.vfxPrefab`) | `AbilityVfxPlayer.asset` |
 | Speed fog on an economy building | the Ledger has automated it (+30 % yield, 30 s) | Ledger `AutomateFacility_Effect` |
@@ -394,6 +409,10 @@ each one must carry information, or it is noise at zoom:
 | Loot glow on the ground / flicker on a unit | the Shardroot lies here / this unit carries it (drop and pick-up bursts mark the change) | `ShardrootVfx.asset` |
 
 ### 6.4 The curse veil (2026-09-18)
+
+> **Not drawn at present.** It stands along territories the curse holds, and
+> since 2026-10-16 the curse holds none (Territory_Claims.md §6.9.4). The edge
+> of cursed ground is the crystal shell's (§6.6).
 
 **The edge of cursed ground is not a line — it is a standing veil.** Every
 territory the curse holds gets, along the same traced boundary curve the
@@ -445,6 +464,277 @@ previews via `Render Sanctum Crystal Preview`); prefab, materials and the
 `SanctumCrystalVisual.asset` tunables live in
 `Assets/GameData/TechTree/ResourceNodes/SanctumCrystal/`. Only transforms and
 the light move per frame — the crystal material stays static (§10).
+
+### 6.6 The crystal shell (2026-12-24)
+
+Developer: *"The curse should look less chemical and more crystal-like. It is
+supposed to be reality encasing itself in crystal, engulfing everything it
+touches."* and: *"There must be a CLEAR edge to the crystal curse (this is
+important for gameplay because units inside take damage)"*, *"no grass inside
+curse (but it can appear crystallized in tall blade-like crystals)"*, *"cell
+field is the truth source"*; and of the first try, whose crystals were painted
+on the ground: *"I am concerned about 3D looking crystals stamped flat on the
+curse. It should look more natural, more like a continuous 3D crystal layer and
+not so much as a flat texture."*
+
+**The crystal is a thing, not a picture.** Over all cursed ground lies one
+continuous sheet of grown crystal in real facets, ten centimetres to nearly a
+metre thick: broad and glassy here, crowding into points there, thicker and
+thinner in wide drifts, so that no tile is seen to repeat. No light, shadow or
+crystal is ever painted on: every face is lit by the way it lies, and through it
+one sees more facets, deeper down, that slide against it as the camera moves. The
+facets are big enough to be told apart at default zoom: any finer, and the sheet
+reads as gravel.
+
+**The world is still there, caught inside.** Nothing is repainted: the ground,
+the roads and the blood on them are seen through the layer, drained of colour
+and bent by its facets; clear where it is thin, lost where it is thick.
+
+| What it takes | What it becomes |
+|---|---|
+| Open ground, roads, paving | sealed under the layer |
+| Water | the same layer, lower, on water that lies still: no drift, no waves, no glints |
+| Grass, tall or billboard | gone, up to a step outside the edge; inside, clusters of tall straight blades with cut tips, leaning downwind as the grass did, and in drifts as grass grows: tall and close here, low and thin there |
+| Bare ground | low shards growing out of the layer, sparse |
+| Cliffs and outcrops | sealed from the foot up as far as the curse climbs (11 m from cursed ground), dark violet under pale cut edges, with druses breaking out of them |
+| Shrubs | still, dark, and burst open by shards |
+| Trees, bushes, boulders and cliffs of the maps that are not a savannah | turned to crystal themselves, face by face, as the curse climbs them, with clusters breaking out of the ground round the foot |
+| Buildings, resource nodes, the monument | yards and walls sealed from the foot up: a foot high at the edge, 2.5 m from 8 m inside on, with clusters round the foot. Roofs, banners and the player's colour stay clear, so one can always tell what it is and whose |
+| Units | never: a pattern that belongs to the ground would crawl over them |
+
+**The edge is the rule everything else gives way to.**
+
+- It is drawn from `CurseGroundSystem`'s 2 m cells, the same ones that hurt.
+  Smoothing may round the line but never carries it past a cell's middle: it
+  stays within half a metre of the true border. One exception: a hole of one or
+  two clean cells is drawn sealed, there being no room in it to stand clear.
+- It reads as **one hard bright line** at every zoom (never thinner than a
+  pixel), the lit cut edge of the layer, which rises from it as a solid pale
+  lip about a metre wide, with shards leaning out over it. On the clean side a
+  dark contour runs along it: on snow and pale sand that is what tells it apart.
+  No haze, no feathering, no noise-eaten front.
+- Grass stops short of it, so nothing hides it. Along ground nobody can cross
+  (a cliff foot, deep water) there is no line: there is nothing to warn about.
+- When the cells change, the front glides to its new place in 0.8 s.
+
+**Colour: violet where no light gets, sickly green where it does**, pale at
+tips and edges (§3.3). One mineral all over: the colour follows how thick the
+crystal has grown, never a face's whim, or the layer falls apart into shards.
+Never acid, never slime, no neon: it is a mineral. The ground under units stays
+darker than they are (§3.5).
+
+**Crystal keeps out of the game's way.** Nothing stands on roads, plazas or under
+buildings, and the layer sinks where units stand, as tall grass does; the
+ground's decals (selection rings, spell marks) are drawn over the layer and the
+small crystal. Neither is inked (PencilOutline): it would be a scribble under
+every unit. Big clusters stand only where nobody can walk, and against things that
+are in the way already.
+
+How it is built:
+
+| Part | Where |
+|---|---|
+| The field: metres to the edge, how far it climbs, kept by one Burst job | `Rendering/Curse/CurseField.cs` |
+| The layer: four kinds of tile whose borders all match, on a fixed grid, set on the ground by the shader | `Rendering/Curse/CurseLayer.cs`, `TWBCurseLayer.shader`; its height on `Curse Layer.mat` (land) and `Curse Layer Water.mat`; how coarse it is, `CurseField.TileSize` (16 m a tile) |
+| Standing crystal, planted per 48 m square, drawn instanced, sized by the shader | `Rendering/Curse/CurseGrowth.cs`, numbers and meshes in `CurseGrowth.asset` |
+| The skin over trees and buildings, and the clusters round their feet: their own meshes drawn once more, no prefab or material touched | `Rendering/Curse/CurseSkin.cs`; how high it climbs and how thick it is on `Curse Skin.mat`, the clusters in `CurseSkin.asset` |
+| Billboard grass that leaves the curse's ground: Unity's own shader with that one thing added | `TWBCurseBillboardGrass`, set in the URP Global Settings by the Import Kit menu (they are not in git: run it once on a new machine) |
+| The look, one copy for terrain, water, rock, crystal and shell | `Assets/Shaders/Curse/` (`TWBCurseLook`, `TWBCurseGround`, `TWBCurseField`, `TWBCurseLayer`, `TWBCurseCrystal`, `TWBCurseSkin`) |
+| **The material to tune**, live in Play mode | `Resources/Curse.mat` |
+| Meshes, and the layer as a flat map for what has no room for the real thing | `Assets/GameData/Art/Curse/`, made by `tools/blender/curse/` (`build_layer.py`, `build_crystals.py`), brought in by `Waning Border > Art > Curse Crystal: Import Kit` |
+| Checks | `Waning Border > Debug > Report Curse Cells vs Drawn Edge`, `Curse Look Probe` |
+
+What it costs, with the curse filling the view (Yiel Lymwerra, in the Editor,
+2026-12-24): about 3 ms of the main thread and 1.6 ms of the GPU a frame, for all
+the layer, the standing crystal and the skins together. The probe's `turn` and
+`perf` orders measure it.
+
+Retired with it: the curse channel of the culture mask with its widened halo,
+and the raised crystal shelf (`CurseShelfRenderer`). They were two systems with
+two different edges, and neither was the damage edge.
+
+### 6.7 Resource nodes (2026-12-25)
+
+Developer: *"Create resource node assets that match the maps. Add variants for
+different weather's, also make 3-4 versions of each so they don't all look the
+same"*, *"Use blender and the dota 2 character design guide (like you did in the
+units and buildings)"*; of the result: *"I like them all"*, and *"Replace the
+resource nodes on every map with this set."*
+
+**A node belongs to the land it stands in.** Supplies, iron and veilstone are made
+once for each land the painted maps consist of, in four versions each: 48 models,
+all in one hand.
+
+| Land | Supplies | Iron | Veilstone breaks out of |
+|---|---|---|---|
+| **Savannah** | prickly pear, melons, sorghum, aloe | beds of red sandstone, dark iron between them | the cracked crust of the ground |
+| **Forest** | fallen trunks, berry bushes, mushrooms | mossy grey crags, rusty iron in their gaps | mossy rocks |
+| **Citadel** | wheat in raised beds, storage jars, gourds | a quarry's steps, a fallen iron gate | the ruins: a wall, the paving, a column |
+| **Volcano** | vines behind dry walls of lava stone | basalt columns round a heart of iron, a cracked lava bomb | basalt columns that turn to crystal |
+
+**What it is shows by its outline alone**, before any colour and at the default
+zoom, as in the Dota 2 guide. Supplies lie low, in an open ring round the spot
+where the Gatherer's Hut goes. Iron is one heavy dark block. Veilstone is a fan of
+blades, the tallest of the three and the only one that gives light: cyan, on the
+`Veilstone` rung (§3.4). The land changes the rest, never this.
+
+**The ground comes with it.** Every node lies on a bed of its own soil, 7 m wide,
+that fades into whatever ground the map has there. Grass and undergrowth keep 3 m
+clear of the nodes the player sees. A node in the fog clears nothing: the gap would
+tell where it is.
+
+**Weather belongs to the map** and is only a look. Rain, snow, dust and ash are
+each a second painting of every node and its ground, with the order in which they
+get there, so any amount between none and all of it can be shown. Today a map has
+one weather, fixed:
+
+| Map | Land | Weather |
+|---|---|---|
+| Yiel Lymwérra, Broken Oath v2 | Savannah | clear |
+| Fiendstone Pass | Forest north of the river, Citadel south of it | snow, as much as the painted ground has at that spot |
+| Trine Hollow, Trine Hollow v2 | Volcano | clear |
+| Broken Oath, Highfold | Forest | deep snow |
+| Highfold v2 | Forest | the last of the snow, a quarter |
+| Every other map, scenario and tutorial | Forest | clear |
+
+A weather that comes and goes needs one number: `ResourceNodeArt.WeatherShare`,
+0 to 1, how much of its map's weather is there at the moment.
+
+**A spent node** sinks into the ground in under two seconds, with the sounds it had
+before, and the ground closes over it.
+
+**What stays as it was.** The curse's pockets and wells and the Sanctum crystal
+(§6.5) are not resources of this set. The rules have not changed either: where the
+nodes stand, the 4 x 4 m they block and what they hold. The Gatherer's Hut and the
+mines are to be remade (developer, the same day: *"ignore the resource buildings,
+they will be remade. The resource nodes are fine like this."*): until then a tip of
+rock or crystal may show through one.
+
+How it is built (paths from `Assets/GameData/TechTree/ResourceNodes/` where no
+other is given):
+
+| Part | Where |
+|---|---|
+| **Which map wears what** | `ResourceNodeVisual.asset`, a row a map; a new map needs one only if it is not a clear forest (`otherMaps`). A row changed in Play mode shows at once |
+| A node's view: its version and turn (from its network id and place, so the same for every player and after loading), its slope, its ground, its end | `ResourceNodeVisual.cs`, called from the three `PresentationSpawnSystem.<Node>.cs` |
+| The land and weather at a place, their materials | `ResourceNodeArt.cs`; the sets in `Resources/ResourceNodes/`. A map loads only its own lands and its own weather |
+| Shaders | `Assets/Shaders/ResourceNodes/` |
+| Models and paintings | `Art/`, brought in by `Waning Border > Art > Resource Nodes: Import Art And Build Sets`, which checks every size against `tools/blender/resource_nodes/nodes.csv` |
+| Checks | the `Curse Look Probe`'s orders `nodes`, `node`, `spend` and `dress` (all nodes in another land or weather) |
+
+If a land's set is missing from the project, its nodes are drawn with the models of
+before, which are still there.
+
+### 6.8 Painted buildings (2026-12-25)
+
+Developer: *"I think the building art style does not match the map style."* Of the
+levels: *"The number of towers should not be the giveaway for the building tier, but
+the height of the building and the amount of tech in it."* Of the old stones: *"The
+starting monolith never gets destroyed."* Of damage: *"right now it seems to snap,
+between 3 states then crumble."* And of the result: *"they look fine as they are.
+stop changing them and apply them to Unity."* **So the look is approved: what comes
+after follows it, and these are not retuned.**
+
+**What is painted so far:** the Fortress from the bare ruin to level 3 of each
+culture, eleven states in all, and of Age 0 the House, the Barracks, the Watch Tower,
+the Temple of Ridan, the Vault of Almiérra and the palisade (fence, hub, gate). Every
+other building wears the look of §13 until it is made anew in this one.
+
+**Painted as the maps are.** Few and heavy parts; brushwork laid on along every piece;
+edges worn light on top and dark below, dark in the gaps. The colours are those the
+game's buildings had before.
+
+**One old building stands under every Fortress.** It is raised on the ruins of a
+megalithic one, and the stones of the ruin are the same ones, in the same place, in
+all eleven states: survivors build a shelter into them, a culture repairs them and
+builds on. Nothing in a match moves them, neither damage nor the collapse. They stand
+in the rubble, and the next Fortress goes up on them.
+
+**A level is height and machinery**, never one more corner tower and never a wider
+plot. Whatever else it is, it reads as a fortress.
+
+| Culture | What it makes of the ruin |
+|---|---|
+| **Alanthor** | tinkerers first, Roman and Japanese second: clockwork, lenses, a coil, an aether light at the very top; thick red columns that reach the ground |
+| **Feraldis** | an industry that runs on blood: dark rough stone, dark timber, deep red glow and fire, a great wheel that works the bellows; not a chimney in every corner |
+| **Runai** | a place to trade and to rest from the sun: silk for shade, desert magic, and long balloons, never balls, that carry whole sections of the house |
+
+**The foundation goes into the ground**, deep enough for the steepest slope a building
+may stand on: a view is lifted until no corner is buried (`BuildingAnchors`), and what
+shows on the low side is masonry. Round the foot lies trodden earth of the land's own
+kind that fades into the map; a fire leaves it burnt.
+
+**A building wears its map.** Sand, moss, snow or ash lies on its ledges and against
+its foot, by the same row of `ResourceNodeVisual.asset` as the nodes (§6.7): **a new
+map needs one row there for both.** Where snow lies in patches, a building has as much
+of it as there is round about.
+
+**The player's colour** is on cloth, shields, bands and a few painted panels, and only
+where it is painted so (§4.1). It is made vivid by the rule of the tinted roofs.
+
+**What there is to see, and what it means:**
+
+| To be seen | It means |
+|---|---|
+| Braziers, lamps, a forge's smoke on a whole building | it is finished, nothing more |
+| A part of it down, the first fires | less than half its health |
+| Nearly gone, and burning | less than a fifth |
+| It puts itself together again | it was repaired past that limit |
+| Half a building that keeps still | a site nobody works on: a piece comes only when the work has got that far |
+| Rubble | it fell here. A keystone's stays until it is rebuilt on it; any other sinks into the ground after a while |
+
+There is no cut anywhere in this. From whole to rubble is one story, which runs
+backwards for a repair; a site goes up piece by piece at any level, and on its own
+rubble it takes in the old stones and sweeps up the rest. Under fog a building stays
+as it was last seen. The limits are on `PaintedBuildingArt.asset`.
+
+**The palisade follows its line.** Every cell of the fence has a section of its own,
+which bends with the line, reaches half way to its neighbours, goes up and down with
+the ground, and is built, breaks and falls by itself. When a gate is put into a
+standing fence, it goes up right there while the sections it replaces sink away.
+
+How it is built (scripts in `Assets/GameSystems/Rendering/PaintedBuildings/` where no
+other place is given). All of it only shows the match and never touches it:
+
+| Part | Where |
+|---|---|
+| The prefabs, each next to the one of before | `<name>_Painted.prefab`, named by the SOs like any other |
+| The view of one building, and the form it has right now | `PaintedBuilding.cs`, `PaintedBuildingBody.cs` |
+| How it breaks, how it goes up, what remains | `PaintedBuildingFall.cs`, `PaintedBuildingRise.cs`, `PaintedRemains.cs` |
+| The fence, and a gate that is put into it | `PaintedWallRun.cs`, `PaintedBend.cs`; `WallCurveVisual` lays it instead of baking |
+| Smoke, dust and fires of all of them together | `PaintedAir.cs` |
+| The ground round the foot, and the lamps' light on it | `PaintedFooting.cs` |
+| Which land lies where | `PaintedBuildingArt.cs` |
+| **Limits of damage, how long rubble stays, the materials** | `PaintedBuildingArt.asset` |
+| The paint | `Assets/Shaders/PaintedBuildings/` |
+| Models and brushwork | `Assets/GameData/Art/PaintedBuildings/`; how each one falls and goes up in `Resources/PaintedBuildings/`, read when the first of its kind is hit or founded |
+| The build menu's pictures | `PaintedBuildingIcons.cs` (editor), called by `Render Building Icons` |
+
+**There is no texture atlas and no second model for damage.** A mesh knows which stone,
+beam or strip of cloth each of its triangles belongs to and how far it is from a worn
+edge; a small table says how each of these pieces is painted; the shader lays the
+paint on. So a building that comes apart keeps its paint, and one mesh serves every
+land, every owner and every state of ruin. The price: the models are files of their
+own kind, not FBX (§13), written by `tools/blender/painted_buildings/`.
+
+What it costs: a building is one mesh and one material, from 8,000 triangles (House)
+to 98,000 (Runai Fortress, level 3), a section of the fence 2,400. With a base in view
+a frame took 5.5 to 9 ms in the Editor (films of real matches, 1280 x 720). After a
+change to a shader the Editor shows buildings in plain cyan for a few seconds while it
+compiles; a build never does.
+
+**A new one:** put its three files into the two folders, give it a row in `States` of
+`PaintedBuildingPass.cs` (its plot, prefab, SO, and where its shots leave from), then
+run the steps of `Waning Border > Art > Painted Buildings` in order: `1` makes the
+prefab, `2` has the SOs use it, `4` draws its icon. `3` goes back to the models of
+before; draw the icons again after it (`Render Building Icons`).
+
+**To check one**, enter Play mode and run `Film: Launch`, then `Film: Run`. It plays the
+shot list of `Temp/painted-film/film.json` in a real match, saves the pictures, and
+always leaves Play mode again; the orders are in the head of `PaintedBuildingFilm.cs`.
+
+**Editions:** `EditionContent` empties a stripped culture's clips for the length of a
+build, since a Resources folder ships whole.
 
 ## 7. Fog of war & the void
 
@@ -618,7 +908,8 @@ checked in with the pass ON so it can be looked at, and it must be switched
   out of the ink, the shadows and the SSAO for the two seconds of the swap.
   (The progressive damage shader, which had the same passes, was removed
   from the game on 2026-10-30: it turned buildings white. Damage shows
-  through the collapse alone.)
+  through the collapse alone - except on the painted buildings, which break
+  down and burn on the way there since 2026-12-25, §6.8.)
 - **Cost:** requesting normals makes URP run a depth-normals prepass that the
   PC renderer does not run today (SSAO is off on it). Measure before adopting.
 - **Where:** `Assets/GameSystems/Rendering/PencilOutline/`. Every value is in
@@ -680,6 +971,14 @@ FBX, .BLEND. eg: Hut_Age_0, alanthor_House_lv1, alanthor_House_lv2,
 alanthor_House_lv3, with separate SO, FBX and .blend files for each." —
 "presentation layer should ONLY accept the prefabs through the SO, no
 exception. if something breaks, author a new SO, FBX and .blend."
+
+> **Painted buildings (2026-12-25, §6.8).** The Fortress in all its forms, the
+> Age 0 House, Barracks, Watch Tower, Temple of Ridan and Vault of Almiérra,
+> and the palisade are painted now. For them "one FBX, one .blend" below reads
+> "one `.twbbuilding` file", written by `tools/blender/painted_buildings/`. All
+> else of the rule holds: the SO names the prefab (`<name>_Painted.prefab`, next
+> to the one of before), and the game takes it from nowhere else. What this
+> section says about how those buildings LOOK is history.
 
 **The rule.**
 

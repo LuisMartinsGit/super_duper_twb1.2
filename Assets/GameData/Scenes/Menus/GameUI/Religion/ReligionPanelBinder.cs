@@ -592,6 +592,7 @@ namespace TheWaningBorder.UI.Ingame
 
         private void SetShown(bool shown)
         {
+            if (shown != _shown) TheWaningBorder.Audio.GameSounds.Play(shown ? TheWaningBorder.Audio.Sfx.UiOpen : TheWaningBorder.Audio.Sfx.UiCancel);
             _shown = shown;
             if (!shown) { ClosePopups(); }
         }

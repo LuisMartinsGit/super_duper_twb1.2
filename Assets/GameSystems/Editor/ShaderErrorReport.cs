@@ -1,6 +1,7 @@
 // ShaderErrorReport.cs
 // Waning Border > Debug > Report Terrain Shader Errors — logs every compile
-// message of the terrain shader and the two ground-look shaders. Unity's
+// message of the terrain shader, the ground looks and everything the curse is
+// drawn with. Unity's
 // import log only says "All subshaders removed" for a shader that failed;
 // this prints WHY (file, line, message).
 
@@ -12,7 +13,14 @@ namespace TheWaningBorder.EditorTools
     public static class ShaderErrorReport
     {
         static readonly string[] Shaders =
-            { "TWB/Terrain/Lit", "TWB/Terrain/Blood Look", "TWB/Terrain/Curse Look", "TWB/Terrain/Curse Shelf" };
+        {
+            "TWB/Terrain/Lit", "Hidden/TWB/Terrain/Lit (Add Pass)", "TWB/Terrain/Blood Look", "TWB/Terrain/Curse Look", "TWB/Curse/Crystal",
+            "TWB/Savannah/Rock", "TWB/Savannah/Shrub", "TWB/Savannah/Tall Grass", "TWB/Savannah/Water",
+            "TWB/Citadel/Rock", "TWB/Citadel/Foliage", "TWB/Citadel/Undergrowth", "TWB/Citadel/Stone",
+            "TWB/Volcano/Rock", "TWB/Volcano/Works", "TWB/Volcano/Lava", "TWB/Volcano/Steam",
+            "TWB/Winter/Pine", "TWB/Winter/Slate",
+            "TWB/ResourceNodes/Node", "TWB/ResourceNodes/Bed",
+        };
 
         [MenuItem("Waning Border/Debug/Report Terrain Shader Errors")]
         public static void Report()
@@ -148,9 +156,9 @@ namespace TheWaningBorder.EditorTools
         }
 
         /// <summary>Play mode: write Temp/agent-bridge/curse_field.png — the
-        /// cursed-ground FIELD (left) beside the terrain mask's curse coverage
-        /// (right), both over the same world square, north up.</summary>
-        [MenuItem("Waning Border/Debug/Dump Curse Field vs Mask")]
+        /// cursed-ground CELLS, which hurt (left), beside the curse as it is
+        /// drawn (right), both over the same world square, north up.</summary>
+        [MenuItem("Waning Border/Debug/Dump Curse Field vs Drawn")]
         public static void DumpCurseField()
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[CurseDump] needs play mode"); return; }
@@ -164,7 +172,7 @@ namespace TheWaningBorder.EditorTools
             {
                 float wx = min.x + (x + 0.5f) / R * size.x, wz = min.y + (y + 0.5f) / R * size.y;
                 bool c = TheWaningBorder.Border.CurseGroundSystem.IsCursed(wx, wz);
-                float k = TheWaningBorder.Influence.InfluenceMaskTexture.CurseCoverage(wx, wz);
+                float k = TheWaningBorder.Rendering.CurseField.DrawnDistance(wx, wz) > 0f ? 1f : 0f;
                 if (c) f++; if (k > 0.1f) m++;
                 tex.SetPixel(x, y, c ? new Color(0.7f, 0.3f, 1f) : new Color(0.15f, 0.15f, 0.15f));
                 tex.SetPixel(R + x, y, new Color(k * 0.7f, k * 0.3f, k));
@@ -172,17 +180,17 @@ namespace TheWaningBorder.EditorTools
             var path = System.IO.Path.Combine("Temp", "agent-bridge", "curse_field.png");
             System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
             var cam = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-            Debug.Log($"[CurseDump] field px {f}, mask px {m}, world min {min} size {size}, " +
+            Debug.Log($"[CurseDump] field px {f}, drawn px {m}, world min {min} size {size}, " +
                       $"field origin {TheWaningBorder.Border.CurseGroundSystem.Origin}, version " +
                       $"{TheWaningBorder.Border.CurseGroundSystem.Version}, camera {cam} -> {path}");
         }
 
-        /// <summary>Play mode: move the camera onto the most cursed ground on
-        /// the map, to look at the curse overlay and its crystal shelf.</summary>
-        /// <summary>Play mode: how much curse sits on UNWALKABLE ground — the
-        /// simulation field's cursed cells and the drawn coverage (> 0.1) on
-        /// terrain-blocked passability cells. Both must be 0 (2026-10-17).</summary>
-        [MenuItem("Waning Border/Debug/Report Curse On Unwalkable Ground")]
+        /// <summary>Play mode: is the drawn curse the curse that hurts? Counts the
+        /// field's cells on unwalkable ground (must be 0) and, on walkable
+        /// ground, every cell drawn on the wrong side of the edge at its middle
+        /// (cursed but drawn clean must be 0; clean but drawn cursed may only be
+        /// holes of one or two cells, Art_Direction.md § 6.6).</summary>
+        [MenuItem("Waning Border/Debug/Report Curse Cells vs Drawn Edge")]
         public static void ReportCurseOnUnwalkable()
         {
             var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
@@ -192,19 +200,22 @@ namespace TheWaningBorder.EditorTools
             var o = TheWaningBorder.Border.CurseGroundSystem.Origin;
             float cs = TheWaningBorder.Border.CurseGroundSystem.CellSize;
             int w = TheWaningBorder.Border.CurseGroundSystem.Width, h = TheWaningBorder.Border.CurseGroundSystem.Height;
-            int cursed = 0, cursedBlocked = 0, drawn = 0, drawnBlocked = 0;
+            int cursed = 0, cursedBlocked = 0, drawnClean = 0, drawnCursed = 0;
             for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
                 float wx = o.x + (x + 0.5f) * cs, wz = o.y + (y + 0.5f) * cs;
                 bool blocked = grid.GetCell(grid.WorldToCell(new Unity.Mathematics.float3(wx, 0f, wz)))
                                == TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked;
-                if (TheWaningBorder.Border.CurseGroundSystem.CursedCell(x, y)) { cursed++; if (blocked) cursedBlocked++; }
-                if (TheWaningBorder.Influence.InfluenceMaskTexture.Live
-                    && TheWaningBorder.Influence.InfluenceMaskTexture.CurseCoverage(wx, wz) > 0.1f) { drawn++; if (blocked) drawnBlocked++; }
+                bool isCursed = TheWaningBorder.Border.CurseGroundSystem.CursedCell(x, y);
+                if (isCursed) { cursed++; if (blocked) cursedBlocked++; }
+                if (blocked) continue;
+                bool drawn = TheWaningBorder.Rendering.CurseField.DrawnDistance(wx, wz) > 0f;
+                if (isCursed && !drawn) drawnClean++;
+                if (!isCursed && drawn) drawnCursed++;
             }
             Debug.Log($"[CurseWalk] field: {cursed} cursed cells, {cursedBlocked} on unwalkable ground; " +
-                      $"look: {drawn} cells drawn cursed, {drawnBlocked} on unwalkable ground.");
+                      $"look: {drawnClean} cursed cells drawn clean, {drawnCursed} clean cells drawn cursed.");
         }
 
         /// <summary>Play mode, a map running: write the minimap's terrain image
@@ -234,22 +245,21 @@ namespace TheWaningBorder.EditorTools
         [MenuItem("Waning Border/Debug/Focus Camera On Curse")]
         public static void FocusOnCurse()
         {
-            if (!EditorApplication.isPlaying || !TheWaningBorder.Influence.InfluenceMaskTexture.Live)
+            if (!EditorApplication.isPlaying || TheWaningBorder.Rendering.CurseField.Instance == null || !TheWaningBorder.Rendering.CurseField.Instance.Live)
             {
                 Debug.LogWarning("[FocusOnCurse] needs a running match");
                 return;
             }
             Vector2 min = TheWaningBorder.Influence.PlayerInfluenceMap.WorldMin;
             Vector2 size = TheWaningBorder.Influence.PlayerInfluenceMap.WorldSize;
-            // The EDGE of the curse is the interesting part: aim for coverage
-            // near the front rather than the deepest point.
+            // The EDGE of the curse is the interesting part: aim a little inside it.
             float bestScore = -1f; Vector2 best = min + size * 0.5f;
             for (int j = 0; j < 96; j++)
             for (int i = 0; i < 96; i++)
             {
                 float x = min.x + size.x * (i + 0.5f) / 96f, z = min.y + size.y * (j + 0.5f) / 96f;
-                float c = TheWaningBorder.Influence.InfluenceMaskTexture.CurseCoverage(x, z);
-                float score = c > 0.15f ? 1f - Mathf.Abs(c - 0.6f) : -1f;
+                float d = TheWaningBorder.Rendering.CurseField.DrawnDistance(x, z);
+                float score = d > 0f && d < 6f ? 1f - Mathf.Abs(d - 2f) / 6f : -1f;
                 if (score > bestScore) { bestScore = score; best = new Vector2(x, z); }
             }
             float y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(best.x, best.y);

@@ -25,7 +25,7 @@ namespace TheWaningBorder.Border
         {
             if (e == Entity.Null || !em.Exists(e)) return false;
             if (!em.HasComponent<BuildingTag>(e) || !em.HasComponent<LocalTransform>(e)) return false;
-            if (em.HasComponent<CleanseWardTag>(e) || em.HasComponent<RunaiSanctuaryTag>(e)) return false;
+            if (em.HasComponent<CleanseWardTag>(e) || em.HasComponent<RunaiSanctuaryTag>(e) || em.HasComponent<CurseMine>(e)) return false;
             if (em.HasComponent<BorderTag>(e)) return false;
             if (em.HasComponent<UnderConstruction>(e) || em.HasComponent<PlannedBuilding>(e)) return false;
             if (em.HasComponent<FactionTag>(e) && em.GetComponentData<FactionTag>(e).Value == Faction.Border) return false;
@@ -64,7 +64,7 @@ namespace TheWaningBorder.Border
                 .WithAll<BuildingTag, FactionTag, LocalTransform>()
                 .WithAllRW<Health>()
                 .WithNone<UnderConstruction, PlannedBuilding, CleanseWardTag>()
-                .WithNone<RunaiSanctuaryTag, BorderTag>()
+                .WithNone<RunaiSanctuaryTag, BorderTag, CurseMine>()
                 .Build(this);
             RequireForUpdate(_buildings);
         }

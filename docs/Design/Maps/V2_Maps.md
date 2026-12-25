@@ -41,12 +41,14 @@ Stylized Textures kit, through `TerrainBiomeDress`), not its original's:
 | Moatwatch v2 | wetland fen | olive grass, peat, mud | thin and round trees, bushes |
 | Highfold v2 | alpine pine highlands | tundra heath and turf, snow on the heights and a light drift | pines, grey rock |
 | Broken Oath v2 | red-rock canyon | red sand, cracked clay, sandstone, dry scrub | mostly boulders and rock, a few trees |
-| Trine Hollow v2 | mossy boulder woods | deep green moss, stones | big trees, mossy boulders |
+| Trine Hollow v2 | volcanic hollow (2026-12-24, [its own pass](#the-look-a-volcanic-hollow-2026-12-24)) | black lava below, ash and first green above | basalt columns, lava rock, lava aqueducts, forge ruins |
 | Fiendstone Pass v2 | autumn broadleaf valley | gold grass, red-orange leaf litter | round and large broadleaves, flowers |
 
 None of them uses a decoration the art direction reserves
 ([Art_Direction.md §6.3](../Art_Direction.md)): no dead or burnt trees
-(Blighted ground), no bones, no ember cracks, no purple or cyan crystal.
+(Blighted ground), no bones, no ember cracks, no purple or cyan crystal. (One
+exception since 2026-12-24: the lava of Trine Hollow v2, on ground nobody can
+walk on.)
 
 **Where the trees and rocks stand.** A tree or rock takes a build cell and is
 impassable, so on half-size ground it is placed where it costs no room the
@@ -170,6 +172,85 @@ territories and the two basin tors. 16 territories (the original: 37). The
 layout is tight: it passes every draw the kit makes, and a wider stress test
 failed about one territory-draw in seventy, so a further cut (the Aerie into
 the home) is the lever if the room ever proves short in play.
+
+### The look: a volcanic hollow (2026-12-24)
+
+Two volcanoes stand in the northern corners of the map, dead cones and a lake
+of lava in the southern ones. Lava runs down to **three monumental aqueducts**,
+one over each Sanctum saddle, and falls from their ends into **the ruins of
+three forges** at the edge of the basin. The basin is young black lava; the
+terraces and homes above it are old ash with the first green. The cliffs are
+basalt columns. The rules:
+
+- **Units walk under the aqueducts.** The great arch of each stands over the
+  Sanctum's crystal, 17 m wide and 9 m high; its piers and the walls of the
+  forges are the only solid parts.
+- **The aqueduct opens up where it would hide someone.** The stretch between
+  the camera and a unit you can see, or the building you are placing, turns
+  see-through; its piers' feet and its shadow stay (`SeeThroughWorks.cs`).
+- **Lava is scenery, never a hazard.** It glows only on ground nobody can walk
+  on, dimmer than an owned border line and a curse crystal, and it is the one
+  exception to "ember cracks mean burning ground"
+  ([Art_Direction.md](../Art_Direction.md) §6.3). It never runs level with a
+  path: it lies in the mountains, 11 m over the saddles or behind the walls of
+  a forge.
+- **Steam is white, low and in the mountains only.** Dark smoke over a roof
+  still means a damaged building.
+- **The volcanoes are terrain, not props**: 6 to 23 m on the mountains in the
+  corners, so the camera, the curse, the shadows and the minimap know them. No
+  height under a walkable cell changed, and no cell changed sides.
+
+What it costs in room: the piers and forges block 98 m² per seat. Every
+territory still holds what the building-room rule asks, with one exception:
+**in a Sanctum the piers stand in the Farm's field**, so the best Farm there
+has 99 % of it free instead of all.
+
+#### How it is dressed
+
+One editor pass, `TerrainVolcanoPass` (`Waning Border > Maps > v2 > Trine
+Hollow v2: Dress Terrain (volcano)`, or `… + Bake Lobby`), which every rebuild
+of the map runs. Its tools are `PaintedMapKit`, shared with Fiendstone Pass
+([Fiendstone_Pass.md](Fiendstone_Pass.md) § The look). The design is data,
+exported from a Blender scene:
+
+| What | Where |
+|---|---|
+| The kit: textures, meshes, materials, tree prefabs, `Volcano Works.prefab`, `Volcano Ground.asset` | `Volcano/` in the map folder |
+| The plan: the volcanoes' heights, the blocked ground, every rock, column and vent, the first plants per square metre | `tools/maps/trine_hollow_v2/volcano/` |
+| The shaders (rock and columns, masonry, lava, steam) | `Assets/Shaders/Volcano/` |
+| The lava's light on whatever stands near it | `Assets/Shaders/Terrain/TWBLavaLight.hlsl` and `Lava Light.png` |
+
+- **It checks itself against the walk rule** and refuses to save if a cell
+  changes sides, a height under a walkable cell moves, or NoWalk grows anywhere
+  but where `blocked.png` says.
+- **Everything is placed for this layout.** After a change to the terrain in
+  `layout.py` the plan has to be made again.
+- **The works are drawn once**, for the southern saddle; the other two are the
+  same meshes turned by 120°.
+- **The lava lights its surroundings** through one picture of the whole map:
+  direction in red and green, strength in blue. No lights are added.
+- **Rock and columns are lit from below by the ground**, as on Fiendstone Pass.
+- **Materials are hand-tuned**: the pass writes a material's numbers only when
+  it makes it.
+- **The minimap** is the painted `Trine Hollow_v2 Minimap.png` (north up,
+  Read/Write on). **The lobby's pictures** come from `… : Bake Lobby`, under
+  the match's own sun.
+
+**Verified (2026-12-24):**
+
+- The saved terrain read outside Unity: no height under a walkable cell
+  changed; NoWalk grew by the 749 texels under the piers and forges and
+  nowhere else; all 16 territories hang together for every unit size.
+- Squads walked under the three arches, round the piers and round the forges;
+  no step of theirs was inside a stone.
+- In a match: the curse closes over columns, rocks, aqueducts and lava; roads,
+  borders, selection circles, fields and buildings lie on the painted ground;
+  unexplored fog hides the lava with its glow; no error in the log.
+- The map rebuilt from its layout comes out the same.
+- Fiendstone Pass, dressed again with the shared tools, is unchanged.
+
+*Before (2026-11-14 to 2026-12-24): mossy boulder woods, dressed by
+`TerrainBiomeDress`.*
 
 ## Fiendstone Pass v2
 

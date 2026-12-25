@@ -2,8 +2,8 @@
 // Builds the small world-space coverage masks the TWB terrain shader
 // (TWB/Terrain/Lit + TWBTerrainOverlays.hlsl) samples per-pixel:
 //
-//   _TWB_CultureMask (128² RGBA32)  R = Alanthor, G = Feraldis, B = Runai,
-//                                   A = Curse — from PlayerInfluenceMap
+//   _TWB_CultureMask (128² RGBA32)  R = Alanthor, G = Feraldis, B = Runai
+//                                   — from PlayerInfluenceMap (A is unused)
 //   _TWB_BloodMask   (128² RGBA32)  R = Blood — from BloodMap
 //
 // Coverage targets use the same ramps the old terrain painter used
@@ -13,6 +13,9 @@
 // two 64 KB texture uploads (skipped entirely when nothing is changing).
 // It replaces ALL runtime SetAlphamaps painting — the terrain's splat data
 // is never touched at runtime again.
+//
+// Cursed ground is NOT here: it is a field of its own, drawn from the cells that
+// hurt (Rendering/Curse/CurseField.cs, 2026-12-24).
 //
 // Fog of war: masks are not fog-gated. Unexplored ground is hidden by the
 // fog overlay itself, and territory is public information by design (same
@@ -37,13 +40,7 @@ namespace TheWaningBorder.Influence
 
         /// <summary>Max coverage change per second — the front's glide rate.</summary>
         private const float EasePerSecond = 0.2f;
-
-        // Curse ground is driven ONLY by the curse influence channel (the
-        // crust deposits into it every pulse, so the footprint tracks the
-        // crystals). A max-dilate pass then stretches the coverage this many
-        // mask cells outward so the corruption visibly reaches beyond the
-        // crystal border. 1 mask cell ≈ mapSize/128 (4 m on a 512 m map).
-        private const int CurseSpreadCells = 3;
+        private const float LookSeconds = 1f;
 
         // ─── Auto-mount on gameplay scenes ────────────────────────────────
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -71,7 +68,7 @@ namespace TheWaningBorder.Influence
         private Texture2D _bloodTex;
         private Color32[] _culturePixels;
         private Color32[] _bloodPixels;
-        private float[] _eased;    // 5 channels per cell: A, F, R, curse, blood
+        private float[] _eased;    // 4 channels per cell: A, F, R, blood
         // ── Player frontier ────────────────────────────────────────────
         // The culture channels below collapse every player of a culture into
         // ONE colour (MaxChannel), so two Alanthor players with touching
@@ -84,13 +81,6 @@ namespace TheWaningBorder.Influence
         /// Low enough to read as a dark line through the territory colour.</summary>
         private const float FrontierFill = 0.30f;
 
-        private float[] _curseRaw; // pre-dilation curse coverage
-        private float[] _curseTmp; // separable dilation scratch
-        // Walkable share (0..1) of each mask cell's ground, from the terrain
-        // passability mask, built once it exists. The curse halo is scaled by
-        // it, so the look never climbs a mountain, cliff or deep water
-        // (2026-10-17) — matching CurseGroundSystem, which never curses them.
-        private float[] _walkShare;
         private bool _configured;
         /// <summary>The one-shot region-boundary bake has landed. False until
         /// RegionMap actually has a partition — see the retry in Update.</summary>
@@ -103,8 +93,8 @@ namespace TheWaningBorder.Influence
 
         // ── Territory-granular ground (2026-08-28) ───────────────────────
         //
-        // The culture fills and the curse used to be drawn straight off the
-        // influence FIELD, so both read as soft point-value blobs: a bubble
+        // The culture fills used to be drawn straight off the influence
+        // FIELD, so they read as soft point-value blobs: a bubble
         // around whatever was depositing, with a feathered rim that belonged to
         // nobody. Ground is owned a TERRITORY at a time (docs/Design/Regions.md
         // §2) and it has to look that way — a player should be able to tell
@@ -121,9 +111,6 @@ namespace TheWaningBorder.Influence
         /// <summary>Owning faction per territory, -1 for none — the frontier
         /// seam needs to know WHICH player, not just which culture.</summary>
         private sbyte[] _territoryOwner;
-        /// <summary>Whether each territory reads as cursed ground.</summary>
-        private bool[] _territoryCursed;
-
         /// <summary>
         /// Share of a territory's cells that must be over the curse threshold
         /// before the whole territory reads as cursed. Deliberately well under
@@ -159,10 +146,6 @@ namespace TheWaningBorder.Influence
         /// painted front. Bilinear; 0 when no mask is live.</summary>
         public static float AlanthorCoverage(float worldX, float worldZ) => Coverage(worldX, worldZ, 0);
 
-        /// <summary>Eased CURSE ground coverage (0..1) — the value the curse
-        /// overlay and the crystal shelf (CurseShelfRenderer) are drawn from.</summary>
-        public static float CurseCoverage(float worldX, float worldZ) => Coverage(worldX, worldZ, 3);
-
         /// <summary>True once the masks exist (a match with terrain).</summary>
         public static bool Live => _instance != null && _instance._configured;
 
@@ -182,10 +165,10 @@ namespace TheWaningBorder.Influence
             float tx = Mathf.Clamp01(u - x0);
             float ty = Mathf.Clamp01(v - y0);
 
-            float e00 = inst._eased[(y0 * Res + x0) * 5 + channel];
-            float e10 = inst._eased[(y0 * Res + x1) * 5 + channel];
-            float e01 = inst._eased[(y1 * Res + x0) * 5 + channel];
-            float e11 = inst._eased[(y1 * Res + x1) * 5 + channel];
+            float e00 = inst._eased[(y0 * Res + x0) * 4 + channel];
+            float e10 = inst._eased[(y0 * Res + x1) * 4 + channel];
+            float e01 = inst._eased[(y1 * Res + x0) * 4 + channel];
+            float e11 = inst._eased[(y1 * Res + x1) * 4 + channel];
             float top = e00 + (e10 - e00) * tx;
             float bot = e01 + (e11 - e01) * tx;
             return top + (bot - top) * ty;
@@ -223,11 +206,11 @@ namespace TheWaningBorder.Influence
             //
             // SPLIT (2026-09-27): blood and culture are two independent
             // halves. Late game, blood decays on almost every frame, and that
-            // used to re-run the whole culture fill + frontier seam + two
-            // curse-halo dilations + the culture upload (6-9 ms) for a texture
-            // whose inputs had not moved. Now:
+            // used to re-run the whole culture fill + frontier seam + the
+            // culture upload (6-9 ms) for a texture whose inputs had not
+            // moved. Now:
             //   - blood moving runs ONLY the blood channel;
-            //   - the culture TARGETS (fill, owner, frontier, dilated curse)
+            //   - the culture TARGETS (fill, owner, frontier)
             //     are rebuilt only when their sources change - the influence
             //     version, the region bake, or the per-territory verdict;
             //   - an ease glide in flight only steps eased values toward the
@@ -236,8 +219,12 @@ namespace TheWaningBorder.Influence
             // arithmetic is unchanged, so the pixels are byte-identical.
             bool infMoved = _lastInfVersion != PlayerInfluenceMap.DataVersion;
             bool bloodMoved = _lastBloodVersion != BloodMap.DataVersion;
-            bool inputsMoved = infMoved || bloodMoved || regionEdgesJustBaked || _snapFirstFrame
-                               || CurseNodesMoved();
+            // Culture completion and ownership carry no version of their own, so
+            // look once a second whatever else is quiet. (The creeping curse used
+            // to wake this pass, by accident, every couple of seconds.)
+            bool look = Time.unscaledTime >= _nextLook;
+            if (look) _nextLook = Time.unscaledTime + LookSeconds;
+            bool inputsMoved = infMoved || bloodMoved || regionEdgesJustBaked || _snapFirstFrame || look;
             if (!inputsMoved && _cultureSettled && _bloodSettled) return;
             _lastInfVersion = PlayerInfluenceMap.DataVersion;
             _lastBloodVersion = BloodMap.DataVersion;
@@ -268,8 +255,8 @@ namespace TheWaningBorder.Influence
             bool cultureDirty = _snapFirstFrame;
             if (targetsChanged || !_cultureSettled)
             {
-                cultureDirty |= EaseCulture(step, rewriteAll: targetsChanged);
-                _cultureSettled = !cultureDirty;
+                cultureDirty |= EaseCulture(step, rewriteAll: targetsChanged, out bool gliding);
+                _cultureSettled = !gliding;
             }
 
             // ── Blood half ───────────────────────────────────────────────
@@ -278,20 +265,26 @@ namespace TheWaningBorder.Influence
             bool bloodDirty = _snapFirstFrame || regionEdgesJustBaked;
             if (bloodMoved || regionEdgesJustBaked || _snapFirstFrame || !_bloodSettled)
             {
+                // Settled means every cell is AT its target. "No byte changed
+                // this frame" is not the same thing: above ~51 FPS one step is
+                // less than a byte, and the fade used to freeze part-way
+                // whenever nothing else moved the inputs (2026-12-19).
+                bool gliding = false;
                 for (int y = 0; y < Res; y++)
                 {
                     int row = y * Res;
                     for (int x = 0; x < Res; x++)
                     {
                         int i = row + x;
-                        int e = i * 5 + 4;
+                        int e = i * 4 + 3;
                         float b = Ramp(BloodMap.CellValue(x, y), BloodStart, BloodFull);
                         if (_eased[e] == b) continue; // Ease would be a no-op
                         bloodDirty |= Ease(ref _eased[e], b, step);
+                        gliding |= _eased[e] != b;
                         _bloodPixels[i].r = (byte)(_eased[e] * 255f);
                     }
                 }
-                _bloodSettled = !bloodDirty;
+                _bloodSettled = !gliding;
             }
 
             // Idle maps upload nothing.
@@ -312,7 +305,7 @@ namespace TheWaningBorder.Influence
         }
 
         // ── Cached culture targets (2026-09-27 split) ─────────────────────
-        // 4 per cell: Alanthor, Feraldis, Runai, dilated curse halo.
+        // 3 per cell: Alanthor, Feraldis, Runai.
         private float[] _targets;
         private bool _targetsValid;
         private bool _cultureSettled;
@@ -321,104 +314,9 @@ namespace TheWaningBorder.Influence
         // per-territory verdict and the faction -> culture channel map.
         private byte[] _sigCulture = System.Array.Empty<byte>();
         private sbyte[] _sigOwner = System.Array.Empty<sbyte>();
-        private bool[] _sigCursed = System.Array.Empty<bool>();
         private readonly byte[] _sigChannelCulture = new byte[PlayerInfluenceMap.PlayerChannels];
         private bool _sigByTerritory;
-
-        // Curse node positions (XZ) for the radius stamp, and the signature
-        // that notices one rising or falling — a node can appear without any
-        // ownership change (it rises on ground the curse already holds).
-        private readonly System.Collections.Generic.List<Vector2> _curseNodes =
-            new System.Collections.Generic.List<Vector2>();
-        private float _curseNodeRadius = 20f;
-        private int _sigCurseNodes = int.MinValue;
-
-        private static readonly Unity.Entities.ComponentType[] QT_CurseNodes =
-        {
-            Unity.Entities.ComponentType.ReadOnly<SmallNodeTag>(),
-            Unity.Entities.ComponentType.ReadOnly<FactionTag>(),
-            Unity.Entities.ComponentType.ReadOnly<Unity.Transforms.LocalTransform>(),
-        };
-        private static TheWaningBorder.Core.CachedEntityQuery QC_CurseNodes;
-
-        private void GatherCurseNodes(Unity.Entities.EntityManager em)
-        {
-            _curseNodes.Clear();
-            var q = QC_CurseNodes.Get(em, QT_CurseNodes);
-            using var xfs = q.ToComponentDataArray<Unity.Transforms.LocalTransform>(Unity.Collections.Allocator.Temp);
-            using var facs = q.ToComponentDataArray<FactionTag>(Unity.Collections.Allocator.Temp);
-            for (int i = 0; i < xfs.Length; i++)
-                if (facs[i].Value == Faction.Border)
-                    _curseNodes.Add(new Vector2(xfs[i].Position.x, xfs[i].Position.z));
-            var bs = TheWaningBorder.Data.Border.BorderSettings.Get();
-            _curseNodeRadius = bs != null ? bs.nodeAuraRadius : 20f;
-        }
-
-        /// <summary>A curse node rose or fell since the last repaint. Checked
-        /// every frame because a node changes the look without moving any
-        /// versioned input (it rises on ground the curse already owns). A
-        /// handful of entities — cheap.</summary>
-        private bool CurseNodesMoved()
-        {
-            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
-            if (world == null || !world.IsCreated) return false;
-            GatherCurseNodes(world.EntityManager);
-            return CurseNodeSignature() != _sigCurseNodes;
-        }
-
-        private int CurseNodeSignature()
-        {
-            unchecked
-            {
-                int h = _curseNodes.Count * 397;
-                for (int i = 0; i < _curseNodes.Count; i++)
-                    h = h * 31 + _curseNodes[i].GetHashCode();
-                // The cursed-ground field (Territory_Claims.md §6.9) moves
-                // without any node moving: its version is part of the signature.
-                return h ^ _curseNodeRadius.GetHashCode()
-                         ^ (TheWaningBorder.Border.CurseGroundSystem.Version * 7919);
-            }
-        }
-
-        /// <summary>Full curse inside 70 % of the radius, fading to nothing
-        /// at its edge.</summary>
-        private float CurseNodeStamp(int x, int y)
-        {
-            if (_curseNodes.Count == 0 || _curseNodeRadius <= 0f) return 0f;
-            Vector2 min = PlayerInfluenceMap.WorldMin;
-            Vector2 size = PlayerInfluenceMap.WorldSize;
-            float wx = min.x + (x + 0.5f) / Res * size.x;
-            float wz = min.y + (y + 0.5f) / Res * size.y;
-            float best = float.MaxValue;
-            for (int i = 0; i < _curseNodes.Count; i++)
-            {
-                float dx = _curseNodes[i].x - wx, dz = _curseNodes[i].y - wz;
-                best = Mathf.Min(best, dx * dx + dz * dz);
-            }
-            float d = Mathf.Sqrt(best);
-            return 1f - Mathf.Clamp01((d - _curseNodeRadius * 0.7f) / (_curseNodeRadius * 0.3f));
-        }
-
-        /// <summary>Share of the field cells under texel (x, y) that are cursed.</summary>
-        private static float CurseFieldStamp(int x, int y)
-        {
-            Vector2 min = PlayerInfluenceMap.WorldMin;
-            Vector2 size = PlayerInfluenceMap.WorldSize;
-            var origin = TheWaningBorder.Border.CurseGroundSystem.Origin;
-            float cell = TheWaningBorder.Border.CurseGroundSystem.CellSize;
-            float x0 = min.x + (float)x / Res * size.x, x1 = min.x + (float)(x + 1) / Res * size.x;
-            float z0 = min.y + (float)y / Res * size.y, z1 = min.y + (float)(y + 1) / Res * size.y;
-            int cx0 = Mathf.FloorToInt((x0 - origin.x) / cell), cx1 = Mathf.CeilToInt((x1 - origin.x) / cell) - 1;
-            int cz0 = Mathf.FloorToInt((z0 - origin.y) / cell), cz1 = Mathf.CeilToInt((z1 - origin.y) / cell) - 1;
-            int n = 0, cursed = 0;
-            for (int cz = cz0; cz <= cz1; cz++)
-            for (int cx = cx0; cx <= cx1; cx++)
-            {
-                n++;
-                if (TheWaningBorder.Border.CurseGroundSystem.CursedCell(cx, cz)) cursed++;
-            }
-            return n > 0 ? (float)cursed / n : 0f;
-        }
+        private float _nextLook;
 
         /// <summary>True when an unversioned target input changed since the
         /// last call (and records the new state).</summary>
@@ -427,9 +325,6 @@ namespace TheWaningBorder.Influence
             bool changed = byTerritory != _sigByTerritory;
             _sigByTerritory = byTerritory;
 
-            int nodeSig = CurseNodeSignature();
-            if (nodeSig != _sigCurseNodes) { _sigCurseNodes = nodeSig; changed = true; }
-
             if (byTerritory)
             {
                 int n = _territoryCulture.Length;
@@ -437,19 +332,16 @@ namespace TheWaningBorder.Influence
                 {
                     _sigCulture = new byte[n];
                     _sigOwner = new sbyte[n];
-                    _sigCursed = new bool[n];
                     changed = true;
                 }
                 for (int t = 0; t < n; t++)
                 {
                     if (_sigCulture[t] != _territoryCulture[t]
-                        || _sigOwner[t] != _territoryOwner[t]
-                        || _sigCursed[t] != _territoryCursed[t])
+                        || _sigOwner[t] != _territoryOwner[t])
                     {
                         changed = true;
                         _sigCulture[t] = _territoryCulture[t];
                         _sigOwner[t] = _territoryOwner[t];
-                        _sigCursed[t] = _territoryCursed[t];
                     }
                 }
             }
@@ -470,9 +362,9 @@ namespace TheWaningBorder.Influence
             return changed;
         }
 
-        /// <summary>Rebuild the per-cell culture targets, the owner/frontier
-        /// seam and the dilated curse halo from the current inputs. Identical
-        /// arithmetic to the pre-split monolithic pass.</summary>
+        /// <summary>Rebuild the per-cell culture targets and the owner/frontier
+        /// seam from the current inputs. Identical arithmetic to the pre-split
+        /// monolithic pass.</summary>
         private void RebuildCultureTargets(bool byTerritory)
         {
             for (int y = 0; y < Res; y++)
@@ -481,7 +373,7 @@ namespace TheWaningBorder.Influence
                 for (int x = 0; x < Res; x++)
                 {
                     int i = row + x;
-                    int t4 = i * 4;
+                    int t3 = i * 3;
 
                     float a, f, r;
                     int owner;
@@ -504,14 +396,6 @@ namespace TheWaningBorder.Influence
                         a = culture == Cultures.Alanthor ? 1f : 0f;
                         f = culture == Cultures.Feraldis ? 1f : 0f;
                         r = culture == Cultures.Runai    ? 1f : 0f;
-
-                        // CURSED GROUND IS A FIELD (Territory_Claims.md §6.9,
-                        // 2026-10-16): the look is the share of the texel's
-                        // 2 m cells the curse has reached — the same cells the
-                        // hostile-ground debuff reads. The node radius is only
-                        // the fallback before the field exists.
-                        _curseRaw[i] = TheWaningBorder.Border.CurseGroundSystem.Ready
-                            ? CurseFieldStamp(x, y) : CurseNodeStamp(x, y);
                     }
                     else
                     {
@@ -531,15 +415,12 @@ namespace TheWaningBorder.Influence
                         a = Ramp(aRaw, InfluenceStart, InfluenceFull);
                         f = Ramp(fRaw, InfluenceStart, InfluenceFull);
                         r = Ramp(rRaw, InfluenceStart, InfluenceFull);
-                        _curseRaw[i] = Ramp(
-                            PlayerInfluenceMap.CellValue(x, y, PlayerInfluenceMap.CurseChannel),
-                            InfluenceStart, InfluenceFull);
                     }
 
                     _owner[i] = (sbyte)owner;
-                    _targets[t4 + 0] = a;
-                    _targets[t4 + 1] = f;
-                    _targets[t4 + 2] = r;
+                    _targets[t3 + 0] = a;
+                    _targets[t3 + 1] = f;
+                    _targets[t3 + 2] = r;
                 }
             }
 
@@ -551,8 +432,8 @@ namespace TheWaningBorder.Influence
             // are literally the same colour and the frontier is invisible.
             //
             // Done as a data pass on the mask rather than a new channel or a
-            // shader edit: RGB are the three cultures and A is the curse, so
-            // there is no spare channel to put a border in.
+            // shader edit: RGB are the three cultures, and the seam belongs to
+            // all of them.
             for (int y = 0; y < Res; y++)
             {
                 int row = y * Res;
@@ -573,101 +454,33 @@ namespace TheWaningBorder.Influence
                     _frontier[i] = edge;
                 }
             }
-
-            // ── Curse halo: separable max-dilate with linear falloff, so the
-            // cursed ground stretches CurseSpreadCells beyond the crust (and
-            // therefore beyond the crystal border) and fades outward.
-            for (int y = 0; y < Res; y++)
-            {
-                int row = y * Res;
-                for (int x = 0; x < Res; x++)
-                {
-                    float best = 0f;
-                    for (int dx = -CurseSpreadCells; dx <= CurseSpreadCells; dx++)
-                    {
-                        int sx = x + dx;
-                        if (sx < 0 || sx >= Res) continue;
-                        float w = 1f - Mathf.Abs(dx) / (float)(CurseSpreadCells + 1);
-                        float v = _curseRaw[row + sx] * w;
-                        if (v > best) best = v;
-                    }
-                    _curseTmp[row + x] = best;
-                }
-            }
-            var walk = WalkShare();
-            for (int y = 0; y < Res; y++)
-            {
-                int row = y * Res;
-                for (int x = 0; x < Res; x++)
-                {
-                    float best = 0f;
-                    for (int dz = -CurseSpreadCells; dz <= CurseSpreadCells; dz++)
-                    {
-                        int sy = y + dz;
-                        if (sy < 0 || sy >= Res) continue;
-                        float w = 1f - Mathf.Abs(dz) / (float)(CurseSpreadCells + 1);
-                        float v = _curseTmp[sy * Res + x] * w;
-                        if (v > best) best = v;
-                    }
-                    _targets[(row + x) * 4 + 3] = walk != null ? best * walk[row + x] : best;
-                }
-            }
         }
 
-        /// <summary>The walkable share of each mask cell (4 x 4 samples against
-        /// the terrain passability mask), built once; null until the mask is
-        /// ready, in which case the halo is left unscaled.</summary>
-        private float[] WalkShare()
-        {
-            if (_walkShare != null) return _walkShare;
-            var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
-            if (grid == null || !grid.IsMaskReady) return null;
-            Vector2 min = PlayerInfluenceMap.WorldMin;
-            Vector2 size = PlayerInfluenceMap.WorldSize;
-            var share = new float[Res * Res];
-            const int S = 4;
-            for (int y = 0; y < Res; y++)
-            for (int x = 0; x < Res; x++)
-            {
-                int open = 0;
-                for (int sz = 0; sz < S; sz++)
-                for (int sx = 0; sx < S; sx++)
-                {
-                    float wx = min.x + (x + (sx + 0.5f) / S) / Res * size.x;
-                    float wz = min.y + (y + (sz + 0.5f) / S) / Res * size.y;
-                    var cell = grid.WorldToCell(new Unity.Mathematics.float3(wx, 0f, wz));
-                    if (grid.GetCell(cell) != TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked) open++;
-                }
-                share[y * Res + x] = (float)open / (S * S);
-            }
-            _walkShare = share;
-            return share;
-        }
-
-        /// <summary>Step the four culture channels toward the cached targets
+        /// <summary>Step the three culture channels toward the cached targets
         /// and write the culture pixels (frontier seam applied). With
         /// <paramref name="rewriteAll"/> false, cells already at target are
         /// skipped — their pixels were written when they got there and nothing
         /// that feeds them (targets, frontier) has changed since.</summary>
-        private bool EaseCulture(float step, bool rewriteAll)
+        private bool EaseCulture(float step, bool rewriteAll, out bool gliding)
         {
+            gliding = false;
             bool dirty = false;
             int cells = Res * Res;
             for (int i = 0; i < cells; i++)
             {
-                int e = i * 5;
-                int t4 = i * 4;
+                int e = i * 4;
+                int t3 = i * 3;
                 if (!rewriteAll
-                    && _eased[e + 0] == _targets[t4 + 0]
-                    && _eased[e + 1] == _targets[t4 + 1]
-                    && _eased[e + 2] == _targets[t4 + 2]
-                    && _eased[e + 3] == _targets[t4 + 3])
+                    && _eased[e + 0] == _targets[t3 + 0]
+                    && _eased[e + 1] == _targets[t3 + 1]
+                    && _eased[e + 2] == _targets[t3 + 2])
                     continue;
 
-                dirty |= Ease(ref _eased[e + 0], _targets[t4 + 0], step);
-                dirty |= Ease(ref _eased[e + 1], _targets[t4 + 1], step);
-                dirty |= Ease(ref _eased[e + 2], _targets[t4 + 2], step);
-                dirty |= Ease(ref _eased[e + 3], _targets[t4 + 3], step);
+                dirty |= Ease(ref _eased[e + 0], _targets[t3 + 0], step);
+                dirty |= Ease(ref _eased[e + 1], _targets[t3 + 1], step);
+                dirty |= Ease(ref _eased[e + 2], _targets[t3 + 2], step);
+                gliding |= _eased[e + 0] != _targets[t3 + 0] || _eased[e + 1] != _targets[t3 + 1]
+                        || _eased[e + 2] != _targets[t3 + 2];
 
                 byte pr = (byte)(_eased[e + 0] * 255f);
                 byte pg = (byte)(_eased[e + 1] * 255f);
@@ -683,21 +496,14 @@ namespace TheWaningBorder.Influence
                 _culturePixels[i].r = pr;
                 _culturePixels[i].g = pg;
                 _culturePixels[i].b = pb;
-                _culturePixels[i].a = (byte)(_eased[e + 3] * 255f);
             }
             return dirty;
         }
 
         /// <summary>
-        /// Work out, once per pass, what each TERRITORY looks like: whose
-        /// culture paints it and whether it reads as cursed. False when there is
-        /// no partition to work from, which puts the cell loop back on the
-        /// (now static) ownership grid.
-        ///
-        /// The curse verdict comes straight from TerritoryOwnership now:
-        /// Regions.md §3 is IMPLEMENTED (2026-08-31, CurseTerritorySystem) —
-        /// the curse holds whole territories exactly like a player, so the
-        /// ground reads cursed precisely where the ownership says Curse.
+        /// Work out, once per pass, whose culture paints each TERRITORY.
+        /// False when there is no partition to work from, which puts the cell
+        /// loop back on the (now static) ownership grid.
         /// </summary>
         private byte[] _cultureByFaction;
 
@@ -713,7 +519,6 @@ namespace TheWaningBorder.Influence
             {
                 _territoryCulture = new byte[regions];
                 _territoryOwner = new sbyte[regions];
-                _territoryCursed = new bool[regions];
             }
 
             var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
@@ -722,8 +527,6 @@ namespace TheWaningBorder.Influence
 
             if (!TheWaningBorder.World.Regions.TerritoryOwnership.Ready)
                 TheWaningBorder.World.Regions.TerritoryOwnership.Recompute(em);
-
-            GatherCurseNodes(em);
 
             // One Hall snapshot per pass, not two per territory.
             if (_cultureByFaction == null) _cultureByFaction = new byte[8];
@@ -738,9 +541,6 @@ namespace TheWaningBorder.Influence
                 _territoryCulture[t] = _territoryOwner[t] >= 0
                     ? _cultureByFaction[_territoryOwner[t]]
                     : Cultures.None;
-                // Ownership IS the curse verdict now — no coverage counting.
-                _territoryCursed[t] =
-                    owner == TheWaningBorder.World.Regions.TerritoryOwnership.Curse;
             }
 
             return true;
@@ -756,8 +556,8 @@ namespace TheWaningBorder.Influence
         /// and zero per-frame cost. The per-frame loop writes only .r, so this
         /// survives every subsequent upload.
         ///
-        /// The culture mask had no spare channel, which is why the player
-        /// frontier seam had to be carved out of the fill instead.
+        /// The culture mask had no spare channel at the time, which is why the
+        /// player frontier seam is carved out of the fill instead.
         /// </summary>
         private void BakeRegionEdges()
         {
@@ -835,13 +635,10 @@ namespace TheWaningBorder.Influence
             _bloodTex = MakeMask("TWB_BloodMask");
             _culturePixels = new Color32[Res * Res];
             _bloodPixels = new Color32[Res * Res];
-            _eased = new float[Res * Res * 5];
+            _eased = new float[Res * Res * 4];
             _owner = new sbyte[Res * Res];
             _frontier = new bool[Res * Res];
-            _curseRaw = new float[Res * Res];
-            _curseTmp = new float[Res * Res];
-            _walkShare = null;   // rebuilt from this map's terrain mask
-            _targets = new float[Res * Res * 4];
+            _targets = new float[Res * Res * 3];
             _targetsValid = false;
             _snapFirstFrame = true;
 

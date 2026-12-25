@@ -2,8 +2,8 @@
 // Copy of "Universal Render Pipeline/Terrain/Lit" (URP 17.x / Unity 6) with
 // the TWB dynamic ground-overlay system injected (TWBTerrainOverlays.hlsl,
 // called from TWBTerrainLitPasses.hlsl): Alanthor white-slate bricks, blood
-// spatters/puddles, and curse crystallized grass, all driven per-pixel by a
-// world-space coverage mask built each frame by InfluenceMaskTexture.
+// spatters/puddles, driven per-pixel by a world-space coverage mask built each
+// frame by InfluenceMaskTexture, and the curse's crystal shell (Shaders/Curse).
 // Assign a material using this shader as the terrain's Material template.
 Shader "TWB/Terrain/Lit"
 {
@@ -38,21 +38,6 @@ Shader "TWB/Terrain/Lit"
         [HideInInspector] _BloodDrySmoothness("Blood Dry Smoothness", Range(0,1)) = 0.2
         [HideInInspector] _BloodDryness("Blood Dryness", Range(0,1)) = 0.5
         [HideInInspector] _BloodPatchScale("Blood Wet/Dry Patch Scale", Float) = 0.35
-        // Curse ground's look: Resources/Curse.mat owns it (2026-10-16).
-        [HideInInspector] _CurseAlbedo("Curse Rock Albedo", 2D) = "white" {}
-        [HideInInspector] _CurseNormal("Curse Rock Normal", 2D) = "bump" {}
-        [HideInInspector] _CurseTiling("Curse Tiling (m)", Float) = 12.0
-        [HideInInspector] _CurseTint("Curse Tint (purple pole)", Color) = (0.62, 0.35, 0.9, 1)
-        [HideInInspector] _CurseTint2("Curse Tint (greenish pole)", Color) = (0.45, 0.85, 0.55, 1)
-        [HideInInspector] _CurseSmoothness("Curse Smoothness", Range(0,1)) = 0.65
-        [HideInInspector] _CurseSparkleScale("Curse Sparkle Scale", Float) = 3.0
-        [HideInInspector] _CurseHeight("Curse Height", 2D) = "gray" {}
-        [HideInInspector] _CurseRoughness("Curse Roughness", 2D) = "gray" {}
-        [HideInInspector] _CurseOcclusion("Curse Occlusion", 2D) = "white" {}
-        [HideInInspector] _CurseHeightScale("Curse Relief Depth (m)", Float) = 0.12
-        [HideInInspector] _CurseNormalStrength("Curse Normal Strength", Float) = 1.5
-        [HideInInspector] _CurseMetallic("Curse Metallic", Range(0,1)) = 0.35
-        [HideInInspector] _CurseJaggedness("Curse Front Jaggedness", Float) = 0.6
         _OverlayNoiseScale("Overlay Edge Noise Scale", Float) = 0.15
 
         [Header(Region Boundaries)]

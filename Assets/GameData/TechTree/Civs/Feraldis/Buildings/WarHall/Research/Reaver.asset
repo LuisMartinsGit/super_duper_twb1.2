@@ -16,9 +16,9 @@ MonoBehaviour:
   displayName: Reaver
   role: Military
   effect: 
-  desc: "Spearmen, Bloodletters, Suicidals and Berserkers gain a further +10% HP."
+  desc: "Thralls gain a further +10% HP."
   researchAt: Barracks
-  minBuildingLevel: 2
+  minBuildingLevel: 1
   researchTime: 40
   prerequisites:
   - Feraldis_Blooded

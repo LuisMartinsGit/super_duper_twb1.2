@@ -1589,6 +1589,7 @@ namespace TheWaningBorder.Core.Commands
             if (em.HasComponent<FerSiegeYardTag>(e))    return "Feraldis_SiegeYard";
             if (em.HasComponent<PastureTag>(e))         return "Feraldis_Pasture";
             if (em.HasComponent<HallOfAxesTag>(e))      return "Feraldis_HallOfAxes";
+            if (em.HasComponent<FiendstoneKeepTag>(e))  return "FiendstoneKeep";
             if (em.HasComponent<BazaarTag>(e))          return "ThessarasBazaar";
             if (em.HasComponent<SiegeWorkshopTag>(e))   return "Runai_SiegeWorkshop";
             if (em.HasComponent<TempleOfRidanTag>(e))   return "TempleOfRidan";
@@ -2037,11 +2038,17 @@ namespace TheWaningBorder.Core.Commands
             // a node with, and everything below queues the SNAPPED position
             // into the lockstep command, so every peer replays the same cell
             // instead of re-deriving it from its own node query.
-            if (TheWaningBorder.World.Regions.TerritoryOwnership.TrySnapToNode(
+            bool curseMine = TheWaningBorder.Feraldis.CurseMines.Applies(em, faction, buildingId);
+            if (curseMine)
+            {
+                var curse = TheWaningBorder.Feraldis.CurseMines.Refusal(em, position);
+                if (curse != Ok) return curse;
+            }
+            else if (TheWaningBorder.World.Regions.TerritoryOwnership.TrySnapToNode(
                     em, buildingId, position, out var onNode))
                 position = onNode;
 
-            if (!TheWaningBorder.World.Regions.TerritoryOwnership.OnFreeNodeFor(
+            if (!curseMine && !TheWaningBorder.World.Regions.TerritoryOwnership.OnFreeNodeFor(
                     em, buildingId, position.x, position.z))
                 return TheWaningBorder.World.Regions.PlacementRefusal.OffNode;
 
@@ -2060,7 +2067,7 @@ namespace TheWaningBorder.Core.Commands
                     || (sanctKind == VeilstoneNodeKind.Cursed
                         && !(TheWaningBorder.Economy.FactionResearchState.Instance?.HasResearched(faction, "Runai_ConsecratedGround") ?? false))))
                 return TheWaningBorder.World.Regions.PlacementRefusal.OutcropUnavailable;
-            if (buildingId == "VeilstoneMine")
+            if (buildingId == "VeilstoneMine" && !curseMine)
             {
                 if (TheWaningBorder.Economy.VeilstoneNodeStateSystem.TryGetOutcropAt(
                         em, position.x, position.z, 4f, out _, out var kind)

@@ -592,7 +592,7 @@ namespace TheWaningBorder.World.Terrain
             Debug.Log(
                 $"[PassabilityGrid] terrain mask built: {counts.Blocked}/{total} cells blocked " +
                 $"(water {counts.Water}, NoWalk paint {counts.Painted}, slope {counts.Slope}) — " +
-                $"bridges: {counts.DeckOnly} deck-only, {counts.Mount} mount.");
+                $"bridges: {counts.DeckOnly} deck-only, {counts.Mount} mount, {counts.Over} passed over.");
 
             // ── Tripwires ───────────────────────────────────────────────
             // A mask that blocks nothing is indistinguishable at every call
@@ -640,6 +640,8 @@ namespace TheWaningBorder.World.Terrain
             public int DeckOnly;
             /// <summary>Walkable ground under a deck — a deck-only strip's only entrance.</summary>
             public int Mount;
+            /// <summary>Walkable ground a deck passes high over (maps with overpasses).</summary>
+            public int Over;
         }
 
         /// <summary>
@@ -649,12 +651,14 @@ namespace TheWaningBorder.World.Terrain
         /// </summary>
         private MaskCounts FillCellsFromTerrain(float waterLevel)
         {
-            // Deck-only / mount masks travel with the cells: recomputed on
+            // Deck-only / mount / over masks travel with the cells: recomputed on
             // every fill (including the water-fallback second pass).
             if (_bridgeDeckOnly == null || _bridgeDeckOnly.Length != _width * _height)
                 _bridgeDeckOnly = new bool[_width * _height];
             if (_bridgeMount == null || _bridgeMount.Length != _width * _height)
                 _bridgeMount = new bool[_width * _height];
+            if (_bridgeOver == null || _bridgeOver.Length != _width * _height)
+                _bridgeOver = new bool[_width * _height];
 
             var counts = new MaskCounts();
             for (int y = 0; y < _height; y++)
@@ -664,6 +668,7 @@ namespace TheWaningBorder.World.Terrain
                     int idx = y * _width + x;
                     _bridgeDeckOnly[idx] = false;
                     _bridgeMount[idx] = false;
+                    _bridgeOver[idx] = false;
 
                     // XZ only — this is a whole-grid bake, so the discarded
                     // height sample was one Terrain.SampleHeight per cell.
@@ -700,16 +705,14 @@ namespace TheWaningBorder.World.Terrain
                         // underpass are refused by the integrator's
                         // deck-height admission and cancel via the stuck
                         // escalation.
-                        if (BridgeSurface.HasAny
-                            && BridgeSurface.TryGetDeckHeight(wx, wz, out float deckY))
-                        {
-                            float groundY = TerrainUtility.GetHeight(wx, wz);
-                            if (deckY > groundY)
-                            {
-                                _bridgeMount[idx] = true;
-                                counts.Mount++;
-                            }
-                        }
+                        //
+                        // OVER cell (2026-12-25): on a map with overpasses,
+                        // walkable ground whose deck passes higher than a
+                        // stride above it is no entrance. The deck over it is
+                        // a route of its own there (NavDeckNodes gives it a
+                        // second node), so the corridor stays whole without
+                        // making every overpass a junction.
+                        MarkDeckOver(idx, wx, wz, ref counts);
                     }
                     else if (BridgeSurface.HasAny
                              && BridgeSurface.OverlapsCell(wx, wz, _cellSize * 0.5f))
@@ -814,10 +817,8 @@ namespace TheWaningBorder.World.Terrain
 
                     _cells[index] = Passable;
                     released++;
-                    if (_bridgeMount != null && BridgeSurface.HasAny
-                        && BridgeSurface.TryGetDeckHeight(xz.x, xz.y, out float deckY)
-                        && deckY > TerrainUtility.GetHeight(xz.x, xz.y))
-                        _bridgeMount[index] = true;
+                    var none = new MaskCounts();
+                    if (_bridgeMount != null) MarkDeckOver(index, xz.x, xz.y, ref none);
                 });
             }
 
@@ -845,6 +846,44 @@ namespace TheWaningBorder.World.Terrain
         }
 
         private bool[] _bridgeMount;
+        private bool[] _bridgeOver;
+
+        /// <summary>Walkable ground at (wx, wz): note the deck above it, if any,
+        /// as an entrance (mount) or as passing high over it (over).</summary>
+        private void MarkDeckOver(int idx, float wx, float wz, ref MaskCounts counts)
+        {
+            if (!BridgeSurface.HasAny || !BridgeSurface.TryGetDeckHeight(wx, wz, out float deckY)) return;
+            float rise = deckY - TerrainUtility.GetHeight(wx, wz);
+            if (rise > BridgeSurface.MountStepLimit && BridgeSurface.HasOverpass) { _bridgeOver[idx] = true; counts.Over++; }
+            else if (rise > 0f) { _bridgeMount[idx] = true; counts.Mount++; }
+        }
+
+        /// <summary>True when the cell is walkable ground with a bridge deck
+        /// passing high over it: both levels are walked, and they never join
+        /// here (NavDeckNodes).</summary>
+        public bool IsBridgeOver(int2 cell)
+        {
+            if (_bridgeOver == null) return false;
+            if (cell.x < 0 || cell.x >= _width || cell.y < 0 || cell.y >= _height) return false;
+            return _bridgeOver[cell.y * _width + cell.x];
+        }
+
+        /// <summary>On a map with overpasses: a deck lies on, spans or passes
+        /// over this cell, and nothing is built there (2026-12-25).</summary>
+        private bool HasDeck(int index)
+            => BridgeSurface.HasOverpass
+            && ((_bridgeDeckOnly != null && _bridgeDeckOnly[index])
+                || (_bridgeMount != null && _bridgeMount[index])
+                || (_bridgeOver != null && _bridgeOver[index]));
+
+        /// <summary>On a map with overpasses: is this point under or on a bridge?
+        /// Buildings, walls and resource nodes keep off it.</summary>
+        public bool IsUnderBridge(float x, float z)
+        {
+            if (!BridgeSurface.HasOverpass || !_maskReady) return false;
+            int2 c = WorldToCell(new float3(x, 0f, z));
+            return c.x >= 0 && c.x < _width && c.y >= 0 && c.y < _height && HasDeck(c.y * _width + c.x);
+        }
 
         /// <summary>True when the cell is a deck touchdown (ramp toe) — the
         /// legal flow-field entrance of a deck-only strip.</summary>
@@ -1174,7 +1213,7 @@ namespace TheWaningBorder.World.Terrain
             {
                 for (int x = minCell.x; x <= maxCell.x; x++)
                 {
-                    if (_cells[y * _width + x] != Passable)
+                    if (_cells[y * _width + x] != Passable || HasDeck(y * _width + x))
                         return false;
                 }
             }
@@ -1201,7 +1240,7 @@ namespace TheWaningBorder.World.Terrain
 
             for (int y = minCell.y; y <= maxCell.y; y++)
                 for (int x = minCell.x; x <= maxCell.x; x++)
-                    if (_cells[y * _width + x] == TerrainBlocked)
+                    if (_cells[y * _width + x] == TerrainBlocked || HasDeck(y * _width + x))
                         return false;
             return true;
         }

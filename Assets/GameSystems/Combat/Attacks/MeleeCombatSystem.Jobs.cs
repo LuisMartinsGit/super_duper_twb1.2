@@ -147,7 +147,8 @@ namespace TheWaningBorder.Combat
                 // band, so it takes no slot round the building.
                 // A siege engine takes the torch too (decision 119).
                 bool torch = Lk.TakesTorch(tgt) && Lk.ThrowsTorch(entity);
-                float reach = torch ? TorchReach : MeleeRange;
+                bool solid = Lk.Solid.HasComponent(entity);
+                float reach = torch ? TorchReach : Reach(solid, solid ? Lk.Radius[entity].Value : 0f);
 
                 // Every other attacker of a building (a ram, a unit with no
                 // torch) stands on slots round its footprint

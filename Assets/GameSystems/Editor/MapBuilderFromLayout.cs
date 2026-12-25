@@ -54,6 +54,15 @@ namespace TheWaningBorder.Core.Maps.EditorTools
         /// <summary>Starting values for a FRESH copy of the ocean material;
         /// never re-applied once the asset exists (it is tuned by hand).</summary>
         public System.Action<Material> InitWaterMaterial;
+
+        /// <summary>The map's own dressing pass, run at the end of every build
+        /// (so Build + Bake photographs the finished map). Null = the map's
+        /// biome in TerrainBiomeDress, when it has one.</summary>
+        public System.Action Dress;
+
+        /// <summary>The map's own way to take its lobby pictures (a painted map
+        /// takes them under a match's sun). Null = MapGenKit.BakeLobbyAssets.</summary>
+        public System.Action Bake;
     }
 
     /// <summary>A loaded layout: heights, masks and layout.json.</summary>
@@ -202,6 +211,12 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             // No gameplay scene may ship a camera (the rig builds its own).
             foreach (var stray in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 Object.DestroyImmediate(stray.gameObject);
+            // Nor a second sun: BuildLighting makes the map's one. With the new
+            // scene's stock light left beside it, DayNightCycle drove whichever
+            // it found first and the other washed the shadows out, so the same
+            // map looked different from match to match (2026-12-24).
+            foreach (var stray in Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Object.DestroyImmediate(stray.gameObject);
 
             var terrain = MapGenKit.BuildTerrain(new MapGenKit.TerrainSpec
             {
@@ -246,8 +261,9 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             if (bad > 0) Debug.LogError($"[{spec.MapName}] {bad} validation problem(s) — see Console.");
             Debug.Log($"[{spec.MapName}] built: {layout.regions.Length} territories, {layout.starts.Length} starts.");
             MapGenKit.ReportLobbyReadiness(spec.MapName, spec.MapName, spec.Folder, scenePath, registered);
-            // The map's biome look (textures, detail layers, TerrainLook), when it has one.
-            TerrainBiomeDress.RunIfKnown(spec.SceneName);
+            // The map's look: its own dressing pass, or its biome (textures, detail layers, TerrainLook).
+            if (spec.Dress != null) spec.Dress();
+            else TerrainBiomeDress.RunIfKnown(spec.SceneName);
             return true;
         }
 
@@ -255,7 +271,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
         public static void BuildAndBake(LayoutMapSpec spec)
         {
             if (!Build(spec)) return;
-            MapGenKit.BakeLobbyAssets(spec.MapName);
+            if (spec.Bake != null) spec.Bake();
+            else MapGenKit.BakeLobbyAssets(spec.MapName);
             if (!string.IsNullOrEmpty(spec.DisplayName))
             {
                 var info = AssetDatabase.LoadAssetAtPath<MapInfo>($"{spec.Folder}/{spec.MapName} MapInfo.asset");

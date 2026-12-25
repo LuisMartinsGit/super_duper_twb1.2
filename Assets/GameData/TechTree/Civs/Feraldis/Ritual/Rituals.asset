@@ -1,0 +1,243 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac88f338ded05e599224957b41dd9a6c, type: 3}
+  m_Name: Rituals
+  m_EditorClassIdentifier:
+  burnHealthCap: 150
+  homeRadius: 14
+  homeRestorePerSecond: 30
+  homeHealPerSecond: 20
+  sacrificeBlood: 0.6
+  reviveShare: 1
+  trampleInterval: 0.4
+  trampleReach: 0.8
+  trampleMinSpeed: 2.5
+  tramplePush: 1.5
+  auraInterval: 1
+  poolCapacity: 40
+  poolDrawRadius: 14
+  poolDrawShare: 0.06
+  poolLivesPerBlood: 0.4
+  poolFullGlow: 2
+  curseMineRange: 14
+  curseSparesSlaves: 1
+  rituals:
+  - building: Barracks
+    unit: Feraldis_UndeadBerserker
+    slaves: 10
+    seconds: 30
+    glowRegen: 0.2
+    drain: 1.5
+    claimWeight: 20
+    extraTargets: 0
+    trampleDamage: 0
+    borrows: 0
+    relic: 
+    paths:
+    - displayName: "Butcher"
+      description: "Damage: heavier blows that leave enemies bleeding."
+      ranks:
+      - binding: Butcher_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Butcher_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Butcher_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+    - displayName: "Bulwark"
+      description: "Tank: plates and spikes; strikers are hurt by their own blows."
+      ranks:
+      - binding: Bulwark_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Bulwark_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Bulwark_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+  - building: Feraldis_HallOfAxes
+    unit: Feraldis_ArrowEngine
+    slaves: 12
+    seconds: 35
+    glowRegen: 0.2
+    drain: 1.5
+    claimWeight: 20
+    extraTargets: 9
+    trampleDamage: 0
+    borrows: 0
+    relic: 
+    paths:
+    - displayName: "Rain"
+      description: "Rate of fire: looses its arrows faster."
+      ranks:
+      - binding: Rain_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Rain_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Rain_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+    - displayName: "Barbs"
+      description: "Bleed: every arrow leaves its target bleeding."
+      ranks:
+      - binding: Barbs_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Barbs_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Barbs_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+    - displayName: "Pitch"
+      description: "Fire: its arrows burn, and set blood alight where they land."
+      ranks:
+      - binding: Pitch_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Pitch_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Pitch_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+  - building: Feraldis_Pasture
+    unit: Feraldis_MechanicalChariot
+    slaves: 12
+    seconds: 35
+    glowRegen: 0.2
+    drain: 1.5
+    claimWeight: 20
+    extraTargets: 0
+    trampleDamage: 14
+    borrows: 0
+    relic: 
+    paths:
+    - displayName: "War Banner"
+      description: "Buff: allies around it hit harder, move faster and take less."
+      ranks:
+      - binding: Banner_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Banner_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Banner_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+    - displayName: "Dread"
+      description: "Debuff: enemies around it slow down and sicken."
+      ranks:
+      - binding: Dread_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Dread_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Dread_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+    - displayName: "Juggernaut"
+      description: "Heavy cavalry: armour, spikes and a deadlier trample."
+      ranks:
+      - binding: Juggernaut_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Juggernaut_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Juggernaut_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+  - building: Feraldis_SiegeYard
+    unit: Feraldis_SiegeEngine
+    slaves: 15
+    seconds: 45
+    glowRegen: 0.2
+    drain: 1
+    claimWeight: 15
+    extraTargets: 0
+    trampleDamage: 0
+    borrows: 0
+    relic: 
+    paths:
+    - displayName: "Breaker"
+      description: "Walls: stones that shatter buildings."
+      ranks:
+      - binding: Breaker_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Breaker_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Breaker_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+    - displayName: "Harvester"
+      description: "Armies: stones that burst among soldiers."
+      ranks:
+      - binding: Harvester_1
+        iron: 100
+        veilstone: 60
+        seconds: 20
+      - binding: Harvester_2
+        iron: 160
+        veilstone: 120
+        seconds: 30
+      - binding: Harvester_3
+        iron: 240
+        veilstone: 200
+        seconds: 45
+  - building: FiendstoneKeep
+    unit: Feraldis_SpecialGiant
+    slaves: 30
+    seconds: 60
+    glowRegen: 0.2
+    drain: 2
+    claimWeight: 30
+    extraTargets: 0
+    trampleDamage: 0
+    borrows: 1
+    relic: RuneOfRebuke
+    paths: []

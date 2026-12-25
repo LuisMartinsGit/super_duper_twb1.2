@@ -288,6 +288,7 @@ namespace TheWaningBorder.Combat
             // The bolt that carries on, the second arrow, the shower.
             TheWaningBorder.Abilities.ArcherySkills.AfterShot(em, ref ecb, entity, tgt.Value,
                 myPos, targetPos, finalDamage, (float)time, chargedShot);
+            TheWaningBorder.Feraldis.GreatUnitCombat.AfterShot(em, ref ecb, entity, tgt.Value, finalDamage, (float)time);
 
             // Reset state — use unit's configured cooldown.
             float cooldownValue = 1.5f;
@@ -333,7 +334,10 @@ namespace TheWaningBorder.Combat
             float yOff = em.HasComponent<Radius>(shooter) ? em.GetComponentData<Radius>(shooter).Value + 0.5f : 1.5f;
             CreateArrow(ref ecb, default, from, to, math.distance(from, to), shooter,
                 em.GetComponentData<FactionTag>(shooter).Value, damage, time, target, dmgType,
-                false, 0f, yOff, archer.Trajectory, archer.ProjectileSpeed, ignoreArmor: ignoreArmor);
+                false, 0f, yOff, archer.Trajectory, archer.ProjectileSpeed,
+                shotBleed: em.HasComponent<InflictsBleed>(shooter) ? em.GetComponentData<InflictsBleed>(shooter) : default,
+                ignite: em.HasComponent<IgnitesBlood>(shooter) ? em.GetComponentData<IgnitesBlood>(shooter) : default,
+                ignitesBlood: em.HasComponent<IgnitesBlood>(shooter), ignoreArmor: ignoreArmor);
         }
 
         /// <summary>

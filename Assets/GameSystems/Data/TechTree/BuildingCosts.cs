@@ -83,6 +83,7 @@ namespace TheWaningBorder.Data
             { "Feraldis_HallOfAxes",     Cost.Of(supplies: 180, iron: 50) },
             // The Great Forge (2026-10-12). Placeholder row only: SyncFromTechTree
             // overwrites it from the SO, and an id with no row here prices free.
+            { "Feraldis_BloodPool",      Cost.Of(supplies: 150, iron: 100) },
             { "Feraldis_GreatForge",     Cost.Of(supplies: 400, iron: 150) },
             // SUPPLIES ONLY, deliberately. The Mine is the bootstrap for
             // ore income, so charging ore for it is circular — and for
@@ -338,6 +339,7 @@ namespace TheWaningBorder.Data
             if (em.HasComponent<PastureTag>(entity)) return "Feraldis_Pasture";
             if (em.HasComponent<MineTag>(entity)) return "Mine";
             if (em.HasComponent<VeilstoneMineTag>(entity)) return "VeilstoneMine";
+            if (em.HasComponent<BloodPoolTag>(entity)) return "Feraldis_BloodPool";
 
             // Walls / wall instances — map to the generic Alanthor wall ID; refund
             // here is small and identical across cultures, so a per-culture branch

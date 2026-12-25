@@ -11,6 +11,44 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.107] — 2026-12-25
+
+### Maps
+- **New map: Stillspan** (4 players, 640 m). Four plateaus stand in a sea of mist, joined by bridges that cross over and under each other, so one army can walk over while another walks under. Each player starts on their own plateau, with nothing rich on it. The rich ground lies on small islands below, between the bridges.
+- **Yiel Lymwérra is a savannah.** Cracked earth, sandstone cliffs, a painted sea and tall grass that sways in the wind. Rock outcrops and thick shrubs stand where the trees were and block the same ground, so every route is unchanged.
+- **Tall grass makes way.** It parts around units and closes behind them, and it stays clear of roads, buildings, cursed ground and territory borders, so selection circles and border lines read as before.
+- **Yiel Lymwérra has a new painted minimap** and new lobby pictures.
+- **Fiendstone Pass has two faces.** North of the river stands a dark green forest with snow on its highest ground. The south is dry land under the ruins of a monumental citadel: a long wall with a great gate, a keep, a round tower, the foundations of a city, and a broken gate on every ramp. The ground and every route are unchanged.
+- **Fiendstone Pass has a new painted minimap** and new lobby pictures.
+- **Trine Hollow v2 is a volcanic hollow.** Volcanoes stand in its corners, cliffs of basalt columns run round black lava and old ash, and three monumental aqueducts carry lava over the Sanctums into ruined forges at the edge of the basin.
+- **You fight under the aqueducts.** Their arches are wide open, and the part that would hide a unit from you turns see-through. The aqueducts' piers and the forges are solid; all territories and routes are as before.
+- **Trine Hollow v2 has a new painted minimap** and new lobby pictures.
+- **Broken Oath lies under heavy snow.** Pines bow under it, wind-carved drifts cover the low moor with dead heath sticking out, and the Highmarch above is deep and crusted, with two frozen tarns. The cliffs are dark slate hung with cornices, icicles and frozen falls. The ground, every route and every block are unchanged.
+- **Broken Oath has a new painted minimap** and new lobby pictures.
+- **Resource nodes match their map.** Supplies, iron and veilstone have new models on every map: cactus and red sandstone in the savannah, mushrooms and mossy crags in the forest, wheat and quarried stone among the citadel's ruins, vines and basalt columns on the volcanoes. Each comes in four versions and stands on its own patch of ground. Where they stand and what they hold is unchanged.
+- **Nodes wear their map's weather.** Snow lies on them on Broken Oath, Highfold and the high ground of Fiendstone Pass.
+- **A spent node sinks into the ground**, and tall grass keeps clear of the nodes you can see.
+- **Shadows read on every map, and the light no longer changes from match to match.** Most maps had a second sun that washed out the shadows of the first, and which of the two led was up to chance. Each map has one sun now, as bright as the two were together.
+
+### Buildings
+- **The Fortress is new.** It stands on the ruins of a megalithic building, whose old stones are the same from the first Shelter to the last level. The Alanthor turn it into a clockwork citadel under a great dome. A level makes it taller and adds machinery.
+- **So are the Feraldis' and the Runai's** (developer editions only): a dark forge that runs on blood, and a shaded caravanserai with whole sections carried by balloons.
+- **The Age 0 buildings are new too:** Shelter, House, Barracks, Watch Tower, Temple of Ridan, Vault of Almiérra and the palisade. They are painted as the maps are and wear what lies on their map: sand, moss, snow or ash.
+- **A building shows how badly it is hurt.** Below half its health it breaks down and burns, below a fifth it is nearly gone, and repairs put it together again piece by piece. When it falls it leaves rubble. The old stones of a Fortress never fall.
+- **Buildings go up piece by piece**, at any level, and the work stands still when nobody works on it.
+- **A palisade follows its line** round bends and up slopes without a gap. Every section breaks by itself, and the gate's doors swing open for your units.
+- **New pictures in the build menu** for all of them.
+
+### Units
+- **The Scout has a new model and new animations.** In Age 0 he is a ragged man who lights his way with a torch. Once you become Alanthor the same man wears a long coat, and the torch is a golden lamp with a blue crystal inside.
+- **An Alanthor Scout shows what you have researched.** Armed Scouts puts a sword in his hand, and Scouting Celestarii straps a great telescope to his back.
+- **Scouts wear your colour** on their coat or smock, and have new pictures on the train button.
+- **The Alanthor's Spearman, Swordsman, Archer, Crossbowman and Longbowman have new models and new animations.** A big brass arm works each one's weapon and grows with his level, and you can tell the five apart from afar by their outline.
+- **Every weapon upgrade has a shape of its own** on spears, swords, crossbows and arrows: wood, stone, iron, then veilstone. Archers carry a new bow for each bow upgrade.
+- **Archers draw, aim and loose.** The string lets go at the moment the arrow leaves, and a Crossbowman winding up a Charged Shot holds his aim until it is ready.
+- **The five wear your colour** on coat, cape, crest and shield.
+- **The Garrison's buttons show the new soldiers** and weapons. The Spearman's had fallen back to a symbol.
+
 ## [0.0.106] — 2026-12-12
 
 ### Controls

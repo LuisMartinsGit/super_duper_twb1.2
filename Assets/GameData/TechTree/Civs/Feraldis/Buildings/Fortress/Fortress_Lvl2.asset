@@ -15,7 +15,7 @@ MonoBehaviour:
   buildingId: Fortress
   culture: Feraldis
   level: 2
-  displayName: Fortress
+  displayName: Hall of Masters
   upgradeCost:
     Supplies: 1000
     Iron: 500
@@ -27,7 +27,9 @@ MonoBehaviour:
   maxTargets: 2
   populationProvided: 0
   slotIncomePerMinute: 0
-  tradeRateMultiplier: 0
+  vaultBarCapacity: 
+  vaultBarIncomePerMinute: 
+  suppliesPerWorkerPerMinute: 0
   attack:
     enabled: 0
     damage: 12
@@ -37,9 +39,10 @@ MonoBehaviour:
     maxTargets: 1
     siegeShotDamage: 0
   firePoints:
-  - {x: 3.5643864, y: 7.516741, z: 3.643919}
-  - {x: -3.7234514, y: 7.516741, z: 3.643919}
-  - {x: 3.5643864, y: 7.516741, z: -3.643919}
-  - {x: -3.7234514, y: 7.516741, z: -3.643919}
+  - {x: 3.62, y: 5.7, z: -3.62}
+  - {x: 3.62, y: 5.7, z: 3.62}
+  - {x: -3.62, y: 5.7, z: 3.62}
+  - {x: -3.62, y: 5.7, z: -3.62}
   lineOfSight: 0
-  prefab: {fileID: 7211790418766433574, guid: b5793a180324c24418069ad7631d4a2d, type: 3}
+  grantsTechs: []
+  prefab: {fileID: 1421609042137595756, guid: 47a80101ffb0cfe4cad8c685cb238437, type: 3}

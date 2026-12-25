@@ -1,0 +1,482 @@
+// PaintedBuildingPass.cs
+// EDITOR-ONLY: makes the painted buildings the game uses out of their art
+// (docs/Design/Art_Direction.md § 6.8). The art comes from Blender by way of
+// tools/blender/painted_buildings and lies in Assets/GameData/Art/PaintedBuildings:
+//
+//   Models/<id>.twbbuilding            a building as it stands (PaintedBuildingImporter)
+//   Textures/Painted Brushwork.png     brushwork and the lands' grounds, a sheet of 8 x 4
+//   Textures/Painted Pictures.png      woven, carved and flowing things, a sheet of 4 x 4
+//   Textures/Painted Fire, Smoke, Burnt Earth
+//   Resources/PaintedBuildings/<id>_fall, <id>_build   how each comes apart and goes up
+//
+// Three steps, each a menu item under Waning Border > Art > Painted Buildings:
+//
+//   Import Art And Build Prefabs    import settings, materials, the settings asset and one
+//                                   prefab a state beside the model of before. Nothing in
+//                                   the game changes yet.
+//   Use In The Game                 the buildings' SOs name the painted prefabs, and where their
+//                                   shots leave from. What they said before is written to Before.txt.
+//   Go Back To The Models Of Before
+//
+// Re-runnable; the numbers of a material are written once, when it is made, and then
+// tuned by hand. Reports to Temp/painted-buildings.txt.
+
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using TheWaningBorder.Core.Maps.EditorTools;
+using TheWaningBorder.Core.Settings;
+using TheWaningBorder.Rendering;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace TheWaningBorder.EditorTools
+{
+    public static class PaintedBuildingPass
+    {
+        private const string Home = "Assets/GameData/Art/PaintedBuildings";
+        private const string ConfigPath = "Assets/GameSystems/Rendering/PaintedBuildings/PaintedBuildingArt.asset";
+        private const string CatalogPath = "Assets/Resources/ComponentConfigCatalog.asset";
+        private const string BeforePath = Home + "/Before.txt";
+        private const string Tree = "Assets/GameData/TechTree/";
+        private const string Report = "painted-buildings.txt";
+
+        /// <summary>A state of a building: its file, the side of its plot (0: a piece of a wall), its prefab, the SO that shows it (none:
+        /// nothing in the game asks for it yet; two, for a piece of a wall, with a | between them), and where its shots leave from: the
+        /// axes of its towers, to the right, to the back, up.</summary>
+        private readonly struct State
+        {
+            public readonly string Id, Prefab;
+            public readonly string[] Owners;
+            public readonly float Plot;
+            public readonly Vector3[] Fire;
+            public State(string id, float plot, string prefab, string owners = "", params Vector3[] fire)
+            {
+                Id = id;
+                Plot = plot;
+                Prefab = Tree + prefab + ".prefab";
+                Owners = owners.Split(new[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries).Select(o => Tree + o + ".asset").ToArray();
+                Fire = fire;
+            }
+        }
+
+        /// <summary>The four corner towers of a fortress.</summary>
+        private static Vector3[] Towers(float up, params Vector3[] more)
+        {
+            const float C = 3.62f;
+            return more.Concat(new[] { new Vector3(C, -C, up), new Vector3(C, C, up), new Vector3(-C, C, up), new Vector3(-C, -C, up) }).ToArray();
+        }
+
+        private const string Palisade = "Age0/Buildings/Palisade/Lvl0/";
+
+        private static readonly State[] States =
+        {
+            new State("site1", 10f, "Age0/Buildings/Fortress/Art/Fortress_Site_Painted"),
+            new State("age01", 10f, "Age0/Buildings/Fortress/Art/Fortress_Age_0_Painted", "Age0/Buildings/Fortress/Fortress", new Vector3(3.33f, 3.24f, 7.05f)),
+            new State("al1", 10f, "Civs/Alanthor/Buildings/Fortress/Art/Alanthor_Fortress_lv1_Painted", "Civs/Alanthor/Buildings/Fortress/Fortress_Lvl1", Towers(4.9f)),
+            new State("al2", 10f, "Civs/Alanthor/Buildings/Fortress/Art/Alanthor_Fortress_lv2_Painted", "Civs/Alanthor/Buildings/Fortress/Fortress_Lvl2", Towers(4.9f)),
+            new State("al3", 10f, "Civs/Alanthor/Buildings/Fortress/Art/Alanthor_Fortress_lv3_Painted", "Civs/Alanthor/Buildings/Fortress/Fortress_Lvl3", Towers(4.9f, new Vector3(0f, 0.45f, 11.35f))),
+            new State("fe1", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv1_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl1", Towers(5.7f)),
+            new State("fe2", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv2_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl2", Towers(5.7f)),
+            new State("fe3", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv3_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl3", Towers(5.7f)),
+            new State("ru1", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv1_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl1", new Vector3(0.35f, 0.8f, 8.4f)),
+            new State("ru2", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv2_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl2", new Vector3(0.35f, 0.8f, 8.8f)),
+            new State("ru3", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv3_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl3", new Vector3(0.35f, 0.8f, 11.8f)),
+            new State("house", 4f, "Age0/Buildings/Hut/Art/Hut_Age_0_Painted", "Age0/Buildings/Hut/Hut"),
+            new State("barracks", 8f, "Age0/Buildings/Barracks/Art/Barracks_Age_0_Painted", "Age0/Buildings/Barracks/Barracks"),
+            new State("lookout", 4f, "Age0/Buildings/Lookout/Art/Lookout_Painted", "Age0/Buildings/Lookout/Lookout", new Vector3(0f, 0f, 4.6f)),
+            new State("temple", 8f, "Age0/Buildings/TempleOfRidan/Art/TempleOfRidan_Age_0_Painted", "Age0/Buildings/TempleOfRidan/TempleOfRidan"),
+            new State("vault", 8f, "Age0/Buildings/VaultOfAlmierra/Art/VaultOfAlmierra_Age_0_Painted", "Age0/Buildings/VaultOfAlmierra/VaultOfAlmierra"),
+            new State("palsection", 0f, Palisade + "Segment/Palisade_Curtain_L0_Painted", Palisade + "Segment/Palisade_Segment_lv0|Age0/Buildings/Palisade/PalisadeSegment"),
+            new State("palhub", 0f, Palisade + "Hub/Palisade_Hub_L0_Painted", Palisade + "Hub/Palisade_Hub_lv0|Age0/Buildings/Palisade/Palisade"),
+            new State("palgate", 0f, Palisade + "Gate/Palisade_Gate_L0_Painted", Palisade + "Gate/Palisade_Gate_lv0|Age0/Buildings/Wall/Gate/WallGate"),
+        };
+
+        /// <summary>How light each tile of the brushwork is on average: which way round the importer cut the sheet is found by looking.</summary>
+        private static readonly float[] Means =
+        {
+            0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.279f, 0.185f, 0.158f, 0.044f, 0.037f,
+            0.044f, 0.037f, 0.403f, 0.165f, 0.242f, 0.362f, 0.282f, 0.104f, 0.078f, 0.064f, 0.080f, 0.251f, 0.112f, 0.201f, 0.236f, 0.503f,
+        };
+
+        private const string Menu = "Waning Border/Art/Painted Buildings/";
+
+        [MenuItem(Menu + "1 Import Art And Build Prefabs")]
+        public static void Build() => PaintedMapKit.Reported("Painted buildings", Report, Make);
+
+        [MenuItem(Menu + "2 Use In The Game")]
+        public static void Use() => PaintedMapKit.Reported("Painted buildings", Report, Bind);
+
+        [MenuItem(Menu + "3 Go Back To The Models Of Before")]
+        public static void GoBack() => PaintedMapKit.Reported("Painted buildings", Report, Unbind);
+
+        // ─── 1: art ───────────────────────────────────────────────────────
+
+        private static bool Make(StringBuilder report)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) { report.AppendLine("FAILED: play mode"); return false; }
+            int changed = ImportPictures();
+            report.AppendLine($"import settings: {changed} picture(s) set");
+            var brush = AssetDatabase.LoadAssetAtPath<Texture2DArray>(Picture("Painted Brushwork.png"));
+            var pictures = AssetDatabase.LoadAssetAtPath<Texture2DArray>(Picture("Painted Pictures.png"));
+            if (!Cut(brush, 32, report) || pictures == null || pictures.depth != 16) { report.AppendLine("FAILED: the sheets did not arrive as they were painted"); return false; }
+
+            MapAssetFolders.Ensure(Home + "/Materials");
+            var cfg = Settings(brush, pictures, report);
+            int made = 0;
+            foreach (var state in States)
+            {
+                var model = Model(state.Id, report);
+                if (model == null) return false;
+                Prefab(state, model, brush, pictures, report);
+                made++;
+            }
+            report.AppendLine($"prefabs: {made}");
+            Register(cfg);
+            AssetDatabase.SaveAssets();
+            ComponentConfig.Invalidate();
+            return true;
+        }
+
+        private static string Picture(string file) => $"{Home}/Textures/{file}";
+
+        /// <summary>The model of a file. One that came into the project before its importer did, or that could not be read, is
+        /// imported once more, and what the importer says goes into the report.</summary>
+        private static PaintedBuildingModel Model(string id, StringBuilder report)
+        {
+            string path = $"{Home}/Models/{id}.twbbuilding";
+            var model = AssetDatabase.LoadAssetAtPath<PaintedBuildingModel>(path);
+            if (model != null && model.body != null) return model;
+            void Said(string text, string stack, LogType type)
+            {
+                if (type != LogType.Log) report.AppendLine($"  {type}: {text.Split('\n')[0]} | {(stack ?? "").Split('\n')[0]}");
+            }
+            Application.logMessageReceived += Said;
+            try { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport); }
+            finally { Application.logMessageReceived -= Said; }
+            model = AssetDatabase.LoadAssetAtPath<PaintedBuildingModel>(path);
+            if (model != null && model.body != null) return model;
+            var main = AssetDatabase.LoadMainAssetAtPath(path);
+            report.AppendLine($"FAILED: {id} did not arrive ({AssetImporter.GetAtPath(path)?.GetType().Name ?? "no importer"}, {(main != null ? main.GetType().Name : "nothing in it")})");
+            return null;
+        }
+
+        private static int ImportPictures()
+        {
+            int changed = 0;
+            changed += PaintedMapKit.ImportTexture(Picture("Painted Brushwork.png"), i => Sheet(i, 8, 4));
+            changed += PaintedMapKit.ImportTexture(Picture("Painted Pictures.png"), i => Sheet(i, 4, 4));
+            changed += PaintedMapKit.ImportTexture(Picture("Painted Fire.jpg"), i => Single(i, true, false));
+            changed += PaintedMapKit.ImportTexture(Picture("Painted Smoke.jpg"), i => Single(i, false, false));
+            changed += PaintedMapKit.ImportTexture(Picture("Painted Burnt Earth.png"), i => Single(i, true, true));
+            return changed;
+        }
+
+        private static void Sheet(TextureImporter i, int columns, int rows)
+        {
+            i.textureShape = TextureImporterShape.Texture2DArray;
+            var s = new TextureImporterSettings();
+            i.ReadTextureSettings(s);
+            s.flipbookColumns = columns;
+            s.flipbookRows = rows;
+            i.SetTextureSettings(s);
+            i.sRGBTexture = true;
+            i.alphaSource = TextureImporterAlphaSource.None;
+            i.mipmapEnabled = true;
+            PaintedMapKit.Tiled(i);
+        }
+
+        private static void Single(TextureImporter i, bool colour, bool alpha)
+        {
+            i.sRGBTexture = colour;
+            i.alphaSource = alpha ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            i.alphaIsTransparency = alpha;
+            i.wrapMode = TextureWrapMode.Clamp;
+            i.filterMode = FilterMode.Trilinear;
+            i.mipmapEnabled = true;
+            i.maxTextureSize = 1024;
+            i.textureCompression = TextureImporterCompression.CompressedHQ;
+        }
+
+        /// <summary>Is every tile where the shader looks for it?</summary>
+        private static bool Cut(Texture2DArray sheet, int tiles, StringBuilder report)
+        {
+            if (sheet == null || sheet.depth != tiles) { report.AppendLine($"FAILED: the brushwork has {(sheet != null ? sheet.depth : 0)} tiles, not {tiles}"); return false; }
+            float off = 0f;
+            int worst = 0;
+            for (int i = 0; i < tiles; i++)
+            {
+                float d = Mathf.Abs(Light(sheet, i) - Means[i]);
+                if (d > off) { off = d; worst = i; }
+            }
+            report.AppendLine($"brushwork: {tiles} tiles, lightness within {off:F3} (tile {worst})");
+            return off < 0.035f;
+        }
+
+        private static float Light(Texture2DArray sheet, int slice)
+        {
+            var small = RenderTexture.GetTemporary(64, 64, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
+            var active = RenderTexture.active;
+            var pixels = new Texture2D(64, 64, TextureFormat.RGBAFloat, false, true);
+            try
+            {
+                Graphics.Blit(sheet, small, slice, 0);
+                RenderTexture.active = small;
+                pixels.ReadPixels(new Rect(0, 0, 64, 64), 0, 0);
+                float sum = 0f;
+                foreach (var c in pixels.GetPixels()) sum += c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f;
+                return sum / 4096f;
+            }
+            finally
+            {
+                RenderTexture.active = active;
+                Object.DestroyImmediate(pixels);
+                RenderTexture.ReleaseTemporary(small);
+            }
+        }
+
+        // ─── Materials ────────────────────────────────────────────────────
+
+        private static Material Mat(string name, string shader, System.Action<Material> references, System.Action<Material> numbers = null)
+        {
+            string path = $"{Home}/Materials/{name}.mat";
+            var s = Shader.Find(shader);
+            if (s == null) throw new System.InvalidOperationException("no shader " + shader);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(s);
+                AssetDatabase.CreateAsset(mat, path);
+                numbers?.Invoke(mat);
+            }
+            if (mat.shader != s) mat.shader = s;
+            mat.enableInstancing = true;
+            references?.Invoke(mat);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material Body(string name, string variant, Texture2DArray brush, Texture2DArray pictures, System.Action<Material> more = null)
+            => Mat(name, "TWB/Buildings/Painted", m =>
+            {
+                m.SetTexture("_Brush", brush);
+                m.SetTexture("_Pictures", pictures);
+                foreach (var v in new[] { "_TWB_FALLING", "_TWB_CLOTH", "_TWB_RISING" })
+                    if (v == variant) m.EnableKeyword(v); else m.DisableKeyword(v);
+                // What stands is wound and thinned out for one side; what flies and falls shows both.
+                m.SetFloat("_Cull", (float)(variant == null ? CullMode.Back : CullMode.Off));
+                more?.Invoke(m);
+            });
+
+        // ─── The settings ─────────────────────────────────────────────────
+
+        private static PaintedBuildingArtConfig Settings(Texture2DArray brush, Texture2DArray pictures, StringBuilder report)
+        {
+            var cfg = AssetDatabase.LoadAssetAtPath<PaintedBuildingArtConfig>(ConfigPath);
+            bool made = cfg == null;
+            if (made)
+            {
+                cfg = ScriptableObject.CreateInstance<PaintedBuildingArtConfig>();
+                AssetDatabase.CreateAsset(cfg, ConfigPath);
+                cfg.damagedBelow = 0.5f;
+                cfg.criticalBelow = 0.2f;
+                cfg.repairedAbove = 0.04f;
+                cfg.catchUp = 2.4f;
+                cfg.rubbleStays = 40f;
+                cfg.rubbleSinks = 8f;
+                cfg.lampsOnGround = 3;
+                cfg.faintest = 0.012f;
+            }
+            cfg.standing = Body("Painted Building", null, brush, pictures);
+            cfg.falling = Body("Painted Building Falling", "_TWB_FALLING", brush, pictures);
+            cfg.cloth = Body("Painted Building Cloth", "_TWB_CLOTH", brush, pictures);
+            cfg.rising = Body("Painted Building Rising", "_TWB_RISING", brush, pictures);
+            var fire = AssetDatabase.LoadAssetAtPath<Texture2D>(Picture("Painted Fire.jpg"));
+            cfg.flame = Mat("Painted Flame", "TWB/Buildings/Painted Flame", m => m.SetTexture("_FirePictures", fire));
+            cfg.smoke = Mat("Painted Smoke", "TWB/Buildings/Painted Smoke", m => m.SetTexture("_SmokePictures", AssetDatabase.LoadAssetAtPath<Texture2D>(Picture("Painted Smoke.jpg"))));
+            cfg.footing = Mat("Painted Footing", "TWB/Buildings/Painted Footing", m =>
+            {
+                m.SetTexture("_Brush", brush);
+                m.SetTexture("_BurntMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Picture("Painted Burnt Earth.png")));
+            });
+            EditorUtility.SetDirty(cfg);
+            report.AppendLine($"settings: {(made ? "made" : "kept as they were tuned")}");
+            return cfg;
+        }
+
+        private static void Register(PaintedBuildingArtConfig cfg)
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ComponentConfigCatalog>(CatalogPath);
+            if (catalog == null || catalog.configs.Contains(cfg)) return;
+            catalog.configs.Add(cfg);
+            EditorUtility.SetDirty(catalog);
+        }
+
+        // ─── Prefabs ──────────────────────────────────────────────────────
+
+        /// <summary>The model at its true size in the middle of its plot, looking along +Z, with the corners it stands on
+        /// (BuildingAnchors): it is lifted until all of them are out of the ground, and what is under it shows on the low side.</summary>
+        private static void Prefab(State state, PaintedBuildingModel model, Texture2DArray brush, Texture2DArray pictures, StringBuilder report)
+        {
+            string name = Path.GetFileNameWithoutExtension(state.Prefab);
+            var root = new GameObject(name);
+            try
+            {
+                var painted = root.AddComponent<PaintedBuilding>();
+                painted.model = model;
+                painted.body = Part(root, "Body", model.body, Body("Painted " + state.Id, null, brush, pictures, m =>
+                {
+                    m.SetTexture("_Pieces", model.pieces);
+                    m.SetFloat("_Top", model.top);
+                    m.SetFloat("_LampCount", Mathf.Min(model.lamps.Length, PaintedBuildingMesh.Lamps));
+                }), ShadowCastingMode.On);
+                if (model.flames != null)
+                {
+                    var fire = AssetDatabase.LoadAssetAtPath<Texture2D>(Picture("Painted Fire.jpg"));
+                    painted.flames = Part(root, "Flames", model.flames, Mat("Painted " + state.Id + " Flames", "TWB/Buildings/Painted Flame", m =>
+                    {
+                        m.SetTexture("_FirePictures", fire);
+                        m.SetTexture("_Pieces", model.pieces);
+                    }), ShadowCastingMode.Off);
+                }
+
+                // The corners of its plot. A piece of a wall has none: WallModuleArt takes it as it is.
+                float h = state.Plot * 0.5f;
+                void Mark(string marker, float x, float z, float y = 0f)
+                {
+                    var t = new GameObject(marker).transform;
+                    t.SetParent(root.transform, false);
+                    t.localPosition = new Vector3(x, y, z);
+                }
+                if (h > 0f)
+                {
+                    Mark("N_corner", -h, -h);
+                    Mark("E_corner", -h, h);
+                    Mark("S_corner", h, h);
+                    Mark("W_corner", h, -h);
+                    Mark("NE_corner", -h, 0f);
+                    Mark("SE_corner", 0f, h);
+                    Mark("SW_corner", h, 0f);
+                    Mark("NW_corner", 0f, -h);
+                    Mark("Footprint_center", 0f, 0f);
+                    Mark("Footprint", 0f, 0f);
+                }
+                foreach (var f in state.Fire) { var p = PaintedBuildingMesh.FromOwn(f); Mark(FirePoint, p.x, p.z, p.y); }
+
+                MapAssetFolders.Ensure(Path.GetDirectoryName(state.Prefab).Replace('\\', '/'));
+                PrefabUtility.SaveAsPrefabAsset(root, state.Prefab, out bool saved);
+                var b = model.body.bounds;
+                report.AppendLine($"  {(saved ? "" : "FAILED ")}{name}: {model.body.GetIndexCount(0) / 3} triangles, {model.body.vertexCount} corners, {model.height:F1} m high, {b.size.x:F1} x {b.size.z:F1} m, {model.lamps.Length} lamps");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        private static MeshRenderer Part(GameObject root, string name, Mesh mesh, Material material, ShadowCastingMode shadows)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = shadows;
+            r.receiveShadows = shadows != ShadowCastingMode.Off;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return r;
+        }
+
+        /// <summary>Where a building's shots leave from (BuildingFirePointBaker).</summary>
+        public const string FirePoint = "Fire_point";
+
+        // ─── 2 and 3: the game ────────────────────────────────────────────
+
+        private static bool Bind(StringBuilder report)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) { report.AppendLine("FAILED: play mode"); return false; }
+            var before = File.Exists(BeforePath) ? File.ReadAllLines(BeforePath).ToList() : new List<string>();
+            foreach (var state in States)
+            foreach (string so in state.Owners)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(state.Prefab);
+                if (prefab == null) { report.AppendLine($"FAILED: {state.Prefab} is not there; build the prefabs first"); return false; }
+                if (!Slot(so, out var owner, out var slot, report)) return false;
+                string was = slot.objectReferenceValue != null ? AssetDatabase.GetAssetPath(slot.objectReferenceValue) : "", shot = Written(owner.FindProperty("firePoints"));
+                slot.objectReferenceValue = prefab;
+                // The view stands 180 degrees round from the building (PresentationSpawnSystem).
+                var fire = owner.FindProperty("firePoints");
+                if (fire != null && state.Fire.Length > 0) Write(fire, state.Fire.Select(f => new Vector3(f.x, f.z, f.y)).ToArray());
+                if (!owner.hasModifiedProperties) continue;
+                if (!before.Any(l => l.StartsWith(so + "|"))) before.Add(so + "|" + was + "|" + shot);
+                owner.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(owner.targetObject);
+                report.AppendLine($"  {Path.GetFileNameWithoutExtension(so)}: {Path.GetFileNameWithoutExtension(was)} -> {prefab.name}");
+            }
+            File.WriteAllLines(BeforePath, before);
+            AssetDatabase.ImportAsset(BeforePath);
+            AssetDatabase.SaveAssets();
+            WallModuleArt.Invalidate();
+            return true;
+        }
+
+        private static bool Unbind(StringBuilder report)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) { report.AppendLine("FAILED: play mode"); return false; }
+            if (!File.Exists(BeforePath)) { report.AppendLine("nothing to go back to: the painted buildings are not in the game"); return true; }
+            foreach (var line in File.ReadAllLines(BeforePath))
+            {
+                var p = line.Split('|');
+                if (p.Length != 3 || !Slot(p[0], out var owner, out var slot, report)) continue;
+                slot.objectReferenceValue = p[1].Length > 0 ? AssetDatabase.LoadAssetAtPath<GameObject>(p[1]) : null;
+                var fire = owner.FindProperty("firePoints");
+                if (fire != null) Write(fire, p[2].Split(';').Where(s => s.Length > 0).Select(Read).ToArray());
+                owner.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(owner.targetObject);
+                report.AppendLine($"  {Path.GetFileNameWithoutExtension(p[0])}: {Path.GetFileNameWithoutExtension(p[1])}");
+            }
+            AssetDatabase.SaveAssets();
+            return true;
+        }
+
+        private static string Written(SerializedProperty points)
+        {
+            var all = new List<string>();
+            for (int i = 0; points != null && i < points.arraySize; i++)
+            {
+                var v = points.GetArrayElementAtIndex(i).vector3Value;
+                all.Add(string.Format(CultureInfo.InvariantCulture, "{0:R} {1:R} {2:R}", v.x, v.y, v.z));
+            }
+            return string.Join(";", all);
+        }
+
+        private static Vector3 Read(string written)
+        {
+            var v = written.Split(' ').Select(s => float.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+            return new Vector3(v[0], v[1], v[2]);
+        }
+
+        private static void Write(SerializedProperty points, Vector3[] all)
+        {
+            points.arraySize = all.Length;
+            for (int i = 0; i < all.Length; i++) points.GetArrayElementAtIndex(i).vector3Value = all[i];
+        }
+
+        /// <summary>The model slot of a building's SO, or of one of its levels: both call it prefab.</summary>
+        private static bool Slot(string path, out SerializedObject owner, out SerializedProperty slot, StringBuilder report)
+        {
+            owner = null;
+            slot = null;
+            var so = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
+            if (so != null)
+            {
+                owner = new SerializedObject(so);
+                slot = owner.FindProperty("prefab");
+            }
+            if (slot != null) return true;
+            report.AppendLine($"FAILED: {path} has no slot for a model");
+            return false;
+        }
+    }
+}

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6fc2bbfed21e12438424e2ff0b5dd06, type: 3}
+  m_Name: SpecialGiant
+  m_EditorClassIdentifier: 
+  id: Feraldis_SpecialGiant
+  displayName: Special Giant
+  unitClass: human_melee
+  description: The wildcard of the Fiendstone Keep. Carries the Rune of Rebuke, or
+    a path built on any of your other ritual buildings.
+  hp: 3200
+  speed: 3.6
+  trainingTime: 0
+  damage: 80
+  damageType: melee
+  armorType: infantry_heavy
+  defense:
+    melee: 6
+    ranged: 5
+    siege: 2
+    magic: 1
+  attackCooldown: 1.8
+  attackRange: 2.5
+  minAttackRange: 0
+  lineOfSight: 26
+  aimTime: 0
+  radius: 1.5
+  trajectory: 
+  projectileSpeed: 0
+  cost:
+    Supplies: 400
+    Iron: 500
+    Veilstone: 400
+  populationCost: 0
+  minBuildingLevel: 1
+  buildSpeed: 0
+  repairSpeed: 0
+  gatheringSpeed: 0
+  healsPerSecond: 0
+  healRange: 0
+  siegeRange: 0
+  siegeCooldown: 0
+  aoeRadius: 0
+  tags:
+  - Infantry
+  - Heavy
+  bonusVsTags: []
+  torchDamage: 40
+  preferTargets: []
+  abilities: []
+  prefab: {fileID: 6618713264930622025, guid: 1ba9d898eb1acbc46a6ddb4666eae61a, type: 3}
+  presentationId: 464
+  animatorController: {fileID: 9100000, guid: 152f84c493896df4fab07ea58753ed77, type: 2}

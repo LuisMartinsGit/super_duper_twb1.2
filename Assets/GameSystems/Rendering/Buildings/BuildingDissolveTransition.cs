@@ -165,6 +165,21 @@ namespace TheWaningBorder.Rendering
         /// </summary>
         internal static Material CreateLitDissolve(Material src, float inverted, float originY, float span)
         {
+            // The painted buildings' shaders pass the wave over themselves (Art_Direction.md § 6.8).
+            if (src != null && src.HasProperty("_WaveOn"))
+            {
+                var own = new Material(src);
+                own.SetFloat("_WaveOn",         1f);
+                own.SetFloat("_Inverted",       inverted);
+                own.SetFloat("_WaveOriginY",    originY);
+                own.SetFloat("_WaveSpan",       span);
+                own.SetFloat("_NoiseScale",     NoiseScale);
+                own.SetFloat("_NoiseStrength",  NoiseStrength);
+                own.SetFloat("_AmountPad",      AmountPad);
+                own.SetFloat("_DissolveAmount", 0f);
+                return own;
+            }
+
             if (LitDissolveShader == null) return null;
             var mat = new Material(LitDissolveShader);
             mat.name = $"LitDissolve({(src != null ? src.name : "null")})";
@@ -372,6 +387,9 @@ namespace TheWaningBorder.Rendering
                 if (mf == null || mf.sharedMesh == null) continue;
                 var srcRenderer = mf.GetComponent<MeshRenderer>();
                 if (srcRenderer == null) continue;
+                // A painted building that is broken or being built moves its pieces in
+                // its shader: nobody else can draw a seam on them.
+                if (PaintedBuildingArt.MovesItself(srcRenderer.sharedMaterial)) continue;
                 // No seam on a part the wave does not dress (see BindLitDissolve).
                 if (root == _newGo && BuildingConstructionSequence.UnderConstruction(srcRenderer)) continue;
 

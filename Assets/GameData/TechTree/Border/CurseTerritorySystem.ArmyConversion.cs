@@ -60,6 +60,7 @@ namespace TheWaningBorder.Border
             ComponentType.ReadOnly<Health>(),
             ComponentType.Exclude<BuildingTag>(),
             ComponentType.Exclude<HeroLevel>(),
+            ComponentType.Exclude<GreatUnit>(),   // bound to the building that drew it
             ComponentType.Exclude<NotControllableTag>(),
         };
         private static CachedEntityQuery QC_ConvertCandidates;

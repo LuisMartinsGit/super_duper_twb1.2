@@ -236,6 +236,7 @@ namespace TheWaningBorder.Rendering
                             _liveImpacts.Add(new PendingImpact { Visual = burst, ReturnAt = Time.time + StoneImpactSeconds });
                         }
                         SiegeStoneFx.Land(go);
+                        TheWaningBorder.Audio.GameSounds.PlayAt(TheWaningBorder.Audio.Sfx.StoneImpact, go.transform.position);
                         _liveImpacts.Add(new PendingImpact { Visual = pv, ReturnAt = Time.time + StoneSmokeSeconds });
                         _visuals.Remove(entity);
                         _impactScales.Remove(entity);
@@ -340,6 +341,13 @@ namespace TheWaningBorder.Rendering
                 var spawnTrail = pooled.Trail;
                 if (spawnTrail != null) spawnTrail.Clear();
                 if (stone) SiegeStoneFx.Launch(go);
+
+                // The sound of the shot (docs/Design/Sound_Effects.md).
+                var shot = stone ? TheWaningBorder.Audio.Sfx.StoneShot
+                         : bolt ? TheWaningBorder.Audio.Sfx.BoltShot
+                         : template == _arrowTemplate ? TheWaningBorder.Audio.Sfx.ArrowShot
+                         : TheWaningBorder.Audio.Sfx.CrystalShot;
+                TheWaningBorder.Audio.GameSounds.PlayAt(shot, go.transform.position);
 
                 // Scale up siege projectiles (ballista bolts) for visual distinction —
                 // only applies to plain arrows, not to the specialised tags above.

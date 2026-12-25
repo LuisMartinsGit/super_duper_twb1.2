@@ -71,6 +71,7 @@ namespace TheWaningBorder.UI.Ingame
         public static void Notify(string message)
         {
             Emitted?.Invoke(message, false);
+            TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.Notice);
             if (_instance != null) _instance.Add(message, WarnColor);
         }
 
@@ -79,6 +80,7 @@ namespace TheWaningBorder.UI.Ingame
         public static void Announce(string message)
         {
             Emitted?.Invoke(message, false);
+            TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.Message);
             if (_instance != null) _instance.Add(message, AnnounceColor, AnnounceDuration);
         }
 
@@ -86,6 +88,7 @@ namespace TheWaningBorder.UI.Ingame
         public static void NotifyError(string message)
         {
             Emitted?.Invoke(message, true);
+            TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.UiRefused);
             if (_instance != null) _instance.Add(message, ErrorColor);
         }
 

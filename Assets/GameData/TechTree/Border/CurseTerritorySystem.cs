@@ -598,7 +598,7 @@ namespace TheWaningBorder.Border
             TagQuery<T>.FacXf ??= new[]
             {
                 ComponentType.ReadOnly<T>(), ComponentType.ReadOnly<FactionTag>(),
-                ComponentType.ReadOnly<LocalTransform>(),
+                ComponentType.ReadOnly<LocalTransform>(), ComponentType.Exclude<CurseSpared>(),
             };
             return TagQuery<T>.QFacXf.Get(em, TagQuery<T>.FacXf);
         }

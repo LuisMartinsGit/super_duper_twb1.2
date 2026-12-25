@@ -56,6 +56,7 @@ namespace TheWaningBorder.Combat
         private ComponentLookup<WorkerTag> _workerLk;
         private ComponentLookup<CanBuild> _canBuildLk;
         private ComponentLookup<RitualState> _ritualLk;
+        private ComponentLookup<CurseSpared> _sparedLk;
         private ComponentLookup<TheWaningBorder.Core.Multiplayer.NetworkedEntity> _netLk;
 
         // Projectiles are created whole from these archetypes: one
@@ -78,6 +79,7 @@ namespace TheWaningBorder.Combat
             _workerLk = state.GetComponentLookup<WorkerTag>(true);
             _canBuildLk = state.GetComponentLookup<CanBuild>(true);
             _ritualLk = state.GetComponentLookup<RitualState>(true);
+            _sparedLk = state.GetComponentLookup<CurseSpared>(true);
             _netLk = state.GetComponentLookup<TheWaningBorder.Core.Multiplayer.NetworkedEntity>(true);
 
             _sizeQuery = state.GetEntityQuery(ComponentType.ReadOnly<BuildingSize>());
@@ -361,6 +363,7 @@ namespace TheWaningBorder.Combat
                 WorkerLk = _workerLk,
                 CanBuildLk = _canBuildLk,
                 RitualLk = _ritualLk,
+                SparedLk = _sparedLk,
                 NetLk = _netLk,
                 Towers = towers,
                 Slots = slots,
@@ -612,6 +615,7 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<WorkerTag> WorkerLk;
             [ReadOnly] public ComponentLookup<CanBuild> CanBuildLk;
             [ReadOnly] public ComponentLookup<RitualState> RitualLk;
+            [ReadOnly] public ComponentLookup<CurseSpared> SparedLk;
             [ReadOnly] public ComponentLookup<TheWaningBorder.Core.Multiplayer.NetworkedEntity> NetLk;
             public NativeArray<TowerScan> Towers;
             [NativeDisableParallelForRestriction] public NativeArray<TargetCandidate> Slots;
@@ -712,6 +716,8 @@ namespace TheWaningBorder.Combat
                         if (myFaction == Faction.Border && dist > BorderWorkerGraceRange
                             && (WorkerLk.HasComponent(cand) || CanBuildLk.HasComponent(cand)))
                             continue;
+
+                        if (myFaction == Faction.Border && SparedLk.HasComponent(cand)) continue;
 
                         // A ritualist channelling on THIS structure is not its
                         // target (the 2026-08-07 well-turret fix).
@@ -945,6 +951,7 @@ namespace TheWaningBorder.Combat
             _workerLk.Update(ref state);
             _canBuildLk.Update(ref state);
             _ritualLk.Update(ref state);
+            _sparedLk.Update(ref state);
             _netLk.Update(ref state);
         }
 

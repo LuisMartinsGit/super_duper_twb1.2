@@ -7,12 +7,14 @@
 // thinned grass blades, optionally rocks for trees, and a TerrainLook on the
 // Terrain (anti-tiling, colour drift, cliff side-projection).
 //
-//   Fiendstone Pass   highland forest: needle litter, moss, grey cliffs
 //   Moatwatch         green pasture: lush grass, clover, trodden earth
 //   Highfold          snowfield: snow, tundra, ice sheets, cold rock
-//   Broken Oath       autumn heath: rust grass, heather, pale clay
 //   Trine Hollow      ash basin: cinder ground, ember cracks, basalt; its
 //                     forests stand as rock outcrops
+// Fiendstone Pass (highland forest until 2026-12-24), Trine Hollow v2 (mossy
+// boulder woods until then) and Broken Oath (autumn heath until 2026-12-25) have
+// looks of their own: TerrainCitadelPass.cs, TerrainVolcanoPass.cs and
+// TerrainWinterPass.cs, as Yiel Lymwerra has TerrainSavannahPass.cs.
 //
 // THE V2 MAPS GET BIOMES OF THEIR OWN (2026-11-14, developer: "reskin the maps
 // using the textures from the same pack as Yiel Lymwerra's. Make different
@@ -26,7 +28,6 @@
 //   Moatwatch v2        wetland fen: olive grass, peat, mud; thin trees, bushes
 //   Highfold v2         alpine pine highlands: pines, snow on the heights
 //   Broken Oath v2      red-rock canyon: sand, sandstone; boulders, few trees
-//   Trine Hollow v2     mossy boulder woods: deep green, big trees, boulders
 //   Fiendstone Pass v2  autumn broadleaf valley: gold grass, red leaf litter
 //
 // WALKABILITY IS NOT TOUCHED: the NoWalk slice is never written and the pass
@@ -91,19 +92,6 @@ namespace TheWaningBorder.Core.Maps.EditorTools
         {
             new Biome
             {
-                mapFolder = "Assets/GameData/Scenes/Maps/Fiendstone Pass", sceneName = "FiendstonePass", seed = 11,
-                grass = new Look("Grass", "Forest_Ground_38", 5.9f, 0.58f, 0.70f, 0.60f),
-                meadow = new Look("Meadow", "Grass_37", 4.7f, 0.52f, 0.74f, 0.50f),
-                rock = new Look("Rock", "Cliff_Rock_Surface_21", 7.3f, 0.92f, 0.94f, 1.00f),
-                dirt = new Look("Dirt", "Rocky_Dirt_2", 5.3f, 0.86f, 0.80f, 0.72f),
-                noWalk = new Look("NoWalk", "Cliff_Rock_Surface_21", 8.9f, 0.78f, 0.80f, 0.86f),
-                patches = new Look("Moss", "Grass_37", 3.9f, 0.42f, 0.58f, 0.36f), patchAmount = 0.75f,
-                clumps = new Look("Scree", "Rocky_Dirt_2", 4.3f, 0.94f, 0.92f, 0.90f), clumpAmount = 0.7f,
-                bed = new Look("Riverbed", "Underwater_Rock_Surface_3", 6.4f, 0.92f, 1.00f, 0.96f),
-                blades = 0, bladeHealthy = new Color(0.36f, 0.58f, 0.26f), bladeDry = new Color(0.50f, 0.62f, 0.30f),
-            },
-            new Biome
-            {
                 mapFolder = "Assets/GameData/Scenes/Maps/Moatwatch", sceneName = "Moatwatch", seed = 23,
                 grass = new Look("Grass", "Grass_37", 5.1f, 0.80f, 1.00f, 0.60f),
                 meadow = new Look("Meadow", "Grass_37", 3.6f, 1.00f, 1.00f, 0.56f),
@@ -129,20 +117,6 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                 bed = new Look("Icebed", "Cracked_Ice_4", 7.2f, 0.70f, 0.86f, 0.96f),
                 blades = 2, bladeHealthy = new Color(0.80f, 0.86f, 0.84f), bladeDry = new Color(0.88f, 0.90f, 0.88f),
                 macroVariation = 0.08f,
-            },
-            new Biome
-            {
-                mapFolder = "Assets/GameData/Scenes/Maps/Broken Oath", sceneName = "BrokenOath", seed = 41,
-                grass = new Look("Grass", "Grass_37", 5.4f, 1.00f, 0.50f, 0.20f),
-                meadow = new Look("Meadow", "Grass_37", 3.8f, 1.00f, 0.64f, 0.24f),
-                rock = new Look("Rock", "Sandy_Rock_Surface_17", 6.8f, 0.96f, 0.80f, 0.70f),
-                dirt = new Look("Dirt", "Muddy_Cracked_Sand_6", 5.6f, 0.92f, 0.80f, 0.68f),
-                noWalk = new Look("NoWalk", "Sandy_Rock_Surface_17", 8.4f, 0.80f, 0.66f, 0.58f),
-                patches = new Look("Heather", "Forest_Ground_38", 4.6f, 1.00f, 0.42f, 0.44f), patchAmount = 0.7f,
-                clumps = new Look("Clay", "Muddy_Cracked_Sand_6", 4.1f, 1.00f, 0.90f, 0.78f), clumpAmount = 0.75f, patchSkirt = true,
-                bed = new Look("Tarnbed", "Underwater_Rock_Surface_3", 6.4f, 1.00f, 0.92f, 0.80f),
-                blades = 0, bladeHealthy = new Color(0.78f, 0.52f, 0.20f), bladeDry = new Color(0.86f, 0.66f, 0.26f),
-                macroVariation = 0.17f,
             },
             new Biome
             {
@@ -220,24 +194,6 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             },
             new Biome
             {
-                mapFolder = "Assets/GameData/Scenes/Maps/Trine Hollow_v2", sceneName = "TrineHollow_v2", seed = 73,
-                grass = new Look("Grass", "Forest_Ground_38", 5.4f, 0.62f, 0.78f, 0.50f),
-                meadow = new Look("Meadow", "Grass_37", 4.4f, 0.48f, 0.72f, 0.42f),
-                rock = new Look("Rock", "Cliff_Rock_Surface_21", 7.0f, 0.70f, 0.80f, 0.68f),
-                dirt = new Look("Dirt", "Rocky_Dirt_2", 5.0f, 0.80f, 0.80f, 0.72f),
-                noWalk = new Look("NoWalk", "Cliff_Rock_Surface_21", 8.4f, 0.64f, 0.74f, 0.60f),
-                patches = new Look("Moss", "Grass_37", 3.7f, 0.40f, 0.62f, 0.34f), patchAmount = 0.75f, patchSkirt = true,
-                clumps = new Look("Stones", "Rocky_Dirt_2", 4.4f, 0.86f, 0.86f, 0.80f), clumpAmount = 0.6f, clumpFrom = 0.60f, clumpTo = 0.74f,
-                bed = new Look("Poolbed", "Underwater_Rock_Surface_3", 6.4f, 0.70f, 0.84f, 0.70f),
-                blades = 0, bladeHealthy = new Color(0.34f, 0.56f, 0.26f), bladeDry = new Color(0.46f, 0.62f, 0.30f),
-                macroVariation = 0.13f,
-                trees = new[] { "K_SM_Env_Tree_Large_01", "K_SM_Env_Tree_Round_01", "K_SM_Env_Tree_Round_02", "K_SM_Env_Tree_Round_03" },
-                rocks = new[] { "K_SM_Env_Rock_01", "K_SM_Env_Rock_02", "K_SM_Env_Rock_03", "K_SM_Env_Rock_04",
-                                "K_SM_Env_Rock_Cliff_02", "K_SM_Env_Rock_Cliff_04", "K_SM_Env_Bush_Cluster_02" },
-                rockShare = 0.45f,
-            },
-            new Biome
-            {
                 mapFolder = "Assets/GameData/Scenes/Maps/Fiendstone Pass_v2", sceneName = "FiendstonePass_v2", seed = 79,
                 grass = new Look("Grass", "Forest_Ground_38", 5.5f, 1.00f, 0.80f, 0.52f),
                 meadow = new Look("Meadow", "Grass_37", 4.6f, 1.00f, 0.80f, 0.32f),
@@ -263,16 +219,12 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             foreach (var b in Biomes) Run(b);
         }
 
-        [MenuItem("Waning Border/Maps/Dress Fiendstone Pass (highland forest)")]
-        public static void RunFiendstone() => Run(Biomes[0]);
         [MenuItem("Waning Border/Maps/Dress Moatwatch (green pasture)")]
-        public static void RunMoatwatch() => Run(Biomes[1]);
+        public static void RunMoatwatch() => Run(Biomes[0]);
         [MenuItem("Waning Border/Maps/Dress Highfold (snowfield)")]
-        public static void RunHighfold() => Run(Biomes[2]);
-        [MenuItem("Waning Border/Maps/Dress Broken Oath (autumn heath)")]
-        public static void RunBrokenOath() => Run(Biomes[3]);
+        public static void RunHighfold() => Run(Biomes[1]);
         [MenuItem("Waning Border/Maps/Dress Trine Hollow (ash basin)")]
-        public static void RunTrineHollow() => Run(Biomes[4]);
+        public static void RunTrineHollow() => Run(Biomes[2]);
         [MenuItem("Waning Border/Maps/v2/Dress all v2 maps (their own biomes)")]
         public static void RunAllV2()
         {

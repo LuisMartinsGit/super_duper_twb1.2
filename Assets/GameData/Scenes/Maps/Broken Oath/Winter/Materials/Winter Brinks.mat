@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Winter Brinks
+  m_Shader: {fileID: 4800000, guid: ebaf4e2eacef96a478562f96d9ac26e0, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _BRINKS
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Brinks: 1
+    - _Smoothness: 0
+    m_Colors:
+    - _Bounce: {r: 0.38, g: 0.28, b: 0.155, a: 0}
+    - _Edge: {r: 2.35, g: 2.28, b: 2.15, a: 0}
+    - _Face: {r: 12, g: 7, b: 0, a: 0}
+    - _FitPower: {r: 0.863, g: 0.916, b: 1.118, a: 0}
+    - _FitScale: {r: 0.638, g: 0.73, b: 0.985, a: 0}
+    - _Foot: {r: 0.42, g: 0.48, b: 0.63, a: 0}
+    - _Frost: {r: 0.36, g: 0.4, b: 0.48, a: 0.42}
+    - _Head: {r: 1.02, g: 1.08, b: 1.2, a: 0}
+    - _IceClear: {r: 0.47, g: 0.57, b: 0.655, a: 0}
+    - _IceDeep: {r: 0.06, g: 0.11, b: 0.165, a: 0}
+    - _IceFitPower: {r: 0.914, g: 1.049, b: 1.304, a: 0}
+    - _IceFitScale: {r: 0.73, g: 0.928, b: 1.253, a: 0}
+    - _IceStreak: {r: 0.74, g: 0.78, b: 0.8, a: 0.55}
+    - _Lying: {r: 13, g: 7.5, b: 0, a: 0}
+    - _Rime: {r: 0, g: 6, b: 0, a: 0}
+    - _SnowFitPower: {r: 1.118, g: 1.246, b: 1.564, a: 0}
+    - _SnowFitScale: {r: 0.793, g: 0.99, b: 1.466, a: 0}
+    - _SnowLit: {r: 0.79, g: 0.775, b: 0.755, a: 0}
+    - _SnowShade: {r: 0.47, g: 0.53, b: 0.68, a: 0}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _Under: {r: 0.022, g: 0.025, b: 0.038, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

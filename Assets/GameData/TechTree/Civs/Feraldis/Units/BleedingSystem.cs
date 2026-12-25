@@ -69,8 +69,9 @@ namespace TheWaningBorder.Combat
                 }
 
                 // The blood half of the rule: drip under the victim wherever
-                // it currently is, so a fleeing bleeder draws a line.
-                if (bloodReady)
+                // it currently is, so a fleeing bleeder draws a line. A
+                // machine (BloodlessTag) takes the damage and drips nothing.
+                if (bloodReady && !em.HasComponent<BloodlessTag>(entity))
                 {
                     var p = transform.ValueRO.Position;
                     BloodMap.AddBlood(new UnityEngine.Vector3(p.x, p.y, p.z),

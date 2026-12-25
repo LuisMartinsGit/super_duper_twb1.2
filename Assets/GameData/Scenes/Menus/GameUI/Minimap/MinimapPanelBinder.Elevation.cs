@@ -24,6 +24,22 @@ namespace TheWaningBorder.UI.Ingame
         {
             _boundsMin = worldMin;
             _boundsMax = worldMax;
+
+            // A map can bring its own painted picture (TerrainLook.minimap):
+            // same frame, same overlay on top, no height ramp.
+            var look = FindFirstObjectByType<TerrainLook>();
+            var picture = look != null ? look.minimap : null;
+            if (picture != null)
+            {
+                if (picture.isReadable)
+                {
+                    yield return ShowMapPixels(picture.GetPixels32(), picture.width, picture.height);
+                    yield break;
+                }
+                TWBLog.Log($"[GameUI] Minimap: '{picture.name}' is not readable (Read/Write in its import " +
+                           "settings) - drawing the height ramp instead.");
+            }
+
             float sizeX = worldMax.x - worldMin.x;
             float sizeZ = worldMax.y - worldMin.y;
             int texW, texH;
@@ -160,6 +176,13 @@ namespace TheWaningBorder.UI.Ingame
                 if ((py & (RowsPerFrame - 1)) == RowsPerFrame - 1) yield return null;
             }
 
+            yield return ShowMapPixels(pixels, texW, texH);
+        }
+
+        /// <summary>Put the finished terrain picture on the plate and build the
+        /// live layers over it.</summary>
+        private IEnumerator ShowMapPixels(Color32[] pixels, int texW, int texH)
+        {
             var tex = new Texture2D(texW, texH, TextureFormat.RGBA32, false)
             {
                 name = "MinimapElevation",

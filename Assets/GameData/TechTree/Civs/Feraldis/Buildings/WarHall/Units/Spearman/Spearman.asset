@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Spearman
   m_EditorClassIdentifier: 
   id: Feraldis_Spearman
-  displayName: Spearman
+  displayName: Thrall
   unitClass: human_melee
-  description: "Cheap, quick infantry and the Feraldis answer to cavalry, with a bonus against mounted units."
+  description: "Cheap, quick infantry to fill the line around your great units. Strong against cavalry."
   hp: 100
   speed: 5.5
   trainingTime: 4.9
@@ -36,9 +36,9 @@ MonoBehaviour:
   trajectory: 
   projectileSpeed: 0
   cost:
-    Supplies: 0
-    Iron: 20
-    Veilstone: 30
+    Supplies: 30
+    Iron: 15
+    Veilstone: 0
   populationCost: 1
   minBuildingLevel: 1
   buildSpeed: 0

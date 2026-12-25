@@ -351,6 +351,8 @@ namespace TheWaningBorder.UI.Ingame
             // How many men are inside each garrisoned tower (n/max) — a
             // garrisoned unit has no body on the map (Age_1_Alanthor.md § Watch Tower).
             gameObject.AddComponent<TheWaningBorder.UI.World.GarrisonBadges>();
+            // Glow of the Feraldis great units (Age_1_Feraldis.md, 2026-12-20).
+            if (GameEdition.Allows(Cultures.Feraldis)) gameObject.AddComponent<GreatUnitPanel>();
 
             if (catalog.actionsPanel != null)
             {
@@ -1096,7 +1098,7 @@ namespace TheWaningBorder.UI.Ingame
                 sb.Append('\n').Append(string.Format(Loc.T("Sanctums held ({0})"), sanctums)).Append(" - ")
                   .Append(string.Format(Loc.T("{0} RP/min"), FormatRate(sanctumRp)));
             sb.Append('\n').Append(string.Format(blood
-                    ? Loc.T("Drawing blood pays points: every kill and every sacrifice, more at the Blood Altar. {0}/{1} toward the next Religion Point.")
+                    ? Loc.T("Drawing blood pays points: every kill and every slave sacrificed. {0}/{1} toward the next Religion Point.")
                     : Loc.T("Killing curse units and other players' units, and clearing cursed ground, pay points — {0}/{1} toward the next Religion Point."),
                     have, need));
             if (rpPerMinute >= 0.05f)

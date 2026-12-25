@@ -248,23 +248,6 @@ MonoBehaviour:
     - field: "MoveThreshold"
       header: 
       tooltip: "Movement speed (m/s) above which the gait engages."
-  - typeName: "TheWaningBorder.Rendering.LedgerVisual"
-    fields:
-    - field: "BobAmplitude"
-      header: 
-      tooltip: "Hover bob amplitude in meters."
-    - field: "BobFrequency"
-      header: 
-      tooltip: "Hover bob frequency in Hz."
-    - field: "CogSpinSpeed"
-      header: 
-      tooltip: "Base cogwheel spin speed in degrees per second (each cog varies around this, alternating direction)."
-    - field: "ForcefieldSpin"
-      header: 
-      tooltip: "Forcefield yaw spin in degrees per second."
-    - field: "HumVolume"
-      header: 
-      tooltip: "Forcefield hum volume."
   - typeName: "TheWaningBorder.World.MapMarkers.IronPatchMarker"
     fields:
     - field: "DepositCount"

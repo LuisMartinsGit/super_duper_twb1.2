@@ -29,6 +29,8 @@ namespace TheWaningBorder.Entities
             creator.AddComponent(entity, new DesiredDestination { Position = float3.zero, Has = 0 });
 
             creator.AddComponent<LedgerTag>(entity);
+            creator.AddComponent<SolidBodyTag>(entity);
+            creator.AddComponent<BloodlessTag>(entity);
             creator.AddComponent(entity, new UniqueUnitTag { Kind = UniqueUnitKind.Ledger });
             UnitSpine.HeroLevelOne(creator, entity);
             creator.AddComponent(entity, AbilityAssignment.Build(def.abilities));

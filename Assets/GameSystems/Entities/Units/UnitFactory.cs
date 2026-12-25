@@ -51,6 +51,14 @@ namespace TheWaningBorder.Entities
         {
             var r = new Dictionary<string, UnitRecipe>();
 
+            // The Feraldis great units, drawn by ritual (Age_1_Feraldis.md).
+            foreach (string great in GreatUnits.Ids)
+            {
+                string id = great;
+                r[id] = new UnitRecipe((em, p, f) => GreatUnits.Create(em, id, p, f), (ecb, p, f) => GreatUnits.Create(ecb, id, p, f),
+                    GreatUnits.ClassOf(id), GreatUnits.PresentationId(id));
+            }
+
             r["Worker"] = new UnitRecipe(Worker.Create, Worker.Create, UnitClass.Economy, 200);
 
             // "Swordsman" is NOT a recipe id anymore (calculator 2026-08: the
@@ -174,6 +182,8 @@ namespace TheWaningBorder.Entities
             r["Feraldis_HarpoonRig"]   = new UnitRecipe(FeraldisHarpoonRig.Create, FeraldisHarpoonRig.Create, UnitClass.Siege, FeraldisHarpoonRig.PresentationID);
             r["Feraldis_CorpseEngine"] = new UnitRecipe(FeraldisCorpseEngine.Create, FeraldisCorpseEngine.Create, UnitClass.Siege, FeraldisCorpseEngine.PresentationID);
             r["Feraldis_WarRig"]       = new UnitRecipe(FeraldisWarRig.Create, FeraldisWarRig.Create, UnitClass.Siege, FeraldisWarRig.PresentationID);
+            // Prototype, in no roster (docs/Design/Feraldis_The_Bound.md).
+            r[BarrowReaver.Id]         = new UnitRecipe(BarrowReaver.Create, BarrowReaver.Create, UnitClass.Melee, BarrowReaver.PresentationID);
 
             // Sect unique units
             // Alanthor sect units (limit 20) and heroes (unique) — Sects.md §4.

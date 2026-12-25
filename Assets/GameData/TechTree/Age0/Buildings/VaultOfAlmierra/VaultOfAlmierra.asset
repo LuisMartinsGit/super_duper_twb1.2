@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: VaultOfAlmierra
   displayName: "Vault of Almi\xE9rra"
-  role: "Alanthor landmark - a bank of income bars"
-  description: "The Alanthor age-up landmark, one per player and one of your keystones. Pay resources into its bars; each full bar pays its own income every minute. The Coffers open more bars."
+  role: Alanthor landmark - a bank of income bars
+  description: The Alanthor age-up landmark, one per player and one of your keystones.
+    Pay resources into its bars; each full bar pays its own income every minute.
+    The Coffers open more bars.
   hp: 3000
   armorType: structure_human
   defense:
@@ -31,16 +33,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
-  vaultBarCapacity:
-  - 1500
-  - 3200
-  - 6000
-  - 10000
+  vaultBarCapacity: dc050000800c00007017000010270000
   vaultSubBars: 5
   maxPerFaction: 1
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -65,9 +75,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 6019837359159956943, guid: cd339feca77ec8145a7ead435dae81ca, type: 3}
+  prefab: {fileID: 3875296200054104473, guid: 8714c0404a09dc94bbcabbb6e2578a71, type: 3}
   culturePrefabs: []
   presentationId: 530
   prefabPath: 

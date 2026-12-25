@@ -34,6 +34,8 @@ namespace TheWaningBorder.Rendering
 
         /// <summary>Effect scale per metre of unit height.</summary>
         public float scalePerMetre;
+        /// <summary>Buff marks grow with a unit only up to this height.</summary>
+        public float buffMaxMetres;
         /// <summary>Height up the unit a hit plays at, as a fraction of its height.</summary>
         public float hitHeightFraction;
         /// <summary>A unit shows at most one hit effect per this many seconds.</summary>

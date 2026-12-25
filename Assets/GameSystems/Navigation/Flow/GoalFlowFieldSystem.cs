@@ -82,10 +82,14 @@ public struct GoalFlowKey : IEquatable<GoalFlowKey>
     /// used when the ground variant can't reach the unit (sealed ring, or
     /// the unit stands on a deck).</summary>
     public const byte VariantBridge = 1;
+    /// <summary>First of the deck variants (maps with overpasses): the goal
+    /// lies ON a deck, one variant for each height band, so a point on a bridge
+    /// and the point under it are two goals (NavDeckNodes.DeckVariant).</summary>
+    public const byte VariantDeck = 2;
 
     public int2 GoalCell;     // quantized bucket coordinates, not raw cells
     public byte FactionIdx;   // 0..7, or 0xFF = no faction (gates closed)
-    public byte Variant;      // VariantGround / VariantBridge
+    public byte Variant;      // VariantGround / VariantBridge / VariantDeck + band
 
     public bool Equals(GoalFlowKey other)
         => GoalCell.Equals(other.GoalCell) && FactionIdx == other.FactionIdx
@@ -218,6 +222,8 @@ public struct GoalFlowFieldCache : IComponentData
     public NativeArray<byte> DirPool;          // SlotCount * CellCount
     public NativeArray<uint> IntegrationScratch; // CellCount (sequential reuse)
     public int SlotCount;
+    /// <summary>Values in one field: the grid's cells, plus one for each deck
+    /// node on a map with overpasses (NavDeckNodes.NodeCount).</summary>
     public int CellCount;
     public int TickCounter;
 }
@@ -390,6 +396,10 @@ namespace TheWaningBorder.Navigation
         /// TickCounter reset in OnUpdate.</summary>
         private int _lastEpoch;
 
+        /// <summary>NavDeckField.Revision the cache was sized and filled for.
+        /// Moves only on maps with overpasses.</summary>
+        private int _deckRevision;
+
         // Seeker cells for the in-flight batch, one disjoint slice per job
         // (same non-overlap guarantee as _integrationScratch: a new batch is
         // only written while no detached batch is pending).
@@ -459,20 +469,37 @@ namespace TheWaningBorder.Navigation
             var cost = SystemAPI.GetSingleton<NavCostField>();
             if (!cost.Cost.IsCreated) return;
 
+            // The second walking level of overpasses (NavDeckNodes): taken again
+            // when the bridges, the walkable mask or the grid changed. This
+            // system owns the rebuild because its detached jobs are the only
+            // readers that outlive a tick.
+            if (NavDeckField.IsStale(in grid))
+            {
+                _pendingHandle.Complete();
+                _nearWallHandle.Complete();
+                em.CompleteAllTrackedJobs();
+                NavDeckField.Rebuild(in grid);
+            }
+            var decks = NavDeckField.View(in grid);
+            bool decksMoved = _deckRevision != NavDeckField.Revision;
+
             // Existence-gated: the end-of-match wipe destroys this cache while
             // the system survives, and the unguarded GetSingleton below would
             // then throw every frame. Rebuilding also re-sizes the pools to the
             // NEW grid, which a latch would have skipped on a different map.
             if (_initialised == 0
                 || !em.Exists(_cacheEntity)
-                || !em.HasComponent<GoalFlowFieldCache>(_cacheEntity))
+                || !em.HasComponent<GoalFlowFieldCache>(_cacheEntity)
+                || decksMoved)
             {
                 // Detached integration jobs may still be reading the old pools.
                 _pendingHandle.Complete();
                 ReleaseCache();
+                if (decksMoved) _pendingSlots.Clear();   // they name slots of the old pool
+                _deckRevision = NavDeckField.Revision;
 
                 _initialised = 1;
-                int cellCount = grid.Width * grid.Height;
+                int cellCount = decks.NodeCount;
                 var cache = new GoalFlowFieldCache
                 {
                     SlotIndex = new NativeHashMap<GoalFlowKey, int>(SlotCountDefault * 2, Allocator.Persistent),
@@ -491,7 +518,8 @@ namespace TheWaningBorder.Navigation
                     CellCount = cellCount,
                     TickCounter = 0,
                 };
-                _cacheEntity = em.CreateEntity(typeof(GoalFlowFieldCache));
+                if (!decksMoved || !em.Exists(_cacheEntity) || !em.HasComponent<GoalFlowFieldCache>(_cacheEntity))
+                    _cacheEntity = em.CreateEntity(typeof(GoalFlowFieldCache));
                 em.SetComponentData(_cacheEntity, cache);
                 // Mirror the pools so a rebuild after a wipe can free them.
                 _slotIndex = cache.SlotIndex;
@@ -658,6 +686,7 @@ namespace TheWaningBorder.Navigation
                 SeekerRecs = _seekerRecs,
                 Groups = groups,
                 Alias = cacheSingleton.Alias,
+                Decks = decks,
             }.Run();
             var wanted = _wanted;
 
@@ -790,6 +819,7 @@ namespace TheWaningBorder.Navigation
                     SeekerPool = _seekerPool,
                     SeekerCounts = seekerCounts,
                     DroppedClosed = droppedClosed,
+                    Decks = decks,
                 }.Run();
 
                 for (int i = 0; i < budget; i++)
@@ -859,6 +889,8 @@ namespace TheWaningBorder.Navigation
                         FactionIdx = key.FactionIdx,
                         SnapRadius = GoalSnapRadius,
                         GroundVariant = key.Variant == GoalFlowKey.VariantGround ? (byte)1 : (byte)0,
+                        Variant = key.Variant,
+                        Decks = decks,
                         SeekerPool = _seekerPool,
                         SeekerOffset = i * MaxSeekersPerField,
                         SeekerCount = seekerCounts[i],
@@ -1104,7 +1136,10 @@ namespace TheWaningBorder.Navigation
     {
         public int2 Bucket;
         public byte FactionIdx;
+        /// <summary>Its cell, or the deck node over it (NavDeckNodes).</summary>
         public int SeekerCell;
+        /// <summary>The deck variant its goal asks for; 0 for a goal on the ground.</summary>
+        public byte Deck;
     }
 
     /// <summary>
@@ -1149,6 +1184,13 @@ namespace TheWaningBorder.Navigation
         public NativeList<GoalSeekerRec> SeekerRecs;
         [ReadOnly] public NativeArray<FormationGroup> Groups;
         public NativeHashMap<GoalFlowKey, GoalFlowKey> Alias;
+        public NavDeckNodes Decks;
+
+        /// <summary>The line-of-sight walk, on two levels where the map has them.</summary>
+        private bool Sees(int ucx, int ucz, int seeker, int gx, int gz, float goalY, byte factionIdx)
+            => Decks.HasDecks != 0
+                ? Decks.CanSee(Cost, Flags, seeker, Decks.NodeAt(gz * Width + gx, goalY), factionIdx)
+                : GoalFlowQuant.CanSee(Cost, Flags, Width, Height, ucx, ucz, gx, gz, factionIdx);
 
         public void Execute()
         {
@@ -1180,6 +1222,7 @@ namespace TheWaningBorder.Navigation
                 int ucz = (int)math.floor((Xforms[i].Position.z - GridOrigin.z) / CellSize);
                 ucx = math.clamp(ucx, 0, Width - 1);
                 ucz = math.clamp(ucz, 0, Height - 1);
+                int seeker = Decks.NodeAt(ucz * Width + ucx, Xforms[i].Position.y);
 
                 int f = (int)Factions[i].Value;
                 byte factionIdx = (f >= 0 && f <= 7) ? (byte)f : (byte)0xFF;
@@ -1190,10 +1233,10 @@ namespace TheWaningBorder.Navigation
                 // and a formation waiting on its muster kept its path.
                 if (math.abs(gx - ucx) <= GoalFlowQuant.SightSkipCells
                     && math.abs(gz - ucz) <= GoalFlowQuant.SightSkipCells
-                    && GoalFlowQuant.CanSee(Cost, Flags, Width, Height, ucx, ucz, gx, gz, factionIdx))
+                    && Sees(ucx, ucz, seeker, gx, gz, fieldGoal.y, factionIdx))
                     continue;
 
-                Visit(gx, gz, ucx, ucz, factionIdx, marching);
+                Visit(gx, gz, fieldGoal.y, seeker, factionIdx, marching);
             }
 
             // EVERY MARCHING LEADER IS A SEEKER TOO (2026-11-04). The leader
@@ -1209,11 +1252,12 @@ namespace TheWaningBorder.Navigation
                 int gz = math.clamp((int)math.floor((g.Destination.z - GridOrigin.z) / CellSize), 0, Height - 1);
                 int ucx = math.clamp((int)math.floor((g.LeaderPos.x - GridOrigin.x) / CellSize), 0, Width - 1);
                 int ucz = math.clamp((int)math.floor((g.LeaderPos.z - GridOrigin.z) / CellSize), 0, Height - 1);
+                int seeker = Decks.NodeAt(ucz * Width + ucx, g.LeaderPos.y);
                 if (math.abs(gx - ucx) <= GoalFlowQuant.SightSkipCells
                     && math.abs(gz - ucz) <= GoalFlowQuant.SightSkipCells
-                    && GoalFlowQuant.CanSee(Cost, Flags, Width, Height, ucx, ucz, gx, gz, g.FactionIdx))
+                    && Sees(ucx, ucz, seeker, gx, gz, g.Destination.y, g.FactionIdx))
                     continue;
-                Visit(gx, gz, ucx, ucz, g.FactionIdx, true);
+                Visit(gx, gz, g.Destination.y, seeker, g.FactionIdx, true);
             }
         }
 
@@ -1240,16 +1284,29 @@ namespace TheWaningBorder.Navigation
                 if (!SlotIndex.TryGetValue(k, out int slot) || Slots[slot].Valid != 1) continue;
                 int sx = math.min(k.GoalCell.x * Quant + Quant / 2, Width - 1);
                 int sz = math.min(k.GoalCell.y * Quant + Quant / 2, Height - 1);
-                if (sx < 0 || sz < 0) continue;
-                if (!GoalFlowQuant.CanSee(Cost, Flags, Width, Height, sx, sz, gx, gz, factionIdx)) continue;
+                if (sx < 0 || sz < 0 || Decks.IsDeckOnly(sz * Width + sx)) continue;
+                // Ground to ground: only a goal on the ground borrows a field.
+                if (!(Decks.HasDecks != 0
+                        ? Decks.CanSee(Cost, Flags, sz * Width + sx, gz * Width + gx, factionIdx)
+                        : GoalFlowQuant.CanSee(Cost, Flags, Width, Height, sx, sz, gx, gz, factionIdx))) continue;
                 alias = k; bestD = d; found = true;
             }
             return found;
         }
 
-        private void Visit(int gx, int gz, int ucx, int ucz, byte factionIdx, bool marching)
+        private void Visit(int gx, int gz, float goalY, int seeker, byte factionIdx, bool marching)
         {
             {
+                // Which variants does this goal need?
+                //   * Goal ON a bridge deck: the variant that leads there only
+                //     — the ground variant would snap the goal off the bridge
+                //     and divert the order.
+                //   * Otherwise: the ground variant always; plus the bridge
+                //     variant when the map has bridges (consulted by units
+                //     the ground variant cannot reach).
+                int goalIdx = gz * Width + gx;
+                Decks.Variants(Cost, goalIdx, goalY, out int firstVariant, out int lastVariant);
+                bool goalOnDeck = firstVariant != GoalFlowKey.VariantGround;
                 var ownGround = new GoalFlowKey
                 {
                     GoalCell = new int2(gx / Quant, gz / Quant),
@@ -1259,8 +1316,7 @@ namespace TheWaningBorder.Navigation
                 // REUSE A NEARBY FIELD (2026-11-04): with no field of its own, a
                 // goal in sight of a neighbouring field's goal walks that one, as
                 // long as it covers this unit's cell.
-                if (Cost[gz * Width + gx] != NavCostField.CostBridgeDeckOnly
-                    && !SlotIndex.ContainsKey(ownGround))
+                if (!goalOnDeck && !SlotIndex.ContainsKey(ownGround))
                 {
                     if (!Alias.TryGetValue(ownGround, out var aliasKey))
                     {
@@ -1271,7 +1327,7 @@ namespace TheWaningBorder.Navigation
                     if (aliasKey.Variant != GoalFlowQuant.NoAliasVariant
                         && SlotIndex.TryGetValue(aliasKey, out int aliasSlot))
                     {
-                        byte here = DirPool[aliasSlot * CellCount + ucz * Width + ucx];
+                        byte here = DirPool[aliasSlot * CellCount + seeker];
                         if (here < NavFlowConstants.NotCovered)
                         {
                             var aliasMeta = Slots[aliasSlot];
@@ -1286,24 +1342,18 @@ namespace TheWaningBorder.Navigation
                 {
                     Bucket = new int2(gx / Quant, gz / Quant),
                     FactionIdx = factionIdx,
-                    SeekerCell = ucz * Width + ucx,
+                    SeekerCell = seeker,
+                    Deck = (byte)(firstVariant >= GoalFlowKey.VariantDeck ? firstVariant : 0),
                 });
 
-                // Which variants does this goal need?
-                //   * Goal ON a bridge deck (deck-only cell): bridge variant
-                //     only — the ground variant would snap the goal off the
-                //     bridge and divert the order.
-                //   * Otherwise: the ground variant always; plus the bridge
-                //     variant when the map has bridges (consulted by units
-                //     the ground variant cannot reach).
-                int goalIdx = gz * Width + gx;
-                bool goalOnDeck = Cost[goalIdx] == NavCostField.CostBridgeDeckOnly;
                 bool bridges = Bridges != 0;
 
-                for (byte variant = 0; variant <= 1; variant++)
+                for (int v = firstVariant; v <= lastVariant; v++)
                 {
-                    if (variant == GoalFlowKey.VariantGround && goalOnDeck) continue;
+                    byte variant = (byte)v;
                     if (variant == GoalFlowKey.VariantBridge && !bridges) continue;
+                    // Nobody on a deck asks the ground variant (it ends beside it).
+                    if (variant == GoalFlowKey.VariantGround && Decks.IsDeckLevel(seeker)) continue;
 
                     var key = new GoalFlowKey
                     {
@@ -1334,10 +1384,10 @@ namespace TheWaningBorder.Navigation
                             // a closed cell).
                             bool covered = true;
                             if (meta.Valid == 1)
-                                covered = DirPool[slot * CellCount + ucz * Width + ucx]
+                                covered = DirPool[slot * CellCount + seeker]
                                         != NavFlowConstants.NotCovered
-                                    || !GoalFlowCells.OpenFor(Cost, Flags,
-                                        ucz * Width + ucx, factionIdx, variant);
+                                    || !GoalFlowCells.OpenFor(in Decks, Cost, Flags,
+                                        seeker, factionIdx, variant);
 
                             // An uncovered unit on a CAPPED field is not
                             // urgent: re-integrating now hits the same cap.
@@ -1388,6 +1438,7 @@ namespace TheWaningBorder.Navigation
         public NativeArray<int> SeekerPool;
         public NativeArray<int> SeekerCounts;
         public NativeArray<int> DroppedClosed;
+        public NavDeckNodes Decks;
 
         public void Execute()
         {
@@ -1399,13 +1450,15 @@ namespace TheWaningBorder.Navigation
                 {
                     // Variant is deliberately ignored in the match: a unit
                     // needing this goal bucket is a seeker of BOTH its
-                    // variants' sweeps.
+                    // variants' sweeps. (A goal ON a deck has one of its own.)
                     if (!BatchKeys[j].GoalCell.Equals(r.Bucket)
                         || BatchKeys[j].FactionIdx != r.FactionIdx) continue;
+                    if (r.Deck != (BatchKeys[j].Variant >= GoalFlowKey.VariantDeck
+                            ? BatchKeys[j].Variant : (byte)0)) continue;
                     // A seeker on a cell closed to THIS sweep can never be
                     // settled; it would disable the early-out (a full-map
                     // flood). Tested against the snapshot the job will read.
-                    if (!GoalFlowCells.OpenFor(Cost, Flags, r.SeekerCell,
+                    if (!GoalFlowCells.OpenFor(in Decks, Cost, Flags, r.SeekerCell,
                             BatchKeys[j].FactionIdx, BatchKeys[j].Variant))
                     {
                         DroppedClosed[j] = DroppedClosed[j] + 1;
@@ -1436,6 +1489,14 @@ namespace TheWaningBorder.Navigation
                 return false;
             return true;
         }
+
+        /// <summary>The same for a node (NavDeckNodes): a deck is open to every
+        /// sweep but the ground variant's.</summary>
+        public static bool OpenFor(in NavDeckNodes decks, NativeArray<byte> costArr, NativeArray<byte> flagsArr,
+            int node, byte factionIdx, byte variant)
+            => decks.IsDeckLevel(node)
+                ? variant != GoalFlowKey.VariantGround && decks.Open(costArr, flagsArr, node, factionIdx)
+                : OpenFor(costArr, flagsArr, node, factionIdx, variant);
     }
 
     /// <summary>
@@ -1506,6 +1567,11 @@ namespace TheWaningBorder.Navigation
         /// <summary>1 = ground variant: bridge deck-only cells are treated
         /// as impassable (pure ground routing, no bridge crossings).</summary>
         public byte GroundVariant;
+        /// <summary>The key's variant: which deck a goal ON a deck means.</summary>
+        public byte Variant;
+        /// <summary>The second walking level. Inert (HasDecks 0) on maps without
+        /// overpasses, where nothing below asks for it.</summary>
+        public NavDeckNodes Decks;
         [Unity.Collections.LowLevel.Unsafe.NativeDisableContainerSafetyRestriction]
         [ReadOnly] public NativeArray<int> SeekerPool;
         public int SeekerOffset;
@@ -1554,13 +1620,15 @@ namespace TheWaningBorder.Navigation
             int cellCount = Width * Height;
             // Reset only what the previous job on this scratch slice wrote.
             FillBox(Integration, ScratchOffset, ScratchBoxes[ScratchSlot], uint.MaxValue, cellCount);
+            FillDeckNodes(Integration, ScratchOffset, uint.MaxValue);
             ScratchBoxes[ScratchSlot] = new int4(0, 0, -1, -1);   // empty until relaxed
 
             // Snap a blocked goal cell to the nearest walkable cell inside
             // an expanding ring (deterministic scan order: ring radius asc,
             // then z asc, then x asc).
             int2 goal = GoalCell;
-            if (!IsOpen(goal.x, goal.y))
+            bool decks = Decks.HasDecks != 0;
+            if (decks ? SeedAt(goal.x, goal.y) < 0 : !IsOpen(goal.x, goal.y))
             {
                 bool found = false;
                 for (int r = 1; r <= SnapRadius && !found; r++)
@@ -1573,7 +1641,7 @@ namespace TheWaningBorder.Navigation
                             if (math.abs(dx) != r && math.abs(dz) != r) continue;
                             int nx = GoalCell.x + dx;
                             int nz = GoalCell.y + dz;
-                            if (IsOpen(nx, nz))
+                            if (decks ? SeedAt(nx, nz) >= 0 : IsOpen(nx, nz))
                             {
                                 goal = new int2(nx, nz);
                                 found = true;
@@ -1587,6 +1655,7 @@ namespace TheWaningBorder.Navigation
                     // unreachable (all NoDirection). Units will hold.
                     for (int i = 0; i < cellCount; i++)
                         DirPool[DirOffset + i] = NavFlowConstants.NoDirection;
+                    FillDeckNodes(DirPool, DirOffset, NavFlowConstants.NoDirection);
                     DirBoxes[DirSlot] = new int4(0, 0, -1, -1);
                     DirSentinels[DirSlot] = NavFlowConstants.NoDirection;
                     CappedFlags[DirSlot] = 0;
@@ -1594,7 +1663,7 @@ namespace TheWaningBorder.Navigation
                 }
             }
 
-            int goalIdx = goal.y * Width + goal.x;
+            int goalIdx = decks ? SeedAt(goal.x, goal.y) : goal.y * Width + goal.x;
 
             // Seeker set: the distinct cells the sweep must settle before it
             // may stop. Duplicate cells (stacked units) collapse here, so
@@ -1655,6 +1724,12 @@ namespace TheWaningBorder.Navigation
                     if (mayStop && seekers.Remove(idx) && --seekersRemaining == 0)
                         stopCost = sweep + CoverageMargin;
 
+                    if (decks && Decks.NearDeck(idx))
+                    {
+                        ExpandNode(idx, sweep, buckets);
+                        continue;
+                    }
+
                     int x = idx % Width;
                     int z = idx / Width;
                     byte hereCost = Cost[idx];
@@ -1702,6 +1777,14 @@ namespace TheWaningBorder.Navigation
             DirBoxes[DirSlot] = new int4(_minX, _minZ, _maxX, _maxZ);
             DirSentinels[DirSlot] = unreachedSentinel;
 
+            // Deck nodes lie outside the box: every one of them, every time.
+            for (int n = 0; n < Decks.Count; n++)
+            {
+                int node = Decks.Cells + n;
+                DirPool[DirOffset + node] = Integration[ScratchOffset + node] == uint.MaxValue
+                    ? unreachedSentinel : NodeDirection(node, goalIdx);
+            }
+
             // Direction bytes: weighted gradient over walkable neighbours,
             // quantized to the 256-bin angle byte — over the covered
             // bounding box only. Frontier cells abandoned by the early-out
@@ -1714,6 +1797,12 @@ namespace TheWaningBorder.Navigation
                     uint here = Integration[ScratchOffset + idx];
 
                     if (here == uint.MaxValue) continue; // keeps the sentinel
+
+                    if (decks && Decks.NearDeck(idx))
+                    {
+                        DirPool[DirOffset + idx] = NodeDirection(idx, goalIdx);
+                        continue;
+                    }
 
                     if (!IsOpen(x, z) || (x == goal.x && z == goal.y))
                     {
@@ -1755,6 +1844,107 @@ namespace TheWaningBorder.Navigation
                     DirPool[DirOffset + idx] = (byte)dirByte;
                 }
             }
+        }
+
+        // ── Two levels (NavDeckNodes): cells under, on and beside decks ─
+
+        /// <summary>The node a field of this variant may start from in a cell,
+        /// or -1: open ground for a goal on the ground, that deck for a goal on
+        /// a deck.</summary>
+        private int SeedAt(int x, int z)
+        {
+            if (x < 0 || x >= Width || z < 0 || z >= Height) return -1;
+            int cell = z * Width + x;
+            if (Variant >= GoalFlowKey.VariantDeck)
+                return Decks.InDeckVariant(cell, Variant) ? Decks.NodeAt(cell, Decks.DeckY[cell]) : -1;
+            return IsOpen(x, z) && !Decks.IsDeckOnly(cell) ? cell : -1;
+        }
+
+        /// <summary>The eight steps out of a settled node, in the order of the
+        /// plain expansion.</summary>
+        private void ExpandNode(int node, uint sweep,
+            NativeArray<Unity.Collections.LowLevel.Unsafe.UnsafeList<int>> buckets)
+        {
+            int cell = Decks.CellOf(node);
+            int x = cell % Width, z = cell / Width;
+            RelaxNode(node, x, z, 1, 0, sweep, buckets);
+            RelaxNode(node, x, z, -1, 0, sweep, buckets);
+            RelaxNode(node, x, z, 0, 1, sweep, buckets);
+            RelaxNode(node, x, z, 0, -1, sweep, buckets);
+            RelaxNode(node, x, z, 1, 1, sweep, buckets);
+            RelaxNode(node, x, z, 1, -1, sweep, buckets);
+            RelaxNode(node, x, z, -1, 1, sweep, buckets);
+            RelaxNode(node, x, z, -1, -1, sweep, buckets);
+        }
+
+        private void RelaxNode(int node, int x, int z, int dx, int dz, uint sweep,
+            NativeArray<Unity.Collections.LowLevel.Unsafe.UnsafeList<int>> buckets)
+        {
+            int to = Decks.Walk(Cost, Flags, node, x, z, dx, dz, FactionIdx, GroundVariant == 0);
+            if (to < 0) return;
+            int nx = x + dx, nz = z + dz, cell = nz * Width + nx;
+
+            uint tentative = sweep + (dx != 0 && dz != 0
+                ? NavFlowConstants.StepDiagonal : NavFlowConstants.StepCardinal);
+            if (Decks.IsDeckLevel(to))
+            {
+                // Walking a deck costs its distance and a little for its slope,
+                // not the deck-only premium: here bridges ARE the roads.
+                tentative += Decks.Weight[cell]
+                    + WallClearancePenalty * (uint)(to < Decks.Cells ? NearWall[cell] : Decks.OverEdge[to - Decks.Cells]);
+            }
+            else
+            {
+                byte c = Cost[cell];
+                tentative += WallClearancePenalty * (uint)NearWall[cell];
+                if (c > 0 && c < NavCostField.CostConditional) tentative += c;
+            }
+            if (tentative >= Integration[ScratchOffset + to]) return;
+            Integration[ScratchOffset + to] = tentative;
+            int bi = (int)(tentative & (BucketCount - 1));
+            var bucket = buckets[bi];
+            bucket.Add(to);
+            buckets[bi] = bucket;
+            _pendingEntries++;
+            if (nx < _minX) _minX = nx; else if (nx > _maxX) _maxX = nx;
+            if (nz < _minZ) _minZ = nz; else if (nz > _maxZ) _maxZ = nz;
+        }
+
+        /// <summary>The direction byte of one reached node: the plain gradient,
+        /// over the nodes a step really leads to.</summary>
+        private byte NodeDirection(int node, int goalNode)
+        {
+            if (node == goalNode) return NavFlowConstants.NoDirection;
+            uint here = Integration[ScratchOffset + node];
+            int cell = Decks.CellOf(node);
+            int x = cell % Width, z = cell / Width;
+            float gxv = 0f, gzv = 0f;
+            for (int dzz = -1; dzz <= 1; dzz++)
+            for (int dxx = -1; dxx <= 1; dxx++)
+            {
+                if (dxx == 0 && dzz == 0) continue;
+                int to = Decks.Walk(Cost, Flags, node, x, z, dxx, dzz, FactionIdx, GroundVariant == 0);
+                if (to < 0) continue;
+                uint nCost = Integration[ScratchOffset + to];
+                if (nCost == uint.MaxValue || nCost >= here) continue;
+                float weight = (float)(here - nCost);
+                float inv = (dxx != 0 && dzz != 0) ? 0.70710678f : 1f;
+                gxv += dxx * weight * inv;
+                gzv += dzz * weight * inv;
+            }
+            if (gxv == 0f && gzv == 0f) return NavFlowConstants.NoDirection;
+            float angle = math.atan2(gzv, gxv);
+            if (angle < 0f) angle += 2f * math.PI;
+            int dirByte = (int)math.round(angle / (2f * math.PI) * 256f) & 0xFF;
+            if (dirByte == 255) dirByte = 0;
+            else if (dirByte == 254) dirByte = 253;
+            return (byte)dirByte;
+        }
+
+        /// <summary>Set every deck node of one slice; they follow the cells.</summary>
+        private void FillDeckNodes<T>(NativeArray<T> arr, int offset, T value) where T : unmanaged
+        {
+            for (int i = 0; i < Decks.Count; i++) arr[offset + Decks.Cells + i] = value;
         }
 
         /// <summary>Set the cells of <paramref name="box"/> (unknown =

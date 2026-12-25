@@ -178,7 +178,7 @@ namespace TheWaningBorder.UI.World
             if (Physics.Raycast(ray, out var hit, 2000f))
             {
                 point = new float3(hit.point.x,
-                    TerrainUtility.GetHeight(hit.point.x, hit.point.z), hit.point.z);
+                    TerrainUtility.GetSurfaceHeight(hit.point.x, hit.point.z, hit.point.y), hit.point.z);
                 return true;
             }
 

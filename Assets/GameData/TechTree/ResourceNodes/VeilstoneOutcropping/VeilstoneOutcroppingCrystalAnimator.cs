@@ -9,6 +9,7 @@
 //   component before destroying the view; if present, it calls
 //   BeginDeath() and the animator owns final cleanup (the asset's debris
 //   pieces are not parented to this GO, so they survive past Destroy()).
+//   On a painted node (ResourceNodeVisual) it only passes that on.
 
 using System.Collections;
 using UnityEngine;
@@ -50,6 +51,9 @@ namespace TheWaningBorder.Rendering
         {
             if (_dying) return;
             _dying = true;
+
+            // A painted node sinks into its ground instead, and does the rest itself.
+            if (TryGetComponent<ResourceNodeVisual>(out var painted)) { painted.Collapse(); return; }
 
             // Fog-hidden views are deactivated; StartCoroutine on an inactive
             // GameObject throws and the view would leak. A shatter no one can

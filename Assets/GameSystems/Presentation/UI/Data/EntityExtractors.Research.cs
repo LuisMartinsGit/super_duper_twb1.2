@@ -79,7 +79,8 @@ namespace TheWaningBorder.UI.Data
             // Fiendstone Keep: wing construction buttons ride the research
             // grid (Ids "KeepWing_*" — EntityActionPanel intercepts the click
             // and starts a KeepWingConstruction instead of queueing research).
-            bool isKeep = em.HasComponent<FiendstoneKeepTag>(entity) && em.HasComponent<KeepWings>(entity);
+            bool isKeep = em.HasComponent<FiendstoneKeepTag>(entity) && em.HasComponent<KeepWings>(entity)
+                && !em.HasComponent<RitualHall>(entity);   // a Feraldis Keep draws its giant instead
             if (isKeep)
                 actions.AddRange(GetKeepWingActions(entity, em, faction));
 

@@ -738,6 +738,7 @@ namespace TheWaningBorder.World
             var conscriptH = GetComponentTypeHandle<ConscriptedTag>(true);
             var deathH = GetComponentTypeHandle<DeathAnimationState>(true);
             var popH = GetComponentTypeHandle<PopulationCost>(true);
+            var greatH = GetComponentTypeHandle<GreatUnit>(true);
             var disH = GetComponentTypeHandle<SectDisordered>(true);
             var godH = GetComponentTypeHandle<GodsplinterState>(true);
             var stingH = GetComponentTypeHandle<VeilstingerState>(true);
@@ -759,6 +760,8 @@ namespace TheWaningBorder.World
                 bool hasDeath = chunk.Has(ref deathH);
                 bool hasPop = chunk.Has(ref popH);
                 var pops = hasPop ? chunk.GetNativeArray(ref popH) : default;
+                bool hasGreat = chunk.Has(ref greatH);
+                var greats = hasGreat ? chunk.GetNativeArray(ref greatH) : default;
                 bool isGod = chunk.Has(ref godH), isSting = chunk.Has(ref stingH);
                 bool hasDis = chunk.Has(ref disH);
 
@@ -778,13 +781,17 @@ namespace TheWaningBorder.World
                     var p = xfs[i].Position;
                     int t = RegionMap.RegionAt(p.x, p.z);
                     if (t == RegionMap.None) continue;
+                    // Whoever crosses the bridge over a territory does not stand in it.
+                    if (TheWaningBorder.Navigation.NavGridQuery.OnOverpass(p)) continue;
 
                     // §6.9.4 (2026-10-16): the curse owns no territory and
                     // adds nothing to any meter.
                     if (side == CurseSide) continue;
 
                     // PopOf(): the population cost, else the curse tier, else 1.
-                    int pop = hasPop ? pops[i].Amount
+                    // A Feraldis great unit costs none, and weighs what its ritual says.
+                    int pop = hasGreat ? greats[i].ClaimWeight
+                            : hasPop ? pops[i].Amount
                             : side == CurseSide ? (isGod ? 3 : isSting ? 2 : 1)
                             : 1;
                     _popAcc[t * Sides + side] += pop;
@@ -831,6 +838,8 @@ namespace TheWaningBorder.World
         /// </summary>
         private static int PopOf(EntityManager em, Entity e, int side)
         {
+            if (em.HasComponent<GreatUnit>(e))
+                return em.GetComponentData<GreatUnit>(e).ClaimWeight;
             if (em.HasComponent<PopulationCost>(e))
                 return em.GetComponentData<PopulationCost>(e).Amount;
             if (side == CurseSide)
@@ -950,7 +959,7 @@ namespace TheWaningBorder.World
             || (em.HasComponent<GathererHutTag>(e) && !em.HasComponent<DepletedHutTag>(e))
             // so does a spent Mine (decision 59, 2026-11-15)
             || (em.HasComponent<MineTag>(e) && !em.HasComponent<DepletedMine>(e))
-            || em.HasComponent<VeilstoneMineTag>(e)
+            || (em.HasComponent<VeilstoneMineTag>(e) && !em.HasComponent<CurseMine>(e))
             || em.HasComponent<RunaiSanctuaryTag>(e)   // the Runai node building (Age_1_Runai.md §5.1)
             || em.HasComponent<SmallNodeTag>(e);
 
@@ -1051,6 +1060,7 @@ namespace TheWaningBorder.World
 
             if (mine)
             {
+                SimSignals.Sound(lost ? SimSound.TerritoryLost : SimSound.TerritoryGained);
                 if (!lost)
                     SimSignals.Announce(string.Format(L("You claimed {0}"), name));
                 else if (by == TerritoryOwnership.Curse)

@@ -137,14 +137,14 @@ namespace TheWaningBorder.Work
                     }
                 }
 
-                // 4c. Feraldis: instant 200-pop override (Houses don't contribute pop;
-                //     they become raider-spawn buildings per design §5.1).
+                // 4c. Feraldis: its own, lower population cap, filled by Huts.
                 if (culture == Cultures.Feraldis)
                 {
                     if (FactionEconomy.TryGetBank(em, faction, out var feraldisBank))
                     {
                         if (!em.HasComponent<FeraldisPopOverride>(feraldisBank))
-                            em.AddComponent<FeraldisPopOverride>(feraldisBank);
+                            em.AddComponentData(feraldisBank, new FeraldisPopOverride
+                                { Max = TheWaningBorder.Feraldis.FeraldisEconomy.Cfg.populationCap });
                     }
                 }
 

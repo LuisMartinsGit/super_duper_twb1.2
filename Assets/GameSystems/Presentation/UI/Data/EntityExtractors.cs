@@ -764,7 +764,10 @@ namespace TheWaningBorder.UI.Data
             // FERALDIS: the Great Forge's bays and the War Totem's rites in the
             // top row (docs/Design/Age_1_Feraldis.md §4, §6.2).
             var feraldisButtons = FeraldisActions.ForgeButtons(em, entity) ?? FeraldisActions.TotemButtons(em, entity)
-                                  ?? FeraldisActions.SanctuaryButtons(em, entity);
+                                  ?? FeraldisActions.SanctuaryButtons(em, entity) ?? FeraldisActions.PoolButtons(em, entity);
+            // Ritual buildings; the Barracks also trains Thralls, so its ritual joins the roster below.
+            var ritual = FeraldisActions.RitualButtons(em, entity);
+            if (!em.HasComponent<BarracksTag>(entity)) feraldisButtons ??= ritual;
             if (feraldisButtons != null)
             {
                 info.Type = ActionType.UnitTrainingAndResearch;
@@ -924,6 +927,7 @@ namespace TheWaningBorder.UI.Data
             if (em.HasComponent<BuildingTag>(entity) && em.HasComponent<ProductionState>(entity))
             {
                 var trainingActions = GetTrainingActions(entity, em);
+                if (ritual != null) trainingActions.AddRange(ritual);
                 bool hasResearch = true;
 
                 // Bazaar: add Pack button to training actions

@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Span Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: 2bddd59647ddadd4c97b0ee40c5e045e, type: 3}
+  relief: {fileID: 18700000, guid: 92da9cf7d9fc8924faaccea77780312f, type: 3}
+  maskA: {fileID: 2800000, guid: d14330b2e33905641b14a8d4cdc2138a, type: 3}
+  maskB: {fileID: 2800000, guid: 3d8978e57b151f247a64973c75f5af34, type: 3}
+  lavaLight: {fileID: 0}
+  cliff: {x: 0.8, y: 0.62}
+  first:
+    slice: 0
+    tile: 9.5
+    secondTile: 13.4
+    turned: 0.5
+    bounce: {x: 0.3, y: 0.32, z: 0.28}
+    covers:
+    - name: Rubble
+      slice: 5
+      tile: 8
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Dry turf
+      slice: 3
+      tile: 9.5
+      edge: 0.45
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 4
+      tile: 9
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Rubble
+      slice: 5
+      tile: 8
+      edge: 0.32
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pale rock
+      slice: 6
+      tile: 9
+      edge: 0.2
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 4
+      tile: 9
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pale rock
+      slice: 6
+      tile: 9
+      edge: 0.2
+      brightness: 1
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0
+  second:
+    slice: 1
+    tile: 10
+    secondTile: 13.7
+    turned: 0.8
+    bounce: {x: 0.3, y: 0.32, z: 0.28}
+    covers:
+    - name: Flower meadow
+      slice: 2
+      tile: 10.5
+      edge: 0.5
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Dry turf
+      slice: 3
+      tile: 9.5
+      edge: 0.45
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 4
+      tile: 9
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Rubble
+      slice: 5
+      tile: 8
+      edge: 0.32
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pale rock
+      slice: 6
+      tile: 9
+      edge: 0.2
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 4
+      tile: 9
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pale rock
+      slice: 6
+      tile: 9
+      edge: 0.2
+      brightness: 1
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0

@@ -32,7 +32,7 @@ MonoBehaviour:
   minAttackRange: 0
   lineOfSight: 26
   aimTime: 0
-  radius: 0.5
+  radius: 1.4
   trajectory: 
   projectileSpeed: 0
   cost:
@@ -58,6 +58,6 @@ MonoBehaviour:
   - Iron Frame
   - Accounts Settled
   - Foreclosure
-  prefab: {fileID: 1436963559484171168, guid: 7d44cd49d975225488171eab9d666c6e, type: 3}
+  prefab: {fileID: 1072462576874276221, guid: 512bb179ccb2c204688b5ed273edf62d, type: 3}
   presentationId: 250
-  animatorController: {fileID: 9100000, guid: be46edf8602f66c4186a07269cd01e16, type: 2}
+  animatorController: {fileID: 0}

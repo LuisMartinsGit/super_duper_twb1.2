@@ -1,0 +1,47 @@
+"""Temple of Ridan, 8 x 8 m: people have raised the fallen stones again, in a circle. On the ring stone in the middle stands the pale gold crystal; a straw roof runs round the back half, for the sick."""
+from kit0 import *
+from reg0 import building
+def flags(a, b, sag, seed=0, every=.27, size=(.15, .24), cols=("alinen", "pcl0", "alinen", "alinen", "pcl0")):
+    """Prayer strips on a rope from a to b."""
+    R = random.Random(seed+9); a, b = V(a), V(b); L = (b-a).length; n = max(3, round(L/every)); P = lambda t: a.lerp(b, t) - V((0, 0, sag*4*t*(1-t))); tube([P(i/14) for i in range(15)], .012, "arope", 4, "prayer rope", cap=False, smooth=0); d = (b-a).normalized()
+    for i in range(n):
+        t = (i+.5)/n + R.uniform(-.01, .01); p = P(t); w, h = size[0]*R.uniform(.8, 1.15), size[1]*R.uniform(.8, 1.3); s = (P(t+.01)-P(t-.01)).normalized(); o = V((s.y, -s.x, 0))*R.uniform(-.07, .07); m = cols[(i + seed) % len(cols)]; uvobj("prayer strip", [p - s*w/2, p + s*w/2, p + s*w*.5 + o*.5 - V((0, 0, h*.55)), p - s*w*.5 + o*.5 - V((0, 0, h*.55)), p + s*w*.40 + o - V((0, 0, h)), p + o - V((0, 0, h*.84)), p - s*w*.44 + o - V((0, 0, h*R.uniform(.9, 1.05)))], [(0, 1, 2, 3), (3, 2, 4, 5), (3, 5, 6)], [(i*.13, 0), (i*.13+.08, 0), (i*.13+.08, .07), (i*.13, .07), (i*.13+.07, .13), (i*.13+.04, .11), (i*.13+.01, .13)], m, None, 0)
+def blanket(p, rz, L, r, m, seed=0):
+    """Cloth laid over a straw bed: it follows the roll and hangs down on both sides."""
+    T = at(tuple(p), rz=rz); n = 8; k = 5; R = random.Random(seed+3); v, uv = [], []
+    for j in range(k+1):
+        for i in range(n+1): a = 18 + 144*i/n; q = r*(1.02 + .05*R.uniform(-1, 1)); x = -L/2 + L*j/k + .03*math.sin(i*1.7+seed); v.append(T @ V((x, q*C(a), .04 + q*Sn(a)))); uv.append((j/k*L/1.9 + seed*.3, i/n*r*2.6/1.9))
+    uvobj("blanket", v, [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(k) for i in range(n)], uv, m, None, 60, .014)
+def crescent(c, a0, a1, r0, z0, r1, z1, sag=.05, seed=0):
+    """Shape for straw(): roof over part of a ring, its low edge inside."""
+    def P(u, v): a = a0 + (a1-a0)*u; r = r0 + (r1-r0)*v; z = z0 + (z1-z0)*v - sag*math.sin(math.pi*min(1, max(0, v))) + .05*nz(u*6, v*2, seed); return pc(c, a, r*(1 + .012*nz(u*9, seed, v)), z)
+    def S_(u, v): e = .006; p = P(u, v); n = (P(u+e, v)-P(u-e, v)).cross(P(u, v+.01)-P(u, v-.01)).normalized(); return p, (n if n.z > 0 else -n)
+    return S_
+@building("temple", "Temple of Ridan", 4, 4, 3.3, "8 x 8 m")
+def temple():
+    base(4, 4, 3.3, 8, 1.3, .64, .5); yard(4, 4, 8, h=.06, green=34, straw_=40, pebbles=18, amp=.16, sq=3.0, n=56, keep=lambda x, y: math.hypot(x, y) > 1.7); c = (0, .10); Rr = 3.18
+    group("Old stones: circle"); R = random.Random(12)                          # angle, width, depth, height; the back ones carry lintels
+    ST = ((270-21, .92, .62, 3.30), (270+21, .90, .64, 3.36), (2, .96, .60, 2.72), (178, .98, .60, 2.80), (33, .92, .62, 3.02), (147, .94, .62, 3.04), (62, .90, .62, 3.06), (118, .92, .60, 3.02))
+    for i, (a, w, d, h) in enumerate(ST): p = pc(c, a, Rr, -.14); oldstone(w, d, h+.14, tuple(p), 11+i, a+90 + R.uniform(-4, 4), rx=R.uniform(-1.5, 1.5), ry=R.uniform(-2, 2), chips=3, taper=.86, worn=.07, name="standing stone")
+    top = lambda a, z: pc(c, a, Rr, z)
+    for i, (a, b, z) in enumerate(((33, 62, 3.00), (118, 147, 3.00))): p, q = top(a, z), top(b, z); m = (p+q)/2; d = q-p; oldstone(d.length+1.02, .68, .50, tuple(m), 31+i, math.degrees(math.atan2(d.y, d.x)), chips=3, worn=.08, name="lintel stone")
+    group("Old stones: great stone"); oldstone(1.36, .82, 5.75, (0, 3.42, -.20), 35, 2, rx=-1.2, chips=4, taper=.70, worn=.06, name="great stone"); group("Great mark"); T = at((0, 2.985, 4.10), rz=0, rx=89)
+    for r, w in ((.46, .050), (.31, .045), (.17, .040)): sector([(r+w, .03), (r-w, .03)], 0, 360, "goldd", "lit ring", T, 26, 0)
+    lathe([(.075, 0), (.06, .04), (0, .045)], 12, m="goldh", T=T, name="lit cup", smooth=0); lamp((0, 2.45, 4.0), "holy", 16)
+    group("Ring stone"); ringstone(c, .02, 1.42, 5, cup="none"); [sector([(r+.034, .236), (r-.034, .236)], 0, 360, "goldd", "lit groove", at((*c, 0)), 40, .20) for r in (.88, .54)]
+    group("Altar"); oldstone(.92, .86, .56, (c[0], c[1], .20), 41, 12, chips=3, taper=.82, worn=.09, name="altar stone"); oldstone(1.24, 1.16, .17, (c[0], c[1], .72), 42, 34, chips=4, taper=.94, worn=.10, name="altar slab"); [crystal0((c[0]+x, c[1]+y, .84), d, L, r, 5+i, set_=("goldd", "goldc", "goldh"), name="gold crystal") for i, (x, y, d, L, r) in enumerate(((0, .02, (.04, -.02, 1), 1.50, .20), (.20, -.06, (.42, -.18, 1), .80, .115), (-.19, -.02, (-.40, -.10, 1), .90, .125), (.02, -.22, (.02, -.50, 1), .62, .095), (.06, .22, (.15, .45, 1), .66, .10)))]; lamp((c[0]-.45, c[1]-.75, 1.55), "holy", 60); lamp((c[0]+.2, c[1]+.7, 1.9), "holy", 40)
+    [candle(tuple(pc(c, a, q, z)), h) for a, q, z, h in ((200, .50, .885, .15), (228, .53, .885, .20), (308, .50, .885, .17), (338, .52, .885, .12), (150, .50, .885, .16), (20, .50, .885, .19))]; [candle(tuple(pc(c, a, 1.18, .25)), .13 + .05*(i % 3), .036) for i, a in enumerate(range(195, 350, 19))]
+    group("Path"); [oldstone(w, d, .14, (x, y, -.075), 51+i, rz, chips=2, worn=.08, name="path stone") for i, (x, y, w, d, rz) in enumerate(((.05, -1.80, 1.20, .62, 3), (-.10, -2.50, 1.02, .56, -6), (.12, -3.16, 1.14, .58, 5), (-.04, -3.72, .98, .36, -3)))]
+    group("Roof posts"); A0, A1 = 16, 164; ri, ro = 2.02, 3.66; zi, zo = 2.52, 4.08; [forked(tuple(pc(c, a, ri+.12, -.05)), zi+.02, .078, seed=i) for i, a in enumerate((20, 49, 78, 102, 131, 160))]; [log(pc(c, a, ri+.12, zi+.02), pc(c, b, ri+.12, zi+.02), .062, .058, 6, name="ring log") for a, b in zip((20, 49, 78, 102, 131), (49, 78, 102, 131, 160))]; [log(pc(c, a, ri-.10, zi-.04), pc(c, a, ro-.02, zo+.02), .050, .044, 6, name="rafter") for a in (18, 33, 48, 63, 78, 102, 117, 132, 147, 162)]; [log(pc(c, a, ro-.35, zo-.28), pc(c, b, ro-.35, zo-.28), .056, .050, 6, name="ring log") for a, b in ((16, 40), (40, 62), (62, 82), (98, 118), (118, 140), (140, 164))]
+    group("Thatch"); W = (2*math.pi*2.8*(A1-A0)/360, math.hypot(ro-ri, zo-zi)); S1 = crescent(c, A0, A1, ri, zi+.06, ro, zo+.06, .05, 3); straw(S1, W, 40, 5, .105, 5, drop_=.06, eave=.08); [roll0([S1(u, v)[0] + S1(u, v)[1]*.02 for v in (-.03, .35, .7, 1.0)], .075, 7+u, "thatchm", .5, "verge roll", 8) for u in (0, 1)]; roll0([S1(u/12, 1.0)[0] + V((0, 0, .03)) for u in range(13)], .100, 9, "thatchm", .55, "ridge roll", 34); [tube([S1(u/26, v)[0] + S1(u/26, v)[1]*.125 for u in range(27)], .012, "arope", 4, "roof rope", cap=False, smooth=0) for v in (.20, .62)]; weigh(S1, (.09, .24, .40, .60, .76, .91), (.98, .02), .13, 6, 5, .072, .20)
+    patch0(S1, .745, .50, 1.35, 1.10, W, 1, .128, "alinen", turn=5); patch0(S1, .23, .52, 1.10, .96, W, 2, .128, "pcl0p", turn=-6); patch0(S1, .93, .46, .74, .72, W, 3, .128, "furm", turn=14)
+    group("Sick beds"); [(roll0([pc(c, a, 2.16, .16), pc(c, a, 3.02, .16)], .26, 21+i, "thatchd", .8, "straw bed", 5), blanket(pc(c, a, 2.62, .12), a, .72, .315, m, i)) for i, (a, m) in enumerate(((40, "alinen"), (75, "ahide"), (112, "pcl0"), (145, "alinen")))]
+    group("Stone chimes"); T = at((-2.52, -2.02, 0), rz=-52); q = lambda x, y, z: T @ V((x, y, z)); [trunk(q(g*.92, 0, -.05), q(g*.86, 0, 1.96), .072, .060, 7, name="chime post", ends=(0, 1)) for g in (-1, 1)]; trunk(q(-1.12, 0, 1.80), q(1.12, 0, 1.84), .058, .052, 7, name="chime bar"); [lash(q(g*.87, 0, 1.82), T.to_3x3() @ V((1, 0, 0)), .078, .13, 6, 3) for g in (-1, 1)]
+    for i, (x, w, h) in enumerate(((-.62, .20, .92), (-.31, .185, .80), (0, .175, .68), (.31, .16, .56), (.60, .15, .46))): [rope0(q(x + g*w*.3, 0, 1.80), q(x + g*w*.3, 0, 1.52), 0, .009) for g in (-1, 1)]; hull([q(x + sx*w*(.5 if zz > .1 else .38), sy*.045, 1.56 - h*zz) for zz in (0, .5, 1.0) for sx in (-1, 1) for sy in (-1, 1)], "flint", "chime stone", None, (), dissolve=3, bevel=0, wear=0)
+    log(q(.92, -.26, .02), q(.98, -.05, .92), .018, n=4, m="apole", name="beater"); ball(tuple(q(.98, -.05, .96)), .055, "furm", 3, "beater head")
+    group("Spring"); oldstone(1.10, .82, .54, (2.60, -1.86, -.06), 61, 50, chips=3, taper=1.04, worn=.08, name="basin stone"); T2 = at((2.60, -1.86, .485), rz=50); obj("spring water", [T2 @ V((x*.40, y*.27, .008)) for x, y in ((-1, -.7), (-.7, -1), (.7, -1), (1, -.7), (1, .7), (.7, 1), (-.7, 1), (-1, .7))], [tuple(range(8))], "water", 0); pot0((1.98, -2.42, .03), .46, "clayjar"); pot0((3.22, -1.16, .03), .52, "clayjar", True); pot0((1.82, -2.04, .03), .34, "clayd")
+    group("Offerings"); wickers((-1.32, -1.42, .03), .22, .28, (9, "gourdm"), 1); wickers((1.34, -1.30, .03), .20, .26, (9, "berry"), 2); [sheaf((x, y, .03), .82, .13, l, 30+i, 14) for i, (x, y, l) in enumerate(((1.66, -.98, (.0, .0)), (-1.66, -1.06, (.05, .05))))]; pot0((-1.02, -1.70, .03), .30, "clayd")
+    for a, y0 in ((270-21, 0), (270+21, 0)): p = pc(c, a, Rr-.0, 0); cresset((p.x*(1.72 if abs(p.x) < 1.5 else 1), p.y-.12, .03), .92, 16, int(a), 3)
+    group("Banners"); [mark((pc(c, a, Rr, 0).x, pc(c, a, Rr, 0).y - .46, 2.86), (C(a+90), Sn(a+90), 0), .72, 1.62, 1+i) for i, a in enumerate((270-21, 270+21))]
+    group("Prayer ropes"); g_ = V((0, 3.0, 5.10)); [flags(g_ + V((x*.12, 0, 0)), pc(c, a, Rr, z) + V((0, 0, .02)), sg, i) for i, (x, a, z, sg) in enumerate(((-1, 270-21, 3.28, .55), (1, 270+21, 3.34, .55), (-1.4, 178, 2.78, .34), (1.4, 2, 2.70, .34)))]
+    moss(.50, 19)

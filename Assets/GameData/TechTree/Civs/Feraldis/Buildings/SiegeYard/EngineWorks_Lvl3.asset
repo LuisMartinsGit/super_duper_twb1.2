@@ -15,7 +15,7 @@ MonoBehaviour:
   buildingId: Feraldis_SiegeYard
   culture: Feraldis
   level: 3
-  displayName: Engine Works
+  displayName: Hall of Stones
   upgradeCost:
     Supplies: 1400
     Iron: 700

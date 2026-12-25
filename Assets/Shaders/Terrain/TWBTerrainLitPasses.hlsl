@@ -1,10 +1,11 @@
 // TWBTerrainLitPasses.hlsl
 // Copy of URP TerrainLitPasses.hlsl (com.unity.render-pipelines.universal
-// 17.x / Unity 6) with ONE addition: ApplyTWBGroundOverlays() is called in
-// SplatmapFragment after the splat mix and before lighting, blending the
-// dynamic world-mask overlays (Alanthor slate / blood / curse) per-pixel.
-// See TWBTerrainOverlays.hlsl. If the URP package is upgraded, re-diff this
-// file against the package original.
+// 17.x / Unity 6) with additions marked TWB. In SplatmapFragment:
+// ApplyTWBGroundOverlays() after the splat mix and before lighting blends the
+// dynamic world-mask overlays (Alanthor slate / blood) per-pixel; the curse's
+// crystal shell (Shaders/Curse) bends the layers' coordinates before they are
+// read and is laid over the result. See TWBTerrainOverlays.hlsl. If the URP
+// package is upgraded, re-diff this file against the package original.
 
 #ifndef UNIVERSAL_TERRAIN_LIT_PASSES_INCLUDED
 #define UNIVERSAL_TERRAIN_LIT_PASSES_INCLUDED
@@ -290,6 +291,27 @@ half3 TWBMacroTint(float2 terrainUV)
     return tint * (1.0 + _TWBMacroVariation * (n - 0.5) * 2.0);
 }
 
+// ── TWB: ground paint (2026-12-23) ──────────────────────────────────────
+// A map can lay ONE texture over its whole terrain: the painter's colours,
+// edges and shading, multiplied x2 over the layer mix (linear 0.5 = leave the
+// layers as they are). The layers keep the close detail, the paint decides
+// what the ground reads as from the RTS camera. Under the overlays, so
+// curse, blood, roads and region lines are untouched. Off unless the map's
+// TerrainLook carries a paint texture; its alpha is the tall grass's tone.
+TEXTURE2D(_TWBGroundPaint);
+float  _TWBGroundPaintOn;   // 0 = off
+
+half3 TWBGroundPaint(float2 terrainUV, float2 dx, float2 dy)
+{
+    if (_TWBGroundPaintOn <= 0.0) return half3(1, 1, 1);
+    return SAMPLE_TEXTURE2D_GRAD(_TWBGroundPaint, sampler_LinearClamp, terrainUV, dx, dy).rgb * 2.0;
+}
+
+// ── TWB: a map painted as a whole (2026-12-24): its own grounds in place of the layers.
+// It borrows the first layer's sampler: this shader has none left to give it.
+#define TWB_GROUND_SAMPLER sampler_Splat0
+#include "TWBPaintedGround.hlsl"
+
 void NormalMapMix(TWBLayer t0, TWBLayer t1, TWBLayer t2, TWBLayer t3, inout half4 splatControl, inout half3 mixedNormal)
 {
     #if defined(_NORMALMAP)
@@ -314,6 +336,28 @@ void NormalMapMix(TWBLayer t0, TWBLayer t1, TWBLayer t2, TWBLayer t3, inout half
 void SplatmapMix(float3 positionWS, half3 geoNormalWS, float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout half4 splatControl, out half weight, out half4 mixedDiffuse, out half4 defaultSmoothness, inout half3 mixedNormal)
 {
     half4 diffAlbedo[4];
+
+    // TWB: a painted map (TWBPaintedGround.hlsl) is drawn once, by the first pass.
+    float4 twbDxz = float4(ddx(positionWS.xz), ddy(positionWS.xz));
+    float2 twbDy = float2(ddx(positionWS.y), ddy(positionWS.y));
+    float4 twbDuv = float4(ddx(uvMainAndLM.xy), ddy(uvMainAndLM.xy));
+    weight = 1.0h;
+    mixedDiffuse = 0.0h;
+    defaultSmoothness = 0.0h;
+    UNITY_BRANCH if (_TWBPaintedGroundOn > 0.5)
+    {
+    #ifdef TERRAIN_SPLAT_ADDPASS
+        clip(-1.0h);
+    #endif
+        half3 painted, paintedNormal;
+        float2 q = positionWS.xz * 0.045;
+        TWBPaintedGround(positionWS, geoNormalWS, uvMainAndLM.xy, twbDuv, twbDxz, twbDy,
+            TWBNoise(q) * 0.65 + TWBNoise(q * 2.1 + 17.7) * 0.35, painted, paintedNormal);
+        mixedDiffuse = half4(painted * TWBGroundPaint(uvMainAndLM.xy, twbDuv.xy, twbDuv.zw), 1.0h);
+        mixedNormal = paintedNormal;
+        splatControl = half4(1.0h, 0.0h, 0.0h, 0.0h);
+        return;
+    }
 
 #ifdef TERRAIN_SPLAT_ADDPASS
     // The second pass draws layers 5-8 over the first: where none of them has
@@ -372,6 +416,7 @@ void SplatmapMix(float3 positionWS, half3 geoNormalWS, float4 uvMainAndLM, float
     mixedDiffuse += diffAlbedo[3] * half4(_DiffuseRemapScale3.rgb * splatControl.aaa, 1.0h);
 
     mixedDiffuse.rgb *= TWBMacroTint(uvMainAndLM.xy);
+    mixedDiffuse.rgb *= TWBGroundPaint(uvMainAndLM.xy, ddx(uvMainAndLM.xy), ddy(uvMainAndLM.xy));
 
     NormalMapMix(t0, t1, t2, t3, splatControl, mixedNormal);
 }
@@ -573,6 +618,21 @@ void SplatmapFragment(
     #else
         twbGeoNormal = IN.normal;
     #endif
+
+    // TWB: the curse's crystal shell comes first, because its facets bend what
+    // is seen through them: the ground below is read where they send the eye.
+    // The lightmap and height coordinates stay the pixel's own.
+    float3 twbToSun = _MainLightPosition.xyz;
+    float3 twbViewWS = GetWorldSpaceNormalizeViewDir(IN.positionWS);
+    TWBCShell twbShell = TWBC_Shell(IN.positionWS, normalize(twbGeoNormal), twbToSun, _Time.y, 0.0);
+    float3 twbSeenWS = IN.positionWS + float3(twbShell.bend.x, 0.0, twbShell.bend.y);
+    float2 twbBend = twbShell.bend * _TWBCurseMap.xy;
+    float4 twbSeenUV = float4(IN.uvMainAndLM.xy + twbBend, IN.uvMainAndLM.zw);
+#ifndef TERRAIN_SPLAT_BASEPASS
+    IN.uvSplat01 += float4(twbBend * _Splat0_ST.xy, twbBend * _Splat1_ST.xy);
+    IN.uvSplat23 += float4(twbBend * _Splat2_ST.xy, twbBend * _Splat3_ST.xy);
+#endif
+
 #ifdef TERRAIN_SPLAT_BASEPASS
     half3 albedo = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uvMainAndLM.xy).rgb;
     half smoothness = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uvMainAndLM.xy).a;
@@ -585,7 +645,7 @@ void SplatmapFragment(
     half4 masks[4];
     ComputeMasks(masks, hasMask, IN);
 
-    float2 splatUV = (IN.uvMainAndLM.xy * (_Control_TexelSize.zw - 1.0f) + 0.5f) * _Control_TexelSize.xy;
+    float2 splatUV = (twbSeenUV.xy * (_Control_TexelSize.zw - 1.0f) + 0.5f) * _Control_TexelSize.xy;
     half4 splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);
 
     half alpha = dot(splatControl, 1.0h);
@@ -598,8 +658,9 @@ void SplatmapFragment(
     half weight;
     half4 mixedDiffuse;
     half4 defaultSmoothness;
-    SplatmapMix(IN.positionWS, normalize(twbGeoNormal), IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splatControl, weight, mixedDiffuse, defaultSmoothness, normalTS);
+    SplatmapMix(twbSeenWS, normalize(twbGeoNormal), twbSeenUV, IN.uvSplat01, IN.uvSplat23, splatControl, weight, mixedDiffuse, defaultSmoothness, normalTS);
     half3 albedo = mixedDiffuse.rgb;
+    if (_TWBPaintedGroundOn > 0.5) alpha = 1.0h;     // TWB: whatever the layers' weights are
 
     half4 defaultMetallic = half4(_Metallic0, _Metallic1, _Metallic2, _Metallic3);
     half4 defaultOcclusion = half4(_MaskMapRemapScale0.g, _MaskMapRemapScale1.g, _MaskMapRemapScale2.g, _MaskMapRemapScale3.g) +
@@ -619,13 +680,26 @@ void SplatmapFragment(
 #endif
 
     // ── TWB: dynamic world-mask ground overlays (Alanthor slate,
-    // blood, curse crystallized rock). Applied after the splat mix, before
-    // lighting, so overlays are lit exactly like authored ground. The
-    // geometric world normal is passed for the overlays' slope tests.
-    ApplyTWBGroundOverlays(IN.positionWS, twbGeoNormal, albedo, normalTS, smoothness, metallic, occlusion);
+    // blood). Applied after the splat mix, before lighting, so overlays are
+    // lit exactly like authored ground. The geometric world normal is passed
+    // for the overlays' slope tests.
+    ApplyTWBGroundOverlays(twbSeenWS, twbGeoNormal, albedo, normalTS, smoothness, metallic, occlusion);
 
     InputData inputData;
     InitializeInputData(IN, normalTS, inputData);
+
+    // ── TWB: the crystal shell over it all, then the region lines.
+    float3 twbAlbedo = albedo, twbEmission;
+    float twbSmoothness = smoothness, twbMetallic = metallic, twbOcclusion = occlusion;
+    float3 twbFacet = TWBC_FacetNormal(twbShell, inputData.normalWS);
+    TWBC_Seal(twbShell, IN.positionWS, twbFacet, twbToSun, twbViewWS, _Time.y,
+        twbAlbedo, twbSmoothness, twbMetallic, twbOcclusion, twbEmission);
+    inputData.normalWS = twbFacet;
+    albedo = twbAlbedo;
+    smoothness = twbSmoothness;
+    metallic = twbMetallic;
+    occlusion = twbOcclusion;
+    ApplyTWBRegionEdges(IN.positionWS, albedo, smoothness);
     SetupTerrainDebugTextureData(inputData, IN.uvMainAndLM.xy);
 
 #if defined(_DBUFFER)
@@ -640,6 +714,12 @@ void SplatmapFragment(
 #endif
 
     InitializeBakedGIData(IN, inputData);
+
+#ifndef TERRAIN_SPLAT_BASEPASS
+    // TWB: the sunlit ground of a painted map lights its cliffs from below, as it does the rock before them.
+    // And lava lights what lies near it.
+    twbEmission += (albedo * twbGroundBounce + twbGroundGlow) * (1.0 - twbShell.cursed);
+#endif
 
 #ifdef TERRAIN_GBUFFER
 
@@ -668,7 +748,7 @@ void SplatmapFragment(
 
 #else
 
-    half4 color = UniversalFragmentPBR(inputData, albedo, metallic, /* specular */ half3(0.0h, 0.0h, 0.0h), smoothness, occlusion, /* emission */ half3(0, 0, 0), alpha);
+    half4 color = UniversalFragmentPBR(inputData, albedo, metallic, /* specular */ half3(0.0h, 0.0h, 0.0h), smoothness, occlusion, /* emission */ twbEmission, alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
 

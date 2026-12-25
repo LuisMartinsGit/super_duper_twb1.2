@@ -408,6 +408,7 @@ namespace TheWaningBorder.UI.Ingame
         {
             if (IsOpen) return;
             IsOpen = true;
+            TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.UiOpen);
             ShowMenuPage();
             // Raise the HOST too — the menu is spawned before most panels, so
             // without this the scrim would sit under half the HUD.
@@ -445,6 +446,7 @@ namespace TheWaningBorder.UI.Ingame
         {
             if (!IsOpen) return;
             IsOpen = false;
+            TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.UiCancel);
             DeselectInput();
             _root.gameObject.SetActive(false);
             if (!GameSettings.IsMultiplayer)

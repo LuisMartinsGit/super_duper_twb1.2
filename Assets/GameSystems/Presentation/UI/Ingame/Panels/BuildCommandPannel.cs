@@ -1,4 +1,4 @@
-﻿// Building placement UI with preview and cost checking
+// Building placement UI with preview and cost checking
 
 using UnityEngine;
 using Unity.Entities;
@@ -228,8 +228,10 @@ namespace TheWaningBorder.UI.Ingame
                         // CommandRouter applies the identical snap on commit.
                         var snapEm = (_world ?? EntityWorld.DefaultGameObjectInjectionWorld)
                             .EntityManager;
-                        if (!TheWaningBorder.World.Regions.TerritoryOwnership.TrySnapToNode(
-                                snapEm, snapId, (float3)p, out float3 snapped))
+                        float3 snapped;
+                        if (TheWaningBorder.Feraldis.CurseMines.Applies(snapEm, PlacementFaction(snapId), snapId)
+                            || !TheWaningBorder.World.Regions.TerritoryOwnership.TrySnapToNode(
+                                snapEm, snapId, (float3)p, out snapped))
                             snapped = BuildGrid.Snap((float3)p, snapId);
 
                         // Re-sample terrain height AT the snapped column — the
@@ -1249,6 +1251,12 @@ namespace TheWaningBorder.UI.Ingame
             var sel = SelectionSystem.CurrentSelection;
             if (sel != null && sel.Count > 0)
             {
+                // Resolved here, not trusted from the caller: the ghost's snap
+                // asks for the faction before any other path has set _em, and
+                // a manager left over from the last match is a dead one.
+                var w = EntityWorld.DefaultGameObjectInjectionWorld;
+                if (w == null || !w.IsCreated) return GameSettings.LocalPlayerFaction;
+                _em = w.EntityManager;
                 var e = sel[0];
                 if (_em.Exists(e) && _em.HasComponent<FactionTag>(e))
                     return _em.GetComponentData<FactionTag>(e).Value;

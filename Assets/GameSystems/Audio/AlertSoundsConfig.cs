@@ -12,7 +12,6 @@ namespace TheWaningBorder.Audio
                      fileName = "AlertSounds")]
     public sealed class AlertSoundsConfig : ScriptableObject, IComponentConfig
     {
-        public AudioClip underAttackClip;
         public AudioClip shardrootClip;
         public AudioClip monumentClip;
         public AudioClip countdownClip;
@@ -20,7 +19,6 @@ namespace TheWaningBorder.Audio
         public AudioClip defeatClip;
 
         /// <summary>Volumes, 0-1 (the master volume applies on top).</summary>
-        public float underAttackVolume;
         public float shardrootVolume;
         public float monumentVolume;
         public float countdownVolume;

@@ -1,0 +1,102 @@
+mesh,work,material,x,y,z,turn
+Columns 00,Basalt columns,Basalt,-133,21,-136,0
+Columns 10,Basalt columns,Basalt,-95,18,-132,0
+Columns 20,Basalt columns,Basalt,-67,18,-140,0
+Columns 30,Basalt columns,Basalt,-14,13,-147,0
+Columns 40,Basalt columns,Basalt,15,9,-148,0
+Columns 50,Basalt columns,Basalt,61,9,-146,0
+Columns 60,Basalt columns,Basalt,95,9,-139,0
+Columns 70,Basalt columns,Basalt,156,13,-123,0
+Columns 01,Basalt columns,Basalt,-131,13,-97,0
+Columns 11,Basalt columns,Basalt,-104,13,-112,0
+Columns 21,Basalt columns,Basalt,-61,13,-97,0
+Columns 31,Basalt columns,Basalt,-8,12,-100,0
+Columns 41,Basalt columns,Basalt,12,4,-93,0
+Columns 51,Basalt columns,Basalt,71,9,-92,0
+Columns 61,Basalt columns,Basalt,105,9,-106,0
+Columns 71,Basalt columns,Basalt,136,10,-102,0
+Columns 02,Basalt columns,Basalt,-145,9,-59,0
+Columns 22,Basalt columns,Basalt,-50,4,-57,0
+Columns 32,Basalt columns,Basalt,-24,4,-71,0
+Columns 42,Basalt columns,Basalt,30,4,-76,0
+Columns 52,Basalt columns,Basalt,49,4,-62,0
+Columns 72,Basalt columns,Basalt,146,13,-67,0
+Columns 03,Basalt columns,Basalt,-147,9,-27,0
+Columns 13,Basalt columns,Basalt,-94,4,-9,0
+Columns 23,Basalt columns,Basalt,-62,4,-22,0
+Columns 33,Basalt columns,Basalt,-18,4,-25,0
+Columns 43,Basalt columns,Basalt,20,4,-27,0
+Columns 53,Basalt columns,Basalt,65,4,-21,0
+Columns 63,Basalt columns,Basalt,93,13,-5,0
+Columns 73,Basalt columns,Basalt,143,13,-17,0
+Columns 04,Basalt columns,Basalt,-157,9,15,0
+Columns 14,Basalt columns,Basalt,-90,4,28,0
+Columns 24,Basalt columns,Basalt,-76,4,32,0
+Columns 34,Basalt columns,Basalt,-25,4,22,0
+Columns 44,Basalt columns,Basalt,25,4,22,0
+Columns 54,Basalt columns,Basalt,74,4,18,0
+Columns 64,Basalt columns,Basalt,101,13,1,0
+Columns 74,Basalt columns,Basalt,151,18,13,0
+Columns 05,Basalt columns,Basalt,-132,9,66,0
+Columns 15,Basalt columns,Basalt,-99,9,63,0
+Columns 25,Basalt columns,Basalt,-56,4,55,0
+Columns 35,Basalt columns,Basalt,-22,4,69,0
+Columns 45,Basalt columns,Basalt,20,4,68,0
+Columns 55,Basalt columns,Basalt,70,4,57,0
+Columns 65,Basalt columns,Basalt,106,9,60,0
+Columns 75,Basalt columns,Basalt,132,14,68,0
+Columns 06,Basalt columns,Basalt,-138,18,99,0
+Columns 16,Basalt columns,Basalt,-111,18,109,0
+Columns 26,Basalt columns,Basalt,-52,13,98,0
+Columns 36,Basalt columns,Basalt,-39,13,80,0
+Columns 46,Basalt columns,Basalt,39,9,88,0
+Columns 56,Basalt columns,Basalt,44,9,104,0
+Columns 66,Basalt columns,Basalt,110,9,100,0
+Columns 76,Basalt columns,Basalt,129,9,90,0
+Columns 17,Basalt columns,Basalt,-96,18,135,0
+Columns 27,Basalt columns,Basalt,-58,13,139,0
+Columns 37,Basalt columns,Basalt,-19,13,154,0
+Columns 47,Basalt columns,Basalt,24,9,151,0
+Columns 57,Basalt columns,Basalt,57,9,146,0
+Columns 67,Basalt columns,Basalt,94,9,140,0
+Aqueduct 1,Lava works south,Works,0,0,0,0
+Aqueduct 1,Lava works north-east,Works,0,0,0,240
+Aqueduct 1,Lava works north-west,Works,0,0,0,120
+Aqueduct 2,Lava works south,Works,0,0,0,0
+Aqueduct 2,Lava works north-east,Works,0,0,0,240
+Aqueduct 2,Lava works north-west,Works,0,0,0,120
+Aqueduct 3,Lava works south,Works,0,0,0,0
+Aqueduct 3,Lava works north-east,Works,0,0,0,240
+Aqueduct 3,Lava works north-west,Works,0,0,0,120
+Forge south,Lava works south,Works,0,0,0,0
+Forge south arcades,Lava works south,Works,0,0,0,0
+Forge north-east,Lava works north-east,Works,0,0,0,240
+Forge north-east arcades,Lava works north-east,Works,0,0,0,240
+Forge north-west,Lava works north-west,Works,0,0,0,120
+Forge north-west arcades,Lava works north-west,Works,0,0,0,120
+Crucible and chains,Lava works south,Works,0,0,0,0
+Crucible and chains,Lava works north-east,Works,0,0,0,240
+Crucible and chains,Lava works north-west,Works,0,0,0,120
+Melt river south-west,Lava,Melt,0,0,0,0
+Melt river south-east,Lava,Melt,0,0,0,0
+Melt river north-west,Lava,Melt,0,0,0,0
+Melt river north-east,Lava,Melt,0,0,0,0
+Melt lake south-west,Lava,Melt,0,0,0,0
+Melt lake south-east,Lava,Melt,0,0,0,0
+Melt lake north-west,Lava,Melt,0,0,0,0
+Melt lake north-east,Lava,Melt,0,0,0,0
+Melt channel,Lava works south,Melt in the works,0,0,0,0
+Melt channel,Lava works north-east,Melt in the works,0,0,0,240
+Melt channel,Lava works north-west,Melt in the works,0,0,0,120
+Melt casting pool,Lava works south,Melt in the works,0,0,0,0
+Melt casting pool,Lava works north-east,Melt in the works,0,0,0,240
+Melt casting pool,Lava works north-west,Melt in the works,0,0,0,120
+Melt fall,Lava works south,Melt in the works,0,0,0,0
+Melt fall,Lava works north-east,Melt in the works,0,0,0,240
+Melt fall,Lava works north-west,Melt in the works,0,0,0,120
+Melt over the lip,Lava works south,Melt in the works,0,0,0,0
+Melt over the lip,Lava works north-east,Melt in the works,0,0,0,240
+Melt over the lip,Lava works north-west,Melt in the works,0,0,0,120
+Melt in the crucible,Lava works south,Melt in the works,0,0,0,0
+Melt in the crucible,Lava works north-east,Melt in the works,0,0,0,240
+Melt in the crucible,Lava works north-west,Melt in the works,0,0,0,120

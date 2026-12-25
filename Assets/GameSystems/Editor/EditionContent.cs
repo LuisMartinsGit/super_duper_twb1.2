@@ -119,6 +119,8 @@ namespace TheWaningBorder.EditorTools
                 if (wallSets > 0) Debug.Log($"[EditionContent] Stripped {wallSets} wall culture set(s).");
                 int culturePrefabs = StripCulturePrefabs(cultures);
                 if (culturePrefabs > 0) Debug.Log($"[EditionContent] Stripped {culturePrefabs} building culture prefab(s).");
+                int clips = StripPaintedClips(cultures);
+                if (clips > 0) Debug.Log($"[EditionContent] Emptied {clips} painted building clip(s).");
                 if (configs > 0 || cards > 0)
                     Debug.Log($"[EditionContent] Also stripped {configs} component config(s) and {cards} ability card(s).");
 
@@ -254,6 +256,34 @@ namespace TheWaningBorder.EditorTools
                 removed += n;
             }
             return removed;
+        }
+
+        /// <summary>How a painted building breaks and how it goes up lies in
+        /// Resources/PaintedBuildings, read when it is needed (PaintedBuildingClip,
+        /// Art_Direction.md § 6.8), and a Resources folder ships whole. For the
+        /// length of the build the clips of a stripped culture's buildings are
+        /// empty files.</summary>
+        private static int StripPaintedClips(string[] cultures)
+        {
+            var folders = cultures.SelectMany(CultureFolders).Select(f => f.TrimEnd('/')).Where(AssetDatabase.IsValidFolder).ToArray();
+            if (folders.Length == 0) return 0;
+            int emptied = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", folders))
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                var painted = prefab != null ? prefab.GetComponent<TheWaningBorder.Rendering.PaintedBuilding>() : null;
+                if (painted == null || painted.model == null) continue;
+                foreach (string clip in new[] { "_fall", "_build" })
+                {
+                    string path = $"Assets/Resources/{TheWaningBorder.Rendering.PaintedBuildingClip.Folder}{painted.model.id}{clip}.bytes";
+                    if (!File.Exists(path) || new FileInfo(path).Length == 0) continue;
+                    Backup(path);
+                    File.WriteAllBytes(path, Array.Empty<byte>());
+                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                    emptied++;
+                }
+            }
+            return emptied;
         }
 
         private static int StripTrailingAbilities(string[] cultures)

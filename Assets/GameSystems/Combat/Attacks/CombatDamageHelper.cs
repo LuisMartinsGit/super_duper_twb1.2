@@ -34,6 +34,7 @@ namespace TheWaningBorder.Combat
         [Unity.Collections.ReadOnly] public ComponentLookup<Unity.Transforms.LocalTransform> Transform;
         [Unity.Collections.ReadOnly] public ComponentLookup<BuildingSize> Size;
         [Unity.Collections.ReadOnly] public ComponentLookup<Radius> Radius;
+        [Unity.Collections.ReadOnly] public ComponentLookup<SolidBodyTag> Solid;
         [Unity.Collections.ReadOnly] public ComponentLookup<BuildingTag> Building;
         [Unity.Collections.ReadOnly] public ComponentLookup<WallTag> Wall;
         [Unity.Collections.ReadOnly] public ComponentLookup<FlyingTag> Flying;
@@ -68,6 +69,7 @@ namespace TheWaningBorder.Combat
             Transform = state.GetComponentLookup<Unity.Transforms.LocalTransform>(true),
             Size = state.GetComponentLookup<BuildingSize>(true),
             Radius = state.GetComponentLookup<Radius>(true),
+            Solid = state.GetComponentLookup<SolidBodyTag>(true),
             Building = state.GetComponentLookup<BuildingTag>(true),
             Wall = state.GetComponentLookup<WallTag>(true),
             Flying = state.GetComponentLookup<FlyingTag>(true),
@@ -103,6 +105,7 @@ namespace TheWaningBorder.Combat
             Transform.Update(ref state);
             Size.Update(ref state);
             Radius.Update(ref state);
+            Solid.Update(ref state);
             Building.Update(ref state);
             Wall.Update(ref state);
             Flying.Update(ref state);
@@ -476,7 +479,14 @@ namespace TheWaningBorder.Combat
                 // Presentation: the horn when something of the local player's is hit.
                 // A queue the sim only writes (docs/Design/Alert_Sounds.md).
                 if (tf == GameSettings.LocalPlayerFaction && em.HasComponent<Unity.Transforms.LocalTransform>(target))
-                    TheWaningBorder.Core.SimSignals.UnderAttack(em.GetComponentData<Unity.Transforms.LocalTransform>(target).Position);
+                    TheWaningBorder.Core.SimSignals.UnderAttack(
+                        em.GetComponentData<Unity.Transforms.LocalTransform>(target).Position,
+                        em.HasComponent<BuildingTag>(target));
+
+                // Presentation: the music's "in combat" count, hits given and taken
+                // (docs/Design/Music.md). Written only, as the horn above.
+                if (tf == GameSettings.LocalPlayerFaction || af == GameSettings.LocalPlayerFaction)
+                    TheWaningBorder.Core.SimSignals.Fight();
             }
 
             int final = baseDamage;

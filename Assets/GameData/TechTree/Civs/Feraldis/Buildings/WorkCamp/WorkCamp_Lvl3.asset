@@ -15,7 +15,7 @@ MonoBehaviour:
   buildingId: GatherersHut
   culture: Feraldis
   level: 3
-  displayName: Work Camp
+  displayName: Labor Camp
   upgradeCost:
     Supplies: 1100
     Iron: 400

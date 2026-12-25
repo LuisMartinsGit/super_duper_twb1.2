@@ -1,0 +1,498 @@
+// CurseLookProbe.cs
+// Looks at the curse without anyone at the keyboard.
+//   Waning Border > Debug > Curse Look Probe: Launch   (play mode) a skirmish:
+//       human Blue Alanthor, one Easy AI, fog off, curse ON. The map is the scene
+//       named in Temp/curse-look/map.txt, else Yiel Lymwerra
+//   Waning Border > Debug > Curse Look Probe: Run      does what
+//       Temp/curse-look/probe.txt says, one order a line:
+//         timescale <v>
+//         wait <seconds>                     game time
+//         spread <x> <z> <radius>            curse a disk, as a sacrifice does
+//         army <unit id> <count> <x> <z> [faction]     stand units there, selected
+//         build <building id> <x> <z> [faction]
+//         at <name> <x> <z> [distance] [yaw]           -> <name>.jpg, as a player sees the spot
+//         front <name> [nth] [distance] [yaw]          the same, at a stretch of the edge
+//         where                              the curse, the trees and the water in numbers
+//         near <x> <z> <radius>              which meshes stand there, and what they are made of
+//         nodes                              the painted resource nodes: which, where, in the curse or not
+//         node <name> <Supplies|Iron|Veilstone> [nth] [distance] [yaw]     -> <name>.jpg, one of them as a player sees it
+//         spend <Supplies|Iron|Veilstone> [nth]      what is left in that one is gone: it collapses
+//         dress <land> <weather> <amount>    all of them as in another land and weather, until the run ends
+//         drawn                              what the layer, the growth and the skin draw, in numbers
+//         turn <layer|growth|skin> <on|off>  what each costs, with perf
+//         shot <name> <eye xyz> <target xyz> [fov]     -> <name>.jpg, 1920 x 1080
+//         perf <name> <eye xyz> <target xyz> <seconds> frame times and draw counts there
+//         check                              drawn edge against the cells that hurt
+//         errors                             compile messages of the shaders involved
+//         stop                               leave play mode
+//       and writes Temp/curse-look/done.txt when it is through.
+
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using Unity.Mathematics;
+using UnityEditor;
+using UnityEngine;
+using TheWaningBorder.Border;
+using TheWaningBorder.CameraRig;
+using TheWaningBorder.Core.Config;
+using TheWaningBorder.Core.Multiplayer;
+using TheWaningBorder.Rendering;
+using TheWaningBorder.UI.Menus;
+
+namespace TheWaningBorder.EditorTools
+{
+    public static class CurseLookProbe
+    {
+        const string Dir = "Temp/curse-look";
+        static StringBuilder _log;
+        static bool _running;
+        static readonly List<string> _errors = new List<string>();
+
+        [MenuItem("Waning Border/Debug/Curse Look Probe: Launch")]
+        public static void Launch()
+        {
+            Directory.CreateDirectory(Dir);
+            if (!EditorApplication.isPlaying) { File.WriteAllText(Dir + "/launch.txt", "not playing"); return; }
+            TheWaningBorder.Core.Replay.ReplayRecorder.Suppressed = true;   // a probe must not push out a real replay
+            GameSettings.IsMultiplayer = false;
+            GameSettings.NetworkRole = NetworkRole.None;
+            GameSettings.Mode = GameMode.FreeForAll;
+            GameSettings.TotalPlayers = 2;
+            LobbyConfig.SetupSinglePlayer(2);
+            LobbyConfig.Slots[0].Type = SlotType.Human;
+            LobbyConfig.Slots[0].TeamIndex = global::Alliances.NoTeam;
+            LobbyConfig.Slots[0].StartIndex = 0;
+            LobbyConfig.Slots[1].Type = SlotType.AI;
+            LobbyConfig.Slots[1].AIDifficulty = LobbyAIDifficulty.Easy;
+            LobbyConfig.Slots[1].TeamIndex = global::Alliances.NoTeam;
+            LobbyConfig.Slots[1].StartIndex = 1;
+            GameSettings.SelectedMapScene = File.Exists(Dir + "/map.txt") ? File.ReadAllText(Dir + "/map.txt").Trim() : "YielLymwerra";
+            GameSettings.SpawnSeed = 20261224;
+            GameSettings.FogOfWarEnabled = false;
+            GameSettings.BorderEnabled = true;
+            GameSettings.IsObserver = false;
+            GameSettings.LocalPlayerFaction = Faction.Blue;
+            GameSettings.TutorialActive = false;
+            GameSettings.StartAge = SkirmishStartAge.Age2;
+            GameSettings.PerFactionStartCulture = false;
+            GameSettings.StartCulture = Cultures.Alanthor;
+            LobbyConfig.ApplyColorSelections();
+            File.WriteAllText(Dir + "/launch.txt", "launching");
+            LoadingScreen.Show(GameSettings.SelectedMapScene);
+        }
+
+        [MenuItem("Waning Border/Debug/Curse Look Probe: Run (Temp probe.txt)")]
+        public static void Run()
+        {
+            Directory.CreateDirectory(Dir);
+            if (_running) return;
+            _log = new StringBuilder();
+            _errors.Clear();
+            File.Delete(Dir + "/done.txt");
+            var rig = Object.FindFirstObjectByType<CameraController>();
+            if (!EditorApplication.isPlaying || rig == null) { _log.AppendLine("needs a running match"); Finish(); return; }
+            _running = true;
+            Application.logMessageReceived += OnLog;
+            rig.StartCoroutine(Play(File.ReadAllLines(Dir + "/probe.txt")));
+        }
+
+        static void OnLog(string message, string stack, LogType type)
+        {
+            if (type == LogType.Log || type == LogType.Warning || _errors.Count >= 40) return;
+            _errors.Add(type + ": " + message);
+        }
+
+        static void Finish()
+        {
+            Application.logMessageReceived -= OnLog;
+            _running = false;
+            if (_rows != null) { _table.maps = _rows; _table.otherMaps = _other; _rows = null; ResourceNodeVisual.DressAll(); }
+            _log.AppendLine($"{_errors.Count} error(s) in the console").AppendLine(string.Join("\n", _errors));
+            File.WriteAllText(Dir + "/done.txt", _log.ToString());
+        }
+
+        static float F(string[] p, int i) => float.Parse(p[i], CultureInfo.InvariantCulture);
+        static Vector3 V(string[] p, int i) => new Vector3(F(p, i), F(p, i + 1), F(p, i + 2));
+
+        static IEnumerator Play(string[] orders)
+        {
+            bool async = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;
+            bool stop = false;
+            foreach (string order in orders)
+            {
+                var p = order.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+                if (p.Length == 0 || p[0].StartsWith("#")) continue;
+                while (CurseField.Instance != null && CurseField.Instance.Busy) yield return null;
+                if (p[0] == "timescale") Time.timeScale = F(p, 1);
+                else if (p[0] == "wait") yield return new WaitForSeconds(F(p, 1));
+                else if (p[0] == "spread") CurseGroundSystem.CurseDisk(new float3(F(p, 1), 0f, F(p, 2)), F(p, 3));
+                else if (p[0] == "shot") yield return Shoot(p[1], V(p, 2), V(p, 5), p.Length > 8 ? F(p, 8) : 40f);
+                else if (p[0] == "at") yield return Look(p[1], new Vector2(F(p, 2), F(p, 3)), p.Length > 4 ? F(p, 4) : 37.5f, p.Length > 5 ? F(p, 5) : 45f);
+                else if (p[0] == "front")
+                {
+                    if (Front(p.Length > 2 ? (int)F(p, 2) : 0, out var edge)) yield return Look(p[1], edge, p.Length > 3 ? F(p, 3) : 37.5f, p.Length > 4 ? F(p, 4) : 45f);
+                    else _log.AppendLine("front: no edge anywhere");
+                }
+                else if (p[0] == "army") Army(p[1], (int)F(p, 2), F(p, 3), F(p, 4), p.Length > 5 ? (Faction)System.Enum.Parse(typeof(Faction), p[5]) : GameSettings.LocalPlayerFaction);
+                else if (p[0] == "build") Build(p[1], F(p, 2), F(p, 3), p.Length > 4 ? (Faction)System.Enum.Parse(typeof(Faction), p[4]) : GameSettings.LocalPlayerFaction);
+                else if (p[0] == "where") Where();
+                else if (p[0] == "near") Near(new Vector2(F(p, 1), F(p, 2)), F(p, 3));
+                else if (p[0] == "nodes") foreach (var n in Nodes("")) _log.AppendLine($"node: {n.name} at ({n.transform.position.x:F1}, {n.transform.position.z:F1}), cursed {CurseGroundSystem.IsCursed(n.transform.position.x, n.transform.position.z)}, {n.GetComponentInChildren<MeshFilter>().sharedMesh.name}, {n.GetComponentInChildren<MeshRenderer>().sharedMaterial.name}");
+                else if (p[0] == "beds")
+                    foreach (var b in Object.FindObjectsByType<UnityEngine.Rendering.Universal.DecalProjector>(FindObjectsSortMode.None))
+                        _log.AppendLine($"bed: {b.transform.parent?.name}/{b.name} on {b.isActiveAndEnabled} valid {b.IsValid()} {b.material?.name} {b.material?.shader.name} supported {b.material?.shader.isSupported} passes {b.material?.passCount} first '{(b.material != null && b.material.passCount > 0 ? b.material.GetPassName(0) : "")}' found {b.material?.FindPass("DecalScreenSpaceProjector")} instancing {b.material?.enableInstancing} at {b.transform.position} down {b.transform.forward} size {b.size} pivot {b.pivot} uv {b.uvScale} {b.uvBias} fade {b.fadeFactor} mask {b.renderingLayerMask} far {b.drawDistance} angles {b.startAngleFade} {b.endAngleFade} mode {b.scaleMode} layer {b.gameObject.layer}");
+                else if (p[0] == "node")
+                {
+                    var of = Nodes(p[2]);
+                    if (of.Count == 0) { _log.AppendLine("node: no " + p[2]); continue; }
+                    var at = of[(p.Length > 3 ? (int)F(p, 3) : 0) % of.Count].transform.position;
+                    yield return Look(p[1], new Vector2(at.x, at.z), p.Length > 4 ? F(p, 4) : 37.5f, p.Length > 5 ? F(p, 5) : 45f);
+                }
+                else if (p[0] == "spend") Spend(p[1], p.Length > 2 ? (int)F(p, 2) : 0);
+                else if (p[0] == "dress") Dress((NodeLand)System.Enum.Parse(typeof(NodeLand), p[1]), (NodeWeather)System.Enum.Parse(typeof(NodeWeather), p[2]), F(p, 3));
+                else if (p[0] == "drawn") Drawn();
+                else if (p[0] == "turn") Turn(p[1], p[2] == "on");
+                else if (p[0] == "perf") yield return Measure(p[1], V(p, 2), V(p, 5), F(p, 8));
+                else if (p[0] == "check") Check();
+                else if (p[0] == "errors") ShaderErrors();
+                else if (p[0] == "stop") stop = true;
+                else _log.AppendLine("? " + order);
+            }
+            ShaderUtil.allowAsyncCompilation = async;
+            Time.timeScale = 1f;
+            Finish();
+            if (stop) EditorApplication.isPlaying = false;
+        }
+
+        static Camera GameCamera => TheWaningBorder.Core.PresentationState.GameplayCamera;
+
+        static Vector3 Ground(float x, float z) => new Vector3(x, TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(x, z), z);
+
+        /// <summary>A spot as the game's own camera shows it from that far (CameraController.asset).</summary>
+        static IEnumerator Look(string name, Vector2 at, float distance, float yaw)
+        {
+            float tilt = Mathf.Lerp(35f, 70f, Mathf.InverseLerp(15f, 80f, distance));
+            Vector3 target = Ground(at.x, at.y), eye = target - Quaternion.Euler(tilt, yaw, 0f) * Vector3.forward * distance;
+            _log.AppendLine($"{name}: at ({at.x:F0}, {at.y:F0}), cursed {CurseGroundSystem.IsCursed(at.x, at.y)}");
+            // The game itself has to look there for a moment: rings and trodden grass
+            // are only kept up where its camera sees them.
+            var rig = Object.FindFirstObjectByType<CameraController>();
+            rig.enabled = false;
+            GameCamera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shoot(name, eye, target, 40f);
+            rig.enabled = true;
+        }
+
+        static void Near(Vector2 at, float radius)
+        {
+            var terrain = TheWaningBorder.World.Terrain.TerrainUtility.GetActiveTerrain();
+            var data = terrain.terrainData;
+            for (int i = 0; i < data.treePrototypes.Length; i++)
+            {
+                var prefab = data.treePrototypes[i].prefab;
+                _log.AppendLine($"near: tree kind {i}: {prefab.name}, LOD group {prefab.GetComponentInChildren<LODGroup>(true) != null}, {prefab.GetComponentsInChildren<MeshRenderer>(true).Length} renderers, root at {prefab.transform.localPosition} turned {prefab.transform.localEulerAngles} size {prefab.transform.localScale}");
+            }
+            foreach (var t in data.treeInstances)
+            {
+                Vector3 p = terrain.transform.position + Vector3.Scale(t.position, data.size);
+                if (Vector2.Distance(new Vector2(p.x, p.z), at) < radius) _log.AppendLine($"near: tree {data.treePrototypes[t.prototypeIndex].prefab.name} at {p}, turned {t.rotation * Mathf.Rad2Deg:F0}, size {t.widthScale:F2} x {t.heightScale:F2}");
+            }
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                var c = r.bounds.center;
+                if (Vector2.Distance(new Vector2(c.x, c.z), at) > radius) continue;
+                string path = r.name;
+                for (var up = r.transform.parent; up != null; up = up.parent) path = up.name + "/" + path;
+                _log.AppendLine($"near: {path} at {c}, {r.bounds.size}, {(r.sharedMaterial != null ? r.sharedMaterial.shader.name + " at " + r.sharedMaterial.renderQueue : "no material")}");
+            }
+        }
+
+        /// <summary>The painted resource nodes of a kind, always in the same order.</summary>
+        static List<ResourceNodeVisual> Nodes(string kind)
+        {
+            var all = new List<ResourceNodeVisual>(Object.FindObjectsByType<ResourceNodeVisual>(FindObjectsSortMode.None));
+            all.RemoveAll(n => !n.name.StartsWith(kind));
+            all.Sort((a, b) => a.transform.position.x != b.transform.position.x ? a.transform.position.x.CompareTo(b.transform.position.x) : a.transform.position.z.CompareTo(b.transform.position.z));
+            return all;
+        }
+
+        /// <summary>Empties the reserve of a node; the next income tick takes it off the map (NodeCollapse).</summary>
+        static void Spend(string kind, int nth)
+        {
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var of = Nodes(kind);
+            if (of.Count == 0) { _log.AppendLine("spend: no " + kind); return; }
+            Vector3 at = of[nth % of.Count].transform.position;
+            using var query = em.CreateEntityQuery(typeof(NodeReserve), typeof(Unity.Transforms.LocalTransform));
+            foreach (var e in query.ToEntityArray(Unity.Collections.Allocator.Temp))
+            {
+                float3 p = em.GetComponentData<Unity.Transforms.LocalTransform>(e).Position;
+                if (Vector2.Distance(new Vector2(p.x, p.z), new Vector2(at.x, at.z)) > 0.5f) continue;
+                var left = em.GetComponentData<NodeReserve>(e);
+                left.Remaining = 0f;
+                em.SetComponentData(e, left);
+                _log.AppendLine($"spend: {of[nth % of.Count].name} at {at}");
+            }
+        }
+
+        static ResourceNodeVisualConfig _table;
+        static ResourceNodeVisualConfig.MapLook[] _rows;
+        static ResourceNodeVisualConfig.MapLook _other;
+
+        /// <summary>The table of maps as if it said this for every map. In memory only; Finish puts it back.</summary>
+        static void Dress(NodeLand land, NodeWeather weather, float amount)
+        {
+            _table = TheWaningBorder.Core.Settings.ComponentConfig.Require<ResourceNodeVisualConfig>();
+            if (_rows == null) { _rows = _table.maps; _other = _table.otherMaps; }
+            _table.maps = new ResourceNodeVisualConfig.MapLook[0];
+            _table.otherMaps = new ResourceNodeVisualConfig.MapLook { land = land, secondLand = land, weather = weather, amount = amount };
+            ResourceNodeVisual.DressAll();
+        }
+
+        static object Private(object of, string field) =>
+            of.GetType().GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public).GetValue(of);
+
+        /// <summary>Batches, pieces and triangles of all that is up for drawing, wherever the camera looks.</summary>
+        static void Drawn()
+        {
+            var field = CurseField.Instance;
+            if (field == null) { _log.AppendLine("drawn: no curse field"); return; }
+            var kinds = new SortedDictionary<string, long[]>();
+            void Count(string what, IEnumerable batches, bool byKind)
+            {
+                foreach (var b in batches)
+                {
+                    string kind = byKind ? $"{what}, {Private(b, "Kind")}" : what;
+                    if (!kinds.TryGetValue(kind, out var n)) kinds[kind] = n = new long[3];
+                    var mesh = (Mesh)Private(b, "Mesh");
+                    int pieces = ((Matrix4x4[])Private(b, "At")).Length;
+                    n[0]++;
+                    n[1] += pieces;
+                    n[2] += (long)pieces * mesh.GetIndexCount(0) / 3;
+                }
+            }
+            var layer = field.GetComponent<CurseLayer>();
+            Count("layer, land", (IEnumerable)Private(layer, "_onLand"), false);
+            Count("layer, water", (IEnumerable)Private(layer, "_onWater"), false);
+            var growth = field.GetComponent<CurseGrowth>();
+            Count("growth", (IEnumerable)Private(Private(growth, "_standing"), "All"), true);
+            Count("growth", (IEnumerable)Private(Private(growth, "_teeth"), "All"), true);
+            var skin = field.GetComponent<CurseSkin>();
+            Count("shells of trees", (IEnumerable)Private(Private(skin, "_treeShells"), "All"), false);
+            Count("shells of buildings", (IEnumerable)Private(Private(skin, "_standShells"), "All"), false);
+            Count("clusters round trees", (IEnumerable)Private(Private(skin, "_treeClusters"), "All"), false);
+            Count("clusters round buildings", (IEnumerable)Private(Private(skin, "_standClusters"), "All"), false);
+            foreach (var pair in kinds) _log.AppendLine($"drawn: {pair.Key}: {pair.Value[0]} batches, {pair.Value[1]} pieces, {pair.Value[2]} triangles");
+            var stands = (IDictionary)Private(skin, "_stands");
+            foreach (DictionaryEntry stand in stands)
+            {
+                var view = (GameObject)Private(stand.Value, "View");
+                var pieces = (IList)Private(stand.Value, "Skin");
+                string first = "none";
+                if (pieces.Count > 0) first = ((Mesh)Private(pieces[0], "Mesh")).name;
+                _log.AppendLine($"drawn: shell of {(view != null ? view.name : "nothing")}: {pieces.Count} meshes, the first {first}");
+                if (view == null) continue;
+                var made = new SortedDictionary<string, int>();
+                foreach (var r in view.GetComponentsInChildren<Renderer>(true))
+                {
+                    var m = r.sharedMaterial;
+                    string of = $"{r.GetType().Name} {(m != null ? $"{m.shader.name} at {m.renderQueue}" : "without a material")}{(r.enabled && r.gameObject.activeInHierarchy ? "" : ", off")}";
+                    made[of] = made.TryGetValue(of, out int n) ? n + 1 : 1;
+                }
+                foreach (var pair in made) _log.AppendLine($"drawn:     {pair.Value} {pair.Key}");
+            }
+            _log.AppendLine($"drawn: shells of {stands.Count} buildings and nodes");
+        }
+
+        static void Turn(string what, bool on)
+        {
+            var field = CurseField.Instance;
+            if (field == null) { _log.AppendLine("turn: no curse field"); return; }
+            Behaviour part = what == "layer" ? field.GetComponent<CurseLayer>() : what == "growth" ? field.GetComponent<CurseGrowth>() : field.GetComponent<CurseSkin>();
+            part.enabled = on;
+            _log.AppendLine($"turn: {what} {(on ? "on" : "off")}");
+        }
+
+        /// <summary>Clean cells beside cursed ones, thinned to 30 m apart; the nth of them.</summary>
+        static bool Front(int nth, out Vector2 at)
+        {
+            var found = new List<Vector2>();
+            float cell = CurseGroundSystem.CellSize;
+            for (int y = 1; y < CurseGroundSystem.Height - 1; y++)
+                for (int x = 1; x < CurseGroundSystem.Width - 1; x++)
+                {
+                    if (!CurseGroundSystem.CursedCell(x, y) || (CurseGroundSystem.CursedCell(x + 1, y) && CurseGroundSystem.CursedCell(x - 1, y) && CurseGroundSystem.CursedCell(x, y + 1) && CurseGroundSystem.CursedCell(x, y - 1))) continue;
+                    var p = new Vector2(CurseGroundSystem.Origin.x + (x + 0.5f) * cell, CurseGroundSystem.Origin.y + (y + 0.5f) * cell);
+                    if (CurseField.DrawnDistance(p.x, p.y) < 0f || !CurseField.Instance.Walkable(p.x + 3f, p.y) || !CurseField.Instance.Walkable(p.x - 3f, p.y) || found.Exists(f => Vector2.Distance(f, p) < 30f)) continue;
+                    found.Add(p);
+                }
+            _log.AppendLine($"front: {found.Count} stretches: " + string.Join("  ", found.ConvertAll(f => $"({f.x:F0}, {f.y:F0})")));
+            at = found.Count > 0 ? found[nth % found.Count] : default;
+            return found.Count > 0;
+        }
+
+        static void Army(string id, int count, float x, float z, Faction side)
+        {
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            int columns = Mathf.CeilToInt(Mathf.Sqrt(count * 1.6f)), made = 0;
+            TheWaningBorder.Input.SelectionSystem.ClearSelection();
+            for (int i = 0; i < count; i++)
+            {
+                var e = TheWaningBorder.Entities.UnitFactory.Create(em, id, Ground(x + (i % columns - columns * 0.5f) * 1.8f, z + (i / columns) * 1.8f), side);
+                if (e == Unity.Entities.Entity.Null) continue;
+                made++;
+                if (side == GameSettings.LocalPlayerFaction) TheWaningBorder.Input.SelectionSystem.AddToSelection(e);
+            }
+            _log.AppendLine($"army: {made} {id} of {side} at ({x:F0}, {z:F0})");
+        }
+
+        static void Build(string id, float x, float z, Faction side)
+        {
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var e = TheWaningBorder.Entities.BuildingFactory.Create(em, id, Ground(x, z), side);
+            _log.AppendLine($"build: {id} of {side} at ({x:F0}, {z:F0}): {e}");
+        }
+
+        static void Where()
+        {
+            float cell = CurseGroundSystem.CellSize;
+            int cells = 0, wet = 0;
+            Vector2 sum = Vector2.zero, lo = Vector2.one * 1e9f, hi = -lo;
+            var water = TheWaningBorder.World.Terrain.WaterPlane.Instance;
+            for (int y = 0; y < CurseGroundSystem.Height; y++)
+                for (int x = 0; x < CurseGroundSystem.Width; x++)
+                {
+                    if (!CurseGroundSystem.CursedCell(x, y)) continue;
+                    var p = new Vector2(CurseGroundSystem.Origin.x + (x + 0.5f) * cell, CurseGroundSystem.Origin.y + (y + 0.5f) * cell);
+                    cells++;
+                    sum += p;
+                    lo = Vector2.Min(lo, p);
+                    hi = Vector2.Max(hi, p);
+                    if (water != null && Ground(p.x, p.y).y < water.waterLevel) wet++;
+                }
+            var terrain = TheWaningBorder.World.Terrain.TerrainUtility.GetActiveTerrain();
+            int trees = 0;
+            Vector2 tree = Vector2.zero;
+            foreach (var t in terrain.terrainData.treeInstances)
+            {
+                Vector3 at = terrain.transform.position + Vector3.Scale(t.position, terrain.terrainData.size);
+                if (CurseField.DrawnDistance(at.x, at.z) < 0f) continue;
+                trees++;
+                tree = new Vector2(at.x, at.z);
+            }
+            _log.AppendLine($"where: {cells} cursed cells ({wet} under water) from ({lo.x:F0}, {lo.y:F0}) to ({hi.x:F0}, {hi.y:F0}), middle ({sum.x / Mathf.Max(cells, 1):F0}, {sum.y / Mathf.Max(cells, 1):F0}); " +
+                $"{trees} terrain trees in it, one at ({tree.x:F0}, {tree.y:F0}); map {terrain.terrainData.size} at {terrain.transform.position}");
+        }
+
+        static IEnumerator Shoot(string name, Vector3 eye, Vector3 target, float fov)
+        {
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            float from = Time.realtimeSinceStartup;
+            for (int i = 0; i < 3; i++)          // chunks are planted over a few frames, histories settle
+            {
+                // What has no shader yet is left out of the picture, however it was asked for.
+                if (i == 1) while (ShaderUtil.anythingCompiling && Time.realtimeSinceStartup < from + 60f) yield return null;
+                yield return new WaitForEndOfFrame();
+                var cam = GameCamera;
+                Vector3 at = cam.transform.position;
+                Quaternion turn = cam.transform.rotation;
+                float was = cam.fieldOfView;
+                cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
+                cam.fieldOfView = fov;
+                cam.targetTexture = rt;
+                cam.Render();
+                cam.targetTexture = null;
+                cam.fieldOfView = was;
+                cam.transform.SetPositionAndRotation(at, turn);
+            }
+            var before = RenderTexture.active;
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            tex.Apply();
+            RenderTexture.active = before;
+            File.WriteAllBytes($"{Dir}/{name}.jpg", tex.EncodeToJPG(92));
+            Object.Destroy(tex);
+            rt.Release();
+            Object.Destroy(rt);
+            _log.AppendLine($"shot {name}, game time {Time.time:F1}, curse version {CurseGroundSystem.Version}, {Time.realtimeSinceStartup - from:F1} s");
+        }
+
+        // The camera's own script moves it back in LateUpdate, so it is put in place after that, every frame.
+        static IEnumerator Measure(string name, Vector3 eye, Vector3 target, float seconds)
+        {
+            var rig = Object.FindFirstObjectByType<CameraController>();
+            rig.enabled = false;
+            GameCamera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
+            yield return new WaitForSecondsRealtime(1f);
+            var ms = new List<float>();
+            var parts = new List<FrameTiming>();
+            var timing = new FrameTiming[1];
+            float end = Time.realtimeSinceStartup + seconds;
+            long tris = 0, batches = 0;
+            while (Time.realtimeSinceStartup < end)
+            {
+                yield return null;
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) > 0) parts.Add(timing[0]);
+                ms.Add(Time.unscaledDeltaTime * 1000f);
+                tris = UnityStats.triangles;
+                batches = UnityStats.drawCalls;
+            }
+            rig.enabled = true;
+            ms.Sort();
+            double Middle(System.Func<FrameTiming, double> of)
+            {
+                if (parts.Count == 0) return -1.0;
+                var all = parts.ConvertAll(t => of(t));
+                all.Sort();
+                return all[all.Count / 2];
+            }
+            _log.AppendLine($"perf {name}: median {ms[ms.Count / 2]:F1} ms, 95 % {ms[(int)(ms.Count * 0.95f)]:F1} ms (main thread {Middle(t => t.cpuMainThreadFrameTime):F1}, render thread {Middle(t => t.cpuRenderThreadFrameTime):F1}, " +
+                $"GPU {Middle(t => t.gpuFrameTime):F1}), {tris} triangles, {batches} draw calls, game view {Screen.width} x {Screen.height}, {ms.Count} frames");
+        }
+
+        static void Check()
+        {
+            if (!CurseGroundSystem.Ready) { _log.AppendLine("check: no curse field"); return; }
+            var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
+            var o = CurseGroundSystem.Origin;
+            int cursed = 0, blockedCursed = 0, drawnClean = 0, drawnCursed = 0;
+            for (int y = 0; y < CurseGroundSystem.Height; y++)
+                for (int x = 0; x < CurseGroundSystem.Width; x++)
+                {
+                    float wx = o.x + (x + 0.5f) * CurseGroundSystem.CellSize, wz = o.y + (y + 0.5f) * CurseGroundSystem.CellSize;
+                    bool blocked = grid.GetCell(grid.WorldToCell(new float3(wx, 0f, wz))) == TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked;
+                    bool isCursed = CurseGroundSystem.CursedCell(x, y);
+                    if (isCursed) { cursed++; if (blocked) blockedCursed++; }
+                    if (blocked) continue;
+                    bool drawn = CurseField.DrawnDistance(wx, wz) > 0f;
+                    if (isCursed && !drawn) drawnClean++;
+                    if (!isCursed && drawn) drawnCursed++;
+                }
+            int held = 0;
+            for (int r = 0; r < TheWaningBorder.World.Regions.RegionMap.Count; r++)
+                if (TheWaningBorder.World.Regions.TerritoryOwnership.OwnerOf(r) == TheWaningBorder.World.Regions.TerritoryOwnership.Curse) held++;
+            _log.AppendLine($"check: {held} territories held by the curse");
+            _log.AppendLine($"check: {cursed} cursed cells ({blockedCursed} on blocked ground); {drawnClean} drawn clean; {drawnCursed} clean cells drawn cursed; field version {(CurseField.Instance != null ? CurseField.Instance.Version : -1)}");
+        }
+
+        static void ShaderErrors()
+        {
+            foreach (var name in new[] { "TWB/Terrain/Lit", "Hidden/TWB/Terrain/Lit (Add Pass)", "TWB/Terrain/Blood Look", "TWB/Terrain/Curse Look",
+                "TWB/Curse/Crystal", "TWB/Curse/Layer", "TWB/Curse/Skin", "Hidden/TWB/Terrain/Billboard Grass", "Custom/AnimatedWater", "TWB/Savannah/Rock", "TWB/Savannah/Shrub", "TWB/Savannah/Tall Grass", "TWB/Savannah/Water", "TWB/ResourceNodes/Node", "TWB/ResourceNodes/Bed" })
+            {
+                var shader = Shader.Find(name);
+                if (shader == null) { _log.AppendLine($"shader {name}: NOT FOUND"); continue; }
+                var messages = ShaderUtil.GetShaderMessages(shader);
+                _log.AppendLine($"shader {name}: {messages.Length} message(s), supported {shader.isSupported}");
+                foreach (var m in messages) _log.AppendLine($"    {m.severity} {m.file}:{m.line} {m.message}");
+            }
+        }
+    }
+}

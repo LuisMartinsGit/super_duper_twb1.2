@@ -118,6 +118,10 @@ namespace TheWaningBorder.Bootstrap
             // The gallop lanes are 160 m long; same reason as above.
             if (GameSettings.ActiveScenario == ScenarioType.GallopTest)
                 EnsureShowcaseTerrain(GallopTestFieldSize);
+            if (GameSettings.ActiveScenario == ScenarioType.BoundTrial)
+                EnsureShowcaseTerrain(BoundTrialDriver.FieldSize);
+            if (GameSettings.ActiveScenario == ScenarioType.GreatUnitStand)
+                EnsureShowcaseTerrain(GreatUnitStand.FieldSize);
         }
 
         /// <summary>Side of the gallop test's square field, metres.</summary>
@@ -234,6 +238,12 @@ namespace TheWaningBorder.Bootstrap
                     break;
                 case ScenarioType.GallopTest:
                     SpawnGallopTest(em);
+                    break;
+                case ScenarioType.BoundTrial:
+                    _scenarioFocus = BoundTrialDriver.Spawn(em);
+                    break;
+                case ScenarioType.GreatUnitStand:
+                    _scenarioFocus = GreatUnitStand.Spawn(em);
                     break;
             }
 
@@ -1959,6 +1969,9 @@ namespace TheWaningBorder.Bootstrap
             foreach (var gallop in UnityEngine.Object.FindObjectsByType<GallopTestDriver>(
                          FindObjectsSortMode.None))
                 gallop.Shift(ox, oz);
+            foreach (var bound in UnityEngine.Object.FindObjectsByType<BoundTrialDriver>(
+                         FindObjectsSortMode.None))
+                bound.Shift(ox, oz);
         }
 
         /// <summary>

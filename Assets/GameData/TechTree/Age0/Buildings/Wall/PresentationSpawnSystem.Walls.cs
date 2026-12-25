@@ -505,8 +505,10 @@ public partial class PresentationSpawnSystem
             // A hub UNDER CONSTRUCTION plays its prefab's authored build
             // ("N [effect] - name" groups) over its own progress; the view
             // sync drives it through BuildingRiseData (2026-12-08). Art
-            // without groups keeps the plain sink.
-            if (_em.HasComponent<UnderConstruction>(entity))
+            // without groups keeps the plain sink. A painted hub goes up in
+            // its own way (Art_Direction.md § 6.8).
+            if (hubArt.Painted != null) root.AddComponent<BuildingRiseData>().Init();
+            else if (_em.HasComponent<UnderConstruction>(entity))
             {
                 var seq = hubGo.AddComponent<BuildingConstructionSequence>();
                 var rise = root.AddComponent<BuildingRiseData>();

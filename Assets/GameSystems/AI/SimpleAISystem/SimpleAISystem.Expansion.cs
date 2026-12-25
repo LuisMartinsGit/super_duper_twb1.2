@@ -977,6 +977,15 @@ namespace TheWaningBorder.AI
                 });
             }
 
+            // STEPPING STONES (docs/Design/Maps/Stillspan.md). On a map of
+            // islands joined by bridges the way on leads over ground with
+            // nothing on it: the head of a bridge, the round it lands on. With
+            // nothing else left to take, such ground is worth having. Only on
+            // maps with overpasses: everywhere else seen, empty ground stays
+            // off the list.
+            if (_claimCandidates.Count == 0 && BridgeSurface.HasOverpass)
+                CollectSteppingStones(faction, mine, squads, now);
+
             // Known-node ground first (best score), then unseen ground
             // (nearest first); region index breaks ties — deterministic.
             _claimCandidates.Sort((a, b) =>
@@ -985,6 +994,42 @@ namespace TheWaningBorder.AI
                 int c = b.Score.CompareTo(a.Score);
                 return c != 0 ? c : a.Region.CompareTo(b.Region);
             });
+        }
+
+        /// <summary>Empty, open ground next to the faction's own that borders something it
+        /// neither holds nor borders yet, nearest first.</summary>
+        private void CollectSteppingStones(Faction faction, List<int> mine, List<ClaimSquad> squads, float now)
+        {
+            for (int r = 0; r < RegionMap.Count; r++)
+            {
+                if (TerritoryResources.TypeOf(r) != TheWaningBorder.World.MapMarkers.RegionSeedMarker.ResourceType.Empty) continue;
+                if (TerritoryOwnership.OwnerOf(r) == (int)faction || TerritoryOwnership.IsLocked(r)) continue;
+                if (RegionMap.KindBlocks(RegionMap.KindOf(r))) continue;
+                if (TheWaningBorder.Border.CurseGroundSystem.TerritoryHasCurse(r)) continue;
+                if (!BordersFortressGround(faction, r, mine)) continue;
+                if (_siteBlocked.TryGetValue(((int)faction, r), out float until) && now < until) continue;
+                bool targeted = false;
+                for (int s = 0; s < squads.Count && !targeted; s++) targeted = squads[s].Territory == r;
+                if (targeted) continue;
+
+                bool leadsOn = false;
+                for (int o = 0; o < RegionMap.Count && !leadsOn; o++)
+                    leadsOn = o != r && RegionMap.AreAdjacent(r, o)
+                        && !RegionMap.KindBlocks(RegionMap.KindOf(o))
+                        && TerritoryOwnership.OwnerOf(o) != (int)faction
+                        && !BordersFortressGround(faction, o, mine);
+                if (!leadsOn) continue;
+
+                var seed = RegionMap.SeedOf(r);
+                float nearest = float.MaxValue;
+                for (int i = 0; i < mine.Count; i++)
+                    nearest = math.min(nearest, math.distance((float2)seed, (float2)RegionMap.SeedOf(mine[i])));
+                _claimCandidates.Add(new ClaimCandidate
+                {
+                    Region = r, Score = -nearest,
+                    Point = new float3(seed.x, TerrainUtility.GetHeight(seed.x, seed.y), seed.y),
+                });
+            }
         }
 
         /// <summary>

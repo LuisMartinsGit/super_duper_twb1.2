@@ -110,38 +110,70 @@ are laid, and the island takes all four of its outcrops.
   mountains' feet and along the clifftops, never near a start, a ramp or
   Bayhead.
 
-## The look: an arid, rocky coast (2026-11-12)
+## The look: a savannah (2026-12-23)
 
-Yiel Lymwérra is a dry chalk coast — England's white cliffs, Portugal's
-Costa Vicentina. The rules:
+Yiel Lymwérra is a semi-desert savannah on a sandstone coast. The rules:
 
-- **Cliffs and mountains are pale chalk**, over a sand beach.
-- **The cliff tops are dry cracked earth**, broken by pale stone plates
-  (hardpan), with **sparse scrub** in small scattered patches. There is no
-  lawn anywhere on this map; grass blades grow only inside the scrub.
-- **"Forest" is ROCK OUTCROPS on this map.** Wherever the layout says
-  forest (`forest.png`), boulders stand instead of trees. They block
-  exactly as the trees did (same cells, same NoWalk paint).
-- The sea floor below the wade line is its own seabed layer.
+- **The ground is cracked earth**, with worn dirt, stone plates and a sand
+  beach. **Tall grass** stands on it in wide swathes: golden on dry ground,
+  olive where it is damper and on Yiel. It is modelled, chest-high, and it
+  sways: gusts travel over the map to the north-east.
+- **Cliffs and mountains are banded sandstone.** Modelled rocks stand along
+  every cliff and over the mountains; the terrain only closes the gaps
+  behind them.
+- **"Forest" is ROCK OUTCROPS AND THICK SHRUBS on this map.** Wherever the
+  layout says forest (`forest.png`), stacked sandstone and bushes stand
+  instead of trees. They block exactly as the trees did (same cells, same
+  NoWalk paint) and carry no colliders.
+- **The water is painted**: teal over the shallows, navy out at sea, foam
+  along the shore. It mirrors neither sky nor sun.
 
-The dressing is one editor pass, `TerrainDetailLayersPass`
-(`Waning Border > Maps > Yiel Lymwerra: Dress Terrain (arid coast)`), which
-`MapBuilderYielLymwerra` runs after every rebuild. It retextures the five
-layers the builder paints, adds three detail layers (Hardpan, Scrub,
-Seabed), swaps the tree instances for rocks, thins the grass and puts a
-`TerrainLook` on the Terrain. **It never writes the NoWalk layer** — it only
-moves paint between walkable layers and refuses to save if a single NoWalk
-texel would change — so walkability is what the layout says.
+**Grass gives way to anything the player has to read.** None grows on roads,
+plazas and cursed ground or under buildings, and before cursed ground it stops
+a step short, so the curse's edge is never hidden (what stands there instead:
+[Art_Direction.md](../Art_Direction.md) §6.6); it is trodden flat in a lane
+along every territory border; and it parts round every unit on screen and
+closes behind it within two seconds. Borders and selection circles are
+decals, and standing blades tore them to specks. A unit hidden by the fog
+parts nothing, or its wake would give it away. (`TallGrassMask`, on the
+Terrain; purely visual.)
 
-`TerrainLook` (on the scene's Terrain) switches on the terrain shader's
-**anti-tiling** (each layer sampled twice at offsets that change from one
-noise cell to the next, so repeats never line up) and a broad brightness /
-warmth drift. Maps without the component render as before. Layers five to
-eight are drawn by `TWBTerrainLitAdd.shader`, so the ground overlays
-(curse, blood, culture paving, roads) reach them too.
+### How it is dressed
 
-The textures are the free Game Buffs stylised set (`Assets/Game Buffs/`),
-a stand-in until a bought hand-painted set replaces them.
+One editor pass, `TerrainSavannahPass` (`Waning Border > Maps > Yiel
+Lymwerra: Dress Terrain (savannah)`, or `… + Bake Lobby`), which every
+rebuild of the map runs. Its design is data, exported from a Blender scene:
+
+| What | Where |
+|---|---|
+| The kit: textures, rock / shrub / grass meshes, materials, the props prefab | `Savannah/` in the map folder |
+| The plan: ground weights, grass clumps per cell, every rock and shrub | `tools/maps/yiel_lymwerra/savannah/` |
+| The shaders (rock, shrub, tall grass, water) | `Assets/Shaders/Savannah/` |
+
+- **It never writes the NoWalk layer**: it moves paint between walkable
+  layers only and refuses to save if a single NoWalk texel would change, so
+  walkability is what the layout says.
+- **The rocks and shrubs are placed for this layout.** The pass checks every
+  one against the ground and refuses when more than 2 % of them no longer
+  meet it. After a change to the terrain in `layout.py` the plan has to be
+  made again.
+- **Materials are hand-tuned**: the pass writes a material's numbers only
+  when it makes it. The knobs worth knowing are on `Tall Grass` (Height,
+  Resting Lean, Sway In A Gust, Gust Speed / Size).
+- **`TerrainLook`** (on the Terrain) carries two pictures of the map. The
+  **ground paint** is one texture over the whole terrain, multiplied over the
+  layers: they give the close detail, it decides what the ground reads as
+  from the game's camera. The **minimap** is the painted `Yiel Lymwerra
+  Minimap.png` (north up, Read/Write on); a map without one keeps the
+  minimap drawn from its heights. Anti-tiling and the colour drift are off
+  here: the paint does their job, and its edges follow the tiles.
+
+Layers five to eight are drawn by `TWBTerrainLitAdd.shader`, so the ground
+overlays (curse, blood, culture paving, roads) reach them too.
+
+*Before (2026-11-12 to 2026-12-23): an arid chalk coast with boulders for
+trees, dressed by `TerrainDetailLayersPass` with the Game Buffs textures.
+That pass is retired.*
 
 ## Ground look (the builder's base paint)
 
@@ -150,7 +182,8 @@ the slot other maps use for meadow or moss): beaches, the bay and sea floor,
 the island's shore and the scree at the cliff feet (`sand.png`). Dirt is the
 ramps plus worn patches (`dirt.png`, `bare.png`). Grass blades grow only on
 the plateau, the pocket and the island's crown (`grass.png`, via
-`FloraSpec.CanGrass`). The water is the Houidisoft ocean material as
+`FloraSpec.CanGrass`). All of this is what the savannah pass then paints
+over. The builder's water is the Houidisoft ocean material as
 `Sea Water.mat` in the map folder, started from Fiendstone Pass's hand-tuned
 `River Water.mat` (deep blue-teal, waves and foam off, fine caustics); the
 ocean material's own values band into stripes across a sea this size.

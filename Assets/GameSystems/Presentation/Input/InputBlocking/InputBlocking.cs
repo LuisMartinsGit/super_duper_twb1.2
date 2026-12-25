@@ -66,6 +66,10 @@ namespace TheWaningBorder.Input
             if (AIBudgetWindow.PointerOver)
                 return true;
 
+            // The Bound Trial's panel and the great units' rows are IMGUI as well.
+            if (BoundTrialPanel.PointerOver || GreatUnitPanel.PointerOver)
+                return true;
+
             return false;
         }
     }

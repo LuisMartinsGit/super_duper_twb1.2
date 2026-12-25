@@ -39,11 +39,11 @@ MonoBehaviour:
     maxTargets: 1
     siegeShotDamage: 0
   firePoints:
-  - {x: 2.8083265, y: 4.9528036, z: -2.8079863}
-  - {x: 2.7628388, y: 4.9528036, z: 2.8139138}
-  - {x: -2.8141022, y: 4.9528036, z: 2.8134203}
-  - {x: -2.8136652, y: 4.9528036, z: -2.8085175}
+  - {x: 3.62, y: 4.9, z: -3.62}
+  - {x: 3.62, y: 4.9, z: 3.62}
+  - {x: -3.62, y: 4.9, z: 3.62}
+  - {x: -3.62, y: 4.9, z: -3.62}
   lineOfSight: 0
   grantsTechs:
   - IronTools
-  prefab: {fileID: 7646223963695624410, guid: 1a0d2259faf926740bb711cd9fbd1372, type: 3}
+  prefab: {fileID: 9038369223831773081, guid: fd543cd39f13b7240a4f18c849bdb790, type: 3}

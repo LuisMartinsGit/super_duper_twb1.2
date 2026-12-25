@@ -83,9 +83,15 @@ namespace TheWaningBorder.Training
                 }
                 curPop.TryGetValue(fac, out int totalCur);
 
-                // Runai / Feraldis override: pop max is always 200
-                if (em.HasComponent<RunaiPopOverride>(entity) || em.HasComponent<FeraldisPopOverride>(entity))
+                // Runai: the cap is full from the age-up. Feraldis: a lower cap,
+                // filled by Huts.
+                if (em.HasComponent<RunaiPopOverride>(entity))
                     totalMax = absoluteMax;
+                if (em.HasComponent<FeraldisPopOverride>(entity))
+                {
+                    int own = em.GetComponentData<FeraldisPopOverride>(entity).Max;
+                    if (own > 0 && own < absoluteMax) absoluteMax = own;
+                }
 
                 // Clamp max to absolute cap
                 if (totalMax > absoluteMax)

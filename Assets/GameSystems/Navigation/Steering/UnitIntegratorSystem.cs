@@ -331,6 +331,7 @@ namespace TheWaningBorder.Navigation
                 CostLayerCount = hasGrid ? cost.LayerCount : 0,
                 Surface = NavSurfaceField.GetSurface(),
                 Mask = NavSurfaceField.GetMask(),
+                Decks = NavDeckField.View(in grid),
                 Xform = _xform,
                 Traversal = _traversal,
                 Smoothed = _smoothed,
@@ -464,6 +465,8 @@ namespace TheWaningBorder.Navigation
 
         public NavSurface Surface;
         public NavTerrainMask Mask;
+        /// <summary>The second walking level; inert on maps without overpasses.</summary>
+        public NavDeckNodes Decks;
 
         [ReadOnly] public ComponentLookup<LocalTransform> Xform;
         [ReadOnly] public ComponentLookup<LayerTraversalState> Traversal;
@@ -607,8 +610,13 @@ namespace TheWaningBorder.Navigation
             bool inFormation = Active(ref Member, entity);
             float stop = inFormation ? FormationStopDistance : StopDistance;
 
-            bool arrived = distSqr <= (stop * stop);
-            if (!arrived && !chasing && HasHash && !inFormation
+            // Under a bridge is not at a point on it, however near in XZ: until
+            // the unit is on the goal's level neither the arrival window nor
+            // the brake, which clamps the step to the distance left, applies.
+            bool onItsLevel = Decks.OnLevelOf(pos, goal);
+
+            bool arrived = onItsLevel && distSqr <= (stop * stop);
+            if (!arrived && onItsLevel && !chasing && HasHash && !inFormation
                 && distSqr <= CrowdStopDistance * CrowdStopDistance)
                 arrived = GoalTakenByCloserNeighbour(goal, pos, entity, dist);
 
@@ -680,10 +688,10 @@ namespace TheWaningBorder.Navigation
             }
 
             // === Step === (arrival braking over the last ArriveSlowRadius m)
-            float arriveScale = (!chasing && dist < ArriveSlowRadius)
+            float arriveScale = (!chasing && dist < ArriveSlowRadius && onItsLevel)
                 ? math.max(MinArriveSpeedScale, dist / ArriveSlowRadius)
                 : 1f;
-            float step = math.min(speed * arriveScale * Dt, dist);
+            float step = math.min(speed * arriveScale * Dt, onItsLevel ? dist : float.MaxValue);
             float3 nextPos = pos + smoothedDir * step;
 
             // === PASSABILITY (cost field, terrain mask, bridge deck, ledge) ===
@@ -724,7 +732,7 @@ namespace TheWaningBorder.Navigation
             if (blocked)
             {
                 float3 d = nextPos - pos;
-                float3 tan = WallTangentAt(WorldToCellInt2(nextPos), unitLayer, navFaction);
+                float3 tan = WallTangentAt(WorldToCellInt2(nextPos), t.Position.y, unitLayer, navFaction);
                 if (math.lengthsq(tan) > 0f)
                 {
                     float along = math.dot(d, tan);
@@ -785,11 +793,12 @@ namespace TheWaningBorder.Navigation
                         // current one is impassable. Ground-only.
                         bool escaped = false;
                         int2 here = WorldToCellInt2(pos);
-                        if (!onRampart && here.x != int.MinValue && !IsCellPassable(here))
+                        if (!onRampart && here.x != int.MinValue && !IsCellPassable(here)
+                            && !OnDeckAt(here, pos.y))   // what stands under its bridge does not bury it
                         {
                             if (SnapToWalkable(pos, out var escapePos))
                             {
-                                escapePos.y = Surface.SurfaceHeight(escapePos.x, escapePos.z, pos.y);
+                                escapePos.y = WalkHeight(escapePos.x, escapePos.z, pos.y);
                                 // Ledge guard applies to escapes too.
                                 if (pos.y - escapePos.y <= MaxLedgeDrop)
                                 {
@@ -858,12 +867,14 @@ namespace TheWaningBorder.Navigation
                         int2 perpCell = WorldToCellInt2(perpPos);
                         if (perpCell.x != int.MinValue && !IsCellPassable(perpCell, unitLayer))
                             perpBlocked = true;
+                        if (Decks.HasDecks != 0 && !onRampart)
+                            perpBlocked = StepBlocked(pos, perpPos, t.Position.y, unitLayer, navFaction, false);
 
                         if (!perpBlocked)
                         {
                             perpPos.y = onRampart
                                 ? Surface.RampartSurfaceY(perpPos.x, perpPos.z, t.Position.y)
-                                : Surface.SurfaceHeight(perpPos.x, perpPos.z, t.Position.y);
+                                : WalkHeight(perpPos.x, perpPos.z, t.Position.y);
                             // Ledge guard applies to sidesteps too.
                             if (t.Position.y - perpPos.y > MaxLedgeDrop)
                                 perpBlocked = true;
@@ -903,7 +914,7 @@ namespace TheWaningBorder.Navigation
             if (onRampart)
                 nextPos.y = Surface.RampartSurfaceY(nextPos.x, nextPos.z, t.Position.y);
             else
-                nextPos.y = Surface.SurfaceHeight(nextPos.x, nextPos.z, t.Position.y);
+                nextPos.y = WalkHeight(nextPos.x, nextPos.z, t.Position.y);
 
             t.Position = nextPos;
             OutXf[k] = t;
@@ -931,7 +942,7 @@ namespace TheWaningBorder.Navigation
         /// length, sign arbitrary (the caller signs it). Zero when the cell is
         /// buried or the grid is not up. Fixed summation order: deterministic.
         /// </summary>
-        private float3 WallTangentAt(int2 c, byte layer, byte navFaction)
+        private float3 WallTangentAt(int2 c, float y, byte layer, byte navFaction)
         {
             if (c.x == int.MinValue) return float3.zero;
             float nx = 0f, nz = 0f;
@@ -941,12 +952,36 @@ namespace TheWaningBorder.Navigation
             for (int dx = -2; dx <= 2; dx++)
             {
                 if (dx == 0 && dz == 0) continue;
-                if (IsCellPassableFor(c + new int2(dx, dz), layer, navFaction)) { nx += dx; nz += dz; }
+                if (IsCellOpenAt(c + new int2(dx, dz), y, layer, navFaction)) { nx += dx; nz += dz; }
             }
             float len = math.sqrt(nx * nx + nz * nz);
             if (len < 1e-4f) return float3.zero;
             return new float3(-nz / len, 0f, nx / len);
         }
+
+        /// <summary><see cref="IsCellPassableFor"/> for somebody at height y: on
+        /// a map with overpasses a deck at its level is open whatever lies
+        /// under it, and ground far below its feet is not.</summary>
+        private bool IsCellOpenAt(int2 cell, float y, byte layer, byte navFaction)
+        {
+            bool ground = IsCellPassableFor(cell, layer, navFaction);
+            if (Decks.HasDecks == 0 || layer != NavLayerIndex.LayerGround) return ground;
+            if (cell.x < 0 || cell.x >= GridWidth || cell.y < 0 || cell.y >= GridHeight) return false;
+            return Decks.CanStand(cell.y * GridWidth + cell.x, y, ground);
+        }
+
+        /// <summary>NavSurface.SurfaceHeight. On a map with overpasses, which has
+        /// decks by the dozen, they are searched only near one.</summary>
+        private float WalkHeight(float x, float z, float referenceY)
+            => Decks.HasDecks != 0 && !Decks.NearDeck(x, z)
+                ? Surface.GroundHeight(x, z, referenceY)
+                : Surface.SurfaceHeight(x, z, referenceY);
+
+        /// <summary>Is somebody at height y over this cell on the deck that
+        /// passes over it?</summary>
+        private bool OnDeckAt(int2 cell, float y)
+            => Decks.Count > 0 && cell.x >= 0 && cell.x < GridWidth && cell.y >= 0 && cell.y < GridHeight
+                && Decks.OnDeck(cell.y * GridWidth + cell.x, y);
 
         /// <summary>Shortest slide worth taking, as a share of the full step:
         /// below it the free axis is a grazing sliver, not a way along the
@@ -965,6 +1000,14 @@ namespace TheWaningBorder.Navigation
         private bool StepBlocked(float3 pos, float3 next, float curY, byte unitLayer,
             byte navFaction, bool onRampart)
         {
+            // On a map with overpasses the deck under foot decides alone: what
+            // stands on the ground below it, or a gate there, stops nobody.
+            if (Decks.HasDecks != 0 && !onRampart && Decks.NearDeck(next.x, next.z)
+                && Surface.TryGetDeckHeight(next.x, next.z, out float under)
+                && under - curY <= TheWaningBorder.World.Terrain.BridgeSurface.MountStepLimit
+                && curY - under <= MaxLedgeDrop)
+                return false;
+
             int2 nextCell = WorldToCellInt2(next);
             if (nextCell.x != int.MinValue && !IsCellPassableFor(nextCell, unitLayer, navFaction))
             {
@@ -994,7 +1037,7 @@ namespace TheWaningBorder.Navigation
             }
 
             // === LEDGE GUARD === units leave a bridge via its ramps.
-            float nextSurf = Surface.SurfaceHeight(next.x, next.z, curY);
+            float nextSurf = WalkHeight(next.x, next.z, curY);
             return curY - nextSurf > MaxLedgeDrop;
         }
 
@@ -1049,6 +1092,8 @@ namespace TheWaningBorder.Navigation
                             && Layer[other].Layer == NavLayerIndex.LayerRampart) continue;
 
                         float3 op = Xform[other].Position;
+                        // One under the bridge holds no point on it.
+                        if (Decks.HasDecks != 0 && math.abs(op.y - pos.y) > NavDeckNodes.LevelGap) continue;
 
                         float gx = op.x - goal.x, gz = op.z - goal.z;
                         float otherToGoal = math.sqrt(gx * gx + gz * gz);

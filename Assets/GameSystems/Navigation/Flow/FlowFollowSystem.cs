@@ -166,6 +166,7 @@ namespace TheWaningBorder.Navigation
                 MemoNext = _losNext.AsParallelWriter(),
                 MemoGeneration = costField.Generation,
                 MemoEpoch = SimCadence.Epoch,
+                Decks = NavDeckField.View(in grid),
             };
             state.Dependency = job.ScheduleParallel(_hasComponentQuery,
                 Unity.Jobs.JobHandle.CombineDependencies(state.Dependency, _losHandle));
@@ -204,6 +205,8 @@ namespace TheWaningBorder.Navigation
         public NativeParallelHashMap<Entity, LosMemo>.ParallelWriter MemoNext;
         public int MemoGeneration;
         public int MemoEpoch;
+        /// <summary>The second walking level; inert on maps without overpasses.</summary>
+        public NavDeckNodes Decks;
 
         public void Execute(Entity self, in LocalTransform xf, ref FlowDesiredDir dst)
         {
@@ -221,7 +224,8 @@ namespace TheWaningBorder.Navigation
                 0f,
                 desired.Position.z - xf.Position.z);
             float distSq = toGoal.x * toGoal.x + toGoal.z * toGoal.z;
-            if (distSq <= 1e-6f) return;
+            // (Right under or over the goal is not at it.)
+            if (distSq <= 1e-6f && Decks.OnLevelOf(xf.Position, desired.Position)) return;
 
             // Unit's own faction -- used by LOS to decide whether
             // conditional gate cells (Cost == 254) are passable for this
@@ -269,15 +273,20 @@ namespace TheWaningBorder.Navigation
             int ucz = (int)math.floor((xf.Position.z - GridOrigin.z) / CellSize);
             bool unitCellValid = ucx >= 0 && ucx < GridWidth && ucz >= 0 && ucz < GridHeight;
 
-            bool goalOnDeck = Cost[gz * GridWidth + gx] == NavCostField.CostBridgeDeckOnly;
+            // The unit's own node: its cell, or the deck it walks over that cell.
+            int own = unitCellValid ? Decks.NodeAt(ucz * GridWidth + ucx, xf.Position.y) : 0;
+            Decks.Variants(Cost, gz * GridWidth + gx, fieldGoal.y, out int firstVariant, out int lastVariant);
             bool anyFieldSeen = false;
             bool anyNotCovered = false;
             bool anyPending = false;
             bool farPastCap = false;   // beyond a capped sweep: no field will ever answer here
 
-            for (byte variant = 0; variant <= 1 && unitCellValid; variant++)
+            for (int v0 = firstVariant; v0 <= lastVariant && unitCellValid; v0++)
             {
-                if (variant == GoalFlowKey.VariantGround && goalOnDeck) continue;
+                byte variant = (byte)v0;
+                // The ground variant ends beside every deck: it has no word,
+                // not even "wait", for somebody walking on one.
+                if (variant == GoalFlowKey.VariantGround && Decks.IsDeckLevel(own)) continue;
 
                 // Quantized bucket key — MUST match GoalFlowFieldSystem's
                 // producer-side key math exactly.
@@ -303,7 +312,7 @@ namespace TheWaningBorder.Navigation
                 if (meta.Valid != 1) { anyPending = true; continue; }
                 anyFieldSeen = true;
 
-                byte d = GoalDirPool[meta.DirOffset + ucz * GridWidth + ucx];
+                byte d = GoalDirPool[meta.DirOffset + own];
                 if (d == NavFlowConstants.NotCovered)
                 {
                     // The seeker-bounded sweep stopped short of this cell —
@@ -343,7 +352,7 @@ namespace TheWaningBorder.Navigation
                 int hereIdx = ucz * GridWidth + ucx;
                 byte cHere = Cost[hereIdx];
                 // Allied gates count as open. docs/Design/Teams.md
-                bool hereOpen = cHere != NavCostField.CostImpassable
+                bool hereOpen = Decks.IsDeckLevel(own) || cHere != NavCostField.CostImpassable
                     && (cHere != NavCostField.CostConditional
                         || Alliances.AreAlliedBurst(
                                (byte)(Flags[hereIdx] & NavCostField.FlagOwnerMask), selfFactionIdx));
@@ -360,7 +369,7 @@ namespace TheWaningBorder.Navigation
             // never read a field (loose flyers, a unit on a layer traversal,
             // off-grid) and for one standing on a cell closed under it.
             bool ownCellClosed = false;
-            if (unitCellValid)
+            if (unitCellValid && !Decks.IsDeckLevel(own))
             {
                 int ownIdx = ucz * GridWidth + ucx;
                 byte ownCost = Cost[ownIdx];
@@ -372,7 +381,7 @@ namespace TheWaningBorder.Navigation
             bool memberNow = MemberLookup.HasComponent(self) && MemberLookup.IsComponentEnabled(self);
             bool neverSamples = !unitCellValid || TraversalLookup.HasComponent(self)
                 || (FlyingLookup.HasComponent(self) && !memberNow);
-            if (neverSamples || ownCellClosed || farPastCap)
+            if ((neverSamples || ownCellClosed || farPastCap) && distSq > 1e-6f)
             {
                 float invLen = math.rsqrt(distSq);
                 dst.Value = toGoal * invLen;
@@ -412,13 +421,29 @@ namespace TheWaningBorder.Navigation
             int x1 = (int)math.floor((to.x - GridOrigin.x) / CellSize);
             int z1 = (int)math.floor((to.z - GridOrigin.z) / CellSize);
 
+            // Which level either end is on (0 = one level, the ordinary map).
+            int fromNode = -1, toNode = -1;
+            byte level = 0;
+            if (Decks.HasDecks != 0)
+            {
+                int c0 = Decks.CellAt(from), c1 = Decks.CellAt(to);
+                if (c0 >= 0) fromNode = Decks.NodeAt(c0, from.y);
+                if (c1 >= 0) toNode = Decks.NodeAt(c1, to.y);
+                level = (byte)((fromNode >= Decks.Cells ? 1 : 0) | (toNode >= Decks.Cells ? 2 : 0));
+            }
+
             bool los;
             if (MemoPrev.TryGetValue(self, out var m)
                 && m.X0 == x0 && m.Z0 == z0 && m.X1 == x1 && m.Z1 == z1
-                && m.Faction == selfFactionIdx
+                && m.Faction == selfFactionIdx && m.Level == level
                 && m.Generation == MemoGeneration && m.Epoch == MemoEpoch)
             {
                 los = m.Result != 0;
+            }
+            else if (Decks.HasDecks != 0)
+            {
+                los = fromNode >= 0 && toNode >= 0
+                    && Decks.CanSee(Cost, Flags, fromNode, toNode, selfFactionIdx);
             }
             else
             {
@@ -430,6 +455,7 @@ namespace TheWaningBorder.Navigation
                 Generation = MemoGeneration,
                 Epoch = MemoEpoch,
                 Faction = selfFactionIdx,
+                Level = level,
                 Result = (byte)(los ? 1 : 0),
             });
             return los;
@@ -494,6 +520,8 @@ namespace TheWaningBorder.Navigation
         public int Generation;
         public int Epoch;
         public byte Faction;
+        /// <summary>Which ends stand on a deck over walkable ground (NavDeckNodes).</summary>
+        public byte Level;
         public byte Result;
     }
 }

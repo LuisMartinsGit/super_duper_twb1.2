@@ -1,0 +1,7 @@
+"""Which picture each material uses, and how many metres one repeat covers; split off so that it can be used without Blender."""
+import texs3
+TEX = dict(tile="tile", wstone="wstone", ashlar="ashlar", stone2="stone", mega="rock", megadark="rock", cream="stucco", plank="plank", timber="plank", pcloth="banner", redd=None, dstone="evil", dbrick="dung", dtrim="rock", dquoin="rock", ftimber="wood", fwheel="wood", fplank="pboard", fpale="wood", shingle="shing", bone="stucco", hornm="wood", hornt="wood", hidem="hide", hided="hide", pshield="shield", pwar="bannerf", pshing="shing", pplank="pboard", bloodm="blood", coalm="coal",
+    rsand="rstuc", rblock="rbrick", rpale="rstuc", rdark="rstuc", rpave="rbrick", rsilver="hsilver", stile="tilew", tealsilk="silkr", purpsilk="silkr", creamsilk="silkr", psail="silkr", pgore="gore", pgored="gore", pbanr="bannerr", cedar="wood", palmw="wood", rug1="rug1", rug2="rug2", sack="rstuc", sandm="sandg", screen="jali",
+    megat="rockm", megaw="rockw", mossm="moss", treeb="bark", mudm="mud", alog="bark", apole="wood", apale="wood", aplank="pboard", aplankd="pboard", thatchm="thatch", thatchd="thatch", acanvas="cloth0", ahide="hide", furm="fur", pcl0="cloth0", pcl0d="cloth0", pcl0p="cloth0", pban0="banner0",
+    brka="ashlar", brkf="dung", brkr="rbrick", brko="rock", splint="wood", char="wood", sandd="rstuc", arag="cloth0", pdrape="cloth0", pdraped="silkr", dustm="rstuc")
+SC = {n: texs3.SRC[n][2] for n in texs3.NAMES}

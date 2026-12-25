@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac00798f73eb8bf439ba855efbfa35f8, type: 3}
+  m_Name: Volcano Dust
+  m_EditorClassIdentifier: 
+  supplies:
+    paint: {fileID: 2800000, guid: a849063c662e82eebd68d58451b6f5a2, type: 3}
+    arrival: {fileID: 2800000, guid: 81fa8c19200e79d8be4439a833c7da72, type: 3}
+  iron:
+    paint: {fileID: 2800000, guid: fadb5fe91db00f2bea72a8370403f0cb, type: 3}
+    arrival: {fileID: 2800000, guid: 3f1fabb4eb3cd9237c1356fd5d7b0d96, type: 3}
+  veilstone:
+    paint: {fileID: 2800000, guid: a437593da87fa4d09231a533a3b541e9, type: 3}
+    arrival: {fileID: 2800000, guid: b9608a83bd8950c3d68f387b291de239, type: 3}
+  bed:
+    paint: {fileID: 2800000, guid: 787bbfc8de4196dff0a1d1c37c223e29, type: 3}
+    arrival: {fileID: 2800000, guid: 9dde34c658ea74a043785a2c9fe9b488, type: 3}
+  pile: 0.022
+  bounce: {x: 1, y: 0.92, z: 0.8}

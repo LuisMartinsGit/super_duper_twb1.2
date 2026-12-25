@@ -233,6 +233,21 @@ namespace TheWaningBorder.World.Terrain
         }
 
         /// <summary>
+        /// Where to DRAW something that runs over the map, an order's line or a
+        /// rally's: <paramref name="referenceY"/> is how high it runs at this
+        /// spot. On a map with overpasses that is the level it runs on; over a
+        /// chasm, where there is nothing to lie on, it goes straight across. On
+        /// every other map: the terrain, as always.
+        /// </summary>
+        public static float GetDrawnHeight(float x, float z, float referenceY)
+        {
+            if (!BridgeSurface.HasOverpass) return GetHeight(x, z);
+            float y = GetSurfaceHeight(x, z, referenceY);
+            var water = WaterPlane.Instance;
+            return water != null && y < water.WalkLine ? Mathf.Max(y, referenceY) : y;
+        }
+
+        /// <summary>
         /// Get terrain height at Vector3 position (uses x and z).
         /// </summary>
         public static float GetHeight(Vector3 position)

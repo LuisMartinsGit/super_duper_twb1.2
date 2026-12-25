@@ -129,6 +129,8 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<NodeUntargetable> NodeUntargetable;
             [ReadOnly] public ComponentLookup<NodeNoAutoAcquire> NodeNoAutoAcquire;
             [ReadOnly] public ComponentLookup<TheWaningBorder.Abilities.GallopState> Gallop;
+            [ReadOnly] public ComponentLookup<SolidBodyTag> Solid;
+            [ReadOnly] public ComponentLookup<Radius> Radius;
             [ReadOnly] public EntityStorageInfoLookup Storage;
 
             public static bool On<T>(in ComponentLookup<T> lk, Entity e)
@@ -161,7 +163,8 @@ namespace TheWaningBorder.Combat
             {
                 if (ArcherState.TryGetComponent(e, out var a))
                     return a.MaxRange > 0f ? a.MaxRange : RangedFallbackReach;
-                return MeleeCombatSystem.MeleeRange;
+                bool solid = Solid.HasComponent(e);
+                return MeleeCombatSystem.Reach(solid, solid ? Radius[e].Value : 0f);
             }
 
             /// <summary><see cref="RulesFor(EntityManager, Entity, UnitClass, UnitStanceMode, bool, float, bool, in StanceSettings)"/>,
@@ -270,6 +273,8 @@ namespace TheWaningBorder.Combat
             NodeUntargetable = SystemAPI.GetComponentLookup<NodeUntargetable>(true),
             NodeNoAutoAcquire = SystemAPI.GetComponentLookup<NodeNoAutoAcquire>(true),
             Gallop = SystemAPI.GetComponentLookup<TheWaningBorder.Abilities.GallopState>(true),
+            Solid = SystemAPI.GetComponentLookup<SolidBodyTag>(true),
+            Radius = SystemAPI.GetComponentLookup<Radius>(true),
             Storage = SystemAPI.GetEntityStorageInfoLookup(),
         };
 
@@ -370,6 +375,7 @@ namespace TheWaningBorder.Combat
                                     (flags & FlagBuilding) != 0, selfOnRampart))
                                 continue;
 
+                            if (myFaction == Faction.Border && scan.CurseSpared.HasComponent(cand)) continue;
                             if (dist > 3f && scan.IsHidden(cand))
                                 continue;
 

@@ -1,0 +1,21 @@
+Assets/GameData/TechTree/Age0/Buildings/Fortress/Fortress.asset|Assets/GameData/TechTree/Age0/Buildings/Fortress/Art/Fortress_Age_0.prefab|1.25803733 5.29657173 -0.7998147
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Fortress/Fortress_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Fortress/Fortress 1.prefab|2.74332643 4.062986 -2.78811264;2.69803047 4.062986 2.79404545;-2.839169 4.062986 2.79354525;-2.83872414 4.062986 -2.78863239
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Fortress/Fortress_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Fortress/Fortress 2.prefab|2.80832648 4.95280361 -2.80798626;2.76283884 4.95280361 2.81391382;-2.81410217 4.95280361 2.8134203;-2.81366515 4.95280361 -2.80851746
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Fortress/Fortress_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Fortress/Fortress 3.prefab|-0.00574755669 6.44595575 0.00539541245;3.4168272 4.95280361 -3.41683745;3.326931 4.95280361 3.41681385;-3.41680384 4.95280361 3.416834;-3.416823 4.95280361 -3.41681671
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Fortress_Lvl1.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Art/feraldis_Fortress_lv1.prefab|3.56438637 5.561466 3.643919;-3.72345138 5.561466 3.643919
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Fortress_Lvl2.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Art/feraldis_Fortress_lv2.prefab|3.56438637 7.516741 3.643919;-3.72345138 7.516741 3.643919;3.56438637 7.516741 -3.643919;-3.72345138 7.516741 -3.643919
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Fortress_Lvl3.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Art/feraldis_Fortress_lv3.prefab|3.564386 7.516741 3.64391851;-3.72345114 7.516741 3.64391851;3.564386 7.516741 -3.64391851;-3.72345114 7.516741 -3.64391851
+Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Fortress_Lvl1.asset|Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Art/runai_Fortress_lv1.prefab|-5.08294652E-05 6.723663 -0.727306664
+Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Fortress_Lvl2.asset|Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Art/runai_Fortress_lv2.prefab|-5.91281569E-05 7.99523449 -0.727312148
+Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Fortress_Lvl3.asset|Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Art/runai_Fortress_lv3.prefab|2.27271223 16.2312336 -2.909101
+Assets/GameData/TechTree/Age0/Buildings/Hut/Hut.asset|Assets/GameData/TechTree/Age0/Buildings/Hut/Art/Hut_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Barracks/Barracks.asset|Assets/GameData/TechTree/Age0/Buildings/Barracks/Art/Barracks_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Lookout/Lookout.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/Art/Alanthor_Tower_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/TempleOfRidan.asset|Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/Art/TempleOfRidan_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/VaultOfAlmierra/VaultOfAlmierra.asset|Assets/GameData/TechTree/Age0/Buildings/VaultOfAlmierra/Art/VaultOfAlmierra_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Segment/Palisade_Segment_lv0.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Segment/Palisade_Curtain_L0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Palisade/PalisadeSegment.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Segment/Palisade_Curtain_L0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Hub/Palisade_Hub_lv0.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Hub/Palisade_Hub_L0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Palisade/Palisade.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Hub/Palisade_Hub_L0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Gate/Palisade_Gate_lv0.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Gate/Palisade_Gate_L0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Wall/Gate/WallGate.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Gate/Palisade_Gate_L0.prefab|

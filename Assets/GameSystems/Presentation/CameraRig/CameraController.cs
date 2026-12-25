@@ -149,6 +149,8 @@ namespace TheWaningBorder.CameraRig
             pos.x = Mathf.Clamp(pos.x, _worldMin.x, _worldMax.x);
             pos.z = Mathf.Clamp(pos.z, _worldMin.y, _worldMax.y);
         }
+        /// <summary>The ground the rig flies over. A chasm full of mist is none: there it holds the map's own floor (MistSea).</summary>
+        private static float GroundUnder(float x, float z) => Mathf.Max(TerrainUtility.GetHeight(x, z), MistSea.CameraFloor);
         private void ApplySmoothMovement()
         {
             Vector3 currentPos = transform.position;
@@ -162,7 +164,7 @@ namespace TheWaningBorder.CameraRig
 
             if (Cfg.followTerrain)
             {
-                float sampled = TerrainUtility.GetHeight(newPos.x, newPos.z) + Cfg.heightOffset;
+                float sampled = GroundUnder(newPos.x, newPos.z) + Cfg.heightOffset;
                 // Hold the last good height rather than chase a bad sample.
                 // TerrainUtility guards its own result, but the rig is the one
                 // place where a single NaN is unrecoverable: Unity refuses the
@@ -186,7 +188,7 @@ namespace TheWaningBorder.CameraRig
                 // transform, where it would stick permanently.
                 _velocity = Vector3.zero;
                 _heightVelocity = 0f;
-                _currentHeight = _targetHeight = TerrainUtility.GetHeight(
+                _currentHeight = _targetHeight = GroundUnder(
                     _targetPosition.x, _targetPosition.z) + Cfg.heightOffset;
                 newPos = new Vector3(_targetPosition.x, _currentHeight, _targetPosition.z);
             }
@@ -219,7 +221,7 @@ namespace TheWaningBorder.CameraRig
             if (instant)
             {
                 float terrainY = Cfg.followTerrain
-                    ? TerrainUtility.GetHeight(worldPos.x, worldPos.z) + Cfg.heightOffset
+                    ? GroundUnder(worldPos.x, worldPos.z) + Cfg.heightOffset
                     : Cfg.heightOffset;
                 transform.position = new Vector3(_targetPosition.x, terrainY, _targetPosition.z);
                 _currentHeight = terrainY;

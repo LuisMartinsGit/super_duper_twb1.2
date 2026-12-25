@@ -114,6 +114,9 @@ namespace TheWaningBorder.UI.World
         // Groups already drawn this frame; cleared, never reallocated.
         private readonly List<Entity> _groupsDrawn = new();
 
+        /// <summary>A point of a line. Its height only counts where a map has two levels to draw it on.</summary>
+        private static Vector3 At(float3 p) => new Vector3(p.x, BridgeSurface.HasOverpass ? p.y : 0f, p.z);
+
         private void DrawSelection(List<Entity> selection)
         {
             _groupsDrawn.Clear();
@@ -147,7 +150,7 @@ namespace TheWaningBorder.UI.World
                 float3 pos = _em.GetComponentData<LocalTransform>(entity).Position;
                 PickColors(entity, out var lColor, out var mColor);
 
-                Vector3 unitWorld = new Vector3(pos.x, 0f, pos.z);
+                Vector3 unitWorld = At(pos);
 
                 // Tracks the endpoint each subsequent segment starts from. As
                 // we draw the active line, then each queued waypoint, this
@@ -156,7 +159,7 @@ namespace TheWaningBorder.UI.World
 
                 if (hasActiveDest)
                 {
-                    Vector3 destWorld = new Vector3(dest.Position.x, 0f, dest.Position.z);
+                    Vector3 destWorld = At(dest.Position);
                     DrawSegment(unitWorld, destWorld, lColor);
                     PlaceMarker(dest.Position, mColor);
                     chainEnd = destWorld;
@@ -188,9 +191,9 @@ namespace TheWaningBorder.UI.World
             var g = _em.GetComponentData<FormationGroup>(group);
             PickColors(representative, out var lColor, out var mColor);
 
-            Vector3 destWorld = new Vector3(g.Destination.x, 0f, g.Destination.z);
+            Vector3 destWorld = At(g.Destination);
             if (g.State == FormationGroup.StateMoving)
-                DrawSegment(new Vector3(g.LeaderPos.x, 0f, g.LeaderPos.z), destWorld, lColor);
+                DrawSegment(At(g.LeaderPos), destWorld, lColor);
             PlaceMarker(g.Destination, mColor);
 
             if (_em.HasBuffer<QueuedCommand>(representative)
@@ -257,7 +260,7 @@ namespace TheWaningBorder.UI.World
                         ql = moveLineColor; qm = moveMarkerColor; break;
                 }
 
-                Vector3 wp = new Vector3(at.x, 0f, at.z);
+                Vector3 wp = At(at);
                 DrawSegment(chainEnd, wp, ql);
                 PlaceMarker(at, qm);
                 chainEnd = wp;
@@ -299,7 +302,7 @@ namespace TheWaningBorder.UI.World
                 float t = (float)s / lineSegments;
                 float x = Mathf.Lerp(fromXZ.x, toXZ.x, t);
                 float z = Mathf.Lerp(fromXZ.z, toXZ.z, t);
-                float y = TerrainUtility.GetHeight(x, z) + lineYOffset;
+                float y = TerrainUtility.GetDrawnHeight(x, z, Mathf.Lerp(fromXZ.y, toXZ.y, t)) + lineYOffset;
                 lr.SetPosition(s, new Vector3(x, y, z));
             }
         }
@@ -308,7 +311,7 @@ namespace TheWaningBorder.UI.World
         // pulled from the marker pool.
         private void PlaceMarker(float3 worldPos, Color color)
         {
-            Vector3 at = new Vector3(worldPos.x, 0f, worldPos.z);
+            Vector3 at = At(worldPos);
             GameObject marker;
             if (_markerCursor < _activeMarkers.Count && _activeMarkers[_markerCursor] != null)
             {
@@ -331,7 +334,7 @@ namespace TheWaningBorder.UI.World
             _markerCursor++;
             _markerState[marker] = new MarkerState { At = at, Color = color };
 
-            float terrainY = TerrainUtility.GetHeight(worldPos.x, worldPos.z);
+            float terrainY = TerrainUtility.GetDrawnHeight(worldPos.x, worldPos.z, worldPos.y);
             if (!marker.activeSelf) marker.SetActive(true);
             marker.transform.position = new Vector3(worldPos.x, terrainY + 5f, worldPos.z);
         }

@@ -9,6 +9,8 @@
 
 using System.Collections.Generic;
 using TheWaningBorder.Core;
+using TheWaningBorder.Core.Multiplayer;
+using TheWaningBorder.Influence;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -47,6 +49,16 @@ namespace TheWaningBorder.Feraldis
         static CachedEntityQuery QC_Staffable;
 
         private readonly Dictionary<Entity, int> _counts = new Dictionary<Entity, int>();
+        /// <summary>Slaves ordered away from each building this tick.</summary>
+        private readonly Dictionary<Entity, int> _left = new Dictionary<Entity, int>();
+
+        /// <summary>The same answer on every peer: from the slave and the second alone.</summary>
+        private static bool WorkedToDeath(EntityManager em, Entity slave, uint second, float chance)
+        {
+            uint id = em.HasComponent<NetworkedEntity>(slave)
+                ? (uint)em.GetComponentData<NetworkedEntity>(slave).NetworkId : (uint)slave.Index;
+            return (math.hash(new uint2(id, second)) & 0xFFFFFF) / (float)0x1000000 < chance;
+        }
 
         protected override void OnUpdate()
         {
@@ -57,6 +69,10 @@ namespace TheWaningBorder.Feraldis
             var em = EntityManager;
             var cfg = FeraldisEconomy.Cfg;
             _counts.Clear();
+            _left.Clear();
+            var dead = new NativeList<Entity>(Allocator.Temp);
+            float death = cfg.crewDeathChancePerMinute * Interval / 60f;
+            uint second = (uint)SimCadence.MatchTimeOr(SystemAPI.Time.ElapsedTime);
 
             // 1. Every staffing slave: still where it should be?
             var drop = new NativeList<Entity>(Allocator.Temp);
@@ -79,13 +95,25 @@ namespace TheWaningBorder.Feraldis
                     {
                         // Walking there still (an errand) is fine; anywhere else
                         // means it was ordered away — the assignment ends.
-                        if (!em.HasComponent<FeraldisErrand>(ents[i])) drop.Add(ents[i]);
+                        if (!em.HasComponent<FeraldisErrand>(ents[i]))
+                        {
+                            drop.Add(ents[i]);
+                            _left.TryGetValue(b, out int gone);
+                            _left[b] = gone + 1;
+                        }
                         continue;
                     }
                     _counts.TryGetValue(b, out int n);
                     _counts[b] = n + 1;
+                    if (FeraldisEconomy.IsFeraldis(em, facs[i].Value) && WorkedToDeath(em, ents[i], second, death)) dead.Add(ents[i]);
                 }
             }
+            foreach (var slave in dead)
+            {
+                BloodMap.AddBlood(em.GetComponentData<LocalTransform>(slave).Position, cfg.crewDeathBlood);
+                FeraldisSacrifice.KillOwn(em, slave);
+            }
+            dead.Dispose();
             for (int i = 0; i < drop.Length; i++) em.RemoveComponent<StaffAssignment>(drop[i]);
             drop.Dispose();
 
@@ -119,15 +147,21 @@ namespace TheWaningBorder.Feraldis
                         if (ovFac[o] == (byte)facs[i].Value && math.distancesq(ovPos[o].xz, xfs[i].Position.xz) <= r2)
                         { work *= math.max(1f, cfg.overseerWorkMultiplier); break; }
 
+                    int wanted = em.HasComponent<ExtractorCrew>(ents[i]) ? em.GetComponentData<ExtractorCrew>(ents[i]).Wanted : 0;
+                    _left.TryGetValue(ents[i], out int gone);
                     writes.Add((ents[i], new ExtractorCrew
                     {
                         Count = math.min(count, slots), Slots = slots, WorkMultiplier = work,
+                        Wanted = math.clamp(math.max(wanted - gone, count), 0, slots),
                     }));
                 }
                 foreach (var (e, crew) in writes)
                 {
                     if (em.HasComponent<ExtractorCrew>(e)) em.SetComponentData(e, crew);
                     else em.AddComponentData(e, crew);
+                    // The dead are replaced by whoever stands idle.
+                    int missing = crew.Wanted - crew.Count - Rituals.Coming(em, e);
+                    if (missing > 0) Rituals.CallSlaves(em, e, missing, FeraldisErrandKind.Staff);
                 }
             }
             ovPos.Dispose();

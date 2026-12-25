@@ -954,7 +954,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1f, 0.957f, 0.882f);
-            sun.intensity = 1.15f;
+            sun.intensity = 2.2f;
             sun.shadows = LightShadows.Soft;
             sunGo.transform.rotation = Quaternion.Euler(46f, 138f, 0f);
 

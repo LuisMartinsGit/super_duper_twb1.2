@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shard Chains
   role: Economy
   effect: 
-  desc: "Slaves work a further 15% harder: crewed extractors earn more and the Great Forge runs faster."
+  desc: "Slaves work a further 15% harder: Mines and Labor Camps earn more."
   researchAt: Fortress
   minBuildingLevel: 3
   researchTime: 70

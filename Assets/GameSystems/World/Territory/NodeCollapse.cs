@@ -338,6 +338,7 @@ namespace TheWaningBorder.World
                                   : string.Format(L(". {0} iron nodes left in your ground"), left);
             }
             SimSignals.Notify(text);
+            SimSignals.Sound(SimSound.ResourceDepleted);
         }
     }
 }

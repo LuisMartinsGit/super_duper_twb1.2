@@ -14,7 +14,8 @@
 // scene with LayoutMapStandardSpec (Fiendstone Pass v2 included: it is drawn
 // on the shared kit, not Fiendstone's own generator). Each scene is
 // "<Original>_v2" in "<Original folder>_v2", dressed in its OWN biome
-// (TerrainBiomeDress, the v2 biomes: fen, alpine, canyon, mossy woods, autumn).
+// (TerrainBiomeDress, the v2 biomes: fen, alpine, canyon, autumn); Trine Hollow
+// v2 is a volcano and has a pass of its own (TerrainVolcanoPass, 2026-12-24).
 
 using UnityEditor;
 
@@ -33,7 +34,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
         private static LayoutMapSpec BrokenOath => LayoutMapStandardSpec.Make(
             "Broken Oath_v2", "BrokenOath_v2", "tools/maps/broken_oath_v2", 0x5B02, 40000, "Broken Oath v2", fringePercent: 45);
         private static LayoutMapSpec TrineHollow => LayoutMapStandardSpec.Make(
-            "Trine Hollow_v2", "TrineHollow_v2", "tools/maps/trine_hollow_v2", 0x7302, 40000, "Trine Hollow v2", fringePercent: 45);
+            "Trine Hollow_v2", "TrineHollow_v2", "tools/maps/trine_hollow_v2", 0x7302, 40000, "Trine Hollow v2", fringePercent: 45,
+            dress: TerrainVolcanoPass.Run, bake: TerrainVolcanoPass.BakeLobby);
         private static LayoutMapSpec FiendstonePass => LayoutMapStandardSpec.Make(
             "Fiendstone Pass_v2", "FiendstonePass_v2", "tools/maps/fiendstone_pass_v2", 0xF502, 60000, "Fiendstone Pass v2", fringePercent: 45);
 

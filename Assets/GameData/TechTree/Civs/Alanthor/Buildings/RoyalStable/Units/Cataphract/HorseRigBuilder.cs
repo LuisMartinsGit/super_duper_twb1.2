@@ -3,7 +3,7 @@
 // "Horse" child root: barrel/chest/rump spheres, neck, head + muzzle + ears,
 // four two-segment legs hung from named swing pivots ("LegFL", "LegFR",
 // "LegBL", "LegBR"), and a sway pivot tail ("Tail"). The gait animators find
-// those pivots by name (LedgerVisual FindDeep convention).
+// those pivots by name.
 //
 // Parameterized by bulk (width multiplier) and armored (adds neck cops,
 // swaps the mane for barding, iron-shoes the hooves). All randomness flows

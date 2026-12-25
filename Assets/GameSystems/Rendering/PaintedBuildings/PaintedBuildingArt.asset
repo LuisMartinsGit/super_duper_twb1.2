@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fcaf005d12a6b7479c681047cbe6304, type: 3}
+  m_Name: PaintedBuildingArt
+  m_EditorClassIdentifier: 
+  standing: {fileID: 2100000, guid: 1e0ac17978113664eaef4e568bb5fbcb, type: 2}
+  falling: {fileID: 2100000, guid: 80f7dc2a97edb21429be720b5aefd50d, type: 2}
+  cloth: {fileID: 2100000, guid: 7072d019abba8f149b624cf2aa4bb7c6, type: 2}
+  rising: {fileID: 2100000, guid: 9800a88b508e3e748bcf5fab23e8dde9, type: 2}
+  flame: {fileID: 2100000, guid: f4f0ccd458aaca543860840a24836679, type: 2}
+  smoke: {fileID: 2100000, guid: bad4d736c370eff478c2d068810dee4a, type: 2}
+  footing: {fileID: 2100000, guid: 3fb371b8176d74f4a90d85dbbc7f9f53, type: 2}
+  damagedBelow: 0.5
+  criticalBelow: 0.2
+  repairedAbove: 0.04
+  catchUp: 2.4
+  rubbleStays: 40
+  rubbleSinks: 8
+  lampsOnGround: 3
+  faintest: 0.012

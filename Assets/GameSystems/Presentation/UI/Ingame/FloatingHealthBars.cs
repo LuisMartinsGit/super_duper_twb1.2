@@ -198,7 +198,11 @@ namespace TheWaningBorder.UI.Ingame
                 {
                     if (hps[i].Max <= 0 || hps[i].Value <= 0 || !IsVisible(ents[i])) continue;
                     var wp = xfs[i].Position;
-                    Vector3 sp = cam.WorldToScreenPoint(new Vector3(wp.x, wp.y + yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value, wp.z));
+                    float barY = wp.y + yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value;
+                    // The Ledger stands more than twice as tall as a man.
+                    if (TheWaningBorder.Rendering.EntityViewManager.Instance.TryGetView(ents[i], out var view)
+                        && view.TryGetComponent<TheWaningBorder.Rendering.LedgerHero>(out var ledger)) barY = ledger.BarHeight;
+                    Vector3 sp = cam.WorldToScreenPoint(new Vector3(wp.x, barY, wp.z));
                     if (sp.z < 0f) continue;
                     while (_heroBars.Count <= used)
                         _heroBars.Add(Instantiate(_heroBarPrefab, _canvasRect, false).GetComponent<HeroBarWidget>());

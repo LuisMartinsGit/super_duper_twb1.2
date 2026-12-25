@@ -15,7 +15,8 @@ MonoBehaviour:
   id: Alanthor_Scout
   displayName: Scout
   unitClass: human_scout
-  description: "Fast and far-sighted: explores and keeps watch. Unarmed until you research Armed Scouts."
+  description: 'Fast and far-sighted: explores and keeps watch. Unarmed until you
+    research Armed Scouts.'
   hp: 60
   speed: 5
   trainingTime: 18.2
@@ -59,4 +60,4 @@ MonoBehaviour:
   - Scout Sight
   prefab: {fileID: 7715456337387763382, guid: a3e0e7973e010b843b6564287c9cde9b, type: 3}
   presentationId: 601
-  animatorController: {fileID: 9100000, guid: d80aaf0f6a230f549932246fa14768ab, type: 2}
+  animatorController: {fileID: 9100000, guid: 6d23021470de56749807c5c9ac5506fc, type: 2}

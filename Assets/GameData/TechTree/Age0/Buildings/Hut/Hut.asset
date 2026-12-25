@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Hut
   displayName: Hut
-  role: "Housing - raises your population cap"
-  description: "Each one raises your population cap. For Alanthor it becomes the House, whose levels house more."
+  role: Housing - raises your population cap
+  description: Each one raises your population cap. For Alanthor it becomes the House,
+    whose levels house more.
   hp: 1000
   armorType: structure_human
   defense:
@@ -31,10 +32,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 20
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -56,9 +71,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 3401251947891627897, guid: 90db6ad1fe8c43d4993050a71dfa715a, type: 3}
+  prefab: {fileID: 4090227137369540070, guid: 4b0a0c911c29763448e5c6c4213a808b, type: 3}
   culturePrefabs: []
   presentationId: 102
   prefabPath: 

@@ -140,6 +140,7 @@ namespace TheWaningBorder.Entities
                 ["Feraldis_Pasture"]        = new BuildingRecipe(Pasture.Create, Pasture.Create, Pasture.PresentationID),
                 ["Feraldis_HallOfAxes"]     = new BuildingRecipe(HallOfAxes.Create, HallOfAxes.Create, HallOfAxes.PresentationID),
                 // The Great Forge — one per faction (docs/Design/Age_1_Feraldis.md §4).
+                [BloodPool.BuildingId]      = new BuildingRecipe(BloodPool.Create, BloodPool.Create, BloodPool.PresentationID),
                 ["Feraldis_GreatForge"]     = new BuildingRecipe(GreatForge.Create, GreatForge.Create, GreatForge.PresentationID),
                 ["Mine"]                    = new BuildingRecipe(Mine.Create, Mine.Create, Mine.PresentationID),
                 // The veilstone half of the extraction pair (iron has the
@@ -420,6 +421,7 @@ namespace TheWaningBorder.Entities
                 case "Hut": built = GetFactionBuildingCount<HutTag>(em, faction); break;
                 case "TempleOfRidan": built = GetFactionBuildingCount<TempleOfRidanTag>(em, faction); break;
                 case "ThessarasCrossing": built = GetFactionBuildingCount<ThessarasCrossingTag>(em, faction); break;
+                case BloodPool.BuildingId: built = GetFactionBuildingCount<BloodPoolTag>(em, faction); break;
                 case "Feraldis_GreatForge": built = GetFactionBuildingCount<GreatForgeTag>(em, faction); break;
                 // One Vault of Almierra per faction (Age_0.md § Vault, 2026-10-19).
                 case "VaultOfAlmierra": built = GetFactionBuildingCount<VaultTag>(em, faction); break;

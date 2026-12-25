@@ -37,6 +37,9 @@ namespace TheWaningBorder.Rendering
         // construction sequence (BuildingConstructionSequence); this
         // component then only forwards to it.
         private BuildingConstructionSequence _sequence;
+        // A painted building (Art_Direction.md § 6.8) goes up in its own way:
+        // this component only tells it how far the work is.
+        private PaintedBuilding _painted;
 
         /// <summary>
         /// True when the snapshot found at least one movable piece. False for
@@ -47,7 +50,7 @@ namespace TheWaningBorder.Rendering
         /// ApplyRise would silently do nothing and the building would start
         /// fully above ground.
         /// </summary>
-        public bool HasPieces => _sequence != null
+        public bool HasPieces => _painted != null || _sequence != null
             || (_initialized && _pieces != null && _pieces.Length > 0);
 
         /// <summary>
@@ -71,6 +74,13 @@ namespace TheWaningBorder.Rendering
         {
             if (_initialized) return;
             _initialized = true;
+
+            _painted = GetComponentInChildren<PaintedBuilding>(true);     // below the root of a wall's hub
+            if (_painted != null)
+            {
+                _pieces = new Transform[0];
+                return;
+            }
 
             if (BuildingConstructionSequence.IsAuthoredOn(transform))
             {
@@ -219,6 +229,12 @@ namespace TheWaningBorder.Rendering
         /// <summary>Position each piece based on overall construction progress (0..1). One piece rises at a time.</summary>
         public void ApplyRise(float ratio, float sinkDepth)
         {
+            if (_painted != null)
+            {
+                _painted.Work(ratio);
+                _underConstructionLastFrame = true;
+                return;
+            }
             if (_sequence != null)
             {
                 _sequence.Apply(ratio);
@@ -256,6 +272,7 @@ namespace TheWaningBorder.Rendering
         {
             if (!_underConstructionLastFrame) return false;
             _underConstructionLastFrame = false;
+            if (_painted != null) { _painted.Done(); return true; }
             if (_sequence != null) { _sequence.Complete(); return true; }
             if (!_initialized || _pieces == null) return true;
             for (int i = 0; i < _pieces.Length; i++)

@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Fortress
   displayName: Shelter
-  role: "Your capital: trains Workers and Scouts, earns supplies"
-  description: "The Shelter in Age 0, the Fortress from age-up - you only ever have one. It earns supplies, holds its territory while it stands and falls only to siege. If it falls, rebuild it from its rubble."
+  role: 'Your capital: trains Workers and Scouts, earns supplies'
+  description: The Shelter in Age 0, the Fortress from age-up - you only ever have
+    one. It earns supplies, holds its territory while it stands and falls only to
+    siege. If it falls, rebuild it from its rubble.
   hp: 5000
   armorType: structure_human
   defense:
@@ -31,10 +33,24 @@ MonoBehaviour:
   suppliesPerTick: 75
   suppliesInterval: 15
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 1
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -67,10 +83,10 @@ MonoBehaviour:
     maxTargets: 1
     siegeShotDamage: 0
   firePoints:
-  - {x: 1.2580373, y: 5.2965717, z: -0.7998147}
+  - {x: 3.33, y: 7.05, z: 3.24}
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 2830366183177647259, guid: f0a766ee7cbd3fb41a2d9a9e3502bd69, type: 3}
+  prefab: {fileID: 2713004092575041117, guid: 95f9c80a50cbe0945a7ae4824a0bf780, type: 3}
   culturePrefabs: []
   presentationId: 105
   prefabPath: 

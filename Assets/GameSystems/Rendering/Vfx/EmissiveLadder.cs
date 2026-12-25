@@ -54,6 +54,10 @@ namespace TheWaningBorder.Rendering
         /// <summary>Ember cracks on burning ground.</summary>
         public static readonly Color Ember = Hdr(0xFF6A2A, 3.0f);
 
+        /// <summary>A Bound's eyes, runes and cracks: blood red, so it is
+        /// neither the curse (purple) nor veilstone (cyan).</summary>
+        public static readonly Color Bound = Hdr(0xFF1E12, 3.5f);
+
         /// <summary>Multiplier applied to a faction's glow colour for lanterns
         /// and sconces (FactionColors.GetGlow × this).</summary>
         public const float LanternIntensity = 3.0f;

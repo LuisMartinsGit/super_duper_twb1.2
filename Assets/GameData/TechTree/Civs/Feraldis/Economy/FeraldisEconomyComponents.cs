@@ -36,6 +36,8 @@ public struct ExtractorCrew : IComponentData
 {
     public int Count;
     public int Slots;
+    /// <summary>The crew the player put here; dead slaves are replaced up to it.</summary>
+    public int Wanted;
     /// <summary>Crew-weighted bonus from Overseers in range and the Chains research, ≥ 1.</summary>
     public float WorkMultiplier;
 }
@@ -45,8 +47,9 @@ public enum FeraldisErrandKind : byte
 {
     Staff = 1,       // slave → extractor / Forge: become crew
     MeltDown = 2,    // soldier → Great Forge: melted for a share of its cost
-    Sacrifice = 3,   // any unit → Blood Altar: killed for religion points
+    Sacrifice = 3,   // retired 2026-12-20 (the Temple takes no sacrifices)
     Board = 4,       // infantry → War Rig: ride inside
+    Offer = 5,       // slave → ritual building or Blood Pool: dies there
 }
 
 /// <summary>
@@ -71,7 +74,7 @@ public enum FeraldisOp : byte
     None = 0,
     Staff = 1,           // actor: slave, target: extractor or Great Forge
     MeltDown = 2,        // actor: soldier, target: Great Forge
-    Sacrifice = 3,       // actor: unit, target: Blood Altar
+    Sacrifice = 3,       // retired 2026-12-20, never valid
     FieldSacrifice = 4,  // actor: slave — dies where it stands, leaves blood
     ForgeAddBay = 5,     // actor: Great Forge
     ForgeSetRecipe = 6,  // actor: Great Forge, arg: bay * 8 + recipe
@@ -81,4 +84,12 @@ public enum FeraldisOp : byte
     RigUnload = 10,      // actor: War Rig
     Overcharge = 11,     // actor: War Rig (with the Overcharge tech)
     SanctuaryTrade = 12, // actor: Runai Sanctuary — RP for veilstone (Age_1_Runai.md §5.1)
+    RitualDraw = 13,     // actor: ritual building — begin drawing its great unit
+    RitualCancel = 14,   // actor: ritual building
+    RitualPath = 15,     // actor: ritual building, arg: path byte (Rituals)
+    Offer = 16,          // actor: slave, target: ritual building or Blood Pool
+    CastRelic = 17,      // actor: great unit
+    Unravel = 18,        // actor: great unit, arg: 1 = may burn its own health
+    RuneFit = 19,        // actor: great unit, arg: GreatRunes.Arg(rune slot, binding) — buys and fits
+    RuneCast = 20,       // actor: great unit, arg: rune slot
 }

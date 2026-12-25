@@ -44,17 +44,6 @@ namespace TheWaningBorder.Rendering
         /// <summary>ECS entity this visual represents.</summary>
         public Entity LinkedEntity;
 
-        /// <summary>
-        /// If &gt; 0, this unit fires a phase-locked draw→shoot once per shot:
-        /// the draw is cued (via the "DrawBow" trigger) this many seconds before
-        /// the reload completes, so the bow's visible release lands on the actual
-        /// arrow spawn instead of a free-running loop drifting out of sync. This
-        /// is the tunable "draw lead": INCREASE it if the arrow releases before
-        /// the bow's visible loose, DECREASE it if the arrow releases after.
-        /// 0 = legacy MoveSpeed-proxy AttackSpeed. Set by PresentationSpawnSystem.
-        /// </summary>
-        public float AttackCycleSeconds = 0f;
-
         private Animator _animator;
         private EntityManager _em;
         private bool _valid;
@@ -69,15 +58,11 @@ namespace TheWaningBorder.Rendering
         private static readonly int IsHealingHash = Animator.StringToHash("IsHealing");
         private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
         private static readonly int AttackSpeedHash = Animator.StringToHash("AttackSpeed");
-        private static readonly int DrawBowHash = Animator.StringToHash("DrawBow");
 
         // Track which parameters exist on this animator
         private bool _hasIsMoving, _hasIsAttacking, _hasIsWorking;
         private bool _hasIsBuilding, _hasIsMining;
-        private bool _hasIsHealing, _hasIsDead, _hasAttackSpeed, _hasDrawBow;
-
-        // Phase-locked draw cue: armed once per shot so DrawBow fires exactly once.
-        private bool _drawArmed;
+        private bool _hasIsHealing, _hasIsDead, _hasAttackSpeed;
 
         // Natural attack clip length (seconds); 0 = no attack clip found.
         private float _attackClipLength;
@@ -103,9 +88,9 @@ namespace TheWaningBorder.Rendering
         /// tunable since 2026-10-15). The booleans feed animator TRANSITIONS,
         /// which blend over longer than the on-screen interval anyway, so it
         /// is visually identical to per-frame. Off-screen units poll slower
-        /// and are re-polled the frame they come into view. The bow draw cue
-        /// is exempt: it is phase-locked to the arrow spawn and runs per-frame
-        /// in <see cref="UpdateDrawCue"/>.</summary>
+        /// and are re-polled the frame they come into view. A shot is exempt:
+        /// it is timed to the tick that makes the arrow and looked after every
+        /// frame in <see cref="UpdateShot"/>.</summary>
         private float _nextPoll;
 
         // ── Render-side state (2026-10-15, 3,000-unit pass) ──────────────
@@ -201,8 +186,8 @@ namespace TheWaningBorder.Rendering
                 else if (hash == IsHealingHash) _hasIsHealing = true;
                 else if (hash == IsDeadHash) _hasIsDead = true;
                 else if (hash == AttackSpeedHash) _hasAttackSpeed = true;
-                else if (hash == DrawBowHash) _hasDrawBow = true;
             }
+            if (TryGetComponent<UnitShotClip>(out var shotClip)) _shotRelease = shotClip.releaseSeconds;
 
             _valid = true;
             FinishStart();
@@ -223,6 +208,7 @@ namespace TheWaningBorder.Rendering
             ReadClips();
             _vMoving = _vAttacking = _vWorking = _vBuilding = _vMining = _vHealing = -1;
             _vAttackSpeed = float.NaN;
+            _shotStage = ShotStage.Waiting;
         }
 
         void ReadClips()
@@ -333,18 +319,16 @@ namespace TheWaningBorder.Rendering
             if (LinkedEntity == Entity.Null || !_em.Exists(LinkedEntity)) { ExitLod(); return; }
             if (_deathTriggered) { ExitLod(); return; }
 
-            // Phase-locked bow cue stays PER-FRAME — its whole purpose is to
-            // land the visible release on the exact arrow-spawn tick, and a
-            // 10 Hz poll would jitter it by up to 100 ms.
-            if (_hasDrawBow && AttackCycleSeconds > 0f)
-                UpdateDrawCue();
-
             // On-screen test against the last polled position: pure math on
             // the once-per-frame frustum planes, no native call.
             var cfg = f.Cfg;
             bool visible = ProceduralRigCulling.Visible(_lastPos, f.VisibilityPad);
             bool becameVisible = visible && !_wasVisible;
             _wasVisible = visible;
+
+            // PER FRAME: the string must let go on the tick that makes the arrow,
+            // and a 10 Hz poll would be up to 100 ms off.
+            if (visible && _shotRelease > 0f) UpdateShot();
 
             if (cfg != null && cfg.lodEnabled) StepLod(cfg, visible, in f);
 
@@ -547,28 +531,24 @@ namespace TheWaningBorder.Rendering
             }
 
             // ── Attack speed ──
-            // Phase-locked units (AttackCycleSeconds > 0) play their draw→shoot
-            // at NATURAL speed — the timing comes from WHEN the draw is cued, not
-            // from stretching the clips — so AttackSpeed stays 1. Units with an
+            // (A shooter with a UnitShotClip has no such parameter: its shot plays at
+            // its own pace, timed by when it is started.) Units with an
             // AttackCooldown scale the Attack state so one clip cycle spans one
             // cooldown tick — swings land at the actual attack rate. Units with
             // neither keep the legacy MoveSpeed proxy.
             if (_hasAttackSpeed)
             {
                 float speed = 1f;
-                if (!(AttackCycleSeconds > 0f))
+                if (_attackClipLength > 0f && _em.HasComponent<AttackCooldown>(LinkedEntity))
                 {
-                    if (_attackClipLength > 0f && _em.HasComponent<AttackCooldown>(LinkedEntity))
-                    {
-                        var cd = _em.GetComponentData<AttackCooldown>(LinkedEntity);
-                        if (cd.Cooldown > 0.01f)
-                            speed = Mathf.Clamp(_attackClipLength / SwingWindow(cd.Cooldown), 0.25f, 4f);
-                    }
-                    else if (_em.HasComponent<MoveSpeed>(LinkedEntity))
-                    {
-                        var ms = _em.GetComponentData<MoveSpeed>(LinkedEntity);
-                        speed = Mathf.Max(ms.Value / 4f, 0.5f); // Normalize around base speed 4
-                    }
+                    var cd = _em.GetComponentData<AttackCooldown>(LinkedEntity);
+                    if (cd.Cooldown > 0.01f)
+                        speed = Mathf.Clamp(_attackClipLength / SwingWindow(cd.Cooldown), 0.25f, 4f);
+                }
+                else if (_em.HasComponent<MoveSpeed>(LinkedEntity))
+                {
+                    var ms = _em.GetComponentData<MoveSpeed>(LinkedEntity);
+                    speed = Mathf.Max(ms.Value / 4f, 0.5f); // Normalize around base speed 4
                 }
                 if (!(speed == _vAttackSpeed))
                 {
@@ -639,40 +619,82 @@ namespace TheWaningBorder.Rendering
             }
         }
 
-        // ── Draw cue (phase-locked to the reload) ──
-        // Fire the draw→shoot ONCE per shot, cued AttackCycleSeconds before
-        // the reload completes, so the bow's release lands on the actual
-        // arrow spawn instead of a free-running loop drifting out of sync.
-        // CooldownTimer counts down to the next shot (interval =
-        // max(aim, cooldown); see RangedCombatSystem); it jumps back to the
-        // full cooldown right after firing, which re-arms the cue.
-        // Called per-frame from LateUpdate, deliberately outside the poll
-        // throttle — see _nextPoll.
-        private void UpdateDrawCue()
+        // ── The shot (2026-12-25) ─────────────────────────────────────────
+        // A shooter whose prefab carries UnitShotClip plays its Attack clip once
+        // per shot, started so that the moment its string lets go falls on the
+        // tick the simulation makes the arrow. The wait for that tick is the
+        // reload clock or what is left of the aim, whichever is longer (see
+        // RangedCombatSystem). Cued late (he came into view, or a target died
+        // while he was reloading), the clip starts that much further in.
+        // "Hold" is the drawn bow, kept drawn while a Charged Shot winds up.
+
+        private enum ShotStage : byte { Waiting, Held, Loosing }
+
+        private static readonly int IdleState = Animator.StringToHash("Idle");
+        private static readonly int AttackState = Animator.StringToHash("Attack");
+        private static readonly int HoldState = Animator.StringToHash("Hold");
+
+        /// <summary>How long a target may be missing before he lowers the bow:
+        /// a new one is often found on the next tick.</summary>
+        private const float ShotLostSeconds = 0.15f;
+
+        private float _shotRelease;      // seconds into the Attack clip; 0 = no shot of its own
+        private ShotStage _shotStage;
+        private float _shotDue, _shotSeen, _shotClock = float.MaxValue;
+
+        private void UpdateShot()
         {
-            if (_hasDrawBow && AttackCycleSeconds > 0f
-                && _em.HasComponent<ArcherState>(LinkedEntity))
+            if (!_em.HasComponent<ArcherState>(LinkedEntity)) return;
+            var archer = _em.GetComponentData<ArcherState>(LinkedEntity);
+            // The reload clock jumping back up IS the shot (or the moment a
+            // Charged Shot is held back).
+            bool loosed = archer.CooldownTimer > _shotClock + 0.01f;
+            _shotClock = archer.CooldownTimer;
+
+            float now = Time.time;
+            // The simulation aims only at a target in reach, standing still.
+            bool aiming = archer.AimTimer > 0f && _em.HasComponent<Target>(LinkedEntity)
+                && _em.GetComponentData<Target>(LinkedEntity).Value != Entity.Null;
+            if (aiming) _shotSeen = now;
+            bool lost = now - _shotSeen > ShotLostSeconds;
+            float wait = Mathf.Max(0f, Mathf.Max(archer.CooldownTimer, archer.AimTimeRequired - archer.AimTimer));
+
+            switch (_shotStage)
             {
-                float cd = _em.GetComponentData<ArcherState>(LinkedEntity).CooldownTimer;
-                if (cd > AttackCycleSeconds)
-                {
-                    _drawArmed = false; // reloaded — arm for the next shot
-                }
-                else if (!_drawArmed && cd > 0f)
-                {
-                    // Only draw while actually engaged and standing still (a
-                    // moving/chasing/retreating archer isn't about to loose).
-                    bool hasTarget = _em.HasComponent<Target>(LinkedEntity)
-                        && _em.GetComponentData<Target>(LinkedEntity).Value != Entity.Null;
-                    bool moving = _em.HasComponent<DesiredDestination>(LinkedEntity)
-                        && _em.GetComponentData<DesiredDestination>(LinkedEntity).Has == 1;
-                    if (hasTarget && !moving)
-                    {
-                        _animator.SetTrigger(DrawBowHash);
-                        _drawArmed = true;
-                    }
-                }
+                case ShotStage.Waiting:
+                    if (!aiming || wait > _shotRelease) return;
+                    if (HeldBack()) Play(HoldState, 0.18f, 0f, ShotStage.Held);
+                    else Loose(wait, 0.08f, now);
+                    return;
+
+                case ShotStage.Held:
+                    if (lost) Play(IdleState, 0.2f, 0f, ShotStage.Waiting);
+                    else if (aiming && wait <= 0.05f && !HeldBack()) Loose(wait, 0.04f, now);
+                    return;
+
+                case ShotStage.Loosing:
+                    if (loosed || now > _shotDue + 0.25f) _shotStage = ShotStage.Waiting;       // the clip plays on: he fetches the next arrow
+                    else if (lost && now < _shotDue) Play(IdleState, 0.2f, 0f, ShotStage.Waiting);
+                    return;
             }
+        }
+
+        /// <summary>A Charged Shot is due: this shot will not leave when its time comes, but wind up.</summary>
+        private bool HeldBack() => TheWaningBorder.Abilities.ArcherySkills.HoldsNext(_em, LinkedEntity);
+
+        private void Loose(float wait, float blend, float now)
+        {
+            _shotDue = now + wait;
+            Play(AttackState, blend, Mathf.Max(0f, _shotRelease - wait), ShotStage.Loosing);
+        }
+
+        private void Play(int state, float blend, float at, ShotStage stage)
+        {
+            // He stands: do not wait for the next poll to say so.
+            if (_hasIsMoving) SetBoolCached(IsMovingHash, false, ref _vMoving);
+            SetAnimRate(1f);
+            _animator.CrossFadeInFixedTime(state, blend, 0, at);
+            _shotStage = stage;
         }
     }
 

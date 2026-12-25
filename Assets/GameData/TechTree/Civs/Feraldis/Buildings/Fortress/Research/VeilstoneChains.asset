@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Veilstone Chains
   role: Economy
   effect: 
-  desc: "Slaves work a further 10% harder: crewed extractors earn more and the Great Forge runs faster."
+  desc: "Slaves work a further 10% harder: Mines and Labor Camps earn more."
   researchAt: Fortress
   minBuildingLevel: 2
   researchTime: 60

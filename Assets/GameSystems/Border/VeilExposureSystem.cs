@@ -94,6 +94,8 @@ namespace TheWaningBorder.Border
                 // a living node.
                 bool field = CurseGroundSystem.Ready;
                 if (field && !CurseGroundSystem.IsCursed(p.x, p.z)) return 0;
+                // Cursed ground does not reach up to the bridge that passes over it.
+                if (TheWaningBorder.Navigation.NavGridQuery.OnOverpass(p)) return 0;
                 byte floor = field ? VeilField.CrustThreshold : (byte)0;
                 if (!Nodes.IsCreated || Nodes.Length == 0 || Radius <= 0f) return floor;
                 float best = float.MaxValue;
@@ -242,10 +244,12 @@ namespace TheWaningBorder.Border
             // unit's iteration writes. Result-identical.
             var veilTagLookup = GetComponentLookup<VeilDebuffTag>(true);
             var exposureLookup = GetComponentLookup<ExposureState>(true);
+            var sparedLookup = GetComponentLookup<CurseSpared>(true);
             var idle = new NativeArray<bool>(ents.Length, Allocator.Temp);
             for (int i = 0; i < ents.Length; i++)
             {
                 if (facs[i].Value == Faction.Border || hps[i].Value <= 0) continue;
+                if (sparedLookup.HasComponent(ents[i])) { idle[i] = true; continue; }   // Feraldis slaves
                 if (field.SaturationAt(xfs[i].Position) >= VeilField.CrustThreshold) continue;
                 if (TransientState.Active(ref veilTagLookup, ents[i])) continue;
                 if (exposureLookup.HasComponent(ents[i]) && exposureLookup[ents[i]].Seconds != 0f) continue;
@@ -377,6 +381,7 @@ namespace TheWaningBorder.Border
                 // always fails, the tag tests are EntityManager calls.
                 if (field.SaturationAt(xfs[i].Position) < VeilField.DeepThreshold) continue;
                 if (em.HasComponent<SmallNodeTag>(ents[i])) continue; // starves, never crumbles
+                if (em.HasComponent<CurseSpared>(ents[i])) continue;  // a Feraldis Veilstone Mine
                 // The curse's own structures are HOME in the crust — wells
                 // (BorderMainNode carries BuildingTag + BorderTag) sit at the
                 // centre of their deep seed discs and were crumbling to death

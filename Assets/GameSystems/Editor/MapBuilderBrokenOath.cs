@@ -14,6 +14,10 @@
 // MapBuilderFromLayout builds the scene with the settings in
 // LayoutMapStandardSpec. Cliffs block by slope; mountains and forest carry
 // NoWalk paint; the WaterPlane's wadeDepth lets armies wade the fords.
+//
+// THE LOOK (2026-12-25) is TerrainWinterPass's, which runs at the end of every
+// build: pines under heavy snow. What is painted and planted here is what that
+// pass starts from (NoWalk above all), and what shows if it fails.
 
 using UnityEditor;
 using UnityEngine;
@@ -23,7 +27,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
     public static class MapBuilderBrokenOath
     {
         private static readonly LayoutMapSpec Spec =
-            LayoutMapStandardSpec.Make("Broken Oath", "BrokenOath", "tools/maps/broken_oath", 0xB205, 90000);
+            LayoutMapStandardSpec.Make("Broken Oath", "BrokenOath", "tools/maps/broken_oath", 0xB205, 90000,
+                dress: TerrainWinterPass.Run, bake: TerrainWinterPass.BakeLobby);
 
         [MenuItem("Waning Border/Maps/Build Broken Oath (768x448m, 5 players, 3v2)")]
         public static void Build()

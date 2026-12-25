@@ -15,7 +15,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
     public static class LayoutMapStandardSpec
     {
         public static LayoutMapSpec Make(string mapName, string sceneName, string layoutFolder, int floraSeed,
-            int treeAttempts, string displayName = null, string folderOverride = null, int fringePercent = 18)
+            int treeAttempts, string displayName = null, string folderOverride = null, int fringePercent = 18,
+            System.Action dress = null, System.Action bake = null)
         {
             string folder = folderOverride ?? $"Assets/GameData/Scenes/Maps/{mapName}";
             return new LayoutMapSpec
@@ -74,6 +75,9 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                     mat.CopyPropertiesFromMaterial(river);
                     mat.shaderKeywords = river.shaderKeywords;
                 },
+                // A map with a look of its own (Trine Hollow v2); null = its biome.
+                Dress = dress,
+                Bake = bake,
             };
         }
     }

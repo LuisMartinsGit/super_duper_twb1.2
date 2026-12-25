@@ -94,6 +94,10 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                 mat.CopyPropertiesFromMaterial(river);
                 mat.shaderKeywords = river.shaderKeywords;
             },
+            // The savannah (2026-12-23): textures, tall grass, rocks for trees.
+            // Part of the spec, so Build + Bake wears it too (it used to skip
+            // the dress and bake the bare green map).
+            Dress = TerrainSavannahPass.Run,
         };
 
         [MenuItem("Waning Border/Maps/Build Yiel Lymwerra (384x192m, 2 players)")]
@@ -107,8 +111,6 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                     "Build", "Cancel"))
                 return;
             MapBuilderFromLayout.Build(Spec);
-            // The arid-coast look: textures, detail layers, rocks for trees.
-            TerrainDetailLayersPass.Run();
         }
 
         [MenuItem("Waning Border/Maps/Build + Bake Yiel Lymwerra")]

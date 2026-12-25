@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Barracks
   displayName: Barracks
-  role: "Trains infantry; becomes the Garrison at age-up"
-  description: "Trains the Militia in Age 0. At age-up it becomes your culture's infantry hall, whose levels unlock stronger infantry, and it researches the infantry upgrades."
+  role: Trains infantry; becomes the Garrison at age-up
+  description: Trains the Militia in Age 0. At age-up it becomes your culture's infantry
+    hall, whose levels unlock stronger infantry, and it researches the infantry upgrades.
   hp: 1600
   armorType: structure_human
   defense:
@@ -31,10 +32,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -44,9 +59,6 @@ MonoBehaviour:
   - Alanthor_Spearman
   - Alanthor_Swordsman
   - Feraldis_Spearman
-  - Feraldis_Bloodletter
-  - Feraldis_Suicidal
-  - Feraldis_Berserker
   - Runai_DuneGuard
   - Runai_RoadWarden
   - Runai_Sandstrider
@@ -70,6 +82,7 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels:
   - level: 0
     variantName: Barracks
@@ -89,7 +102,7 @@ MonoBehaviour:
       siegeShotDamage: 0
     lineOfSight: 0
   unitUpgrades: []
-  prefab: {fileID: 5005883965838966086, guid: d63a69c703f32a344b94691911451f0b, type: 3}
+  prefab: {fileID: 8130595759924818331, guid: 07869d0e4c4607444ab4948fc8203250, type: 3}
   culturePrefabs: []
   presentationId: 510
   prefabPath: 

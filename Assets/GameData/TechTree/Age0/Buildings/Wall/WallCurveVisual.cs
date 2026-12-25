@@ -19,6 +19,9 @@
 // The cells build one at a time (AlanthorWall.ChainConstruction), so the
 // wall goes up piece by piece; a finished cell joins the bake and its site
 // goes. Art without groups rises as a whole instead.
+//
+// PAINTED art (Art_Direction.md § 6.8) is not baked at all: this only says
+// where the line and the cells are, and PaintedWallRun draws every cell.
 
 using System.Collections.Generic;
 using Unity.Entities;
@@ -92,6 +95,7 @@ namespace TheWaningBorder.Rendering
         byte _builtTier;
         MaterialPropertyBlock _mpb;
         WallModuleArt _art;
+        PaintedWallRun _painted;        // the sections of painted art, null for any other
         bool _builtFromArt;
         Color _tintedFor = Color.clear;
 
@@ -136,6 +140,13 @@ namespace TheWaningBorder.Rendering
         void ApplyMaterials()
         {
             _art = WallModuleArt.For(_tier, _culture);
+            if (_art != null && _art.Painted != null)
+            {
+                _renderer.sharedMaterials = System.Array.Empty<Material>();
+                _tintedFor = OwnerColor();
+                if (_painted != null) _painted.Own(_tintedFor);
+                return;
+            }
             if (_art != null)
             {
                 _renderer.sharedMaterials = _art.Materials.ToArray();
@@ -306,6 +317,16 @@ namespace TheWaningBorder.Rendering
             if (_art != null && !_builtFromArt) { ApplyMaterials(); _builtFromArt = true; }
 
             if (_art == null) { ReportMissing(); _filter.sharedMesh = null; return; }
+            if (_art.Painted != null)
+            {
+                _filter.sharedMesh = null;
+                if (_painted == null) _painted = PaintedWallRun.Below(transform, Segment, _art.Painted);
+                _painted.Lay(_em, _curve, _cum, TheWaningBorder.Entities.AlanthorWall.HubInsetMetres, _cells, _arcs, _openHalf, OwnerColor());
+                _builtSiteCount = 0;
+                foreach (var cell in _cells) if (IsSite(cell)) _builtSiteCount++;
+                return;
+            }
+            if (_painted != null) { Destroy(_painted.gameObject); _painted = null; }
             // Full height: a cell still being built is left out of the bake
             // (OpenHalfOf) and drawn by its own site.
             _mesh = WallArtMesh.Build(_art, _curve, TheWaningBorder.Entities.AlanthorWall.HubInsetMetres,
@@ -332,6 +353,12 @@ namespace TheWaningBorder.Rendering
         /// </summary>
         GameObject SnapshotForWave()
         {
+            if (_painted != null)
+            {
+                var sections = _painted.Leave(name + "_LevelUpOld");
+                _painted = null;
+                return sections;
+            }
             if (_mesh == null || _mesh.vertexCount == 0 || _renderer == null) return null;
             var go = new GameObject(name + "_LevelUpOld");
             go.transform.SetPositionAndRotation(transform.position, transform.rotation);

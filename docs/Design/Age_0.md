@@ -310,7 +310,7 @@ engine ([Age_1_Feraldis.md § Walls](Age_1_Feraldis.md)).
 | HP | hub and module HP on their SOs; never scaled for Alanthor / Runai (their palisade has no levels). **Feraldis**: scaled once by the Wooden Wall level SO at age-up (above) |
 | Footprint | the hub's footprint is its SO's, **not grid-snapped** (the wall hubs are the buildings exempt from the build grid, [Build_Grid.md § 5](Build_Grid.md)). The curtain is freeform and **thin** |
 | Walkable | **no.** A fence has no wall-walk; only the stone wall has a deck. A right-click on a palisade with soldiers is an ordinary move to its foot (2026-10-20: the battlements of [Age_1_Alanthor.md § The stone wall](Age_1_Alanthor.md) are stone-only) |
-| Look | authored timber art — `Wall_segment.fbx` / `Wall_hub.fbx` in `Age0/Buildings/Wall/`, the palisade slot (0) of `WallModuleArt.asset` |
+| Look | painted since 2026-12-25 ([Art_Direction.md § 6.8](Art_Direction.md)): every cell of the fence is a section of its own that follows the line and the ground, is built, breaks and falls by itself. The palisade slot (0) of `WallModuleArt.asset`; the Feraldis Wooden Wall keeps its own set |
 | Conversions | **Gate and Hub only.** No tower and no mounted engine. No placeholder cards. **Feraldis Wooden Wall: Gate, wall Tower and Hub** — still no mounted engine |
 | Joins | **palisade to palisade only.** A palisade never snaps to, auto-connects with, or is branched from a stone wall, and the reverse — they are different buildings |
 | Placement | drawn, exactly as [Age_1_Alanthor.md § Drawing walls](Age_1_Alanthor.md) describes |
@@ -762,4 +762,30 @@ its name.
 (`Alanthor_Worker`, `Alanthor_Scout`, `Alanthor_Litharch`); the Age 0 units
 wear a ragged peasant look of the Militia's kind (`CivilianKit.cs`).
 
-Mixed from the three kits (CivilianKit.cs), one look each. Worker: smith apron, kimono sleeves in the player colour, a hammer in the hand his clips swing. Scout: hooded, straw cape, staff, and a paper lantern that glows, lights the ground and hangs from the hand. Litharch: the healing and cleansing priest - white and gold vestments, mitre, a staff with a pale-gold glowing crystal.
+The Worker and the Litharch are mixed from the three kits (CivilianKit.cs), one look each. Worker: smith apron, kimono sleeves in the player colour, a hammer in the hand his clips swing. Litharch: the healing and cleansing priest - white and gold vestments, mitre, a staff with a pale-gold glowing crystal.
+
+### The Scout (2026-12-24)
+
+He has a model of his own, not mixed from the kits: one man in two dresses, built into
+both Scout prefabs by `ScoutModelAuthor.cs` (decision 128).
+
+| | Age 0 | Alanthor |
+|---|---|---|
+| Dress | a ragged smock, patched trousers | an adventurer's long coat |
+| Light he carries | a torch | a golden lamp with a blue crystal inside |
+| Armed Scouts | not shown | a sword in his left hand |
+| Scouting Celestarii | not shown | a great telescope strapped to his back |
+
+- **His coat is the player's colour**, and so is the smock of Age 0. The scarf is saffron
+  for every player: it is how a Scout is told from everyone else.
+- **The scarf only flows when he runs.** It hangs in every other clip, and a new clip must
+  keep to that. It is part of the clips, not a simulation.
+- **The sword arm has clips of its own.** `SwordIdle` and `SwordRun` are the plain clips with only
+  that arm changed, held on the Animator's "Sword arm" layer. `ScoutVisual` brings the layer in when
+  Armed Scouts is researched. Until then the arm hangs and swings empty, and he never strikes.
+- **His hair is tied back.** The tail follows the scarf's rule: it swings in the run and hangs in every
+  other clip. It has two bones of its own and settles on the scarf's Animator layer.
+- **The coat and the smock are cut to fit.** The developer did not like the loose folds of the first
+  version (2026-12-24). Cloth folds only where it bends: under the arms, inside the elbows and
+  above the belt.
+- The light goes out when he falls, and at age-up the torch dies down as the lamp brightens.

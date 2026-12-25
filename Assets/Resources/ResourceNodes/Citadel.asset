@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbfea7584ca84534c8ab62a8f18e0fef, type: 3}
+  m_Name: Citadel
+  m_EditorClassIdentifier: 
+  supplies:
+  - {fileID: 6865259847048510250, guid: 555e7163ab628e7df8c6e49911da6e9b, type: 3}
+  - {fileID: -1208041451009452873, guid: 555e7163ab628e7df8c6e49911da6e9b, type: 3}
+  - {fileID: -1591509379216693991, guid: 555e7163ab628e7df8c6e49911da6e9b, type: 3}
+  - {fileID: 7154229743854584672, guid: 555e7163ab628e7df8c6e49911da6e9b, type: 3}
+  iron:
+  - {fileID: -5245763950714925251, guid: b5c9f4afe276783e70a390a9b6833ee4, type: 3}
+  - {fileID: -5326430287142550924, guid: b5c9f4afe276783e70a390a9b6833ee4, type: 3}
+  - {fileID: 2951075751442056842, guid: b5c9f4afe276783e70a390a9b6833ee4, type: 3}
+  - {fileID: 5770437952364874540, guid: b5c9f4afe276783e70a390a9b6833ee4, type: 3}
+  veilstone:
+  - {fileID: 4250318906037660838, guid: 21f3a55b0ef68d2d1eb12b4699b1724b, type: 3}
+  - {fileID: 1618940525909195598, guid: 21f3a55b0ef68d2d1eb12b4699b1724b, type: 3}
+  - {fileID: -1839737084143758113, guid: 21f3a55b0ef68d2d1eb12b4699b1724b, type: 3}
+  - {fileID: -3641723336514156895, guid: 21f3a55b0ef68d2d1eb12b4699b1724b, type: 3}
+  suppliesMaterial: {fileID: 2100000, guid: 1483301c36f26bc4abe2a4d8616e2556, type: 2}
+  ironMaterial: {fileID: 2100000, guid: b672e07151ed7b746ba04461599ef564, type: 2}
+  veilstoneMaterial: {fileID: 2100000, guid: b061b535a07f6654ebe7efb950e9401c, type: 2}
+  bedMaterial: {fileID: 2100000, guid: b7ed0ee1cdf5a744b8bf8d12031a7025, type: 2}

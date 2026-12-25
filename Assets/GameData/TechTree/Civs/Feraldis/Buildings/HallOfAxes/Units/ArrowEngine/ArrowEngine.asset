@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6fc2bbfed21e12438424e2ff0b5dd06, type: 3}
+  m_Name: ArrowEngine
+  m_EditorClassIdentifier: 
+  id: Feraldis_ArrowEngine
+  displayName: Arrow Engine
+  unitClass: human_ranged
+  description: A carriage of self-drawing bows that shoots at ten enemies at once.
+    Weak up close.
+  hp: 900
+  speed: 3.4
+  trainingTime: 0
+  damage: 12
+  damageType: ranged
+  armorType: infantry_heavy
+  defense:
+    melee: 2
+    ranged: 4
+    siege: 2
+    magic: 1
+  attackCooldown: 2
+  attackRange: 16
+  minAttackRange: 0
+  lineOfSight: 26
+  aimTime: 0.3
+  radius: 1.4
+  trajectory: low
+  projectileSpeed: 32
+  cost:
+    Supplies: 200
+    Iron: 300
+    Veilstone: 120
+  populationCost: 0
+  minBuildingLevel: 1
+  buildSpeed: 0
+  repairSpeed: 0
+  gatheringSpeed: 0
+  healsPerSecond: 0
+  healRange: 0
+  siegeRange: 0
+  siegeCooldown: 0
+  aoeRadius: 0
+  tags:
+  - Infantry
+  - Heavy
+  bonusVsTags: []
+  torchDamage: 0
+  preferTargets: []
+  abilities: []
+  prefab: {fileID: 4615859036393302078, guid: 5c61bac3e93cc2c4c93ee8c2a18d394a, type: 3}
+  presentationId: 461
+  animatorController: {fileID: 0}

@@ -37,11 +37,15 @@ namespace TheWaningBorder.Feraldis
         /// <summary>Metres from a building's edge at which a walking errand is done.</summary>
         public float errandReach;
 
-        // ── slave cap (§3.2) ─────────────────────────────────────────────
-        /// <summary>Slaves the Fortress itself allows, before any Slave Pens.</summary>
-        public int slaveCapFortress;
-        /// <summary>Extra slaves every Slave Pen allows once Pen Expansion is researched.</summary>
-        public int penExpansionBonus;
+        // ── population and slaves (amendment 2026-12-20) ─────────────────
+        /// <summary>The population a Feraldis faction can never exceed, whatever it builds.</summary>
+        public int populationCap;
+        /// <summary>Seconds a finished Hut takes to produce one free slave.</summary>
+        public float hutSlaveSeconds;
+        /// <summary>Chance a minute that a slave crewing an extractor is worked to death (0..1).</summary>
+        public float crewDeathChancePerMinute;
+        /// <summary>Blood (0..1) a slave worked to death leaves.</summary>
+        public float crewDeathBlood;
 
         // ── raiding (§3.4-3.5) ───────────────────────────────────────────
         /// <summary>Share of a razed enemy building's price (incl. bought levels) paid to the razer. Seeded 0.25.</summary>
@@ -66,25 +70,13 @@ namespace TheWaningBorder.Feraldis
 
         // ── religion: drawing blood (§5, Religion.md §7) ─────────────────
         /// <summary>Religion pts per resource unit of a sacrificed unit's cost (all four resources summed).
-        /// Altar AND field sacrifice; no Altar needed.</summary>
+        /// A field sacrifice; no Temple needed.</summary>
         public float sacrificePtsPerCost;
-        /// <summary>Multiplier on a sacrifice's pts when it is made at the Blood Altar or within
-        /// <see cref="altarSacrificeRadius"/> of one of the faction's finished Altars.</summary>
-        public float altarSacrificeMultiplier;
-        /// <summary>Metres from a finished Blood Altar's centre within which a field sacrifice
-        /// counts as made at the Altar.</summary>
-        public float altarSacrificeRadius;
         /// <summary>Religion pts per resource unit of an enemy unit's cost (all four resources
         /// summed) paid to the Feraldis faction that lands the killing blow.</summary>
         public float killPtsPerCost;
         /// <summary>The fewest pts any enemy unit kill pays (a unit that cost nothing, a summon).</summary>
         public int killPtsMin;
-        /// <summary>Radius of the permanent blood pool under the Blood Altar.</summary>
-        public float altarBloodRadius;
-        /// <summary>Blood (0..1 per splat) re-added under the Altar every refresh.</summary>
-        public float altarBloodAmount;
-        /// <summary>Seconds between Altar pool refreshes.</summary>
-        public float altarBloodInterval;
         /// <summary>Blood (0..1) a field-sacrificed slave leaves where it dies.</summary>
         public float fieldSacrificeBlood;
         /// <summary>Splats in the ring a field sacrifice paints around its centre.</summary>

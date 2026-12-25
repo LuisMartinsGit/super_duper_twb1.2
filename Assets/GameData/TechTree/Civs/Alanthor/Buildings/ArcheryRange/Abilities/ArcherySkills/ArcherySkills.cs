@@ -164,6 +164,15 @@ namespace TheWaningBorder.Abilities
             return true;
         }
 
+        /// <summary>Whether <see cref="BeforeShot"/> will hold this shooter's next
+        /// shot back. For the animation: he winds up instead of loosing.</summary>
+        public static bool HoldsNext(EntityManager em, Entity shooter)
+        {
+            if (!em.HasComponent<ChargedShotState>(shooter)) return false;
+            var cs = em.GetComponentData<ChargedShotState>(shooter);
+            return cs.Phase == 0 && !(cs.CooldownRemaining > 0f) && UnitSkills.IsOn(em, shooter, UnitSkillId.ChargedShot);
+        }
+
         static readonly ComponentType[] QT_Victims =
         {
             ComponentType.ReadOnly<UnitTag>(),

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac00798f73eb8bf439ba855efbfa35f8, type: 3}
+  m_Name: Savannah Ash
+  m_EditorClassIdentifier: 
+  supplies:
+    paint: {fileID: 2800000, guid: 8bb78d7bbf98628d3cf0e370d0ce4229, type: 3}
+    arrival: {fileID: 2800000, guid: 09457170addafccc79992679196535dc, type: 3}
+  iron:
+    paint: {fileID: 2800000, guid: 766fd8c1a4f86de455c98e4e49d07f10, type: 3}
+    arrival: {fileID: 2800000, guid: 9bc82aba7ccad191e403a7cc3b978131, type: 3}
+  veilstone:
+    paint: {fileID: 2800000, guid: 6cc8dcc522946ca266b389a126aac06c, type: 3}
+    arrival: {fileID: 2800000, guid: 31df00559b0c62b8aad71913ee9a4add, type: 3}
+  bed:
+    paint: {fileID: 2800000, guid: 918c47f7b64a03ea1de691d411235445, type: 3}
+    arrival: {fileID: 2800000, guid: ab77592f8321d2dc90fbe79af69222dd, type: 3}
+  pile: 0.026
+  bounce: {x: 0.8, y: 0.74, z: 0.72}

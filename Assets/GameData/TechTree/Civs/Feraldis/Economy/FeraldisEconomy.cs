@@ -1,6 +1,6 @@
 // FeraldisEconomy.cs
 // The Feraldis economy's shared rules: who is Feraldis, which buildings take a
-// crew and how much a crew earns, and the slave cap.
+// crew and how much a crew earns, and the one-per-faction units.
 // Canon: docs/Design/Age_1_Feraldis.md §3 (2026-10-12).
 
 using TheWaningBorder.Core;
@@ -19,6 +19,7 @@ namespace TheWaningBorder.Feraldis
             _cfg != null ? _cfg : (_cfg = ComponentConfig.Require<FeraldisEconomyConfig>());
 
         public const string SlaveId = "Feraldis_Slave";
+        public const string ThrallId = "Feraldis_Spearman";
         public const string OverseerId = "Feraldis_Overseer";
 
         /// <summary>True once <paramref name="faction"/> has aged up into Feraldis.</summary>
@@ -80,72 +81,9 @@ namespace TheWaningBorder.Feraldis
         public static readonly string[] ChainsTechs =
             { "Feraldis_IronChains", "Feraldis_VeilstoneChains", "Feraldis_VeilsteelChains" };
 
-        // ── the slave cap (§3.2) ─────────────────────────────────────────
-
-        static readonly ComponentType[] QT_Slaves =
-            { ComponentType.ReadOnly<SlaveTag>(), ComponentType.ReadOnly<FactionTag>() };
-        static CachedEntityQuery QC_Slaves;
-
-        static readonly ComponentType[] QT_Pens =
-            { ComponentType.ReadOnly<HutTag>(), ComponentType.ReadOnly<FactionTag>() };
-        static CachedEntityQuery QC_Pens;
-
         static readonly ComponentType[] QT_Queues =
             { ComponentType.ReadOnly<ProductionQueueItem>(), ComponentType.ReadOnly<FactionTag>() };
         static CachedEntityQuery QC_Queues;
-
-        /// <summary>Slaves a faction may own: the Fortress's own allowance plus every finished Slave Pen's.</summary>
-        public static int SlaveCap(EntityManager em, Faction faction)
-        {
-            var c = Cfg;
-            int cap = c.slaveCapFortress;
-            bool expansion = FactionResearchState.Instance != null
-                && FactionResearchState.Instance.HasResearched(faction, "Feraldis_PenExpansion");
-
-            var q = QC_Pens.Get(em, QT_Pens);
-            using var pens = q.ToEntityArray(Allocator.Temp);
-            using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
-            for (int i = 0; i < pens.Length; i++)
-            {
-                if (facs[i].Value != faction) continue;
-                if (em.HasComponent<UnderConstruction>(pens[i])) continue;
-                int level = em.HasComponent<BuildingUpgradeState>(pens[i])
-                    ? Mathf.Max(1, em.GetComponentData<BuildingUpgradeState>(pens[i]).Level) : 1;
-                var def = BuildingUpgradeConfig.LevelDef(em, faction, "Hut", (byte)level);
-                cap += def != null ? def.populationProvided : 0;
-                if (expansion) cap += c.penExpansionBonus;
-            }
-            return cap;
-        }
-
-        /// <summary>Live slaves plus every slave (or Worker) queued at any of the faction's buildings.</summary>
-        public static int SlaveCount(EntityManager em, Faction faction)
-        {
-            int n = 0;
-            var q = QC_Slaves.Get(em, QT_Slaves);
-            using (var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp))
-                for (int i = 0; i < facs.Length; i++) if (facs[i].Value == faction) n++;
-
-            var qq = QC_Queues.Get(em, QT_Queues);
-            using var ents = qq.ToEntityArray(Allocator.Temp);
-            using var owners = qq.ToComponentDataArray<FactionTag>(Allocator.Temp);
-            for (int i = 0; i < ents.Length; i++)
-            {
-                if (owners[i].Value != faction) continue;
-                var buf = em.GetBuffer<ProductionQueueItem>(ents[i], true);
-                for (int j = 0; j < buf.Length; j++)
-                {
-                    if (buf[j].Kind != ProductionKind.Train) continue;
-                    var id = buf[j].Id;
-                    if (id == SlaveId || id == "Worker") n++;
-                }
-            }
-            return n;
-        }
-
-        /// <summary>True when one more slave would exceed the cap (the training gate).</summary>
-        public static bool SlaveCapReached(EntityManager em, Faction faction)
-            => SlaveCount(em, faction) >= SlaveCap(em, faction);
 
         public const string HarkonId = "Feraldis_HarkonFiend";
 
@@ -155,8 +93,6 @@ namespace TheWaningBorder.Feraldis
         /// </summary>
         public static string TrainRefusal(EntityManager em, Faction faction, string unitId)
         {
-            if (unitId == SlaveId || (unitId == "Worker" && IsFeraldis(em, faction)))
-                return SlaveCapReached(em, faction) ? "Your Slave Pens are full - build more Slave Pens" : null;
             if (unitId == OverseerId && CountLiveOrQueued(em, faction, OverseerId) > 0)
                 return "You already have an Overseer";
             if (unitId == HarkonId && CountLiveOrQueued(em, faction, HarkonId) > 0)

@@ -1,5 +1,9 @@
 // TerrainDetailLayersPass.cs
-// DRESSES Yiel Lymwerra as an arid, rocky coast (docs/Design/Maps/
+// RETIRED 2026-12-23: Yiel Lymwerra is a savannah now (TerrainSavannahPass),
+// and this pass would mix its textures into that look, so its menu item is
+// gone. Kept for reference: TerrainBiomeDress explains its kit by this one.
+//
+// DRESSED Yiel Lymwerra as an arid, rocky coast (docs/Design/Maps/
 // Yiel_Lymwerra.md § The look): chalk cliffs over a sand beach, dry cracked
 // earth on the cliff tops with sparse scrub, and ROCK OUTCROPS where the
 // layout says "forest".
@@ -46,7 +50,6 @@ namespace TheWaningBorder.Core.Maps.EditorTools
         // Layers an earlier version of this pass made; folded back and deleted.
         static readonly string[] Retired = { "Undergrowth", "Wild Grass" };
 
-        [MenuItem("Waning Border/Maps/Yiel Lymwerra: Dress Terrain (arid coast)")]
         public static void Run()
         {
             var report = new System.Text.StringBuilder();

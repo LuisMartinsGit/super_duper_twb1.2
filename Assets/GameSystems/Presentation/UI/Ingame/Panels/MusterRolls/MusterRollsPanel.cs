@@ -123,6 +123,7 @@ namespace TheWaningBorder.UI.Ingame
         {
             if (Instance == null || record == null || Cfg == null) return false;
             Instance.Show(record);
+            TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.UiOpen);
             return true;
         }
 

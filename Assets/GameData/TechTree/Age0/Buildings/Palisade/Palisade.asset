@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Palisade
   displayName: Palisade
-  role: "Timber wall every culture can draw from Age 0"
-  description: "Drawn hub to hub; you pay per hub and per 3 m section. Sections can become gates. Only siege engines can break it."
+  role: Timber wall every culture can draw from Age 0
+  description: Drawn hub to hub; you pay per hub and per 3 m section. Sections can
+    become gates. Only siege engines can break it.
   hp: 600
   armorType: structure_human
   defense:
@@ -31,10 +32,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -56,9 +71,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 8393777037838355798, guid: 43b42674a6a620e4c8c9ae8f37eb761e, type: 3}
+  prefab: {fileID: 8828640782917641162, guid: 2099e5a31e1cd774181411314d56c9ae, type: 3}
   culturePrefabs: []
   presentationId: 550
   prefabPath: 

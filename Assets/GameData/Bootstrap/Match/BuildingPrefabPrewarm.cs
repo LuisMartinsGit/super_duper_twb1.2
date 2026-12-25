@@ -117,6 +117,9 @@ namespace TheWaningBorder.Bootstrap
             // URP compiled them inline).
             yield return PrewarmDissolveShaders(lastInstance, cam);
 
+            // The painted buildings' other forms: breaking, going up, fire, smoke.
+            yield return TheWaningBorder.Rendering.PaintedWarmUp.Run(cam, stagePos, PrewarmLayer);
+
             if (lastInstance != null) Object.Destroy(lastInstance);
 
             cam.targetTexture = null;

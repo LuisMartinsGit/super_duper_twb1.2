@@ -9,6 +9,23 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+129. **The Alanthor's Garrison and Archery Range units have models of their own (2026-12-25,
+     developer).** "Take this approach and do the Alanthor garrison and archery range units":
+     the Spearman, the Swordsman, the Archer, the Crossbowman and the Longbowman follow the
+     Ledger and the Scout, with the developer's word on every step. One idea for all five, his
+     pick of four: a big brass arm works the weapon, driven by a crystal tank on the back, and
+     grows with the level. The Archer wears a helmet ("just give him a helmet and call it a
+     day"). Cloth is the player's colour. This replaces the kit mixes of 2026-11-25 on these
+     five; the Militia, the sect units, the heroes and the riders keep theirs. Shooters now
+     draw before the shot, so the string lets go when the arrow appears. Looks only: no number
+     and no rule changes. See [Age_1_Alanthor.md](Age_1_Alanthor.md), The soldiers' look.
+128. **The Scout has a model of his own (2026-12-24, developer).** One man in two dresses. Age 0:
+     "a man in ragged clothing who uses a torch to light his way". Alanthor: "that same man, in
+     an adventurers attire the torch becomes a golden lamp with a blue crystal inside". Armed
+     Scouts shows as a sword in the offhand and Scouting Celestarii as "a large magical
+     telescope strapped to his back", both on the Alanthor Scout only. His coat (the smock in
+     Age 0) is the player's colour; the scarf is saffron for everyone and "only flows when
+     running". Looks only: no number changes. See [Age_0.md](Age_0.md).
 127. **Infantry can bring the Fortress down (2026-11-29, developer).** "Remove the fortress'
      immunity to siege by infantry and archers (with fire arrows)." Amends decision 69 (b): a
      melee blow - the infantry's torches - now lands in full on the one Fortress

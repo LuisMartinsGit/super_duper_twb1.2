@@ -228,6 +228,8 @@ namespace TheWaningBorder.Rendering
                 // A prefab with an authored construction sequence raises its
                 // own dust, group by group — and only where it says so.
                 if (bgo.GetComponent<BuildingConstructionSequence>() != null) continue;
+                // A painted building brings its own dust, smoke and collapse (Art_Direction.md § 6.8).
+                if (PaintedBuilding.Shows(entity, bgo)) continue;
                 if (dust != null && dust.transform.parent == bgo.transform) continue;
                 if (dust != null) Destroy(dust);
                 _constructionDust[entity] = SpawnEffect(cfg.constructionDustPrefab, cfg.constructionDustMaterial,
@@ -285,6 +287,7 @@ namespace TheWaningBorder.Rendering
                 bool want = has ? frac < cfg.damageSmokeStopHealth : frac < cfg.damageSmokeStartHealth;
                 if (!want) continue;
                 if (!EntityViewManager.Instance.TryGetView(e, out var bgo) || bgo == null) continue;
+                if (PaintedBuilding.Shows(e, bgo)) continue;
                 alive.Add(e);
                 if (LastSeenBuildings.IsFrozen(e)) continue;
 
@@ -425,6 +428,7 @@ namespace TheWaningBorder.Rendering
 
                 // Initialize collapse
                 if (!EntityViewManager.Instance.TryGetView(entity, out var go) || go == null) continue;
+                if (PaintedBuilding.Shows(entity, go)) continue;
 
                 var data = new CollapseData();
                 // Read original timer from the component (it's already been ticking in DeathSystem)

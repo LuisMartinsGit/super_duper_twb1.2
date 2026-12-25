@@ -75,13 +75,83 @@ territories sit on the axis between the teams, mirrored north/south.
 
 See the end of this file once the headless runs are in.
 
-## The look (autumn heath, 2026-11-14)
+## The look: pine under heavy snow (2026-12-25)
 
-The Yiel Lymwérra kit with its own biome: olive-rust grass with heather and pale cracked clay (the clay also rings the trees), red sandstone on the escarpment. The textures are the
-stylized pack on the five layers the builder paints, plus three detail layers
-(broad patches, sparse clumps, the bed under water too deep to wade), and a
-`TerrainLook` on the Terrain (anti-tiling, colour drift, cliff side-projection).
-Walkability is not touched: the NoWalk layer is never written. The look is
-DATA in `TerrainBiomeDress.cs` (one `Biome` entry per map, menu
-`Waning Border > Maps > Dress <map>`), and `MapBuilderFromLayout` runs it after
-every rebuild.
+One winter over the whole map, and still two kinds of ground, so that a glance
+says which side of the escarpment one is on. The rules:
+
+- **The low moor lies in wind-carved drifts.** Dead heath sticks out of the
+  thin places, frozen earth shows where the wind has swept. Homes, ramps and
+  the ways between them are trodden.
+- **The Highmarch is deep, crusted snow**, paler than the moor. Its two tarns
+  are frozen: dark green-grey ice, which is walked on like any ground. The ice
+  is never cyan, because cyan means veilstone.
+- **The Oathstone is swept down to its flags**, so the Sanctum's crystal stands
+  on the one dark floor of the map.
+- **"Forest" (`forest.png`) is pines bowed under snow**, on bare needle litter;
+  the mountains carry them too. They stand only on ground nobody can walk on.
+- **Cliffs are split slate**, dark, with snow on every ledge. Along their brinks
+  hang cornices with icicles, and frozen falls under the tarns and on the
+  escarpment. **A cornice ends where a ramp begins**, so the ways up show from
+  afar.
+- **No bare or dead trees**: those mean Blighted ground
+  ([Art_Direction.md](../Art_Direction.md) §6.3).
+
+### How it is dressed
+
+One editor pass, `TerrainWinterPass` (`Waning Border > Maps > Broken Oath:
+Dress Terrain (pine and snow)`, or `… + Bake Lobby`), which every rebuild of
+the map runs. Its design is data, exported from a Blender scene:
+
+| What | Where |
+|---|---|
+| The kit: textures, meshes, materials, tree prefabs, `Winter Brinks.prefab`, `Winter Ground.asset` | `Winter/` in the map folder |
+| The plan: every pine and piece of slate, the snow and ice along the brinks, the heath per cell | `tools/maps/broken_oath/winter/` |
+| The shaders (pine; slate, lying snow and ice) | `Assets/Shaders/Winter/` |
+| The tools it shares with Fiendstone Pass and Trine Hollow v2 | `Assets/GameSystems/Editor/PaintedMapKit.cs` |
+
+- **It never writes the NoWalk layer** and refuses to save if a single NoWalk
+  texel would change, so walkability is what the layout says. Nothing it places
+  carries a collider.
+- **Everything is placed for this layout.** After a change to the terrain in
+  `layout.py` the plan has to be made again.
+- **The ground is a `PaintedGround`** ([Fiendstone_Pass.md](Fiendstone_Pass.md)
+  § How it is dressed): the moor is its first land, the Highmarch its second.
+  This map uses the **eighth cover** (`Land.extra`), which mask B's alpha lays
+  over all others: the flags below, the ice above. A map that uses it has no
+  snow depth and no lava in that channel.
+- **4,032 pines and 2,439 pieces of slate are terrain trees**, so the curse's
+  crystal closes over them. Pines have three levels of detail and slate two:
+  a kit mesh named `<kind> far` or `<kind> farthest` is used from afar, on any
+  painted map.
+- **The brinks are placed meshes** in blocks of 64 m (`Winter Brinks.prefab`,
+  133,000 triangles); the curse climbs them in the shader (keyword `_BRINKS`).
+- **The snow is kept under the glare.** The game blooms what is brighter than
+  about 0.8 and warms its highlights, so the grounds are baked a little darker
+  and bluer than snow is. Raising a cover's `brightness` on `Winter Ground`
+  brings the glare back, and it washes out the units.
+- **What faces away from the sun is lit by the snow**: `Light From The Snow…`
+  on the materials and `bounce` on `Winter Ground`.
+- **Materials are hand-tuned**: the pass writes a material's numbers only when
+  it makes it.
+- **The minimap** is the painted `Broken Oath Minimap.png` (north up,
+  Read/Write on), darker than the snow so that every player's dots show.
+  **The lobby's pictures** (`Broken Oath: Bake Lobby`) are taken with a little
+  over half a match's light, or the territory lines would be lost on the snow
+  (`PaintedMapKit.LobbyLight`).
+
+### Verified (2026-12-25)
+
+- The saved terrain read outside Unity: no height sample changed, the NoWalk
+  layer is the committed one texel for texel, all 272,256 walkable cells are
+  the same.
+- Squads walked up and down all 14 ramps; no step of theirs was on a blocked
+  cell.
+- In a match: the curse closes over pines, slate and cornices; roads, borders
+  and buildings lie on the painted ground; all five player colours read on the
+  snow; the fog of war covers it; no error in the log.
+- The map rebuilt from its layout comes out the same. Fiendstone Pass and
+  Trine Hollow v2, dressed again with the shared tools, are unchanged.
+
+*Before (2026-11-14 to 2026-12-25): an autumn heath of rust grass and red
+sandstone, dressed by `TerrainBiomeDress`. Broken Oath v2 keeps its canyon.*

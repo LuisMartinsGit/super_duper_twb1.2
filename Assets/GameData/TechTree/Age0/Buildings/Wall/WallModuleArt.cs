@@ -74,6 +74,10 @@ namespace TheWaningBorder.Rendering
         /// instantiate a module rather than baking it (a straight segment's
         /// per-cell visual).</summary>
         public GameObject Prefab { get; private set; }
+        /// <summary>A painted piece (Art_Direction.md § 6.8): its curtain is
+        /// not baked, every cell has a section of its own (PaintedWallRun).
+        /// Null for every other art.</summary>
+        public PaintedBuilding Painted { get; private set; }
         /// <summary>Model space -> the sim's module frame. Applied to an
         /// instantiated module so it matches the baked ones exactly.</summary>
         public Matrix4x4 Normalise { get; private set; }
@@ -270,6 +274,9 @@ namespace TheWaningBorder.Rendering
         static WallModuleArt Prepare(GameObject prefab, float fitLength, bool orientAlongZ,
                                      float? explicitScale = null)
         {
+            var painted = prefab.GetComponent<PaintedBuilding>();
+            if (painted != null) return OfPainted(prefab, painted, orientAlongZ);
+
             var filters = prefab.GetComponentsInChildren<MeshFilter>(includeInactive: true);
             if (filters == null || filters.Length == 0) return null;
 
@@ -493,6 +500,26 @@ namespace TheWaningBorder.Rendering
             return art;
         }
 
+        /// <summary>A painted piece is made to the sim's own sizes, on its
+        /// own ground: there is nothing to measure. A gate's front looks out
+        /// to the wall's right as the sections' fronts do (PaintedBend), and
+        /// the view it stands under is turned half round
+        /// (PresentationSpawnSystem.VisualRotation).</summary>
+        static WallModuleArt OfPainted(GameObject prefab, PaintedBuilding painted, bool along)
+        {
+            if (painted.model == null || painted.model.body == null || painted.body == null) return null;
+            float half = painted.model.body.bounds.extents.x - PaintedBuildingMesh.Room;
+            var art = new WallModuleArt
+            {
+                Length = half * 2f, BodyHalfLength = half, Height = painted.model.height, Scale = 1f,
+                Prefab = prefab, Painted = painted,
+                Normalise = along ? Matrix4x4.Rotate(Quaternion.Euler(0f, -90f, 0f)) : Matrix4x4.identity,
+            };
+            art.Materials.Add(painted.body.sharedMaterial);
+            art.Pieces.Add(new Piece(painted.model.body, 0, 0, art.Normalise));
+            return art;
+        }
+
         /// <summary>
         /// Is this part the module's OWNERSHIP marker — the piece that takes
         /// the player's colour?
@@ -572,6 +599,12 @@ namespace TheWaningBorder.Rendering
                 if (rend == null) continue;
                 if (rend is ParticleSystemRenderer || rend is TrailRenderer || rend is LineRenderer) continue;
                 var mats = rend.sharedMaterials;
+                // A painted piece knows itself where its owner's colour goes.
+                if (mats != null && mats.Length > 0 && PaintedBuildingArt.IsPainted(mats[0]))
+                {
+                    PaintedBuildingArt.SetOwner(rend, owner);
+                    continue;
+                }
                 if (mats == null || mats.Length <= 1)
                 {
                     var mat = rend.sharedMaterial;

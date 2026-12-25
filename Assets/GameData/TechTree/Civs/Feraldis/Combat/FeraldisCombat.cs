@@ -90,6 +90,8 @@ namespace TheWaningBorder.Feraldis
             if (em.HasComponent<OverchargeState>(attacker)
                 && em.GetComponentData<OverchargeState>(attacker).Remaining > 0f)
                 m *= Cfg.overchargeDamageMultiplier;
+            // The Bound: bindings, relic and Stiffening (Feraldis_The_Bound.md).
+            if (em.HasComponent<BoundGlow>(attacker)) m *= em.GetComponentData<BoundGlow>(attacker).DamageMult;
             return m;
         }
 
@@ -122,6 +124,7 @@ namespace TheWaningBorder.Feraldis
             if (em.HasComponent<BloodFrenzy>(e) && em.HasComponent<SiegeTag>(e)
                 && Researched(em, e, "Feraldis_BloodBoilers"))
                 m *= c.bloodBoilersSpeedMultiplier;
+            if (em.HasComponent<BoundGlow>(e)) m *= em.GetComponentData<BoundGlow>(e).SpeedMult;
             return m;
         }
 
@@ -130,6 +133,7 @@ namespace TheWaningBorder.Feraldis
         /// <summary>Hamstring: a Feraldis melee hit slows its (unit) target.</summary>
         public static void OnMeleeHit(EntityManager em, EntityCommandBuffer ecb, Entity attacker, Entity target)
         {
+            BoundBindings.OnMeleeHit(em, ecb, attacker, target);
             if (!em.HasComponent<FeraldisUnitTag>(attacker)) return;
             if (target == Entity.Null || !em.Exists(target) || !em.HasComponent<UnitTag>(target)) return;
             if (!Researched(em, attacker, "Feraldis_Hamstring")) return;

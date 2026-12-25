@@ -64,6 +64,15 @@ namespace TheWaningBorder.Rendering
             int spawned = 0;
             while (CombatVfxSignals.TryTake(out var hit))
             {
+                // The sound of the hit (docs/Design/Sound_Effects.md), on its own
+                // limits: every seen hit may sound, drawn or not.
+                var sound = hit.Source == HitSource.Arrow ? TheWaningBorder.Audio.Sfx.ArrowHit
+                          : hit.Source == HitSource.Bolt ? TheWaningBorder.Audio.Sfx.BoltHit
+                          : hit.Charge ? TheWaningBorder.Audio.Sfx.ChargeHit
+                          : TheWaningBorder.Audio.Sfx.MeleeHit;
+                if (TheWaningBorder.Audio.GameSounds.Ready(sound) && VfxSpawn.TryVisibleView(hit.Target, out var struck))
+                    TheWaningBorder.Audio.GameSounds.PlayAt(sound, struck.transform.position, seen: true);
+
                 if (spawned >= cfg.maxHitsPerFrame) continue;          // drain, but cap what we draw
                 if (_nextHit.TryGetValue(hit.Target, out var next) && Time.time < next) continue;
                 GameObject prefab;
@@ -140,7 +149,7 @@ namespace TheWaningBorder.Rendering
                 };
                 if (prefab == null) continue;
                 _loops[key] = VfxSpawn.Spawn(prefab, view.transform, VfxSpawn.Foot(view),
-                                             VfxSpawn.Height(view) * cfg.scalePerMetre, loop: true);
+                                             Mathf.Min(VfxSpawn.Height(view), cfg.buffMaxMetres) * cfg.scalePerMetre, loop: true);
             }
 
             _scratch.Clear();

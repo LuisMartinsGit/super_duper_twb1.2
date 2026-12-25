@@ -449,6 +449,25 @@ namespace TheWaningBorder.Core.Commands.Types
         /// same orders share a number on every peer whatever its starting value.</summary>
         private static int s_convoySeq;
 
+        /// <summary>The leader's start. On a map with overpasses it stands at the
+        /// height of the member nearest to it: its y says which of the two
+        /// levels the formation is on (FormationGroupSystem keeps it there).
+        /// Elsewhere nobody reads y and the plan's own start is used as it is.</summary>
+        private static float3 StartOnLevel(EntityManager em, in FormationPlan plan)
+        {
+            float3 start = plan.StartLeader;
+            if (!NavDeckField.IsLive) return start;
+            float best = float.MaxValue;
+            for (int i = 0; i < plan.Units.Count; i++)
+            {
+                if (!plan.Member[i] || !em.HasComponent<LocalTransform>(plan.Units[i])) continue;
+                float3 p = em.GetComponentData<LocalTransform>(plan.Units[i]).Position;
+                float d = math.distancesq(p.xz, plan.StartLeader.xz);
+                if (d < best) { best = d; start.y = p.y; }
+            }
+            return start;
+        }
+
         private static void CreateGroup(EntityManager em, in FormationPlan plan, FormationShape shape,
             int convoy = 0)
         {
@@ -461,7 +480,7 @@ namespace TheWaningBorder.Core.Commands.Types
                 // destination - see the Procrustes fit in BuildPlan. Starting
                 // here is what turns a corner into a wheel instead of a
                 // 45-degree teleport of every spot in the formation.
-                LeaderPos = plan.StartLeader,
+                LeaderPos = StartOnLevel(em, plan),
                 Destination = plan.Destination,
                 Facing = plan.StartFacing,
                 Radius = plan.Radius,
@@ -1139,6 +1158,8 @@ namespace TheWaningBorder.Core.Commands.Types
             float cell = math.max(0.25f, math.distance(NavGridQuery.CellCenter(c0),
                 NavGridQuery.CellCenter(c0 + new int2(1, 0))));
             int rCells = (int)math.ceil(radius / cell);
+            // Overpasses: the patch stays on the level the order names.
+            if (NavGridQuery.TryFloodLevel(centre, rCells, out var level)) return level;
             var seen = new HashSet<int2> { c0 };
             var queue = new Queue<int2>();
             queue.Enqueue(c0);

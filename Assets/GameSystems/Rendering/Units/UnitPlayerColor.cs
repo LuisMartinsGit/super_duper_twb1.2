@@ -9,9 +9,15 @@
 // Units without the marker keep their authored materials (the rule in
 // PresentationSpawnSystem.ApplyFactionColor). The copies are shared between
 // every unit of a faction, so batching is kept and nothing is made per unit.
+//
+// A unit painted in textures of its own (the Scout, the Alanthor's soldiers) has no
+// atlas colours to find. It names a dye material instead, one for each of its
+// sheets (clothDyes): UnitClothDye or UnitCoatDye.shader prints the player's copy
+// of that sheet from a painted map of what is cloth.
 
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 
 namespace TheWaningBorder.Rendering
 {
@@ -26,6 +32,18 @@ namespace TheWaningBorder.Rendering
         public Material garmentMaterial;
         public Color32[] garmentColors;
         public int garmentTolerance;
+        /// <summary>Authored on the prefab, for a unit with textures of its own: a
+        /// "Hidden/TWB/UnitClothDye" material. It dyes the materials that wear its
+        /// _MainTex, and the two atlas rules do not apply to this unit.</summary>
+        public Material clothDye;
+        /// <summary>The same for a unit with several sheets: a soldier has one per building level.</summary>
+        public Material[] clothDyes;
+
+        /// <summary>Has textures and dyes of its own, and an author of its own.</summary>
+        public bool Painted => clothDye != null || (clothDyes != null && clothDyes.Length > 0);
+
+        /// <summary>Side of a dyed texture. The camera never comes closer than 15 m, where a man is 250 pixels tall.</summary>
+        const int DyedSize = 512;
 
         static readonly string[] AtlasProps = { "_Albedo_Map", "_BaseMap", "_MainTex" };
 
@@ -34,11 +52,13 @@ namespace TheWaningBorder.Rendering
         // and on a prop that merely shares its atlas (the spear shaft).
         static readonly Dictionary<(Material, int, bool), Material> _materials = new();
         static readonly Dictionary<(Texture, int, bool), Texture2D> _atlases = new();
+        static readonly int BaseMap = Shader.PropertyToID("_BaseMap"), EmissionMap = Shader.PropertyToID("_EmissionMap"), Dye = Shader.PropertyToID("_Dye");
 
         /// <summary>Swap the red cloth of every renderer under this unit to <paramref name="color"/>.</summary>
         public void Apply(Color color)
         {
             int key = PackKey(color);
+            bool painted = Painted;
             var renderers = GetComponentsInChildren<Renderer>(true);
             for (int r = 0; r < renderers.Length; r++)
             {
@@ -50,11 +70,65 @@ namespace TheWaningBorder.Rendering
                 {
                     // The garment is worn by the skinned body only.
                     bool worn = rend is SkinnedMeshRenderer && garmentMaterial != null && mats[m] == garmentMaterial;
-                    var swapped = For(mats[m], color, key, worn ? this : null);
+                    var swapped = painted ? Dyed(mats[m], color, key) : For(mats[m], color, key, worn ? this : null);
                     if (swapped != null && swapped != mats[m]) { mats[m] = swapped; changed = true; }
                 }
                 if (changed) rend.sharedMaterials = mats;
             }
+        }
+
+        /// <summary>The dye made for a sheet; null for a sheet with no cloth on it (the weapons').</summary>
+        Material DyeFor(Texture sheet)
+        {
+            if (sheet == null) return null;
+            if (clothDye != null && clothDye.mainTexture == sheet) return clothDye;
+            for (int i = 0; clothDyes != null && i < clothDyes.Length; i++)
+                if (clothDyes[i] != null && clothDyes[i].mainTexture == sheet) return clothDyes[i];
+            return null;
+        }
+
+        /// <summary>The player's copy of a material painted for one of this unit's dyes; null for any other.</summary>
+        Material Dyed(Material src, Color color, int key)
+        {
+            if (src == null || !src.HasProperty(BaseMap)) return null;
+            if (_materials.TryGetValue((src, key, false), out var done) && done != null) return done;
+            var made = DyeFor(src.GetTexture(BaseMap));
+            if (made == null) return null;
+
+            var dye = new Material(made);
+            dye.SetVector(Dye, color);
+            var copy = new Material(src) { name = src.name + "_PlayerColor" };
+            copy.SetTexture(BaseMap, Printed(dye, 0));
+            copy.SetTexture(EmissionMap, Printed(dye, 1));
+            if (Application.isPlaying) Destroy(dye); else DestroyImmediate(dye);
+            _materials[(src, key, false)] = copy;
+            return copy;
+        }
+
+        /// <summary>One pass of the dye shader, in a texture of its own. It never leaves the graphics card.</summary>
+        static Texture2D Printed(Material dye, int pass)
+        {
+            var painted = dye.mainTexture;
+            int size = Mathf.Min(painted.width, DyedSize);
+            var target = new RenderTextureDescriptor(size, size, GraphicsFormat.R8G8B8A8_SRGB, 0) { useMipMap = true, autoGenerateMips = false };
+            var rt = RenderTexture.GetTemporary(target);
+            var active = RenderTexture.active;
+            bool encode = GL.sRGBWrite;
+            GL.sRGBWrite = true;
+            Graphics.Blit(painted, rt, dye, pass);
+            GL.sRGBWrite = encode;
+            RenderTexture.active = active;
+            rt.GenerateMips();
+
+            var copy = new Texture2D(size, size, GraphicsFormat.R8G8B8A8_SRGB, TextureCreationFlags.MipChain)
+            {
+                name = painted.name + (pass == 0 ? "_PlayerColor" : "_PlayerGlow"),
+                wrapMode = painted.wrapMode, filterMode = painted.filterMode, anisoLevel = painted.anisoLevel,
+            };
+            copy.Apply(false, true);
+            Graphics.CopyTexture(rt, copy);
+            RenderTexture.ReleaseTemporary(rt);
+            return copy;
         }
 
         static Material For(Material src, Color color, int key, UnitPlayerColor garment)

@@ -45,6 +45,8 @@ public static class ScenarioCatalog
         ("Wall Drawing (draw walls: drag, bend limit, backtrack)", ScenarioType.WallDrawing),
         ("Garrison / Archery Range Ladder (L1-L3 side by side)", ScenarioType.GarrisonRangeLadder),
         ("Gallop Test (galloping vs control cavalry through swordsmen)", ScenarioType.GallopTest),
+        ("Bound Trial (Feraldis giants: Glow, bindings, blood)", ScenarioType.BoundTrial),
+        ("Great Unit Stand (12 great units + 100 Thralls vs a full Alanthor army)", ScenarioType.GreatUnitStand),
     };
 
     /// <summary>

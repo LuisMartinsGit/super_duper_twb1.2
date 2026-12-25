@@ -85,12 +85,15 @@ public struct RunaiTraderState : IComponentData
 public struct RunaiPopOverride : IComponentData { }
 
 /// <summary>
-/// Tag on faction bank entity indicating Feraldis's 200-pop override.
-/// When present, PopulationSyncSystem sets Max to 200 regardless of housing.
-/// Added by AgeUpSystem on Feraldis culture selection. Per design §5.1,
-/// Houses do not contribute pop for Feraldis — they're raider-spawn buildings.
+/// On a Feraldis faction's bank entity: the population it can never exceed,
+/// from FeraldisEconomy.asset populationCap. Huts fill it like anyone's
+/// Houses (docs/Design/Age_1_Feraldis.md, amendment 2026-12-20).
+/// Added at age-up.
 /// </summary>
-public struct FeraldisPopOverride : IComponentData { }
+public struct FeraldisPopOverride : IComponentData
+{
+    public int Max;
+}
 
 // ==================== Bazaar Wagon (Packed Form) ====================
 

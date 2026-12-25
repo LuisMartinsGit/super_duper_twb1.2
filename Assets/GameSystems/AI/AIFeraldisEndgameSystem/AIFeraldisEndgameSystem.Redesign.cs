@@ -3,7 +3,7 @@
 // slaves staff the extractors and the Forge, the slave cap is kept full (and
 // the Pens grow with it), the Great Forge's bays run the loop, the uniques are
 // trained, Harkon Fiend fights with his abilities, totems run rites when the
-// enemy is near, and spare slaves are sacrificed at the Blood Altar for
+// enemy is near, and spare slaves are sacrificed in the field for
 // religion. Every order goes through CommandRouter with CommandSource.AI.
 // Partial of AIFeraldisEndgameSystem.cs.
 
@@ -120,7 +120,7 @@ namespace TheWaningBorder.AI
                                 && CountLiveSlaves(em, faction) >= 8;
 
             if (saveForForge) { }
-            else if (!FeraldisEconomy.SlaveCapReached(em, faction))
+            else if (TheWaningBorder.Training.TrainingSystem.HasPopulationCapacity(em, faction, 1, 0))
             {
                 if (TechCatalog.TryGetUnit(FeraldisEconomy.SlaveId, out var sd) && sd.cost != null
                     && AIBudget.CanAffordLeavingSavings(em, faction, Cost.Of(sd.cost.Supplies, sd.cost.Iron, sd.cost.Veilstone))
@@ -270,28 +270,19 @@ namespace TheWaningBorder.AI
 
         // ── religion: sacrifice ────────────────────────────────────────────
 
-        /// <summary>With the slave cap full and religion points short, one spare slave goes to the Blood Altar —
-        /// or, with no finished Altar, is sacrificed in the field (both pay points).</summary>
+        /// <summary>At the population cap with religion points short, one spare slave is sacrificed in the field.</summary>
         private static readonly Dictionary<Faction, double> _lastSacrifice = new Dictionary<Faction, double>();
         private const double SacrificeEverySeconds = 120;
 
         private static void SacrificeForReligion(EntityManager em, Faction faction)
         {
-            // Only from a full crew of LIVE slaves: SlaveCapReached counts the
-            // queue too, and sacrificing against it bled the economy dry (the
+            // Only from a full crew of LIVE slaves: counting
+            // the queue too and sacrificing against it bled the economy dry (the
             // 2026-10-12 probe: ten slaves sent to the Altar in five minutes).
-            if (CountLiveSlaves(em, faction) < FeraldisEconomy.SlaveCap(em, faction)) return;
+            if (TheWaningBorder.Training.TrainingSystem.HasPopulationCapacity(em, faction, 1, 0)) return;
             if (FactionReligionPointsHelper.GetBalance(em, faction) >= 3) return;
             double now = UnityEngine.Time.timeAsDouble;
             if (_lastSacrifice.TryGetValue(faction, out double last) && now - last < SacrificeEverySeconds && now >= last) return;
-            // NO ALTAR, NO SOFT LOCK (Religion.md §7, 2026-10-13): a field
-            // sacrifice pays points too, so a faction with no finished Altar
-            // gives one slave to the field instead (same rate limit). At the
-            // Altar the same slave is worth altarSacrificeMultiplier times as
-            // much, so the Altar is preferred whenever it stands.
-            Entity altar = FindOwn<TempleOfRidanTag>(em, faction);
-            bool haveAltar = altar != Entity.Null && !em.HasComponent<UnderConstruction>(altar);
-
             var sq = QC_Slaves.Get(em, QT_Slaves);
             using var slaves = sq.ToEntityArray(Allocator.Temp);
             using var sfac = sq.ToComponentDataArray<FactionTag>(Allocator.Temp);
@@ -303,16 +294,8 @@ namespace TheWaningBorder.AI
                 if (sfac[i].Value != faction) continue;
                 var s = slaves[i];
                 if (em.HasComponent<StaffAssignment>(s) || em.HasComponent<FeraldisErrand>(s) || TransientState.Active<BuildCommand>(em, s)) continue;
-                if (haveAltar)
-                {
-                    CommandRouter.IssueFeraldisOrder(em, s, altar, FeraldisOp.Sacrifice, 0, default, CommandSource.AI);
-                    AILogger.Log(faction, "RELIGION", "a slave sent to the Blood Altar");
-                }
-                else
-                {
-                    CommandRouter.IssueFeraldisOrder(em, s, Entity.Null, FeraldisOp.FieldSacrifice, 0, default, CommandSource.AI);
-                    AILogger.Log(faction, "RELIGION", "a slave sacrificed in the field (no Blood Altar)");
-                }
+                CommandRouter.IssueFeraldisOrder(em, s, Entity.Null, FeraldisOp.FieldSacrifice, 0, default, CommandSource.AI);
+                AILogger.Log(faction, "RELIGION", "a slave sacrificed in the field");
                 _lastSacrifice[faction] = now;
                 return;
             }

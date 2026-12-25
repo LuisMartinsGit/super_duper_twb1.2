@@ -54,7 +54,7 @@ namespace TheWaningBorder.Combat
         }
 
         /// <summary>A unit's own attack reach, to the target's surface:
-        /// melee MeleeRange, ranged its ArcherState.MaxRange.</summary>
+        /// melee MeleeCombatSystem.Reach, ranged its ArcherState.MaxRange.</summary>
         private static float AttackReach(EntityManager em, Entity e)
         {
             if (em.HasComponent<ArcherState>(e))
@@ -62,7 +62,8 @@ namespace TheWaningBorder.Combat
                 var a = em.GetComponentData<ArcherState>(e);
                 return a.MaxRange > 0f ? a.MaxRange : RangedFallbackReach;
             }
-            return MeleeCombatSystem.MeleeRange;
+            bool solid = em.HasComponent<SolidBodyTag>(e);
+            return MeleeCombatSystem.Reach(solid, solid ? em.GetComponentData<Radius>(e).Value : 0f);
         }
 
         /// <summary>RangedCombatSystem.DefaultMaxRange, for an archer whose SO
@@ -528,6 +529,8 @@ namespace TheWaningBorder.Combat
                             if (isMelee && MeleeHeightBlocks(myPos.y, enemyPos.y,
                                     (flags & FlagBuilding) != 0, selfOnRampart))
                                 continue;
+
+                            if (myFaction == Faction.Border && scan.CurseSpared.HasComponent(cand)) continue;
 
                             // Skip stealthed enemies unless within proximity
                             // reveal range (3u) or exposed by a Lorekeeper

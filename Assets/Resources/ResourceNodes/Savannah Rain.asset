@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac00798f73eb8bf439ba855efbfa35f8, type: 3}
+  m_Name: Savannah Rain
+  m_EditorClassIdentifier: 
+  supplies:
+    paint: {fileID: 2800000, guid: 936b5f9b570c5e12da6db88bcd3033bb, type: 3}
+    arrival: {fileID: 2800000, guid: cc3809c397928ada6850097457b1d367, type: 3}
+  iron:
+    paint: {fileID: 2800000, guid: 8b90fc8ac36ff98fcfd204c05760b6f5, type: 3}
+    arrival: {fileID: 2800000, guid: d730db7b3784b37009ed3dbedec5dea5, type: 3}
+  veilstone:
+    paint: {fileID: 2800000, guid: 0de2a33b14e8a2c641b958d4c2c7ff1c, type: 3}
+    arrival: {fileID: 2800000, guid: 18215e7f24c40d4573d5e5d6e48ff23d, type: 3}
+  bed:
+    paint: {fileID: 2800000, guid: cf51e4e76d52da325c987c187fb554ea, type: 3}
+    arrival: {fileID: 2800000, guid: a2463a7de02f6a69094d1cfeddb01b9f, type: 3}
+  pile: 0
+  bounce: {x: 0.62, y: 0.66, z: 0.72}

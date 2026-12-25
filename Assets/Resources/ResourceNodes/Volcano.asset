@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbfea7584ca84534c8ab62a8f18e0fef, type: 3}
+  m_Name: Volcano
+  m_EditorClassIdentifier: 
+  supplies:
+  - {fileID: 3430389249727561424, guid: e8e7d0166502bb8d88de3284b85cc98d, type: 3}
+  - {fileID: -7804455765209065984, guid: e8e7d0166502bb8d88de3284b85cc98d, type: 3}
+  - {fileID: -8271703189669890440, guid: e8e7d0166502bb8d88de3284b85cc98d, type: 3}
+  - {fileID: -1956553440290167547, guid: e8e7d0166502bb8d88de3284b85cc98d, type: 3}
+  iron:
+  - {fileID: -5865089794673383948, guid: 2e6f6a776831c7b25c40c4d910e5d17d, type: 3}
+  - {fileID: 6346690940181614611, guid: 2e6f6a776831c7b25c40c4d910e5d17d, type: 3}
+  - {fileID: -4399810580925098525, guid: 2e6f6a776831c7b25c40c4d910e5d17d, type: 3}
+  - {fileID: -4314747894993495798, guid: 2e6f6a776831c7b25c40c4d910e5d17d, type: 3}
+  veilstone:
+  - {fileID: 3399296652514142025, guid: edc7138d4fd952e3b210e8ba6867925c, type: 3}
+  - {fileID: -3441615500490968242, guid: edc7138d4fd952e3b210e8ba6867925c, type: 3}
+  - {fileID: 4351610410749839741, guid: edc7138d4fd952e3b210e8ba6867925c, type: 3}
+  - {fileID: -991320651915649858, guid: edc7138d4fd952e3b210e8ba6867925c, type: 3}
+  suppliesMaterial: {fileID: 2100000, guid: 62536a0af8aa33147bfdab536b212c4a, type: 2}
+  ironMaterial: {fileID: 2100000, guid: 856ff6cd3b24f6d44b3a79cab9c87e77, type: 2}
+  veilstoneMaterial: {fileID: 2100000, guid: 7378194facafcdb43be353b22893f0e7, type: 2}
+  bedMaterial: {fileID: 2100000, guid: d4088fb40a0cc4347b0b00f613759003, type: 2}

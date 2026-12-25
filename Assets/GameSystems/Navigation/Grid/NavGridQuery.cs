@@ -142,6 +142,7 @@ namespace TheWaningBorder.Navigation
             var w = EntityWorld.DefaultGameObjectInjectionWorld;
             if (w == null || !w.IsCreated) return;
             var em = w.EntityManager;
+            world = OntoItsLevel(world);
 
             // Grid + cost singletons -- both required for the snap.
             var gridQuery = em.CreateEntityQuery(typeof(NavGridSingleton));
@@ -368,6 +369,105 @@ namespace TheWaningBorder.Navigation
             return true;
         }
 
+        /// <summary>How far (in cells) <see cref="OntoItsLevel"/> looks for
+        /// ground: further than the blocked foot of a pier is wide.</summary>
+        private const int LevelSnapRadius = 8;
+
+        /// <summary>
+        /// On a map with overpasses: a point on the blocked ground under a
+        /// bridge (the foot of a pier) moved to the nearest cell one can stand
+        /// on at ITS height. Its own cell is walkable, but by the deck above
+        /// alone, and an order to the foot of the pier sent the army onto the
+        /// bridge. Where no such ground lies near, over the chasm, the deck is
+        /// what was meant, and every other point is returned as it came.
+        /// Rings visited row-major, the nearest cell of the first ring that has
+        /// one: deterministic.
+        /// </summary>
+        public static float3 OntoItsLevel(float3 p)
+        {
+            if (!NavDeckField.IsLive || !EnsureCache()) return p;
+            var decks = NavDeckField.View(in _cachedGrid);
+            int c0 = decks.CellAt(p);
+            if (c0 < 0 || !decks.IsDeckOnly(c0) || p.y > decks.DeckY[c0] - NavDeckNodes.LevelGap) return p;
+            int x0 = c0 % decks.Width, z0 = c0 / decks.Width;
+            for (int r = 1; r <= LevelSnapRadius; r++)
+            {
+                float best = float.MaxValue;
+                float3 found = p;
+                for (int dz = -r; dz <= r; dz++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    if (math.max(math.abs(dx), math.abs(dz)) != r) continue;
+                    int x = x0 + dx, z = z0 + dz;
+                    if (x < 0 || z < 0 || x >= decks.Width || z >= decks.Height) continue;
+                    int c = z * decks.Width + x;
+                    if (decks.IsDeckOnly(c) || _cachedCost.Cost[c] == NavCostField.CostImpassable
+                        || math.abs(decks.GroundY[c] - p.y) > NavDeckNodes.LevelGap) continue;
+                    float3 at = CellCenter(new int2(x, z));
+                    float d = math.distancesq(at.xz, p.xz);
+                    if (d < best) { best = d; found = new float3(at.x, decks.GroundY[c], at.z); }
+                }
+                if (best < float.MaxValue) return found;
+            }
+            return p;
+        }
+
+        /// <summary>
+        /// Is somebody at this position on a bridge that passes over walkable
+        /// ground? What is below (a territory's meter, cursed ground) is not
+        /// under its feet then. False on every map without overpasses.
+        /// </summary>
+        public static bool OnOverpass(float3 p)
+        {
+            if (!NavDeckField.IsLive || !EnsureCache()) return false;
+            var decks = NavDeckField.View(in _cachedGrid);
+            int c = decks.CellAt(p);
+            return c >= 0 && decks.OnDeck(c, p.y);
+        }
+
+        /// <summary>
+        /// On a map with overpasses (NavDeckNodes): the cells a unit standing at
+        /// <paramref name="centre"/> reaches within <paramref name="radiusCells"/>
+        /// ON THE LEVEL IT STANDS ON. The bridge over a pocket and the pocket
+        /// under it share cells but not one step, so a formation sent to one
+        /// never gets slots on the other. False on every other map: the caller
+        /// floods the ground as ever. Fixed neighbour order, deterministic.
+        /// </summary>
+        public static bool TryFloodLevel(float3 centre, int radiusCells,
+            out System.Collections.Generic.HashSet<int2> cells)
+        {
+            cells = null;
+            if (!NavDeckField.IsLive || !EnsureCache()) return false;
+            var decks = NavDeckField.View(in _cachedGrid);
+            int c0 = decks.CellAt(centre);
+            if (decks.HasDecks == 0 || c0 < 0) return false;
+            int start = decks.NodeAt(c0, centre.y);
+            if (start < decks.Cells && _cachedCost.Cost[start] == NavCostField.CostImpassable) return false;
+
+            int w = decks.Width, x0 = c0 % w, z0 = c0 / w;
+            cells = new System.Collections.Generic.HashSet<int2>();
+            var seen = new System.Collections.Generic.HashSet<int> { start };
+            var open = new System.Collections.Generic.Queue<int>();
+            open.Enqueue(start);
+            while (open.Count > 0)
+            {
+                int node = open.Dequeue();
+                int cell = decks.CellOf(node), x = cell % w, z = cell / w;
+                // Somebody sent there at the centre's height stands on this node.
+                if (decks.NodeAt(cell, centre.y) == node) cells.Add(new int2(x, z));
+                for (int d = 0; d < 4; d++)
+                {
+                    int dx = d == 0 ? 1 : d == 1 ? -1 : 0, dz = d == 2 ? 1 : d == 3 ? -1 : 0;
+                    int ox = x + dx - x0, oz = z + dz - z0;
+                    if (ox * ox + oz * oz > radiusCells * radiusCells) continue;
+                    int to = decks.Walk(_cachedCost.Cost, _cachedCost.Flags, node, x, z, dx, dz,
+                        NavDeckNodes.AnyGate, true);
+                    if (to >= 0 && seen.Add(to)) open.Enqueue(to);
+                }
+            }
+            return cells.Count > 0;
+        }
+
         /// <summary>
         /// True when the ground cell under <paramref name="world"/> cannot
         /// take a wall: a building, obstacle or wall already stands there
@@ -381,6 +481,9 @@ namespace TheWaningBorder.Navigation
             if (c.x < 0 || c.y < 0 || c.x >= _cachedGrid.Width || c.y >= _cachedGrid.Height) return true;
             int i = c.y * _cachedCost.Width + c.x;
             if (_cachedCost.Cost[i] == NavCostField.CostImpassable) return true;
+            // Nor under or on a bridge where units walk on both levels.
+            var pg = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
+            if (pg != null && pg.IsUnderBridge(world.x, world.z)) return true;
             return (_cachedCost.Flags[i] & (NavCostField.FlagBuildingFootprint | WallCellFlags)) != 0;
         }
 

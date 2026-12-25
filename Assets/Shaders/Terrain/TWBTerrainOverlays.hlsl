@@ -8,9 +8,8 @@
 //   _TWB_CultureMask  R = Alanthor   → white slate bricks (textured)
 //                     G = Feraldis   → placeholder tint (not in demo)
 //                     B = Runai      → placeholder tint (not in demo)
-//                     A = Curse      → "crystallized grass": the ground's own
-//                                      albedo hue-shifted to veilstone purple
-//                                      with sharp sparkle glints
+//                     A = unused (the curse has its own field since
+//                                      2026-12-24: Shaders/Curse)
 //   _TWB_BloodMask    G = Region boundary → baked once (the partition is
 //                                      static); darkens the ground along
 //                                      the line. See RegionMap.
@@ -50,7 +49,7 @@ half4  _RunaiTint;
 half4  _RegionEdgeTint;
 half   _RegionEdgeStrength;
 
-// Blood and curse looks: set by Resources/Blood.mat / Curse.mat through
+// The blood look: set by Resources/Blood.mat through
 // TerrainOverlayMaterialBinder; drawn by TWBGroundLooks.hlsl.
 TEXTURE2D(_BloodAlbedo);        SAMPLER(sampler_BloodAlbedo);
 TEXTURE2D(_BloodHeight);
@@ -65,21 +64,6 @@ float  _BloodDrySmoothness;
 float  _BloodDryness;
 float  _BloodPatchScale;
 float  _BloodNoiseScale;
-
-TEXTURE2D(_CurseAlbedo);        SAMPLER(sampler_CurseAlbedo);
-TEXTURE2D(_CurseNormal);
-TEXTURE2D(_CurseHeight);
-TEXTURE2D(_CurseRoughness);
-TEXTURE2D(_CurseOcclusion);
-float  _CurseTiling;
-half4  _CurseTint;              // purple pole
-half4  _CurseTint2;             // greenish pole
-float  _CurseHeightScale;
-float  _CurseNormalStrength;
-float  _CurseSmoothness;
-float  _CurseMetallic;
-float  _CurseJaggedness;
-float  _CurseSparkleScale;
 
 float  _OverlayNoiseScale;      // edge-erosion noise frequency (cycles/m)
 
@@ -106,9 +90,15 @@ float  _TWB_RutWidth;           // rut half-width in lateral units
 float  _TWB_RutDepth;           // rut floor darkening, 0..1
 float  _TWB_RoadCentreStrip;    // original ground showing between the ruts, 0..1
 
-// Noise helpers + the blood and curse looks live in TWBGroundLooks.hlsl,
-// shared with the Blood / Curse look materials' previews (2026-10-16).
+// Noise helpers + the blood look live in TWBGroundLooks.hlsl, shared with the
+// blood look material's preview (2026-10-16).
 #include "TWBGroundLooks.hlsl"
+
+// The curse: a crystal shell over whatever is painted here. It is laid by
+// SplatmapFragment, between the overlays below and the region lines, because
+// its facets bend the ground, roads and blood that are seen through them.
+#include "../Curse/TWBCurseField.hlsl"
+#include "../Curse/TWBCurseGround.hlsl"
 
 void ApplyTWBGroundOverlays(float3 positionWS, half3 geoNormalWS,
     inout half3 albedo, inout half3 normalTS, inout half smoothness,
@@ -119,9 +109,7 @@ void ApplyTWBGroundOverlays(float3 positionWS, half3 geoNormalWS,
 
     float2 maskUV = positionWS.xz * _TWB_MaskST.xy + _TWB_MaskST.zw;
     half4 m = SAMPLE_TEXTURE2D(_TWB_CultureMask, sampler_TWB_CultureMask, maskUV);
-    half2 bloodMask = SAMPLE_TEXTURE2D(_TWB_BloodMask, sampler_TWB_BloodMask, maskUV).rg;
-    half blood      = bloodMask.r;
-    half regionEdge = bloodMask.g;   // baked once by InfluenceMaskTexture
+    half blood = SAMPLE_TEXTURE2D(_TWB_BloodMask, sampler_TWB_BloodMask, maskUV).r;
 
     // ── Roads & plazas: where the network is, and whether it is finished ─
     half road = 0.0h, roadFinished = 0.0h, plazaHere = 0.0h, lateral = 0.0h;
@@ -229,9 +217,15 @@ void ApplyTWBGroundOverlays(float3 positionWS, half3 geoNormalWS,
     // ── Blood: spatters at the rim, merged puddles at the core ─────────
     half3 lookViewWS = (half3)GetWorldSpaceNormalizeViewDir(positionWS);
     TWB_ApplyBloodLook(positionWS, blood, lookViewWS, albedo, normalTS, smoothness, occlusion);
+}
 
-    // ── Curse: crystallized rock (always on top) ───────────────────────
-    TWB_ApplyCurseLook(positionWS, m.a, lookViewWS, albedo, normalTS, smoothness, metallic, occlusion);
+// Laid after the curse's shell: a boundary reads across cursed ground too.
+void ApplyTWBRegionEdges(float3 positionWS, inout half3 albedo, inout half smoothness)
+{
+    if (_TWB_OverlaysEnabled < 0.5)
+        return;
+    half regionEdge = SAMPLE_TEXTURE2D(_TWB_BloodMask, sampler_TWB_BloodMask,
+        positionWS.xz * _TWB_MaskST.xy + _TWB_MaskST.zw).g;   // baked once by InfluenceMaskTexture
 
     // ── Region boundaries (docs/Design/Regions.md) ────────────────────────
     // Drawn LAST so a boundary stays readable across cursed, bloodied and

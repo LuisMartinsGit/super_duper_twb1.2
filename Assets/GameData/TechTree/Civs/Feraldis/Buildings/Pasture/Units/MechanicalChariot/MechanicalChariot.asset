@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6fc2bbfed21e12438424e2ff0b5dd06, type: 3}
+  m_Name: MechanicalChariot
+  m_EditorClassIdentifier: 
+  id: Feraldis_MechanicalChariot
+  displayName: Mechanical Chariot
+  unitClass: human_melee
+  description: An engine of blades that needs no horses. Hurts and scatters whoever
+    it drives over.
+  hp: 1400
+  speed: 6.2
+  trainingTime: 0
+  damage: 32
+  damageType: melee
+  armorType: infantry_heavy
+  defense:
+    melee: 4
+    ranged: 4
+    siege: 2
+    magic: 1
+  attackCooldown: 1.5
+  attackRange: 2
+  minAttackRange: 0
+  lineOfSight: 26
+  aimTime: 0
+  radius: 1.4
+  trajectory: 
+  projectileSpeed: 0
+  cost:
+    Supplies: 250
+    Iron: 250
+    Veilstone: 120
+  populationCost: 0
+  minBuildingLevel: 1
+  buildSpeed: 0
+  repairSpeed: 0
+  gatheringSpeed: 0
+  healsPerSecond: 0
+  healRange: 0
+  siegeRange: 0
+  siegeCooldown: 0
+  aoeRadius: 0
+  tags:
+  - Cavalry
+  - Heavy
+  bonusVsTags: []
+  torchDamage: 25
+  preferTargets: []
+  abilities: []
+  prefab: {fileID: 1697609187371005794, guid: 946b12077ffdc204794ac5d179dcbc5f, type: 3}
+  presentationId: 462
+  animatorController: {fileID: 0}

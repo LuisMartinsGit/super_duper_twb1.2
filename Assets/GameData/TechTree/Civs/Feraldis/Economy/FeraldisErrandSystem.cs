@@ -1,7 +1,7 @@
 // FeraldisErrandSystem.cs
 // Finishes walk-to-and-act Feraldis orders: a slave reaching its extractor
-// becomes crew, a soldier reaching the Great Forge is melted, a unit reaching
-// the Blood Altar is sacrificed. An errand whose unit stopped short (it was
+// becomes crew, a soldier reaching the Great Forge is melted, a slave reaching
+// a ritual building or a Blood Pool dies for it. An errand whose unit stopped short (it was
 // re-ordered, or got stuck) is dropped. docs/Design/Age_1_Feraldis.md §3-5.
 
 using TheWaningBorder.Core;
@@ -17,6 +17,8 @@ namespace TheWaningBorder.Feraldis
         private const float Interval = 0.25f;
         /// <summary>A unit idle this long short of its building has been re-ordered or is stuck.</summary>
         private const float GiveUpSeconds = 3f;
+        /// <summary>Metres the walkable spot beside a building may lie from its edge.</summary>
+        private const float SnapSlack = 4f;
         private SimCadence.Periodic _cadence;
 
         static readonly ComponentType[] QT_Errands =
@@ -57,7 +59,7 @@ namespace TheWaningBorder.Feraldis
                             else em.AddComponentData(unit, asg);
                             break;
                         case FeraldisErrandKind.MeltDown:  FeraldisSacrifice.MeltDown(em, unit, b); break;
-                        case FeraldisErrandKind.Sacrifice: FeraldisSacrifice.AltarSacrifice(em, unit, b); break;
+                        case FeraldisErrandKind.Offer:     Rituals.Offer(em, unit, b); break;
                         case FeraldisErrandKind.Board:     WarRig.Board(em, unit, b); break;
                     }
                     continue;
@@ -66,6 +68,16 @@ namespace TheWaningBorder.Feraldis
                 // Still walking? A unit with no destination left has stopped.
                 bool moving = em.HasComponent<DesiredDestination>(unit)
                               && em.GetComponentData<DesiredDestination>(unit).Has != 0;
+                // Ordered somewhere else since: the errand is off, so a Thrall
+                // called back does not die the next time it passes the building.
+                // (Read from the guard point, which only orders set: a detour
+                // round an obstacle changes the destination.)
+                if (TransientState.Active<GuardPoint>(em, unit)
+                    && TargetGeometry.SurfaceDistXZ(em, em.GetComponentData<GuardPoint>(unit).Position, b) > reach + SnapSlack)
+                {
+                    em.RemoveComponent<FeraldisErrand>(unit);
+                    continue;
+                }
                 errand.StuckSeconds = moving ? 0f : errand.StuckSeconds + Interval;
                 if (errand.StuckSeconds >= GiveUpSeconds) em.RemoveComponent<FeraldisErrand>(unit);
                 else em.SetComponentData(unit, errand);

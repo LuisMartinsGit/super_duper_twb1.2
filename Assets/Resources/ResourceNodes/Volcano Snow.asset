@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac00798f73eb8bf439ba855efbfa35f8, type: 3}
+  m_Name: Volcano Snow
+  m_EditorClassIdentifier: 
+  supplies:
+    paint: {fileID: 2800000, guid: 75363da20132c5bb018c2cf6acb511c7, type: 3}
+    arrival: {fileID: 2800000, guid: d55595e87612882d1d1fab25da81ad6a, type: 3}
+  iron:
+    paint: {fileID: 2800000, guid: 575025fa809eea86ac91837a8071d4f9, type: 3}
+    arrival: {fileID: 2800000, guid: 1b11bc2fcd2985da4b02dabe5674ed5a, type: 3}
+  veilstone:
+    paint: {fileID: 2800000, guid: 2b307f79419b97766ae5a505ff2a515a, type: 3}
+    arrival: {fileID: 2800000, guid: 83b08e4e049c62ccb016c949407550b7, type: 3}
+  bed:
+    paint: {fileID: 2800000, guid: edc3bcbaf900f7ad9c431f73374730fc, type: 3}
+    arrival: {fileID: 2800000, guid: e0fabb34c71e75523c8e6fa29d6c108f, type: 3}
+  pile: 0.068
+  bounce: {x: 0.84, y: 1, z: 1.34}

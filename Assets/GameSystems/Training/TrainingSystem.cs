@@ -52,8 +52,7 @@ namespace TheWaningBorder.Training
 
         /// <summary>
         /// Seconds this building takes to train <paramref name="unitId"/>,
-        /// with every modifier the old system applied: Feraldis' 1.75x (paid
-        /// back by the 2x spawn), the War sect's speed ladder, Call to Arms,
+        /// with every modifier the old system applied: the War sect's speed ladder, Call to Arms,
         /// the building's level, Conscription at military buildings, King Lexor's
         /// fallen-hero surcharge, and the Longhouse batch rate.
         /// </summary>
@@ -67,12 +66,6 @@ namespace TheWaningBorder.Training
             float trainingTime = udef.trainingTime > 0 ? udef.trainingTime : 1f;
 
             bool batch = em.HasComponent<BatchTrainingTag>(building);
-
-            // Feraldis culture: 1.75x training time, compensated by the 2x
-            // spawn. The Longhouse is compensated by its BATCH instead, so the
-            // culture factor does not stack onto it.
-            if (!batch && FactionColors.GetFactionCulture(faction) == Cultures.Feraldis && !IsSingleFeraldis(unitId))
-                trainingTime *= 1.75f;
 
             // Sect of War: military units train -15/-25/-35% faster
             // (Lv I/II/III). (task-063 phase 2d / phase 4 scaling)
@@ -137,25 +130,13 @@ namespace TheWaningBorder.Training
         // ── Output ─────────────────────────────────────────────────────────
 
         /// <summary>
-        /// How many units one completed item releases: 5 at a Longhouse, 2
-        /// for Feraldis (sect units excepted — they never doubled), else 1.
+        /// How many units one completed item releases: 5 at a Longhouse, else 1.
         /// </summary>
         public static int SpawnCount(EntityManager em, Entity building, Faction faction, string unitId)
         {
             if (em.HasComponent<BatchTrainingTag>(building)) return LonghouseBatchSize;
-            bool isSectUnit = unitId.StartsWith("Sect_");
-            return FactionColors.GetFactionCulture(faction) == Cultures.Feraldis && !isSectUnit
-                   && !IsSingleFeraldis(unitId) ? 2 : 1;
+            return 1;
         }
-
-        /// <summary>
-        /// Feraldis units that are NOT doubled (nor slowed): slaves (the slave
-        /// cap counts them one by one), the Overseer and Harkon Fiend (one per
-        /// faction). docs/Design/Age_1_Feraldis.md §3.2, §8.
-        /// </summary>
-        private static bool IsSingleFeraldis(string unitId)
-            => unitId == "Feraldis_Slave" || unitId == "Feraldis_Overseer" || unitId == "Feraldis_HarkonFiend"
-               || unitId == "Worker";
 
         // ── Population ─────────────────────────────────────────────────────
 
@@ -187,7 +168,7 @@ namespace TheWaningBorder.Training
         /// </summary>
         /// <param name="heroRevivalLevel">The level a revived hero returns
         /// at, or 0 for an ordinary spawn. docs/Design/Heroes.md §4.</param>
-        public static void SpawnUnit(EntityManager em, Entity building, string unitId,
+        public static Entity SpawnUnit(EntityManager em, Entity building, string unitId,
             byte heroRevivalLevel = 0)
         {
             var transform = em.GetComponentData<LocalTransform>(building);
@@ -273,6 +254,9 @@ namespace TheWaningBorder.Training
             // culture's own unit (decision 121).
             unitId = TheWaningBorder.Data.CultureGate.CultureVariant(unitId, CultureConfig.GetCompletedCulture(em, faction));
             Entity unit = UnitFactory.Create(em, unitId, finalPos, faction);
+            // Presentation: the "unit ready" sound (docs/Design/Sound_Effects.md).
+            if (faction == GameSettings.LocalPlayerFaction)
+                TheWaningBorder.Core.SimSignals.Sound(TheWaningBorder.Core.SimSound.UnitReady);
 
             // Apply all completed tech effects to the newly spawned unit
             TechEffectSystem.ApplyCompletedTechEffects(em, unit, faction);
@@ -312,7 +296,7 @@ namespace TheWaningBorder.Training
                 hasRally = true;
             }
 
-            if (!hasRally) return;
+            if (!hasRally) return unit;
 
             // Rallied at a resource node: its rally point is the node's CELL
             // CENTRE, which the node stamps impassable — walking a unit into
@@ -371,6 +355,7 @@ namespace TheWaningBorder.Training
                 TransientState.Set(em, unit, new GuardPoint { Position = slotTarget, Has = 1 });
             else
                 em.SetComponentData(unit, new GuardPoint { Position = slotTarget, Has = 1 });
+            return unit;
         }
 
         // ── Walking out of the door ────────────────────────────────────────
