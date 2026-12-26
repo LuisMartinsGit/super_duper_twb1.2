@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 917f4ff916a64b87b65f0902e31d84b7, type: 3}
+  m_Name: AetherEngine
+  m_EditorClassIdentifier: 
+  rests: 0.35
+  ranging: 1.3
+  gathers: 0.9
+  flashSeconds: 0.55
+  turnsGathered: 2.6
+  turnsShot: 7
+  haze: 0.75
+  hazeRests: 0.12
+  hazeGathered: 0.3
+  barrelRises: 9.5
+  riseSeconds: 0.35
+  barrelBack: 0.38
+  barrelJumps: 4
+  backSeconds: 1.1
+  carriageBack: 0.14
+  carriageRocks: 2.2
+  cannonFlash: 1.2
+  armThrows: 116
+  armSeconds: 0.13
+  armRests: 0.55
+  armDrawnBack: 0.5
+  catapultFlash: 0.55
+  beamBack: 0.55
+  beamBackSeconds: 0.9
+  beamOut: 0.5
+  beamOutSeconds: 0.09
+  beamSettles: 1.1
+  beamFloats: 0.035
+  beamFloatsAt: 0.35
+  ramFlash: 1

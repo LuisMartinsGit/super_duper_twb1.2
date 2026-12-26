@@ -311,9 +311,9 @@ unit SO's `minBuildingLevel`.
 | Longbowman (`Alanthor_Longbowman`) | Archery Range | L3 | Light |
 | Outrider (`Alanthor_Outrider`) | Royal Stable | L1 | Light |
 | Cataphract (`Alanthor_Cataphract`) | Royal Stable | L3 | Heavy |
-| Ballista / Catapult (`Alanthor_Ballista`, `Alanthor_Catapult`) | Siege Yard | L1 | Heavy |
-| Battering Ram (`Alanthor_BatteringRam`) | Siege Yard | L2 | Heavy |
-| Trebuchet (`Alanthor_Trebuchet`) | Siege Yard | L3 | Heavy |
+| Battering Ram (`Alanthor_BatteringRam`) | Siege Yard | L1 | Heavy |
+| Catapult (`Alanthor_Catapult`) | Siege Yard | L2 | Heavy |
+| Cannon (id `Alanthor_Trebuchet`) | Siege Yard | L3 | Heavy |
 | Emplaced Ballista / Cannon (id `Alanthor_EmplacedTrebuchet`) | Emplacements on a stone wall (L2+ / L3) | - | Heavy |
 | Ledger, King Lexor | Fortress | L2 / L3 | Light / Heavy |
 
@@ -409,7 +409,7 @@ culture L1 is free at age-up.
 | Garrison (the `Barracks` renamed) | Swordsman, Nobleman, Sentinel | Levels `Garrison/Garrison_Lvl1..3` |
 | Archery Range (`ArcheryRange`) | Archer, Crossbowman, Longbowman | Levels `ArcheryRange/ArcheryRange_Lvl1..3` |
 | Royal Stable (`Alanthor_RoyalStable`) | Outrider, Cataphract | |
-| Siege Yard (`Alanthor_SiegeYard`) | Ballista, Battering Ram, Catapult, Trebuchet | |
+| Siege Yard (`Alanthor_SiegeYard`) | Battering Ram, Catapult, Cannon | |
 | Guild (the `GatherersHut` renamed) | - | Surveys / walls research in `Guild/Research/` |
 | Trading Outpost (`Alanthor_TradingOutpost`) | - | Levels L1-L3 (`TradingOutpost_Lvl1..3`). Snaps to one of the four side slots (N/E/S/W) of a veilstone outcrop, up to four per outcrop, each further post there costing more (`outcropRampMultipliers`); buys veilstone or forges veilsteel. Trade cycle on `TradingOutpostSystem.asset`, scaled per post by its level's `tradeRateMultiplier` |
 | Stone Wall (`Alanthor_Wall`, `Alanthor_WallSegment`) | - | Hub/segment wall; levels are `StoneWall/Lvl1..3/Wall_Lvl1..3`, sizes `WallShape.cs`; research Battlements, Shielded Ramparts; level 3 has a wall-walk |
@@ -1215,9 +1215,9 @@ Buildings emerge from ground (rising animation) during construction phase.
     Royal Stable --+----> Outrider (L1)
                    +----> Cataphract (L3)
 
-    Siege Yard ----+----> Ballista, Catapult (L1)
-                   +----> Battering Ram (L2)
-                   +----> Trebuchet (L3)
+    Siege Yard ----+----> Battering Ram (L1)
+                   +----> Catapult (L2)
+                   +----> Cannon (L3)
 
     Fortress ------+----> Ledger (L2), King Lexor (L3)
 ```

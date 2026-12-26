@@ -67,7 +67,7 @@ the player picks another stance.
 A **fixed mount** auto-fires at any hostile inside its own attack reach,
 whatever its stance, and **never moves for any target — ordered or not**:
 
-- every **emplaced engine** (`EmplacedEngineTag` — Ballista / Trebuchet
+- every **emplaced engine** (`EmplacedEngineTag` — Ballista / Cannon
   emplacements), which is also always on Hold;
 - anything carrying `StationaryAutoFire` — the scenarios that used Hold to
   mean "stand here and shoot" (the showcase's immortal spearman, the

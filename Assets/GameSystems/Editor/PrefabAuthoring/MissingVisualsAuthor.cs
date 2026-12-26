@@ -77,7 +77,6 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             WorkerVariant("Sect_Tinker",       TT + "Sects/Renewal/Units/Tinker/",                           "Tinker",            new Color(0.82f, 0.62f, 0.36f), 405);
 
             // ───────────── UNITS: engines and wagons ─────────────
-            Trebuchet();
             RunaiCatapult();
             CorpseEngine();
             RamRig();
@@ -227,23 +226,6 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
         // ═════════════════════════════════════════════════════════════════
         // Engines and wagons (Synty kit-bashes)
         // ═════════════════════════════════════════════════════════════════
-
-        static void Trebuchet()
-        {
-            string f = TT + "Civs/Alanthor/Buildings/SiegeYard/Units/Trebuchet/";
-            try
-            {
-                var root = new GameObject("Trebuchet");
-                var body = Add(root, "SiegeEngines/K_SM_Wep_Trebuchet_01.prefab", Vector3.zero, 0, 0.7f);
-                var vis = root.AddComponent<TheWaningBorder.Rendering.CatapultVisual>();
-                vis.ArmChildName = "SM_Wep_Trebuchet_Arm_01";
-                vis.ReleasedAngle = 70f; vis.MuzzleHeight = 3.2f; vis.MuzzleForward = 0.8f;
-                vis.ShotFxTemplate = ShotFx(root, new Vector3(0, 3.2f, 0.8f));
-                var prefab = Save(root, f + "Trebuchet.prefab");
-                WireSo(f + "Trebuchet.asset", prefab, 433, null, "Alanthor_Trebuchet");
-            }
-            catch (Exception e) { Fail("Alanthor_Trebuchet", e.ToString()); }
-        }
 
         static void RunaiCatapult()
         {
@@ -779,7 +761,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             AssetDatabase.CreateAsset(m, PlayerClothMatPath);
         }
 
-        /// <summary>The Alanthor catapult's shot effect, as an inactive child the CatapultVisual clones per shot.</summary>
+        /// <summary>A catapult's shot effect, as an inactive child the CatapultVisual clones per shot.</summary>
         static GameObject ShotFx(GameObject root, Vector3 pos)
         {
             var src = Load<GameObject>(CatapultFxPath);

@@ -215,31 +215,6 @@ MonoBehaviour:
     - field: "MoveThreshold"
       header: 
       tooltip: "Movement speed (m/s) above which the gait engages."
-  - typeName: "TheWaningBorder.Rendering.BatteringRamAnimator"
-    fields:
-    - field: "WheelRadius"
-      header: 
-      tooltip: "Wheel radius in meters (matches the built rim)."
-    - field: "SwingAmplitude"
-      header: 
-      tooltip: "Ram swing amplitude in degrees while battering."
-    - field: "SwingFrequency"
-      header: 
-      tooltip: "Ram swing frequency in Hz while battering."
-  - typeName: "TheWaningBorder.Rendering.TrebuchetAnimator"
-    fields:
-    - field: "WheelRadius"
-      header: 
-      tooltip: "Wheel radius in meters (matches the built rim)."
-    - field: "CockedAngle"
-      header: 
-      tooltip: "Arm pivot X angle in degrees when fully cocked (deployed). Negative pulls the long rear arm down."
-    - field: "DeploySeconds"
-      header: 
-      tooltip: "Seconds the sim needs to deploy (TrebuchetState.Timer full scale)."
-    - field: "ArmDegreesPerSecond"
-      header: 
-      tooltip: "Degrees per second the visual arm may move (keeps pose changes smooth)."
   - typeName: "TheWaningBorder.Rendering.KingLexorAnimator"
     fields:
     - field: "LegSwingDegrees"

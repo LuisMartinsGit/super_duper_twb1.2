@@ -11,7 +11,7 @@ using Unity.Transforms;
 
 namespace TheWaningBorder.Rendering
 {
-    public class ProjectileVisualSystem : MonoBehaviour
+    public partial class ProjectileVisualSystem : MonoBehaviour
     {
         private Unity.Entities.World _world;
         private EntityManager _em;
@@ -33,6 +33,13 @@ namespace TheWaningBorder.Rendering
             public GameObject Template;
             public TrailRenderer Trail;   // cached: was a GetComponentInChildren per spawn
             public Vector3 RestScale;
+            // The light on it (ProjectileVisualSystem.Arrows.cs).
+            public byte Kind;             // SkillShot's, or EngineShot; 0: it has none
+            public float Own;
+            public Vector3 Last, Way;     // where it was a frame ago, and which way it flies
+            public Vector3 From;          // where it left the bow
+            public float Reach;           // metres round it that it hurts where it lands
+            public bool Hidden;
         }
 
         private readonly Dictionary<GameObject, Stack<PooledVisual>> _pools = new();
@@ -86,9 +93,11 @@ namespace TheWaningBorder.Rendering
         private GameObject _stoneTemplate;
         private GameObject _stoneImpactTemplate;
         private GameObject _ballTemplate;                   // the cannon on a wall
+        private GameObject _cannonTemplate;                 // the Siege Yard's: a ball of light
+        private GameObject _loadTemplate;                   // the Siege Yard's Catapult: what lies on its arm
 
         /// <summary>A stone or a cannon's ball: it bursts where it lands, and does not point along its flight.</summary>
-        private bool IsStone(GameObject template) => template != null && (template == _stoneTemplate || template == _ballTemplate);
+        private bool IsStone(GameObject template) => template != null && (template == _stoneTemplate || template == _ballTemplate || template == _cannonTemplate || template == _loadTemplate);
 
         /// <summary>Was this shot fired by a machine on a wall?</summary>
         private bool FromAWall(Entity shot)
@@ -117,11 +126,10 @@ namespace TheWaningBorder.Rendering
 
         void Awake()
         {
-            _arrowTemplate       = CreateArrowTemplate();
-            _ballistaBoltTemplate = TheWaningBorder.Rendering.BallistaBoltVisual.Build();
-            _ballistaBoltTemplate.name = "BallistaBoltTemplate";
-            _ballistaBoltTemplate.SetActive(false);
-            DontDestroyOnLoad(_ballistaBoltTemplate);
+            _arrowTemplate       = CreateArrowTemplate("ArrowTemplate", Cfg.arrow, Cfg.arrowPaint);
+            _boltTemplate        = CreateArrowTemplate("BoltTemplate", Cfg.bolt, Cfg.boltPaint);
+            _ballistaBolt = BallistaBoltVisual.BuildMesh();
+            _ballistaBoltTemplate = CreateArrowTemplate("BallistaBoltTemplate", _ballistaBolt, Cfg.ballistaPaint);
             _veilstingerTemplate = LoadAuthoredTemplate("Prefabs/Border/Effects/VeilstingerLaser", "VeilstingerTemplate");
             _godsplinterTemplate = LoadAuthoredTemplate("Prefabs/Border/Effects/GodsplinterLaser", "GodsplinterTemplate");
             _impactTemplate      = LoadAuthoredTemplate("Prefabs/Border/Effects/VeilstingerImpact", "VeilstingerImpactTemplate");
@@ -129,6 +137,11 @@ namespace TheWaningBorder.Rendering
             _fireballTemplate    = LoadAuthoredTemplate("Prefabs/Effects/FX_CatapultShot", "FirethrowerFxTemplate");
             SiegeStoneFx.Build(out _stoneTemplate, out _stoneImpactTemplate);
             _ballTemplate = SiegeStoneFx.Ball(_stoneTemplate);
+            _cannonTemplate = SiegeStoneFx.Aether(_ballTemplate, Cfg.cannonPaint, Cfg.cannonBall);
+            _loadTemplate = SiegeStoneFx.Load(_stoneTemplate);
+            AddTrail(_ballTemplate);
+            AddTrail(_cannonTemplate);
+            AddTrail(_loadTemplate);
             // Generic laser falls back to the Veilstinger missile if present,
             // else to the procedural cylinder. Anything that still tags itself
             // LaserProjectileTag without a more-specific tag (e.g. building
@@ -177,6 +190,7 @@ namespace TheWaningBorder.Rendering
         {
             if (_world == null || !_world.IsCreated) return;
 
+            LookAround();
             CleanupDestroyed();
             RecycleFinishedImpacts();
 
@@ -218,6 +232,8 @@ namespace TheWaningBorder.Rendering
                 if (_visuals.TryGetValue(entity, out var pv))
                 {
                     var go = pv?.Go;
+                    bool shone = pv != null && pv.Kind != 0;
+                    if (go != null) Lands(pv);
                     // Spawn impact VFX at projectile death — Veilstinger gets a
                     // tiny arcane pop at scale 1; Godsplinter shells reuse the
                     // same prefab scaled up so the explosion visually covers
@@ -238,9 +254,10 @@ namespace TheWaningBorder.Rendering
 
                     // A SIEGE STONE BURSTS WHERE IT WAS LAST SEEN, the frame its
                     // projectile died — the same frame the blast's damage landed.
+                    // One that shone has burst in light (Lands).
                     if (pv != null && go != null && IsStone(pv.Template))
                     {
-                        if (_stoneImpactTemplate != null)
+                        if (_stoneImpactTemplate != null && !shone)
                         {
                             var burst = Rent(_stoneImpactTemplate);
                             burst.Go.transform.SetPositionAndRotation(go.transform.position, Quaternion.identity);
@@ -249,6 +266,7 @@ namespace TheWaningBorder.Rendering
                             _liveImpacts.Add(new PendingImpact { Visual = burst, ReturnAt = Time.time + StoneImpactSeconds });
                         }
                         SiegeStoneFx.Land(go);
+                        if (pv.Trail != null) pv.Trail.emitting = false;
                         TheWaningBorder.Audio.GameSounds.PlayAt(TheWaningBorder.Audio.Sfx.StoneImpact, go.transform.position);
                         _liveImpacts.Add(new PendingImpact { Visual = pv, ReturnAt = Time.time + StoneSmokeSeconds });
                         _visuals.Remove(entity);
@@ -261,7 +279,7 @@ namespace TheWaningBorder.Rendering
                     // It stays out of the pool meanwhile, so the archer's next
                     // shot (even while this one is still fading) rents a
                     // different visual.
-                    float fade = pv != null && pv.Template == _arrowTemplate ? ArrowTrailTiers.BeginFade(go) : 0f;
+                    float fade = pv != null && IsArrow(pv.Template) ? ArrowTrailTiers.BeginFade(go) : 0f;
                     if (fade > 0f)
                         _liveImpacts.Add(new PendingImpact { Visual = pv, ReturnAt = Time.time + fade });
                     else
@@ -294,6 +312,7 @@ namespace TheWaningBorder.Rendering
                 // that carries the damage (decision 118).
                 bool stone = !bolt && _stoneTemplate != null
                     && (_em.HasComponent<TrebuchetStoneTag>(entity) || _em.HasComponent<CatapultShotTag>(entity));
+                var engine = stone ? EngineOf(entity) : null;
 
                 if (bolt)
                 {
@@ -301,7 +320,8 @@ namespace TheWaningBorder.Rendering
                 }
                 else if (stone)
                 {
-                    template = _ballTemplate != null && FromAWall(entity) ? _ballTemplate : _stoneTemplate;
+                    var own = FromAWall(entity) ? _ballTemplate : engine == null ? null : engine.shootsBalls ? _cannonTemplate : _loadTemplate;
+                    template = own != null ? own : _stoneTemplate;
                 }
                 else if (_em.HasComponent<FirethrowerShotTag>(entity) && _fireballTemplate != null)
                 {
@@ -333,8 +353,9 @@ namespace TheWaningBorder.Rendering
                 }
                 else
                 {
-                    template = _arrowTemplate;
+                    template = FromACrossbow(entity) ? _boltTemplate : _arrowTemplate;
                 }
+                bool isPlainArrow = IsArrow(template);
 
                 // Pooled; placed BEFORE activation so a recycled trail or
                 // particle system never samples its previous position. (The
@@ -342,7 +363,7 @@ namespace TheWaningBorder.Rendering
                 // naming only, dropped.)
                 var pooled = Rent(template);
                 var go = pooled.Go;
-                if (template == _arrowTemplate) ArrowTrailTiers.ResetAfterFade(go);   // meshes hidden by a previous landing
+                if (isPlainArrow) ArrowTrailTiers.ResetAfterFade(go);   // meshes hidden by a previous landing
                 go.transform.SetPositionAndRotation((Vector3)transforms[i].Position, transforms[i].Rotation);
                 go.SetActive(true);
 
@@ -354,39 +375,33 @@ namespace TheWaningBorder.Rendering
                 var spawnTrail = pooled.Trail;
                 if (spawnTrail != null) spawnTrail.Clear();
                 if (stone) SiegeStoneFx.Launch(go);
+                if (template == _loadTemplate) SiegeStoneFx.Lay(go, engine.Load);
 
                 // The sound of the shot (docs/Design/Sound_Effects.md).
-                var shot = template == _ballTemplate && stone ? TheWaningBorder.Audio.Sfx.StoneImpact      // a cannon goes off
+                var shot = stone && (template == _ballTemplate || template == _cannonTemplate) ? TheWaningBorder.Audio.Sfx.StoneImpact      // a cannon goes off
                          : stone ? TheWaningBorder.Audio.Sfx.StoneShot
                          : bolt ? TheWaningBorder.Audio.Sfx.BoltShot
-                         : template == _arrowTemplate ? TheWaningBorder.Audio.Sfx.ArrowShot
+                         : isPlainArrow ? TheWaningBorder.Audio.Sfx.ArrowShot
                          : TheWaningBorder.Audio.Sfx.CrystalShot;
                 TheWaningBorder.Audio.GameSounds.PlayAt(shot, go.transform.position);
 
-                // Scale up siege projectiles (ballista bolts) for visual distinction —
-                // only applies to plain arrows, not to the specialised tags above.
-                bool isPlainArrow = template == _arrowTemplate;
-
-                // The arrow-tip ladder, read off the firing faction. Ballista
-                // bolts share this template and so share the look: they are
-                // shot from the same racks by the same army, and giving them a
-                // separate rule would be inventing one the design does not have.
-                if (isPlainArrow)
+                // A plain arrow whatever the tier: no trail and no effect for a
+                // head (developer, 2026-11-25: no effects on normal attacks).
+                if (isPlainArrow) ArrowTrailTiers.ApplyArrow(go, spawnTrail, ArrowTrailTier.None);
+                if (isPlainArrow || stone)
                 {
-                    // A plain arrow whatever the tier: no trail and no effect for a
-                    // head (developer, 2026-11-25: no effects on normal attacks).
-                    ArrowTrailTiers.ApplyArrow(go, spawnTrail, ArrowTrailTier.None);
-                    // Dressed for this flight; now hide the trail + tip for the
+                    // One shot with a skill, or by an engine of Alanthor, shines.
+                    Dress(pooled, entity, engine != null || template == _ballTemplate);
+                    // Dressed for this flight; now hide the trail for the
                     // spawn frame so the jump back to the bow draws nothing.
-                    ArrowTrailTiers.HideForOneFrame(go, spawnTrail);
+                    if (isPlainArrow) ArrowTrailTiers.HideForOneFrame(go, spawnTrail);
+                    else if (spawnTrail != null) { spawnTrail.Clear(); spawnTrail.emitting = true; }
                 }
                 if (bolt) go.transform.localScale = Vector3.one;
-                if (isPlainArrow && _em.HasComponent<Projectile>(entity))
-                {
-                    var proj = _em.GetComponentData<Projectile>(entity);
-                    if (proj.DmgType == DamageType.Siege)
-                        go.transform.localScale = Vector3.one * 2.5f;
-                }
+                // What hits like an engine's shot is larger.
+                if (isPlainArrow && _em.HasComponent<Projectile>(entity)
+                    && _em.GetComponentData<Projectile>(entity).DmgType == DamageType.Siege)
+                    go.transform.localScale = Vector3.one * Cfg.siegeScale;
 
                 // Godsplinter shells are massive siege ordnance — scale 2× over
                 // the base Veilstinger-derived missile template so they read as
@@ -417,81 +432,22 @@ namespace TheWaningBorder.Rendering
                 if (_visuals.TryGetValue(entities[i], out var pv) && pv != null && pv.Go != null)
                 {
                     // Direct position sync — NO terrain height snapping
+                    Vector3 at = transforms[i].Position;
+                    if ((at - pv.Last).sqrMagnitude > 1e-4f) { pv.Way = (at - pv.Last).normalized; pv.Last = at; }
                     if (IsStone(pv.Template))
                     {
                         // A stone tumbles; it does not point along its flight.
-                        pv.Go.transform.position = (Vector3)transforms[i].Position;
+                        pv.Go.transform.position = at;
                         SiegeStoneFx.Tumble(pv.Go, Time.deltaTime);
+                        if (pv.Kind != 0) Shines(pv, at, Quaternion.identity);
                         continue;
                     }
-                    pv.Go.transform.SetPositionAndRotation(
-                        (Vector3)transforms[i].Position, transforms[i].Rotation);
+                    pv.Go.transform.SetPositionAndRotation(at, transforms[i].Rotation);
+                    var stick = StickOf(pv.Template);
+                    if (stick.Long > 0f && !pv.Hidden) Streak(at, pv.Go.transform.forward, pv.Go.transform.localScale.x, stick);
+                    if (pv.Kind != 0) Shines(pv, at, transforms[i].Rotation);
                 }
             }
-        }
-
-        /// <summary>
-        /// Creates a simple procedural arrow visual: a thin elongated cylinder (shaft)
-        /// with a small cone-like tip using a scaled sphere.
-        /// </summary>
-        private GameObject CreateArrowTemplate()
-        {
-            var root = new GameObject("ArrowTemplate");
-            root.SetActive(false);
-            DontDestroyOnLoad(root);
-
-            // Arrow shaft (thin cylinder along Z axis)
-            var shaft = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            shaft.name = "Shaft";
-            shaft.transform.SetParent(root.transform);
-            // Cylinder is Y-aligned by default; rotate to Z-aligned
-            shaft.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            shaft.transform.localPosition = new Vector3(0f, 0f, -0.2f);
-            shaft.transform.localScale = new Vector3(0.04f, 0.4f, 0.04f);
-
-            // Remove collider (not needed for visual)
-            var shaftCol = shaft.GetComponent<Collider>();
-            if (shaftCol != null) Destroy(shaftCol);
-
-            // Arrow tip (small sphere at front)
-            var tip = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            tip.name = "Tip";
-            tip.transform.SetParent(root.transform);
-            tip.transform.localPosition = new Vector3(0f, 0f, 0.25f);
-            tip.transform.localScale = new Vector3(0.08f, 0.08f, 0.12f);
-
-            var tipCol = tip.GetComponent<Collider>();
-            if (tipCol != null) Destroy(tipCol);
-
-            // Apply dark brown material to shaft
-            var shaftRenderer = shaft.GetComponent<Renderer>();
-            if (shaftRenderer != null)
-            {
-                shaftRenderer.material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                shaftRenderer.material.color = new Color(0.35f, 0.22f, 0.1f); // dark wood
-            }
-
-            // Apply dark grey/iron material to tip
-            var tipRenderer = tip.GetComponent<Renderer>();
-            if (tipRenderer != null)
-            {
-                tipRenderer.material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                tipRenderer.material.color = new Color(0.3f, 0.3f, 0.32f); // iron
-            }
-
-            // Flight trail — SHAPE only. What it looks like, and whether it
-            // shows at all, is the firing faction's arrow-tip research, and
-            // ArrowTrailTiers.Apply dresses it per instance at spawn. It used
-            // to be one white streak for everybody, which meant a
-            // fully-upgraded army looked exactly like a starting one.
-            var trail = root.AddComponent<TrailRenderer>();
-            trail.minVertexDistance = 0.2f;
-            trail.autodestruct = false;
-            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            trail.receiveShadows = false;
-            trail.enabled = false;   // Tier None is the default, and it is silent.
-
-            return root;
         }
 
         /// <summary>
@@ -618,8 +574,11 @@ namespace TheWaningBorder.Rendering
                     if (v.Go != null) Destroy(v.Go);
             _pools.Clear();
 
-            if (_arrowTemplate != null) Destroy(_arrowTemplate);
-            if (_laserTemplate != null) Destroy(_laserTemplate);
+            // The templates live outside the scene: nobody else takes them away.
+            foreach (var template in new[] { _arrowTemplate, _boltTemplate, _ballistaBoltTemplate, _laserTemplate, _veilstingerTemplate, _godsplinterTemplate,
+                         _impactTemplate, _fireballTemplate, _stoneTemplate, _stoneImpactTemplate, _ballTemplate, _cannonTemplate, _loadTemplate })
+                if (template != null) Destroy(template);
+            if (_ballistaBolt != null) Destroy(_ballistaBolt);
         }
     }
 }

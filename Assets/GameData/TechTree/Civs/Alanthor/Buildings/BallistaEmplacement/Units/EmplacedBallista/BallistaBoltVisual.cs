@@ -2,13 +2,16 @@
 // The ballista's LARGE ARROW (2026-09-29): one procedural mesh — an
 // octagonal ash shaft, a four-faced iron head and three fletching fins — in
 // place of the arrow template scaled up 2.5x. Built once per match by
-// ProjectileVisualSystem as the pooled template for every BallistaBoltTag
-// projectile (mobile Ballista, wall-mounted Emplaced Ballista, a Keep's
-// Ballista emplacement, a Watch Tower's L3 bolt).
+// ProjectileVisualSystem for the pooled template of every BallistaBoltTag
+// projectile (wall-mounted Emplaced Ballista, a Keep's Ballista emplacement,
+// a Watch Tower's L3 bolt).
 //
 // Modelled along +Z with the head forward: ProjectileSystem orients every
 // projectile along its velocity, so the bolt flies point-first.
-// Three submeshes (wood / iron / fletching), one material each.
+//
+// It is drawn as every other arrow is (Art_Direction.md § 6.9): its colours are
+// in its corners, TWB/Units/Arrow thickens it from afar and runs a dark line
+// round it, and it throws a streak on the ground in place of a shadow.
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,51 +20,51 @@ namespace TheWaningBorder.Rendering
 {
     public static class BallistaBoltVisual
     {
+        /// <summary>Metres; its material has to know it too (_Shaft, SkillArtAuthor).</summary>
+        public const float ShaftRadius = 0.045f;
+
         private const float Length = 1.9f;      // tail to tip
-        private const float ShaftRadius = 0.045f;
         private const float HeadLength = 0.34f;
         private const float HeadRadius = 0.11f;
         private const float FinLength = 0.42f;
         private const float FinHeight = 0.13f;
+        private const float FinHalf = 0.009f;   // half as thick as a fin is
         private const int ShaftSides = 8;
 
-        private static readonly Color Wood = new Color(0.46f, 0.33f, 0.20f);
+        private static readonly Color Wood = new Color(0.50f, 0.37f, 0.24f);
         private static readonly Color Iron = new Color(0.24f, 0.23f, 0.22f);
-        private static readonly Color Fletch = new Color(0.78f, 0.74f, 0.66f);
+        private static readonly Color Steel = new Color(0.52f, 0.57f, 0.66f);
+        private static readonly Color Fletch = new Color(0.88f, 0.84f, 0.77f);
 
-        public static GameObject Build()
+        private sealed class Shape
         {
-            var go = new GameObject("BallistaBolt");
-            var mf = go.AddComponent<MeshFilter>();
-            var mr = go.AddComponent<MeshRenderer>();
-            mf.sharedMesh = BuildMesh();
-            mr.sharedMaterials = new[]
+            public readonly List<Vector3> At = new List<Vector3>(), Normals = new List<Vector3>();
+            public readonly List<Color> Colours = new List<Color>();
+            public readonly List<int> Corners = new List<int>();
+
+            /// <summary>A flat-shaded triangle, wound so its face normal points out.</summary>
+            public void Tri(Color colour, Vector3 a, Vector3 b, Vector3 c)
             {
-                MakeMaterial(Wood, 0.0f, 0.25f),
-                MakeMaterial(Iron, 0.6f, 0.45f),
-                MakeMaterial(Fletch, 0.0f, 0.1f),
-            };
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            return go;
-        }
+                var normal = Vector3.Cross(b - a, c - a).normalized;
+                At.Add(a); At.Add(b); At.Add(c);
+                for (int i = 0; i < 3; i++)
+                {
+                    Corners.Add(Corners.Count);
+                    Normals.Add(normal);
+                    Colours.Add(colour.linear);
+                }
+            }
 
-        private static Material MakeMaterial(Color c, float metallic, float smooth)
-        {
-            var m = new Material(ProceduralPrimitive.LitShader) { color = c };
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
-            return m;
+            public void Quad(Color colour, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                Tri(colour, a, b, c);
+                Tri(colour, a, c, d);
+            }
         }
 
         public static Mesh BuildMesh()
         {
-            var v = new List<Vector3>();
-            var n = new List<Vector3>();
-            var wood = new List<int>();
-            var iron = new List<int>();
-            var fletch = new List<int>();
-
+            var s = new Shape();
             float tail = -Length * 0.5f;
             float shaftEnd = Length * 0.5f - HeadLength;
             float tip = Length * 0.5f;
@@ -69,14 +72,11 @@ namespace TheWaningBorder.Rendering
             // ── Shaft: an octagonal prism, flat-shaded, capped at the tail ──
             for (int i = 0; i < ShaftSides; i++)
             {
-                float a0 = i * Mathf.PI * 2f / ShaftSides;
-                float a1 = (i + 1) * Mathf.PI * 2f / ShaftSides;
-                var p0 = new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0f) * ShaftRadius;
-                var p1 = new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0f) * ShaftRadius;
-                Quad(v, n, wood,
+                Vector3 p0 = Round(i) * ShaftRadius, p1 = Round(i + 1) * ShaftRadius;
+                s.Quad(Wood,
                     p0 + Vector3.forward * tail, p1 + Vector3.forward * tail,
                     p1 + Vector3.forward * shaftEnd, p0 + Vector3.forward * shaftEnd);
-                Tri(v, n, wood, Vector3.forward * tail, p1 + Vector3.forward * tail, p0 + Vector3.forward * tail);
+                s.Tri(Wood, Vector3.forward * tail, p1 + Vector3.forward * tail, p0 + Vector3.forward * tail);
             }
 
             // ── Head: a four-faced pyramid with a socket collar ──
@@ -91,62 +91,47 @@ namespace TheWaningBorder.Rendering
             {
                 var c0 = corners[i];
                 var c1 = corners[(i + 1) % 4];
-                Tri(v, n, iron, c0, c1, apex);   // the blade faces
-                Tri(v, n, iron, c1, c0, hc);     // the back of the head
+                s.Tri(Steel, c0, c1, apex);  // the blade faces
+                s.Tri(Iron, c1, c0, hc);     // the back of the head
             }
             // socket collar: a short iron band where head meets shaft
             float collar0 = shaftEnd - 0.08f;
             for (int i = 0; i < ShaftSides; i++)
             {
-                float a0 = i * Mathf.PI * 2f / ShaftSides;
-                float a1 = (i + 1) * Mathf.PI * 2f / ShaftSides;
-                float r = ShaftRadius * 1.35f;
-                var p0 = new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0f) * r;
-                var p1 = new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0f) * r;
-                Quad(v, n, iron,
+                Vector3 p0 = Round(i) * (ShaftRadius * 1.35f), p1 = Round(i + 1) * (ShaftRadius * 1.35f);
+                s.Quad(Iron,
                     p0 + Vector3.forward * collar0, p1 + Vector3.forward * collar0,
                     p1 + Vector3.forward * shaftEnd, p0 + Vector3.forward * shaftEnd);
             }
 
-            // ── Fletching: three fins at 120 degrees, both faces ──
+            // ── Fletching: three fins at 120 degrees, both faces (a little apart:
+            //    the dark line is the inside of the farther one) ──
             for (int k = 0; k < 3; k++)
             {
                 float ang = Mathf.PI * 0.5f + k * Mathf.PI * 2f / 3f;
                 var dir = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f);
+                var thick = new Vector3(-dir.y, dir.x, 0f) * FinHalf;
                 var root0 = dir * ShaftRadius + Vector3.forward * (tail + 0.03f);
                 var root1 = dir * ShaftRadius + Vector3.forward * (tail + 0.03f + FinLength);
                 var outer0 = dir * (ShaftRadius + FinHeight) + Vector3.forward * (tail + 0.01f);
                 var outer1 = dir * (ShaftRadius + FinHeight * 0.55f) + Vector3.forward * (tail + FinLength * 0.8f);
-                Quad(v, n, fletch, root0, root1, outer1, outer0);
-                Quad(v, n, fletch, root0, outer0, outer1, root1);
+                s.Quad(Fletch, root0 + thick, root1 + thick, outer1 + thick, outer0 + thick);
+                s.Quad(Fletch, root0 - thick, outer0 - thick, outer1 - thick, root1 - thick);
             }
 
             var mesh = new Mesh { name = "BallistaBoltMesh" };
-            mesh.SetVertices(v);
-            mesh.SetNormals(n);
-            mesh.subMeshCount = 3;
-            mesh.SetTriangles(wood, 0);
-            mesh.SetTriangles(iron, 1);
-            mesh.SetTriangles(fletch, 2);
+            mesh.SetVertices(s.At);
+            mesh.SetNormals(s.Normals);
+            mesh.SetColors(s.Colours);
+            mesh.SetTriangles(s.Corners, 0);
             mesh.RecalculateBounds();
             return mesh;
         }
 
-        /// <summary>A flat-shaded triangle, wound so its face normal points out.</summary>
-        private static void Tri(List<Vector3> v, List<Vector3> n, List<int> t, Vector3 a, Vector3 b, Vector3 c)
+        private static Vector3 Round(int side)
         {
-            var normal = Vector3.Cross(b - a, c - a).normalized;
-            int i = v.Count;
-            v.Add(a); v.Add(b); v.Add(c);
-            n.Add(normal); n.Add(normal); n.Add(normal);
-            t.Add(i); t.Add(i + 1); t.Add(i + 2);
-        }
-
-        private static void Quad(List<Vector3> v, List<Vector3> n, List<int> t,
-                                 Vector3 a, Vector3 b, Vector3 c, Vector3 d)
-        {
-            Tri(v, n, t, a, b, c);
-            Tri(v, n, t, a, c, d);
+            float a = side * Mathf.PI * 2f / ShaftSides;
+            return new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
         }
     }
 }

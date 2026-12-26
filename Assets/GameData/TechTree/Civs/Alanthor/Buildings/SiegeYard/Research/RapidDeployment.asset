@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Rapid Deployment
   role: Military
   effect: 
-  desc: "Trebuchet skill: packs and unpacks in half the time. Not active in this build."
+  desc: "Cannon skill: packs and unpacks in half the time. Not active in this build."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 3
   researchTime: 50

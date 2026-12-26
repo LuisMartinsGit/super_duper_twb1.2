@@ -140,7 +140,7 @@ namespace TheWaningBorder.Core.Localization
             t["one strong pulse clears the cursed ground in the circle; leaves no building behind"] = "um pulso forte limpa o solo amaldiçoado no círculo; não deixa nenhum edifício";
             t["Full Gallop"] = "A Todo o Galope";
             t["Iron-Shod Ram"] = "Aríete Ferrado";
-            t["Counterweight Tuning"] = "Afinação de Contrapesos";
+            t["Focusing Rings"] = "Anéis de Focagem";
             t["Seasoned Crews"] = "Equipas Experientes";
             t["Veteran Crews"] = "Equipas Veteranas";
             t["Elite Crews"] = "Equipas de Elite";
@@ -338,7 +338,7 @@ namespace TheWaningBorder.Core.Localization
             t["Swordsman"] = "Espadachim";
             t["Battering Ram"] = "Aríete";
             t["Ballista"] = "Balista";
-            t["Trebuchet"] = "Trabuco";
+            t["Cannon"] = "Canhão";
             t["King Lexor"] = "Rei Lexor";
             t["Outrider"] = "Ginete";
             t["Ledger"] = "Escrivão";

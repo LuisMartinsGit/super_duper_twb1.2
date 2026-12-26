@@ -166,6 +166,9 @@ lining figures of one width built in, and an arrow (`tools/ui_skins/fonts.py`).
   size; without mips fine detail breaks into specks. `BuildingIconRenderer` sets
   them on the building pictures it writes (`Resources/UI/icons/Buildings`).
 - **A look that lacks a piece borrows Age 0's and says so once in the log.**
+- **A picture its panel has switched off stays off** (`Image.enabled = false`) when the
+  look changes or the panel is shown again. Only a piece named anew (`Kit`, `Show`) is
+  switched on: a health bar has a shield to show only while its unit has one.
 - **IMGUI is left** only in the log overlay, the multiplayer notice for the case
   the interface never came up, the numbers board on a second screen, and tools of
   single scenarios.

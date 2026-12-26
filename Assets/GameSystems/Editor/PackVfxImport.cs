@@ -258,7 +258,6 @@ namespace TheWaningBorder.EditorTools
                     c.maxHitsPerFrame = 12; c.buffPollSeconds = 0.25f; c.buffThreshold = 0.02f; c.fadeSeconds = 1f;
                 });
             // Normal attacks show no effect (2026-11-25): hitPrefab stays empty.
-            combat.chargeHitPrefab = P(T + "Age0/Units/Vfx/Unit_ChargeHit.prefab");
             combat.speedUpPrefab = P(T + "Age0/Units/Vfx/Unit_SpeedUp.prefab");
             combat.slowDownPrefab = P(T + "Age0/Units/Vfx/Unit_SlowDown.prefab");
             combat.attackUpPrefab = P(T + "Age0/Units/Vfx/Unit_AttackUp.prefab");

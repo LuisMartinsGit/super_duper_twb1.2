@@ -2,8 +2,9 @@
 // Combat effects on units (docs/Design/Vfx_Assignments.md §1):
 //   * hits: NORMAL ATTACKS SHOW NOTHING (developer, 2026-11-25: "remove any
 //     visual effects on normal unit attacks") - hitPrefab and the two arrow hit
-//     prefabs are empty on the asset. A CHARGING attacker's hit still shows
-//     (Hovl Stones hit: an ability, not a normal attack). Drained from
+//     prefabs are empty on the asset. A CHARGING attacker's hit still shows,
+//     for that is a skill: a burst of the skills' neon blue
+//     (UnitSkillVfx.ChargeHit, Art_Direction.md § 6.11). Drained from
 //     CombatVfxSignals, at most one per unit per hitCooldownSeconds and
 //     maxHitsPerFrame overall;
 //   * buff states, looping while they last —
@@ -75,6 +76,14 @@ namespace TheWaningBorder.Rendering
 
                 if (spawned >= cfg.maxHitsPerFrame) continue;          // drain, but cap what we draw
                 if (_nextHit.TryGetValue(hit.Target, out var next) && Time.time < next) continue;
+                if (hit.Source == HitSource.Melee && hit.Charge)
+                {
+                    if (!VfxSpawn.TryVisibleView(hit.Target, out var run)) continue;
+                    UnitSkillVfx.ChargeHit(run.transform.position, VfxSpawn.Height(run));
+                    _nextHit[hit.Target] = Time.time + cfg.hitCooldownSeconds;
+                    spawned++;
+                    continue;
+                }
                 GameObject prefab;
                 bool arrowTier = false;
                 if (hit.Source == HitSource.Arrow)
@@ -85,7 +94,7 @@ namespace TheWaningBorder.Rendering
                            : null;
                     arrowTier = true;
                 }
-                else prefab = hit.Source == HitSource.Melee && hit.Charge ? cfg.chargeHitPrefab : cfg.hitPrefab;
+                else prefab = cfg.hitPrefab;
                 if (prefab == null || !VfxSpawn.TryVisibleView(hit.Target, out var view)) continue;
 
                 // World-anchored, not parented: the hit stays where it landed

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Trebuchet
   m_EditorClassIdentifier: 
   id: Alanthor_Trebuchet
-  displayName: Trebuchet
+  displayName: Cannon
   unitClass: machinery_siege
-  description: "The longest-ranged engine: batters buildings from far away. Cannot hit anything close."
+  description: "The longest-ranged engine: its fast, flat shots batter buildings from far away. Cannot hit anything close."
   hp: 300
   speed: 2.4
   trainingTime: 120
@@ -33,8 +33,8 @@ MonoBehaviour:
   lineOfSight: 30
   aimTime: 1
   radius: 1
-  trajectory: high
-  projectileSpeed: 9.8
+  trajectory: flat
+  projectileSpeed: 60
   cost:
     Supplies: 0
     Iron: 400

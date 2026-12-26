@@ -14,8 +14,6 @@ namespace TheWaningBorder.Rendering
     {
         /// <summary>A melee or ranged hit lands on a unit (Hovl Holy hit).</summary>
         public GameObject hitPrefab;
-        /// <summary>A charging attacker's hit (Hovl Stones hit).</summary>
-        public GameObject chargeHitPrefab;
         /// <summary>An arrow hit from a faction on Veilstone-tipped arrows
         /// (Lana Hit_dark_magic). Lower tiers' arrows show no hit.</summary>
         public GameObject arrowVeilstoneHitPrefab;

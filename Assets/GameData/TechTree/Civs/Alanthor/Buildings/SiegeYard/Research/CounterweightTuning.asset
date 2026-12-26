@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: CounterweightTuning
   m_EditorClassIdentifier: 
   id: CounterweightTuning
-  displayName: Counterweight Tuning
+  displayName: Focusing Rings
   role: Military
   effect: 
-  desc: "+2 m range for the Catapult and the Trebuchet."
+  desc: "+2 m range for the Catapult and the Cannon."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 3
   researchTime: 50

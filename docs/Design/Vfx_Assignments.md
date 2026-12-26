@@ -3,8 +3,10 @@
 > **Normal attacks show no effect (2026-11-25, developer: "remove any visual effects on
 > normal unit attacks").** No melee flash, no bolt or arrow hit, no arrow trail or glowing
 > tip: the hit prefabs on `UnitCombatVfx.asset` are empty and every arrow is drawn plain.
-> Charge hits, abilities, siege stones and buff loops are unchanged. Supersedes the hit and
-> arrow rows below.
+> Abilities and buff loops are unchanged. Supersedes the hit and arrow rows below.
+>
+> **Unit skills, siege shots and charge hits are our own effects since 2026-12-26**, all in
+> neon blue ([Art_Direction.md](Art_Direction.md) § 6.9 to 6.11, decisions 137 to 139).
 
 Every action, event and state that needs (or already has) a visual effect.
 Fill the **Resource** column with the pack and prefab to use (e.g.
@@ -22,10 +24,10 @@ circles / Resources/Spells), `—` = nothing.
 | # | Event / state | Kind | Plays on | Now | Resource |
 |---|---|---|---|---|---|
 | 1.1 | Melee hit lands | once | victim | — | |
-| 1.2 | Arrow / bolt in flight | loop | projectile | proc (trail tiers) | |
+| 1.2 | Arrow / bolt in flight | loop | projectile | none; a trail and a light only when it was shot with a skill (`ProjectileVisualSystem.Arrows.cs`) | keep |
 | 1.3 | Arrow / bolt impact | once | victim / ground | — | |
-| 1.4 | Siege stone / bolt impact | once | ground / building | — | |
-| 1.5 | Cavalry charge hit | once | victim | — | |
+| 1.4 | Siege stone / cannon ball impact | once | ground / building | ours: disc as large as the blast, wave, flash, splinters (`UnitSkillVfx.Landed`) | keep |
+| 1.5 | Charge hit (cavalry, spearmen) | once | victim | ours: burst, wave, splinters (`UnitSkillVfx.ChargeHit`) | keep |
 | 1.6 | Unit dies | once | corpse | proc (corpse dissolve) | |
 | 1.7 | Unit healed (any source, not repair) | once | unit | Lana Regeneration_health | |
 | 1.8 | Unit gains a rank (veterancy) | once | unit | none (the rank pips were removed 2026-11-13) | |
@@ -34,6 +36,7 @@ circles / Resources/Spells), `—` = nothing.
 | 1.11 | Unit slowed (any slow) | loop | unit | — | |
 | 1.12 | Unit disarmed (Full Gallop sprint) | loop | unit | — | |
 | 1.13 | Unit under a shield bar | loop | unit | proc (shield bar) | |
+| 1.14 | Unit skills (Charge, Parry, Shield Wall, Reckless Attack, Double Shot, Arrow Shower, Charged Shot, Pavise, Volleys, Deploy Stakes, gallop, War Horn, Ranging Shot, Siege Screens) | each its own | unit / shot / ground | ours (`UnitSkillVfx`, Art_Direction.md § 6.11) | keep |
 
 ## 2. Heroes
 
@@ -65,9 +68,9 @@ circles / Resources/Spells), `—` = nothing.
 | 3.11 | Under Automation lockout (60 s) | loop | building | — | |
 | 3.12 | Scout Sight (passive) | loop | scout | — | |
 | 3.13 | Use Celestar (reveal) | landing | target area | — | |
-| 3.14 | War Horn (cavalry) | once | around caster | — | |
-| 3.15 | Full Gallop (cavalry sprint) | loop | each rider | — | |
-| 3.16 | Choreographed Volleys (ranged) | loop | each archer | — | |
+| 3.14 | War Horn (cavalry) | once | around caster | ours (row 1.14) | keep |
+| 3.15 | Full Gallop (cavalry sprint) | loop | each rider | ours (row 1.14) | keep |
+| 3.16 | Choreographed Volleys (ranged) | loop | each archer | ours (row 1.14) | keep |
 | 3.17 | Healing Ward cast (Litharch) | once | Litharch | Lana Regeneration_health_area (`HealingWard_Effect.prefab`) | |
 | 3.18 | A Litharch's ward (all five): raised, every pulse, paid; a Cleanse Pulse where it lands | once each | ward, ground of its circle | our own (`WardPulseVfx`, `Assets/Shaders/Wards/`; Art_Direction.md § 6.8). Where the Cleansing Ward's wave or a Cleanse Pulse meets the curse stands a wall of light (`TWBWardWall.shader`) that pushes the crystal back. Until 2026-12-26 the Healing Ward looped Lana Regeneration_health_area_loop | |
 | 3.19 | Ability cast channel (any) | loop | caster | — (cast bar only) | |

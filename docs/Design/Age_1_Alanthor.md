@@ -490,17 +490,30 @@ none is stated here. Code: `Civs/Alanthor/AlanthorGallop*.cs`.
 > unlocked by building level. Where this section disagrees, decision 71 wins.**
 
 
-Levels `SiegeYard/SiegeYard_Lvl1..3`. **Two engines, one job each**
-(decision 52, 2026-11-11 — the Ballista and the Catapult left the roster;
-the wall's emplaced Ballista and Trebuchet are wall features, untouched).
+Levels `SiegeYard/SiegeYard_Lvl1..3`, an engine with each of them.
 **The ballista is a wall engine ONLY (developer, 2026-11-26): the mobile
 Siege Yard Ballista is deleted — SO, factory and folder — and its art lives
 with `EmplacedBallista`.**
 
 | Unit | Gate | Role |
 |------|------|------|
-| **Battering Ram** (`Alanthor_BatteringRam`) | L2 | buildings-only attacker, an armoured shell |
-| **Trebuchet** (`Alanthor_Trebuchet`) | L3 | long-range area siege, the wall-line killer |
+| **Battering Ram** (`Alanthor_BatteringRam`) | L1 | buildings-only attacker, an armoured shell |
+| **Catapult** (`Alanthor_Catapult`) | L2 | lobs a wide blast, strong against units that stand together |
+| **Cannon** (`Alanthor_Trebuchet`) | L3 | long-range area siege, the wall-line killer |
+
+**The Cannon was a trebuchet until 2026-12-26** (developer: *"replace the
+trebuchet by a canon"*, [decision 138](Unification_Decisions_2026-10-03.md)). It
+kept the price, the damage, the blast, the range and the reload, and the ids of
+its unit, SO and folder. What changed besides its looks is the flight of its
+shot: flat and fast, like the one of the cannon on the wall, instead of high and
+slow. It still lands where it was aimed ([Combat_Pacing.md](Combat_Pacing.md)),
+but there is little time to walk out of it.
+
+**All three are magical** (developer: *"They MUST appear magical"*): red
+lacquer, gold, the player's enamel and glass full of neon-blue aether, with the
+heart of each engine hanging in the air. How they look and move, and what each
+Siege Yard level and tech adds to them, is in
+[Art_Direction.md § 6.10](Art_Direction.md).
 
 **Artillery doctrine (2026-08-02):** an engine may outrange its own sight; it
 auto-engages only inside its line of sight, and firing at the far band needs
@@ -512,12 +525,12 @@ a spotter (scout or ally vision) plus an explicit attack order.
 |------|------|---------------|----------|
 | **Iron-Shod Ram** | L2 | the Ram survives the approach | |
 | **Ranging Shot** | L2 | an active: after standing still, the next shot hits much harder | |
-| **Counterweight Tuning** | L3 | the Trebuchet reaches further | |
+| **Focusing Rings** (`CounterweightTuning`) | L3 | the Cannon reaches further | |
 | **Siege Screens** | L3 | a stationary ranged-defence passive for engines | Ranging Shot |
 | **Field Repair** | L3 | every siege engine repairs itself over time, all the time (rate on `FieldRepair.asset`, `RepairHpPerSecond`; `SiegeYard/FieldRepairSystem.cs`) — decision 75 | Iron-Shod Ram |
 
-The plating tiers add melee AND ranged armour to the Ballista, Catapult and
-Trebuchet (and the emplaced engines), but **ranged armour only to the Battering
+The plating tiers add melee AND ranged armour to the Catapult and the
+Cannon (and the emplaced engines), but **ranged armour only to the Battering
 Ram** — the Ram stays open to swords (decision 75, Combat_Pacing.md § Armour).
 
 The shot tiers, the plating tiers and the crew veterancy tiers are **granted
@@ -1224,7 +1237,8 @@ its SO, no worker. At level 3 the walk passes between its columns.
 same slot: price, damage, splash, range and cooldown are unchanged. Its shot flies
 flat and fast instead of high, and the ids keep their old names
 (`Alanthor_TrebuchetEmplacement`, `Alanthor_EmplacedTrebuchet`). The Siege Yard's
-Trebuchet is another unit and stays what it is.
+Trebuchet became a **Cannon** on the same day (decision 138). It is a unit of its
+own, on wheels, with its own numbers; its ball and its blast look the same.
 
 
 In both cases **the emplacement and the engine are separate entities**: the
@@ -1384,7 +1398,7 @@ that are rules rather than numbers:
   Crucible. The Holy Scholar is cut (decision 33); the Smelter is removed
   (decision 1).
 - **Weight tags** (decision 35): Outrider Light; Cataphract Heavy; Archer
-  and Crossbowman Light; Trebuchet, Battering Ram and the emplaced engines
+  and Crossbowman Light; Cannon, Battering Ram and the emplaced engines
   Heavy ([Combat_Pacing.md](Combat_Pacing.md)).
 
 ### Ledger — court automaton
@@ -1564,15 +1578,10 @@ and the mounted units.
   with the barding tier. **The Cataphract is a heavy knight** (the knights'
   plate, gilded samurai pauldrons, the great helm) **with a naginata**, no
   shield; the naginata follows the lance techs.
-- **The siege engines (`SiegeKit.cs`, 2026-11-26)** are the Fantasy Kingdom
-  engines with their look following the faction: the Siege Yard level (L2 a
-  banner in the player's colour, L3 two, with gilt finials), the shot techs (the
-  payload in the bucket: rough rock, dressed stone, iron ball, glowing
-  veilstone), the plating techs (iron plank panels, then studded with
-  veilstone, then spiked in gilt), and one tech each: the Ram's plank mantlet
-  (Siege Screens) and iron-shod head (Iron-Shod Ram), iron bands on the
-  Catapult's arm (Torsion Arms), ingots on the Trebuchet's weight (Counterweight
-  Tuning). The wall Ballista shows the plating only.
+- **The siege engines** are the project's own models since 2026-12-26
+  (`AlanthorSiegeAuthor.cs`, modelled by `tools/blender/siege_engines/`;
+  [Art_Direction.md § 6.10](Art_Direction.md)): the Synty engines of `SiegeKit.cs`
+  are gone, and with them their planks, banners on poles and ingots.
 - Veilstone and shard weapons are emissive (palette roles `Veil`, `Shard`).
 - Code: `EliteKit.cs`, `CavalryKit.cs` and `ArcheryKit.cs` (the bows and crossbows
   they still use) beside `InfantryKit.cs`; any *Author ...* menu item of the kit

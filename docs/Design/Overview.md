@@ -369,17 +369,13 @@ selection.
 A Feraldis great unit has its runes in tray A, on the grid of the buildings
 ([Age_1_Feraldis.md](Age_1_Feraldis.md) § Runes).
 
-**Each skill also has a small effect in the world** (developer, 2026-11-29:
-"nothing too strong or dramatic. There will be multiple instances on screen at
-once"): dust behind a charging or galloping unit, a thin pale ring on the
-ground when a guard comes up (Shield Wall, Pavise, Siege Screens), a small
-glint for a skill that betters a blow or a shot (Parry, Double Shot, Charged
-Shot, Ranging Shot, Volleys), a thin red ring for Reckless Attack's sweep, a
-faint ring on the patch an Arrow Shower falls on, dust where a stake goes in.
-An effect plays when the skill comes up, never continuously for a state that
-holds; War Horn and the Full Gallop sprint keep their ability effects. Their
-strength, sizes and colours are on `UnitSkillVfx.asset`
-(`Abilities/UnitSkills/UnitSkillVfx/`).
+**Each skill has an effect of its own in the world, all of them neon blue**
+(developer, 2026-12-26, decision 137; it replaces the small pale ones of
+2026-11-29). A wall of hexagons runs before a charge, a ball of them closes
+round a man who is ready to parry, a circle fills where an Arrow Shower is about
+to fall, and so on. What each looks like, and what keeps an army with skills
+readable, is in [Art_Direction.md § 6.11](Art_Direction.md). Normal attacks have
+none.
 
 Code: `UI/Ingame/Dock/SelectionCard.cs`, `ActionsPanelPrefabBinder.Skills.cs` and
 `.Controls.cs`, `UI/Ingame/Dock/UnitAbilityRows.cs`,

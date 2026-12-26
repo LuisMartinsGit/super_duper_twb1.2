@@ -187,7 +187,7 @@ writes Health — the backstop is exact only for unclamped writes.
 Armor is **subtracted**, so a point of it is worth a fixed number of hit points
 *per hit* — and therefore worth wildly different amounts depending on what is
 hitting. A few points halve a light arrow and are a rounding error against a
-trebuchet stone. That inversion is the whole design: it is what lets a
+cannon's ball. That inversion is the whole design: it is what lets a
 heavy unit genuinely counter light attacks without being good against
 everything at once, and it is why armour is authored against the attacks that
 will actually land on a unit rather than picked as a percentage.
@@ -213,7 +213,7 @@ ORDER and the reason for each row:
 | Crossbowman | light | |
 | Outrider | light, both columns | |
 | Cataphract | heavy (barded) | Heavy — but the Spearman's and Crossbowman's bonuses land AFTER armor and ignore it, so the counters still hit in full |
-| Trebuchet | no melee armour, high ranged armour | Arrows bounce; swords do not. You cannot shoot a siege line down, you send something at it |
+| Cannon | no melee armour, high ranged armour | Arrows bounce; swords do not. You cannot shoot a siege line down, you send something at it |
 | Battering Ram | **no melee armour, ever**; very high ranged | Armoured shell against arrows, open to swords. An Archer does the minimum to it; infantry is what kills it. The Siege Yard's platings raise only its RANGED armour (2026-11-18, decision 75: three platings had given it melee armour and made it a sponge for a whole melee line) |
 | King Lexor | heavy across the board | |
 
@@ -246,7 +246,7 @@ a soldier's torch burns slowly, siege goes through.**
   torch with a red-orange streak and a light fly in, and a flash where it lands. The torch
   values sit on the Age of Empires IV scale.
 - **Siege engines take the torch too** ([decision 119](Unification_Decisions_2026-10-03.md),
-  2026-11-23): against anything with `SiegeTag` (Ram, Catapult, Trebuchet, Ballista) a melee
+  2026-11-23): against anything with `SiegeTag` (Ram, Catapult, Cannon, Ballista) a melee
   unit throws its torch exactly as at a building - torch damage less the engine's melee
   armour, from the torch reach, with no place to take round it - so a whole squad burns an
   engine at once. `CombatDamageHelper.TakesTorch`.
@@ -307,7 +307,7 @@ unit is bonused against and the beat it delivers.
 | Alanthor_Crossbowman | **Cavalry** | Bolts pierce barding — the cataphract answer (beat 3) |
 | Alanthor_Cataphract | **Ranged** | Runs down bow and crossbow lines (beats 2-3) |
 | Alanthor_Outrider | **Ranged** (smaller than the Cataphract's) | Light harasser version of the same job |
-| Alanthor_Trebuchet | Building (the largest) | Area siege, wall-line killer (beats 2-3) |
+| Alanthor_Trebuchet (the Cannon, decision 138) | Building (the largest) | Area siege, wall-line killer (beats 2-3) |
 | Alanthor_BatteringRam | Building (the largest) | Buildings-only attacker (`BuildingsOnlyAttacker`) |
 | Alanthor_Archer | **Infantry** | Closes the triangle (below) - massed bows clear a foot line |
 | Alanthor_Swordsman | **Siege** | Infantry is how a siege line dies; siege carries 0 melee armor to match |
@@ -316,7 +316,7 @@ unit is bonused against and the beat it delivers.
 Spearman (cheap line, beats cavalry) and the Swordsman (heavy line); the Archer
 (cheap, range) and the Crossbowman (beats armour and cavalry); the Outrider
 (raider) and the Cataphract (shock); the Battering Ram (cheap, close) and the
-Trebuchet (long range). The **Sentinel** (anti-Heavy), **Nobleman** (no
+Cannon (long range; a trebuchet until 2026-12-26). The **Sentinel** (anti-Heavy), **Nobleman** (no
 bonus), **Longbowman** (no bonus), **Ballista** (anti-army bolt) and
 **Catapult** (anti-mass splash) left every roster: their jobs are covered by
 the Swordsman, the Crossbowman and the cavalry, and siege is now anti-building
@@ -334,8 +334,8 @@ Rules: an entry is tags joined by `+` (the candidate must carry all of them),
 `Hero`, or `Massed`; units only, never buildings; only inside reach, so a
 preference never drags an engine off its post or out of its formation; an
 ORDERED target is never overridden. Every other unit keeps the nearest /
-value pick. The Battering Ram and the Trebuchet need no preference — the Ram
-attacks buildings only and the Trebuchet's work is walls. The AI composes by
+value pick. The Battering Ram and the Cannon need no preference — the Ram
+attacks buildings only and the Cannon's work is walls. The AI composes by
 role (Game_AI.md §5d).
 
 ### The triangle
@@ -396,7 +396,7 @@ a weight tag (Heavy / Light).** The Age 0 and Alanthor weights (decision 35,
 | Weight | Units |
 |---|---|
 | **Light** | Outrider; Archer, Crossbowman; Scout, Worker, Ledger |
-| **Heavy** | Spearman, Swordsman; Cataphract; Trebuchet, Battering Ram; the emplaced Ballista and Trebuchet; King Lexor |
+| **Heavy** | Spearman, Swordsman; Cataphract; Cannon, Battering Ram; the emplaced Ballista and Cannon; King Lexor |
 
 ### The ranged ladder
 
@@ -476,7 +476,8 @@ and Veilsteel is what it costs.
 ### Lobbed stones land where they were aimed (2026-11-23, decision 118)
 
 Arrows and bolts follow their target and always hit. A **lobbed siege stone**
-(Catapult, Trebuchet, the Keep's Trebuchet emplacement) does not:
+(Catapult, the Keep's Trebuchet emplacement) and the ball of a **cannon** (the
+Siege Yard's and the wall's, which fly flat and much faster) do not:
 
 - It flies to the point it was aimed at when it left the engine, and bursts
   there.
@@ -488,6 +489,8 @@ Arrows and bolts follow their target and always hit. A **lobbed siege stone**
 - There is no primary target and no guaranteed hit: a target that walked out
   of the blast is missed. Stones are for buildings and for troops that stand
   still.
+- A cannon's ball leaves little time to walk out of its blast; that, and not
+  its damage, is what flying flat changed (2026-12-26).
 - The stone on screen is the projectile that carries the damage, so the burst
   and the damage happen in the same frame, at the same place.
 
@@ -670,7 +673,7 @@ The AI rides this ladder automatically (`SimpleAISystem` /
   Crossbowman > Archer, Swordsman > Spearman — and holds spearmen while
   enemy cavalry dominates sightings.
 - Cavalry from the Royal Stable (Cataphract > Outrider), siege from the
-  Siege Yard: the Battering Ram early, the Trebuchet once the Yard trains it
+  Siege Yard: the Battering Ram early, the Cannon once the Yard trains it
   (decision 52 — no Ballista or Catapult).
 - The AI never researches a tier tech: the building levels grant them
   (decision 53).

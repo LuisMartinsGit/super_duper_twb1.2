@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a403897eb4942e3acb6f6de9c43a498, type: 3}
+  m_Name: ProjectileVisualSystem
+  m_EditorClassIdentifier: 
+  arrow: {fileID: -7929139438592967118, guid: a822ec12491e0254c85c84fce1861d38, type: 3}
+  bolt: {fileID: -881844236896109120, guid: a822ec12491e0254c85c84fce1861d38, type: 3}
+  arrowPaint: {fileID: 2100000, guid: 26be737e37652f2439aa2d3494220c56, type: 2}
+  boltPaint: {fileID: 2100000, guid: 2ac823ec72a2185469bc43e2125253f4, type: 2}
+  ballistaPaint: {fileID: 2100000, guid: 874aca3fb39b42fc9989450b7913fc30, type: 2}
+  siegeScale: 1.6
+  shadowWidth: 0.035
+  shadowTimes: 1.2
+  shadowFades: 14
+  trail: {fileID: 2100000, guid: 51499a71a1720f44a9aae06cb0072883, type: 2}
+  doubleShot:
+    seconds: 0.38
+    width: 0.1
+    glow: {x: 1, y: 1, z: 1}
+    strength: 1
+  shower:
+    seconds: 0.3
+    width: 0.09
+    glow: {x: 1, y: 1, z: 1.3}
+    strength: 0.9
+  charged:
+    seconds: 0.6
+    width: 0.26
+    glow: {x: 2.2, y: 2.2, z: 1.8}
+    strength: 1.3
+  volley:
+    seconds: 0.42
+    width: 0.1
+    glow: {x: 1.05, y: 1.05, z: 1.1}
+    strength: 1
+  ranging:
+    seconds: 0.9
+    width: 0.45
+    glow: {x: 3.4, y: 3.4, z: 1.6}
+    strength: 1.2
+  engine:
+    seconds: 0.7
+    width: 0.34
+    glow: {x: 2.8, y: 2.8, z: 1.2}
+    strength: 0.9
+  seenFrom: 28
+  cannonPaint: {fileID: 2100000, guid: 553a76b0ba4d78945a6cc0d4c812c666, type: 2}
+  cannonBall: 0.4
+  stoneLight: 0.62
+  stoneTail: 0.55

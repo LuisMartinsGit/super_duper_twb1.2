@@ -699,10 +699,10 @@ public partial class PresentationSpawnSystem : MonoBehaviour
                 // (SwordsmanSyntyAuthor, 2026-11-13).
                 // 202 Archer: no procedural case - its SO prefab is the Synty
                 // kit (ArcheryKit).
-                // 347 Ram, 420 Catapult, 433 Trebuchet: their SO prefabs are
-                // SiegeKit's Synty engines (2026-11-26); the procedural
-                // placeholders are gone. 385 and 434, the ballista and the cannon
-                // of a wall's emplacements, are painted (PaintedEngine).
+                // 347 Ram, 420 Catapult, 433 Cannon: their SO prefabs are the
+                // Siege Yard's own engines (AetherEngine, 2026-12-26). 385 and
+                // 434, the ballista and the cannon of a wall's emplacements, are
+                // painted (PaintedEngine).
                 // Raise Anew (Renewal) — the three conjured fortifications, one
                 // per power level. Permanent, and raised pre-built like the tent.
                 // Age 0 choice buildings (culture-neutral):

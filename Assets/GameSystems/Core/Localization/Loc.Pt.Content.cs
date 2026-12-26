@@ -23,7 +23,7 @@ namespace TheWaningBorder.Core.Localization
             t["+1 melee armour for every unit."] = "+1 de armadura corpo a corpo para todas as unidades.";
             t["+1 ranged armour for every unit."] = "+1 de armadura à distância para todas as unidades.";
             t["+2 m range for every ranged unit."] = "+2 m de alcance para todas as unidades à distância.";
-            t["+2 m range for the Catapult and the Trebuchet."] = "+2 m de alcance para a Catapulta e o Trabuco.";
+            t["+2 m range for the Catapult and the Cannon."] = "+2 m de alcance para a Catapulta e o Canhão.";
             t["+30% health for all your buildings."] = "+30% de vida para todos os teus edifícios.";
             t["+5 damage for every siege engine."] = "+5 de dano para todos os engenhos de cerco.";
             t["30% of the enemy units in a large area go mad until killed or healed: their owner loses control and they attack everyone near them, their own side included."] = "30% das unidades inimigas numa área grande enlouquecem até serem mortas ou curadas: o dono perde o controlo e atacam todos à sua volta, incluindo o seu próprio lado.";
@@ -91,7 +91,7 @@ namespace TheWaningBorder.Core.Localization
             t["Archer Stride I"] = "Passada do Arqueiro I";
             t["Archer Stride II"] = "Passada do Arqueiro II";
             t["Archer Stride III"] = "Passada do Arqueiro III";
-            t["Archer skill, cast by itself: 10 arrows fall over 5 s on the area round his target, each past armour. 50 s cooldown."] = "Perícia do Arqueiro, lançada sozinha: caem 10 flechas em 5 s na área à volta do alvo, cada uma a ignorar a armadura. 50 s de recarga.";
+            t["Archer skill, cast by itself: a circle marks the area round his target for 1 s, then 10 arrows fall on it over 5 s, each past armour. 50 s cooldown."] = "Perícia do Arqueiro, lançada sozinha: um círculo marca durante 1 s a área à volta do seu alvo e depois caem lá 10 flechas em 5 s, cada uma ignorando a armadura. Recarga de 50 s.";
             t["Archer skill: every fifth shot looses a second arrow at another enemy in range. With only one enemy in range the count waits."] = "Perícia do Arqueiro: a cada quinto tiro dispara uma segunda flecha contra outro inimigo ao alcance. Com só um inimigo ao alcance, a contagem espera.";
             t["Archers and Longbowmen shoot fire arrows: their arrows hit buildings as siege damage, past the building's arrow armour. Walls are not affected."] = "Arqueiros e Arqueiros de Arco Longo disparam flechas de fogo: as suas flechas atingem edifícios como dano de cerco, ignorando a armadura contra flechas do edifício. As muralhas não são afetadas.";
             t["Archers, Axe Throwers and Firethrowers attack 15% faster."] = "Os Arqueiros, Lançadores de Machados e Lançadores de Fogo atacam 15% mais depressa.";
@@ -776,7 +776,7 @@ namespace TheWaningBorder.Core.Localization
             t["The flagship engine: a heavy cannon that fires on the move and carries a squad of infantry to unload at the breach."] = "O engenho principal: um canhão pesado que dispara em movimento e transporta um esquadrão de infantaria para desembarcar na brecha.";
             t["The font fills as you earn: killing curse units and other players' units, clearing cursed ground, sect units' damage, monuments and Sanctums. Each time it is full it pours one point, split equally between the sects still filling."] = "A fonte enche à medida que ganhas: matar unidades da maldição e unidades de outros jogadores, limpar solo amaldiçoado, o dano das unidades de seita, monumentos e Santuários. Sempre que fica cheia verte um ponto, repartido por igual entre as seitas que ainda estão a encher.";
             t["The hero comes when this reserve reaches level II."] = "O herói chega quando esta reserva atingir o nível II.";
-            t["The longest-ranged engine: batters buildings from far away. Cannot hit anything close."] = "O engenho de maior alcance: castiga edifícios de muito longe. Não acerta em nada que esteja perto.";
+            t["The longest-ranged engine: its fast, flat shots batter buildings from far away. Cannot hit anything close."] = "O engenho de maior alcance: os seus tiros rasos e rápidos castigam edifícios de muito longe. Não acerta em nada que esteja perto.";
             t["The longest-reaching bow, strong against infantry; plants stakes to hold a line. Skills: Deploy Stakes, Choreographed Volleys."] = "O arco de maior alcance, forte contra infantaria; crava estacas para segurar uma linha. Perícias: Colocar Estacas, Salvas Coreografadas.";
             t["The men in this tower step back out beside it."] = "Os homens nesta torre saem para junto dela.";
             t["The men in this wall section step back down on the friendly side."] = "Os homens nesta secção de muralha descem para o lado amigo.";
@@ -796,7 +796,7 @@ namespace TheWaningBorder.Core.Localization
             t["Tithe"] = "Dízimo";
             t["Trader-Warrior"] = "Mercador-Guerreiro";
             t["Trains Archers, Crossbowmen from level 2 and Longbowmen from level 3. Its levels toughen every archer; it researches arrows, armour, range, the archers' skills and Fire Arrows."] = "Treina Arqueiros, Besteiros a partir do nível 2 e Arqueiros de Arco Longo a partir do nível 3. Os seus níveis fortalecem todos os arqueiros; investiga flechas, armadura, alcance, as perícias dos arqueiros e Flechas de Fogo.";
-            t["Trains Battering Rams, Catapults from level 2 and Trebuchets from level 3, and researches their range, shot, plating and skills."] = "Treina Aríetes, Catapultas a partir do nível 2 e Trabucos a partir do nível 3, e investiga o seu alcance, projéteis, blindagem e perícias.";
+            t["Trains Battering Rams, Catapults from level 2 and Cannons from level 3, and researches their range, shot, plating and skills."] = "Treina Aríetes, Catapultas a partir do nível 2 e Canhões a partir do nível 3, e investiga o seu alcance, projéteis, blindagem e perícias.";
             t["Trains Outriders, and Cataphracts from level 3. Researches horse speed, lances, barding, the charge and the gallop."] = "Treina Ginetes e, a partir do nível 3, Catafractos. Investiga velocidade dos cavalos, lanças, bardas, a carga e o galope.";
             t["Trains Runai cavalry"] = "Treina a cavalaria Runai";
             t["Trains Runai ranged infantry"] = "Treina a infantaria de longo alcance Runai";
@@ -812,7 +812,7 @@ namespace TheWaningBorder.Core.Localization
             t["Trains the flying Sky Barge, the War Wagon from level 2 and the Siege Caravan from level 3. Researches siege damage, armour and health."] = "Treina a Barcaça Celeste voadora, a Carroça de Guerra a partir do nível 2 e a Caravana de Cerco a partir do nível 3. Investiga dano, blindagem e vida de cerco.";
             t["Treasury"] = "Tesouraria";
             t["Treasury — while it stands your extractors earn 15% more. One per player. Trains the Bounty Hunter, recruits the Guildmaster, researches Charter of Works."] = "Tesouraria — enquanto estiver de pé, os teus extratores rendem mais 15%. Uma por jogador. Treina o Caçador de Recompensas, recruta o Mestre da Guilda, pesquisa Carta de Obras.";
-            t["Trebuchet skill: packs and unpacks in half the time. Not active in this build."] = "Perícia do Trabuco: monta e desmonta em metade do tempo. Ainda não está ativa nesta versão.";
+            t["Cannon skill: packs and unpacks in half the time. Not active in this build."] = "Perícia do Canhão: monta e desmonta em metade do tempo. Ainda não está ativa nesta versão.";
             t["Trespass"] = "Intrusão";
             t["Unarmed Justice support. Every 10s it frees a nearby ally from a freeze. Cannot fight."] = "Apoio desarmado da Justiça. A cada 10s liberta um aliado próximo de um congelamento. Não pode combater.";
             t["Units"] = "Unidades";

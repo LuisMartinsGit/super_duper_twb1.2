@@ -1,7 +1,8 @@
 // ArcherySkillSystem.cs
 // The clocks of the Archery Range skills (ArcherySkills.cs), every tick:
 //   * Charged Shot and Arrow Shower cooldowns count down;
-//   * a falling Arrow Shower looses its arrows, evenly over its seconds;
+//   * an Arrow Shower waits out its warning (TelegraphSeconds, in NextIn) and
+//     then drops its arrows, evenly over its seconds;
 //   * the Pavise is up once its crossbowman has stood still long enough and
 //     down the moment he moves (measured from his own sampled position).
 // The skills trigger at the shot (RangedCombatSystem.Fire -> ArcherySkills);

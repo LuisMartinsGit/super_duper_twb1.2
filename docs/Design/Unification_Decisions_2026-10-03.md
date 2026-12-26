@@ -9,6 +9,46 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+139. **Arrows are seen from the farthest zoom (2026-12-26, developer).** "Arrows are barely visible
+     when the game is zoomed out, I mostly see them because of their shadow - Which is too large!"
+     The arrow and the crossbow's bolt are new models with a broad steel head and large pale
+     feathers, and they are drawn thicker and longer the farther the camera is, so that they never
+     get thinner than a few pixels, with a dark line round them that shows them on snow as well. They
+     cast no shadow of the sun any more, which came out as a blot; a thin streak as long as the arrow
+     runs along the ground below them instead. The ballista's large bolt follows the same rules, and
+     what a building shoots is an arrow, not a crossbow's bolt. A normal shot still shines and trails
+     nothing (2026-11-25). Looks only. See [Art_Direction.md](Art_Direction.md) § 6.9.
+138. **The Siege Yard's engines are magical, and its trebuchet is a cannon (2026-12-26, developer).**
+     "Author the siege equipments, replace the trebuchet by a canon. They MUST appear magical". The
+     Battering Ram, the Catapult and the Cannon are new models of one family with the cannon on the
+     wall: red lacquer, brass and gold, enamel in the player's colour, and glass full of neon-blue
+     aether; the heart of the Cannon, the beam of the Ram and the stone of the Catapult hang in the
+     air. The **Cannon** (id still `Alanthor_Trebuchet`) takes the Trebuchet's place with its price,
+     damage, range and reload, and shoots flat and fast like the cannon on the wall, at
+     that one's `projectileSpeed`. Counterweight Tuning (id unchanged) is shown as **Focusing Rings**.
+     What the engines shoot, and the ball of the cannon on the wall, is wrapped in the same light and
+     lands in a blast that shows its whole `aoeRadius`.
+     Supersedes "the Siege Yard's Trebuchet is untouched" in 130. See
+     [Age_1_Alanthor.md](Age_1_Alanthor.md), Siege Yard, and [Art_Direction.md](Art_Direction.md)
+     § 6.10.
+137. **Every unit skill has an effect of its own, in neon blue (2026-12-26, developer).** "every unit has
+     a special attack/skill. Author them. [...] Main color is Neon blue on all".
+     As asked: both arrows of a **Double Shot** shine and leave a trail. An **Arrow Shower** warns for
+     one second (`ArrowShowerTelegraphSeconds` on `ArrowShower.asset`): a circle fills on the ground,
+     then the arrows pelt it. This is the one change of a rule here, and whoever leaves the circle in
+     that second is not hit. A **Charged Shot** gathers light at the crossbow and looses a lance of
+     it. Every arrow shot under **Choreographed Volleys** shines and trails while the effect is on.
+     For a **Charge** a holographic wall forms in front of the unit. For a **Parry** a half-transparent
+     ball of hexagons forms around it and shatters when it is hit.
+     Ours: **Shield Wall** raises tower shields of light, **Pavise** a pavise, **Siege Screens** a sail
+     of hexagons over the engine; **Reckless Attack** draws the full circle of its blow; **Deploy
+     Stakes** sets each stake in a circle of signs; a rider at the **Gallop** and a cavalry **Charge**
+     push a bow wave of light before them; the **War Horn** sends out rings; a **Ranging Shot** shows
+     its sight where the shot will land, and the shot trails. A blow landed in a charge bursts in the
+     same blue (it was a fireball).
+     A guard is shown when it comes up and then only while its unit fights, so an army that stands
+     idle carries none. Supersedes the small, pale effects of 2026-11-29. See
+     [Art_Direction.md](Art_Direction.md) § 6.11.
 136. **A wall of light pushes back the curse, and a ward needs five or six pulses for it (2026-12-26,
      developer).** Of the flare, the cracks and the splinters of 135: "I don't like this. The effect
      should look like an energy wall pushing back the curse". Where a cleansing pulse meets the curse

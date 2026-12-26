@@ -261,6 +261,12 @@ Assets/Resources/PerformanceTestRunSettings.json.meta
 !Assets/GameData/TechTree/**/Lvl*/*/*.fbx.meta
 !Assets/GameData/TechTree/**/Lvl*/*/*.blend
 !Assets/GameData/TechTree/**/Lvl*/*/*.blend.meta
+# The arrows and the shapes of light of the unit skills (docs/Design/Art_Direction.md
+# § 6.9 and 6.11, 2026-12-26), written by tools/blender/unit_skills/.
+!Assets/GameData/Art/Arrows/*.fbx
+!Assets/GameData/Art/Arrows/*.fbx.meta
+!Assets/GameData/Art/Skills/*.fbx
+!Assets/GameData/Art/Skills/*.fbx.meta
 *.blend1
 
 # Paid horse pack: re-import it on each machine, like Assets/Synty

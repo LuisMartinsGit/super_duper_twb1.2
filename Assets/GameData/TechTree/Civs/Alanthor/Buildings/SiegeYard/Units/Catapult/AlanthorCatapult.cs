@@ -21,8 +21,8 @@
 // entities with separate ids, stats and prefabs that happen to share a
 // player-facing word — see the id note in UnitFactory.
 //
-// Shots carry CatapultTag so CatapultVisual's arm driver and the lobbed shot
-// FX stay in charge of the projectile presentation.
+// It carries CatapultTag, so a stone flies (ProjectileVisualSystem); its arm is
+// AetherEngine's.
 
 using Unity.Entities;
 using Unity.Mathematics;

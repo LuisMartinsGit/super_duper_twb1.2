@@ -137,7 +137,7 @@ dominates with nothing left to buy; a reserve of 10,000-30,000 is fine. All on `
 > twice its short level (decision 81: at any price).
 >
 > **Decision 68 f — waves grow with the game:** a wave's population (`PopulationCost`, so a
-> Trebuchet counts 5) must reach `waveMinPopBase` + `waveMinPopPerMinute` x minutes played,
+> Cannon counts 5) must reach `waveMinPopBase` + `waveMinPopPerMinute` x minutes played,
 > unless the faction has `waveFullPopSlack` free population or less, when everything drafted
 > goes. No other cap. Only the Shardbound King's escort is exempt — the all-in (§ 6n) obeys it
 > too: armed at minute 22, it had been launching a wave a minute as soon as `allInMinWaveUnits`
@@ -1104,8 +1104,8 @@ Implementation: `SimpleAISystem.Composition.cs`; every number is in an asset.
 | Longbowman | Long-range bow DPS, no bonus: outranges every bow, shreds slow foot and masses | infantry, massed; **less** vs cavalry | Archer |
 | Outrider | Light raider cavalry (bonus vs Ranged), the fastest unit | ranged, siege; **less** vs cavalry | Nobleman |
 | Cataphract | Heavy shock cavalry (bonus vs Ranged): breaks bow lines and siege | ranged, siege | Outrider |
-| Battering Ram | **Early** anti-building; its share moves to the Trebuchet once the Siege Yard can train one | — | — |
-| Trebuchet | **Late** anti-building / fortification, the longest reach | — | Battering Ram |
+| Battering Ram | **Early** anti-building; its share moves to the Cannon once the Siege Yard can train one | — | — |
+| Cannon (`Alanthor_Trebuchet`) | **Late** anti-building / fortification, the longest reach | — | Battering Ram |
 | Ballista | **Anti-army**, single target: heroes, heavy cavalry, enemy engines | high-value (heroes + heavy cavalry + siege) | Sentinel |
 | Catapult | **Anti-army**, splash: clumped foot and formations (back at the Siege Yard 2026-11-18, decision 73) | massed foot, ranged | — |
 
@@ -1132,7 +1132,7 @@ Implementation: `SimpleAISystem.Composition.cs`; every number is in an asset.
    slack.
 5. **Locks.** A role its trainer cannot train yet hands its share down its
    fallback chain (inside its own line); the Ram hands its share UP to the
-   Trebuchet once that can train (early rams, late trebuchets). **A role with
+   Cannon once that can train (early rams, late cannons). **A role with
    nothing of its line trainable hands its share to the basic infantry**
    (decision 73, 2026-11-18) — it used to be dropped, and the normalisation
    then inflated whatever was trainable: a lone Ram row became the whole
@@ -1140,7 +1140,7 @@ Implementation: `SimpleAISystem.Composition.cs`; every number is in an asset.
 6. The basics' total is clamped into [`basicsMinShare`, `basicsMaxShare`].
 7. **The siege cap** (decision 73, developer: "I just don't think siege
    should take up 30-50% of an army"). Every siege role together (Ram,
-   Catapult, Trebuchet, Ballista) holds at most `siegeMaxArmyShare` of the
+   Catapult, Cannon, Ballista) holds at most `siegeMaxArmyShare` of the
    plan (one engine for every twenty soldiers since decision 96, rounded down
    wherever it becomes a count, and applied again to each wave and
    reinforcement group as it leaves: surplus engines stay home); the excess goes to the other role lines in proportion (to the basics
@@ -1198,7 +1198,7 @@ an aged-up army with no role unit trainable yet, are unchanged: the basics
 are all that exists.
 
 **Siege by phase and by target.** The siege program (`siegeTrainFloor`) trains
-the siege role most below its share: rams early and trebuchets late against
+the siege role most below its share: rams early and cannons late against
 buildings, and the anti-army engines by what was scouted — heroes, heavy
 cavalry and enemy engines call for Ballistas, massed foot for Catapults. **In
 the field** the two anti-army engines pick their own kind of target from what
@@ -2860,7 +2860,7 @@ nine Houses).
    spot, and a blocked link is routed round its blocker — the ring is closed.
 4. **Emplacements on the wall.** Every `emplacementEveryNthLink`-th non-gate
    link carries an engine on the module nearest its midpoint — a Ballista,
-   alternating with a Trebuchet (`alternateTrebuchet`) where the wall level
+   alternating with a Cannon (`alternateTrebuchet`) where the wall level
    allows one (Age_1_Alanthor.md § What a module may become). Mounted after
    the ring is closed and its towers converted, one per think.
 
@@ -3834,7 +3834,7 @@ these are the rules that came of it. Every value is on the config named.
 1. **A line falls back inside itself.** Infantry, ranged, cavalry and siege
    each hand a locked unit's share to the cheapest unit of their OWN line
    (`compositionRoles[].fallbackUnitId`): Swordsman to Spearman, Crossbowman to
-   Archer, Cataphract to Outrider, Trebuchet to Ram. The cheapest unit of a
+   Archer, Cataphract to Outrider, Cannon to Ram. The cheapest unit of a
    line has no fallback: while nothing of a line can train, its share is not
    fielded. **A horse is never replaced with infantry.** A fallback authored
    across lines is ignored and reported (`BuildArmyPlan`). Supersedes the
@@ -4133,7 +4133,7 @@ production lines are crucial for the hoarding not to exist." No unit price chang
   refuses a military unit — its budget, the bank, a savings hold, or King Lexor's veilstone
   — `TryTrainUnitBudgeted` trains the next unit down the same line's `fallbackUnitId` chain
   (`compositionRoles`): Swordsman → Spearman, Crossbowman / Longbowman → Archer, Cataphract
-  → Outrider, Trebuchet / Catapult → Battering Ram. Infantry, ranged, cavalry and siege
+  → Outrider, Cannon / Catapult → Battering Ram. Infantry, ranged, cavalry and siege
   never stand in for each other. The stand-in passes the basics cap and, for the rest of
   the think, counts toward the role it replaces, so the next picks move on to the other
   roles. A refusal that is not money (queue, trainer, population) ends the chain. Log:

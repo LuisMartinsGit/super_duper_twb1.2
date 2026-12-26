@@ -1,4 +1,6 @@
-// The look of a lobbed siege stone (catapult, trebuchet, Keep emplacement).
+// The look of a lobbed siege stone (Feraldis engines, Keep emplacement), and the
+// loads the engines of Alanthor shoot, which have no smoke but a trail of light
+// (ProjectileVisualSystem.Arrows.cs) and burst in light (UnitSkillVfx).
 //
 // The stone the player sees IS the simulation's projectile (decision 118):
 // ProjectileVisualSystem moves this visual with the ECS entity and plays the
@@ -120,17 +122,26 @@ namespace TheWaningBorder.Rendering
         /// <summary>Metres across: the ball of the cannon on a wall.</summary>
         private const float BallSize = 0.42f;
 
-        /// <summary>The ball of the cannon on a wall (docs/Design/Age_1_Alanthor.md
-        /// § Ballista and Cannon emplacements): the stone's smoke trail behind a
-        /// dark iron ball that still glows from the charge. Inactive, like the stone
-        /// it is made from; null without one.</summary>
-        public static GameObject Ball(GameObject stone)
+        /// <summary>A copy of the stone without its smoke.</summary>
+        private static GameObject Clear(GameObject stone, string title)
         {
             if (stone == null) return null;
-            var ball = Object.Instantiate(stone);
-            ball.name = "CannonBallTemplate";
-            ball.SetActive(false);
-            Object.DontDestroyOnLoad(ball);
+            var clear = Object.Instantiate(stone);
+            clear.name = title;
+            clear.SetActive(false);
+            Object.DontDestroyOnLoad(clear);
+            var smoke = clear.transform.Find("Trail");
+            if (smoke != null) Object.DestroyImmediate(smoke.gameObject);      // now: what is made after this copies it
+            return clear;
+        }
+
+        /// <summary>The ball of the cannon on a wall (docs/Design/Age_1_Alanthor.md
+        /// § Ballista and Cannon emplacements): dark iron that still glows from the
+        /// charge. Inactive, like the stone it is made from; null without one.</summary>
+        public static GameObject Ball(GameObject stone)
+        {
+            var ball = Clear(stone, "CannonBallTemplate");
+            if (ball == null) return null;
             var rock = ball.transform.Find("Rock");
             if (rock == null) return ball;
             var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -148,6 +159,59 @@ namespace TheWaningBorder.Rendering
             rock.GetComponent<MeshRenderer>().sharedMaterial = iron;
             rock.localScale = Vector3.one * BallSize;
             return ball;
+        }
+
+        /// <summary>The ball of the Siege Yard's cannon (Art_Direction.md § 6.10): no
+        /// iron, a ball of the light the engine has gathered.</summary>
+        public static GameObject Aether(GameObject ball, Material paint, float size)
+        {
+            if (ball == null || paint == null) return null;
+            var light = Clear(ball, "AetherBallTemplate");
+            var rock = light.transform.Find("Rock");
+            if (rock == null || !rock.TryGetComponent<MeshRenderer>(out var r)) return light;
+            r.sharedMaterial = paint;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rock.localScale = Vector3.one * size;
+            return light;
+        }
+
+        private const string LoadName = "Load";
+
+        /// <summary>What a Catapult of the Siege Yard throws: whatever lies on its arm
+        /// (<see cref="Lay"/>). It hangs below the rock's place, so that it turns about
+        /// its own middle.</summary>
+        public static GameObject Load(GameObject stone)
+        {
+            var thrown = Clear(stone, "CatapultLoadTemplate");
+            var rock = thrown != null ? thrown.transform.Find("Rock") : null;
+            if (rock == null) return thrown;
+            if (rock.TryGetComponent<MeshRenderer>(out var r)) Object.DestroyImmediate(r);
+            if (rock.TryGetComponent<MeshFilter>(out var f)) Object.DestroyImmediate(f);
+            rock.localScale = Vector3.one;
+            var load = new GameObject(LoadName);
+            load.transform.SetParent(rock, false);
+            load.AddComponent<MeshFilter>();
+            load.AddComponent<MeshRenderer>();
+            return thrown;
+        }
+
+        private static readonly int ChargeId = Shader.PropertyToID("_Charge");
+        private static MaterialPropertyBlock _lit;
+
+        /// <summary>This one was on the arm. False: there was nothing.</summary>
+        public static bool Lay(GameObject thrown, MeshFilter from)
+        {
+            var load = from != null ? thrown.transform.Find("Rock/" + LoadName) : null;
+            if (load == null || from.sharedMesh == null || !from.TryGetComponent<MeshRenderer>(out var worn)) return false;
+            load.GetComponent<MeshFilter>().sharedMesh = from.sharedMesh;
+            var r = load.GetComponent<MeshRenderer>();
+            r.sharedMaterials = worn.sharedMaterials;
+            _lit ??= new MaterialPropertyBlock();
+            _lit.SetVector(ChargeId, new Vector4(1f, 0.5f, 0f, 0f));      // the light in it is all gathered
+            r.SetPropertyBlock(_lit);
+            load.localScale = from.transform.lossyScale;
+            load.localPosition = -Vector3.Scale(from.sharedMesh.bounds.center, load.localScale);
+            return true;
         }
 
         /// <summary>A recycled stone leaves the engine: rock shown, trail restarted clean.</summary>

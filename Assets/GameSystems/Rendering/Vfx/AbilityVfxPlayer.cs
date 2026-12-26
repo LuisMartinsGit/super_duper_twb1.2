@@ -73,6 +73,9 @@ namespace TheWaningBorder.Rendering
                 && VfxSpawn.TryVisibleView(l.Caster, out var caster))
                 TheWaningBorder.Audio.GameSounds.PlayAt(sound, caster.transform.position, seen: true);
 
+            // A unit's skill is shown with all the others of its kind (decision 137).
+            if (UnitSkillVfx.Cast(l)) return;
+
             var prefab = l.Card.Vfx;
             if (!VfxSpawn.HasParticles(prefab)) return;
             bool aroundCaster = l.Card.Targeting == AbilityTargeting.Area && !l.Card.AimedAtPoint;

@@ -13,7 +13,8 @@
 // Not here: what stands in the scene with its materials on a renderer, active
 // or not (the projectile templates). The loading screen finds those itself.
 // And UnitVisualOverlaySystem's bars: they are drawn instanced, which is
-// another shader variant than a stand-in renderer asks for.
+// another shader variant than a stand-in renderer asks for. (So are the unit
+// skills' shapes, and those the loading screen draws that way: SkillLight.WarmUp.)
 //
 // Presentation only.
 
@@ -36,7 +37,8 @@ namespace TheWaningBorder.Rendering
             UnitTrainedSparkle.WarmUp(meshed);
             ArrowTrailTiers.WarmUp(meshed);
             ProceduralBorderParticleGenerator.WarmUp(meshed);
-            UnitSkillVfx.WarmUp(meshed, owned);
+            UnitSkillVfx.WarmUp(meshed, projected);
+            ProjectileVisualSystem.WarmUp(meshed);
             meshed.Add(CorpseDissolver.WarmUpMaster());
             meshed.Add(ProceduralMaterialHelper.BaseLit);
             meshed.Add(ProceduralMaterialHelper.BaseLitEmissive);

@@ -489,7 +489,7 @@ namespace TheWaningBorder.UI.Data
                 336 => "Cataphract",
                 337 => "Ballista",
                 347 => "Battering Ram",
-                348 => "Trebuchet",
+                348 => "Cannon",
                 349 => "Outrider",
                 // Feraldis culture units
                 338 => "Hunter",

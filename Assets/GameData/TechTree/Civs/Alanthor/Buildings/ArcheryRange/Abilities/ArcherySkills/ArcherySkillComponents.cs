@@ -25,16 +25,19 @@ namespace TheWaningBorder.Abilities
 
     /// <summary>Archer, Arrow Shower: the archer drops Arrows arrows over
     /// Seconds on the patch round its target; each lands on an enemy unit in
-    /// the patch past its armour. Then CooldownSeconds.</summary>
+    /// the patch past its armour. Then CooldownSeconds. The patch is marked
+    /// TelegraphSeconds before the first of them falls (decision 137), so
+    /// whoever sees it may leave.</summary>
     public struct ArrowShowerState : IComponentData
     {
         public byte Arrows;            // ArrowShowerArrows
         public float Seconds;          // ArrowShowerSeconds
         public float Radius;           // ArrowShowerRadius, metres
         public float CooldownSeconds;  // ArrowShowerCooldownSeconds
+        public float TelegraphSeconds; // ArrowShowerTelegraphSeconds
 
         public float CooldownRemaining;
-        public byte ArrowsLeft;        // > 0 = a shower is falling
+        public byte ArrowsLeft;        // > 0 = a shower is falling, or announced
         public float NextIn;
         public float3 Center;
     }
@@ -72,4 +75,13 @@ namespace TheWaningBorder.Abilities
     /// <summary>On a projectile: the target's armour does not count against it
     /// (Arrow Shower's arrows).</summary>
     public struct IgnoresArmorShot : IComponentData { }
+
+    /// <summary>On a projectile: the skill it was shot with. Nothing in the
+    /// simulation reads it; it tells the screen which arrows shine
+    /// (docs/Design/Art_Direction.md § 6.11, decision 137).</summary>
+    public struct SkillShot : IComponentData
+    {
+        public const byte Double = 1, Shower = 2, Charged = 3, Volley = 4, Ranging = 5;
+        public byte Kind;
+    }
 }

@@ -171,6 +171,7 @@ ladder is the only thing that glows:
 | Veilstone outcropping crystals | `#5FD8E8` | × 3.0 | yes |
 | Sanctum crystals (the landmark, §6.3) | `#FFE6A8` white-gold | × 3.5 (rune inlay × 1.6) | yes, soft |
 | Fortress crystals (the six floating over Fortress 4, with blue fire; never player colour) | `#2F7BFF` shell, `#A6D2FF` core | × 1.4 shell, × 4.0 core | yes |
+| Unit skills, and the aether in the Siege Yard's engines and shots (§6.10, §6.11) | `#2889FF`, `#83C8FF` where it is hottest | × 1.35, × 2.0 | yes |
 | Curse crystals (well, pockets) | `#B14BFF` | × 4.0 | yes, strongest static glow |
 | Curse pool | `#7FCB3A` | × 2.0 | faint |
 | Curse shell (§6.6): the edge line, cut edges and tips of its crystal | `#C4FF95` | × 1.4, the edge line at 0.7 of it, all else far below | the edge line, softly |
@@ -185,6 +186,8 @@ Ability VFX keep their own authored intensities; they sit above this ladder.
 The ladder's code home is `Assets/GameSystems/Rendering/Vfx/EmissiveLadder.cs`
 (2026-09-18): every runtime visual that makes something glow reads its
 colour there, so the rungs cannot drift apart across files.
+The blue of the skills is on their materials instead, because no code paints it:
+`Assets/GameData/Art/Skills/`, `Art/Arrows/` and `SiegeYard/Units/Materials/Siege_Aether.mat`.
 
 ### 3.5 Readability guardrails (checked before any pass is "done")
 
@@ -360,6 +363,13 @@ purple from the terrain and crystals — "purple ground IS the scoreboard"
 ([Curse_And_Shardroot.md](Curse_And_Shardroot.md)). The ground and things it has
 taken are violet in the depth and **sickly green in the light** (2026-12-24,
 §6.6; fluorite is both): the violet says *curse*, the green says *taken*.
+
+**Neon blue is a unit's skill** (2026-12-26, developer: *"Main color is Neon blue
+on all"*). Whatever a soldier or an engine does beyond its normal attack is that
+blue, for every owner and every culture that has the skill, and so is what the
+Siege Yard's engines run on (§6.10, §6.11). It is deeper than veilstone's cyan and
+is never on a thing that can be mined, so the two are not taken for each other. A
+normal attack has no light at all.
 
 ### 6.2 Objects
 
@@ -1019,6 +1029,144 @@ the list of moments at which a ward is heard (for the sound of a video) are in
 
 **Editions:** `EditionContent` empties a stripped culture's clips for the length of a
 build, since a Resources folder ships whole.
+
+### 6.9 Arrows (2026-12-26)
+
+Developer: *"Arrows are barely visible when the game is zoomed out, I mostly see
+them because of their shadow - Which is too large!"*
+
+**An arrow never gets thinner than a few pixels.** The arrow and the crossbow's
+bolt are models of their own (`Assets/GameData/Art/Arrows/Arrow.fbx`): an ash
+shaft, a broad steel head, pale feathers with a dark band, both larger than real
+ones. Close by they are drawn in their own size. Farther off the shader
+(`TWB/Units/Arrow`) draws them thicker, so that the shaft keeps at least a set
+share of the picture's height, and longer with it. Head and feathers grow less than
+the shaft does, or an arrow would turn into a stick with a block at its end. The large
+bolt of a ballista (level 3 of the watch tower, the ballistas on a wall and on the
+Keep) is drawn by the same shader and stays the largest of them at every zoom.
+
+**Bowmen and buildings shoot arrows, crossbowmen bolts.** What a building shoots flies
+as flat as a bolt does, and is an arrow all the same.
+
+**A dark line runs round it,** as wide on the screen from near as from afar: a pale
+arrow is lost on snow without it, a dark one on dark earth. The line is the arrow's
+own. The ink of the picture (the post effect that outlines everything else) leaves
+arrows out: from afar nothing would be left of them but that.
+
+**The shadow is a streak as thin as the arrow.** A texel of the sun's shadow map is
+as wide as a man, which made a blot of every arrow. So an arrow casts no shadow
+there. A thin dark streak lies on the ground where its shadow falls
+(`TWB/Units/ArrowShadow`), as long and as thick as that arrow is drawn just then and
+turned as it is turned, and fades the higher the arrow flies.
+
+**A normal shot has no light and no trail** (rule of 2026-11-25). Only a shot made
+with a skill shines and leaves one, and it says itself which skill it was
+(`SkillShot` on the projectile): Double Shot, Arrow Shower, Charged Shot,
+Choreographed Volleys, Ranging Shot. A trail stays in the air until it has faded,
+after its arrow has landed. The shots of the Siege Yard's engines and of the cannon
+on a wall shine too (§6.10).
+
+How thin an arrow may get, how much longer it is drawn and its dark line are on
+`Arrow.mat`, `Bolt.mat` and `Ballista Bolt.mat`; the streak, the trails and the light
+of every kind of shot are on `ProjectileVisualSystem.asset`. Code:
+`Rendering/Vfx/ProjectileVisualSystem.Arrows.cs`. The models come from
+`tools/blender/unit_skills/arrow.py`, the ballista's bolt is made in code
+(`BallistaBoltVisual`).
+
+### 6.10 The Siege Yard's engines (2026-12-26)
+
+Developer: *"Author the siege equipments, replace the trebuchet by a canon. They MUST
+appear magical"*.
+
+**One family with the cannon on the wall:** red lacquer, dark iron, brass and gold,
+plates enamelled in the player's colour, and glass full of **aether**, a neon-blue
+light that swirls. Aether does the work that rope and weights would do, and on each
+engine something heavy hangs in the air:
+
+| Engine | What makes it magical | What it does when it strikes |
+|---|---|---|
+| **Battering Ram** | its beam hangs in two hoops of runes and touches nothing, below a roof of dark tiles in gold with an eye in its gable | the beam is drawn back before the blow and thrown at the wall in the moment the blow lands; ring, flash and splinters at its head |
+| **Catapult** | two drums of aether wind the arm; the stone floats between the four claws at its end, in a ring of runes | the arm goes over the top and strikes the bar; what lay on it is what flies, and the next one is there when the arm has been drawn back |
+| **Cannon** (`Alanthor_Trebuchet`) | a crystal heart hangs over the breech between claws that do not hold it; a ring of runes turns before the muzzle | the barrel rises when it is set up; a shot breaks out of the muzzle in a burst of light and throws barrel and carriage back |
+
+**The light is the reload.** It is low after a shot, gathers as the engine reloads,
+and flares when it shoots. What floats turns the faster the more light there is.
+Wheels roll over the ground they cover, the outer ones faster in a turn.
+
+**What they shoot is light as well:** the Cannon a ball of aether, the Catapult the
+stone, iron ball or crystal that lies on its arm, wrapped in it. Both draw a comet's
+tail. Where a shot lands, a filled disc as large as the engine's `aoeRadius` shows
+who was hit, with a wave, a flash and splinters over it. The cannon on the wall
+keeps its model (§6.8) and its muzzle smoke; its ball and its blast are these now.
+
+**Their looks follow the faction** (`UnitAgeKit`):
+
+| Step | Ram | Catapult | Cannon |
+|---|---|---|---|
+| Siege Yard level 2 | a pennant of the player's colour | the same | (trained from level 3) |
+| level 3 | two, crystals along the ridge, lamps at the eaves | two, crystals on its cheeks and its bar | complete from the start |
+| shot techs: rough stone, dressed stone in gold bands, iron with aether in its seams, veilstone | - | on the arm | three in the cradles of its trail |
+| plating techs: steel, with crystals, gilt with spikes | along both sides | the sides and the front | fenders over the wheels, a plate in front |
+| one tech each | Iron-Shod Ram: an iron crown about a crystal for a head | Torsion Arms: toothed rings about the drums | Focusing Rings: a second, larger ring of runes |
+| Siege Screens | two rods in front that throw the screen (§6.11) | the screen alone | the screen alone |
+
+The three models with their two sheets each (`Paint`, and `Enamel` for what takes
+the player's colour) are in the `Art/` folder of each engine. They are made by
+`tools/blender/siege_engines/`; `Waning Border > Art > Units > Author Alanthor Siege
+Engines` puts a new export into the prefabs, `Render Alanthor Siege Engine Icons`
+draws their icons, `Check Alanthor Siege Engines` takes pictures of every level
+(`Temp/siege/`). Movement and light: `SiegeYard/Units/AetherEngine.cs`, numbers on
+`AetherEngine.asset`. The glass is `TWB/Units/Aether`, one material for all three.
+
+### 6.11 Unit skills (2026-12-26)
+
+Developer: *"every unit has a special attack/skill. Author them. [...] Main color is
+Neon blue on all"*. What each skill DOES is in [Age_1_Alanthor.md](Age_1_Alanthor.md)
+and on its SO; this is what is seen of it. (Asked for: those in *italics*. The rest
+is ours.)
+
+| Skill | Unit | What is seen |
+|---|---|---|
+| *Charge* | Spearman | a curved wall of hexagon tiles forms before each man, runs with him, and flies apart in the blow he lands |
+| *Parry* | Swordsman | a half-transparent ball of hexagons closes round him while he is ready and somebody stands before him; the blow it catches shatters it from where it came |
+| Shield Wall | Spearman | a tower shield of light stands before each man |
+| Reckless Attack | Swordsman | a blade of light goes once round, as far as the blow reaches |
+| *Double Shot* | Archer | both arrows shine and leave a trail |
+| *Arrow Shower* | Archer | a circle with signs fills on the ground for the second of its warning; then arrows with trails pelt it, and stand in the ground for a while |
+| *Charged Shot* | Crossbowman | light draws in to the crossbow while he aims; what leaves it is a lance, longer and brighter than any arrow, with a ring where it broke out |
+| Pavise | Crossbowman | a pavise of light stands before him |
+| *Choreographed Volleys* | Longbowman | a sign turns under every bowman, and every arrow he shoots shines and leaves a trail, while it lasts |
+| Deploy Stakes | Longbowman | a circle of signs and a small wave where the stake goes in |
+| Charge, Galloping, Full Gallop | riders | a bow wave of light about the horse |
+| War Horn | riders | rings run out from the one who blew it |
+| Ranging Shot | siege engines | a sight lies on the ground round what the next shot is aimed at; that shot is larger |
+| Siege Screens | siege engines | a sail of hexagons bends over the engine |
+
+A blow landed in a charge throws a burst of the same blue from its victim (before
+2026-12-26 it was a fireball).
+
+**Many at once** (developer, 2026-11-29: *"There will be multiple instances on
+screen at once"*). Three rules keep an army readable:
+
+1. A guard (Shield Wall, Pavise, Siege Screens) is seen when it comes up, and from
+   then on only while there is fighting round its unit. A line that waits is no wall
+   of light.
+2. From a certain number on, the more of a kind there are, the fainter each is
+   (`crowd`, `crowdStrength`).
+3. What a hostile faction does is seen only on ground in your sight.
+
+**It has to be seen on snow.** Light that only adds to what is behind it vanishes on
+a white ground. So every shape also covers a part of it with a deep blue: over dark
+ground it glows, over snow it is a blue glass with a bright edge.
+
+Nothing here is an object, except the circles on the ground (a pool of projectors
+with one material). The shapes are seventeen small meshes drawn instanced
+(`SkillLight`), in as few draw calls as there are kinds in view. Sizes, times and
+strengths are on `UnitSkillVfx.asset`; code in `Abilities/UnitSkills/UnitSkillVfx/`;
+shaders in `Assets/Shaders/Skills/`; meshes, the arrow and the signs from
+`tools/blender/unit_skills/`. After a new export: `Waning Border > Art > Units >
+Author Skill Effects And Arrows`. The powers of heroes, sect units and Litharchs are
+not unit skills and keep their own effects.
 
 ## 7. Fog of war & the void
 

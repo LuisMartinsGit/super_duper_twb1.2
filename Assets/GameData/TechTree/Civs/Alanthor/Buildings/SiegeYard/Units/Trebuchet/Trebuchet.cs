@@ -5,27 +5,25 @@ using TheWaningBorder.Economy;
 namespace TheWaningBorder.Entities
 {
     /// <summary>
-    /// Trebuchet unit - Alanthor culture long-range AoE siege engine
-    /// (calculator 2026-08: Siege Yard Lv 3). Outranges every other engine
-    /// and every tower, lobs ONE slow high-arc stone that bursts for AoE
-    /// radius 6 (AOEShooterData, the old Catapult component), +80 vs
-    /// Building — but it MUST UNPACK to fire: TrebuchetState (co-located
-    /// TrebuchetComponents.cs) starts packed, TrebuchetDeploySystem flips
-    /// Deployed after 3 s standing with a live target, and RangedCombatSystem
-    /// refuses to aim/fire while Deployed == 0. Any movement packs it again.
+    /// The Siege Yard's CANNON (the Trebuchet's successor since 2026-12-26,
+    /// decision 138; the id, this class and TrebuchetState keep the old
+    /// name, as the cannon on the wall does). It outranges every other engine
+    /// and every tower and fires ONE fast, flat ball that bursts over an area
+    /// (AOEShooterData) and hits buildings hardest, but it MUST SET UP first:
+    /// TrebuchetState (co-located TrebuchetComponents.cs) starts packed,
+    /// TrebuchetDeploySystem flips Deployed once it has stood long enough with
+    /// a live target, and RangedCombatSystem refuses to aim or fire while
+    /// Deployed == 0. Any movement packs it again.
     ///
-    /// CatapultTag keeps the single-AOE-stone fire path (the non-catapult
-    /// siege branch is a 3-bolt pierce volley) and routes the shot to the
-    /// catapult FX presentation; the hang-time formula there gives the lob
-    /// its slow 2-3 s flight.
-    /// The body is <see cref="UnitSpine"/>; everything comes from the SO.
+    /// CatapultTag keeps the single-AOE-ball fire path (the non-catapult
+    /// siege branch is a 3-bolt pierce volley); a FLAT trajectory flies the
+    /// SO's own projectileSpeed, with no hang time.
+    /// The body is <see cref="UnitSpine"/>; everything comes from the SO, and
+    /// the look from AetherEngine on its prefab.
     /// </summary>
     public static class Trebuchet
     {
-        // The SO's projectile speed is nominal; in practice the catapult
-        // hang-time formula in RangedCombatSystem overrides high-arc
-        // CatapultTag shots to a slow 2-3 s flight scaled by range.
-        public const int PresentationID = 433;   // Trebuchet.prefab (Synty) on its SO; 348 was the procedural TrebuchetVisual
+        public const int PresentationID = 433;   // Trebuchet.prefab on its SO
 
         /// <summary>Create Trebuchet using EntityManager.</summary>
         public static Entity Create(EntityManager em, float3 position, Faction faction)
@@ -42,20 +40,20 @@ namespace TheWaningBorder.Entities
             var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
                 UnitClass.Siege, DamageType.Siege, ArmorType.Ranged);
             creator.AddComponent<SiegeTag>(entity);
-            // Single lobbed AOE stone + catapult FX + hang-time flight (see
-            // class doc) instead of the 3-bolt pierce volley.
+            // One ball that bursts (see class doc) instead of the 3-bolt
+            // pierce volley.
             creator.AddComponent<CatapultTag>(entity);
             creator.AddComponent<TrebuchetShooterTag>(entity);
 
-            // Siege ranged state — HIGH arc lob unless the SO names a trajectory.
-            UnitSpine.Ranged(creator, entity, def, ShotTrajectory.High);
+            // Siege ranged state: a cannon shoots flat (the SO names it).
+            UnitSpine.Ranged(creator, entity, def, ShotTrajectory.Flat);
 
-            // Splash — RangedCombatSystem copies this onto every stone as
+            // Splash — RangedCombatSystem copies this onto every ball as
             // AOEProjectile (the old Catapult pattern).
             creator.AddComponent(entity, new AOEShooterData { Radius = def.aoeRadius });
 
             // Deploy state: spawns PACKED — TrebuchetDeploySystem runs the
-            // 3 s set-up once it stands with a live target.
+            // set-up once it stands with a live target.
             creator.AddComponent(entity, new TrebuchetState { Deployed = 0, Timer = 0f });
 
             // SO bonus-vs-tags (+80 vs Building). Design canon for this siege

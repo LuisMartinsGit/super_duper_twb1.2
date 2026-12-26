@@ -271,14 +271,15 @@ flowchart TB
         a_rs_wh --> a_rs_fg
     end
 
-    subgraph SY_A["Siege Yard L1-L3 (two engines, one job each)"]
+    subgraph SY_A["Siege Yard L1-L3 (an engine with each level)"]
         direction TB
-        a_ram(["Battering Ram · L2"])
-        a_tre(["Trebuchet · L3"])
+        a_ram(["Battering Ram · L1"])
+        a_sca(["Catapult · L2"])
+        a_tre(["Cannon · L3"])
         a_sy_ir{{"Iron-Shod Ram · L2"}}
         a_sy_rs{{"Ranging Shot · L2"}}
         a_sy_sc{{"Siege Screens · L3"}}
-        a_sy_ct{{"Counterweight Tuning · L3"}}
+        a_sy_ct{{"Focusing Rings · L3"}}
         a_sy_L1[/"L1 grants: Stone Shot, Seasoned Crews"/]
         a_sy_L2[/"L2 grants: Iron Shot, Iron Plating,<br/>Veilstone Shot, Veilstone Plating, Veteran Crews"/]
         a_sy_L3[/"L3 grants: Shard-infused Shot, Shard Plating, Elite Crews"/]

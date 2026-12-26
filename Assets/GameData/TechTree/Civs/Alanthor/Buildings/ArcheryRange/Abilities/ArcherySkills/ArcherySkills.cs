@@ -13,9 +13,11 @@
 // ApplySpawnPassives) both call it, so a unit trained after a research and a
 // unit alive when it finished hold the same skills.
 //
-// RangedCombatSystem.Fire calls BeforeShot / AfterShot. Extra arrows go
-// through RangedCombatSystem.SpawnExtraArrow, so they are ordinary arrows:
-// same flight, same impact pipeline, same look.
+// RangedCombatSystem.Fire calls BeforeShot / SecondTarget / AfterShot. Extra
+// arrows go through RangedCombatSystem.SpawnExtraArrow, so they are ordinary
+// arrows: same flight, same impact pipeline. A SkillShot on them says what
+// they were shot with, for the look alone. A shower's arrows fall out of the
+// sky (RangedCombatSystem.SpawnFallingArrow).
 //
 // Deterministic: fixed step, query order, ties broken by entity index.
 
@@ -71,6 +73,7 @@ namespace TheWaningBorder.Abilities
                         Seconds = TechCatalog.TechEffect(ArrowShowerTech, "ArrowShowerSeconds"),
                         Radius = TechCatalog.TechEffect(ArrowShowerTech, "ArrowShowerRadius"),
                         CooldownSeconds = TechCatalog.TechEffect(ArrowShowerTech, "ArrowShowerCooldownSeconds"),
+                        TelegraphSeconds = TechCatalog.TechEffect(ArrowShowerTech, "ArrowShowerTelegraphSeconds"),
                     });
             }
             else if (IsCrossbowman(unitId))
@@ -173,6 +176,19 @@ namespace TheWaningBorder.Abilities
             return cs.Phase == 0 && !(cs.CooldownRemaining > 0f) && UnitSkills.IsOn(em, shooter, UnitSkillId.ChargedShot);
         }
 
+        /// <summary>Whom the second arrow of this shot goes at: Entity.Null
+        /// when it is no Double Shot. Asked before the first arrow is made,
+        /// because both of them shine.</summary>
+        public static Entity SecondTarget(EntityManager em, Entity shooter, Entity target, float3 myPos)
+        {
+            if (!em.HasComponent<DoubleShotState>(shooter)) return Entity.Null;
+            var ds = em.GetComponentData<DoubleShotState>(shooter);
+            if (ds.Every == 0 || ds.Count + 1 < ds.Every) return Entity.Null;
+            if (!UnitSkills.IsOn(em, shooter, UnitSkillId.DoubleShot)) return Entity.Null;
+            return NearestOther(em, em.GetComponentData<FactionTag>(shooter).Value, myPos,
+                em.GetComponentData<ArcherState>(shooter).MaxRange, target);
+        }
+
         static readonly ComponentType[] QT_Victims =
         {
             ComponentType.ReadOnly<UnitTag>(),
@@ -186,10 +202,11 @@ namespace TheWaningBorder.Abilities
         /// <summary>
         /// Called by RangedCombatSystem.Fire after the shot's own arrow: the
         /// Charged Shot's bolt carries on through the enemies behind its
-        /// target, Double Shot looses its second arrow, Arrow Shower starts.
+        /// target, Double Shot looses its second arrow (at <paramref name="second"/>,
+        /// from <see cref="SecondTarget"/>), Arrow Shower is announced.
         /// </summary>
         public static void AfterShot(EntityManager em, ref EntityCommandBuffer ecb, Entity shooter,
-            Entity target, float3 myPos, float3 targetPos, int damage, float time, bool charged)
+            Entity target, float3 myPos, float3 targetPos, int damage, float time, bool charged, Entity second)
         {
             bool hasDouble = em.HasComponent<DoubleShotState>(shooter);
             bool hasShower = em.HasComponent<ArrowShowerState>(shooter);
@@ -208,15 +225,11 @@ namespace TheWaningBorder.Abilities
                 if (ds.Every > 0)
                 {
                     if (ds.Count < ds.Every) ds.Count++;
-                    if (ds.Count >= ds.Every)
+                    if (ds.Count >= ds.Every && second != Entity.Null)
                     {
-                        float range = em.GetComponentData<ArcherState>(shooter).MaxRange;
-                        var second = NearestOther(em, faction, myPos, range, target);
-                        if (second != Entity.Null)
-                        {
-                            RangedCombatSystem.SpawnExtraArrow(em, ref ecb, shooter, second, damage, time + 0.002f, false);
-                            ds.Count = 0;
-                        }
+                        RangedCombatSystem.SpawnExtraArrow(em, ref ecb, shooter, second, damage, time + 0.002f, false,
+                            SkillShot.Double);
+                        ds.Count = 0;
                     }
                     em.SetComponentData(shooter, ds);
                 }
@@ -228,7 +241,7 @@ namespace TheWaningBorder.Abilities
                 if (sh.CooldownRemaining <= 0f && sh.ArrowsLeft == 0 && sh.Arrows > 0)
                 {
                     sh.ArrowsLeft = sh.Arrows;
-                    sh.NextIn = 0f;
+                    sh.NextIn = sh.TelegraphSeconds;
                     sh.Center = targetPos;
                     sh.CooldownRemaining = sh.CooldownSeconds;
                     em.SetComponentData(shooter, sh);
@@ -280,7 +293,8 @@ namespace TheWaningBorder.Abilities
                     }
                 }
                 if (best == Entity.Null) return;
-                RangedCombatSystem.SpawnExtraArrow(em, ref ecb, shooter, best, damage, time + 0.002f * (n + 1), false);
+                RangedCombatSystem.SpawnExtraArrow(em, ref ecb, shooter, best, damage, time + 0.002f * (n + 1), false,
+                    SkillShot.Charged);
                 lastPick = best;
                 lastAlong = bestAlong;
             }
@@ -341,8 +355,8 @@ namespace TheWaningBorder.Abilities
                 if (hps[i].Value <= 0 || !Alliances.AreHostile(faction, facs[i].Value)
                     || math.distancesq(xfs[i].Position.xz, sh.Center.xz) > r2) continue;
                 if (seen++ != want) continue;
-                RangedCombatSystem.SpawnExtraArrow(em, ref ecb, shooter, ents[i],
-                    em.GetComponentData<Damage>(shooter).Value, time, true);
+                RangedCombatSystem.SpawnFallingArrow(em, ref ecb, shooter, ents[i],
+                    em.GetComponentData<Damage>(shooter).Value, time);
                 return true;
             }
             return false;

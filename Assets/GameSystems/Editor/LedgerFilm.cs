@@ -280,6 +280,7 @@ namespace TheWaningBorder.EditorTools
             var side = Side(shot.side);
             var unit = TheWaningBorder.Entities.UnitFactory.Create(em, shot.unit, Ground(walk.At(0f)), side);
             _mine.Add(unit);
+            Trained(em, unit, side, shot.unit);
             if (ledger) Hush(em, unit, true);
             if (shot.face >= 0f)
             {
@@ -591,6 +592,9 @@ namespace TheWaningBorder.EditorTools
             _crowd.Clear();
         }
 
+        /// <summary>It has what its side has researched, as if it had come out of a building.</summary>
+        static void Trained(EntityManager em, Entity unit, Faction side, string id) => AlanthorActiveHelper.ApplySpawnPassives(em, unit, side, id);
+
         static void Setup(EntityManager em, string line)
         {
             var a = line.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
@@ -605,6 +609,7 @@ namespace TheWaningBorder.EditorTools
                     var e = TheWaningBorder.Entities.UnitFactory.Create(em, a[1], Ground(new float2(F(a[3]) + i % columns * gap, F(a[4]) + i / columns * gap)), side);
                     if (e == Entity.Null) continue;
                     _mine.Add(e); _crowd.Add(e);
+                    Trained(em, e, side, a[1]);
                     if (a.Length <= 8) continue;
                     var at = em.GetComponentData<LocalTransform>(e);
                     at.Rotation = quaternion.RotateY(math.radians(F(a[8])));

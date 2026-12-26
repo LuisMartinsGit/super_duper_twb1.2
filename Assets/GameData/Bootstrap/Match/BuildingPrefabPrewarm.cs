@@ -364,7 +364,9 @@ namespace TheWaningBorder.Bootstrap
                 waiting = 0;
                 yield return null;
             }
-            if (waiting > 0) cam.Render();
+            // 5. The unit skills' shapes, which are drawn without any object.
+            TheWaningBorder.Rendering.SkillLight.WarmUp(cam, stagePos, PrewarmLayer);
+            cam.Render();
             yield return null;
             Object.Destroy(stage);
             foreach (var m in owned) if (m != null) Object.Destroy(m);

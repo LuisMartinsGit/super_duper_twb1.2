@@ -11,18 +11,169 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9d6214d20ca5a1d4792db3044bf8f273, type: 3}
   m_Name: UnitSkillVfx
-  m_EditorClassIdentifier:
-  interval: 0.2
-  opacity: 1
-  size: 1
-  dust: {r: 0.7, g: 0.64, b: 0.54, a: 0.55}
-  guard: {r: 0.97, g: 0.96, b: 0.9, a: 0.7}
-  glint: {r: 1, g: 0.9, b: 0.55, a: 0.85}
-  sweep: {r: 1, g: 0.32, b: 0.22, a: 0.7}
-  shower: {r: 1, g: 0.85, b: 0.5, a: 0.2}
-  ringSize: 2.2
-  ringSeconds: 0.8
-  puffSize: 0.6
-  puffSeconds: 0.5
-  glintSize: 0.35
-  glintSeconds: 0.35
+  m_EditorClassIdentifier: 
+  interval: 0.1
+  strength: 1
+  crowd: 14
+  crowdStrength: 0.45
+  fightReach: 3.2
+  fightSeconds: 2.5
+  shapes:
+  - mesh: {fileID: 3033202874257877435, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 18382abd20fcfbd41adb9189dc8fb02a, type: 2}
+  - mesh: {fileID: -8660769225996038003, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 992673e771a58dc45b3d4326c7f46899, type: 2}
+  - mesh: {fileID: -2941477847762287279, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: c4d6e5c6bf05975498cf7a2f8be46ea7, type: 2}
+  - mesh: {fileID: 6217560080251394036, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 5224f98361817ad4bbb630d1ed6d7139, type: 2}
+  - mesh: {fileID: -6011893730834014775, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: ab810f8103748784b83686ea88ce56ee, type: 2}
+  - mesh: {fileID: -6309322673783068770, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 50ee98c2e7f934041955a17f8de1177e, type: 2}
+  - mesh: {fileID: -5382709211083159170, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: e48b5ddeb28056f4aa828d6236ca94e6, type: 2}
+  - mesh: {fileID: 7646698260527424830, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: b1aad903a7fc3e14b9788feddd1a794c, type: 2}
+  - mesh: {fileID: 5954701602515823156, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 59c2030c18bfb4745b6315f88a30ff09, type: 2}
+  - mesh: {fileID: -4742542428831412050, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 29fed177a8730ae47befb87a3112fef0, type: 2}
+  - mesh: {fileID: 3266728483479404803, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 9f693af9d43a0b14b95033b40b06026d, type: 2}
+  - mesh: {fileID: -8264766115119967290, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 363f29e148375f14aaeba8d845ff7fc0, type: 2}
+  - mesh: {fileID: -7429937956110996719, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: e90542248f3a83b409113ff827abecb3, type: 2}
+  - mesh: {fileID: 2110113596202241861, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: 36f2cc7557588cc4d80a5b4ad4c7bc22, type: 2}
+  - mesh: {fileID: 3849090298168036453, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: e0c355e02f9026f41a1fac5ef13def00, type: 2}
+  - mesh: {fileID: -7929139438592967118, guid: a822ec12491e0254c85c84fce1861d38, type: 3}
+    material: {fileID: 2100000, guid: 26be737e37652f2439aa2d3494220c56, type: 2}
+  - mesh: {fileID: 4300000, guid: e08b5318f5ccf884da15775cbf8ea0d2, type: 2}
+    material: {fileID: 2100000, guid: 7f7720704d590fb478fdf9859aafe0c3, type: 2}
+  ground: {fileID: 2100000, guid: d104b63411855f64c904b46f34eefc3c, type: 2}
+  circles: 64
+  parry:
+    at: {x: 0, y: 0.95, z: 0}
+    size: {x: 1.02, y: 1.02, z: 1.02}
+    forms: 0.45
+    fades: 0.5
+    breaks: 0.75
+    shown: 0
+    strength: 0.8
+  charge:
+    at: {x: 0, y: 0, z: 0.95}
+    size: {x: 0.72, y: 0.95, z: 0.72}
+    forms: 0.25
+    fades: 0.35
+    breaks: 0.8
+    shown: 0
+    strength: 1
+  shieldWall:
+    at: {x: 0, y: 0, z: 0.55}
+    size: {x: 1, y: 1, z: 1}
+    forms: 0.35
+    fades: 0.35
+    breaks: 0.7
+    shown: 2
+    strength: 0.9
+  pavise:
+    at: {x: 0, y: 0, z: 0.75}
+    size: {x: 1, y: 1, z: 1}
+    forms: 0.4
+    fades: 0.4
+    breaks: 0.7
+    shown: 2
+    strength: 0.85
+  siegeScreens:
+    at: {x: 0, y: 0, z: 0.25}
+    size: {x: 1, y: 1, z: 1}
+    forms: 0.5
+    fades: 0.5
+    breaks: 0.8
+    shown: 2.5
+    strength: 0.8
+  prow:
+    at: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 1, z: 1}
+    forms: 0.2
+    fades: 0.35
+    breaks: 0.3
+    shown: 0
+    strength: 1
+  sweepSeconds: 0.42
+  sweepHeight: 0.95
+  waveSeconds: 0.55
+  waveHeight: 0.55
+  gatherAt: {x: 0, y: 1.35, z: 0.75}
+  gatherSize: 0.9
+  orbSize: 0.16
+  ringSize: 0.3
+  bowFlash: 0.55
+  lanceFlash: 1.1
+  engineFlash: 2.2
+  flashSeconds: 0.22
+  blast:
+    least: 1.6
+    flash: 1.15
+    orb: 0.42
+    seconds: 0.42
+    wave: 1.5
+    second: 0.14
+    mark:
+      drawing: 3
+      size: 0
+      seconds: 1.1
+      turns: 20
+      strength: 1
+    fills: 0.16
+    splinters: 14
+    thrown: 9
+    splinter: {x: 1.5, y: 1.5, z: 0.7}
+    ranging: 1.35
+  ramSplinters: 7
+  chargeSplinters: 6
+  chargeWave: 1.8
+  stakes:
+    drawing: 3
+    size: 2.6
+    seconds: 1.4
+    turns: 12
+    strength: 1
+  volley:
+    drawing: 1
+    size: 1.5
+    seconds: 0
+    turns: 25
+    strength: 0.8
+  volleys:
+    drawing: 1
+    size: 0
+    seconds: 1.6
+    turns: 10
+    strength: 0.8
+  sight:
+    drawing: 2
+    size: 3.2
+    seconds: 0
+    turns: 30
+    strength: 1
+  horn:
+    drawing: 3
+    size: 0
+    seconds: 1.4
+    turns: 14
+    strength: 0.7
+  shower:
+    drawing: 0
+    size: 0
+    seconds: 0
+    turns: 6
+    strength: 1
+  showerArrows: 48
+  showerSpeed: 24
+  showerHeight: 15
+  showerLean: 4.5
+  showerStands: 1.6

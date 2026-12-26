@@ -4,3 +4,5 @@ Assets/GameData/TechTree/**/Art/*.blend filter=lfs diff=lfs merge=lfs -text
 Assets/GameData/TechTree/Civs/Alanthor/Buildings/House/Textures/**/*.png filter=lfs diff=lfs merge=lfs -text
 Assets/GameData/TechTree/**/Lvl*/*/*.fbx filter=lfs diff=lfs merge=lfs -text
 Assets/GameData/TechTree/**/Lvl*/*/*.blend filter=lfs diff=lfs merge=lfs -text
+Assets/GameData/Art/Arrows/*.fbx filter=lfs diff=lfs merge=lfs -text
+Assets/GameData/Art/Skills/*.fbx filter=lfs diff=lfs merge=lfs -text

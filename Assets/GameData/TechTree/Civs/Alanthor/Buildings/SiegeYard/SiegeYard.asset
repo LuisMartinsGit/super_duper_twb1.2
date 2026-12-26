@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Alanthor_SiegeYard
   displayName: Siege Yard
   role: "Trains siege engines"
-  description: "Trains Battering Rams, Catapults from level 2 and Trebuchets from level 3, and researches their range, shot, plating and skills."
+  description: "Trains Battering Rams, Catapults from level 2 and Cannons from level 3, and researches their range, shot, plating and skills."
   hp: 1600
   armorType: structure_human
   defense:

@@ -488,9 +488,22 @@ unit it reaches on the same cooldown.
   at once and takes a heavy blow back.
 - **Deploy Stakes** plants real stakes on the ground that hurt whoever runs
   into them — the faster the victim, the more.
+- **Arrow Shower gives a second's warning.** A blue circle fills on the ground;
+  the arrows fall when it is full. Whoever has left it by then is not hit.
+
+**Skills are neon blue.** Whatever a soldier or an engine does beyond its normal
+attack shows as light of that colour, your enemy's skills as well as your own: a
+wall of tiles in front of a charge, a ball of hexagons round a man who is ready to
+parry, shining arrows with a trail for a skilled shot. Normal attacks have no such
+light.
 
 ### Buildings, Walls and Siege
 
+- **The Siege Yard builds three engines.** The **Battering Ram** attacks buildings
+  only. The **Catapult** lobs its stones in an arc, with a wide blast for enemies who
+  stand together. The **Cannon** needs a Siege Yard of level 3; it reaches farthest,
+  and its flat, fast shots are for walls and buildings. The light in an engine shows
+  how far it has reloaded. Neither the Catapult nor the Cannon can hit anything close.
 - **Only siege damages walls.** Ordering anything else onto a wall piece does
   nothing ("Only siege can damage walls").
 - **Melee soldiers throw torches** at other buildings from a short distance,

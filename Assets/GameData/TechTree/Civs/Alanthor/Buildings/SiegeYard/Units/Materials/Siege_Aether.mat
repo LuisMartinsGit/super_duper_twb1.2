@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Siege_Aether
+  m_Shader: {fileID: 4800000, guid: 28a95ae9424fb5e47b915e01ccf98764, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats: []
+    m_Colors:
+    - _BaseColor: {r: 0.02, g: 0.15999997, b: 0.75, a: 1}
+    - _Bright: {r: 0.75, g: 0.75, b: 2.6, a: 0.12}
+    - _Charge: {r: 0, g: 0, b: 0, a: 0}
+    - _Core: {r: 0.42, g: 1.1, b: 1.95, a: 0}
+    - _Deep: {r: 0.004, g: 0.03, b: 0.16, a: 0}
+    - _EmissionColor: {r: 0.05, g: 0.55, b: 2.2, a: 1}
+    - _Neon: {r: 0.02, g: 0.27, b: 1.25, a: 0}
+    - _Swirl: {r: 7, g: 0.35, b: 5, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
