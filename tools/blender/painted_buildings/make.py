@@ -1,7 +1,9 @@
 """The painted buildings made again, from their shapes to the files Unity reads. What each part does and how to go on from here: README.md.
 
     python3 make.py al1 house           these buildings: standing, breaking, going up
-    python3 make.py all                 all nineteen
+    python3 make.py all                 all of them
+    python3 make.py walls               Alanthor's stone wall: fifteen pieces and two engines
+    python3 make.py towers              the Battle Tower, levels 1 to 3
     python3 make.py sheets              brushwork, grounds and pictures, and the table of the lands
     python3 make.py put al1 house       copy what was made into the project (also: put all, put sheets)
 
@@ -12,9 +14,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.abspath(os.environ.get("TWB_PROJECT") or os.path.join(HERE, "..", "..", ".."))
 WORK = os.path.abspath(os.environ.get("TWB_WORK") or os.path.join(tempfile.gettempdir(), "twb-painted-buildings"))
 FORTRESS = "site1 age01 al1 al2 al3 fe1 fe2 fe3 ru1 ru2 ru3".split()                       # the ruin, the Shelter, three levels a culture
-AGE0 = "house barracks lookout temple vault palsection palhub palgate".split()
-TUMBLE = dict(fe2=7, fe3=4)                                                                # the falls in which the great wheels and horns stay on the plot (shapes/seeds.py tried them); 3 for all others
-CODE = {d: d for d in "shapes age0 heavy paint set".split()} | {"unity": ""}               # folder of work: folder here
+AGE0 = "house gatherer ironpit veilpit barracks lookout temple vault palsection palhub palgate".split()
+WALLS = "wallseg1 wallhub1 walltower1 wallgate1 wallseg2 wallhub2 walltower2 wallgate2 wallbal2 wallseg3 wallhub3 walltower3 wallgate3 wallbal3 wallcan3".split()          # Alanthor's stone wall (walls/), three levels
+TOWERS = "battletower1 battletower2 battletower3".split()                                   # the Battle Tower, which stands by itself: made of the wall's parts, by the wall's tools
+ENGINES = "wallballista wallcannon".split()                                                # the machines on its engine towers: they break and go up by themselves
+TUMBLE = dict(fe2=7, fe3=4, wallseg1=5, wallseg2=5, wallseg3=4, battletower3=4)                       # the falls in which the great wheels and horns stay on the plot, and nothing is left hanging (shapes/seeds.py tried them); 3 for all others
+CODE = {d: d for d in "shapes age0 heavy paint set walls".split()} | {"unity": ""}               # folder of work: folder here
 LIBS = {"shapes/paint.so": "paint.c", "shapes/real.so": "real.c", "shapes/wx6.so": "real6.c", "shapes/raster.so": "raster.c", "shapes/seez.so": "seez.c", "heavy/libbrush.so": "brush.c",
         "heavy/libmapreal.so": "mapreal.c", "paint/libpaint2.so": "paint2.c", "paint/libskin.so": "skin.c", "unity/wear.so": "wear.c"}
 DIRS = "data/geo5t data/geo data/tex3 data/plates/curse-look data/wreck data/build data/move data_heavy/geo data_heavy/paint data_age0/geo out/view9 out/view10 out/view12 out/viewset out/decals files/stand files/bin sheets/Textures sheets/Shaders".split()
@@ -72,6 +77,11 @@ def age0(b):
     if b == "palgate": run("../unity/doors.py")                                            # its two leaves turn
 
 
+def wall(b):
+    f = "ag" + b + "1"; clean(f); run("../walls/wscene.py", b); w = lambda *a: run("../walls/wrun.py", *a, B0=b)
+    w("frac"); w("sim", TUMBLE.get(b, 3)); w("geo"); w("story"); w("build"); run("../walls/quick.py", b, "x"); pack(b, ("fall", "build"))
+
+
 def pack(s, kinds):
     for k in kinds: run("../unity/pack.py", k, s)
 
@@ -95,11 +105,11 @@ def compare(s):
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:]; put = what[:1] == ["put"]; what = what[put:]; what = FORTRESS + AGE0 if what == ["all"] else what; wrong = [s for s in what if s not in FORTRESS + AGE0 + ["sheets"]]
-    if not what or wrong: sys.exit(__doc__ + f"\n\nbuildings: {' '.join(FORTRESS + AGE0)}" + (f"\nnot known: {' '.join(wrong)}" if wrong else ""))
+    what = sys.argv[1:]; put = what[:1] == ["put"]; what = what[put:]; ALL = FORTRESS + AGE0 + WALLS + ENGINES + TOWERS; what = ALL if what == ["all"] else WALLS + ENGINES if what == ["walls"] else TOWERS if what == ["towers"] else what; wrong = [s for s in what if s not in ALL + ["sheets"]]
+    if not what or wrong: sys.exit(__doc__ + f"\n\nbuildings: {' '.join(ALL)}" + (f"\nnot known: {' '.join(wrong)}" if wrong else ""))
     if put:
         for s in what:
             for a, b in files(s): os.makedirs(os.path.dirname(os.path.join(PROJECT, b)), exist_ok=True); shutil.copyfile(a, os.path.join(PROJECT, b)); print(b)
         sys.exit()
     print("work in", WORK, "for the project", PROJECT, flush=True); ready()
-    for s in what: t = time.time(); print(s, flush=True); sheets() if s == "sheets" else fortress(s) if s in FORTRESS else age0(s); compare(s); print(f"   {time.time()-t:.0f} s in all", flush=True)
+    for s in what: t = time.time(); print(s, flush=True); sheets() if s == "sheets" else fortress(s) if s in FORTRESS else wall(s) if s in WALLS + ENGINES + TOWERS else age0(s); compare(s); print(f"   {time.time()-t:.0f} s in all", flush=True)

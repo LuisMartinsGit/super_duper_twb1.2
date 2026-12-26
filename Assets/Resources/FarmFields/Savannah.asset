@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1abf451b276221346b98a7de073914f0, type: 3}
+  m_Name: Savannah
+  m_EditorClassIdentifier: 
+  tall:
+    near:
+    - {fileID: -8961667333564078199, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    - {fileID: -5710087885418802487, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    - {fileID: -462906679514248825, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    far:
+    - {fileID: -5345579691531359283, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    - {fileID: -5177993221135959948, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    - {fileID: 520300451230607941, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    spacing: 0.46
+    alongRow: 0
+    wind: 0.8
+    lies: 1
+  low:
+    near:
+    - {fileID: 4856041047365076445, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    - {fileID: 4653115779621932792, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    - {fileID: -4220924798110402909, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    far:
+    - {fileID: 4908593217582764629, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    - {fileID: 7009017573910992012, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    - {fileID: -3809344048552111519, guid: da50e881574c079468e4a045e85a0858, type: 3}
+    spacing: 0.9
+    alongRow: 1
+    wind: 0.12
+    lies: 0.55
+  crops: {fileID: 2100000, guid: 50f752ae01798c4449c7bf07008f4fd1, type: 2}
+  soil: {fileID: 2100000, guid: 04c9871eec9917640bcfcdd037719bdc, type: 2}

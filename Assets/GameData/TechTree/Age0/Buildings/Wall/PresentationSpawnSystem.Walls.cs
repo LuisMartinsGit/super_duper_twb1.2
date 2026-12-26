@@ -1,10 +1,7 @@
 // PresentationSpawnSystem.Walls.cs
-// Alanthor wall procedural generation (hubs, segments, instances, towers, gates)
-// Compact-wall rework (2026-08-09): walls are solid curtain walls — a 1 m-thick
-// masonry line with a crenellated crown at ~2.6 m. The walkable deck, ramps and
-// garrison geometry of the 2026-05-29 rampart rework are gone from the visuals;
-// sim-side wall-top layer contracts (LayeredMoveSystem / WallGarrisonSystem)
-// are untouched and keep compiling against their own constants.
+// The views of the walls: hubs, segments, their cells, towers, gates, emplacements.
+// All of them take their art from the wall level's SO (WallModuleArt). A click on a
+// wall goes through pick boxes as large as the piece is at its level (WallShape).
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -93,6 +90,17 @@ public partial class PresentationSpawnSystem
         var go = WallModuleArt.Instantiate(art, root.transform, name);
         if (go == null) return false;
 
+        if (art.Painted != null)
+        {
+            // Made to its place, its platform included; it goes up in the wall (PaintedWallRun).
+            ApplyWallOwnerColor(go, entity);
+            PickPainted(root, go, art.Painted);
+            root.AddComponent<EntityReference>().Entity = entity;
+            if (_em.HasComponent<Unity.Transforms.LocalTransform>(entity))
+                root.transform.rotation = _em.GetComponentData<Unity.Transforms.LocalTransform>(entity).Rotation;
+            return true;
+        }
+
         if (deckY.HasValue)
         {
             Transform deck = null;
@@ -169,8 +177,19 @@ public partial class PresentationSpawnSystem
     /// 1 m palisade, a 4 m stone wall (docs/Design/Age_1_Alanthor.md § The
     /// stone wall) — so a click anywhere on the walk selects it.</summary>
     private float PickThick(Entity entity)
-        => TheWaningBorder.Entities.AlanthorWall.DepthOf(
-               TheWaningBorder.Entities.AlanthorWall.IsPalisade(_em, entity));
+        => TheWaningBorder.Entities.WallShape.Depth(TheWaningBorder.Entities.WallTiers.Of(_em, entity));
+
+    /// <summary>The box a click on a piece of painted art hits: the model's own, turned as the piece is.</summary>
+    private static void PickPainted(GameObject root, GameObject art, PaintedBuilding painted)
+    {
+        var room = painted.model.body.bounds;
+        var turned = Matrix4x4.TRS(art.transform.localPosition, art.transform.localRotation, Vector3.one);
+        Vector3 c = turned.MultiplyPoint3x4(room.center), e = turned.MultiplyVector(room.extents - Vector3.one * PaintedBuildingMesh.Room);
+        var box = root.AddComponent<BoxCollider>();
+        float top = painted.model.height;
+        box.size = new Vector3(Mathf.Abs(e.x) * 2f, top, Mathf.Abs(e.z) * 2f);
+        box.center = new Vector3(c.x, top * 0.5f, c.z);
+    }
 
     // Compact curtain-wall cross-section (meters). Values mirror
     // AlanthorWall.WallWidth / WallHeight / InstanceSpacing / HubWidth.
@@ -233,8 +252,9 @@ public partial class PresentationSpawnSystem
         var root = new GameObject($"WallCell_{entity.Index}");
         root.transform.position = center;
         var boxCol = root.AddComponent<BoxCollider>();
-        boxCol.size = new Vector3(PickThick(entity) + 0.3f, CrownTop, ModuleLen + 0.1f);
-        boxCol.center = Vector3.up * (CrownTop * 0.5f);
+        float crown = TheWaningBorder.Entities.WallShape.Height(TheWaningBorder.Entities.WallTiers.Of(_em, entity));
+        boxCol.size = new Vector3(PickThick(entity) + 0.3f, crown, ModuleLen + 0.1f);
+        boxCol.center = Vector3.up * (crown * 0.5f);
         var entityRef = root.AddComponent<EntityReference>();
         entityRef.Entity = entity;
         if (_em.HasComponent<Unity.Transforms.LocalTransform>(entity))
@@ -287,7 +307,7 @@ public partial class PresentationSpawnSystem
 
     /// <summary>
     /// A curtain module carrying a war engine (docs/Design/Age_1_Alanthor.md
-    /// § Ballista and Trebuchet emplacements). The module is still wall — it
+    /// § Ballista and Cannon emplacements). The module is still wall — it
     /// keeps the curtain cross-section so the line reads unbroken — and gains
     /// a widened fighting top: corbels out to a planked deck, a timber
     /// mantlet on the outer edge and the engine's pintle ring. The ENGINE
@@ -300,13 +320,16 @@ public partial class PresentationSpawnSystem
         root.transform.position = center;
 
         // Authored bastion for the faction's wall level wins. Its "Deck"
-        // marker is lifted to EmplacementDeckHeight — the SAME number the
+        // marker is lifted to WallShape.MountHeight — the SAME number the
         // engine's simulated Y is built from — so the engine stands on it.
         if (TryAuthoredWallPiece(root, entity,
                 trebuchet ? WallModuleArt.WallPart.TrebuchetMount : WallModuleArt.WallPart.BallistaMount,
                 ModuleLen, trebuchet ? "TrebuchetMount" : "BallistaMount",
-                deckY: TheWaningBorder.Entities.AlanthorWall.EmplacementDeckHeight))
+                deckY: TheWaningBorder.Entities.WallShape.MountHeight(TheWaningBorder.Entities.WallTiers.Of(_em, entity))))
+        {
+            root.AddComponent<PaintedMount>().Platform = entity;
             return root;
+        }
 
         byte mountTier = WallArtTierOf(entity, out byte mountCulture);
         return MissingWallArt(root, entity,
@@ -409,6 +432,8 @@ public partial class PresentationSpawnSystem
             // running it would see the new level and re-clad itself first.
             foreach (var curve in oldGo.GetComponentsInChildren<WallCurveVisual>())
                 curve.enabled = false;
+            foreach (var run in oldGo.GetComponentsInChildren<PaintedWallRun>())
+                run.Hold();
             if (HasDrawnMesh(oldGo))
                 _pendingReclads[entity] = new PendingReclad
                 {
@@ -520,11 +545,15 @@ public partial class PresentationSpawnSystem
                 else { Object.Destroy(rise); Object.Destroy(seq); }
             }
             ApplyWallOwnerColor(hubGo, entity);
-            float top = Mathf.Max(2f, hubArt.Height);
-            var hubCol = root.AddComponent<BoxCollider>();
-            hubCol.size = new Vector3(TheWaningBorder.Entities.AlanthorWall.HubWidth, top,
-                                      TheWaningBorder.Entities.AlanthorWall.HubWidth);
-            hubCol.center = Vector3.up * (top * 0.5f);
+            if (hubArt.Painted != null) PickPainted(root, hubGo, hubArt.Painted);
+            else
+            {
+                float top = Mathf.Max(2f, hubArt.Height);
+                var hubCol = root.AddComponent<BoxCollider>();
+                hubCol.size = new Vector3(TheWaningBorder.Entities.AlanthorWall.HubWidth, top,
+                                          TheWaningBorder.Entities.AlanthorWall.HubWidth);
+                hubCol.center = Vector3.up * (top * 0.5f);
+            }
             var hubRef = root.AddComponent<EntityReference>();
             hubRef.Entity = entity;
             return root;
@@ -627,7 +656,7 @@ public partial class PresentationSpawnSystem
 
             // Colliders on the flanks only, so a click never blocks the
             // passage — the same rule the procedural gatehouse follows.
-            float top = Mathf.Max(3f, gateArt.Height);
+            float top = Mathf.Max(3f, gateArt.Height), deep = PickThick(entity) + 0.6f;
             float third = Mathf.Max(span, gateArt.BodyHalfLength * 2f) / 3f;
             for (int side = -1; side <= 1; side += 2)
             {
@@ -635,7 +664,15 @@ public partial class PresentationSpawnSystem
                 jc.transform.SetParent(root.transform, false);
                 jc.transform.localPosition = new Vector3(0f, top * 0.5f, side * third);
                 var bc = jc.AddComponent<BoxCollider>();
-                bc.size = new Vector3(WallThick + 0.6f, top, third);
+                bc.size = new Vector3(deep, top, third);
+            }
+            // Over the passage of a high gate there is masonry to click on too.
+            if (gateArt.Painted != null && top > 6f)
+            {
+                var over = new GameObject("ColTop");
+                over.transform.SetParent(root.transform, false);
+                over.transform.localPosition = new Vector3(0f, (top + 5f) * 0.5f, 0f);
+                over.AddComponent<BoxCollider>().size = new Vector3(deep, top - 5f, third);
             }
             return;
         }

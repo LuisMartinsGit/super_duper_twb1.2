@@ -94,6 +94,25 @@ namespace TheWaningBorder.Core
         { Kind = kind; Position = position; Faction = faction; }
     }
 
+    /// <summary>What a Litharch's ward just did (docs/Design/Art_Direction.md § 6.8).</summary>
+    public enum SimWardEvent : byte
+    {
+        /// <summary>It was planted, and stands.</summary>
+        Raised = 0,
+        /// <summary>It cleansed, healed, looked, repaired; or the time for it came and there was nothing to do.</summary>
+        Pulse = 1,
+        /// <summary>A Bounty Ward paid for a fallen unit.</summary>
+        Paid = 2,
+    }
+
+    /// <summary>One of those. The entity may be gone by the time it is read.</summary>
+    public readonly struct SimWard
+    {
+        public readonly Unity.Entities.Entity Ward;
+        public readonly SimWardEvent What;
+        public SimWard(Unity.Entities.Entity ward, SimWardEvent what) { Ward = ward; What = what; }
+    }
+
     /// <summary>A hostile hit on something of the local player's: where, and
     /// whether it was a building (the base) or a unit (the troops).</summary>
     public readonly struct SimAttack
@@ -234,6 +253,23 @@ namespace TheWaningBorder.Core
             return true;
         }
 
+        private static readonly Queue<SimWard> _wards = new Queue<SimWard>();
+
+        /// <summary>A Litharch's ward was raised, pulses, or has paid: WardPulseVfx shows it and lets it be heard.</summary>
+        public static void Ward(Unity.Entities.Entity ward, SimWardEvent what)
+        {
+            if (_wards.Count >= MaxQueued) _wards.Dequeue();
+            _wards.Enqueue(new SimWard(ward, what));
+        }
+
+        /// <summary>Presentation only: see TryDrainNotice.</summary>
+        public static bool TryDrainWard(out SimWard ward)
+        {
+            if (_wards.Count == 0) { ward = default; return false; }
+            ward = _wards.Dequeue();
+            return true;
+        }
+
         private static int _fights;
 
         /// <summary>A hostile weapon hit was given or taken by the local player:
@@ -366,6 +402,7 @@ namespace TheWaningBorder.Core
             _attacks.Clear();
             _fights = 0;
             _sounds.Clear();
+            _wards.Clear();
         }
     }
 }

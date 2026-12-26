@@ -64,7 +64,7 @@ namespace TheWaningBorder.Rendering
         }
 
         private static readonly int StripeId = Shader.PropertyToID("_StripeColor"), GroundPlaneId = Shader.PropertyToID("_GroundPlane");
-        private static readonly int PiecesId = Shader.PropertyToID("_Pieces"), BendId = Shader.PropertyToID("_Bend"), OpenId = Shader.PropertyToID("_Open");
+        private static readonly int PiecesId = Shader.PropertyToID("_Pieces"), BendId = Shader.PropertyToID("_Bend"), OpenId = Shader.PropertyToID("_Open"), GapsId = Shader.PropertyToID("_Gaps"), BeatId = Shader.PropertyToID("_Beat");
         private static readonly int WaveOnId = Shader.PropertyToID("_WaveOn"), AmountId = Shader.PropertyToID("_DissolveAmount"), InvertedId = Shader.PropertyToID("_Inverted");
         private static readonly int[] WaveIds =
         {
@@ -72,8 +72,8 @@ namespace TheWaningBorder.Rendering
             Shader.PropertyToID("_NoiseScale"), Shader.PropertyToID("_NoiseStrength"), Shader.PropertyToID("_AmountPad"),
         };
 
-        /// <summary>Its owner's colour, the land it stands in, the ground under it and the wall it follows, from one painted material to
-        /// another.</summary>
+        /// <summary>Its owner's colour, the land it stands in, the ground under it, the wall it follows and what is left out of it, from
+        /// one painted material to another.</summary>
         public static void CopyWear(Material from, Material to)
         {
             to.SetColor(StripeId, from.GetColor(StripeId));
@@ -82,6 +82,7 @@ namespace TheWaningBorder.Rendering
             to.SetFloat(SnowId, from.GetFloat(SnowId));
             to.SetFloat(WetId, from.GetFloat(WetId));
             to.SetVector(BendId, from.GetVector(BendId));
+            to.SetVector(GapsId, from.GetVector(GapsId));
         }
 
         /// <summary>A level-up passes over it (BuildingDissolveTransition).</summary>
@@ -111,6 +112,8 @@ namespace TheWaningBorder.Rendering
         public static void SetOwner(Material worn, Color owner) => worn.SetColor(StripeId, owner);
         public static void SetBend(Material worn, Vector4 bend) => worn.SetVector(BendId, bend);
         public static void SetDoors(Material worn, float open) => worn.SetFloat(OpenId, open);
+        public static void SetGaps(Material worn, Vector4 gaps) => worn.SetVector(GapsId, gaps);
+        public static void SetBeat(Material worn, Vector4 beat) => worn.SetVector(BeatId, beat);
 
         /// <summary>A material of a painted building: its owner's colour is only where it is painted so (WallModuleArt).</summary>
         public static bool IsPainted(Material worn) => worn != null && worn.HasProperty(PiecesId) && worn.HasProperty(StripeId);
@@ -118,7 +121,8 @@ namespace TheWaningBorder.Rendering
         /// <summary>The owner's colour for whatever shows such a material: its own copy of it in a match, a block in the editor.</summary>
         public static void SetOwner(Renderer on, Color owner)
         {
-            if (Application.isPlaying) { SetOwner(on.material, owner); return; }
+            // While a level-up passes over it the wave's copy is its own: another one would never see the wave end.
+            if (Application.isPlaying) { SetOwner(Waves(on.sharedMaterial) ? on.sharedMaterial : on.material, owner); return; }
             var block = new MaterialPropertyBlock();
             on.GetPropertyBlock(block);
             block.SetColor(StripeId, owner);

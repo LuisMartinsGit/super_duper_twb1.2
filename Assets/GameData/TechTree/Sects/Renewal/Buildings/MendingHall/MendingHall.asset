@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Sect_MendingHall
   displayName: Mending Hall
-  role: "Renewal sect building; heals damaged units standing in it"
-  description: "Damaged allied units standing in it heal 4% of their health per second, and while it stands your buildings repair themselves out of combat. Trains the Scar Guard and the hero Surgeon."
+  role: Renewal sect building; heals damaged units standing in it
+  description: Damaged allied units standing in it heal 4% of their health per second,
+    and while it stands your buildings repair themselves out of combat. Trains the
+    Scar Guard and the hero Surgeon.
   hp: 1500
   armorType: structure_human
   defense:
@@ -31,10 +33,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 1
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -58,9 +74,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 2004397433142497934, guid: 8658503c5a1a1be47917e8b8739c9859, type: 3}
+  prefab: {fileID: 4326210591806977584, guid: b7454fcd599dfe24da1ed13913382a78, type: 3}
   culturePrefabs: []
   presentationId: 562
   prefabPath: 

@@ -307,7 +307,12 @@ namespace TheWaningBorder.Data.Border
         [Min(0.5f)] public float groundCreepSeconds = 2f;
         /// <summary>Chance per step that a clean cell beside cursed ground turns
         /// cursed (before the organic noise varies it).</summary>
-        [Range(0f, 1f)] public float groundCreepChance = 0.08f;
+        [Range(0f, 1f)] public float groundCreepChance = 0.09f;
+        /// <summary>The cells are triangles: that chance is the one of a cell the front
+        /// touches on one side, and it is so many times as large with every further side.
+        /// The same goes for ground that recedes. Gaps close, single points break off, and
+        /// the edge does not become a comb. 1 = all alike.</summary>
+        [Min(1f)] public float groundFillBias = 3f;
         /// <summary>Creep stops this far (m) from the node feeding the ground.</summary>
         [Min(0f)] public float groundCreepMaxDistance = 40f;
         /// <summary>Radius (m) around a standing curse unit that it stains.</summary>
@@ -576,7 +581,8 @@ namespace TheWaningBorder.Data.Border
             reseedSeconds = 180f;
             nodeAuraRadius = 20f;
             groundCreepSeconds = 2f;
-            groundCreepChance = 0.08f;
+            groundCreepChance = 0.09f;
+            groundFillBias = 3f;
             groundCreepMaxDistance = 40f;
             groundStainRadius = 3f;
             groundStainChance = 0.35f;

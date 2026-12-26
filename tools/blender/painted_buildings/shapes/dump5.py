@@ -20,7 +20,7 @@ hash_ = lambda c: (math.sin(c.x*12.9898 + c.y*78.233 + c.z*37.719)*43758.5453) %
 def crew(): c = bpy.data.collections.new("men"); bpy.context.scene.collection.children.link(c); begin(c); fort.MOVE.clear(); fort.FX.clear(); group("Men"); soldier((.55, -5.6, 0)); soldier((-.55, -5.6, 0)); return c
 def dump(k, st, L):
     fort.FX.clear(); bpy.ops.wm.read_factory_settings(use_empty=True); col = scene(k, st, L) if st != "men" else crew(); obs = [o for o in col.all_objects if o.type == "MESH"]; lamps = [(*o.matrix_world.translation, o["glow"], o.data.energy) for o in col.all_objects if o.type == "LIGHT"]
-    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); T, N, U, P, names = [], [], [], [], []; mv, fx = [m for m in fort.MOVE], [dict(e) for e in fort.FX]
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); T, N, U, P, names, gaps = [], [], [], [], [], []; mv, fx = [m for m in fort.MOVE], [dict(e) for e in fort.FX]
     def moves(g, nm): return next((i for i, m in enumerate(mv) if g in m["groups"] and (not m["only"] or nm in m["only"])), -1)
     for o in obs:
         for m in o.modifiers:
@@ -54,9 +54,9 @@ def dump(k, st, L):
                 else: nn[i, j] = f.normal
         g = o.users_collection[0].name.split(" | ")[1]; keep = (v[:, :, 2] > -.02).any(1) | (g == "Underground base"); keep &= nm != "base" ; v, nn, uu = v[keep], nn[keep], uu[keep]; bm.free(); e.to_mesh_clear()
         if not len(v): continue
-        g = o.users_collection[0].name.split(" | ")[1]; b = v.reshape(-1, 3); names.append((mt, nm, g, [round(float(x), 3) for x in (*b.min(0), *b.max(0))], int(sm))); T.append(v); N.append(nn); U.append(uu); P.append(np.full(len(v), len(names)-1, np.int32))
+        g = o.users_collection[0].name.split(" | ")[1]; b = v.reshape(-1, 3); gaps.append(int(o.get("gap", -1))); names.append((mt, nm, g, [round(float(x), 3) for x in (*b.min(0), *b.max(0))], int(sm))); T.append(v); N.append(nn); U.append(uu); P.append(np.full(len(v), len(names)-1, np.int32))
     T, N, U, P = np.concatenate(T), np.concatenate(N), np.concatenate(U), np.concatenate(P); mo = np.array([moves(n[2], n[1]) for n in names]); full = len(T)
     if os.environ.get("TRIM"): keep = trim.visible(T, mo[P]); T, N, U, P = T[keep], N[keep], U[keep], P[keep]; use = np.unique(P); names = [names[i] for i in use]; mo = mo[use]; P = np.searchsorted(use, P).astype(np.int32)
-    np.savez(OUT + f"{k}_{st}{L}.npz", T=T, N=N, U=U, P=P); json.dump(dict(full=full, fx=fx, movers=mv, moves=[int(x) for x in mo], pieces=names, lamps=[[round(float(x), 3) for x in l[:3]] + [l[3], float(l[4])] for l in lamps]), open(OUT + f"{k}_{st}{L}.json", "w")); return full, "->", len(T), "triangles", len(names), "pieces", "top %.2f" % T[..., 2].max()
+    np.savez(OUT + f"{k}_{st}{L}.npz", T=T, N=N, U=U, P=P); json.dump(dict(**(dict(gaps=gaps) if max(gaps, default=-1) >= 0 and len(gaps) == len(names) else {}), full=full, fx=fx, movers=mv, moves=[int(x) for x in mo], pieces=names, lamps=[[round(float(x), 3) for x in l[:3]] + [l[3], float(l[4])] for l in lamps]), open(OUT + f"{k}_{st}{L}.json", "w")); return full, "->", len(T), "triangles", len(names), "pieces", "top %.2f" % T[..., 2].max()
 if __name__ == "__main__":
     for a in sys.argv[1].split(","): t = time.time(); print(a, *dump("A", a[:-1], int(a[-1])), round(time.time()-t, 1), "s", flush=True)

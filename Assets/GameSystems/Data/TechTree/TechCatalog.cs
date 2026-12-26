@@ -785,6 +785,24 @@ public static class TechCatalog
         return list;
     }
 
+    /// <summary>Every prefab a match can show that is not a building's own or a level's: the units', and the
+    /// buildings' per-culture ones. The loading screen draws their materials once (BuildingPrefabPrewarm).</summary>
+    public static List<GameObject> AllOtherPrefabs()
+    {
+        EnsureLoaded();
+        var seen = new HashSet<GameObject>();
+        var list = new List<GameObject>();
+        foreach (var so in _unitSOsById.Values)
+            if (so != null && so.prefab != null && seen.Add(so.prefab)) list.Add(so.prefab);
+        foreach (var so in _buildingSOsById.Values)
+        {
+            if (so == null || so.culturePrefabs == null) continue;
+            foreach (var c in so.culturePrefabs)
+                if (c.prefab != null && seen.Add(c.prefab)) list.Add(c.prefab);
+        }
+        return list;
+    }
+
     public static IReadOnlyDictionary<string, UnitDef> AllUnits { get { EnsureLoaded(); return _unitsById; } }
     public static IReadOnlyDictionary<string, BuildingDef> AllBuildings { get { EnsureLoaded(); return _buildingsById; } }
     public static IReadOnlyDictionary<string, TechnologyDef> AllTechnologies { get { EnsureLoaded(); return _technologiesById; } }

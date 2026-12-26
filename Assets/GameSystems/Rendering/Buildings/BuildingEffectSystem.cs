@@ -745,6 +745,13 @@ namespace TheWaningBorder.Rendering
         /// <summary>
         /// Create a shared opaque material for rock debris particles.
         /// </summary>
+/// <summary>The dust and the debris, made now: the loading screen draws them once (EffectWarmUp).</summary>
+        internal static void WarmUp(List<Material> into)
+        {
+            into.Add(GetDustMaterial());
+            into.Add(GetDebrisMaterial());
+        }
+
         private static Material GetDebrisMaterial()
         {
             if (_debrisMaterial != null) return _debrisMaterial;

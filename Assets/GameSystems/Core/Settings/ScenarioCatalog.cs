@@ -31,7 +31,7 @@ public static class ScenarioCatalog
         ("The Border Combat Test", ScenarioType.BorderCombatTest),
         ("Patrol Defense (6 Veilstingers vs Wave)", ScenarioType.PatrolDefense),
         ("Alanthor vs Veilstone Horde (6 batt. vs 50)", ScenarioType.AlanthorVsBorder),
-        ("Wall Climb Test (stairs + rampart garrison)", ScenarioType.WallClimbTest),
+        ("Wall Levels (all three side by side, troops on the wall-walk)", ScenarioType.WallClimbTest),
         ("Longbowman Showcase (idle/patrol/shoot/spawn)", ScenarioType.LongbowmanShowcase),
         ("Longbowman Battle (30v30, 2x 3x5 blocks)", ScenarioType.LongbowmanBattle),
         ("Building Damage Test (Alanthor row, 5%/s)", ScenarioType.BuildingDamageTest),

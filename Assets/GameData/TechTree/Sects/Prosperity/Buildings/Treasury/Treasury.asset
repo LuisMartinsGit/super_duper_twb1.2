@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Sect_Treasury
   displayName: Treasury
-  role: "Prosperity sect building; your extractors earn more"
-  description: "While it stands your extractors earn 15% more. Trains the Bounty Hunter and the hero Guildmaster, and researches Charter of Works. One per player."
+  role: Prosperity sect building; your extractors earn more
+  description: While it stands your extractors earn 15% more. Trains the Bounty Hunter
+    and the hero Guildmaster, and researches Charter of Works. One per player.
   hp: 1700
   armorType: structure_human
   defense:
@@ -31,10 +32,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 1
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -59,9 +74,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 4230956828374949449, guid: 7a714cda5627c8c4b865c109182d68b5, type: 3}
+  prefab: {fileID: 598907869076213478, guid: 93386bd4c9a9dae4886ae6dcf044f411, type: 3}
   culturePrefabs: []
   presentationId: 564
   prefabPath: 

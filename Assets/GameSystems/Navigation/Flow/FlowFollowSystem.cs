@@ -58,6 +58,7 @@ namespace TheWaningBorder.Navigation
         private ComponentLookup<Target> _targetLookup;
         private ComponentLookup<FlyingTag> _flyingLookup;
         private ComponentLookup<LayerTraversalState> _traversalLookup;
+        private WallClimbers _climbers;
 
         // Line-of-sight memo (perf pass 2026-10-16) — see LosMemo. Last
         // tick's answers are read from _losPrev while this tick's are written
@@ -91,6 +92,7 @@ namespace TheWaningBorder.Navigation
             _targetLookup = state.GetComponentLookup<Target>(isReadOnly: true);
             _flyingLookup = state.GetComponentLookup<FlyingTag>(isReadOnly: true);
             _traversalLookup = state.GetComponentLookup<LayerTraversalState>(isReadOnly: true);
+            _climbers = new WallClimbers(ref state);
         }
 
         public void OnDestroy(ref SystemState state)
@@ -127,6 +129,7 @@ namespace TheWaningBorder.Navigation
             _targetLookup.Update(ref state);
             _flyingLookup.Update(ref state);
             _traversalLookup.Update(ref state);
+            _climbers.Update(ref state);
 
             // Swap the memo maps: last tick's answers become the read side.
             // Last tick's job wrote them; it has normally long finished (the
@@ -148,6 +151,7 @@ namespace TheWaningBorder.Navigation
                 GoalAlias = goalCache.Alias,
                 GoalSlots = goalCache.Slots,
                 GoalDirPool = goalCache.DirPool,
+                GoalLiftPool = goalCache.LiftPool,
                 GridWidth = grid.Width,
                 GridHeight = grid.Height,
                 GridOrigin = grid.Origin,
@@ -160,6 +164,7 @@ namespace TheWaningBorder.Navigation
                 TargetLookup = _targetLookup,
                 FlyingLookup = _flyingLookup,
                 TraversalLookup = _traversalLookup,
+                Climbers = _climbers,
                 Cost = costField.Cost,
                 Flags = costField.Flags,
                 MemoPrev = _losPrev,
@@ -186,6 +191,7 @@ namespace TheWaningBorder.Navigation
         [ReadOnly] public NativeHashMap<GoalFlowKey, GoalFlowKey> GoalAlias;
         [ReadOnly] public NativeArray<GoalFlowSlot> GoalSlots;
         [ReadOnly] public NativeArray<byte> GoalDirPool;
+        [ReadOnly] public NativeArray<byte> GoalLiftPool;
         public int GridWidth;
         public int GridHeight;
         public float3 GridOrigin;
@@ -198,6 +204,7 @@ namespace TheWaningBorder.Navigation
         [ReadOnly] public ComponentLookup<Target> TargetLookup;
         [ReadOnly] public ComponentLookup<FlyingTag> FlyingLookup;
         [ReadOnly] public ComponentLookup<LayerTraversalState> TraversalLookup;
+        [ReadOnly] public WallClimbers Climbers;
         [ReadOnly] public NativeArray<byte> Cost;
         [ReadOnly] public NativeArray<byte> Flags;
         /// <summary>Last tick's answers (read) and this tick's (written).</summary>
@@ -213,6 +220,8 @@ namespace TheWaningBorder.Navigation
             var previous = dst;   // kept across a field's brief re-integration
             dst.HasValue = 0;
             dst.Value = float3.zero;
+            dst.Lift = 0;
+            dst.Ride = NavLiftRide.None;
 
             // No destination = no flow. Idle units don't get a direction.
             if (!DestLookup.HasComponent(self)) return;
@@ -268,6 +277,8 @@ namespace TheWaningBorder.Navigation
             int gz = (int)math.floor((fieldGoal.z - GridOrigin.z) / CellSize);
             gx = math.clamp(gx, 0, GridWidth - 1);
             gz = math.clamp(gz, 0, GridHeight - 1);
+            // Who may not go up on a wall goes to its foot (the producer says so too).
+            if (Decks.EndsOnWall(gz * GridWidth + gx, fieldGoal.y) && !Climbers.May(self)) fieldGoal.y = NavDeckNodes.NoDeck;
 
             int ucx = (int)math.floor((xf.Position.x - GridOrigin.x) / CellSize);
             int ucz = (int)math.floor((xf.Position.z - GridOrigin.z) / CellSize);
@@ -275,7 +286,8 @@ namespace TheWaningBorder.Navigation
 
             // The unit's own node: its cell, or the deck it walks over that cell.
             int own = unitCellValid ? Decks.NodeAt(ucz * GridWidth + ucx, xf.Position.y) : 0;
-            Decks.Variants(Cost, gz * GridWidth + gx, fieldGoal.y, out int firstVariant, out int lastVariant);
+            Decks.Variants(Cost, gz * GridWidth + gx, fieldGoal.y, selfFactionIdx, unitCellValid && Decks.IsDeckLevel(own),
+                out int firstVariant, out int lastVariant);
             bool anyFieldSeen = false;
             bool anyNotCovered = false;
             bool anyPending = false;
@@ -286,7 +298,7 @@ namespace TheWaningBorder.Navigation
                 byte variant = (byte)v0;
                 // The ground variant ends beside every deck: it has no word,
                 // not even "wait", for somebody walking on one.
-                if (variant == GoalFlowKey.VariantGround && Decks.IsDeckLevel(own)) continue;
+                if (!Decks.Asks(own, variant)) continue;
 
                 // Quantized bucket key — MUST match GoalFlowFieldSystem's
                 // producer-side key math exactly.
@@ -331,6 +343,20 @@ namespace TheWaningBorder.Navigation
                     dst.Value = new float3(v.x, 0f, v.y);
                     dst.HasValue = 1;
                     return;
+                }
+                // It stands in a lift (or at the foot of a breach), and that is
+                // its way on: WallLiftSystem takes it from here.
+                int lift = Decks.LiftAt(own);
+                if (lift >= 0)
+                {
+                    byte ride = GoalLiftPool[slot * WallWalks.Lifts + lift];
+                    if (ride != NavLiftRide.None && (ride == NavLiftRide.Up) != (own >= Decks.Cells)
+                        && Decks.MayRide(lift, selfFactionIdx) && Climbers.May(self))
+                    {
+                        dst.Lift = (ushort)(lift + 1);
+                        dst.Ride = ride;
+                        return;
+                    }
                 }
                 // NoDirection: unreachable in THIS variant (or standing at
                 // the goal) — try the next variant.

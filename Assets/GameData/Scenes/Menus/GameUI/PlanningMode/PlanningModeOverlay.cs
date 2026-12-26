@@ -6,17 +6,16 @@ using Unity.Transforms;
 using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Core.Localization;
+using TheWaningBorder.Input;
+using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 using TMPro;
-using UnityEngine.UI;
 
 /// <summary>
-/// Planning mode (Z key). Commands are queued visually and executed on a second
-/// Z press or Enter; ESC cancels.
-///
-/// Was IMGUI: OnGUI built a GUIStyle per label per frame and drew markers with a
-/// Unicode glyph. Now bound to an AUTHORED prefab (PlanningModeHUD.prefab) whose
-/// markers are uGUI objects cloned from a template. The static API is unchanged;
-/// RTSInputManager and PauseMenuPanel call it.
+/// Planning mode (Z key). Orders are laid down on the ground, one after the
+/// other, and carried out together on a second Z press or Enter; Esc drops them.
+/// Every spot of the plan wears a coin with its order's picture and its place in
+/// the row; how to go on is written beside the pointer (CursorHint).
 /// </summary>
 [DefaultExecutionOrder(950)]
 public class PlanningModeOverlay : MonoBehaviour
@@ -36,10 +35,9 @@ public class PlanningModeOverlay : MonoBehaviour
 
     private void Awake()
     {
-        BindNodes();
         _instance = this;
         _isActive = false;
-        _plans.Clear();
+        Forget();
     }
 
     public static void Toggle()
@@ -47,18 +45,21 @@ public class PlanningModeOverlay : MonoBehaviour
         _isActive = !_isActive;
         TheWaningBorder.Audio.GameSounds.Play(_isActive ? TheWaningBorder.Audio.Sfx.UiOpen : TheWaningBorder.Audio.Sfx.UiCancel);
         if (!_isActive)
-            _plans.Clear();
+            Forget();
     }
 
     public static void Cancel()
     {
         _isActive = false;
-        _plans.Clear();
+        Forget();
     }
 
     public static void AddPlan(Entity unit, QueuedCommandType type, float3 position)
     {
         _plans.Add(new PlanEntry { Unit = unit, Type = type, Position = position });
+        int n = _spots.Count;
+        if (n == 0 || _spots[n - 1].Type != type || math.distancesq(_spots[n - 1].Position, position) > 0.01f)
+            _spots.Add(new Spot { Type = type, Position = position });
     }
 
     /// <summary>
@@ -100,7 +101,7 @@ public class PlanningModeOverlay : MonoBehaviour
         }
 
         _isActive = false;
-        _plans.Clear();
+        Forget();
     }
 
     private static void IssueCommand(EntityManager em, Entity unit, PlanEntry plan)
@@ -119,101 +120,95 @@ public class PlanningModeOverlay : MonoBehaviour
         }
     }
 
-    // ── Prefab binding ────────────────────────────────────────────────
+    // ── What is seen of it ─────────────────────────────────────────────
 
-    private RectTransform _root;
-    private TMP_Text _title, _count;
-    private GameObject _markerTemplate;
-    private readonly List<GameObject> _markers = new List<GameObject>();
-    private readonly Stack<GameObject> _markerPool = new Stack<GameObject>();
-
-    private void BindNodes()
+    /// <summary>One spot of the plan: a click gives the same order to every unit
+    /// selected, and that is one spot, not thirty.</summary>
+    private struct Spot
     {
-        _root = GetComponent<RectTransform>();
+        public QueuedCommandType Type;
+        public float3 Position;
+    }
 
-        foreach (var t in GetComponentsInChildren<Transform>(true))
-        {
-            if (t.name == "Title") _title = t.GetComponent<TMP_Text>();
-            else if (t.name == "Count") _count = t.GetComponent<TMP_Text>();
-            else if (t.name == "MarkerTemplate") _markerTemplate = t.gameObject;
-        }
+    private sealed class Mark
+    {
+        public RectTransform Root;
+        public SkinImage Face, Picture;
+        public TMP_Text Number;
+        public QueuedCommandType Type;
+    }
 
-        if (_markerTemplate == null)
-            Debug.LogError("[Planning] prefab has no 'MarkerTemplate' — no markers will show.");
-        else
-            _markerTemplate.SetActive(false);
+    private const float CoinSize = 36f;
+    private static readonly List<Spot> _spots = new List<Spot>();
+    private readonly List<Mark> _marks = new List<Mark>();
 
-        if (_title != null)
-            _title.text = Loc.T("PLANNING MODE (Z to execute, ESC to cancel)");
+    private static void Forget()
+    {
+        _plans.Clear();
+        _spots.Clear();
     }
 
     private void LateUpdate()
     {
-        // The CHILDREN are toggled, not this object: the static API has to keep
-        // working while planning mode is idle, and a disabled component would
-        // stop ticking.
-        bool show = _isActive;
-        if (_title != null) _title.gameObject.SetActive(show);
-        if (_count != null) _count.gameObject.SetActive(show);
-
-        if (!show) { ClearMarkers(); return; }
-
-        if (_count != null)
-            _count.text = string.Format(Loc.T("{0} command(s) queued"), _plans.Count);
-
-        var cam = Camera.main;
-        if (cam == null || _markerTemplate == null) { ClearMarkers(); return; }
-
-        while (_markers.Count > _plans.Count) Release(_markers.Count - 1);
-
-        for (int i = 0; i < _plans.Count; i++)
+        var cam = _isActive ? Camera.main : null;
+        int shown = 0;
+        for (int i = 0; cam != null && i < _spots.Count; i++)
         {
-            var plan = _plans[i];
+            var spot = _spots[i];
             Vector3 screen = cam.WorldToScreenPoint(
-                new Vector3(plan.Position.x, plan.Position.y + 0.5f, plan.Position.z));
-
-            // Behind the camera reports a mirrored point; skip rather than draw
-            // a marker where the order is not.
-            if (screen.z <= 0f)
-            {
-                if (i < _markers.Count) _markers[i].SetActive(false);
-                continue;
-            }
-
-            var marker = i < _markers.Count ? _markers[i] : Rent();
-            marker.SetActive(true);
-            marker.transform.position = new Vector3(screen.x, screen.y, 0f);
-
-            var label = marker.GetComponentInChildren<TMP_Text>(true);
-            if (label == null) continue;
-
-            switch (plan.Type)
-            {
-                case QueuedCommandType.AttackMove: label.text = "A"; label.color = Color.red;   break;
-                case QueuedCommandType.Patrol:     label.text = "P"; label.color = Color.cyan;  break;
-                default:                           label.text = "M"; label.color = Color.green; break;
-            }
+                new Vector3(spot.Position.x, spot.Position.y + 0.5f, spot.Position.z));
+            // Behind the camera, WorldToScreenPoint mirrors x/y and would paint
+            // a mark where the order is not.
+            if (screen.z <= 0f) continue;
+            var mark = MarkAt(shown++);
+            mark.Root.position = new Vector3(screen.x, screen.y, 0f);
+            mark.Number.text = (i + 1).ToString();
+            if (mark.Type == spot.Type) continue;
+            mark.Type = spot.Type;
+            mark.Face.Show(FaceOf(spot.Type));
+            mark.Picture.Show(PictureOf(spot.Type), true);
         }
+        for (int i = shown; i < _marks.Count; i++) Kit.SetActive(_marks[i].Root, false);
+        if (!_isActive) return;
+
+        CursorHint.Say(string.Format(Loc.T("Planning: {0} orders"), _spots.Count), Ink.Accent, "flag");
+        CursorHint.Say(string.Format(Loc.T("{0} carries them out, Esc drops them"),
+            KeyBindings.NameOf(KeyBindings.Get(KeyAction.PlanningMode))), Ink.Dim);
     }
 
-    private GameObject Rent()
+    private static string FaceOf(QueuedCommandType type) => type switch
     {
-        var go = _markerPool.Count > 0 ? _markerPool.Pop() : Instantiate(_markerTemplate, _root);
-        go.name = "Marker";
-        _markers.Add(go);
-        return go;
-    }
+        QueuedCommandType.AttackMove => "round_red_1",
+        QueuedCommandType.Patrol => "round_blue_1",
+        _ => "round_green_1",
+    };
 
-    private void Release(int index)
+    private static string PictureOf(QueuedCommandType type) => type switch
     {
-        var go = _markers[index];
-        go.SetActive(false);
-        _markerPool.Push(go);
-        _markers.RemoveAt(index);
-    }
+        QueuedCommandType.AttackMove => "battle",
+        QueuedCommandType.Patrol => "flag",
+        _ => "move_spd",
+    };
 
-    private void ClearMarkers()
+    private Mark MarkAt(int i)
     {
-        while (_markers.Count > 0) Release(_markers.Count - 1);
+        while (_marks.Count <= i)
+        {
+            var root = Kit.Rect(transform, "Spot");
+            root.sizeDelta = Vector2.zero;
+            var face = Kit.Piece(root, "Face", FaceOf(QueuedCommandType.Move));
+            Kit.PlaceMiddle(face.rectTransform, 0f, 0f, CoinSize, CoinSize);
+            var picture = Kit.Icon(root, "Picture", PictureOf(QueuedCommandType.Move), 0f, 0f, CoinSize * 0.44f);
+            _marks.Add(new Mark
+            {
+                Root = root,
+                Face = face.GetComponent<SkinImage>(),
+                Picture = picture.GetComponent<SkinImage>(),
+                Number = Kit.Text(root, "Number", 0f, -CoinSize * 0.5f - 7f, "", 15f, Ink.Text, Face.Bold, Side.Centre).Halo(),
+                Type = QueuedCommandType.Move,
+            });
+        }
+        Kit.SetActive(_marks[i].Root, true);
+        return _marks[i];
     }
 }

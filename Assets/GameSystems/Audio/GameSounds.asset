@@ -343,6 +343,85 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 5e66cae3f1aa95d45a6ec47034f7916b, type: 3}
     volume: 0.9
     minGapSeconds: 0
+  - id: WardCleanse
+    clips:
+    - {fileID: 8300000, guid: d84f827fc88fa2380603bd23e2c9fea5, type: 3}
+    - {fileID: 8300000, guid: 6379a0897b2ce94edcc2941270089503, type: 3}
+    - {fileID: 8300000, guid: a3f678129cda5d102047946ad099c741, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardHeal
+    clips:
+    - {fileID: 8300000, guid: b5ad0279dd08cdb304e6bf8e862c6f00, type: 3}
+    - {fileID: 8300000, guid: a3fd00d0a1685463e15856f3e1338655, type: 3}
+    - {fileID: 8300000, guid: 0bc3ca3c24b74d647d16fcd545eb7ee5, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardLook
+    clips:
+    - {fileID: 8300000, guid: 3c15eb9e31da733c6b69cb955acc1be5, type: 3}
+    - {fileID: 8300000, guid: 4f40e36517841366ef5d2c6495ebd96d, type: 3}
+    - {fileID: 8300000, guid: 23137576db125d65ccdc8616c32dee8e, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardBounty
+    clips:
+    - {fileID: 8300000, guid: 0603a5786e708c300e61211548f4f4d7, type: 3}
+    - {fileID: 8300000, guid: 0a2433ab7b8e2b939b7c552779a84808, type: 3}
+    - {fileID: 8300000, guid: abaded137fb3493f232b6615a5b6cc8d, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardRepair
+    clips:
+    - {fileID: 8300000, guid: cca10561135408fa277f41a0fc695567, type: 3}
+    - {fileID: 8300000, guid: 09c1da070d6e7dbf1dd1ba51a159d83d, type: 3}
+    - {fileID: 8300000, guid: c5d439343e600c0d1219a331aad76f90, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardCleanseRaised
+    clips:
+    - {fileID: 8300000, guid: f904bfdc9af913157ed3cc93f5358d23, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardHealRaised
+    clips:
+    - {fileID: 8300000, guid: 5f6ef983739bd3753687560e11b91c2f, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardLookRaised
+    clips:
+    - {fileID: 8300000, guid: fa1ca4b074602594f93c3356c614be0b, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardBountyRaised
+    clips:
+    - {fileID: 8300000, guid: 0289c953191590fe4df7bcd4d2e04d24, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardRepairRaised
+    clips:
+    - {fileID: 8300000, guid: 42fe8bc4c240ac781956c7a418a4f68f, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardPaid
+    clips:
+    - {fileID: 8300000, guid: 067f4b74edb02c18ff8299929944eb9a, type: 3}
+    volume: 0.38
+    minGapSeconds: 0.5
+  - id: CleanseBurst
+    clips:
+    - {fileID: 8300000, guid: d84f827fc88fa2380603bd23e2c9fea5, type: 3}
+    - {fileID: 8300000, guid: 6379a0897b2ce94edcc2941270089503, type: 3}
+    - {fileID: 8300000, guid: a3f678129cda5d102047946ad099c741, type: 3}
+    volume: 0.8
+    minGapSeconds: 0.3
+  - id: WardPushesCurse
+    clips:
+    - {fileID: 8300000, guid: 47273cca0053a029ccca22fac0d4d5ee, type: 3}
+    - {fileID: 8300000, guid: 8f0bb4d8c8aa6db9a9ea367a15f03285, type: 3}
+    - {fileID: 8300000, guid: e5397ae4d6d3c8e712885a6cd767b929, type: 3}
+    volume: 0.4
+    minGapSeconds: 0.4
   interfaceVolume: 0.8
   worldVolume: 0.9
   worldVoices: 14

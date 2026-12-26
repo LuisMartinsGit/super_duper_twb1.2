@@ -343,9 +343,7 @@ namespace TheWaningBorder.Entities
                 if (em.HasComponent<Disabled>(u)) em.RemoveComponent<Disabled>(u);
                 if (em.HasComponent<WallGarrisonedIn>(u)) em.RemoveComponent<WallGarrisonedIn>(u);
                 CancelApproach(em, u);
-                if (em.HasComponent<LayeredMoveOrder>(u)) em.RemoveComponent<LayeredMoveOrder>(u);
                 if (em.HasComponent<LayerTraversalState>(u)) em.RemoveComponent<LayerTraversalState>(u);
-                if (em.HasBuffer<DeckWaypoint>(u)) em.GetBuffer<DeckWaypoint>(u).Clear();
                 if (em.HasComponent<NavLayerIndex>(u))
                     em.SetComponentData(u, new NavLayerIndex { Layer = NavLayerIndex.LayerGround });
                 if (em.HasComponent<DesiredDestination>(u))

@@ -25,7 +25,7 @@ namespace TheWaningBorder.UI.Data
             if (em.HasComponent<MonumentState>(entity))
             {
                 var ms = em.GetComponentData<MonumentState>(entity);
-                string owner = (int)ms.Holder >= 8 ? Loc.T("Derelict") : ms.Holder.ToString();
+                string owner = Loc.T((int)ms.Holder >= 8 ? "Derelict" : FactionColors.GetColorName(ms.Holder));
                 string line = string.Format(Loc.T("Monument - {0}"), owner);
                 string buff = ms.Explored != 0 ? TheWaningBorder.Entities.Monument.BuffOf(ms) : null;
                 return buff != null ? line + " - " + Loc.T(TechCatalog.GetTechnology(buff).name) : line;
@@ -33,7 +33,7 @@ namespace TheWaningBorder.UI.Data
             if (em.HasComponent<CountingHouseState>(entity))
             {
                 var ch = em.GetComponentData<CountingHouseState>(entity);
-                string holder = (int)ch.Holder >= 8 ? Loc.T("Derelict") : ch.Holder.ToString();
+                string holder = Loc.T((int)ch.Holder >= 8 ? "Derelict" : FactionColors.GetColorName(ch.Holder));
                 return string.Format(Loc.T("Counting House - Lvl {0} - {1}"), ch.Level, holder);
             }
             string name = ResolveSelectionName(entity, em);
@@ -44,7 +44,7 @@ namespace TheWaningBorder.UI.Data
             bool frozen = TheWaningBorder.Rendering.LastSeenBuildings.TryGetFrozen(entity, out var lastSeen);
             if (frozen ? lastSeen.Depleted
                        : em.HasComponent<DepletedHutTag>(entity) || em.HasComponent<DepletedMine>(entity))
-                name = string.Format(Loc.T("{0} (Depleted)"), name);
+                name = string.Format(Loc.T("{0} (Depleted)"), Loc.T(name));
             return name;
         }
 
@@ -55,7 +55,8 @@ namespace TheWaningBorder.UI.Data
             if (!em.HasComponent<NodePurity>(entity)) return name;
             string prefix = TheWaningBorder.World.Regions.TerritoryResources.PurityPrefix(
                 em.GetComponentData<NodePurity>(entity).Grade);
-            return prefix.Length == 0 ? name : Loc.T(prefix.Trim()) + " " + name;
+            // The words change places in Portuguese, so the pattern is what is translated.
+            return prefix.Length == 0 ? name : string.Format(Loc.T(prefix + "{0}"), Loc.T(name));
         }
 
         /// <summary>
@@ -78,7 +79,7 @@ namespace TheWaningBorder.UI.Data
                 if (TechCatalog.TryGetBuildingLevel(lastSeen.Culture, seenId, lastSeen.Level, out var seenDef)
                     && !string.IsNullOrEmpty(seenDef.displayName))
                     name = seenDef.displayName;
-                return string.Format(Loc.T("{0} - Lvl {1}"), name, lastSeen.Level);
+                return string.Format(Loc.T("{0} - Lvl {1}"), Loc.T(name), lastSeen.Level);
             }
 
             int level = 0;
@@ -100,7 +101,7 @@ namespace TheWaningBorder.UI.Data
                     && !string.IsNullOrEmpty(def.displayName))
                     name = def.displayName;
             }
-            return string.Format(Loc.T("{0} - Lvl {1}"), name, level);
+            return string.Format(Loc.T("{0} - Lvl {1}"), Loc.T(name), level);
         }
 
         private static string ResolveSelectionName(Entity entity, EntityManager em)
@@ -342,7 +343,7 @@ namespace TheWaningBorder.UI.Data
                     string mountName = em.HasComponent<EmplacementCrew>(entity)
                            && em.GetComponentData<EmplacementCrew>(entity).EngineId
                               == TheWaningBorder.Entities.EmplacedTrebuchet.Id
-                        ? "Wall Trebuchet" : "Wall Ballista";
+                        ? "Wall Cannon" : "Wall Ballista";
                     // Engine destroyed: the platform stands empty until its
                     // owner buys Replace Equipment.
                     if (TheWaningBorder.Entities.EmplacementEquipment.IsRestoring(em, entity))
@@ -374,7 +375,7 @@ namespace TheWaningBorder.UI.Data
                 return em.HasComponent<EmplacementCrew>(entity)
                        && em.GetComponentData<EmplacementCrew>(entity).EngineId
                           == TheWaningBorder.Entities.EmplacedTrebuchet.Id
-                    ? "Trebuchet Emplacement" : "Ballista Emplacement";
+                    ? "Cannon Emplacement" : "Ballista Emplacement";
             // Feraldis culture buildings
             if (em.HasComponent<HuntingLodgeTag>(entity)) return "Hunting Lodge";
             if (em.HasComponent<LoggingStationTag>(entity)) return "Logging Station";
@@ -401,10 +402,10 @@ namespace TheWaningBorder.UI.Data
             // An emplaced engine shares the mobile machine's presentation id,
             // so it has to be named before the pid ladder or it reads as the
             // mobile one (docs/Design/Age_1_Alanthor.md § Ballista and
-            // Trebuchet emplacements).
+            // Cannon emplacements).
             if (em.HasComponent<EmplacedEngineTag>(entity))
                 return em.HasComponent<AOEShooterData>(entity)
-                    ? "Emplaced Trebuchet" : "Emplaced Ballista";
+                    ? "Emplaced Cannon" : "Emplaced Ballista";
 
             // Use PresentationId for precise unit identification
             if (em.HasComponent<PresentationId>(entity))

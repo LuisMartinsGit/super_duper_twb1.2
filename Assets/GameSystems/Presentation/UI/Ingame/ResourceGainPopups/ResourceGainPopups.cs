@@ -14,6 +14,7 @@ using System.Text;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Settings;
 using TheWaningBorder.UI.Common;
+using TheWaningBorder.UI.Skin;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -34,7 +35,7 @@ namespace TheWaningBorder.UI.Ingame
         }
 
         private readonly List<Popup> _popups = new List<Popup>();
-        private readonly List<TextMeshProUGUI> _pool = new List<TextMeshProUGUI>();
+        private readonly List<TMP_Text> _pool = new List<TMP_Text>();
         private readonly StringBuilder _sb = new StringBuilder();
         private Canvas _canvas;
         private Camera _cam;
@@ -108,22 +109,11 @@ namespace TheWaningBorder.UI.Ingame
             _sb.Append('+').Append(n).Append(' ').Append(ResourceIcons.Tag(resource) ?? letter);
         }
 
-        private TextMeshProUGUI Label(int i)
+        private TMP_Text Label(int i)
         {
             while (_pool.Count <= i)
             {
-                var go = new GameObject("Gain", typeof(RectTransform));
-                go.transform.SetParent(_canvas.transform, false);
-                var t = go.AddComponent<TextMeshProUGUI>();
-                t.fontSize = Cfg.fontSize;
-                t.fontStyle = FontStyles.Bold;
-                t.alignment = TextAlignmentOptions.Center;
-                t.enableWordWrapping = false;
-                t.raycastTarget = false;
-                t.outlineWidth = 0.2f;
-                t.outlineColor = new Color32(0, 0, 0, 200);
-                ((RectTransform)go.transform).sizeDelta = new Vector2(320f, 40f);
-                _pool.Add(t);
+                _pool.Add(Kit.Floating(_canvas.transform, "Gain", Cfg.fontSize));
             }
             var label = _pool[i];
             if (!label.gameObject.activeSelf) label.gameObject.SetActive(true);

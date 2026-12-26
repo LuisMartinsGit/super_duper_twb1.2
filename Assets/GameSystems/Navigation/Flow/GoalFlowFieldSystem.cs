@@ -220,12 +220,24 @@ public struct GoalFlowFieldCache : IComponentData
     /// walk (2026-11-04). Variant NoAliasVariant = none near.</summary>
     public NativeHashMap<GoalFlowKey, GoalFlowKey> Alias;
     public NativeArray<byte> DirPool;          // SlotCount * CellCount
+    /// <summary>For every field, what each lift of a wall does in it (NavLiftRide): SlotCount * WallWalks.Lifts.</summary>
+    public NativeArray<byte> LiftPool;
     public NativeArray<uint> IntegrationScratch; // CellCount (sequential reuse)
     public int SlotCount;
-    /// <summary>Values in one field: the grid's cells, plus one for each deck
-    /// node on a map with overpasses (NavDeckNodes.NodeCount).</summary>
+    /// <summary>Values in one field: the grid's cells, plus the deck nodes:
+    /// those of the map's overpasses and the stock of the wall-walks
+    /// (NavDeckField.Room).</summary>
     public int CellCount;
     public int TickCounter;
+}
+
+/// <summary>What a field says about a lift (GoalFlowFieldCache.LiftPool): the
+/// way to its goal leads up it, down it to one of its doors, or neither. Only
+/// somebody standing in it, on a cell the field gives no direction, asks.</summary>
+public static class NavLiftRide
+{
+    public const byte None = 0, Up = 1, Down = 2;      // Down + the number of the door
+    public const int MostDoors = 250;
 }
 
 namespace TheWaningBorder.Navigation
@@ -323,7 +335,7 @@ namespace TheWaningBorder.Navigation
         private int _alivePlayers;
         private NativeArray<GoalFlowSlot> _slots;
         private NativeArray<GoalFlowKey> _slotKeys;
-        private NativeArray<byte> _dirPool;
+        private NativeArray<byte> _dirPool, _liftPool;
         private NativeArray<uint> _integrationScratch;
         // Written-region bookkeeping so a job clears only what the previous
         // job on the same slice dirtied, instead of memsetting whole-map
@@ -352,6 +364,8 @@ namespace TheWaningBorder.Navigation
             if (_slots.IsCreated) _slots.Dispose();
             if (_slotKeys.IsCreated) _slotKeys.Dispose();
             if (_dirPool.IsCreated) _dirPool.Dispose();
+            if (_liftPool.IsCreated) _liftPool.Dispose();
+            _liftPool = default;
             if (_integrationScratch.IsCreated) _integrationScratch.Dispose();
             _slotIndex = default;
             _slots = default;
@@ -425,6 +439,7 @@ namespace TheWaningBorder.Navigation
         private ComponentLookup<LayerTraversalState> _traversalLookup;
         private ComponentLookup<FormationMemberState> _memberLookup;
         private ComponentLookup<Target> _targetLookup;
+        private WallClimbers _climbers;
 
         // Per-tick key / seeker collection output, persistent and cleared
         // each tick (perf pass 2026-10-16) - see CollectGoalKeysJob.
@@ -460,6 +475,7 @@ namespace TheWaningBorder.Navigation
             _traversalLookup = state.GetComponentLookup<LayerTraversalState>(true);
             _memberLookup = state.GetComponentLookup<FormationMemberState>(true);
             _targetLookup = state.GetComponentLookup<Target>(true);
+            _climbers = new WallClimbers(ref state);
         }
 
         public void OnUpdate(ref SystemState state)
@@ -473,12 +489,20 @@ namespace TheWaningBorder.Navigation
             // when the bridges, the walkable mask or the grid changed. This
             // system owns the rebuild because its detached jobs are the only
             // readers that outlive a tick.
-            if (NavDeckField.IsStale(in grid))
+            bool stale = NavDeckField.IsStale(in grid), walls = WallWalks.Any || WallWalks.Waiting;
+            if (stale || WallWalks.Waiting)
             {
                 _pendingHandle.Complete();
                 _nearWallHandle.Complete();
                 em.CompleteAllTrackedJobs();
-                NavDeckField.Rebuild(in grid);
+                if (stale) NavDeckField.Rebuild(in grid);
+                // The walks on the walls: a stretch was finished, or has fallen.
+                if (walls && NavDeckField.IsLive)
+                {
+                    NavDeckField.MapWalls(in grid, in cost);
+                    ForgetWalks(ref cost);
+                    SystemAPI.SetSingleton(cost);
+                }
             }
             var decks = NavDeckField.View(in grid);
             bool decksMoved = _deckRevision != NavDeckField.Revision;
@@ -499,7 +523,7 @@ namespace TheWaningBorder.Navigation
                 _deckRevision = NavDeckField.Revision;
 
                 _initialised = 1;
-                int cellCount = decks.NodeCount;
+                int cellCount = NavDeckField.Room(in grid);
                 var cache = new GoalFlowFieldCache
                 {
                     SlotIndex = new NativeHashMap<GoalFlowKey, int>(SlotCountDefault * 2, Allocator.Persistent),
@@ -510,6 +534,7 @@ namespace TheWaningBorder.Navigation
                         NativeArrayOptions.ClearMemory),
                     DirPool = new NativeArray<byte>(SlotCountDefault * cellCount, Allocator.Persistent,
                         NativeArrayOptions.UninitializedMemory),
+                    LiftPool = new NativeArray<byte>(SlotCountDefault * WallWalks.Lifts, Allocator.Persistent),
                     // One scratch slice per concurrent integration so the
                     // per-tick batch can run in PARALLEL on worker threads.
                     IntegrationScratch = new NativeArray<uint>(MaxIntegrationsPerTick * cellCount,
@@ -527,6 +552,7 @@ namespace TheWaningBorder.Navigation
                 _slots = cache.Slots;
                 _slotKeys = cache.SlotKeys;
                 _dirPool = cache.DirPool;
+                _liftPool = cache.LiftPool;
                 _integrationScratch = cache.IntegrationScratch;
                 _scratchBoxes = new NativeArray<int4>(MaxIntegrationsPerTick, Allocator.Persistent);
                 _dirBoxes = new NativeArray<int4>(SlotCountDefault, Allocator.Persistent);
@@ -650,6 +676,7 @@ namespace TheWaningBorder.Navigation
             _traversalLookup.Update(ref state);
             _memberLookup.Update(ref state);
             _targetLookup.Update(ref state);
+            _climbers.Update(ref state);
 
             _wanted.Clear();
             _seen.Clear();
@@ -667,6 +694,7 @@ namespace TheWaningBorder.Navigation
                 Traversal = _traversalLookup,
                 Member = _memberLookup,
                 TargetL = _targetLookup,
+                Climbers = _climbers,
                 Cost = cost.Cost,
                 Flags = cost.Flags,
                 CostGeneration = cost.Generation,
@@ -675,7 +703,7 @@ namespace TheWaningBorder.Navigation
                 Width = grid.Width,
                 Height = grid.Height,
                 Quant = quant,
-                Bridges = (byte)(TheWaningBorder.World.Terrain.BridgeSurface.HasAny ? 1 : 0),
+                Bridges = (byte)(TheWaningBorder.World.Terrain.BridgeSurface.HasAny || decks.HasDecks != 0 ? 1 : 0),
                 SlotIndex = cacheSingleton.SlotIndex,
                 Slots = cacheSingleton.Slots,
                 DirPool = cacheSingleton.DirPool,
@@ -891,6 +919,8 @@ namespace TheWaningBorder.Navigation
                         GroundVariant = key.Variant == GoalFlowKey.VariantGround ? (byte)1 : (byte)0,
                         Variant = key.Variant,
                         Decks = decks,
+                        LiftPool = cacheSingleton.LiftPool,
+                        LiftOffset = slot * WallWalks.Lifts,
                         SeekerPool = _seekerPool,
                         SeekerOffset = i * MaxSeekersPerField,
                         SeekerCount = seekerCounts[i],
@@ -951,6 +981,24 @@ namespace TheWaningBorder.Navigation
             }
 
             SystemAPI.SetSingleton(cacheSingleton);
+        }
+
+        /// <summary>
+        /// Some of the walls' deck nodes lie over other cells now, and some lifts
+        /// are other lifts (NavDeckField.MapWalls): every field forgets what it
+        /// knew of them. All else it says is still as good as after any change of
+        /// the ground, and is worked out anew in its turn like after one.
+        /// </summary>
+        private void ForgetWalks(ref NavCostField cost)
+        {
+            cost.Generation++;
+            if (!_dirPool.IsCreated || !_liftPool.IsCreated) return;
+            int room = _dirPool.Length / SlotCountDefault;
+            new ForgetWalksJob
+            {
+                Slots = _slots, Nodes = NavDeckField.NewNodes, Lifts = NavDeckField.NewLifts,
+                DirPool = _dirPool, LiftPool = _liftPool, Room = room, FirstNode = cost.Width * cost.Height,
+            }.Run();
         }
 
         public void OnDestroy(ref SystemState state)
@@ -1162,6 +1210,7 @@ namespace TheWaningBorder.Navigation
         [ReadOnly] public ComponentLookup<LayerTraversalState> Traversal;
         [ReadOnly] public ComponentLookup<FormationMemberState> Member;
         [ReadOnly] public ComponentLookup<Target> TargetL;
+        [ReadOnly] public WallClimbers Climbers;
         [ReadOnly] public NativeArray<byte> Cost;
         [ReadOnly] public NativeArray<byte> Flags;
         public int CostGeneration;
@@ -1199,7 +1248,8 @@ namespace TheWaningBorder.Navigation
                 if (Dests[i].Has == 0) continue;
 
                 var ue = Entities[i];
-                bool onRampart = Layer.HasComponent(ue)
+                // (On a wall-walk one stands on a deck node like on any bridge.)
+                bool onRampart = Decks.HasDecks == 0 && Layer.HasComponent(ue)
                     && Layer[ue].Layer == NavLayerIndex.LayerRampart;
                 bool traversing = Traversal.HasComponent(ue);
                 bool flyingLoose = Flying.HasComponent(ue)
@@ -1215,6 +1265,8 @@ namespace TheWaningBorder.Navigation
                 int gz = (int)math.floor((fieldGoal.z - GridOrigin.z) / CellSize);
                 gx = math.clamp(gx, 0, Width - 1);
                 gz = math.clamp(gz, 0, Height - 1);
+                // Who may not go up on a wall goes to its foot (FlowFollowSystem says so too).
+                if (Decks.EndsOnWall(gz * Width + gx, fieldGoal.y) && !Climbers.May(ue)) fieldGoal.y = NavDeckNodes.NoDeck;
 
                 // The unit's own cell — half of the coverage test below, and
                 // the seeker cell the bounded sweep must settle.
@@ -1305,7 +1357,7 @@ namespace TheWaningBorder.Navigation
                 //     variant when the map has bridges (consulted by units
                 //     the ground variant cannot reach).
                 int goalIdx = gz * Width + gx;
-                Decks.Variants(Cost, goalIdx, goalY, out int firstVariant, out int lastVariant);
+                Decks.Variants(Cost, goalIdx, goalY, factionIdx, Decks.IsDeckLevel(seeker), out int firstVariant, out int lastVariant);
                 bool goalOnDeck = firstVariant != GoalFlowKey.VariantGround;
                 var ownGround = new GoalFlowKey
                 {
@@ -1352,8 +1404,7 @@ namespace TheWaningBorder.Navigation
                 {
                     byte variant = (byte)v;
                     if (variant == GoalFlowKey.VariantBridge && !bridges) continue;
-                    // Nobody on a deck asks the ground variant (it ends beside it).
-                    if (variant == GoalFlowKey.VariantGround && Decks.IsDeckLevel(seeker)) continue;
+                    if (!Decks.Asks(seeker, variant)) continue;
 
                     var key = new GoalFlowKey
                     {
@@ -1455,6 +1506,12 @@ namespace TheWaningBorder.Navigation
                         || BatchKeys[j].FactionIdx != r.FactionIdx) continue;
                     if (r.Deck != (BatchKeys[j].Variant >= GoalFlowKey.VariantDeck
                             ? BatchKeys[j].Variant : (byte)0)) continue;
+                    // It asks another variant (and must not hold this one up).
+                    if (!Decks.Asks(r.SeekerCell, BatchKeys[j].Variant))
+                    {
+                        DroppedClosed[j] = DroppedClosed[j] + 1;
+                        continue;
+                    }
                     // A seeker on a cell closed to THIS sweep can never be
                     // settled; it would disable the early-out (a full-map
                     // flood). Tested against the snapshot the job will read.
@@ -1497,6 +1554,26 @@ namespace TheWaningBorder.Navigation
             => decks.IsDeckLevel(node)
                 ? variant != GoalFlowKey.VariantGround && decks.Open(costArr, flagsArr, node, factionIdx)
                 : OpenFor(costArr, flagsArr, node, factionIdx, variant);
+    }
+
+    /// <summary>GoalFlowFieldSystem.ForgetWalks.</summary>
+    [BurstCompile]
+    internal struct ForgetWalksJob : IJob
+    {
+        [ReadOnly] public NativeArray<GoalFlowSlot> Slots;
+        [ReadOnly] public NativeArray<int> Nodes, Lifts;
+        public NativeArray<byte> DirPool, LiftPool;
+        public int Room, FirstNode;
+
+        public void Execute()
+        {
+            for (int s = 0; s < Slots.Length; s++)
+            {
+                if (Slots[s].Valid == 0) continue;
+                for (int i = 0; i < Nodes.Length; i++) DirPool[s * Room + FirstNode + Nodes[i]] = NavFlowConstants.NotCovered;
+                for (int i = 0; i < Lifts.Length; i++) LiftPool[s * WallWalks.Lifts + Lifts[i]] = NavLiftRide.None;
+            }
+        }
     }
 
     /// <summary>
@@ -1572,6 +1649,10 @@ namespace TheWaningBorder.Navigation
         /// <summary>The second walking level. Inert (HasDecks 0) on maps without
         /// overpasses, where nothing below asks for it.</summary>
         public NavDeckNodes Decks;
+        /// <summary>Out: what the way to this goal does with each lift (NavLiftRide).</summary>
+        [Unity.Collections.LowLevel.Unsafe.NativeDisableContainerSafetyRestriction]
+        public NativeArray<byte> LiftPool;
+        public int LiftOffset;
         [Unity.Collections.LowLevel.Unsafe.NativeDisableContainerSafetyRestriction]
         [ReadOnly] public NativeArray<int> SeekerPool;
         public int SeekerOffset;
@@ -1656,6 +1737,7 @@ namespace TheWaningBorder.Navigation
                     for (int i = 0; i < cellCount; i++)
                         DirPool[DirOffset + i] = NavFlowConstants.NoDirection;
                     FillDeckNodes(DirPool, DirOffset, NavFlowConstants.NoDirection);
+                    for (int i = 0; i < Decks.LiftCount; i++) LiftPool[LiftOffset + i] = NavLiftRide.None;
                     DirBoxes[DirSlot] = new int4(0, 0, -1, -1);
                     DirSentinels[DirSlot] = NavFlowConstants.NoDirection;
                     CappedFlags[DirSlot] = 0;
@@ -1777,6 +1859,8 @@ namespace TheWaningBorder.Navigation
             DirBoxes[DirSlot] = new int4(_minX, _minZ, _maxX, _maxZ);
             DirSentinels[DirSlot] = unreachedSentinel;
 
+            for (int i = 0; i < Decks.LiftCount; i++) LiftPool[LiftOffset + i] = RideOf(i);
+
             // Deck nodes lie outside the box: every one of them, every time.
             for (int n = 0; n < Decks.Count; n++)
             {
@@ -1875,6 +1959,70 @@ namespace TheWaningBorder.Navigation
             RelaxNode(node, x, z, 1, -1, sweep, buckets);
             RelaxNode(node, x, z, -1, 1, sweep, buckets);
             RelaxNode(node, x, z, -1, -1, sweep, buckets);
+            if (Decks.LiftCount > 0 && GroundVariant == 0) RelaxRide(node, sweep, buckets);
+        }
+
+        /// <summary>The ninth step, where there is a lift: from its cells on the walk to the ground before its doors, and back.
+        /// (The sweep runs from the goal: who takes the step goes the other way.)</summary>
+        private void RelaxRide(int node, uint sweep,
+            NativeArray<Unity.Collections.LowLevel.Unsafe.UnsafeList<int>> buckets)
+        {
+            int lift = Decks.LiftAt(node);
+            if (lift < 0 || !Decks.MayRide(lift, FactionIdx)) return;
+            var l = Decks.Lifts[lift];
+            bool onWalk = node >= Decks.Cells;
+            int from = onWalk ? l.Doors : l.Plates, n = onWalk ? l.DoorCount : l.PlateCount;
+            uint tentative = sweep + NavDeckNodes.RideCost;
+            for (int i = 0; i < n; i++)
+            {
+                int cell = Decks.LiftCells[from + i];
+                int to = onWalk ? cell : Decks.Cells + Decks.OverIndex[cell];
+                if (!Decks.Open(Cost, Flags, to, FactionIdx) || tentative >= Integration[ScratchOffset + to]) continue;
+                Integration[ScratchOffset + to] = tentative;
+                int bi = (int)(tentative & (BucketCount - 1));
+                var bucket = buckets[bi];
+                bucket.Add(to);
+                buckets[bi] = bucket;
+                _pendingEntries++;
+                int nx = cell % Width, nz = cell / Width;
+                if (nx < _minX) _minX = nx; else if (nx > _maxX) _maxX = nx;
+                if (nz < _minZ) _minZ = nz; else if (nz > _maxZ) _maxZ = nz;
+            }
+        }
+
+        /// <summary>The least any of these cells of a lift has still to go, and which of them it is.</summary>
+        private uint Nearest(int from, int n, bool onWalk, out int which)
+        {
+            uint best = uint.MaxValue;
+            which = 0;
+            for (int i = 0; i < n; i++)
+            {
+                int cell = Decks.LiftCells[from + i];
+                uint c = Integration[ScratchOffset + (onWalk ? Decks.Cells + Decks.OverIndex[cell] : cell)];
+                if (c < best) { best = c; which = i; }
+            }
+            return best;
+        }
+
+        /// <summary>Does the way to the goal lead up this lift, or down it, and out of which door?</summary>
+        private byte RideOf(int lift)
+        {
+            var l = Decks.Lifts[lift];
+            if (GroundVariant != 0 || l.DoorCount == 0 || !Decks.MayRide(lift, FactionIdx)) return NavLiftRide.None;
+            uint walk = Nearest(l.Plates, l.PlateCount, true, out _), ground = Nearest(l.Doors, l.DoorCount, false, out int door);
+            if (walk == ground) return NavLiftRide.None;
+            return walk < ground ? NavLiftRide.Up : (byte)(NavLiftRide.Down + math.min(door, NavLiftRide.MostDoors));
+        }
+
+        /// <summary>Is the lift this node belongs to its best way on?</summary>
+        private bool Rides(int node, uint here)
+        {
+            int lift = GroundVariant == 0 ? Decks.LiftAt(node) : -1;
+            if (lift < 0 || !Decks.MayRide(lift, FactionIdx)) return false;
+            var l = Decks.Lifts[lift];
+            bool onWalk = node >= Decks.Cells;
+            uint there = onWalk ? Nearest(l.Doors, l.DoorCount, false, out _) : Nearest(l.Plates, l.PlateCount, true, out _);
+            return there != uint.MaxValue && there + NavDeckNodes.RideCost <= here;
         }
 
         private void RelaxNode(int node, int x, int z, int dx, int dz, uint sweep,
@@ -1916,6 +2064,8 @@ namespace TheWaningBorder.Navigation
         {
             if (node == goalNode) return NavFlowConstants.NoDirection;
             uint here = Integration[ScratchOffset + node];
+            // It gets in: no direction, and the lift knows which way (NavLiftRide).
+            if (Decks.LiftCount > 0 && Rides(node, here)) return NavFlowConstants.NoDirection;
             int cell = Decks.CellOf(node);
             int x = cell % Width, z = cell / Width;
             float gxv = 0f, gzv = 0f;

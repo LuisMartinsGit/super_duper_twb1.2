@@ -36,6 +36,8 @@ says so. (This removes the old `SectLeverEffects.AuraOf` table.)
 The building is the sect's footprint on the map: adopting a sect unlocks it,
 and everything else the sect sells — its unit, its research — is bought there.
 Five is a real cap, not a soft one; the placement panel greys out at five.
+Each of Alanthor's four carries a crystal sculpture in the colour of its sect
+(2026-12-26, [Art_Direction.md § 6.8](Art_Direction.md)).
 
 ## 1b. The Litharch's ward (2026-11-29, decision 125)
 
@@ -61,6 +63,14 @@ within its card's reach, on any buildable ground (no territory gate); it stands
 finished at once and until destroyed (fragile, as the Healing Ward is). A team
 may keep a capped number of each KIND standing, a least distance apart.
 
+**How they look and sound** (2026-12-26, developer). Each ward is a statue of
+crystal in its sect's colour — Renewal green, Antiquity blue, Prosperity gold,
+Fortitude steel, and the Cleansing Ward, of no sect, clear — that fills its cell
+and stands square to the grid. Each pulses in a way of its own, with a sound of
+its own: [Art_Direction.md § 6.8](Art_Direction.md),
+[Sound_Effects.md](Sound_Effects.md). Looks and sounds only; what a ward does and
+when is as above.
+
 **Where the numbers are.** The circle, reach and cooldown are each ward's
 ability card (`Sects/<Sect>/Abilities/<Ward>/`); its HP, armour and sight its
 building SO beside the card; the pulse, the caps, the repair amount, the bounty
@@ -73,7 +83,8 @@ other three.
 
 Code: `LitharchService` / `LitharchServiceRules`, `SectWards`, `SectWardSystem`
 (`Sects/Shared/LitharchWards/`), lockstep `LitharchServe`
-(`CommandRouter.IssueLitharchServe`), the choice rows in `SpellsPanelBinder`.
+(`CommandRouter.IssueLitharchServe`), the choice rows in `UI/Ingame/Dock/UnitAbilityRows.cs`;
+what is seen and heard of a ward: `WardPulseVfx` (beside the systems, told by `SimSignals.Ward`).
 
 ## 2. Casting radii — exactly four
 

@@ -27,7 +27,9 @@ MonoBehaviour:
   maxTargets: 0
   populationProvided: 0
   slotIncomePerMinute: 0
-  tradeRateMultiplier: 0
+  vaultBarCapacity: 
+  vaultBarIncomePerMinute: 
+  suppliesPerWorkerPerMinute: 0
   attack:
     enabled: 0
     damage: 12
@@ -36,7 +38,8 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   lineOfSight: 0
   grantsTechs:
   - VeteranCrews
-  prefab: {fileID: 7445132172505334940, guid: e63cae6b2cd6cc4409088e758239b783, type: 3}
+  prefab: {fileID: 8225199978742442542, guid: c0d8022509e20b2448a4019419d3de28, type: 3}

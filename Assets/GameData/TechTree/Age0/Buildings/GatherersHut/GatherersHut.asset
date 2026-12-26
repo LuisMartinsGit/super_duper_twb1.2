@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: GatherersHut
   displayName: Gatherer's Hut
-  role: "Supply extractor - built on a supply node"
-  description: "Built on a supply node in your territory; pays supplies until the node runs dry, then stands on as Depleted. For Alanthor it becomes the Guild, which researches the Surveys."
+  role: Supply extractor - built on a supply node
+  description: Built on a supply node in your territory; pays supplies until the
+    node runs dry, then stands on as Depleted. For Alanthor it becomes the Guild,
+    which researches the Surveys.
   hp: 800
   armorType: structure_human
   defense:
@@ -34,10 +36,24 @@ MonoBehaviour:
   - 140
   - 150
   - 165
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -60,9 +76,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 8236190217653087174, guid: a81fb0071198b30478fd380166842799, type: 3}
+  prefab: {fileID: 399641310369990189, guid: b3881c8ecc676724abc879db360111b0, type: 3}
   culturePrefabs: []
   presentationId: 101
   prefabPath: 

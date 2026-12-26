@@ -78,7 +78,7 @@ MonoBehaviour:
   firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 3875296200054104473, guid: 8714c0404a09dc94bbcabbb6e2578a71, type: 3}
+  prefab: {fileID: 3853099813639841744, guid: e95c1d66aec709b4f9fc1eea7e8f0ed4, type: 3}
   culturePrefabs: []
   presentationId: 530
   prefabPath: 

@@ -215,12 +215,8 @@ namespace TheWaningBorder.Navigation
             if (em.HasComponent<NavLayerIndex>(unit)
                 && em.GetComponentData<NavLayerIndex>(unit).Layer != NavLayerIndex.LayerGround)
                 return false;
-            if (em.HasComponent<LayeredMoveOrder>(unit))
-            {
-                var o = em.GetComponentData<LayeredMoveOrder>(unit);
-                if (o.Phase == 1 || o.TargetLayer != NavLayerIndex.LayerGround) return false;
-            }
-            return true;
+            if (em.HasComponent<LayerTraversalState>(unit)) return false;
+            return !em.HasComponent<DesiredDestination>(unit) || !WallWalks.LeadsUp(em.GetComponentData<DesiredDestination>(unit));
         }
 
         /// <summary>Unit bucket: cells <see cref="RegionDetectRadius"/> wide

@@ -324,7 +324,13 @@ namespace TheWaningBorder.World
         {
             if (cam == null) return;
             var data = cam.GetUniversalAdditionalCameraData();
-            if (data != null) data.renderPostProcessing = true;
+            if (data != null)
+            {
+                data.renderPostProcessing = true;
+                // One invalid (NaN) pixel out of any shader becomes a glaring
+                // ball of light in the bloom; stopped here it is a black dot.
+                data.stopNaN = true;
+            }
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Cfg.voidColor;
         }

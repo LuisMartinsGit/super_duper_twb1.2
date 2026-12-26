@@ -1,14 +1,18 @@
 // FloatingIncomeDisplay.cs
 // Shows floating "+N" text above income-generating buildings when they tick
-// BFME2-style income visualization
+// BFME2-style income visualization. Drawn over the scene, not in it: a roof
+// never hides it.
 
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Unity.Entities;
 using Unity.Transforms;
 using Unity.Collections;
 using TheWaningBorder.Economy;
 using TheWaningBorder.UI.Common;
+using TheWaningBorder.UI.Skin;
 using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.UI.Ingame
@@ -21,14 +25,20 @@ namespace TheWaningBorder.UI.Ingame
     {
         [SerializeField] private float floatHeight = 1.5f;
         [SerializeField] private float floatDuration = 1.5f;
-        [SerializeField] private int poolSize = 20;
+        [SerializeField] private float letterSize = 20f;
+        private const int MostAtOnce = 48;
 
-        // Object pool for floating text
-        private readonly List<FloatingText> _pool = new();
-        private readonly List<FloatingText> _active = new();
+        private struct Popup
+        {
+            public Vector3 World;
+            public string Text;
+            public float Spawn;
+        }
 
-        // Fix #222: cached Camera.main reference
-        private Camera _cachedCamera;
+        private readonly List<Popup> _popups = new();
+        private readonly List<TMP_Text> _labels = new();
+        private RectTransform _canvas;
+        private Camera _cam;
 
         // Track per-entity elapsed to detect tick resets
         private readonly Dictionary<Entity, float> _prevElapsed = new();
@@ -37,14 +47,6 @@ namespace TheWaningBorder.UI.Ingame
         private EntityWorld _world;
         private EntityManager _em;
         private EntityQuery _incomeQuery;
-
-        private struct FloatingText
-        {
-            public GameObject GO;
-            public TextMesh Mesh;
-            public float Elapsed;
-            public Vector3 StartPos;
-        }
 
         void Start()
         {
@@ -57,63 +59,47 @@ namespace TheWaningBorder.UI.Ingame
                 ComponentType.ReadOnly<FactionTag>(),
                 ComponentType.ReadOnly<LocalTransform>());
 
-            // Pre-populate pool
-            for (int i = 0; i < poolSize; i++)
-            {
-                var go = CreateTextObject();
-                go.SetActive(false);
-                _pool.Add(new FloatingText { GO = go, Mesh = go.GetComponent<TextMesh>() });
-            }
+            // A child of this object: it goes with the match.
+            var go = new GameObject("FloatingIncome-Canvas", typeof(Canvas), typeof(CanvasScaler));
+            go.transform.SetParent(transform, false);
+            var canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 58;   // over the health bars, under the panels
+            go.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            _canvas = (RectTransform)go.transform;
         }
 
         void Update()
         {
-            if (_world == null || !_world.IsCreated) return;
-
-            // Update active floating texts
-            for (int i = _active.Count - 1; i >= 0; i--)
-            {
-                var ft = _active[i];
-
-                // Scene transitions (the victory flow's return-to-menu load,
-                // 2026-08-11) destroy the pooled text objects out from under
-                // us — drop dead entries instead of touching their transforms
-                // (MissingReferenceException every frame in the menu).
-                if (ft.GO == null)
-                {
-                    _active.RemoveAt(i);
-                    continue;
-                }
-
-                ft.Elapsed += Time.deltaTime;
-
-                if (ft.Elapsed >= floatDuration)
-                {
-                    ft.GO.SetActive(false);
-                    _pool.Add(ft);
-                    _active.RemoveAt(i);
-                    continue;
-                }
-
-                float t = ft.Elapsed / floatDuration;
-                float y = Mathf.Lerp(0, floatHeight, t);
-                ft.GO.transform.position = ft.StartPos + Vector3.up * y;
-
-                // Fade out alpha
-                var color = ft.Mesh.color;
-                color.a = 1f - t;
-                ft.Mesh.color = color;
-
-                // Billboard: face camera (Fix #222: cached Camera.main)
-                if (_cachedCamera == null) _cachedCamera = Camera.main;
-                if (_cachedCamera != null)
-                    ft.GO.transform.rotation = _cachedCamera.transform.rotation;
-
-                _active[i] = ft;
-            }
-
-            // Check each building for tick events
+            if (_world == null || !_world.IsCreated || _canvas == null) return;
             DetectAndShowTicks();
+            Draw();
+        }
+
+        private void Draw()
+        {
+            float now = Time.time;
+            for (int i = _popups.Count - 1; i >= 0; i--)
+                if (now - _popups[i].Spawn >= floatDuration) _popups.RemoveAt(i);
+
+            var cam = _cam != null ? _cam : (_cam = Camera.main);
+            var colour = WorldOverlayPalette.Accent;
+            int shown = 0;
+            for (int i = 0; cam != null && i < _popups.Count; i++)
+            {
+                var p = _popups[i];
+                float t = (now - p.Spawn) / floatDuration;
+                var screen = cam.WorldToScreenPoint(p.World + Vector3.up * (floatHeight * t));
+                if (screen.z <= 0f) continue;
+                while (_labels.Count <= shown) _labels.Add(Kit.Floating(_canvas, "Income", letterSize));
+                var label = _labels[shown++];
+                Kit.SetActive(label, true);
+                label.text = p.Text;
+                colour.a = 1f - t * t;
+                label.color = colour;
+                label.rectTransform.position = new Vector3(screen.x, screen.y, 0f);
+            }
+            for (int i = shown; i < _labels.Count; i++) Kit.SetActive(_labels[i], false);
         }
 
         private void DetectAndShowTicks()
@@ -150,7 +136,7 @@ namespace TheWaningBorder.UI.Ingame
                         if (amount > 0)
                         {
                             Vector3 pos = (Vector3)transforms[i].Position + Vector3.up * 2f;
-                            SpawnText($"+{amount}", pos, WorldOverlayPalette.Accent);
+                            SpawnText($"+{amount}", pos);
                         }
                     }
                 }
@@ -159,45 +145,10 @@ namespace TheWaningBorder.UI.Ingame
             }
         }
 
-        private void SpawnText(string text, Vector3 position, Color color)
+        private void SpawnText(string text, Vector3 position)
         {
-            // Pop until a LIVE pooled object surfaces — scene loads can have
-            // destroyed any of them (see the Update guard).
-            FloatingText ft = default;
-            bool pooled = false;
-            while (_pool.Count > 0)
-            {
-                ft = _pool[_pool.Count - 1];
-                _pool.RemoveAt(_pool.Count - 1);
-                if (ft.GO != null) { pooled = true; break; }
-            }
-            if (!pooled)
-            {
-                var go = CreateTextObject();
-                ft = new FloatingText { GO = go, Mesh = go.GetComponent<TextMesh>() };
-            }
-
-            ft.GO.SetActive(true);
-            ft.GO.transform.position = position;
-            ft.Mesh.text = text;
-            ft.Mesh.color = color;
-            ft.Elapsed = 0f;
-            ft.StartPos = position;
-
-            _active.Add(ft);
-        }
-
-        private GameObject CreateTextObject()
-        {
-            var go = new GameObject("FloatingIncome");
-            var tm = go.AddComponent<TextMesh>();
-            tm.fontSize = 32;
-            tm.characterSize = 0.15f;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.fontStyle = FontStyle.Bold;
-            tm.color = WorldOverlayPalette.Accent;
-            return go;
+            if (_popups.Count >= MostAtOnce) _popups.RemoveAt(0);
+            _popups.Add(new Popup { World = position, Text = text, Spawn = Time.time });
         }
     }
 }

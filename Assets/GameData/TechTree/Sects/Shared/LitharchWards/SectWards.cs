@@ -186,6 +186,7 @@ namespace TheWaningBorder.Sects
             {
                 Value = TheWaningBorder.Core.DisplayNames.ForBuildingFixed(id)
             });
+            TheWaningBorder.Core.SimSignals.Ward(e, TheWaningBorder.Core.SimWardEvent.Raised);
             return e;
         }
     }

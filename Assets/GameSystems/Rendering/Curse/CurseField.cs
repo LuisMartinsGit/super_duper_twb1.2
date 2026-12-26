@@ -1,9 +1,10 @@
 // CurseField.cs
 // Where the curse is, for everything that draws it (docs/Design/Art_Direction.md
-// § 6.6). CurseGroundSystem's 2 m cells are the truth - the same cells that
+// § 6.6). CurseGroundSystem's triangles are the truth - the same ones that
 // hurt - and this turns them into one smooth field on the GPU:
 //   _TWBCurseField  metres to the curse's edge (+ inside, - outside), before
-//                   and after the last change, so the front glides over it
+//                   and after the last change, and whether it waits here for a
+//                   wall of light
 //   _TWBCurseInfo   how far it has climbed ground nobody can walk on (cliffs,
 //                   outcrops, deep water) before / after, how much open clean
 //                   ground lies about, and where one can walk at all
@@ -11,10 +12,18 @@
 // are Resources/Curse.mat's, published as globals from here, so ground, water,
 // rock and standing crystal are tuned in one place (live in the Editor).
 //
-// THE DRAWN EDGE IS THE DAMAGE EDGE. Smoothing never carries a texel over to
-// the other side, so the line stays within half a metre of the true cell
-// border. The one exception is a hole of one or two clean cells: it is drawn
-// sealed, because there is no room in it to stand clear.
+// THE DRAWN EDGE IS THE DAMAGE EDGE: the very sides of the triangles, at any
+// angle. Near them a texel holds its true distance to the nearest one, and so
+// the line between the texels is that side; only its corners come out a little
+// rounded (a hand's breadth on average, never half a metre). The one exception is
+// a hole of one or two clean triangles: it is drawn sealed, because there is no
+// room in it to stand clear.
+//
+// The front glides to its new place, from wherever it is at that moment. Where a
+// ward's pulse took the ground, its wave runs over it, and drives a wall of light
+// before it (Push): the crystal stands until that has come and ends right up
+// against it, and what is before the wall is shoved on and heaped up (TWBC_PushAt,
+// for the crystal's shaders).
 //
 // Worked out by one Burst job, off the main thread, when the cells change (at
 // most every creep step). Presentation only: the simulation never reads it.
@@ -48,14 +57,136 @@ namespace TheWaningBorder.Rendering
         /// the crystal is. Tiles lie on whole multiples of it, for the shaders to find them by.</summary>
         public const float TileSize = 16f;
 
-        private const int TexelsPerCell = 2;
-        private const float MorphSeconds = 0.8f;
+        /// <summary>What the pulses of a ward, or a Cleanse Pulse, drive over the ground, from its middle outward: the wave, which takes
+        /// what has grown inside its circle, and from where that finds it standing, the wall of light, which pushes the curse before
+        /// it. Drive says where to, Push hands it over; it sets out as soon as what it takes is drawn.</summary>
+        public sealed class Wall
+        {
+            /// <summary>Seconds from where it comes to rest until the crystal before it has settled again.</summary>
+            public const float Settles = 0.4f;
+            /// <summary>Metres that a triangle its pulse took may reach beyond where it ends.</summary>
+            public const float Beyond = 1.5f;
+
+            public Vector2 At;
+            private float _from, _to, _begins, _ends, _force;               // metres from the middle; by the match's clock; 0..1
+            private float _since, _runs = 1f, _far;                         // the wave that brings it: when that began, how long it runs; the farthest it has been
+            private float _pushed, _reared, _took;                          // what was left of the last push when this one began, and when that was
+
+            /// <summary>What it has been told to do next: from where, to where; when the wave that brings it began and how long that runs;
+            /// how hard, and how long it takes itself.</summary>
+            private struct Order { public float From, To, Since, Runs, Force, Seconds, PerMetre; }
+            private Order _asked, _worked;                                  // the last one; the one that the field knows which is being worked out
+            internal bool Asked, InJob;
+            internal int Frame;
+
+            /// <summary>It has been told to go on, but what it takes is not drawn yet.</summary>
+            public bool Waits => Asked || InJob;
+            public float Begins => _begins;
+            public float Ends => _ends;
+
+            /// <summary>It stands so many metres out, and has for long.</summary>
+            public void Rest(Vector2 at, float to)
+            {
+                At = at;
+                _from = _to = _far = to;
+                _begins = _ends = _took = 0f;
+                _force = _pushed = _reared = 0f;
+                Asked = InJob = false;
+            }
+
+            /// <summary>The next pulse: its wave began at since and runs to so many metres in so many seconds. From so many metres on it
+            /// drives the wall before it, or from where that is, if it is still on its way; seconds and perMetre: how long that takes.</summary>
+            public void Drive(float from, float to, float force, float since, float runs, float seconds, float perMetre)
+            {
+                _asked = new Order { From = from, To = to, Since = since, Runs = Mathf.Max(runs, 0.01f), Force = force, Seconds = seconds, PerMetre = perMetre };
+                Asked = true;
+            }
+
+            /// <summary>A new field is being worked out, and knows of it.</summary>
+            internal void Take()
+            {
+                if (!Asked) return;
+                _worked = _asked;
+                Asked = false;
+                InJob = true;
+            }
+
+            /// <summary>It sets out. One that is still on its way goes on from where it is.</summary>
+            public void SetOut(float now)
+            {
+                if (!Waits) return;
+                var next = InJob ? _worked : _asked;
+                if (InJob) InJob = false;
+                else Asked = false;
+                float here = Come(now);
+                bool under = now > _begins && now < _ends;
+                _pushed = Pushes(now);
+                _reared = Rears(now);
+                _took = now;
+                _far = Mathf.Max(_far, here);
+                _from = under ? here : next.From;
+                _to = Mathf.Max(next.To, _from);
+                _since = next.Since;
+                _runs = next.Runs;
+                _begins = under ? now : Mathf.Max(now, next.Since + WardWave.Arrives(_from / Mathf.Max(_to, 0.01f)) / WardWave.Whole * next.Runs);
+                _ends = _begins + next.Seconds + next.PerMetre * (_to - _from);
+                _force = next.Force;
+            }
+
+            /// <summary>So far it goes, and from where on it takes the curse: what the job has to know of it. One that has come to its end
+            /// takes no more.</summary>
+            internal float Reach => InJob ? Mathf.Max(_worked.To, _to) : _to;
+            internal float Takes(float at) => InJob ? -1f : at < _ends ? Come(at) - 0.5f : float.MaxValue;
+
+            /// <summary>So far the curse has given way by then: to where it has come, and while it settles there, as far beyond that as its
+            /// pulse may have reached.</summary>
+            internal float Clears(float at) => Come(at) + (Beyond + 0.1f) * Soft(_ends - 0.2f, _ends + Settles, at);
+
+            /// <summary>Metres it has come by then: with the wave to where it stood, and on from there fast at first, and ever slower, for
+            /// it has more and more before it.</summary>
+            public float Come(float at)
+            {
+                if (at < _begins) return Mathf.Min(_from, _to * WardWave.Front((at - _since) / _runs * WardWave.Whole));
+                float left = 1f - Mathf.Clamp01((at - _begins) / Mathf.Max(_ends - _begins, 0.01f));
+                return Mathf.Lerp(_to, _from, left * left);
+            }
+
+            /// <summary>The farthest it has been by then. No wall stands beyond that.</summary>
+            public float Far(float at) => Mathf.Max(_far, Come(at));
+
+            /// <summary>How hard it pushes then, 0..1.</summary>
+            public float Pushes(float at)
+            {
+                float since = at - _begins, now = since <= 0f ? 0f : _force * Mathf.Clamp01(since / 0.07f) * Mathf.Clamp01(1f - since / (_ends - _begins + Settles));
+                return Mathf.Max(now, _pushed * Left(at));
+            }
+
+            /// <summary>How high it has reared up then, 0..1: at once, for as long as it is on its way, and then it sinks back.</summary>
+            public float Rears(float at)
+            {
+                float since = at - _begins, now = since <= 0f ? 0f : (0.55f + 0.45f * _force) * Soft(0f, 0.14f, since) * (1f - Soft(0.7f * (_ends - _begins), _ends - _begins + Settles, since));
+                return Mathf.Max(now, _reared * Left(at));
+            }
+
+            private float Left(float at) => Mathf.Clamp01(1f - (at - _took) / 0.3f);
+            private static float Soft(float from, float to, float x) { x = Mathf.Clamp01((x - from) / Mathf.Max(to - from, 1e-4f)); return x * x * (3f - 2f * x); }
+        }
+
+        /// <summary>What the job knows of one: the curse has given way so far when the new field is there, and it takes that from Takes to
+        /// Reach.</summary>
+        private struct Driven { public float2 At; public float Come, Takes, Reach; }
+
+        private const float MostTexels = 1.1e6f;    // of the field: half a metre each up to a map of 512 m, a metre on one of 1024 m
+        private const float MorphSeconds = 0.8f;    // the front's glide to its new place
+        private const float Soon = 0.03f;           // a new field lands about two frames after it was asked for
+        private const int MostWalls = 8;            // TWBC_WALLS in TWBCurseField.hlsl
         private const string LookResource = "Curse";
 
         private static readonly int FieldId = Shader.PropertyToID("_TWBCurseField");
         private static readonly int InfoId = Shader.PropertyToID("_TWBCurseInfo");
         private static readonly int RectId = Shader.PropertyToID("_TWBCurseST");
         private static readonly int StateId = Shader.PropertyToID("_TWBCurseState");
+        private static readonly int WallsId = Shader.PropertyToID("_TWBCurseWall");
         private static readonly int MapId = Shader.PropertyToID("_TWBCurseMap");
         private static readonly int HeightId = Shader.PropertyToID("_TWBCurseHeight");
         private static readonly int HeightRectId = Shader.PropertyToID("_TWBCurseHeightST");
@@ -77,19 +208,27 @@ namespace TheWaningBorder.Rendering
 
         private Material _look;
         private Texture2D _field, _info;
-        private int _cellsX, _cellsZ, _chunksX, _chunksZ;
+        private CurseLattice _lattice;
+        private int _w, _h, _chunksX, _chunksZ;
+        private float _texel;                       // metres
         private float2 _origin;
-        private int _seenVersion = int.MinValue, _seenMask = int.MinValue;
+        private int _seenVersion = int.MinValue, _seenMask = int.MinValue, _due;    // _due: the frame in which a change is taken in
         private int _cursed;
-        private float _blend = 1f;
+        private float _clock, _ahead, _until;       // seconds since the change on screen was seen, and since the one that is being worked out; when all of it is through
         private bool _shownOnce;
+        private readonly System.Collections.Generic.List<Wall> _walls = new System.Collections.Generic.List<Wall>();
+        private readonly Vector4[] _wallsNow = new Vector4[MostWalls];
         private bool[] _squares;
         private int _tilesX, _tilesZ;
         private int2 _firstTile;
 
-        private NativeArray<byte> _cells;         // bit 0: cursed, bit 1: can be walked on
-        private NativeArray<float2> _shown, _next; // metres to the edge, climb
-        private NativeArray<half2> _fieldTexels;
+        private NativeArray<byte> _cells;           // by triangle: 1 where it is cursed
+        private NativeArray<float2> _corners;       // the lattice's, from the field's own corner
+        private NativeArray<byte> _walk;            // by texel: 1 where one can walk
+        private NativeArray<int> _cellAt;           // by texel: the triangle its middle lies in
+        private NativeArray<Driven> _driven;
+        private NativeArray<float2> _shown, _next;  // metres to the edge, climb
+        private NativeArray<half4> _fieldTexels;
         private NativeArray<Color32> _infoTexels;
         private NativeArray<byte> _chunks, _tiles;
         private NativeList<Tooth> _teeth;
@@ -169,7 +308,7 @@ namespace TheWaningBorder.Rendering
             return new Vector4(c.r, c.g, c.b, alpha != null ? _look.GetFloat(alpha) : 1f);
         }
 
-        private void PublishState() => Shader.SetGlobalVector(StateId, new Vector4(Live ? 1f : 0f, _blend, 0f, 0f));
+        private void PublishState() => Shader.SetGlobalVector(StateId, new Vector4(Live ? 1f : 0f, _clock, _walls.Count, 1f / MorphSeconds));
 
         // ─── Following the cells ──────────────────────────────────────────
 
@@ -178,40 +317,108 @@ namespace TheWaningBorder.Rendering
 #if UNITY_EDITOR
             PublishLook();   // live: tweak Curse.mat in Play mode and see it
 #endif
-            if (_running)
+            _clock += Time.deltaTime;
+            _ahead += Time.deltaTime;
+            if (!_running)
             {
-                // The front waits where it is until its next stretch is known.
-                if (!_job.IsCompleted) return;
-                Land();
+                Watch();
+                // Where there is no curse there is nothing to wait for.
+                if (!_running && _due == 0)
+                    foreach (var wall in _walls)
+                        if (wall.Waits && Time.frameCount > wall.Frame) wall.SetOut(Time.time);
             }
-            else if (_blend >= 1f) Watch();
-
-            if (_blend >= 1f) return;
-            _blend = Mathf.Min(1f, _blend + Time.deltaTime / MorphSeconds);
-            if (_blend >= 1f && _cursed == 0) Live = false;
+            else if (_job.IsCompleted) Land();
+            bool walls = PublishWalls();
+            if (_until <= 0f && !walls) return;
             PublishState();
+            if (_until <= 0f || _clock < _until || _walls.Count > 0) return;
+            _until = 0f;                            // the last of it is through
+            if (_cursed != 0 || _running) return;
+            Live = false;
+            PublishState();
+        }
+
+        /// <summary>A wall of light is to be driven on (Wall.Drive): where it takes the curse, the crystal stands until the wall is there.
+        /// Of too many at once those nearest to the camera are shown; what the others take is cleared as any other ground.</summary>
+        public void Push(Wall wall)
+        {
+            wall.Frame = Time.frameCount;
+            if (_walls.Contains(wall)) return;
+            _walls.Add(wall);
+            if (_walls.Count <= MostWalls) return;
+            var camera = Camera.main;
+            Vector2 eye = camera != null ? new Vector2(camera.transform.position.x, camera.transform.position.z) : wall.At;
+            int out_ = 0;
+            float most = -1f;
+            for (int i = 0; i < _walls.Count; i++)
+            {
+                float off = !_walls[i].Waits && Time.time > _walls[i].Ends ? float.MaxValue : (_walls[i].At - eye).sqrMagnitude;
+                if (off > most) { most = off; out_ = i; }
+            }
+            _walls[out_].SetOut(Time.time);
+            _walls.RemoveAt(out_);
+        }
+
+        /// <summary>Tell the shaders how far each has come. One that has come to rest stays on the list as long as another is under
+        /// way: the crystal it took is only gone for good from the next field on. True as long as there was any.</summary>
+        private bool PublishWalls()
+        {
+            if (_walls.Count == 0) return false;
+            float now = Time.time;
+            bool any = false;
+            for (int i = 0; i < _walls.Count; i++)
+            {
+                var wall = _walls[i];
+                any |= wall.Waits || now < wall.Ends + Wall.Settles;
+                _wallsNow[i] = new Vector4(wall.At.x, wall.At.y, wall.Clears(now), wall.Pushes(now));
+            }
+            if (!any) _walls.Clear();
+            Shader.SetGlobalVectorArray(WallsId, _wallsNow);
+            return true;
         }
 
         private void Watch()
         {
-            if (!CurseGroundSystem.Ready || CurseGroundSystem.Width <= 0 || CurseGroundSystem.Height <= 0) return;
+            var lattice = CurseGroundSystem.Lattice;
+            if (lattice == null || lattice.SquaresX <= 0 || lattice.SquaresZ <= 0) return;
             var grid = PassabilityGrid.Instance;
             int mask = grid != null && grid.IsMaskReady ? grid.MaskGeneration : -1;
-            if (CurseGroundSystem.Version == _seenVersion && mask == _seenMask) return;
+            // A pulse always has a field of its own: in the one on screen crystal still waits for the last one, that has long been by.
+            bool asked = false;
+            foreach (var wall in _walls) asked |= wall.Asked;
+            if (!asked)
+            {
+                if (CurseGroundSystem.Version == _seenVersion && mask == _seenMask && lattice == _lattice) return;
+                // The simulation may have stepped just now, and a ward's pulse is told of at the end of the frame only (WardPulseVfx):
+                // in the next one the wall is known that takes this ground.
+                if (_due == 0) { _due = Time.frameCount + 1; return; }
+                if (Time.frameCount < _due) return;
+            }
+            _due = 0;
 
-            bool resized = Fit();
-            if (resized || mask != _seenMask) ReadGround(grid, mask);
+            bool other = Fit(lattice);
+            if (other || mask != _seenMask) ReadGround(grid, mask);
             _seenVersion = CurseGroundSystem.Version;
             _seenMask = mask;
-            ReadCells();
+            _cursed = CurseGroundSystem.CopyCursed(_cells);
             if (_cursed == 0 && !Live) return;
 
+            _ahead = 0f;
+            if (_driven.IsCreated) _driven.Dispose();
+            _driven = new NativeArray<Driven>(_walls.Count, Allocator.Persistent);
+            for (int i = 0; i < _walls.Count; i++)
+            {
+                var wall = _walls[i];
+                float then = Time.time + Soon;
+                wall.Take();
+                _driven[i] = new Driven { At = new float2(wall.At.x, wall.At.y), Come = wall.Clears(then), Takes = wall.Takes(then), Reach = wall.Reach };
+            }
             _job = new BuildJob
             {
-                CellsX = _cellsX, CellsZ = _cellsZ, W = _cellsX * TexelsPerCell, H = _cellsZ * TexelsPerCell,
-                Texel = CurseGroundSystem.CellSize / TexelsPerCell, Origin = _origin,
-                ChunksX = _chunksX, First = !_shownOnce,
-                Cells = _cells, Shown = _shown, Next = _next, Field = _fieldTexels, Info = _infoTexels,
+                CellsX = lattice.Width, CellsZ = lattice.Height, W = _w, H = _h, Texel = _texel, Origin = _origin,
+                ChunksX = _chunksX, First = !_shownOnce, Glided = math.saturate((_clock + Soon) / MorphSeconds),
+                Cells = _cells, Corners = _corners, Walk = _walk, CellAt = _cellAt, Walls = _driven,
+                Shown = _shown, Next = _next, Field = _fieldTexels, Info = _infoTexels,
                 Chunks = _chunks, Tiles = _tiles, TilesX = _tilesX, FirstTile = _firstTile, Teeth = _teeth, Kinds = _kinds, Columns = _columns, Stack = _stack, A = _a, B = _b, C = _c,
             }.Schedule();
             JobHandle.ScheduleBatchedJobs();
@@ -230,13 +437,20 @@ namespace TheWaningBorder.Rendering
             for (int i = 0; i < _squares.Length; i++) _squares[i] = _chunks[i] != 0;
 
             Live = true;
-            _blend = _shownOnce ? 0f : 1f;       // what is there at the start of a match simply is there
+            _clock = _ahead;
+            _until = Mathf.Max(MorphSeconds, _clock + 0.001f);
+            for (int i = _walls.Count - 1; i >= 0; i--)
+            {
+                var wall = _walls[i];
+                if (wall.InJob) wall.SetOut(Time.time);
+                else if (!wall.Waits && Time.time > wall.Ends + Wall.Settles) _walls.RemoveAt(i);     // this field has nothing that waits for it
+            }
             _shownOnce = true;
             Version++;
 
             Shader.SetGlobalTexture(FieldId, _field);
             Shader.SetGlobalTexture(InfoId, _info);
-            float sx = 1f / (_cellsX * CurseGroundSystem.CellSize), sz = 1f / (_cellsZ * CurseGroundSystem.CellSize);
+            float sx = 1f / (_w * _texel), sz = 1f / (_h * _texel);
             Shader.SetGlobalVector(RectId, new Vector4(sx, sz, -_origin.x * sx, -_origin.y * sz));
             PublishGround();
             PublishState();
@@ -262,35 +476,42 @@ namespace TheWaningBorder.Rendering
         }
 
         /// <summary>Make everything the size of the field; true when it had to change.</summary>
-        private bool Fit()
+        private bool Fit(CurseLattice lattice)
         {
-            int x = CurseGroundSystem.Width, z = CurseGroundSystem.Height;
-            _origin = CurseGroundSystem.Origin;
-            if (_field != null && x == _cellsX && z == _cellsZ) return false;
+            if (_field != null && lattice == _lattice) return false;
             Release();
-            _cellsX = x;
-            _cellsZ = z;
-            int w = x * TexelsPerCell, h = z * TexelsPerCell, n = w * h;
-            _chunksX = Mathf.CeilToInt(x * CurseGroundSystem.CellSize / ChunkSize);
-            _chunksZ = Mathf.CeilToInt(z * CurseGroundSystem.CellSize / ChunkSize);
-            _field = Map("CurseField", w, h, TextureFormat.RGHalf);
-            _info = Map("CurseInfo", w, h, TextureFormat.RGBA32);
-            _cells = new NativeArray<byte>(x * z, Allocator.Persistent);
+            _lattice = lattice;
+            _origin = lattice.Min;
+            _texel = 0.5f;
+            while (_texel < 1f && lattice.Size.x * lattice.Size.y > MostTexels * _texel * _texel) _texel += 0.25f;
+            _w = Mathf.CeilToInt(lattice.Size.x / _texel);
+            _h = Mathf.CeilToInt(lattice.Size.y / _texel);
+            int n = _w * _h, cells = lattice.Count;
+            float2 size = new float2(_w, _h) * _texel;
+            _chunksX = Mathf.CeilToInt(size.x / ChunkSize);
+            _chunksZ = Mathf.CeilToInt(size.y / ChunkSize);
+            _field = Map("CurseField", _w, _h, TextureFormat.RGBAHalf);
+            _info = Map("CurseInfo", _w, _h, TextureFormat.RGBA32);
+            _cells = new NativeArray<byte>(cells, Allocator.Persistent);
+            _corners = new NativeArray<float2>(lattice.CornerCount, Allocator.Persistent);
+            for (int i = 0; i < _corners.Length; i++) _corners[i] = lattice.Corner(i) - _origin;
+            _walk = new NativeArray<byte>(n, Allocator.Persistent);
+            _cellAt = new NativeArray<int>(n, Allocator.Persistent);
             _shown = new NativeArray<float2>(n, Allocator.Persistent);
             _next = new NativeArray<float2>(n, Allocator.Persistent);
-            _fieldTexels = new NativeArray<half2>(n, Allocator.Persistent);
+            _fieldTexels = new NativeArray<half4>(n, Allocator.Persistent);
             _infoTexels = new NativeArray<Color32>(n, Allocator.Persistent);
             _chunks = new NativeArray<byte>(_chunksX * _chunksZ, Allocator.Persistent);
             _squares = new bool[_chunksX * _chunksZ];
             _firstTile = (int2)math.floor(_origin / TileSize);
-            int2 lastTile = (int2)math.floor((_origin + new float2(x, z) * CurseGroundSystem.CellSize - 0.01f) / TileSize);
+            int2 lastTile = (int2)math.floor((_origin + size - 0.01f) / TileSize);
             _tilesX = lastTile.x - _firstTile.x + 1;
             _tilesZ = lastTile.y - _firstTile.y + 1;
             _tiles = new NativeArray<byte>(_tilesX * _tilesZ, Allocator.Persistent);
             _teeth = new NativeList<Tooth>(1024, Allocator.Persistent);
-            _kinds = new NativeArray<byte>(x * z, Allocator.Persistent);
+            _kinds = new NativeArray<byte>(cells, Allocator.Persistent);
             _columns = new NativeArray<int>(n, Allocator.Persistent);
-            _stack = new NativeArray<int>(2 * w, Allocator.Persistent);
+            _stack = new NativeArray<int>(2 * _w, Allocator.Persistent);
             _a = new NativeArray<float>(n, Allocator.Persistent);
             _b = new NativeArray<float>(n, Allocator.Persistent);
             _c = new NativeArray<float>(n, Allocator.Persistent);
@@ -310,6 +531,10 @@ namespace TheWaningBorder.Rendering
             if (_field != null) Destroy(_field);
             if (_info != null) Destroy(_info);
             if (_cells.IsCreated) _cells.Dispose();
+            if (_corners.IsCreated) _corners.Dispose();
+            if (_walk.IsCreated) _walk.Dispose();
+            if (_cellAt.IsCreated) _cellAt.Dispose();
+            if (_driven.IsCreated) _driven.Dispose();
             if (_shown.IsCreated) _shown.Dispose();
             if (_next.IsCreated) _next.Dispose();
             if (_fieldTexels.IsCreated) _fieldTexels.Dispose();
@@ -325,31 +550,17 @@ namespace TheWaningBorder.Rendering
             if (_c.IsCreated) _c.Dispose();
         }
 
-        /// <summary>Which cells can be walked on: the rule CurseGroundSystem spreads by.</summary>
+        /// <summary>Which ground can be walked on: the squares of a metre CurseGroundSystem asks.</summary>
         private void ReadGround(PassabilityGrid grid, int mask)
         {
-            const float cell = CurseGroundSystem.CellSize;
-            for (int z = 0; z < _cellsZ; z++)
-                for (int x = 0; x < _cellsX; x++)
-                {
-                    bool walk = mask < 0 || grid.GetCell(grid.WorldToCell(
-                        new float3(_origin.x + (x + 0.5f) * cell, 0f, _origin.y + (z + 0.5f) * cell))) != PassabilityGrid.TerrainBlocked;
-                    _cells[z * _cellsX + x] = walk ? (byte)2 : (byte)0;
-                }
-        }
-
-        private void ReadCells()
-        {
-            _cursed = 0;
-            for (int z = 0; z < _cellsZ; z++)
-                for (int x = 0; x < _cellsX; x++)
-                {
-                    int i = z * _cellsX + x;
-                    int walk = _cells[i] & 2;
-                    bool cursed = CurseGroundSystem.CursedCell(x, z);
-                    if (cursed) _cursed++;
-                    _cells[i] = (byte)(walk | (cursed ? 1 : 0));
-                }
+            var column = new int[_w];
+            for (int x = 0; x < _w && mask >= 0; x++) column[x] = grid.WorldToCell(new float3(_origin.x + (x + 0.5f) * _texel, 0f, 0f)).x;
+            for (int z = 0; z < _h; z++)
+            {
+                int row = mask < 0 ? 0 : grid.WorldToCell(new float3(0f, 0f, _origin.y + (z + 0.5f) * _texel)).y;
+                for (int x = 0; x < _w; x++)
+                    _walk[z * _w + x] = mask < 0 || grid.GetCell(new int2(column[x], row)) != PassabilityGrid.TerrainBlocked ? (byte)1 : (byte)0;
+            }
         }
 
         /// <summary>Metres from (x, z) to the edge as drawn once the front has arrived (+ inside).
@@ -358,8 +569,8 @@ namespace TheWaningBorder.Rendering
         {
             var f = Instance;
             if (f == null || !f.Live || !f._shown.IsCreated || f._running) return -16f;
-            int w = f._cellsX * TexelsPerCell, h = f._cellsZ * TexelsPerCell;
-            float2 p = math.clamp((new float2(x, z) - f._origin) * (TexelsPerCell / CurseGroundSystem.CellSize) - 0.5f, 0f, new float2(w - 1.001f, h - 1.001f));
+            int w = f._w, h = f._h;
+            float2 p = math.clamp((new float2(x, z) - f._origin) / f._texel - 0.5f, 0f, new float2(w - 1.001f, h - 1.001f));
             int2 i = (int2)p;
             float2 t = p - i;
             int a = i.y * w + i.x;
@@ -391,8 +602,8 @@ namespace TheWaningBorder.Rendering
         /// <summary>Can the ground at (x, z) be walked on? (Terrain only: buildings do not count.)</summary>
         public bool Walkable(float x, float z)
         {
-            int cx = (int)math.floor((x - _origin.x) / CurseGroundSystem.CellSize), cz = (int)math.floor((z - _origin.y) / CurseGroundSystem.CellSize);
-            return (uint)cx < (uint)_cellsX && (uint)cz < (uint)_cellsZ && (_cells[cz * _cellsX + cx] & 2) != 0;
+            int tx = (int)math.floor((x - _origin.x) / _texel), tz = (int)math.floor((z - _origin.y) / _texel);
+            return (uint)tx < (uint)_w && (uint)tz < (uint)_h && _walk[tz * _w + tx] != 0;
         }
 
         [BurstCompile]
@@ -400,20 +611,24 @@ namespace TheWaningBorder.Rendering
         {
             private const byte Taken = 1, Clean = 2;        // else: nobody walks there
             private const float Reach = 11f;                // how far the curse climbs unwalkable ground, metres
-            private const float Hold = 0.36f;               // never closer to the edge than this at a texel's middle: keeps its side,
-                                                            // and a tongue one cell wide is more than two edge lines
+            private const float Hold = 0.15f;               // never closer to the edge than this at a texel's middle, so that a thin
+                                                            // point of a triangle is there at all
+            private const float Near = 3f;                  // so far from the triangles' sides distances are true to them, metres
             private const float Limit = 16f;
             private const float ToothSpacing = 0.72f;
 
             public int CellsX, CellsZ, W, H, ChunksX, TilesX;
-            public float Texel;
+            public float Texel, Glided;                     // Glided: how far the last change is through when this one lands
             public float2 Origin;
             public int2 FirstTile;
             public bool First;
             [ReadOnly] public NativeArray<byte> Cells;
-            [ReadOnly] public NativeArray<float2> Shown;
-            public NativeArray<float2> Next;
-            public NativeArray<half2> Field;
+            [ReadOnly] public NativeArray<float2> Corners;
+            [ReadOnly] public NativeArray<byte> Walk;
+            [ReadOnly] public NativeArray<Driven> Walls;
+            public NativeArray<int> CellAt;
+            public NativeArray<float2> Shown, Next;
+            public NativeArray<half4> Field;
             public NativeArray<Color32> Info;
             public NativeArray<byte> Chunks, Tiles;
             public NativeList<Tooth> Teeth;
@@ -423,9 +638,13 @@ namespace TheWaningBorder.Rendering
 
             public void Execute()
             {
+                if (First) Lay();
+                else Look();
                 Sort();
                 Distance(Taken, A);
+                ByTheSides(Taken, A, default);
                 Distance(Clean, B);
+                ByTheSides(Clean, B, A);
                 int n = W * H;
 
                 // Metres to the edge, and how far the curse has climbed what cannot be walked on.
@@ -433,11 +652,11 @@ namespace TheWaningBorder.Rendering
                 {
                     float toCurse = A[i], toClean = B[i];
                     float d = math.clamp(toClean - toCurse, -Limit, Limit);
-                    bool blocked = KindAt(i) == 0;
-                    float climb = blocked ? math.saturate(1f - toCurse / Reach) * math.saturate((toClean - toCurse) * 0.25f + 0.5f) : 0f;
+                    float climb = Walk[i] == 0 ? math.saturate(1f - toCurse / Reach) * math.saturate((toClean - toCurse) * 0.25f + 0.5f) : 0f;
                     Next[i] = new float2(d, climb);
                 }
 
+                // Behind the edge the folds between one side's ground and the next one's are smoothed out; the edge stays.
                 for (int i = 0; i < n; i++) A[i] = Next[i].x;
                 Smooth(A, 4);
                 for (int i = 0; i < n; i++) B[i] = Next[i].y;
@@ -445,24 +664,28 @@ namespace TheWaningBorder.Rendering
                 for (int i = 0; i < n; i++)
                 {
                     byte kind = KindAt(i);
-                    float d = kind == Taken ? math.max(A[i], Hold) : kind == Clean ? math.min(A[i], -Hold) : A[i];
-                    Next[i] = new float2(d, B[i]);
+                    float d = math.lerp(Next[i].x, A[i], math.saturate(math.abs(Next[i].x) - 1.2f));
+                    Next[i] = new float2(kind == Taken ? math.max(d, Hold) : kind == Clean ? math.min(d, -Hold) : d, B[i]);
                 }
 
                 // Open clean ground round each point: a small pocket gets a quiet rim.
-                for (int i = 0; i < n; i++) A[i] = KindAt(i) == Clean ? 1f : 0f;
-                Box(A, 4);
+                for (int i = 0; i < n; i++) A[i] = Walk[i] != 0 && KindAt(i) == Clean ? 1f : 0f;
+                Box(A, (int)math.round(4f / Texel));
                 Smooth(A, 1);
-                for (int i = 0; i < n; i++) C[i] = KindAt(i) != 0 ? 1f : 0f;
+                for (int i = 0; i < n; i++) C[i] = Walk[i] != 0 ? 1f : 0f;
 
                 for (int i = 0; i < Chunks.Length; i++) Chunks[i] = 0;
                 for (int i = 0; i < Tiles.Length; i++) Tiles[i] = 0;
+                Farthest(out float grows, out float dies);
                 for (int y = 0; y < H; y++)
                     for (int x = 0; x < W; x++)
                     {
                         int i = y * W + x;
                         float2 to = Next[i], from = First ? to : Shown[i];
-                        Field[i] = new half2((half)from.x, (half)to.x);
+                        bool waits = Waits(x, y, from.x, to.x);
+                        if (to.x > from.x) { if (from.x < 0.5f) from.x = math.max(from.x, to.x - grows); }
+                        else if (to.x < 0.5f && !waits) to.x = math.max(to.x, from.x - dies);
+                        Field[i] = new half4((half)from.x, (half)to.x, (half)(waits ? 1f : 0f), (half)0f);
                         Info[i] = new Color32(Byte(from.y), Byte(to.y), Byte(A[i]), Byte(C[i]));
                         if (math.max(from.x, to.x) <= -1.5f && math.max(from.y, to.y) <= 0.02f) continue;
                         Chunks[(int)(y * Texel / ChunkSize) * ChunksX + (int)(x * Texel / ChunkSize)] = 1;
@@ -472,40 +695,150 @@ namespace TheWaningBorder.Rendering
                 PlantTeeth();
             }
 
-            private static byte Byte(float v) => (byte)(math.saturate(v) * 255f + 0.5f);
-
-            private byte KindAt(int texel) => Kinds[texel / W / TexelsPerCell * CellsX + texel % W / TexelsPerCell];
-
-            /// <summary>Cursed, clean or unwalkable; holes of one or two clean cells count as cursed.</summary>
-            private void Sort()
+            /// <summary>Metres that the edge glides at most while a patch grows, and while one dies back: a little more than the middle of
+            /// any is from its rim. So it grows out of its middle, and all the time; else one that lies far from the rest would be there at a
+            /// stroke, at the very end.</summary>
+            private void Farthest(out float grows, out float dies)
             {
-                for (int i = 0; i < Cells.Length; i++) Kinds[i] = (Cells[i] & 2) == 0 ? (byte)0 : (Cells[i] & 1) != 0 ? Taken : Clean;
-                for (int y = 0; y < CellsZ; y++)
-                    for (int x = 0; x < CellsX; x++)
-                    {
-                        if (!IsClean(x, y)) continue;
-                        int n = CleanBeside(x, y, out int bx, out int by, out bool cursed);
-                        if (n == 0 ? cursed : n == 1 && CleanBeside(bx, by, out _, out _, out bool other) == 1 && (cursed || other))
-                            Kinds[y * CellsX + x] = Taken;
-                    }
+                grows = dies = 1.1f;
+                for (int i = 0; i < Next.Length && !First; i++)
+                {
+                    float from = Shown[i].x, to = Next[i].x;
+                    if (from <= 0f && to > grows) grows = to;
+                    else if (to <= 0f && from > dies && !Waits(i % W, i / W, from, to)) dies = from;
+                }
+                grows += 0.4f;
+                dies += 0.4f;
             }
 
-            // Asked of the cells, not of Kinds, which Sort is changing.
-            private bool IsClean(int x, int y) => (uint)x < (uint)CellsX && (uint)y < (uint)CellsZ && Cells[y * CellsX + x] == 2;
+            /// <summary>Is a wall of light still to come here? If so, it is that which takes the curse off this ground.</summary>
+            private bool Waits(int x, int y, float from, float to)
+            {
+                if (to >= from || from <= -3f || Walls.Length == 0) return false;
+                float2 at = (new float2(x, y) + 0.5f) * Texel + Origin;
+                for (int i = 0; i < Walls.Length; i++)
+                {
+                    float r = math.distance(at, Walls[i].At);
+                    if (r < Walls[i].Reach + Wall.Beyond && r > Walls[i].Takes) return true;
+                }
+                return false;
+            }
 
-            private int CleanBeside(int x, int y, out int cx, out int cy, out bool cursed)
+            /// <summary>Metres until the nearest of them is here (TWBC_ToWall).</summary>
+            private float ToWall(float2 at)
+            {
+                float to = Walls.Length > 0 ? 1000f : -1000f;
+                for (int i = 0; i < Walls.Length; i++) to = math.min(to, math.distance(at, Walls[i].At) - Walls[i].Come);
+                return to;
+            }
+
+            private static byte Byte(float v) => (byte)(math.saturate(v) * 255f + 0.5f);
+
+            private byte KindAt(int texel) => Kinds[CellAt[texel]];
+
+            /// <summary>What is to be seen at this moment: the last change may still be under way (TWBC_FieldAt).</summary>
+            private void Look()
+            {
+                for (int i = 0; i < Shown.Length; i++)
+                {
+                    float4 f = Field[i];
+                    float2 before = new float2(f.x, Info[i].r / 255f), after = new float2(f.y, Info[i].g / 255f);
+                    if (f.z < 0.5f) { Shown[i] = math.lerp(before, after, Glided); continue; }
+                    float to = ToWall((new float2(i % W, i / W) + 0.5f) * Texel + Origin);
+                    Shown[i] = new float2(math.max(after.x, math.min(before.x, to)), math.lerp(after.y, before.y, math.saturate(to + 0.5f)));
+                }
+            }
+
+            /// <summary>Which triangle the middle of each texel lies in: the same for the whole match.</summary>
+            private void Lay()
+            {
+                for (int i = 0; i < CellAt.Length; i++) CellAt[i] = -1;
+                for (int i = 0; i < CellsX * CellsZ; i++)
+                {
+                    CurseLattice.CornersOf(i, CellsX, out int ca, out int cb, out int cc);
+                    float2 a = Corners[ca], b = Corners[cb], c = Corners[cc];
+                    int2 lo = math.max((int2)math.ceil(math.min(a, math.min(b, c)) / Texel - 0.5f), 0);
+                    int2 hi = math.min((int2)math.floor(math.max(a, math.max(b, c)) / Texel - 0.5f), new int2(W - 1, H - 1));
+                    for (int y = lo.y; y <= hi.y; y++)
+                        for (int x = lo.x; x <= hi.x; x++)
+                            if (CurseLattice.Inside((new float2(x, y) + 0.5f) * Texel, a, b, c)) CellAt[y * W + x] = i;
+                }
+                // (One that lies on a side to the last bit may have found neither.)
+                for (int i = 0; i < CellAt.Length; i++) if (CellAt[i] < 0) CellAt[i] = i > 0 ? CellAt[i - 1] : 0;
+            }
+
+            /// <summary>Cursed, clean or nobody's ground, triangle by triangle; holes of one or two clean ones count as cursed.</summary>
+            private void Sort()
+            {
+                for (int i = 0; i < Kinds.Length; i++) Kinds[i] = 0;
+                for (int i = 0; i < Walk.Length; i++) if (Walk[i] != 0) Kinds[CellAt[i]] = Clean;
+                for (int i = 0; i < Kinds.Length; i++) if (Cells[i] != 0) Kinds[i] = Taken;
+                for (int i = 0; i < Kinds.Length; i++)
+                {
+                    if (Kinds[i] != Clean) continue;
+                    int n = CleanBeside(i, out int beside, out bool cursed);
+                    if (n == 0 ? cursed : n == 1 && CleanBeside(beside, out _, out bool other) == 1 && (cursed || other)) Kinds[i] = Taken;
+                }
+            }
+
+            private int CleanBeside(int cell, out int beside, out bool cursed)
             {
                 int n = 0;
-                cx = x;
-                cy = y;
+                beside = cell;
                 cursed = false;
-                for (int k = 0; k < 4; k++)
+                for (int side = 0; side < 3; side++)
                 {
-                    int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
-                    if (IsClean(nx, ny)) { n++; cx = nx; cy = ny; }
-                    else if ((uint)nx < (uint)CellsX && (uint)ny < (uint)CellsZ && Cells[ny * CellsX + nx] == 3) cursed = true;
+                    int next = CurseLattice.Beside(cell, side, CellsX, CellsZ);
+                    if (next < 0) continue;
+                    if (Kinds[next] == Clean) { n++; beside = next; }
+                    else if (Kinds[next] == Taken) cursed = true;
                 }
                 return n;
+            }
+
+            /// <summary>What Distance found, made true: near the sides where a kind ends, the distance is to the side
+            /// itself. toCurse, where it is given, leaves out the sides that are nowhere near the curse.</summary>
+            private void ByTheSides(byte kind, NativeArray<float> result, NativeArray<float> toCurse)
+            {
+                for (int i = 0; i < W * H; i++) C[i] = Near;
+                for (int i = 0; i < Kinds.Length; i++)
+                {
+                    if (Kinds[i] != kind) continue;
+                    CurseLattice.CornersOf(i, CellsX, out int ca, out int cb, out int cc);
+                    float2 a = Corners[ca], b = Corners[cb], c = Corners[cc];
+                    if (toCurse.IsCreated)
+                    {
+                        int2 at = math.clamp((int2)math.floor((a + b + c) / (3f * Texel)), 0, new int2(W - 1, H - 1));
+                        if (toCurse[at.y * W + at.x] > 2f * Near + 4f) continue;
+                    }
+                    if (Ends(kind, i, 0)) Along(a, b);
+                    if (Ends(kind, i, 1)) Along(b, c);
+                    if (Ends(kind, i, 2)) Along(c, a);
+                }
+                for (int i = 0; i < W * H; i++)
+                    if (result[i] > 0f) result[i] = math.lerp(C[i], result[i], math.saturate(C[i] - (Near - 1f)));
+            }
+
+            private bool Ends(byte kind, int cell, int side)
+            {
+                int next = CurseLattice.Beside(cell, side, CellsX, CellsZ);
+                return next >= 0 && Kinds[next] != kind;
+            }
+
+            /// <summary>Into C, for the texels about it: metres to the line from a to b, where that is less.</summary>
+            private void Along(float2 a, float2 b)
+            {
+                float2 way = b - a;
+                float per = 1f / math.max(math.lengthsq(way), 1e-6f);
+                int2 lo = math.max((int2)math.ceil((math.min(a, b) - Near) / Texel - 0.5f), 0);
+                int2 hi = math.min((int2)math.floor((math.max(a, b) + Near) / Texel - 0.5f), new int2(W - 1, H - 1));
+                for (int y = lo.y; y <= hi.y; y++)
+                    for (int x = lo.x; x <= hi.x; x++)
+                    {
+                        float2 p = (new float2(x, y) + 0.5f) * Texel - a;
+                        int i = y * W + x;
+                        C[i] = math.min(C[i], math.length(p - way * math.saturate(math.dot(p, way) * per)));
+                    }
             }
 
             /// <summary>Metres from every texel to the border of the nearest texel of a kind, 0 on one.

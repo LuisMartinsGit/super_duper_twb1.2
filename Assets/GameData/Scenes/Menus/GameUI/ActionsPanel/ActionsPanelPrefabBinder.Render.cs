@@ -20,6 +20,7 @@ using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Ingame;
 using TheWaningBorder.UI.World;
 using TheWaningBorder.UI.Data;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
@@ -31,7 +32,6 @@ namespace TheWaningBorder.UI.Ingame
         private int RenderBuilder(EntityManager em, List<ActionButton> actions)
         {
             bool placing = WorkerCommandPanel.IsPlacingBuilding;
-            SetGrid(GridMode.Palette);
             // The palette is 4 x 4; the cells past it belong to other modes.
             int limit = Mathf.Min(_slots.Length, PaletteSlotCount);
 
@@ -120,8 +120,9 @@ namespace TheWaningBorder.UI.Ingame
             }
             for (int i = limit; i < _slots.Length; i++) ClearSlot(_slots[i]);
 
+            // A row nobody has anything for needs no sign.
+            for (int r = 0; r < _rowMark.Length; r++) Kit.SetActive(_rowMark[r], rows[r].Count > 0);
             used += RenderReligionPanel(em, religion, aged, placing);
-            _religionWanted = true;
             return used;
         }
 
@@ -140,229 +141,129 @@ namespace TheWaningBorder.UI.Ingame
         }
 
         /// <summary>
-        /// THE UNITS' ACTIONS PANEL (2026-08-31): a movable selection gets
-        /// the four formation buttons in the grid, replacing the floating
-        /// bottom-centre strip the old FormationsPanelBinder built. Clicking
-        /// mirrors the X-key cycle (RequestFormationShape re-slots the whole
-        /// selection immediately); the current shape is tinted gold, and the
-        /// highlight follows shape changes from EITHER path on the panel's
-        /// normal refresh.
+        /// A Feraldis great unit has its runes on the grid of tray A, its abilities
+        /// under them (ActionsPanelPrefabBinder.Runes.cs) - when it is alone, or
+        /// when the player clicked its coin in a mixed army; a last cell leads
+        /// back to the army. False: a selection like any other.
         /// </summary>
-        private int RenderUnitFormations(EntityManager em)
+        private bool RenderUnitGrid(EntityManager em, List<Entity> sel)
         {
-            bool movable = false;
-            var sel = TheWaningBorder.Input.SelectionSystem.CurrentSelection;
-            if (sel != null)
-                for (int i = 0; i < sel.Count && !movable; i++)
-                    movable = em.Exists(sel[i]) && em.HasComponent<MoveSpeed>(sel[i]);
-            if (!movable) return -1;
-
-            SetGrid(GridMode.Authored);
-            HideWorkerOnlyRow();
-            // The selection's automatic skills, in their strip above the
-            // separator (ActionsPanelPrefabBinder.Skills.cs). A selection
-            // with more than one row of them LOWERS the separator a row: the
-            // formations drop to the middle row, right above the stances, and
-            // the strip gains the room (SetSeparatorLowered).
-            CollectSkills(em, sel);
-            bool lowered = SkillsNeedLoweredSeparator(em, sel);
-            SetSeparatorLowered(lowered);
-            int first = lowered ? Cols : 0;
-            int current = (int)TheWaningBorder.Input.FormationInput.CurrentShape;
-            int count = Mathf.Min(4, _slots.Length - first);
+            Kind great = null;
+            foreach (var k in _kinds)
+                if (OwnGreatUnit(em, k.First) && (_kinds.Count == 1 || k.Name == UnitRosterFocus.FocusedName)) great = k;
+            if (great == null) return false;
             for (int i = 0; i < _slots.Length; i++) BlankSlot(_slots[i]);
-            // A great unit's open rune slot takes the whole grid
-            // (ActionsPanelPrefabBinder.Runes.cs).
-            if (RenderRunePage(em, sel))
-            {
-                RenderSkills(em);
-                return count;
-            }
-            for (int i = 0; i < count; i++)
-            {
-                var shape = (FormationShape)i;
-                var b = new ActionButton
+            if (RenderRunePage(em, great.Units)) return true;
+            RenderRunes(em, great.Units);
+            int cell = 2 * PaletteCols;
+            foreach (var row in great.Rows)
+                if (row.IsAbility && cell < UpgradeCell) FillAbilityCell(_slots[cell++], row.Ability, em);
+            if (_kinds.Count > 1)
+                FillSlot(_slots[UpgradeCell], new ActionButton
                 {
-                    Id = "Formation_" + FormationLabels[i],
-                    Label = Loc.T(FormationLabels[i]),
-                    Tooltip = Loc.T(FormationTips[i]),
+                    Id = "BackToArmy",
+                    Label = Loc.T("Back"),
+                    Tooltip = Loc.T("Back to the skills of the whole army."),
                     Enabled = true,
                     CanAfford = true,
-                };
-                FillSlot(_slots[first + i], b, Category.Military, null, () =>
-                {
-                    TheWaningBorder.Input.FormationInput.RequestShape(shape);
-                    _timer = RefreshInterval;   // repaint the highlight now
-                }, em);
-
-                if (i == current)
-                    foreach (var img in _slots[first + i].TintBg) img.color = GameUIKit.BarGold;
-            }
-            // (Every other cell was blanked above - BlankSlot, not ClearSlot:
-            // a cleared cell is inactive and the GridLayoutGroup would slide
-            // the stances up beside the formations.)
-
-            RenderStances(em, sel);
-            RenderRunes(em, sel, lowered);
-            RenderEnshrine(em, sel);
-            RenderSkills(em);
-            return count;
+                }, Category.Military, null, () => { UnitRosterFocus.FocusedName = null; }, em);
+            return true;
         }
 
-        // ── Unit mode: enshrine the Shardroot (Curse_And_Shardroot.md § 3.1d) ──
-
-        /// <summary>First slot of the MIDDLE row (row 1): the bearer's Enshrine
-        /// button, Drop beside it. The top row is the formations and the
-        /// bottom row the stances (developer, 2026-11-18: "top row should be
-        /// for Formation, bottom row for stance"), so the Shardroot moved up
-        /// out of the bottom row.</summary>
-        private const int EnshrineSlot = Cols;
-
-        /// <summary>With the Shardroot's bearer selected, one button sends it
-        /// to the nearest own finished Temple of Ridan to enshrine the
-        /// artifact — the same order a right-click on the Temple gives.</summary>
-        private void RenderEnshrine(EntityManager em, List<Entity> sel)
+        private void FillAbilityCell(Slot slot, UnitAbilityRow a, EntityManager em)
         {
-            if (_slots.Length <= EnshrineSlot) return;
-            Entity bearer = Entity.Null;
-            var local = GameSettings.LocalPlayerFaction;
-            for (int i = 0; sel != null && i < sel.Count && bearer == Entity.Null; i++)
+            FillSlot(slot, new ActionButton
             {
-                var e = sel[i];
-                if (!em.Exists(e) || !em.HasComponent<FactionTag>(e)
-                    || em.GetComponentData<FactionTag>(e).Value != local) continue;
-                if (TheWaningBorder.Entities.ShardrootEnshrine.IsBearer(em, e)) bearer = e;
+                Id = "Ability_" + a.Slot,
+                Label = a.Name,
+                Tooltip = a.Tooltip,
+                Enabled = a.Ready || a.Left > 0f || a.ByItself,
+                CanAfford = true,
+            }, Category.Military, null, () => { if (a.Ready) UnitAbilityRows.Cast(a); _timer = RefreshInterval; }, em);
+            var s = UISkins.Icon(a.Icon);
+            if (s != null)
+            {
+                slot.Icon.enabled = true;
+                slot.Icon.sprite = s;
+                slot.Icon.rectTransform.sizeDelta = Vector2.one * slot.Size * 0.62f * Kit.U;
+                slot.Caption.gameObject.SetActive(false);
             }
+            if (a.Channel >= 0f) { slot.Face.Chosen = true; slot.CooldownFill.fillAmount = 1f - a.Channel; }
+            else if (a.Left > 0f)
+            {
+                slot.CooldownFill.fillAmount = a.Total > 0f ? Mathf.Clamp01(a.Left / a.Total) : 0f;
+                SetBadge(slot, Mathf.CeilToInt(a.Left) + "s", GameUIKit.TextMain);
+            }
+        }
+
+
+        /// <summary>
+        /// The Shardroot's bearer: it can carry the artifact to the nearest own
+        /// finished Temple of Ridan and enshrine it - the same order a
+        /// right-click on the Temple gives - or set it down, with no explosion
+        /// (docs/Design/Heroes.md § 4). Two more rows under that unit's own.
+        /// </summary>
+        private void AddShardrootRows(EntityManager em, Kind kind)
+        {
+            Entity bearer = Entity.Null;
+            foreach (var e in kind.Units)
+                if (TheWaningBorder.Entities.ShardrootEnshrine.IsBearer(em, e)) { bearer = e; break; }
             if (bearer == Entity.Null) return;
 
+            var local = GameSettings.LocalPlayerFaction;
             var price = TheWaningBorder.Entities.ShardrootEmpowermentConfig.I.EnshrinePrice;
-            var b = new ActionButton
-            {
-                Id = "EnshrineShardroot",
-                Label = Loc.T("Enshrine"),
-                Tooltip = "<b>" + Loc.T("Enshrine the Shardroot") + "</b>\n"
-                          + Loc.T("The bearer carries it to your Temple of Ridan and enshrines it there: "
-                                  + "every unit of yours is empowered and the ascension countdown begins. "
-                                  + "Or right-click your Temple with the bearer selected.")
-                          + "\n" + Loc.T("Cost: "),
-                Cost = price,
-                Enabled = true,
-                CanAfford = FactionEconomy.CanAfford(em, local, price),
-            };
+            bool afford = FactionEconomy.CanAfford(em, local, price);
             Entity who = bearer;
-            FillSlot(_slots[EnshrineSlot], b, Category.Religion, null, () =>
+            kind.Rows.Add(new SkillRow
             {
-                string refusal = TheWaningBorder.Core.Commands.Issuing.SelectionOrders
-                    .EnshrineAtNearestTemple(em, who);
-                if (refusal != null) PlayerNotificationSystem.NotifyError(refusal);
-            }, em);
-
-            // ... or set it down, with no explosion (docs/Design/Heroes.md §4).
-            if (_slots.Length <= EnshrineSlot + 1) return;
-            var drop = new ActionButton
+                IsAbility = true,
+                Ability = new UnitAbilityRow
+                {
+                    Name = Loc.T("Enshrine"),
+                    Icon = "pillar",
+                    Caster = who,
+                    Slot = -2,
+                    Ready = afford,
+                    Channel = -1f,
+                    Tooltip = "<b>" + Loc.T("Enshrine the Shardroot") + "</b>\n"
+                        + Loc.T("The bearer carries it to your Temple of Ridan and enshrines it there: "
+                                + "every unit of yours is empowered and the ascension countdown begins. "
+                                + "Or right-click your Temple with the bearer selected.")
+                        + "\n" + Loc.T("Cost: ") + UIHelpers.FormatCostRich(price,
+                            EntityActionExtractor.GetFactionResourcesAsCostPublic(em, local)),
+                    Act = () =>
+                    {
+                        var now = EM(out bool ok);
+                        if (!ok || !now.Exists(who)) return;
+                        string refusal = TheWaningBorder.Core.Commands.Issuing.SelectionOrders
+                            .EnshrineAtNearestTemple(now, who);
+                        if (refusal != null) PlayerNotificationSystem.NotifyError(refusal);
+                    },
+                },
+            });
+            kind.Rows.Add(new SkillRow
             {
-                Id = "DropShardroot",
-                Label = Loc.T("Drop"),
-                Tooltip = "<b>" + Loc.T("Drop the Shardroot") + "</b>\n"
-                          + Loc.T("Set it down here, safely. The hero loses its power and any hero may take it."),
-                Enabled = true,
-                CanAfford = true,
-            };
-            FillSlot(_slots[EnshrineSlot + 1], drop, Category.Religion, null, () =>
-                TheWaningBorder.Core.Commands.CommandRouter.IssueDropShardroot(em, who), em);
+                IsAbility = true,
+                Ability = new UnitAbilityRow
+                {
+                    Name = Loc.T("Drop"),
+                    Icon = "entrance",
+                    Caster = who,
+                    Slot = -3,
+                    Ready = true,
+                    Channel = -1f,
+                    Tooltip = "<b>" + Loc.T("Drop the Shardroot") + "</b>\n"
+                        + Loc.T("Set it down here, safely. The hero loses its power and any hero may take it."),
+                    Act = () =>
+                    {
+                        var now = EM(out bool ok);
+                        if (ok && now.Exists(who)) TheWaningBorder.Core.Commands.CommandRouter.IssueDropShardroot(now, who);
+                    },
+                },
+            });
         }
 
         // ── Unit mode: stances (docs/Design/Stances.md §6) ─────────────────
-
-        /// <summary>First slot of the stance row: the BOTTOM row of the
-        /// authored 3 x 5 (developer, 2026-11-18: "top row should be for
-        /// Formation, bottom row for stance").</summary>
-        private const int StanceFirstSlot = 2 * Cols;
-
-        // DISPLAY NAMES ONLY (developer, 2026-11-18; Stances.md § 9): the
-        // enum's Defensive shows as "Standard" and its Hold as "Defensive".
-        // The enum, the command ids, the save / lockstep format and the
-        // hotkeys (G / D / H) are unchanged. The ids below keep the enum's
-        // names so nothing that keys on them moves.
-        private static readonly UnitStanceMode[] StanceOrder =
-            { UnitStanceMode.Aggressive, UnitStanceMode.Defensive, UnitStanceMode.Hold };
-        private static readonly string[] StanceIds = { "Aggressive", "Defensive", "Hold" };
-        private static readonly string[] StanceLabels = { "Aggressive", "Standard", "Defensive" };
-        private static readonly string[] StanceTips =
-        {
-            "<b>Aggressive</b>  [G]\nEngages any enemy it can see and pursues it, "
-                + "then walks back to its post.",
-            "<b>Standard</b>  [D]\nReturns fire: fights back against whatever attacks it, "
-                + "if it can reach it from where it stands. Never pursues.",
-            "<b>Defensive</b>  [H]\nCompletely passive: does not return fire and never "
-                + "moves on its own. Your orders still work.",
-        };
-
-        /// <summary>Dimmer gold for a stance only PART of a mixed selection holds.</summary>
-        private static readonly Color MixedStanceTint = new Color(0.55f, 0.45f, 0.20f, 1f);
-
-        private void RenderStances(EntityManager em, List<Entity> sel)
-        {
-            if (_slots.Length < StanceFirstSlot + StanceOrder.Length) return;
-
-            // Census of the owned units the stance order would reach. An
-            // emplaced engine always holds and is left out, so an all-engine
-            // selection shows no stance row at all.
-            var counts = new int[StanceOrder.Length];
-            int total = 0;
-            var local = GameSettings.LocalPlayerFaction;
-            for (int i = 0; sel != null && i < sel.Count; i++)
-            {
-                var e = sel[i];
-                if (!em.Exists(e) || !em.HasComponent<UnitTag>(e) || em.HasComponent<BuildingTag>(e)) continue;
-                if (!em.HasComponent<FactionTag>(e) || em.GetComponentData<FactionTag>(e).Value != local) continue;
-                if (em.HasComponent<EmplacedEngineTag>(e)) continue;
-                counts[(int)StanceCommandHelper.Effective(em, e)]++;
-                total++;
-            }
-            if (total == 0) return;
-
-            for (int k = 0; k < StanceOrder.Length; k++)
-            {
-                var stance = StanceOrder[k];
-                string tip = Loc.T(StanceTips[k]);
-                if (counts[k] > 0 && counts[k] < total)
-                    tip += "\n<i>" + counts[k] + " / " + total + "</i>";
-                var b = new ActionButton
-                {
-                    Id = "Stance_" + StanceIds[k],
-                    Label = Loc.T(StanceLabels[k]),
-                    Tooltip = tip,
-                    Enabled = true,
-                    CanAfford = true,
-                };
-                var slot = _slots[StanceFirstSlot + k];
-                FillSlot(slot, b, Category.Military, null, () =>
-                {
-                    TheWaningBorder.Core.Commands.Issuing.SelectionOrders.IssueStanceToOwnedUnits(
-                        em, TheWaningBorder.Input.SelectionSystem.CurrentSelection, stance,
-                        GameSettings.LocalPlayerFaction);
-                    _timer = RefreshInterval;   // repaint the highlight now
-                }, em);
-
-                // Gold: the whole selection is in this stance. Dim gold: part
-                // of a mixed selection is.
-                if (counts[k] == total)
-                    foreach (var img in slot.TintBg) img.color = GameUIKit.BarGold;
-                else if (counts[k] > 0)
-                    foreach (var img in slot.TintBg) img.color = MixedStanceTint;
-            }
-        }
-
-        /// <summary>The cloned cells past the authored fifteen belong to the
-        /// 4 x 4 modes (palette, building menus); the unit mode hides them
-        /// (its own render never reaches past SlotCount).</summary>
-        private void HideWorkerOnlyRow()
-        {
-            for (int i = SlotCount; i < _slots.Length; i++) ClearSlot(_slots[i]);
-        }
-
-        // ── Building mode: the 4 x 4 grid (2026-11-18) ────────────────────
 
         /// <summary>One cell of a building menu, before it is placed. A null
         /// entry in a plan is a cell held blank (row padding, a spent chain).</summary>
@@ -413,7 +314,6 @@ namespace TheWaningBorder.UI.Ingame
             // A building's menu is the builder's grid (developer, 2026-11-13:
             // "building menu should use the same menu as the builder"): the
             // same square cells filling the frame, no separator.
-            SetGrid(GridMode.Palette);
             BlankGrid();
 
             if (special) return RenderSpecial(em, info);

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_WallTower
   displayName: Wall Tower
-  role: "A wall section turned into a tower that shoots"
+  role: A wall section turned into a tower that shoots
   description: 
   hp: 900
   armorType: structure_human
@@ -31,10 +31,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -56,9 +70,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 1341767624391464387, guid: 0f00142378f623243ab00aff45f738d0, type: 3}
+  prefab: {fileID: 253118000859781079, guid: 27f84d9a57c86af4b85f170a0afa3ef3, type: 3}
   culturePrefabs: []
   presentationId: 553
   prefabPath: 

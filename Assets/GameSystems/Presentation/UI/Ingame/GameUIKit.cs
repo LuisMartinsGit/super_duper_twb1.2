@@ -1,18 +1,15 @@
 // GameUIKit.cs
-// Shared uGUI construction helpers for the CODE-BUILT game panels (special
-// actions, spells, top choice bar, worker palette, pause, victory). These
-// panels have no authored prefab yet — they are assembled at runtime, but
-// since 2026-09-18 they wear the AUTHORED Synty frames (GameUICatalog.chrome,
-// bound through Bind) so they read as one family with the prefab panels;
-// the flat navy + gold theme survives only as the fallback when no catalog
-// chrome is assigned. When the author ships prefab shells for them, swap
-// the construction here for catalog bindings the way ResourcePanel /
-// SelectionHeader work.
+// Construction helpers for the panels that are laid out by the layout groups
+// (pause, victory, game review, saved games, tutorial, notices). They speak
+// canvas units; the pieces, the colours and the letters come from the current
+// look (UI/Skin, docs/Design/UI_Skins.md), so these panels change with the
+// culture like the rest. A panel placed by hand uses Kit directly.
 
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
@@ -44,36 +41,25 @@ namespace TheWaningBorder.UI.Ingame
 
     internal static class GameUIKit
     {
-        // Dark navy + gold family (matches the retired IMGUI theme and the
-        // authored panels' gold titles).
-        public static readonly Color PanelBg      = new Color(0.045f, 0.06f, 0.14f, 0.93f);
-        public static readonly Color BorderGold   = new Color(0.83f, 0.66f, 0.26f, 0.8f);
-        public static readonly Color Gold         = new Color(0.909f, 0.835f, 0.627f);
-        public static readonly Color TextMain     = new Color(0.92f, 0.90f, 0.84f);
-        public static readonly Color TextDim      = new Color(0.66f, 0.64f, 0.56f);
-        public static readonly Color TextLocked   = new Color(0.72f, 0.52f, 0.32f);
-        public static readonly Color ButtonBg     = new Color(0.10f, 0.13f, 0.24f, 1f);
-        public static readonly Color ButtonBgLocked = new Color(0.06f, 0.075f, 0.14f, 1f);
-        public static readonly Color ButtonBgPoor = new Color(0.15f, 0.09f, 0.10f, 1f);
-        public static readonly Color BarBg        = new Color(0.04f, 0.05f, 0.12f, 1f);
-        public static readonly Color BarGold      = new Color(0.83f, 0.66f, 0.26f, 1f);
-        public static readonly Color BarBlue      = new Color(0.30f, 0.55f, 0.85f, 1f);
-        /// <summary>The fill of every Cancel button and of Delete (2026-10-16:
-        /// "Cancel buttons should all be red"), and its hover.</summary>
-        public static readonly Color Danger       = new Color(0.45f, 0.10f, 0.08f, 1f);
-        public static readonly Color DangerHover  = new Color(0.62f, 0.16f, 0.12f, 1f);
+        // The colours of the look that is on. Read them when they are needed:
+        // a copy kept in a field is the old culture's after an age-up. Letters
+        // made by Text() change over by themselves.
+        public static Color Gold => SkinText.Of(Ink.Accent);
+        public static Color TextMain => SkinText.Of(Ink.Text);
+        public static Color TextDim => SkinText.Of(Ink.Dim);
+        public static Color Bad => SkinText.Of(Ink.Bad);
+        public static Color Good => SkinText.Of(Ink.Good);
+        public static Color TextLocked => Color.Lerp(TextDim, Bad, 0.3f);
+        public static Color BarGold => Gold;
+        public static Color BarBg => Field(0f, 1f);
 
-        /// <summary>Paint a button fill (from <see cref="ButtonChrome"/>) as a
-        /// Cancel / destructive button, with a hover that stays red.</summary>
-        public static void StyleDanger(Image fill)
+        /// <summary>The ground of the look, lifted toward its text colour.</summary>
+        public static Color Field(float lift, float alpha)
         {
-            if (fill == null) return;
-            fill.color = Danger;
-            // Chained AFTER any hover styling the caller already set, so the
-            // fill stays red whatever else that hover recolours.
-            var relay = UITooltip.Relay(fill.gameObject);
-            relay.OnEnter += () => fill.color = DangerHover;
-            relay.OnExit += () => fill.color = Danger;
+            var c = UISkins.Current != null ? UISkins.Current.field : new Color(0.03f, 0.04f, 0.06f);
+            c = Color.Lerp(c, TextMain, lift);
+            c.a = alpha;
+            return c;
         }
 
         public static RectTransform Rect(Transform parent, string name)
@@ -89,7 +75,7 @@ namespace TheWaningBorder.UI.Ingame
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
             var img = go.GetComponent<Image>();
-            img.color = color;
+            img.color = Kit.Seen(color);
             img.raycastTarget = raycast;
             return img;
         }
@@ -103,95 +89,48 @@ namespace TheWaningBorder.UI.Ingame
             rt.offsetMax = Vector2.zero;
         }
 
-        /// <summary>
-        /// Bordered navy panel background. The background Image IS a raycast
-        /// target so hovering any panel reads as pointer-over-UI for the
-        /// world-input guards (EventSystem.IsPointerOverGameObject).
-        /// </summary>
-        // ── Authored chrome (2026-09-18) ──────────────────────────────────
-        // The Synty frame vocabulary the prefab panels use, bound once from
-        // GameUICatalog.chrome by GameUIManager. With it bound, PanelChrome and
-        // ButtonChrome draw sliced frame + mask sprites; without it (catalog
-        // not yet assigned) they fall back to the flat navy + gold strips.
-        private static GameUICatalog.ChromeSet _chrome;
-
-        public static void Bind(GameUICatalog catalog)
+        /// <summary>The framed window of the look round a panel's box, with the
+        /// player's colour line in it. Returns the area that catches the mouse.</summary>
+        public static Image PanelChrome(RectTransform panelRoot, bool pattern = false)
         {
-            _chrome = catalog != null ? catalog.chrome : null;
-            if (_chrome != null && (_chrome.panelFrame == null || _chrome.buttonFrame == null))
-                _chrome = null;
+            Kit.Window(panelRoot, pattern);
+            return panelRoot.Find("Hit").GetComponent<Image>();
         }
 
-        /// <summary>A sliced sprite image, the way the authored prefabs set them up.</summary>
-        private static Image Sliced(Transform parent, string name, Sprite sprite, Color tint,
-                                    float slice, bool raycast)
-        {
-            var img = Image(parent, name, tint, raycast);
-            img.sprite = sprite;
-            img.type = UnityEngine.UI.Image.Type.Sliced;
-            img.fillCenter = true;
-            img.pixelsPerUnitMultiplier = slice;
-            return img;
-        }
+        /// <summary>A quiet plate for something that only informs: a notice, a
+        /// tooltip, one entry of a list.</summary>
+        public static Image CardChrome(RectTransform panelRoot, bool raycast = false)
+            => Kit.Card(panelRoot, raycast);
 
         /// <summary>
-        /// Panel background + frame. Returns the FILL image (tintable), which
-        /// also carries the raycast so the panel eats clicks under it.
+        /// A button with words on it. <paramref name="size"/> is in canvas units,
+        /// like every size here. Kinds: "main" the one thing to do, "btn"
+        /// anything else, "red" what takes something away, "pill" a small one.
         /// </summary>
-        public static Image PanelChrome(RectTransform panelRoot)
+        public static SkinButton Button(Transform parent, string name, string label, float size,
+            System.Action click, string tooltip = null, string kind = "btn")
         {
-            if (_chrome != null)
-            {
-                var fill = Sliced(panelRoot, "bg", _chrome.panelFrameMask, _chrome.panelFill,
-                                  _chrome.panelSlice, raycast: true);
-                Stretch(fill.rectTransform);
-                IgnoreLayout(fill.gameObject);
-                var frame = Sliced(panelRoot, "frame", _chrome.panelFrame, Color.white,
-                                   _chrome.panelSlice, raycast: false);
-                Stretch(frame.rectTransform);
-                IgnoreLayout(frame.gameObject);
-                return fill;
-            }
-
-            var bg = Image(panelRoot, "bg", PanelBg, raycast: true);
-            Stretch(bg.rectTransform);
-            IgnoreLayout(bg.gameObject);
-
-            const float t = 3f;
-            MakeBorderStrip(panelRoot, "border_top",    new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, t), new Vector2(0.5f, 1f));
-            MakeBorderStrip(panelRoot, "border_bottom", new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, t), new Vector2(0.5f, 0f));
-            MakeBorderStrip(panelRoot, "border_left",   new Vector2(0, 0), new Vector2(0, 1), new Vector2(t, 0), new Vector2(0f, 0.5f));
-            MakeBorderStrip(panelRoot, "border_right",  new Vector2(1, 0), new Vector2(1, 1), new Vector2(t, 0), new Vector2(1f, 0.5f));
-            return bg;
+            var rt = Rect(parent, name);
+            var b = Kit.Word(rt, label, click, kind, size / Kit.U);
+            if (tooltip != null) UITooltip.Bind(rt.gameObject, tooltip);
+            return b;
         }
 
-        /// <summary>
-        /// Button background + frame, stretched over <paramref name="rt"/>.
-        /// Returns the FILL image: callers recolour it for locked / poor /
-        /// hover states exactly as they did the flat "bg" image, and the
-        /// frame on top stays authored-white. Also usable on an existing rect
-        /// that already carries the Image (pass <paramref name="existing"/>).
-        /// </summary>
-        public static Image ButtonChrome(RectTransform rt, bool raycast, Image existing = null)
+        /// <summary>A heading in the title face of the look.</summary>
+        public static TMP_Text Title(Transform parent, string name, string text, float size,
+            TextAlignmentOptions align = TextAlignmentOptions.Center, Ink ink = Ink.Accent)
         {
-            Image fill = existing;
-            if (fill == null)
-            {
-                fill = Image(rt, "bg", ButtonBg, raycast);
-                Stretch(fill.rectTransform);
-            }
-            if (_chrome == null) return fill;
+            var t = Text(parent, name, text, size, SkinText.Of(ink), align, wrap: false);
+            t.GetComponent<SkinText>().Set(Face.Title, ink, size);
+            return t;
+        }
 
-            fill.sprite = _chrome.buttonFrameMask;
-            fill.type = UnityEngine.UI.Image.Type.Sliced;
-            fill.fillCenter = true;
-            fill.pixelsPerUnitMultiplier = _chrome.buttonSlice;
-            var frame = Sliced(rt, "frame", _chrome.buttonFrame, Color.white, _chrome.buttonSlice, raycast: false);
-            Stretch(frame.rectTransform);
-            // The frame must sit above the fill but below labels / icons that
-            // were added before it: put it right after the fill.
-            frame.transform.SetSiblingIndex(fill.transform.GetSiblingIndex() + 1);
-            return fill;
+        /// <summary>The dark veil a window that stops play lies on.</summary>
+        public static Image Scrim(Transform parent, float alpha = 0.72f)
+        {
+            var scrim = Image(parent, "scrim", new Color(0.01f, 0.012f, 0.02f, alpha), raycast: true);
+            Stretch(scrim.rectTransform);
+            return scrim;
         }
 
         /// <summary>
@@ -224,19 +163,6 @@ namespace TheWaningBorder.UI.Ingame
                 graphic.raycastTarget = false;
         }
 
-        private static void MakeBorderStrip(Transform parent, string name,
-            Vector2 anchorMin, Vector2 anchorMax, Vector2 size, Vector2 pivot)
-        {
-            var img = Image(parent, name, BorderGold);
-            var rt = img.rectTransform;
-            rt.anchorMin = anchorMin;
-            rt.anchorMax = anchorMax;
-            rt.pivot = pivot;
-            rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = size;
-            IgnoreLayout(img.gameObject);
-        }
-
         public static TMP_Text Text(Transform parent, string name, string text,
             float size, Color color, TextAlignmentOptions align = TextAlignmentOptions.Left,
             bool wrap = true)
@@ -251,6 +177,7 @@ namespace TheWaningBorder.UI.Ingame
             tmp.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
             tmp.richText = true;
             tmp.raycastTarget = false;
+            go.AddComponent<SkinText>().Set(Face.Text, Ink.Free, size);
             return tmp;
         }
 

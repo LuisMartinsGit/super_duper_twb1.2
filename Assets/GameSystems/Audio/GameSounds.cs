@@ -40,6 +40,11 @@ namespace TheWaningBorder.Audio
         BuildWork, Village, Wild, Hooves, CavalryBody, Footsteps,
         // Alarms and territory
         TerritoryGained, UnderAttackBase, UnderAttackTroops,
+        // The Litharchs' wards (WardPulseVfx): every pulse, one that is raised, a bounty paid, a Cleanse Pulse, and the
+        // curse where the Cleansing Ward's wave or a Cleanse Pulse breaks it
+        WardCleanse, WardHeal, WardLook, WardBounty, WardRepair,
+        WardCleanseRaised, WardHealRaised, WardLookRaised, WardBountyRaised, WardRepairRaised,
+        WardPaid, CleanseBurst, WardPushesCurse,
     }
 
     public partial class GameSounds : MonoBehaviour
@@ -214,7 +219,8 @@ namespace TheWaningBorder.Audio
         // ═══════════════════════════════════════════════════════════════
 
         /// <summary>The sound an ability makes when it lands, from what it does.
-        /// False for a passive, which has no moment to sound.</summary>
+        /// False for a passive, which has no moment to sound, and for one that
+        /// plants a ward or cleanses: that is heard where it lands (WardPulseVfx).</summary>
         public static bool ForAbility(AbilityCard card, out Sfx kind)
         {
             kind = Sfx.SpellRune;
@@ -225,7 +231,10 @@ namespace TheWaningBorder.Audio
                 switch (effects[i].Kind)
                 {
                     case AbilityEffectKind.DeployHealingWard:
-                        kind = Sfx.SpellHeal; return true;
+                    case AbilityEffectKind.DeploySectWard:
+                    case AbilityEffectKind.CleanseGround:
+                    case AbilityEffectKind.CleansePulse:
+                        return false;
                     case AbilityEffectKind.ArmorPct:
                     case AbilityEffectKind.ArmorFlat:
                     case AbilityEffectKind.HpFloor:

@@ -258,11 +258,16 @@ valid/invalid colour.
 
 **Every ability or power that produces a building is placed like a normal
 building.** Today that is the Litharch's **Cleanse** (Cleansing Ward,
-[Territory_Claims.md §6.9.7](Territory_Claims.md)), the **Healing Ward**
-(Sect of Renewal research, one cell; it was the Field Hospital until
-2026-11-18), **Fortify** (Fortitude ★: Tower / Fortification /
+[Territory_Claims.md §6.9.7](Territory_Claims.md)), the **four sects' wards**
+(Healing Ward, Celestar Lookout, Bounty Ward, Repair Ward,
+[Sects.md §1b](Sects.md)), **Fortify** (Fortitude ★: Tower / Fortification /
 Fortress) and **Plenty** (Prosperity ★: Counting House) —
 [Sects.md](Sects.md).
+
+**All five wards take exactly one cell and stand square to the grid**
+(2026-12-26, developer: "these runes must be grid aligned", "take up one
+tile"). What is seen of them keeps to that: the slab of a ward is the whole
+cell and nothing of it is wider ([Art_Direction.md § 6.8](Art_Direction.md)).
 
 - **Aiming is placement.** While the ability is aimed the player sees the
   structure's ghost, the build grid and its footprint outline, **snapped by the

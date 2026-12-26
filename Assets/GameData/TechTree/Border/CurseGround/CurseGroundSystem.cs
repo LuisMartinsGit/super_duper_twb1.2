@@ -4,15 +4,20 @@
 // hostile-ground debuff, the claim rule, the terrain crystal, the crystal
 // shelf, the minimap and the AI's routes.
 //
-// A cell (one 2 m build cell) is clean or cursed; a cursed cell remembers the
-// curse node that FEEDS it (by the node's cell index, which is stable across
-// saves where entity indices are not).
+// The cells are TRIANGLES since 2026-12-26 (CurseLattice), not the build grid's
+// squares: the curse's edge runs along their sides at every angle. A cell is
+// clean or cursed; a cursed cell remembers the curse node that FEEDS it (by the
+// index of the cell the node stands in, which is stable across saves where
+// entity indices are not).
 //
 //   * a node curses its nodeAuraRadius circle at once when it rises;
 //   * every groundCreepSeconds the front creeps — each clean passable cell
 //     beside cursed ground turns cursed with groundCreepChance, varied by a
 //     seeded coarse noise so the edge grows in fingers — up to
-//     groundCreepMaxDistance from the feeding node;
+//     groundCreepMaxDistance from the feeding node. A cell the curse touches on
+//     two sides, or on all three, turns much sooner (groundFillBias), and one
+//     that clean ground touches so recedes much sooner: gaps close and single
+//     points break off, and the front stays a broken edge instead of a comb;
 //   * standing curse units stain the cells around them (no distance limit);
 //   * a sacrifice curses a disk where the creature died (CurseDisk);
 //   * when a node dies its ground is orphaned: adopted by a neighbouring cell
@@ -44,21 +49,23 @@ namespace TheWaningBorder.Border
     [UpdateBefore(typeof(VeilExposureSystem))]
     public partial class CurseGroundSystem : SystemBase
     {
-        /// <summary>Cell size in metres: one build cell.</summary>
-        public const float CellSize = BuildGrid.CellSize;
-        private const int NoiseCell = 5;         // cells per creep-noise lattice step (10 m)
+        private const float NoiseMetres = 10f;   // between two points of the creep noise
 
         private static CurseGroundSystem _instance;
 
         // ── State (saved with the system) ───────────────────────────────
         private bool _ready;
         private int _epoch = int.MinValue;
-        private int _w, _h;
-        private float _minX, _minZ;
+        private int _w, _h;           // triangles in a strip, strips
+        private float _minX, _minZ, _sizeX, _sizeZ;
         private int[] _feed;          // 0 = clean, else feeding node's cell index + 1
         private int[] _region;        // territory cache: int.MinValue unknown
         private int[] _regionCursed;  // cursed cells per territory
+        private byte[] _near;         // cursed cells that reach into each square of 2 m: most questions end there
+        private byte[] _ground;       // what ground each cell has (Ground); 0 = not asked yet
+        private int _groundMask;      // the PassabilityGrid's mask it was asked of
         private int[] _knownNodes = System.Array.Empty<int>();   // sorted node keys seen alive
+        private float2[] _knownAt = System.Array.Empty<float2>();  // where each of them stands
         private int _step;
         private float _clock;
         private int _version;
@@ -69,6 +76,7 @@ namespace TheWaningBorder.Border
         private EntityQuery _curseUnitQuery;
         private readonly byte[] _cultures = new byte[64];
         private bool[] _fades = System.Array.Empty<bool>();
+        private readonly uint[] _creepQ = new uint[4], _recedeQ = new uint[4];   // by sides at the front
         private readonly List<int> _changeIdx = new List<int>(1024);
         private readonly List<int> _changeFeed = new List<int>(1024);
 
@@ -80,16 +88,32 @@ namespace TheWaningBorder.Border
         public static int Version => _instance != null ? _instance._version : 0;
         /// <summary>Order-independent hash of every cursed cell and its feed.</summary>
         public static uint Checksum => _instance != null && _instance._ready ? _instance._checksum : 0u;
-        public static int Width => _instance != null ? _instance._w : 0;
-        public static int Height => _instance != null ? _instance._h : 0;
+        /// <summary>The map the field lies over: its south-west corner, and how large it is.</summary>
         public static float2 Origin => _instance != null ? new float2(_instance._minX, _instance._minZ) : float2.zero;
+        public static float2 Size => _instance != null ? new float2(_instance._sizeX, _instance._sizeZ) : float2.zero;
+        /// <summary>The triangles it is kept in; null while there is no field.</summary>
+        public static CurseLattice Lattice => Ready ? _instance.Cells : null;
 
-        /// <summary>Is the cell (x, y) cursed? Out of range is clean.</summary>
-        public static bool CursedCell(int x, int y)
+        /// <summary>Is this cell of the lattice cursed?</summary>
+        public static bool CursedCell(int cell)
         {
             var s = _instance;
-            if (s == null || !s._ready || (uint)x >= (uint)s._w || (uint)y >= (uint)s._h) return false;
-            return s._feed[y * s._w + x] != 0;
+            return s != null && s._ready && (uint)cell < (uint)s._feed.Length && s._feed[cell] != 0;
+        }
+
+        /// <summary>Every cell of the lattice, 1 where it is cursed. Returns how many are.</summary>
+        public static int CopyCursed(NativeArray<byte> into)
+        {
+            var s = _instance;
+            if (s == null || !s._ready || into.Length != s._feed.Length) return 0;
+            int cursed = 0;
+            for (int i = 0; i < s._feed.Length; i++)
+            {
+                byte c = s._feed[i] != 0 ? (byte)1 : (byte)0;
+                cursed += c;
+                into[i] = c;
+            }
+            return cursed;
         }
 
         /// <summary>Is the ground at world (x, z) cursed?</summary>
@@ -97,9 +121,9 @@ namespace TheWaningBorder.Border
         {
             var s = _instance;
             if (s == null || !s._ready) return false;
-            int cx = (int)math.floor((x - s._minX) / CellSize);
-            int cz = (int)math.floor((z - s._minZ) / CellSize);
-            return CursedCell(cx, cz);
+            var cells = s.Cells;
+            int square = cells.SquareAt(x, z);
+            return square >= 0 && s._near[square] != 0 && s._feed[cells.At(x, z)] != 0;
         }
 
         /// <summary>Does territory <paramref name="t"/> have ANY cursed ground
@@ -122,7 +146,7 @@ namespace TheWaningBorder.Border
         {
             var s = _instance;
             if (s == null || !s._ready || radius <= 0f) return;
-            s.StampDisk(pos.x, pos.z, radius, nodeKey: -1);
+            s.StampDisk(pos.xz, radius, nodeKey: -1);
         }
 
         /// <summary>
@@ -138,15 +162,16 @@ namespace TheWaningBorder.Border
         {
             var s = _instance;
             if (s == null || !s._ready || radius <= 0f) return 0;
-            return s.ClearCircle(pos.x, pos.z, radius, falloff);
+            return s.ClearCircle(pos.xz, radius, falloff);
         }
 
         /// <summary>
         /// The cursed cell nearest <paramref name="from"/> within
         /// <paramref name="radius"/> whose territory passes
         /// <paramref name="territoryOk"/> — where an AI Litharch should aim
-        /// its Cleanse. A bounded window, scanned in a fixed order (ties go to
-        /// the first found), so every peer picks the same cell.
+        /// its Cleanse: a cell in whose middle one can stand. A bounded window,
+        /// scanned in a fixed order (ties go to the first found), so every peer
+        /// picks the same cell.
         /// </summary>
         public static bool TryNearestCursed(float3 from, float radius, System.Func<int, bool> territoryOk,
                                             out float3 cell)
@@ -154,27 +179,24 @@ namespace TheWaningBorder.Border
             cell = default;
             var s = _instance;
             if (s == null || !s._ready || radius <= 0f) return false;
-            int r = (int)math.ceil(radius / CellSize);
-            int ux = (int)math.floor((from.x - s._minX) / CellSize);
-            int uy = (int)math.floor((from.z - s._minZ) / CellSize);
+            var cells = s.Cells;
+            cells.Window(from.xz, radius, out int2 lo, out int2 hi);
             float best = radius * radius;
-            int bestI = -1;
-            for (int y = math.max(0, uy - r); y <= math.min(s._h - 1, uy + r); y++)
-            for (int x = math.max(0, ux - r); x <= math.min(s._w - 1, ux + r); x++)
+            bool found = false;
+            for (int y = lo.y; y <= hi.y; y++)
+            for (int x = lo.x; x <= hi.x; x++)
             {
                 int i = y * s._w + x;
                 if (s._feed[i] == 0) continue;
-                float ox = s._minX + (x + 0.5f) * CellSize - from.x, oz = s._minZ + (y + 0.5f) * CellSize - from.z;
-                float d2 = ox * ox + oz * oz;
-                if (d2 >= best) continue;
+                float2 centre = cells.Centre(i);
+                float d2 = math.distancesq(centre, from.xz);
+                if (d2 >= best || !OpenGround(centre)) continue;
                 if (territoryOk != null && !territoryOk(s.RegionOf(i))) continue;
                 best = d2;
-                bestI = i;
+                cell = new float3(centre.x, from.y, centre.y);
+                found = true;
             }
-            if (bestI < 0) return false;
-            cell = new float3(s._minX + (bestI % s._w + 0.5f) * CellSize, from.y,
-                              s._minZ + (bestI / s._w + 0.5f) * CellSize);
-            return true;
+            return found;
         }
 
         // ── Lifecycle ────────────────────────────────────────────────────
@@ -201,8 +223,9 @@ namespace TheWaningBorder.Border
             var lockstep = TheWaningBorder.Multiplayer.LockstepManager.Instance;
             if (lockstep != null && !lockstep.IsSimulationRunning) return;
 
-            // A new match in the same process: everything starts over.
-            if (_epoch != SimCadence.Epoch)
+            // A new match in the same process: everything starts over. So does a
+            // field in other cells than these (a game saved before 2026-12-26).
+            if (_epoch != SimCadence.Epoch || (_ready && (_near == null || _ground == null || _feed.Length != Cells.Count)))
             {
                 _epoch = SimCadence.Epoch;
                 _ready = false;
@@ -231,21 +254,28 @@ namespace TheWaningBorder.Border
 
             _minX = min.x;
             _minZ = min.y;
-            _w = math.max(1, (int)math.ceil(size.x / CellSize));
-            _h = math.max(1, (int)math.ceil(size.y / CellSize));
-            int n = _w * _h;
+            _sizeX = size.x;
+            _sizeZ = size.y;
+            var cells = Cells;
+            _w = cells.Width;
+            _h = cells.Height;
+            int n = cells.Count;
             _feed = new int[n];
             _region = new int[n];
             for (int i = 0; i < n; i++) _region[i] = int.MinValue;
             _regionCursed = new int[math.max(1, RegionMap.Count)];
+            _near = new byte[cells.SquaresX * cells.SquaresZ];
+            _ground = new byte[n];
+            _groundMask = 0;
             _knownNodes = System.Array.Empty<int>();
+            _knownAt = System.Array.Empty<float2>();
             _step = 0;
             _clock = 0f;
             _checksum = 0u;
             _version++;
             _seed = (uint)GameSettings.SpawnSeed ^ 0x9E3779B9u;
             _ready = true;
-            UnityEngine.Debug.Log($"[CurseGround] field ready: {_w}x{_h} cells of {CellSize} m from ({_minX:F0},{_minZ:F0}).");
+            UnityEngine.Debug.Log($"[CurseGround] field ready: {_h} strips of {_w} triangles over {_sizeX:F0} x {_sizeZ:F0} m from ({_minX:F0},{_minZ:F0}).");
             return true;
         }
 
@@ -259,6 +289,8 @@ namespace TheWaningBorder.Border
             float stainRadius = cfg != null ? cfg.groundStainRadius : 3f;
             float stainChance = cfg != null ? cfg.groundStainChance : 0.35f;
             float recedeChance = cfg != null ? cfg.groundRecedeChance : 0.1f;
+            float bias = cfg != null ? cfg.groundFillBias : 3f;
+            var cells = Cells;
 
             // Living curse nodes, by cell key, in key order.
             var nodes = LivingNodes(out var nodePos);
@@ -266,18 +298,17 @@ namespace TheWaningBorder.Border
             // 1. A node that rose since the last step curses its circle at once.
             for (int k = 0; k < nodes.Length; k++)
                 if (System.Array.BinarySearch(_knownNodes, nodes[k]) < 0)
-                    StampDisk(nodePos[k].x, nodePos[k].y, radius, nodes[k]);
+                    StampDisk(nodePos[k], radius, nodes[k]);
             _knownNodes = nodes;
+            _knownAt = nodePos;
 
             // Territories whose owner has chosen a culture other than Runai:
             // their cursed ground fades from the edge (section 6.9.8).
             ComputeFades();
-            float auraSq = radius * radius;
 
             // 2. Creep, adoption and receding: one scan, changes applied after.
-            uint creepQ = ToQ16(creepChance);
-            uint recedeQ = ToQ16(recedeChance);
-            float creepMaxSq = creepMax * creepMax;
+            Chances(_creepQ, creepChance, bias);
+            Chances(_recedeQ, recedeChance, bias);
             _changeIdx.Clear();
             _changeFeed.Clear();
 
@@ -293,27 +324,27 @@ namespace TheWaningBorder.Border
                         // Owned by a cultured faction: the clean edge eats inward,
                         // but never inside the living node's own circle.
                         int t = RegionOf(i);
-                        if ((uint)t < (uint)_fades.Length && _fades[t] && TouchesClean(x, y)
-                            && NodeDistSq(x, y, f - 1) > auraSq && Roll(x, y, 5u) < recedeQ)
+                        if ((uint)t < (uint)_fades.Length && _fades[t]
+                            && Roll(i, 5u) < _recedeQ[CleanSides(x, y)]
+                            && cells.Reach(i, NodeAt(f - 1)) > radius)
                         { _changeIdx.Add(i); _changeFeed.Add(0); }
                         continue;
                     }
                     // Orphaned: adopt a living neighbour's feed, else recede at the clean edge.
-                    int adopt = LivingNeighbourFeed(x, y);
+                    int adopt = LivingNeighbourFeed(x, y, out _);
                     if (adopt != 0) { _changeIdx.Add(i); _changeFeed.Add(adopt); continue; }
-                    if (TouchesClean(x, y) && Roll(x, y, 2u) < recedeQ)
+                    if (Roll(i, 2u) < _recedeQ[CleanSides(x, y)])
                     { _changeIdx.Add(i); _changeFeed.Add(0); }
                     continue;
                 }
 
-                int g = LivingNeighbourFeed(x, y);
-                if (g == 0 || !Passable(i, x, y)) continue;
-                int node = g - 1;
-                float cx = _minX + (x + 0.5f) * CellSize - (_minX + ((node % _w) + 0.5f) * CellSize);
-                float cz = _minZ + (y + 0.5f) * CellSize - (_minZ + ((node / _w) + 0.5f) * CellSize);
-                if (cx * cx + cz * cz > creepMaxSq) continue;
-                uint chance = (uint)((ulong)creepQ * (uint)(64 + Noise(x, y)) / 192u);
-                if (Roll(x, y, 1u) < chance) { _changeIdx.Add(i); _changeFeed.Add(g); }
+                int g = LivingNeighbourFeed(x, y, out int sides);
+                if (g == 0) continue;
+                uint chance = (uint)((ulong)_creepQ[sides] * (uint)(64 + Noise(cells.Centre(i))) / 192u);
+                if (Roll(i, 1u) >= chance) continue;
+                if (cells.Reach(i, NodeAt(g - 1)) > creepMax || !Passable(i)) continue;
+                _changeIdx.Add(i);
+                _changeFeed.Add(g);
             }
 
             // 3. Standing curse units stain the ground around them.
@@ -329,6 +360,14 @@ namespace TheWaningBorder.Border
                 for (int i = 0; i < _feed.Length; i++) if (_feed[i] != 0) cursed++;
                 UnityEngine.Debug.Log($"[CurseGround] step {_step}: {cursed} cursed cells, {nodes.Length} living node(s).");
             }
+        }
+
+        /// <summary>The chance of a cell by how many of its three sides are at the front: none, the
+        /// setting's own at one, <paramref name="bias"/> times as much for each further side.</summary>
+        private static void Chances(uint[] q, float chance, float bias)
+        {
+            q[0] = 0u;
+            for (int sides = 1; sides <= 3; sides++, chance *= bias) q[sides] = ToQ16(chance);
         }
 
         /// <summary>Per territory: is it owned by a faction whose chosen
@@ -348,57 +387,50 @@ namespace TheWaningBorder.Border
         }
 
         /// <summary>Clear the cursed cells within <paramref name="radius"/>; in
-        /// the <paramref name="falloff"/> band beyond it, clear each with a
-        /// chance falling from 1 at the circle to 0 at the band's outer edge.</summary>
-        private int ClearCircle(float px, float pz, float radius, float falloff)
+        /// the <paramref name="falloff"/> band beyond it the chance falls from 1
+        /// at the circle to 0 at the band's outer edge. The dice fall for each
+        /// CORNER, and a cell goes when all of its three do: so the clean ground
+        /// ends in one ragged line, and leaves no crumbs.</summary>
+        private int ClearCircle(float2 p, float radius, float falloff)
         {
+            var cells = Cells;
             int cleared = 0;
-            float outer = radius + math.max(0f, falloff);
-            int r = (int)math.ceil(outer / CellSize);
-            float in2 = radius * radius, out2 = outer * outer;
-            int ux = (int)math.floor((px - _minX) / CellSize);
-            int uy = (int)math.floor((pz - _minZ) / CellSize);
-            for (int dy = -r; dy <= r; dy++)
-            for (int dx = -r; dx <= r; dx++)
+            falloff = math.max(0f, falloff);
+            cells.Window(p, radius + falloff, out int2 lo, out int2 hi);
+            for (int y = lo.y; y <= hi.y; y++)
+            for (int x = lo.x; x <= hi.x; x++)
             {
-                int x = ux + dx, y = uy + dy;
-                if ((uint)x >= (uint)_w || (uint)y >= (uint)_h) continue;
                 int i = y * _w + x;
                 if (_feed[i] == 0) continue;
-                float ox = _minX + (x + 0.5f) * CellSize - px, oz = _minZ + (y + 0.5f) * CellSize - pz;
-                float d2 = ox * ox + oz * oz;
-                if (d2 > out2) continue;
-                if (d2 > in2)
-                {
-                    // 0 at the circle, 1 at the band's outer edge
-                    float keep = (math.sqrt(d2) - radius) / math.max(0.001f, falloff);
-                    if (Roll(x, y, 6u) >= ToQ16(1f - keep)) continue;
-                }
+                CurseLattice.CornersOf(i, _w, out int a, out int b, out int c);
+                if (!Goes(cells, a, p, radius, falloff) || !Goes(cells, b, p, radius, falloff) || !Goes(cells, c, p, radius, falloff)) continue;
                 SetFeed(i, 0);
                 cleared++;
             }
             return cleared;
         }
 
-        /// <summary>Squared distance (m) from cell (x, y) to the node keyed
-        /// <paramref name="nodeKey"/> (its cell index).</summary>
-        private float NodeDistSq(int x, int y, int nodeKey)
+        private bool Goes(CurseLattice cells, int corner, float2 p, float radius, float falloff)
         {
-            float dx = (x - nodeKey % _w) * CellSize, dz = (y - nodeKey / _w) * CellSize;
-            return dx * dx + dz * dz;
+            float beyond = cells.CornerReach(corner, p) - radius;
+            return beyond <= 0f || (beyond < falloff && Roll(corner, 6u) < ToQ16(1f - beyond / falloff));
         }
+
+        /// <summary>Where the living node keyed <paramref name="nodeKey"/> stands.</summary>
+        private float2 NodeAt(int nodeKey) => _knownAt[System.Array.BinarySearch(_knownNodes, nodeKey)];
 
         private int[] LivingNodes(out float2[] positions)
         {
             using var xfs = _nodeQuery.ToComponentDataArray<LocalTransform>(Allocator.Temp);
             using var facs = _nodeQuery.ToComponentDataArray<FactionTag>(Allocator.Temp);
             using var hps = _nodeQuery.ToComponentDataArray<Health>(Allocator.Temp);
+            var cells = Cells;
             var keys = new List<int>(xfs.Length);
             var pos = new List<float2>(xfs.Length);
             for (int i = 0; i < xfs.Length; i++)
             {
                 if (facs[i].Value != Faction.Border || hps[i].Value <= 0) continue;
-                int key = CellIndex(xfs[i].Position.x, xfs[i].Position.z);
+                int key = cells.At(xfs[i].Position.x, xfs[i].Position.z);
                 if (key < 0) continue;
                 keys.Add(key);
                 pos.Add(new float2(xfs[i].Position.x, xfs[i].Position.z));
@@ -435,26 +467,20 @@ namespace TheWaningBorder.Border
             // cell-and-step hashes, and the change list resolves duplicates by
             // first write — so the result is order-independent anyway.
             var em = EntityManager;
-            int r = (int)math.ceil(radius / CellSize);
-            float r2 = radius * radius;
+            var cells = Cells;
             for (int u = 0; u < ents.Length; u++)
             {
                 if (hps[u].Value <= 0 || !IsStanding(em, ents[u])) continue;
-                float3 p = xfs[u].Position;
-                int ux = (int)math.floor((p.x - _minX) / CellSize);
-                int uy = (int)math.floor((p.z - _minZ) / CellSize);
-                for (int dy = -r; dy <= r; dy++)
-                for (int dx = -r; dx <= r; dx++)
+                float2 p = xfs[u].Position.xz;
+                cells.Window(p, radius, out int2 lo, out int2 hi);
+                for (int y = lo.y; y <= hi.y; y++)
+                for (int x = lo.x; x <= hi.x; x++)
                 {
-                    int x = ux + dx, y = uy + dy;
-                    if ((uint)x >= (uint)_w || (uint)y >= (uint)_h) continue;
-                    float ox = _minX + (x + 0.5f) * CellSize - p.x, oz = _minZ + (y + 0.5f) * CellSize - p.z;
-                    if (ox * ox + oz * oz > r2) continue;
                     int i = y * _w + x;
-                    if (_feed[i] != 0 || !Passable(i, x, y)) continue;
-                    if (Roll(x, y, 3u) >= chanceQ) continue;
-                    int g = LivingNeighbourFeed(x, y);
-                    if (g == 0) g = NearestNodeKey(x, y) + 1;
+                    if (_feed[i] != 0 || Roll(i, 3u) >= chanceQ) continue;
+                    if (cells.Reach(i, p) > radius || !Passable(i)) continue;
+                    int g = LivingNeighbourFeed(x, y, out _);
+                    if (g == 0) g = NearestNodeKey(cells.Centre(i)) + 1;
                     if (g == 0) continue;
                     _changeIdx.Add(i);
                     _changeFeed.Add(g);
@@ -480,45 +506,51 @@ namespace TheWaningBorder.Border
 
         // ── Cell helpers ─────────────────────────────────────────────────
 
-        private int CellIndex(float x, float z)
-        {
-            int cx = (int)math.floor((x - _minX) / CellSize);
-            int cz = (int)math.floor((z - _minZ) / CellSize);
-            if ((uint)cx >= (uint)_w || (uint)cz >= (uint)_h) return -1;
-            return cz * _w + cx;
-        }
+        /// <summary>The same triangles for every match on this map, so the lattice keeps them and no save does.</summary>
+        private CurseLattice Cells => CurseLattice.Over(new float2(_minX, _minZ), new float2(_sizeX, _sizeZ));
 
         private bool IsAlive(int nodeKey) => System.Array.BinarySearch(_knownNodes, nodeKey) >= 0;
 
-        /// <summary>Feed (key + 1) of a 4-neighbour fed by a LIVING node, in a
-        /// fixed order (W, E, S, N); 0 when there is none.</summary>
-        private int LivingNeighbourFeed(int x, int y)
+        /// <summary>The cell below one that points up, above one that points down.</summary>
+        private int Across(int x, int y)
         {
-            int f;
-            if (x > 0 && (f = _feed[y * _w + x - 1]) != 0 && IsAlive(f - 1)) return f;
-            if (x < _w - 1 && (f = _feed[y * _w + x + 1]) != 0 && IsAlive(f - 1)) return f;
-            if (y > 0 && (f = _feed[(y - 1) * _w + x]) != 0 && IsAlive(f - 1)) return f;
-            if (y < _h - 1 && (f = _feed[(y + 1) * _w + x]) != 0 && IsAlive(f - 1)) return f;
-            return 0;
+            int i = y * _w + x + (CurseLattice.PointsUp(x, y) ? -_w : _w);
+            return (uint)i < (uint)_feed.Length ? i : -1;
         }
 
-        private bool TouchesClean(int x, int y)
+        /// <summary>Feed (key + 1) of a neighbour fed by a LIVING node, in a
+        /// fixed order (before, after, across); 0 when there is none. And on how
+        /// many sides there is one. Only where one can walk from it to here: the
+        /// curse creeps round a cliff, never through it.</summary>
+        private int LivingNeighbourFeed(int x, int y, out int sides)
         {
-            if (x == 0 || y == 0 || x == _w - 1 || y == _h - 1) return true;
-            return _feed[y * _w + x - 1] == 0 || _feed[y * _w + x + 1] == 0
-                || _feed[(y - 1) * _w + x] == 0 || _feed[(y + 1) * _w + x] == 0;
+            int i = y * _w + x, j, f, first = 0, after = CurseLattice.PointsUp(x, y) ? 1 : 2;
+            sides = 0;
+            if (x > 0 && (f = _feed[i - 1]) != 0 && IsAlive(f - 1) && Reaches(i - 1, i, 3 - after)) { sides++; first = f; }
+            if (x < _w - 1 && (f = _feed[i + 1]) != 0 && IsAlive(f - 1) && Reaches(i + 1, i, after)) { sides++; if (first == 0) first = f; }
+            if ((j = Across(x, y)) >= 0 && (f = _feed[j]) != 0 && IsAlive(f - 1) && Reaches(j, i, 0)) { sides++; if (first == 0) first = f; }
+            return first;
         }
 
-        private int NearestNodeKey(int x, int y)
+        /// <summary>Does the curse creep from a cell to the one across <paramref name="side"/> of it? That side
+        /// has to be open somewhere. And ground a cliff cuts in two hands nothing on: it lies on both sides of it.</summary>
+        private bool Reaches(int from, int cell, int side) => (Ground(cell) & (OpenSide << side)) != 0 && (Ground(from) & CutInTwo) == 0;
+
+        /// <summary>On how many of its sides a cell touches clean ground, or the field's end.</summary>
+        private int CleanSides(int x, int y)
+        {
+            int i = y * _w + x, j = Across(x, y);
+            return (x == 0 || _feed[i - 1] == 0 ? 1 : 0) + (x == _w - 1 || _feed[i + 1] == 0 ? 1 : 0) + (j < 0 || _feed[j] == 0 ? 1 : 0);
+        }
+
+        private int NearestNodeKey(float2 p)
         {
             int best = -1;
-            long bestD = long.MaxValue;
+            float bestD = float.MaxValue;
             for (int k = 0; k < _knownNodes.Length; k++)
             {
-                int key = _knownNodes[k];
-                long dx = (key % _w) - x, dy = (key / _w) - y;
-                long d = dx * dx + dy * dy;
-                if (d < bestD) { bestD = d; best = key; }
+                float d = math.distancesq(_knownAt[k], p);
+                if (d < bestD) { bestD = d; best = _knownNodes[k]; }
             }
             return best;
         }
@@ -528,52 +560,108 @@ namespace TheWaningBorder.Border
         /// mountains, cliff faces, deep water, forest — anything the
         /// PassabilityGrid's terrain mask blocks. The terrain mask is built once
         /// from the map, so every peer reads the same answer. Buildings are no
-        /// obstacle (their cells are stamped, not terrain-blocked).</summary>
-        private bool Passable(int i, int x, int y)
+        /// obstacle (their cells are stamped, not terrain-blocked). A cell with
+        /// any walkable ground in it can be cursed: no clean slivers are left
+        /// along the foot of a cliff.</summary>
+        private bool Passable(int i) => RegionOf(i) != RegionMap.None && (Ground(i) & Walkable) != 0;
+
+        private const byte Asked = 1, Walkable = 2, CutInTwo = 4, OpenSide = 8;     // OpenSide << 0, 1, 2: the cell's three sides
+        private const int Steps = 6;                                                // of its sides between two points it is asked of
+
+        /// <summary>What ground a cell has: whether there is any to walk on, whether a cliff cuts that in
+        /// two, and which of its sides are open somewhere. Asked of 28 points about half a metre apart,
+        /// once for as long as the mask stays the same.</summary>
+        private byte Ground(int i)
         {
-            if (RegionOf(i) == RegionMap.None) return false;
             var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
-            if (grid == null || !grid.IsMaskReady) return true;
-            var p = new float3(_minX + (x + 0.5f) * CellSize, 0f, _minZ + (y + 0.5f) * CellSize);
-            // A bridge over a chasm is a way across, not ground to curse (maps
-            // with overpasses; elsewhere a deck-only cell reads as it always did).
-            if (TheWaningBorder.World.Terrain.BridgeSurface.HasOverpass
-                && grid.IsBridgeDeckOnly(grid.WorldToCell(p))) return false;
-            return grid.GetCell(grid.WorldToCell(p)) != TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked;
+            if (grid == null || !grid.IsMaskReady) return Walkable | OpenSide | OpenSide << 1 | OpenSide << 2;
+            if (_groundMask != grid.MaskGeneration)
+            {
+                System.Array.Clear(_ground, 0, _ground.Length);
+                _groundMask = grid.MaskGeneration;
+            }
+            byte known = _ground[i];
+            if (known != 0) return known;
+
+            // Points (u, v), u + v <= Steps: v rows up from side 0, u steps along it. One bit each, 8 bits a row.
+            Cells.Corners(i, out float2 a, out float2 b, out float2 c);
+            ulong open = 0ul, all = 0ul;
+            for (int v = 0; v <= Steps; v++)
+            for (int u = 0; u <= Steps - v; u++)
+            {
+                float2 p = a + (b - a) * (u / (float)Steps) + (c - a) * (v / (float)Steps);
+                ulong bit = 1ul << (v * 8 + u);
+                all |= bit;
+                if (Open(grid, p)) open |= bit;
+                else continue;
+                if (v == 0) known |= OpenSide;
+                if (u + v == Steps) known |= OpenSide << 1;
+                if (u == 0) known |= OpenSide << 2;
+            }
+            if (open != 0ul) known |= Walkable;
+            if (open != 0ul && open != all)
+            {
+                // From one of them to all it is joined to; are any left?
+                ulong joined = open & (~open + 1ul), before;
+                do
+                {
+                    before = joined;
+                    joined |= (joined << 1 | joined >> 1 | joined << 8 | joined >> 8 | joined << 7 | joined >> 7) & open;
+                } while (joined != before);
+                if (joined != open) known |= CutInTwo;
+            }
+            return _ground[i] = (byte)(known | Asked);
         }
 
+        /// <summary>Can the ground there be walked on?</summary>
+        private static bool OpenGround(float2 p)
+        {
+            var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
+            return grid == null || !grid.IsMaskReady || Open(grid, p);
+        }
+
+        private static bool Open(TheWaningBorder.World.Terrain.PassabilityGrid grid, float2 p)
+        {
+            int2 square = grid.WorldToCell(new float3(p.x, 0f, p.y));
+            // A bridge over a chasm is a way across, not ground to curse (maps
+            // with overpasses; elsewhere a deck-only cell reads as it always did).
+            if (TheWaningBorder.World.Terrain.BridgeSurface.HasOverpass && grid.IsBridgeDeckOnly(square)) return false;
+            return grid.GetCell(square) != TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked;
+        }
+
+        /// <summary>The territory a cell lies in: the one in its middle, or where there is none (it
+        /// hangs over the territory's outer edge) the one nearest its corners.</summary>
         private int RegionOf(int i)
         {
             int r = _region[i];
-            if (r == int.MinValue)
-            {
-                int x = i % _w, y = i / _w;
-                r = RegionMap.RegionAt(_minX + (x + 0.5f) * CellSize, _minZ + (y + 0.5f) * CellSize);
-                _region[i] = r;
-            }
+            if (r != int.MinValue) return r;
+            var cells = Cells;
+            float2 centre = cells.Centre(i);
+            cells.Corners(i, out float2 a, out float2 b, out float2 c);
+            r = RegionAt(centre);
+            if (r == RegionMap.None) r = RegionAt(math.lerp(centre, a, 0.6f));
+            if (r == RegionMap.None) r = RegionAt(math.lerp(centre, b, 0.6f));
+            if (r == RegionMap.None) r = RegionAt(math.lerp(centre, c, 0.6f));
+            _region[i] = r;
             return r;
         }
 
-        private void StampDisk(float px, float pz, float radius, int nodeKey)
+        private int RegionAt(float2 p) => p.x < _minX || p.y < _minZ || p.x > _minX + _sizeX || p.y > _minZ + _sizeZ ? RegionMap.None : RegionMap.RegionAt(p.x, p.y);
+
+        private void StampDisk(float2 p, float radius, int nodeKey)
         {
-            int key = nodeKey >= 0 ? nodeKey
-                : NearestNodeKey((int)math.floor((px - _minX) / CellSize), (int)math.floor((pz - _minZ) / CellSize));
+            int key = nodeKey >= 0 ? nodeKey : NearestNodeKey(p);
             if (key < 0) return;
-            int r = (int)math.ceil(radius / CellSize);
-            float r2 = radius * radius;
-            int ux = (int)math.floor((px - _minX) / CellSize);
-            int uy = (int)math.floor((pz - _minZ) / CellSize);
-            for (int dy = -r; dy <= r; dy++)
-            for (int dx = -r; dx <= r; dx++)
+            var cells = Cells;
+            cells.Window(p, radius, out int2 lo, out int2 hi);
+            for (int y = lo.y; y <= hi.y; y++)
+            for (int x = lo.x; x <= hi.x; x++)
             {
-                int x = ux + dx, y = uy + dy;
-                if ((uint)x >= (uint)_w || (uint)y >= (uint)_h) continue;
-                float ox = _minX + (x + 0.5f) * CellSize - px, oz = _minZ + (y + 0.5f) * CellSize - pz;
-                if (ox * ox + oz * oz > r2) continue;
                 int i = y * _w + x;
+                if (cells.Reach(i, p) > radius) continue;
                 int f = _feed[i];
                 if (f != 0 && IsAlive(f - 1)) continue;   // never steal a living node's ground
-                if (!Passable(i, x, y)) continue;
+                if (!Passable(i)) continue;
                 SetFeed(i, key + 1);
             }
         }
@@ -593,33 +681,45 @@ namespace TheWaningBorder.Border
                 if (old == 0 && feed != 0) _regionCursed[t]++;
                 else if (old != 0 && feed == 0) _regionCursed[t]--;
             }
+            if (old == 0 || feed == 0) Near(i, feed != 0 ? 1 : -1);
             _feed[i] = feed;
             _version++;
+        }
+
+        /// <summary>One cursed cell more or less in every square of 2 m it can reach into.</summary>
+        private void Near(int i, int by)
+        {
+            var cells = Cells;
+            cells.Corners(i, out float2 a, out float2 b, out float2 c);
+            cells.Squares(math.min(a, math.min(b, c)), math.max(a, math.max(b, c)), out int2 lo, out int2 hi);
+            for (int z = lo.y; z <= hi.y; z++)
+            for (int x = lo.x; x <= hi.x; x++)
+                _near[z * cells.SquaresX + x] = (byte)(_near[z * cells.SquaresX + x] + by);
         }
 
         // ── Deterministic randomness ─────────────────────────────────────
 
         private static uint ToQ16(float chance) => (uint)math.clamp((int)(chance * 65536f), 0, 65536);
 
-        private uint Roll(int x, int y, uint salt) =>
-            Mix(Mix((uint)x, (uint)y), (uint)_step * 2654435761u ^ salt ^ _seed) & 0xFFFFu;
+        /// <summary>A number from 0 to 65535 for a cell, or a corner, in this step.</summary>
+        private uint Roll(int i, uint salt) =>
+            Mix(Mix((uint)i, salt), (uint)_step * 2654435761u ^ _seed) & 0xFFFFu;
 
-        /// <summary>Coarse value noise, 0..255, bilinear between lattice
-        /// points NoiseCell cells apart — the organic variation of the creep.</summary>
-        private int Noise(int x, int y)
+        /// <summary>Coarse value noise, 0..255, bilinear between points
+        /// NoiseMetres apart — the organic variation of the creep.</summary>
+        private int Noise(float2 p)
         {
-            int gx = x / NoiseCell, gy = y / NoiseCell;
-            int fx = x % NoiseCell, fy = y % NoiseCell;
-            int a = (int)(Mix((uint)gx, (uint)gy ^ _seed) & 255u);
-            int b = (int)(Mix((uint)(gx + 1), (uint)gy ^ _seed) & 255u);
-            int c = (int)(Mix((uint)gx, (uint)(gy + 1) ^ _seed) & 255u);
-            int d = (int)(Mix((uint)(gx + 1), (uint)(gy + 1) ^ _seed) & 255u);
-            int top = a * (NoiseCell - fx) + b * fx;
-            int bot = c * (NoiseCell - fx) + d * fx;
-            return (top * (NoiseCell - fy) + bot * fy) / (NoiseCell * NoiseCell);
+            p = (p - new float2(_minX, _minZ)) / NoiseMetres;
+            float2 g = math.floor(p), f = p - g;
+            int gx = (int)g.x, gy = (int)g.y;
+            uint a = Mix((uint)gx, (uint)gy ^ _seed) & 255u;
+            uint b = Mix((uint)(gx + 1), (uint)gy ^ _seed) & 255u;
+            uint c = Mix((uint)gx, (uint)(gy + 1) ^ _seed) & 255u;
+            uint d = Mix((uint)(gx + 1), (uint)(gy + 1) ^ _seed) & 255u;
+            return (int)math.lerp(math.lerp(a, b, f.x), math.lerp(c, d, f.x), f.y);
         }
 
-        private static uint Mix(uint a, uint b)
+        internal static uint Mix(uint a, uint b)
         {
             unchecked
             {

@@ -4,8 +4,9 @@ Developer's brief. **The tutorial is not a skirmish.** It is a set of scripted m
 on its own small scene, each teaching one thing. This replaces the coach that ran on a normal
 match (`TutorialDirector`, no longer launched from the menu).
 
-The infographic cards are **held back** until they are reviewed: no mission opens one.
-(The pause menu's Field Guide is a separate entry and is unchanged.)
+The infographic cards are gone (2026-12-26, [Tutorial_Cards_And_Story.md](Tutorial_Cards_And_Story.md)).
+A mission opens no page by itself; the pause menu's **Field Guide** has the rules, in every
+mission and match ([UI_Skins.md](UI_Skins.md) § 5).
 
 ## 1. How a mission differs from a match
 
@@ -134,8 +135,8 @@ player wins; losing the capital before step 9 fails it.
 
 **The menu:** the main menu's Tutorial entry opens the **Tutorials screen**, a copy of
 the Scenarios browser: the missions listed on the left, the selected one's briefing on
-the right, < MAIN MENU and START MISSION in the footer. The Scenarios browser no longer
-lists the tutorial.
+the right, Main Menu at the lower left and Start mission at the lower right. The Scenarios
+browser no longer lists the tutorial.
 
 ## 5. Later missions
 

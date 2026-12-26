@@ -8,6 +8,8 @@ using EntityWorld = Unity.Entities.World;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Core.Commands.Issuing;
+using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.World;
 
 namespace TheWaningBorder.Input
 {
@@ -85,6 +87,27 @@ namespace TheWaningBorder.Input
             _instance = null;
         }
 
+        // ── The dock's order buttons (ActionsPanelPrefabBinder.Controls.cs) ──
+        // They do exactly what their keys do.
+
+        /// <summary>The next right-click attack-moves, as after the A key.</summary>
+        public static void ArmAttackMove() => _instance?._modes.ArmAttackMove();
+
+        /// <summary>The next right-click sets a patrol, as after the P key.</summary>
+        public static void ArmPatrol() => _instance?._modes.ArmPatrol();
+
+        /// <summary>The selection drops what it is doing, as after the S key.</summary>
+        public static void StopSelection()
+        {
+            if (_instance == null) return;
+            _instance._modes.Disarm();
+            _instance._orders.IssueStopToSelection();
+        }
+
+        public static bool AttackMoveArmed => _instance != null && _instance._modes.AttackMove;
+        public static bool PatrolArmed => _instance != null && _instance._modes.Patrol;
+
+
         /// <summary>
         /// One step of the Esc cascade: cancel attack-move / patrol aiming,
         /// else drop the selection. Returns true when something was cancelled.
@@ -135,10 +158,8 @@ namespace TheWaningBorder.Input
 
             // Block input during UI interactions or building placement
             if (InputBlocking.ShouldBlock())
-            {
-                _hoverHint = null;   // the cursor is on the HUD: no world hint
-                return;
-            }
+                return;   // the cursor is on the HUD: no world hint either
+            _modes?.Say();
 
             // Update hover state (always allowed, even for observers)
             UpdateHover();
@@ -163,40 +184,9 @@ namespace TheWaningBorder.Input
             // The right-click hint: with the Shardroot's bearer selected, a
             // Temple says what a right-click there will do (§ 3.1d). The text
             // and the rule are the order layer's; this only draws it.
-            _hoverHint = HoveredEntity != Entity.Null && !GameSettings.IsSpectating
-                ? _orders.EnshrineHoverHint(HoveredEntity, out _hoverHintOk)
-                : null;
-        }
-
-        private string _hoverHint;
-        private bool _hoverHintOk;
-        private GUIStyle _hintStyle;
-
-        private void DrawHoverHint()
-        {
-            if (string.IsNullOrEmpty(_hoverHint)) return;
-            if (_hintStyle == null)
-                _hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold };
-            Vector2 m = UnityEngine.Input.mousePosition;
-            var r = new Rect(m.x + 18f, Screen.height - m.y + 6f, 420f, 24f);
-            _hintStyle.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
-            GUI.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), _hoverHint, _hintStyle);
-            _hintStyle.normal.textColor = _hoverHintOk
-                ? TheWaningBorder.UI.World.EntityTargeting.ValidTint
-                : TheWaningBorder.UI.World.EntityTargeting.InvalidTint;
-            GUI.Label(r, _hoverHint, _hintStyle);
-        }
-
-        #endregion
-
-        #region Debug Gui
-
-        void OnGUI()
-        {
-            // The banner belongs to the modes it reports; the pump only owns
-            // the OnGUI call, because a plain class cannot have one.
-            _modes?.DrawBanner();
-            DrawHoverHint();
+            if (HoveredEntity == Entity.Null || GameSettings.IsSpectating) return;
+            string hint = _orders.EnshrineHoverHint(HoveredEntity, out bool ok);
+            CursorHint.Say(hint, ok ? EntityTargeting.ValidTint : EntityTargeting.InvalidTint, ok ? "check" : "block");
         }
 
         #endregion

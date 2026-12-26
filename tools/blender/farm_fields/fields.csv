@@ -1,0 +1,49 @@
+mesh,min x,min y,min z,max x,max y,max z,triangles,what it is
+Savannah Tall A,-0.376,-0.064,-0.238,0.289,1.402,0.367,248,sorghum
+Savannah Tall B,-0.330,-0.064,-0.270,0.389,1.482,0.237,248,sorghum
+Savannah Tall C,-0.340,-0.064,-0.454,0.295,1.410,0.232,248,sorghum
+Savannah Low A,-0.664,-0.057,-0.454,0.834,0.403,0.558,354,melonplant
+Savannah Low B,-0.634,-0.051,-0.598,0.766,0.369,0.468,354,melonplant
+Savannah Low C,-0.675,-0.057,-0.668,0.730,0.415,0.598,222,melonplant
+Savannah Tall A far,-0.462,-0.064,-0.211,0.282,1.402,0.399,60,sorghum
+Savannah Tall B far,-0.369,-0.065,-0.228,0.444,1.482,0.204,60,sorghum
+Savannah Tall C far,-0.417,-0.064,-0.446,0.280,1.410,0.253,60,sorghum
+Savannah Low A far,-0.661,-0.052,-0.450,0.816,0.410,0.557,108,melonplant
+Savannah Low B far,-0.625,-0.045,-0.584,0.784,0.367,0.477,108,melonplant
+Savannah Low C far,-0.700,-0.047,-0.684,0.705,0.403,0.611,72,melonplant
+Forest Tall A,-0.409,-0.060,-0.416,0.444,1.143,0.426,344,corn
+Forest Tall B,-0.431,-0.060,-0.442,0.457,1.159,0.174,294,corn
+Forest Tall C,-0.374,-0.060,-0.404,0.390,1.163,0.329,394,corn
+Forest Low A,-0.355,-0.001,-0.325,0.363,0.409,0.400,232,cabbage
+Forest Low B,-0.381,-0.001,-0.347,0.349,0.411,0.371,232,cabbage
+Forest Low C,-0.384,-0.001,-0.365,0.368,0.406,0.344,232,cabbage
+Forest Tall A far,-0.409,-0.060,-0.416,0.444,1.143,0.426,80,corn
+Forest Tall B far,-0.431,-0.060,-0.442,0.457,1.159,0.161,68,corn
+Forest Tall C far,-0.374,-0.060,-0.404,0.390,1.163,0.329,92,corn
+Forest Low A far,-0.281,-0.007,-0.293,0.295,0.456,0.304,84,cabbage
+Forest Low B far,-0.304,-0.007,-0.290,0.296,0.458,0.300,84,cabbage
+Forest Low C far,-0.282,-0.007,-0.298,0.279,0.452,0.278,84,cabbage
+Citadel Tall A,-0.373,-0.060,-0.403,0.453,1.200,0.418,344,corn
+Citadel Tall B,-0.458,-0.060,-0.311,0.218,1.212,0.359,294,corn
+Citadel Tall C,-0.415,-0.060,-0.361,0.412,1.161,0.369,394,corn
+Citadel Low A,-0.708,-0.020,-0.573,0.753,0.483,0.462,470,pumpkin
+Citadel Low B,-0.752,-0.020,-0.564,0.759,0.490,0.492,470,pumpkin
+Citadel Low C,-0.754,-0.019,-0.436,0.772,0.484,0.578,280,pumpkin
+Citadel Tall A far,-0.373,-0.060,-0.403,0.453,1.200,0.418,80,corn
+Citadel Tall B far,-0.458,-0.060,-0.311,0.208,1.212,0.359,68,corn
+Citadel Tall C far,-0.415,-0.060,-0.361,0.412,1.161,0.369,92,corn
+Citadel Low A far,-0.716,-0.020,-0.583,0.765,0.373,0.467,120,pumpkin
+Citadel Low B far,-0.779,-0.020,-0.582,0.782,0.370,0.490,120,pumpkin
+Citadel Low C far,-0.771,-0.019,-0.431,0.769,0.416,0.592,78,pumpkin
+Volcano Tall A,-0.397,-0.060,-0.376,0.415,1.144,0.462,344,corn
+Volcano Tall B,-0.244,-0.060,-0.366,0.331,1.171,0.386,294,corn
+Volcano Tall C,-0.453,-0.060,-0.376,0.410,1.196,0.383,394,corn
+Volcano Low A,-0.612,-0.070,-0.536,0.591,0.698,0.461,478,vine
+Volcano Low B,-0.650,-0.070,-0.531,0.606,0.738,0.487,478,vine
+Volcano Low C,-0.641,-0.070,-0.567,0.645,0.728,0.500,478,vine
+Volcano Tall A far,-0.397,-0.060,-0.376,0.415,1.144,0.462,80,corn
+Volcano Tall B far,-0.232,-0.060,-0.366,0.331,1.171,0.386,68,corn
+Volcano Tall C far,-0.453,-0.060,-0.376,0.410,1.196,0.383,92,corn
+Volcano Low A far,-0.609,0.057,-0.530,0.601,0.722,0.497,140,vine
+Volcano Low B far,-0.662,0.059,-0.542,0.605,0.726,0.534,140,vine
+Volcano Low C far,-0.643,0.069,-0.573,0.654,0.706,0.528,140,vine

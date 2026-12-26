@@ -4,6 +4,8 @@
 // Every piece is planted once and sized here, by the curse's own field: it
 // comes up behind the front, stands lower near the edge, and is gone where the
 // curse is lifted, on a road or plaza, under a building and round units' feet.
+// Before a wall of light that a ward drives at it (TWBC_PushAt) it is shoved on,
+// rises with the sheet it stands in, and leans over.
 //
 // _CurseKind (set per draw): 0 blades and shards on open ground, 1 shards of
 // the edge, turned to point out of the curse, 2 clusters where nobody walks,
@@ -66,6 +68,7 @@ Shader "TWB/Curse/Crystal"
         float4 paint      : TEXCOORD2;                     // t, cut xy, tone
         nointerpolation float3 piece : TEXCOORD3;          // its own number, metres inside the edge, big (1) or small (0)
         half fog          : TEXCOORD4;
+        nointerpolation float3 wall : TEXCOORD5;           // the way to the wall of light, how much of that falls on it
         UNITY_VERTEX_INPUT_INSTANCE_ID
         UNITY_VERTEX_OUTPUT_STEREO
     };
@@ -89,6 +92,7 @@ Shader "TWB/Curse/Crystal"
         float3 positionWS;
         float3 normalWS;
         float rnd, d, size;
+        float4 push;
     };
 
     Piece Grow(Attributes v)
@@ -122,11 +126,14 @@ Shader "TWB/Curse/Crystal"
         }
         else
         {
-            float4 f = TWBC_FieldAt(pivot.xz);
             float rnd2 = TWBC_Hash(pivot.zx * 2.41 + 9.3);
             o.rnd = TWBC_Hash(pivot.xz * 3.17 + 1.7);
-            o.d = f.x + TWBC_Chip(pivot.xz);
             float3 arm = positionWS - pivot;
+            o.push = TWBC_PushAt(pivot.xz);
+            pivot.xz += o.push.xy;
+            float4 f = TWBC_FieldAt(pivot.xz);
+            float hard = saturate(o.push.z);
+            o.d = f.x + TWBC_Chip(pivot.xz);
             if (_CurseKind > 1.5)
             {
                 o.size = smoothstep(0.20, 0.55, f.y + (o.rnd - 0.5) * 0.35) * (1.0 - smoothstep(0.3, 0.6, f.w));
@@ -147,10 +154,14 @@ Shader "TWB/Curse/Crystal"
             }
             else
             {
-                o.size = smoothstep(0.45, 1.20, o.d - rnd2 * 0.5) * lerp(0.50, 1.0, smoothstep(0.8, 4.0, o.d))
+                o.size = smoothstep(lerp(0.45, 0.05, hard), lerp(1.20, 0.35, hard), o.d - rnd2 * 0.5 * (1.0 - hard)) * lerp(0.50, 1.0, max(smoothstep(0.8, 4.0, o.d), hard))
                        * smoothstep(0.45, 0.55, f.w) * Free(pivot.xz);
                 arm.xz += _WindDir.xy * (_Lean * max(arm.y, 0.0));
             }
+            // What pokes at the wall is pressed in; the rest leans away from it.
+            float2 on = o.push.xy / max(length(o.push.xy), 1e-4);
+            arm.xz += on * (hard * (max(arm.y, 0.0) * (0.35 + 0.35 * rnd2) - 0.8 * min(dot(arm.xz, on), 0.0)));
+            arm.y *= 1.0 + 0.5 * hard;
             o.positionWS = pivot + arm * o.size;
         }
         return o;
@@ -172,6 +183,7 @@ Shader "TWB/Curse/Crystal"
         o.paint = float4(v.colour.r, v.cut, v.colour.b);
         o.piece = float3(p.rnd, p.d, _CurseKind > 1.5 ? 1.0 : 0.0);
         o.fog = ComputeFogFactor(o.positionCS.z);
+        o.wall = float3(-p.push.xy / max(length(p.push.xy), 1e-4), p.push.w);
         return o;
     }
 
@@ -230,7 +242,7 @@ Shader "TWB/Curse/Crystal"
                 float3 albedo = TWBC_Crystal(i.paint.x, i.paint.yz, 1.0 - smoothstep(0.35, 0.90, fwidth(i.paint.y)), i.paint.w, i.piece.x, abs(dot(n, view)),
                     TWBC_Breath(i.piece.y, i.positionWS.xz, _Time.y), emission) * _Tint.rgb;
                 float3 colour = TWBC_Lit(i.positionWS, i.positionCS, n, albedo, lerp(0.45, 1.0, smoothstep(0.0, 0.4, i.paint.x)));
-                colour += emission * _TWBCurseGlow.a + _TWBCurseTip.rgb * (TWBC_Flash(n, _MainLightPosition.xyz, view) * _TWBCurseGround.w);
+                colour += emission * _TWBCurseGlow.a + _TWBCurseTip.rgb * (TWBC_Flash(n, _MainLightPosition.xyz, view) * _TWBCurseGround.w) + TWBC_WallLight(n, i.wall);
                 outColour = half4(MixFog(colour, InitializeInputDataFog(float4(i.positionWS, 1.0), i.fog)), 1.0);
             #ifdef _WRITE_RENDERING_LAYERS
                 outRenderingLayers = float4(EncodeMeshRenderingLayer(Layers(i)), 0, 0, 0);

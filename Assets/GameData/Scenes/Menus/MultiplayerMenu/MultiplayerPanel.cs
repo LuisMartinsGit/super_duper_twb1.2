@@ -1,9 +1,9 @@
 // MultiplayerPanel.cs
-// uGUI controller for the Multiplayer panel (scene GameObjects under
-// UI_Canvas, scaffolded once by MenuPanelsBuilder and then hand-editable).
-// Five panes toggled by the state machine: choice (host/join), host setup,
-// browse (LAN discovery + direct IP), lobby (skirmish-style: map preview +
-// options left, player slots right), connecting.
+// The Multiplayer screen (MultiplayerMenu.unity), this half: who hosts and who
+// joins, and everything that goes over the wire. What is on the screen is the other
+// half, MultiplayerPanel.View.cs. Four panes: choice (host / join), browse (games
+// heard on the network, or an address), connecting, and the lobby, which is the
+// skirmish screen's (LobbyMapPane, LobbyRoster).
 //
 // Networking is byte-for-byte the protocol every previous lobby spoke:
 //   TWB_GAME|GameName|HostName|GamePort|MapScene|SlotsUsed|SlotsTotal
@@ -42,14 +42,12 @@ using TheWaningBorder.Core.Config;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Core.Maps;
 using TheWaningBorder.Core.Multiplayer;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace TheWaningBorder.UI.Menus.Panels
 {
-    public sealed class MultiplayerPanel : MonoBehaviour
+    public sealed partial class MultiplayerPanel : MonoBehaviour
     {
         private const int BROADCAST_PORT = 47515;
         private const float BROADCAST_INTERVAL = 1.0f;
@@ -81,13 +79,9 @@ namespace TheWaningBorder.UI.Menus.Panels
         private const float JOIN_RETRY_INTERVAL = 1.0f;
         private const float JOIN_TIMEOUT = 6.0f;
 
-        private static readonly string[] DifficultyNames = LobbyOptions.DifficultyNames;
-        private static readonly Color TextDim = new Color(0.784f, 0.824f, 0.808f, 0.60f);
-
         private enum LobbyState
         {
             MainChoice,
-            HostSetup,
             HostLobby,
             BrowseGames,
             ClientLobby,
@@ -124,60 +118,6 @@ namespace TheWaningBorder.UI.Menus.Panels
             public LobbyAIDifficulty AIDifficulty = LobbyAIDifficulty.Normal;
         }
 
-        // ── Inspector wiring (assigned by MenuPanelsBuilder) ────────────
-
-        public GameObject PaneChoice;
-        public GameObject PaneHostSetup;
-        public GameObject PaneBrowse;
-        public GameObject PaneLobby;
-        public GameObject PaneConnecting;
-
-        public Button HostButton;
-        public Button JoinButton;
-
-        public TMP_InputField GameNameField;
-        public TMP_InputField PlayerNameField;
-        public TMP_InputField PortField;
-        // No player-count spinner. The lobby roster is the size control now -
-        // an eight-rung ladder whose top-most free rung adds a player, exactly
-        // like the skirmish roster. Asking for a count up front, before the
-        // host has even seen the map, was a second source of truth for
-        // something the roster already shows. See RebuildSlots.
-        public Button CreateButton;
-
-        public RectTransform GamesContent;
-        public GameObject GameRowTemplate; // inactive: TMP label + "JoinButton"
-        public TMP_InputField IpField;
-        public TMP_InputField DirectPortField;
-        public Button DirectJoinButton;
-
-        public TMP_Text LobbyTitle;
-        public MapPreviewWidget MapPreview;
-        public Button PrevMapButton;
-        public Button NextMapButton;
-        public Button FogToggle;
-        public TMP_Text FogState;
-        public Button BorderToggle;
-        public TMP_Text BorderState;
-        /// <summary>The Synty toggle prefab the ON/OFF options are drawn with
-        /// (MenuToggleSwitch.Replace); unwired, the authored tracks stay.</summary>
-        public GameObject TogglePrefab;
-        private MenuToggleSwitch _fogSwitch, _borderSwitch;
-        // Same two match options the skirmish lobby offers, from the same
-        // tables (LobbyOptions) so an age label cannot promise one culture
-        // here and another there. Host-only, like the pills.
-        public TMP_Dropdown ResourcesDropdown;
-        public TMP_Dropdown AgeDropdown;
-        public RectTransform SlotsContent;
-        public GameObject SlotRowTemplate;
-
-        public TMP_Text ConnectingLabel;
-
-        public Button BackButton;
-        public TMP_Text BackLabel;
-        public Button StartButton;
-        public TMP_Text ErrorText;
-
         // ── Lobby state ─────────────────────────────────────────────────
 
         private LobbyState _state = LobbyState.MainChoice;
@@ -212,10 +152,9 @@ namespace TheWaningBorder.UI.Menus.Panels
         private int _mapHalfSize;                // protocol compat, no UI
         private bool _borderEnabled;
         private StartingResourcesLevel _startResources;
-        // START WITH CULTURE (StartCultureOption) — replaced the STARTING AGE
-        // dropdown. Host-owned; rides TWB_LOBBY in the old StartAge field.
+        // START WITH CULTURE (StartCultureOption). Host-owned; rides TWB_LOBBY in
+        // the old StartAge field.
         private bool _startWithCulture;
-        private MenuToggleSwitch _cultureToggle;
 
         // ── Network state ───────────────────────────────────────────────
 
@@ -247,8 +186,6 @@ namespace TheWaningBorder.UI.Menus.Panels
         /// survives every refresh until the game actually goes away.
         /// </summary>
         private DiscoveredGame _selectedGame;
-        private Color _gameRowBaseColor = new Color(0.08f, 0.11f, 0.13f, 1f);
-        private bool _gameRowBaseCaptured;
         private readonly NetworkSlot[] _networkSlots = new NetworkSlot[8];
         private float _lastBroadcast;
         private float _lastFindProbe;
@@ -265,14 +202,11 @@ namespace TheWaningBorder.UI.Menus.Panels
 
         private LobbyState _renderedState = (LobbyState)(-1);
         private int _renderedMapIndex = -1;
-        private bool _wired;
 
         // ── Lifecycle ───────────────────────────────────────────────────
 
         private void OnEnable()
         {
-            MenuBackgroundFit.Apply();
-            MenuBackgroundFit.StretchPlateBackgrounds(transform.root, MenuBackgroundFit.LobbyPlates);
             GameSettings.IsMultiplayer = true;
             GameSettings.TutorialActive = false;   // sticky static; see TutorialMenuItem
             LobbyConfig.SetupMultiplayer(GameSettings.TotalPlayers);
@@ -294,7 +228,7 @@ namespace TheWaningBorder.UI.Menus.Panels
             _renderedState = (LobbyState)(-1);
             _renderedMapIndex = -1;
 
-            Wire();
+            Build();
 
             // Two buttons, HOST and JOIN. Discovery does NOT start here: it
             // binds the broadcast port, and a player heading for HOST would
@@ -339,142 +273,43 @@ namespace TheWaningBorder.UI.Menus.Panels
             }
         }
 
-        // ── Wiring ──────────────────────────────────────────────────────
+        // ── The two ways in ─────────────────────────────────────────────
 
-        private void Wire()
+        /// <summary>
+        /// HOST opens the lobby at once: everything there is to set is set in the
+        /// lobby itself.
+        ///
+        /// Cleanup() before StartHost() stays even though the choice opens with no
+        /// sockets: BackAction can land there from a browse or a client lobby that
+        /// did have them, and hosting wants the broadcast port plus an EXCLUSIVE bind
+        /// on the game port. Two sockets on one port in one process is silent
+        /// misrouting, with Windows free to deliver a join to whichever it likes.
+        /// </summary>
+        private void Host()
         {
-            if (_wired) return;
-            _wired = true;
+            _error = null;
+            Cleanup();
+            StartHost();
+            SetState(LobbyState.HostLobby);
+        }
 
-            // HOST opens the lobby immediately. Everything the create-lobby
-            // window used to ask for is editable in the lobby itself, so there
-            // is nothing left to fill in first.
-            //
-            // Cleanup() before StartHost() stays even though the choice pane
-            // opens with no sockets: BackAction can land here from a browse or
-            // a client lobby that did have them, and hosting wants the
-            // broadcast port plus an EXCLUSIVE bind on the game port. Two
-            // sockets on one port in one process is silent misrouting, with
-            // Windows free to deliver a join to whichever it likes.
-            if (HostButton != null) HostButton.onClick.AddListener(() =>
-            {
-                Cleanup();
-                StartHost();
-                SetState(LobbyState.HostLobby);
-            });
-            // JOIN opens the list and starts looking. Joining one of the
-            // games on it moves to Connecting and then the lobby; nothing else
-            // here needs a socket open.
-            if (JoinButton != null) JoinButton.onClick.AddListener(() =>
-            {
-                if (_clientBroadcastSocket == null) StartClient();
-                SetState(LobbyState.BrowseGames);
-            });
+        /// <summary>JOIN opens the list and starts looking.</summary>
+        private void Browse()
+        {
+            _error = null;
+            if (_clientBroadcastSocket == null) StartClient();
+            SetState(LobbyState.BrowseGames);
+        }
 
-            // The game name is named IN THE LOBBY now, not in the create
-            // window — the title reads "MULTIPLAYER - <name>" and this is the
-            // field that fills it, so the thing you are naming is on screen
-            // while you name it.
-            if (GameNameField != null)
+        /// <summary>One button, two jobs: join while browsing, start in the lobby.</summary>
+        private void Go()
+        {
+            _error = null;
+            if (_state == LobbyState.BrowseGames)
             {
-                GameNameField.text = _gameName;
-                GameNameField.onValueChanged.AddListener(v =>
-                {
-                    if (!_isHost) return;
-                    _gameName = v;
-                    RefreshLobbyTitle();
-                    SyncLobbyState();   // clients' titles follow, and so does TWB_GAME
-                });
+                if (_selectedGame != null && _selectedGame.HasRoom) JoinGame(_selectedGame);
             }
-            if (PlayerNameField != null)
-            {
-                PlayerNameField.text = _playerName;
-                PlayerNameField.onValueChanged.AddListener(v => _playerName = v);
-            }
-
-            // Match options. Host-only: the guard is here as well as on
-            // `interactable` because a client's dropdown is still scriptable,
-            // and a value it set locally would be overwritten by the next
-            // TWB_LOBBY anyway — silently, which reads as the control being
-            // broken rather than not being yours.
-            if (ResourcesDropdown != null)
-            {
-                SetOptions(ResourcesDropdown, LobbyOptions.ResourceNames);
-                ResourcesDropdown.onValueChanged.AddListener(v =>
-                {
-                    if (!_isHost) return;
-                    _startResources = (StartingResourcesLevel)v;
-                    SyncLobbyState();
-                });
-            }
-            // The culture pill is cloned off the fog pill BEFORE that one is
-            // dressed, so both start from the same authored row.
-            _cultureToggle = StartCultureOption.BuildToggle(AgeDropdown, FogToggle, TogglePrefab);
-            if (_cultureToggle != null)
-                _cultureToggle.Changed += on =>
-                {
-                    if (!_isHost) { SyncPills(); return; }
-                    _startWithCulture = on;
-                    SyncPills();
-                    RebuildSlots(true);
-                    SyncLobbyState();
-                };
-            if (PortField != null)
-            {
-                PortField.text = _port.ToString();
-                PortField.onValueChanged.AddListener(v =>
-                {
-                    if (ushort.TryParse(v, out ushort p)) _port = p;
-                });
-            }
-            if (CreateButton != null) CreateButton.onClick.AddListener(() =>
-            {
-                StartHost();
-                SetState(LobbyState.HostLobby);
-            });
-
-            if (IpField != null)
-            {
-                IpField.text = _directIp;
-                IpField.onValueChanged.AddListener(v => _directIp = v);
-            }
-            if (DirectPortField != null)
-            {
-                DirectPortField.text = _directPort;
-                DirectPortField.onValueChanged.AddListener(v => _directPort = v);
-            }
-            if (DirectJoinButton != null) DirectJoinButton.onClick.AddListener(JoinDirect);
-
-            if (PrevMapButton != null) PrevMapButton.onClick.AddListener(() => CycleMap(-1));
-            if (NextMapButton != null) NextMapButton.onClick.AddListener(() => CycleMap(+1));
-            // A client's click is undone by the SyncPills that follows (the
-            // host's value is re-shown); the toggles are also made
-            // non-interactable for clients in SyncPills.
-            _fogSwitch = MenuToggleSwitch.Replace(FogToggle, FogState, TogglePrefab);
-            if (_fogSwitch != null) _fogSwitch.Changed += on =>
-            {
-                if (_isHost) _fogOfWar = on;
-                SyncPills();
-            };
-            _borderSwitch = MenuToggleSwitch.Replace(BorderToggle, BorderState, TogglePrefab);
-            if (_borderSwitch != null) _borderSwitch.Changed += on =>
-            {
-                if (_isHost) _borderEnabled = on;
-                SyncPills();
-            };
-
-            if (BackButton != null) BackButton.onClick.AddListener(BackAction);
-            // One dressed button, two jobs: CONNECT while browsing, START
-            // MATCH in the lobby. Dispatching on state beats a second button
-            // that would have to be hidden everywhere else.
-            if (StartButton != null) StartButton.onClick.AddListener(() =>
-            {
-                if (_state == LobbyState.BrowseGames)
-                {
-                    if (_selectedGame != null && _selectedGame.HasRoom) JoinGame(_selectedGame);
-                }
-                else StartMultiplayerGame();
-            });
+            else StartMultiplayerGame();
         }
 
         // ── Lobby size ──────────────────────────────────────────────────
@@ -539,7 +374,7 @@ namespace TheWaningBorder.UI.Menus.Panels
                 _networkSlots[idx].AIDifficulty = LobbyAIDifficulty.Normal;
             }
 
-            RebuildSlots(true);
+            RefreshSlots(true);
             SyncLobbyState();
         }
 
@@ -566,7 +401,7 @@ namespace TheWaningBorder.UI.Menus.Panels
             SetSlotCount(LobbyConfig.ActiveSlotCount - 1);
             if (_selectedSlot >= LobbyConfig.ActiveSlotCount) _selectedSlot = -1;
 
-            RebuildSlots(true);
+            RefreshSlots(true);
             SyncLobbyState();
         }
 
@@ -580,13 +415,13 @@ namespace TheWaningBorder.UI.Menus.Panels
 
         private void BackAction()
         {
+            _error = null;
             switch (_state)
             {
                 case LobbyState.MainChoice:
                     Cleanup();
                     LeaveScreen();
                     break;
-                case LobbyState.HostSetup:
                 case LobbyState.BrowseGames:
                 case LobbyState.HostLobby:
                     // Every one of these is one step in from the choice pane,
@@ -606,224 +441,13 @@ namespace TheWaningBorder.UI.Menus.Panels
             }
         }
 
-        /// <summary>
-        /// Leave the multiplayer screen entirely.
-        ///
-        /// This panel lives in two places: as a pane inside MainMenu.unity,
-        /// where switching it off reveals the menu behind it, and as the whole
-        /// of MultiplayerMenu.unity, where switching it off would leave the
-        /// player staring at an empty canvas. Load the menu back in that case,
-        /// the same way SkirmishPanel's CANCEL does.
-        /// </summary>
-        private void LeaveScreen()
-        {
-            if (SceneManager.GetActiveScene().name == TheWaningBorder.Core.SceneNames.Menu)
-            {
-                gameObject.SetActive(false);
-                return;
-            }
-            SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu);
-        }
-
-        // ── UI refresh / pane switching ─────────────────────────────────
-
-        private void SetState(LobbyState state)
-        {
-            if (state == LobbyState.BrowseGames && _state != LobbyState.BrowseGames)
-                _browseEnteredAt = Time.realtimeSinceStartup;
-            if (state != LobbyState.BrowseGames) _selectedGame = null;
-            _state = state;
-            RefreshUi();
-        }
-
-        private void RefreshUi()
-        {
-            // _error stays English in state (some values are composed from
-            // templates already, which pass through Loc.T unchanged).
-            if (ErrorText != null) ErrorText.text = _error == null ? string.Empty : Loc.T(_error);
-
-            if (_state != _renderedState)
-            {
-                RebuildContent();
-                return;
-            }
-
-            switch (_state)
-            {
-                case LobbyState.HostLobby:
-                    RebuildSlotsIfChanged(isHost: true);
-                    break;
-                case LobbyState.ClientLobby:
-                    RebuildSlotsIfChanged(isHost: false);
-                    if (_selectedMapIndex != _renderedMapIndex) RefreshMap();
-                    SyncPills();
-                    break;
-                case LobbyState.BrowseGames:
-                    RebuildGames();
-                    break;
-                case LobbyState.Connecting:
-                    if (ConnectingLabel != null)
-                        ConnectingLabel.text = Loc.T(_error ?? "Please wait...");
-                    break;
-            }
-        }
-
-        private void RebuildContent()
-        {
-            _renderedState = _state;
-
-            SetPane(PaneChoice, _state == LobbyState.MainChoice);
-            SetPane(PaneHostSetup, _state == LobbyState.HostSetup);
-            SetPane(PaneBrowse, _state == LobbyState.BrowseGames);
-            SetPane(PaneLobby, _state == LobbyState.HostLobby || _state == LobbyState.ClientLobby);
-            SetPane(PaneConnecting, _state == LobbyState.Connecting);
-
-            switch (_state)
-            {
-                case LobbyState.MainChoice:
-                    SetFooter("< MAIN MENU", startVisible: false);
-                    break;
-                case LobbyState.HostSetup:
-                    SetFooter("< BACK", startVisible: false);
-                    break;
-                case LobbyState.HostLobby:
-                    SetFooter("CANCEL LOBBY", startVisible: true, startText: "START MATCH");
-                    RefreshLobbyTitle();
-                    SetMapButtonsVisible(true);
-                    RefreshMap();
-                    SyncPills();
-                    RebuildSlots(isHost: true);
-                    break;
-                case LobbyState.BrowseGames:
-                    // CONNECT lives where START MATCH lives in the lobby, and
-                    // RebuildGames re-gates it every refresh.
-                    SetFooter("< BACK", startVisible: false, startText: "CONNECT");
-                    RefreshLobbyTitle();
-                    RebuildGames();
-                    break;
-                case LobbyState.ClientLobby:
-                    SetFooter("LEAVE LOBBY", startVisible: false);
-                    RefreshLobbyTitle();
-                    SetMapButtonsVisible(false); // client sees the host's pick read-only
-                    RefreshMap();
-                    SyncPills();
-                    RebuildSlots(isHost: false);
-                    break;
-                case LobbyState.Connecting:
-                    SetFooter("CANCEL", startVisible: false);
-                    if (ConnectingLabel != null)
-                        ConnectingLabel.text = Loc.T(_error ?? "Please wait...");
-                    break;
-            }
-        }
-
-        private static void SetPane(GameObject pane, bool visible)
-        {
-            if (pane != null && pane.activeSelf != visible) pane.SetActive(visible);
-        }
-
-        private void SetFooter(string backText, bool startVisible,
-                               string startText = null, bool startEnabled = true)
-        {
-            backText = Loc.T(backText);   // render chokepoint for footer labels
-            if (BackLabel != null) BackLabel.text = backText;
-            else if (BackButton != null)
-            {
-                var t = BackButton.GetComponentInChildren<TMP_Text>(true);
-                if (t != null) t.text = backText;
-            }
-
-            if (StartButton == null) return;
-            StartButton.gameObject.SetActive(startVisible);
-            StartButton.interactable = startEnabled;
-            if (startText != null)
-            {
-                var t = StartButton.GetComponentInChildren<TMP_Text>(true);
-                if (t != null) t.text = Loc.T(startText);
-            }
-        }
-
-        private void SetMapButtonsVisible(bool visible)
-        {
-            if (PrevMapButton != null) PrevMapButton.gameObject.SetActive(visible);
-            if (NextMapButton != null) NextMapButton.gameObject.SetActive(visible);
-        }
-
-        private void CycleMap(int delta)
-        {
-            if (!_isHost) return;
-            int count = MapRegistry.Maps.Count;
-            if (count == 0) return;
-            _selectedMapIndex = ((_selectedMapIndex + delta) % count + count) % count;
-
-            // A smaller map seats fewer players, and the roster is the only
-            // place the lobby size lives now — so trim it here rather than
-            // letting the host walk into a start-position shortage.
-            ClampRoster();
-
-            RefreshMap();
-            RebuildSlots(true);
-            SyncLobbyState();
-        }
-
-        private void RefreshMap()
-        {
-            _renderedMapIndex = _selectedMapIndex;
-            if (MapPreview == null) return;
-
-            // Start positions belong to the map — changing map invalidates
-            // every assignment. docs/Design/Lobby_Setup.md
-            // HOST ONLY (2026-11-30): a client's assignments are the host's,
-            // read from TWB_LOBBY. A joining client's first lobby message set
-            // the map AND the assignments, then this wiped them because its
-            // own "map the starts belong to" was still unset - so a player who
-            // joined after the host had placed everyone saw an empty map until
-            // the host changed something.
-            if (_isHost && _selectedMapIndex != _startsMapIndex)
-            {
-                for (int i = 0; i < LobbyConfig.Slots.Length; i++)
-                    if (LobbyConfig.Slots[i] != null)
-                        LobbyConfig.Slots[i].StartIndex = PlayerSlot.AutoStart;
-                _startsMapIndex = _selectedMapIndex;
-            }
-
-            MapPreview.StartState = GetStartState;
-            // Only the host places players: start assignment is part of the
-            // lobby state the host broadcasts, so a client editing it locally
-            // would just be overwritten by the next TWB_LOBBY.
-            MapPreview.OnStartClicked = _isHost ? OnStartPositionClicked : (System.Action<int>)null;
-            MapPreview.Show(_selectedMapIndex);
-        }
+        private static void LeaveScreen()
+            => SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu);
 
         // ── Start positions (host-assigned) ─────────────────────────────
 
         private int _selectedSlot = -1;
         private int _startsMapIndex = -1;
-        private readonly List<GameObject> _slotRowRoots = new List<GameObject>();
-        private Color _slotRowBaseColor = new Color(0.08f, 0.11f, 0.13f, 1f);
-
-        private void ApplySlotRowSelection()
-        {
-            for (int i = 0; i < _slotRowRoots.Count; i++)
-            {
-                if (_slotRowRoots[i] == null) continue;
-                var img = _slotRowRoots[i].GetComponent<Image>();
-                if (img == null) continue;
-
-                // Ladder rungs past the lobby sit back at 45% so the roster
-                // reads as "this many players, room for more" at a glance.
-                // Same treatment as the skirmish roster.
-                bool occupied = i < _slotRowKinds.Count &&
-                                _slotRowKinds[i] == SlotRowKind.Occupied;
-                if (i == _selectedSlot && occupied)
-                    img.color = new Color(0.16f, 0.24f, 0.30f, 1f);
-                else if (occupied)
-                    img.color = _slotRowBaseColor;
-                else
-                    img.color = new Color(_slotRowBaseColor.r, _slotRowBaseColor.g,
-                                          _slotRowBaseColor.b, _slotRowBaseColor.a * 0.45f);
-            }
-        }
 
         private static int SlotHolding(int startIndex)
         {
@@ -859,7 +483,7 @@ namespace TheWaningBorder.UI.Menus.Panels
                 if (holder >= 0)
                 {
                     LobbyConfig.Slots[holder].StartIndex = PlayerSlot.AutoStart;
-                    MapPreview?.RefreshStartMarkers();
+                    _map.Preview.RefreshStartMarkers();
                     SyncLobbyState();
                 }
                 return;
@@ -874,655 +498,13 @@ namespace TheWaningBorder.UI.Menus.Panels
                 sel.StartIndex = startIndex;
             }
 
-            MapPreview?.RefreshStartMarkers();
+            _map.Preview.RefreshStartMarkers();
             SyncLobbyState();
-        }
-
-        private void SyncPills()
-        {
-            // SetOn / SetValueWithoutNotify on purpose: this runs when the
-            // HOST's lobby state arrives on a client, and firing the change
-            // event here would have the client write the value straight back
-            // over the host's. Same reason the skirmish lobby restores with it.
-            _fogSwitch?.SetOn(_fogOfWar);
-            _borderSwitch?.SetOn(_borderEnabled);
-            if (ResourcesDropdown != null)
-                ResourcesDropdown.SetValueWithoutNotify((int)_startResources);
-            _cultureToggle?.SetOn(_startWithCulture);
-
-            // Only the host owns the match settings; a client reads them.
-            if (ResourcesDropdown != null) ResourcesDropdown.interactable = _isHost;
-            if (_cultureToggle != null) _cultureToggle.Interactable = _isHost;
-            if (_fogSwitch != null) _fogSwitch.Interactable = _isHost;
-            if (_borderSwitch != null) _borderSwitch.Interactable = _isHost;
-
-            // Same for the name. SetTextWithoutNotify, or echoing the host's
-            // name into a client's field would fire the listener and the
-            // client would try to rename the lobby back at the host.
-            if (GameNameField != null)
-            {
-                GameNameField.interactable = _isHost;
-                if (GameNameField.text != _gameName) GameNameField.SetTextWithoutNotify(_gameName);
-            }
-            RefreshLobbyTitle();
-        }
-
-        /// <summary>
-        /// Screen title: "MULTIPLAYER - <game name>", or just "MULTIPLAYER"
-        /// until the lobby has a name. Both peers render the same string —
-        /// the name travels on TWB_LOBBY — so a client is not left staring at
-        /// a generic "LOBBY" while the host looks at a named one.
-        /// </summary>
-        private void RefreshLobbyTitle()
-        {
-            if (LobbyTitle == null) return;
-            string named = string.IsNullOrWhiteSpace(_gameName)
-                ? string.Empty : _gameName.Trim().ToUpperInvariant();
-            LobbyTitle.text = named.Length == 0
-                ? Loc.T("MULTIPLAYER")
-                : string.Format(Loc.T("MULTIPLAYER - {0}"), named);
-        }
-
-        // ── Dynamic lists: player slots + discovered games ──────────────
-
-        /// <summary>
-        /// The periodic refresh rebuilds the roster ONLY when what it shows has
-        /// changed. It used to destroy and re-clone every row on every refresh,
-        /// which is what made the rows blink, and it swallowed clicks and shut
-        /// any dropdown the player had open, because the row under the pointer
-        /// no longer existed. An open dropdown also holds a rebuild back: the
-        /// change is still pending on the next refresh.
-        /// </summary>
-        private void RebuildSlotsIfChanged(bool isHost)
-        {
-            if (LobbySignature(isHost) == _renderedSignature) return;
-            if (SlotsContent != null)
-                foreach (var dd in SlotsContent.GetComponentsInChildren<TMP_Dropdown>())
-                    if (dd.IsExpanded) return;
-            RebuildSlots(isHost);
-        }
-
-        private string _renderedSignature;
-
-        /// <summary>Everything a roster row draws, as one comparable string.</summary>
-        private string LobbySignature(bool isHost)
-        {
-            var sb = new StringBuilder(256);
-            sb.Append(isHost).Append('|').Append(_mySlotIndex).Append('|').Append(LobbyConfig.ActiveSlotCount)
-              .Append('|').Append(MaxPlayers()).Append('|').Append(_startWithCulture);
-            for (int i = 0; i < TotalSlotRows; i++)
-            {
-                var n = _networkSlots[i];
-                var l = LobbyConfig.Slots[i];
-                sb.Append('|').Append((int)n.Type).Append(',').Append(n.PlayerName).Append(',').Append((int)n.AIDifficulty)
-                  .Append(',').Append(l.ColorIndex).Append(',').Append(l.TeamIndex).Append(',').Append(l.StartIndex)
-                  .Append(',').Append((int)l.AIStrategy).Append(',').Append(l.StartCulture);
-            }
-            return sb.ToString();
-        }
-
-        /// <summary>The difficulty dropdown's extra last entry on the host's
-        /// rows: an open seat waits for a player instead of running an AI.</summary>
-        private const string OpenSeatOption = "OPEN SEAT";
-
-        private bool _rowTemplateConverted;
-
-        /// <summary>
-        /// Give the row template the skirmish roster's columns: a team dropdown
-        /// and a difficulty dropdown, cloned off the authored personality
-        /// dropdown so they are the same widget, in the columns (and with the
-        /// widths) the chip and the cycle buttons held. Once, on the template,
-        /// so every row is the same clone.
-        /// </summary>
-        private void ConvertRowTemplate()
-        {
-            if (_rowTemplateConverted) return;
-            _rowTemplateConverted = true;
-            var t = SlotRowTemplate.transform;
-            var strat = t.Find("StrategyDropdown");
-            if (strat == null) return;   // an older template: it keeps its own widgets
-
-            void Replace(string oldName, string newName)
-            {
-                var old = t.Find(oldName);
-                if (old == null) return;
-                var clone = Instantiate(strat.gameObject, t, false);
-                clone.name = newName;
-                clone.transform.SetSiblingIndex(old.GetSiblingIndex());
-                if (old.TryGetComponent(out LayoutElement from) && clone.TryGetComponent(out LayoutElement to))
-                {
-                    to.minWidth = from.minWidth;
-                    to.preferredWidth = from.preferredWidth;
-                    to.flexibleWidth = from.flexibleWidth;
-                }
-                DestroyImmediate(old.gameObject);
-            }
-            Replace("TeamChip", "TeamDropdown");
-            Replace("DifficultyButton", "DifficultyDropdown");
-            var ai = t.Find("AiButton");
-            if (ai != null) DestroyImmediate(ai.gameObject);
-        }
-
-        private void RebuildSlots(bool isHost)
-        {
-            if (SlotsContent == null || SlotRowTemplate == null) return;
-            ConvertRowTemplate();
-            _renderedSignature = LobbySignature(isHost);
-
-            // The template is a stencil, never a row: left active in the scene
-            // it rendered as a permanent extra player line. Same fix as the
-            // skirmish roster.
-            if (SlotRowTemplate.activeSelf) SlotRowTemplate.SetActive(false);
-
-            for (int i = SlotsContent.childCount - 1; i >= 0; i--)
-            {
-                var child = SlotsContent.GetChild(i).gameObject;
-                if (child != SlotRowTemplate) Destroy(child);
-            }
-
-            _slotRowRoots.Clear();
-            _slotRowKinds.Clear();
-
-            // Does this template size its own columns?
-            //
-            // MainMenu's template does not: it force-expands its children, so
-            // every widget grows to share the row and its authored width is
-            // ignored — which is the whole reason LobbyRowLayout exists.
-            // MultiplayerMenu.unity's template is derived from the skirmish
-            // roster, which went through that pass: force-expand is off and
-            // every column carries its own LayoutElement. Pinning columns over
-            // the top of THAT only fights the authored design and silently
-            // restyles the row (a 172-wide team chip becomes 112, a 330-wide
-            // button becomes 180). Detect it and leave the row alone.
-            _rowSelfSizing = SlotRowTemplate.TryGetComponent(out HorizontalLayoutGroup rowGroup)
-                             && !rowGroup.childForceExpandWidth;
-
-            int active = LobbyConfig.ActiveSlotCount;
-            int cap = MaxPlayers();
-
-            // The HOST sees the full eight-rung ladder, so the lobby's size is
-            // something you read off the roster and change in place. A CLIENT
-            // sees only the slots that exist: it has no add affordance, so
-            // empty rungs below the lobby would just be four rows of nothing
-            // it can act on.
-            int rows = isHost ? TotalSlotRows : active;
-            for (int i = 0; i < rows; i++)
-            {
-                SlotRowKind kind =
-                    i < active ? SlotRowKind.Occupied
-                    : i == active && active < cap ? SlotRowKind.AddHere
-                    : SlotRowKind.Empty;
-                BuildSlotRow(i, isHost, kind);
-            }
-
-            if (_selectedSlot >= LobbyConfig.ActiveSlotCount) _selectedSlot = -1;
-            ApplySlotRowSelection();
-            MapPreview?.RefreshStartMarkers();
-        }
-
-        /// <summary>What a lobby roster row is showing. Mirrors
-        /// SkirmishPanel.RowKind — the two rosters are the same ladder.</summary>
-        private enum SlotRowKind
-        {
-            /// <summary>A slot that exists: human, AI, or open and waiting.</summary>
-            Occupied,
-            /// <summary>Top-most rung past the lobby — carries "ADD PLAYER".</summary>
-            AddHere,
-            /// <summary>Past the add rung, or past what the map can seat.</summary>
-            Empty
-        }
-
-        /// <summary>Always eight rungs, matching the engine's faction range
-        /// (Blue..White) and LobbyConfig.Slots.</summary>
-        private const int TotalSlotRows = 8;
-
-        private readonly List<SlotRowKind> _slotRowKinds = new List<SlotRowKind>();
-
-        /// <summary>
-        /// Draw a row that holds no slot: either the add rung or dead space
-        /// past it. Same visual language as the skirmish roster's empty rows —
-        /// a barely-there colour strip, every per-slot widget switched off, and
-        /// the name column carrying the whole message.
-        /// </summary>
-        private void BuildLadderRung(Transform t, bool addHere)
-        {
-            // A coloured swatch on a slot with nobody in it reads as occupied.
-            var strip = t.Find("ColorStrip");
-            if (strip != null)
-            {
-                if (strip.TryGetComponent(out Image stripImg))
-                {
-                    stripImg.color = new Color(1f, 1f, 1f, 0.07f);
-                    stripImg.raycastTarget = false;
-                }
-                if (strip.TryGetComponent(out Button stripBtn)) stripBtn.interactable = false;
-            }
-
-            foreach (var node in new[] { "TeamChip", "TeamDropdown", "HostBadge", "AiButton",
-                                         "DifficultyButton", "DifficultyDropdown", "StrategyDropdown",
-                                         StartCultureOption.RowDropdownName, "RemoveButton" })
-                t.Find(node)?.gameObject.SetActive(false);
-
-            var name = t.Find("NameLabel")?.GetComponent<TMP_Text>();
-            if (name == null) return;
-
-            name.gameObject.SetActive(true);
-            if (addHere)
-            {
-                name.color = Color.white;
-                name.text = Loc.T("+ ADD PLAYER");
-            }
-            else
-            {
-                name.color = new Color(1f, 1f, 1f, 0.22f);
-                // Past the add rung but still seatable reads "EMPTY"; past what
-                // the map can seat is not a slot at all, so it gets a dash.
-                name.text = _slotRowRoots.Count <= MaxPlayers() ? Loc.T("EMPTY") : "—";
-            }
-        }
-
-        private void BuildSlotRow(int index, bool isHost, SlotRowKind kind)
-        {
-            var slot = _networkSlots[index];
-            int idx = index;
-            bool occupied = kind == SlotRowKind.Occupied;
-
-            var row = Instantiate(SlotRowTemplate, SlotsContent);
-            row.SetActive(true);
-            var t = row.transform;
-            if (!_rowSelfSizing) LobbyRowLayout.PrepareRow(row);
-
-            // Host selects a slot here, then clicks a start position on the map
-            // preview to place that player. docs/Design/Lobby_Setup.md
-            _slotRowRoots.Add(row);
-            _slotRowKinds.Add(kind);
-            if (isHost && row.TryGetComponent(out Image rowImg))
-            {
-                if (_slotRowRoots.Count == 1) _slotRowBaseColor = rowImg.color;
-                rowImg.raycastTarget = true;
-                var rowBtn = row.GetComponent<Button>() ?? row.AddComponent<Button>();
-                rowBtn.transition = Selectable.Transition.None;
-                rowBtn.targetGraphic = rowImg;
-
-                if (occupied)
-                    rowBtn.onClick.AddListener(() =>
-                    {
-                        _selectedSlot = _selectedSlot == idx ? -1 : idx;
-                        ApplySlotRowSelection();
-                    });
-                else if (kind == SlotRowKind.AddHere)
-                    rowBtn.onClick.AddListener(AddPlayer);
-                else
-                    rowBtn.interactable = false;
-            }
-
-            // A rung past the end of the lobby carries no slot data — no
-            // colour, no team, no name, nothing to configure. Everything below
-            // reads _networkSlots[index] and LobbyConfig.Slots[index] for a
-            // slot that does not exist yet, so the ladder rungs are drawn here
-            // and the row is finished.
-            if (!occupied)
-            {
-                BuildLadderRung(t, kind == SlotRowKind.AddHere);
-                return;
-            }
-
-            // Banner-colour strip — host picks any slot's colour; a client only its own
-            // (cycles locally + sends TWB_COLOR to the host).
-            var strip = t.Find("ColorStrip");
-            if (strip != null)
-            {
-                Image stripImg = null;
-                strip.TryGetComponent(out stripImg);
-                if (stripImg != null)
-                {
-                    stripImg.color = LobbyConfig.Slots[index].GetFactionColor();
-                    // Builder-made swatches have raycastTarget off; the Button
-                    // needs a raycastable graphic.
-                    stripImg.raycastTarget = true;
-                }
-                if (strip.TryGetComponent(out Button stripBtn))
-                {
-                    bool canChange = isHost || index == _mySlotIndex;
-                    stripBtn.interactable = canChange;
-                    if (canChange)
-                        stripBtn.onClick.AddListener(() =>
-                        {
-                            // Same 12-swatch picker as the skirmish lobby.
-                            // docs/Design/Lobby_Setup.md
-                            ColorPickerPopup.Open(
-                                this,
-                                strip as RectTransform,
-                                LobbyConfig.Slots[idx].ColorIndex,
-                                c => IsColorInUse(c, idx),
-                                chosen =>
-                                {
-                                    if (_isHost) LobbyConfig.Slots[idx].ColorIndex = chosen;
-                                    else SendColorSet(idx, chosen);
-                                    if (stripImg != null)
-                                        stripImg.color = LobbyConfig.Slots[idx].GetFactionColor();
-                                });
-                        });
-                }
-            }
-
-            // The same columns as the skirmish roster: team, name, personality,
-            // difficulty. Everyone sees every value; only the host may change
-            // them (a client's dropdowns are shown read-only, and their edits
-            // would be overwritten by the next TWB_LOBBY anyway).
-            var team = t.Find("TeamDropdown")?.GetComponent<TMP_Dropdown>();
-            if (team != null)
-            {
-                team.gameObject.SetActive(true);
-                team.interactable = isHost;
-                SetOptions(team, LobbyOptions.TeamNames);
-                team.SetValueWithoutNotify(Mathf.Clamp(LobbyConfig.Slots[idx].TeamIndex, 0, Alliances.MaxTeams));
-                if (isHost)
-                    team.onValueChanged.AddListener(v =>
-                    {
-                        LobbyConfig.Slots[idx].TeamIndex = (byte)v;
-                        SyncLobbyState();
-                    });
-            }
-
-            var badge = t.Find("HostBadge");
-            var name = t.Find("NameLabel")?.GetComponent<TMP_Text>();
-            var stratDd = t.Find("StrategyDropdown")?.GetComponent<TMP_Dropdown>();
-            var diffDd = t.Find("DifficultyDropdown")?.GetComponent<TMP_Dropdown>();
-
-            if (badge != null) badge.gameObject.SetActive(index == 0 && slot.Type == SlotType.Human);
-
-            if (name != null)
-            {
-                name.gameObject.SetActive(true);
-                name.alignment = TextAlignmentOptions.MidlineLeft;
-                switch (slot.Type)
-                {
-                    case SlotType.Human:
-                        string label = string.IsNullOrEmpty(slot.PlayerName) ? Loc.T("Player") : slot.PlayerName;
-                        if (index == _mySlotIndex && !_isHost) label += Loc.T("  (YOU)");
-                        name.text = label.ToUpperInvariant();
-                        name.color = Color.white;
-                        break;
-                    case SlotType.AI:
-                        name.text = string.Format(Loc.T("AI ({0})"), Loc.T(DifficultyNames[(int)slot.AIDifficulty]));
-                        name.color = Color.white;
-                        break;
-                    default:
-                        name.text = isHost ? Loc.T("waiting for player…") : Loc.T("OPEN");
-                        name.color = TextDim;
-                        break;
-                }
-            }
-
-            bool aiSlot = slot.Type == SlotType.AI;
-            if (stratDd != null)
-            {
-                stratDd.gameObject.SetActive(aiSlot);
-                if (aiSlot)
-                {
-                    // It lives on LobbyConfig.Slots rather than _networkSlots
-                    // because that is the copy the AI bootstrap reads.
-                    stratDd.interactable = isHost;
-                    SetOptions(stratDd, LobbyOptions.StrategyNames);
-                    stratDd.SetValueWithoutNotify((int)LobbyConfig.Slots[idx].AIStrategy);
-                    if (isHost)
-                        stratDd.onValueChanged.AddListener(v =>
-                        {
-                            LobbyConfig.Slots[idx].AIStrategy = (LobbyAIStrategy)v;
-                            SyncLobbyState();
-                        });
-                }
-            }
-            // Difficulty, and on the host's rows the seat itself: the last entry
-            // opens the seat for a player, any other runs an AI at that level.
-            bool seatRow = aiSlot || (isHost && slot.Type == SlotType.Empty && index != 0);
-            if (diffDd != null)
-            {
-                diffDd.gameObject.SetActive(seatRow);
-                if (seatRow)
-                {
-                    diffDd.interactable = isHost;
-                    var options = new List<string>(LobbyOptions.DifficultyOptions);
-                    if (isHost) options.Add(OpenSeatOption);
-                    SetOptions(diffDd, options.ToArray());
-                    diffDd.SetValueWithoutNotify(aiSlot
-                        ? LobbyOptions.OptionOf(slot.AIDifficulty) : options.Count - 1);
-                    if (isHost)
-                        diffDd.onValueChanged.AddListener(v =>
-                        {
-                            if (v >= LobbyOptions.DifficultyOptions.Length) slot.Type = SlotType.Empty;
-                            else
-                            {
-                                slot.Type = SlotType.AI;
-                                slot.AIDifficulty = LobbyOptions.LevelOf(v);
-                            }
-                            // The next refresh redraws the row, once this
-                            // dropdown has finished closing.
-                            SyncLobbyState();
-                        });
-                }
-            }
-
-            // START WITH CULTURE: the host picks for every slot, a client for
-            // its own (TWB_CULT); everyone sees every pick.
-            var cultureDd = StartCultureOption.RowDropdown(t, diffDd != null ? diffDd : stratDd);
-            if (cultureDd != null)
-            {
-                bool show = _startWithCulture && slot.Type != SlotType.Empty;
-                cultureDd.gameObject.SetActive(show);
-                if (show)
-                {
-                    bool mine = isHost || index == _mySlotIndex;
-                    cultureDd.interactable = mine;
-                    StartCultureOption.Fill(cultureDd, LobbyConfig.Slots[idx].StartCulture, c =>
-                    {
-                        if (_isHost) { LobbyConfig.Slots[idx].StartCulture = c; SyncLobbyState(); }
-                        else SendCultureSet(idx, c);
-                    });
-                }
-            }
-
-            // Shrink handle. Only the bottom rung carries it, and only when
-            // that rung is the host's to close — see RemoveLastSlot for why
-            // this is not an X on every row like the skirmish roster.
-            // MultiplayerPanelLayout adds the button to the scene template; the
-            // lookup stays null-safe so the roster still works without it.
-            var remove = t.Find("RemoveButton");
-            if (remove != null)
-            {
-                bool isBottomRung = isHost && index == LobbyConfig.ActiveSlotCount - 1
-                                    && CanRemoveSlot();
-                remove.gameObject.SetActive(isBottomRung);
-                if (isBottomRung && remove.TryGetComponent(out Button removeBtn))
-                {
-                    removeBtn.onClick.RemoveAllListeners();
-                    removeBtn.onClick.AddListener(RemoveLastSlot);
-                }
-            }
-
-            // ── Columns ────────────────────────────────────────────────
-            // Only for a template that does NOT size itself. MainMenu's row
-            // force-expands its children, so authored widths are ignored and
-            // the columns stagger; pinning order and width is the fix. A
-            // self-sizing template already has all of this and is left alone —
-            // see _rowSelfSizing in RebuildSlots. HOST stays in the order
-            // either way: it is a real distinction in a networked lobby.
-            if (_rowSelfSizing) return;
-
-            float scale = LobbyRowLayout.RowScale(row);
-            int order = 0;
-            LobbyRowLayout.Column(strip, LobbyRowLayout.ColColor, scale, ref order);
-            LobbyRowLayout.Column(name != null ? name.transform : null,
-                                  LobbyRowLayout.ColName, scale, ref order, flexible: 1f);
-            LobbyRowLayout.Column(team != null ? team.transform : null, LobbyRowLayout.ColTeam, scale, ref order);
-            LobbyRowLayout.Column(stratDd != null ? stratDd.transform : null,
-                                  LobbyRowLayout.ColStrat, scale, ref order);
-            LobbyRowLayout.Column(diffDd != null ? diffDd.transform : null,
-                                  LobbyRowLayout.ColDiff, scale, ref order);
-            LobbyRowLayout.Column(badge, LobbyRowLayout.ColBadge, scale, ref order);
-            LobbyRowLayout.Column(remove, LobbyRowLayout.ColRemove, scale, ref order);
-        }
-
-        /// <summary>Set per rebuild from the row template — see RebuildSlots.</summary>
-        private bool _rowSelfSizing;
-
-        /// <summary>Fill a dropdown, translating at the render chokepoint —
-        /// callers pass the English source so the authored option list and the
-        /// localisation table stay in step.</summary>
-        private static void SetOptions(TMP_Dropdown dd, string[] names)
-        {
-            if (dd == null) return;
-            dd.ClearOptions();
-            var opts = new List<string>(names.Length);
-            foreach (var n in names) opts.Add(Loc.T(n));
-            dd.AddOptions(opts);
-        }
-
-        private static void SetButtonLabel(Button btn, string text)
-        {
-            // Render chokepoint: callers pass the English source ("AI",
-            // "OPEN", DifficultyNames entries) and it is translated here.
-            var t = btn.GetComponentInChildren<TMP_Text>(true);
-            if (t != null) t.text = Loc.T(text);
-        }
-
-        private void RebuildGames()
-        {
-            if (GamesContent == null || GameRowTemplate == null) return;
-            if (GameRowTemplate.activeSelf) GameRowTemplate.SetActive(false);
-
-            for (int i = GamesContent.childCount - 1; i >= 0; i--)
-            {
-                var child = GamesContent.GetChild(i).gameObject;
-                if (child != GameRowTemplate) Destroy(child);
-            }
-
-            if (_discoveredGames.Count == 0)
-            {
-                var row = Instantiate(GameRowTemplate, GamesContent);
-                row.SetActive(true);
-                // After ~10 quiet seconds the search has failed, not lagged —
-                // say so, and point at the two causes that account for nearly
-                // every LAN discovery failure plus the fallback that bypasses
-                // discovery entirely.
-                bool quiet = Time.realtimeSinceStartup - _browseEnteredAt > DISCOVERY_TIMEOUT * 2f;
-                SetRowColumns(row,
-                    quiet
-                        ? Loc.T("No host heard yet — check both PCs share a network and the firewall allows the game, or join by IP below.")
-                        : Loc.T("Searching for games…"),
-                    "", "", dim: true);
-                var joinT = row.transform.Find("JoinButton");
-                if (joinT != null) joinT.gameObject.SetActive(false);
-                GateConnect();
-                return;
-            }
-
-            foreach (var game in _discoveredGames)
-            {
-                var g = game;
-                var row = Instantiate(GameRowTemplate, GamesContent);
-                row.SetActive(true);
-                SetRowColumns(row, g.HostName.ToUpperInvariant(), MapNameOf(g), SlotsOf(g),
-                              dim: !g.HasRoom);
-
-                // The per-row JOIN is retired: picking a game and acting on it
-                // are two different decisions, and one CONNECT in the footer
-                // says which host you are about to reach instead of hiding the
-                // action in whichever row the pointer happened to be over.
-                var joinBtn = row.transform.Find("JoinButton");
-                if (joinBtn != null) joinBtn.gameObject.SetActive(false);
-
-                // Whole row selects. It already carries a background Image, so
-                // there is a raycast target to click and something to tint.
-                if (row.TryGetComponent(out Image rowImg))
-                {
-                    if (!_gameRowBaseCaptured)
-                    {
-                        _gameRowBaseColor = rowImg.color;
-                        _gameRowBaseCaptured = true;
-                    }
-                    rowImg.raycastTarget = true;
-                    rowImg.color = ReferenceEquals(g, _selectedGame)
-                        ? new Color(0.16f, 0.24f, 0.30f, 1f)
-                        : _gameRowBaseColor;
-
-                    var rowBtn = row.GetComponent<Button>() ?? row.AddComponent<Button>();
-                    rowBtn.transition = Selectable.Transition.None;
-                    rowBtn.targetGraphic = rowImg;
-                    rowBtn.onClick.AddListener(() =>
-                    {
-                        _selectedGame = ReferenceEquals(g, _selectedGame) ? null : g;
-                        RebuildGames();
-                    });
-                }
-            }
-
-            GateConnect();
-        }
-
-        /// <summary>Map as the player knows it, resolved from the scene name
-        /// the host advertised. An unknown scene (a map this build does not
-        /// have) shows the raw name rather than an empty column — that is a
-        /// useful thing to see before trying to join it.</summary>
-        private static string MapNameOf(DiscoveredGame g)
-        {
-            if (string.IsNullOrEmpty(g.MapScene)) return "";
-            int i = MapRegistry.IndexOf(g.MapScene);
-            return i >= 0 ? MapPreviewWidget.DisplayName(i).ToUpperInvariant()
-                          : g.MapScene.ToUpperInvariant();
-        }
-
-        /// <summary>Occupancy as "used/total" — 4/4 reads as full at a glance,
-        /// which is the whole point of showing it.</summary>
-        private static string SlotsOf(DiscoveredGame g) =>
-            g.SlotsTotal <= 0 ? "" : $"{g.SlotsUsed}/{g.SlotsTotal}";
-
-        /// <summary>
-        /// Fill a browse row's three columns. The template ships with one
-        /// label; MapLabel and SlotsLabel are added beside it in the scene, so
-        /// this stays null-safe and a row without them still shows the host.
-        /// </summary>
-        private static void SetRowColumns(GameObject row, string host, string map,
-                                          string slots, bool dim)
-        {
-            var t = row.transform;
-            Set(t.Find("GameLabel"), host);
-            Set(t.Find("MapLabel"), map);
-            Set(t.Find("SlotsLabel"), slots);
-
-            void Set(Transform node, string text)
-            {
-                var lbl = node != null ? node.GetComponent<TMP_Text>() : null;
-                if (lbl == null) return;
-                lbl.text = text;
-                lbl.color = dim ? TextDim : Color.white;
-            }
-        }
-
-        /// <summary>
-        /// CONNECT is live only with a real game picked. Re-run on every list
-        /// refresh, not just on selection: a host that stops advertising is
-        /// dropped by the DISCOVERY_TIMEOUT sweep, and connecting to a lobby
-        /// that has already gone would just sit on "no response from host".
-        /// </summary>
-        private void GateConnect()
-        {
-            if (_selectedGame != null && !_discoveredGames.Contains(_selectedGame))
-                _selectedGame = null;
-
-            if (_state != LobbyState.BrowseGames || StartButton == null) return;
-
-            // HIDDEN, not greyed. There is nothing to explain here — with no
-            // game picked the button has no meaning at all, and a permanently
-            // dead control in the corner just invites clicking.
-            bool suitable = _selectedGame != null && _selectedGame.HasRoom;
-            StartButton.gameObject.SetActive(suitable);
-            StartButton.interactable = suitable;
         }
 
         private void JoinDirect()
         {
+            _error = null;
             // Be forgiving: empty and "localhost" mean this machine (the
             // common two-instances-on-one-PC test), and anything that is not
             // a dotted address gets a DNS lookup before we reject it.
@@ -2250,7 +1232,7 @@ namespace TheWaningBorder.UI.Menus.Panels
             // (the markers exist once the preview has shown that map, and
             // RefreshMap redraws them when the map itself changed).
             _startsMapIndex = _selectedMapIndex;
-            MapPreview?.RefreshStartMarkers();
+            _map.Preview.RefreshStartMarkers();
         }
 
         private int FindEmptySlot()

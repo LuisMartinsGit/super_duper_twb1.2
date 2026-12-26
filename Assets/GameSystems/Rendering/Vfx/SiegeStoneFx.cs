@@ -117,6 +117,39 @@ namespace TheWaningBorder.Rendering
             Object.Destroy(source);
         }
 
+        /// <summary>Metres across: the ball of the cannon on a wall.</summary>
+        private const float BallSize = 0.42f;
+
+        /// <summary>The ball of the cannon on a wall (docs/Design/Age_1_Alanthor.md
+        /// § Ballista and Cannon emplacements): the stone's smoke trail behind a
+        /// dark iron ball that still glows from the charge. Inactive, like the stone
+        /// it is made from; null without one.</summary>
+        public static GameObject Ball(GameObject stone)
+        {
+            if (stone == null) return null;
+            var ball = Object.Instantiate(stone);
+            ball.name = "CannonBallTemplate";
+            ball.SetActive(false);
+            Object.DontDestroyOnLoad(ball);
+            var rock = ball.transform.Find("Rock");
+            if (rock == null) return ball;
+            var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            rock.GetComponent<MeshFilter>().sharedMesh = sphere.GetComponent<MeshFilter>().sharedMesh;
+            Object.Destroy(sphere);
+            var iron = new Material(ProceduralPrimitive.LitShader) { name = "Cannon Ball", color = new Color(0.08f, 0.09f, 0.10f) };
+            if (iron.HasProperty("_BaseColor")) iron.SetColor("_BaseColor", new Color(0.08f, 0.09f, 0.10f));
+            if (iron.HasProperty("_Metallic")) iron.SetFloat("_Metallic", 0.6f);
+            if (iron.HasProperty("_Smoothness")) iron.SetFloat("_Smoothness", 0.5f);
+            if (iron.HasProperty("_EmissionColor"))
+            {
+                iron.EnableKeyword("_EMISSION");
+                iron.SetColor("_EmissionColor", new Color(0.10f, 0.42f, 0.50f));
+            }
+            rock.GetComponent<MeshRenderer>().sharedMaterial = iron;
+            rock.localScale = Vector3.one * BallSize;
+            return ball;
+        }
+
         /// <summary>A recycled stone leaves the engine: rock shown, trail restarted clean.</summary>
         public static void Launch(GameObject stone)
         {

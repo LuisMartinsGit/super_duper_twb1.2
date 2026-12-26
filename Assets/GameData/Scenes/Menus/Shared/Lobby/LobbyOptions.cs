@@ -54,6 +54,15 @@ namespace TheWaningBorder.UI.Menus.Panels
         public static readonly string[] StrategyNames =
             { "RANDOM", "ECONOMIST", "BALANCED", "TECHNOLOGIST", "AGGRESSOR", "TURTLE", "DEFENDER" };
 
+        /// <summary>A table of names as the lists show it: translated, and not in capitals.</summary>
+        public static string[] Shown(string[] names)
+        {
+            var shown = new string[names.Length];
+            for (int i = 0; i < names.Length; i++)
+                shown[i] = MenuStage.Sentence(TheWaningBorder.Core.Localization.Loc.T(names[i]));
+            return shown;
+        }
+
         /// <summary>Culture each age entry starts every faction in, BEFORE the
         /// ship gate. Index-parallel with <see cref="AgeBaseNames"/>.</summary>
         private static readonly byte[] AgeCultures =

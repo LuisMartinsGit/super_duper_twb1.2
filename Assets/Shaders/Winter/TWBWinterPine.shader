@@ -180,6 +180,9 @@ Shader "TWB/Winter/Pine"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                // At the edge of a far, tiny card MSAA reads the paint beyond the card itself, outside 0..1: colours far
+                // too bright or below black, which bloom spreads.
+                i.paint = saturate(i.paint);
                 half4 leaf = Leaf(i);
                 half rnd = i.tree.x, light = i.paint.r, tone = i.paint.b;
                 bool needles = i.paint.a > 0.75h, snow = i.paint.a < 0.25h;

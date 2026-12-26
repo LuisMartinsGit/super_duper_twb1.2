@@ -54,9 +54,6 @@ namespace TheWaningBorder.Input
         /// <summary>Opens the religion quick menu.</summary>
         public KeyCode religionMenu;
 
-        /// <summary>Opens the full-screen religion tree.</summary>
-        public KeyCode religionTree;
-
         /// <summary>Pans the camera.</summary>
         public KeyCode panUp;
         public KeyCode panDown;

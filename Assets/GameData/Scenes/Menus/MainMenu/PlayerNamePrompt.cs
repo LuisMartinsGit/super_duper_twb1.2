@@ -4,6 +4,7 @@
 using TheWaningBorder.Bootstrap;
 using TheWaningBorder.Core.Config;
 using TheWaningBorder.Core.Localization;
+using TheWaningBorder.UI.Skin;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -15,11 +16,8 @@ namespace TheWaningBorder.UI.Menus
     /// Asks for the player's name once, the first time the game runs on this
     /// machine, and writes it to <see cref="PlayerProfile"/>.
     ///
-    /// Built at RUNTIME on its own overlay canvas, for the same reason
-    /// ColorPickerPopup is: the menu scene is authored and a widget added to a
-    /// builder would never appear in the running game. Its own canvas rather
-    /// than the menu's, so it does not depend on that scene's hierarchy and
-    /// draws over everything regardless of what is on screen.
+    /// On its own canvas rather than the menu's: it does not depend on that
+    /// screen, and lies over everything whatever is on it.
     ///
     /// Shown until the player has answered (PlayerProfile.NameConfirmed),
     /// which is persisted — so closing the game on the prompt asks again next
@@ -72,10 +70,7 @@ namespace TheWaningBorder.UI.Menus
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = SortOrder;
 
-            var scaler = rootGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(3840f, 2160f);
-            scaler.matchWidthOrHeight = 1f;   // match HEIGHT, like the menu canvas
+            MenuStage.Scale(rootGo.GetComponent<CanvasScaler>());
 
             var prompt = rootGo.GetComponent<PlayerNamePrompt>();
             prompt.Build((RectTransform)rootGo.transform);
@@ -83,33 +78,24 @@ namespace TheWaningBorder.UI.Menus
 
         private void Build(RectTransform canvasRt)
         {
-            // Full-screen dim that also swallows clicks aimed at the menu.
-            var dim = Rect("Dim", canvasRt, Vector2.zero, Vector2.one);
-            var dimImg = dim.gameObject.AddComponent<Image>();
-            dimImg.color = new Color(0f, 0f, 0f, 0.72f);
+            // Darkness that also swallows what is meant for the menu behind it.
+            var night = Kit.Fill(canvasRt, "Night").gameObject.AddComponent<Image>();
+            night.gameObject.AddComponent<SkinTint>().Set(Ink.Field, 0.80f);
 
-            var card = Rect("Card", dim, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
-            card.sizeDelta = new Vector2(1200f, 520f);
-            var cardImg = card.gameObject.AddComponent<Image>();
-            cardImg.color = new Color(0f, 0.231f, 0.294f, 1f);   // the lobby plate teal
-
-            var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(56, 56, 48, 48);
-            v.spacing = 28f;
-            v.childAlignment = TextAnchor.UpperCenter;
-            v.childControlWidth = v.childForceExpandWidth = true;
-            v.childControlHeight = true;
-            v.childForceExpandHeight = false;
-
-            Label(card, Loc.T("WHAT SHOULD WE CALL YOU?"), 52f, FontStyles.Bold, 90f);
-            Label(card, Loc.T("Other players see this name in multiplayer. " +
-                              "You can change it any time in Settings."),
-                  30f, FontStyles.Normal, 80f).color = new Color(1f, 1f, 1f, 0.7f);
-
-            _field = Field(card, PlayerProfile.ChosenName);
-
-            var confirm = TextButton(card, Loc.T("CONTINUE"));
-            confirm.onClick.AddListener(Confirm);
+            const float w = 600f, h = 330f;
+            var middle = Kit.Rect(canvasRt, "Middle");
+            middle.anchorMin = middle.anchorMax = middle.pivot = new Vector2(0.5f, 0.5f);
+            middle.sizeDelta = new Vector2(w, h) * Kit.U;
+            Kit.Window(middle);
+            Kit.Text(middle, "Title", w * 0.5f, h - 58f, MenuStage.Sentence(Loc.T("WHAT SHOULD WE CALL YOU?")), 27f, Ink.Accent,
+                Face.Title, Side.Centre, w - 60f).Shrink();
+            var why = Kit.Paragraph(middle, "Why", 60f, h - 92f, w - 120f, 52f,
+                Loc.T("Other players see this name in multiplayer. " +
+                      "You can change it any time in Settings."), 16f, Ink.Dim);
+            why.alignment = TextAlignmentOptions.Top;
+            _field = Kit.Input(middle, "NameField", 110f, 118f, w - 220f, 46f, PlayerProfile.ChosenName, 24, 20f);
+            _field.ActivateInputField();
+            Kit.Word(middle, "Confirm", MenuStage.Sentence(Loc.T("CONTINUE")), w * 0.5f - 120f, 40f, 240f, 52f, Confirm, "main", 20f);
         }
 
         private void Update()
@@ -132,91 +118,6 @@ namespace TheWaningBorder.UI.Menus
             Debug.Log($"[PlayerNamePrompt] Player name set to '{PlayerProfile.PlayerName}' " +
                       $"and saved to {PlayerProfile.Path}");
             Destroy(gameObject);
-        }
-
-        // ── Construction helpers ────────────────────────────────────────
-
-        private static RectTransform Rect(string name, RectTransform parent,
-                                          Vector2 aMin, Vector2 aMax)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            rt.anchorMin = aMin;
-            rt.anchorMax = aMax;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-            return rt;
-        }
-
-        private static TMP_Text Label(RectTransform parent, string text, float size,
-                                      FontStyles style, float height)
-        {
-            var go = new GameObject("Label", typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            var t = go.AddComponent<TextMeshProUGUI>();
-            t.text = text;
-            t.fontSize = size;
-            t.fontStyle = style;
-            t.alignment = TextAlignmentOptions.Center;
-            t.color = Color.white;
-            t.raycastTarget = false;
-            var le = go.AddComponent<LayoutElement>();
-            le.minHeight = le.preferredHeight = height;
-            return t;
-        }
-
-        private static TMP_InputField Field(RectTransform parent, string initial)
-        {
-            var go = new GameObject("NameField", typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            go.GetComponent<Image>().color = new Color(0.055f, 0.09f, 0.118f, 1f);
-            var le = go.AddComponent<LayoutElement>();
-            le.minHeight = le.preferredHeight = 96f;
-
-            var area = Rect("Text Area", (RectTransform)go.transform, Vector2.zero, Vector2.one);
-            area.offsetMin = new Vector2(24f, 8f);
-            area.offsetMax = new Vector2(-24f, -8f);
-            area.gameObject.AddComponent<RectMask2D>();
-
-            var textGo = new GameObject("Text", typeof(RectTransform));
-            textGo.transform.SetParent(area, false);
-            var rt = (RectTransform)textGo.transform;
-            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            var text = textGo.AddComponent<TextMeshProUGUI>();
-            text.fontSize = 40f;
-            text.color = Color.white;
-            text.alignment = TextAlignmentOptions.MidlineLeft;
-
-            var input = go.AddComponent<TMP_InputField>();
-            input.textViewport = area;
-            input.textComponent = text;
-            input.characterLimit = 24;
-            input.lineType = TMP_InputField.LineType.SingleLine;
-            input.text = initial;
-            input.ActivateInputField();
-            return input;
-        }
-
-        private static Button TextButton(RectTransform parent, string label)
-        {
-            var go = new GameObject("Confirm", typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            var img = go.GetComponent<Image>();
-            img.color = new Color(0.29f, 0.235f, 0.11f, 1f);   // the START-button fill
-            var le = go.AddComponent<LayoutElement>();
-            le.minHeight = le.preferredHeight = 104f;
-
-            var t = Label((RectTransform)go.transform, label, 40f, FontStyles.Bold, 104f);
-            var trt = t.rectTransform;
-            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
-            trt.offsetMin = trt.offsetMax = Vector2.zero;
-            Destroy(t.GetComponent<LayoutElement>());
-
-            var button = go.AddComponent<Button>();
-            button.targetGraphic = img;
-            return button;
         }
     }
 }

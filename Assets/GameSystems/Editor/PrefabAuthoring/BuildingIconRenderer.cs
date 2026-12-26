@@ -5,6 +5,8 @@
 // GetBuildingIcon loads it:
 //   <buildingId>.png                       the base SO's prefab (the Age 0 form)
 //   <buildingId>_<Culture>_L<n>.png        each BuildingLevelDefSO's prefab
+//   <buildingId>_<Culture>_L1.png          the look a culture gives a building without
+//                                          levels (BuildingDefSO.culturePrefabs)
 // so a player sees the building they would actually get — their culture's
 // look at their faction's current level of the type.
 //   Waning Border > Art > Render Building Icons
@@ -41,6 +43,12 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             var log = new StringBuilder();
             int ok = 0, skipped = 0;
             var written = new List<string>();
+            var ladders = new HashSet<string>();
+            foreach (var guid in AssetDatabase.FindAssets("t:BuildingLevelDefSO"))
+            {
+                var l = AssetDatabase.LoadAssetAtPath<TheWaningBorder.Data.BuildingLevelDefSO>(AssetDatabase.GUIDToAssetPath(guid));
+                if (l != null) ladders.Add($"{l.buildingId}_{l.culture}");
+            }
 
             foreach (var guid in AssetDatabase.FindAssets("t:BuildingDefSO"))
             {
@@ -50,6 +58,13 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 // A wall piece's base icon is its stone look (RenderWallPieces).
                 if (paintedOnly && System.Array.Exists(WallIds, w => w.id == so.id)) continue;
                 if (Render(so.prefab, so.id, log)) { ok++; written.Add(so.id); }
+                if (so.culturePrefabs == null) continue;
+                foreach (var look in so.culturePrefabs)
+                {
+                    if (look.prefab == null || ladders.Contains($"{so.id}_{look.culture}")) continue;
+                    string name = $"{so.id}_{look.culture}_L1";
+                    if (Render(look.prefab, name, log)) { ok++; written.Add(name); }
+                }
             }
             foreach (var guid in AssetDatabase.FindAssets("t:BuildingLevelDefSO"))
             {
@@ -69,16 +84,20 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             }
 
             RenderWallPieces(log, written, ref ok);
+            // The machines on a wall's emplacements.
+            foreach (var machine in PaintedBuildingPass.DrawMachines(log)) { ok++; written.Add(machine); }
 
             AssetDatabase.Refresh();
             foreach (var name in written)
             {
-                var imp = AssetImporter.GetAtPath($"{OutDir}/{name}.png") as TextureImporter;
+                var imp = AssetImporter.GetAtPath(name.StartsWith("Assets/") ? name : $"{OutDir}/{name}.png") as TextureImporter;
                 if (imp == null) continue;
                 bool dirty = false;
                 if (imp.textureType != TextureImporterType.Default) { imp.textureType = TextureImporterType.Default; dirty = true; }
                 if (!imp.alphaIsTransparency) { imp.alphaIsTransparency = true; dirty = true; }
-                if (imp.mipmapEnabled) { imp.mipmapEnabled = false; dirty = true; }
+                // The interface draws these at a fifth of their size: without mip
+                // levels the fine detail of a painted building breaks into specks.
+                if (!imp.mipmapEnabled) { imp.mipmapEnabled = true; dirty = true; }
                 if (imp.maxTextureSize != Size) { imp.maxTextureSize = Size; dirty = true; }
                 if (imp.textureCompression != TextureImporterCompression.Uncompressed) { imp.textureCompression = TextureImporterCompression.Uncompressed; dirty = true; }
                 if (dirty) imp.SaveAndReimport();

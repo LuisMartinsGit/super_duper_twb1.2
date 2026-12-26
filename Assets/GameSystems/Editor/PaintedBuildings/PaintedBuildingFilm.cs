@@ -3,7 +3,7 @@
 // Art_Direction.md § 6.8), to check how they stand, go up, break and fall. Works
 // the way LedgerFilm does, from play mode:
 //
-//   Launch  a match on the film's map: fog and curse off, one idle AI far away.
+//   Launch  a match on the film's map: fog and curse off (unless the film wants them), one idle AI far away.
 //   Run     plays the shot list in Temp/painted-film/film.json, saves the frames
 //           as JPG, one folder a shot, writes done.txt, and leaves play mode.
 //
@@ -16,6 +16,8 @@
 //   "0 put al3 10 20 180 Red"             any painted state, with a bare entity behind it that has nothing but health
 //   "0 site 1 12"                         actor 1 is a building site now, and its work takes 12 seconds
 //   "3 pause 1", "6 work 1 8"             its workers leave; they are back, and need 8 seconds for the rest
+//   "0 build 1 12"                        actor 1, a real building, is a site the game itself finishes in 12 seconds, with all that
+//                                         comes of it: a landmark ages its side up
 //   "3 hurt 1 0.4"                        actor 1 has that share of its health
 //   "9 fall 1", "12 remove 1"
 //   "0 own Fortress Red"                  the first building of that id that side has: it is on the map already
@@ -28,7 +30,13 @@
 //   "4 gate 2 5"                          a gate goes in there at once: an actor too
 //   "4 convert 2 5 8"                     the player has a gate put in there, and that takes 8 seconds: an actor too
 //   "0 plan Barracks 10 20 Blue"          a building that is only wished for yet
-// Actors are counted from 0 in the order they were put.
+//   "0 on Supplies GatherersHut 9 20 Blue"  a real building on the node of that kind nearest to there (Supplies, Iron, Veilstone)
+//   "4 spend 1 Iron"                      nothing is left in the node under actor 1: the next income tick takes it away
+//   "0 turn 1 30"                         actor 1, put there this moment, stands turned by so many degrees
+//   "0 grown 0.4"                         every Farm's field shows this growth (0 .. 1); "0 grown live": its own again
+// Actors are counted from 0 in the order they were put. Stone walls, the men on them and their machines: PaintedBuildingFilm.Walls.cs.
+// The wards of the Litharchs: PaintedBuildingFilm.Wards.cs.
+// Several films by one click: PaintedBuildingFilm.List.cs.
 //
 // Camera keys: t, x, z of what it looks at, metres over the ground there, yaw, pitch, distance, field of view.
 
@@ -52,9 +60,30 @@ using UnityEngine;
 
 namespace TheWaningBorder.EditorTools
 {
-    public static class PaintedBuildingFilm
+    public static partial class PaintedBuildingFilm
     {
         private const string Dir = "Temp/painted-film";
+
+        /// <summary>What the Editor holds: when it grows from shot to shot, something is not given back.</summary>
+        private static string InMemory()
+        {
+            var all = new Counters { Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf<Counters>() };
+            string own = Application.platform == RuntimePlatform.WindowsEditor && GetProcessMemoryInfo(new System.IntPtr(-1), ref all, all.Size) ? $"{(long)all.Committed >> 20} MB in all, " : "";
+            return $"{own}{UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} MB the engine's, {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() >> 20} MB the scripts', "
+                   + $"{UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() >> 20} MB of the graphics card, {Resources.FindObjectsOfTypeAll<Material>().Length} materials, "
+                   + $"{Resources.FindObjectsOfTypeAll<Mesh>().Length} meshes, {Resources.FindObjectsOfTypeAll<Texture>().Length} textures";
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct Counters
+        {
+            public uint Size, Faults;
+            public System.UIntPtr PeakSet, Set, PeakPaged, Paged, PeakUnpaged, Unpaged, Committed, PeakCommitted;
+        }
+
+        [System.Runtime.InteropServices.DllImport("psapi.dll", SetLastError = true)]
+        private static extern bool GetProcessMemoryInfo(System.IntPtr process, ref Counters counters, uint size);
+
         private const string Menu = "Waning Border/Art/Painted Buildings/Film: ";
 
 #pragma warning disable 0649   // filled by JsonUtility
@@ -62,11 +91,15 @@ namespace TheWaningBorder.EditorTools
         private class Film
         {
             public string map = "YielLymwerra";
+            /// <summary>A ScenarioType by name, instead of a match on a map.</summary>
+            public string scenario;
             /// <summary>SkirmishStartAge and Cultures, by number; the culture of each side when it is not the same for all.</summary>
             public int age, culture;
             public int[] cultures;
             public int width = 1280, height = 720, fps = 30, quality = 92;
             public bool fog;
+            /// <summary>The curse is in the match: its nodes, its ground, its waves.</summary>
+            public bool curse;
             /// <summary>Seconds, by the clock on the wall, the film may take. Then play mode is left, whatever it is doing.</summary>
             public float limit = 200f;
             /// <summary>LobbyAIDifficulty of the other side, by name.</summary>
@@ -124,6 +157,13 @@ namespace TheWaningBorder.EditorTools
             Application.logMessageReceived += OnLog;
             KeepGoing(LoadsWithin);
             TheWaningBorder.Core.Replay.ReplayRecorder.Suppressed = true;   // a film must not push out a real replay
+            if (!string.IsNullOrEmpty(film.scenario))
+            {
+                string scene = ScenarioCatalog.Prepare((ScenarioType)System.Enum.Parse(typeof(ScenarioType), film.scenario));
+                File.WriteAllText(Dir + "/launch.txt", "launching " + scene);
+                LoadingScreen.Show(scene);
+                return;
+            }
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;
@@ -139,7 +179,7 @@ namespace TheWaningBorder.EditorTools
             GameSettings.SelectedMapScene = film.map;
             GameSettings.SpawnSeed = 20261225;
             GameSettings.FogOfWarEnabled = film.fog;
-            GameSettings.BorderEnabled = false;
+            GameSettings.BorderEnabled = film.curse;
             GameSettings.IsObserver = false;
             GameSettings.LocalPlayerFaction = Faction.Blue;
             GameSettings.TutorialActive = false;
@@ -186,6 +226,7 @@ namespace TheWaningBorder.EditorTools
             EditorApplication.update -= Watch;
             _running = false;
             Time.captureFramerate = 0;
+            Time.timeScale = 1f;
             Finish($"FAILED: took too long. Scene {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}, frame {Time.frameCount}, loading screen {(LoadingScreen.IsVisible ? "up" : "gone")}, " +
                    $"compiling {EditorApplication.isCompiling}, importing {EditorApplication.isUpdating}");
             EditorApplication.isPlaying = false;
@@ -235,6 +276,7 @@ namespace TheWaningBorder.EditorTools
             }
             foreach (var left in stack) (left as System.IDisposable)?.Dispose();   // runs their finally blocks
             Time.captureFramerate = 0;
+            Time.timeScale = 1f;
             _running = false;
             Finish(how);
             EditorApplication.isPlaying = false;
@@ -279,6 +321,7 @@ namespace TheWaningBorder.EditorTools
             string dir = Path.Combine(Dir, shot.name);
             Directory.CreateDirectory(dir);
             foreach (string old in Directory.GetFiles(dir, "f_*.jpg")) File.Delete(old);
+            ForgetWalls(em);
             foreach (var a in _actors) Remove(em, a);
             _actors.Clear();
             _from = string.IsNullOrEmpty(shot.at) ? Vector3.zero : (Vector3)em.GetComponentData<LocalTransform>(Own(em, "Fortress", Side(shot.at))).Position;
@@ -293,7 +336,10 @@ namespace TheWaningBorder.EditorTools
             {
                 float t = f * step;
                 for (; shot.events != null && next < shot.events.Length && t >= F(shot.events[next].Split(' ')[0]) - 1e-4f; next++)
-                    Do(em, shot.events[next].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries));
+                {
+                    var order = shot.events[next].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+                    if (!DoWall(em, cam, order) && !DoWard(em, order)) Do(em, order);
+                }
                 foreach (var a in _actors) { a.Last = Where(em, a); Work(em, a, step); }
                 double before = Time.realtimeSinceStartupAsDouble;
                 yield return null;
@@ -314,7 +360,7 @@ namespace TheWaningBorder.EditorTools
                 File.WriteAllBytes($"{dir}/f_{f:D4}.jpg", tex.EncodeToJPG(film.quality));
                 kept++;
             }
-            _log.AppendLine($"{shot.name}: {kept} frames, {spent / Mathf.Max(1, total - 1) * 1000.0:F1} ms a frame, slowest {slowest * 1000f:F0} ms, {_errors.Count} error(s) so far");
+            _log.AppendLine($"{shot.name}: {kept} frames, {spent / Mathf.Max(1, total - 1) * 1000.0:F1} ms a frame, slowest {slowest * 1000f:F0} ms, {_errors.Count} error(s) so far; {InMemory()}");
             File.WriteAllText(Dir + "/progress.txt", _log.ToString());
         }
 
@@ -345,6 +391,11 @@ namespace TheWaningBorder.EditorTools
                     who.Painted?.Work(0f);
                     break;
                 }
+                case "build":
+                    em.AddComponentData(Who().Entity, new UnderConstruction { Progress = 0f, Total = F(a[3]) });
+                    em.AddComponent<AutoConstructTag>(Who().Entity);
+                    em.SetComponentData(Who().Entity, new Health { Value = 1, Max = em.GetComponentData<Health>(Who().Entity).Max });
+                    break;
                 case "pause": Who().Rate = 0f; break;
                 case "work": Who().Rate = (1f - Who().Done) / F(a[3]); break;
                 case "hurt": Health(em, Who(), F(a[3])); break;
@@ -391,6 +442,23 @@ namespace TheWaningBorder.EditorTools
                     em.AddComponentData(Who().Entity, new WallSegmentUpgradeState { UpgradeType = 2, FocusInstance = Cells(em, Who())[int.Parse(a[3])], Total = F(a[4]), Remaining = F(a[4]) });
                     break;
                 case "plan": _actors.Add(new Actor { Entity = PlannedBuildings.Create(em, a[2], Place(a[3], a[4]), Side(a[5]), 0f, default, 0) }); break;
+                case "on": _actors.Add(new Actor { Entity = TheWaningBorder.Entities.BuildingFactory.Create(em, a[3], em.GetComponentData<LocalTransform>(Node(em, a[2], Place(a[4], a[5]))).Position, Side(a[6])) }); break;
+                case "spend":
+                {
+                    var node = Node(em, a[3], Where(em, Who()));
+                    var left = em.GetComponentData<NodeReserve>(node);
+                    left.Remaining = 0f;
+                    em.SetComponentData(node, left);
+                    break;
+                }
+                case "turn":
+                {
+                    var stands = em.GetComponentData<LocalTransform>(Who().Entity);
+                    stands.Rotation = quaternion.RotateY(math.radians(F(a[3])));
+                    em.SetComponentData(Who().Entity, stands);
+                    break;
+                }
+                case "grown": FarmCropField.DebugGrowthOverride = a[2] == "live" ? (float?)null : F(a[2]); break;
                 case "cell": _actors.Add(new Actor { Entity = Cells(em, Who())[int.Parse(a[3])] }); break;
                 case "gate":
                 {
@@ -410,6 +478,23 @@ namespace TheWaningBorder.EditorTools
             var all = new List<Entity>();
             AlanthorWall.AppendCells(em, segment.Entity, all);
             return all;
+        }
+
+        /// <summary>The node of that kind nearest to a place.</summary>
+        private static Entity Node(EntityManager em, string kind, float3 near)
+        {
+            var tag = kind == "Iron" ? ComponentType.ReadOnly<IronMineTag>() : kind == "Veilstone" ? ComponentType.ReadOnly<VeilstoneOutcroppingTag>() : ComponentType.ReadOnly<SupplyNodeTag>();
+            using var q = em.CreateEntityQuery(tag, ComponentType.ReadOnly<LocalTransform>());
+            using var all = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            var best = Entity.Null;
+            float within = float.MaxValue;
+            foreach (var e in all)
+            {
+                float far = math.distancesq(em.GetComponentData<LocalTransform>(e).Position.xz, near.xz);
+                if (far < within) { within = far; best = e; }
+            }
+            if (best == Entity.Null) throw new System.ArgumentException("no node of " + kind + " on this map");
+            return best;
         }
 
         private static Entity Own(EntityManager em, string id, Faction side)

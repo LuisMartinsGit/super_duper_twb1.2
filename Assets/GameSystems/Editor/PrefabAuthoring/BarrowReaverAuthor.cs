@@ -163,7 +163,9 @@ namespace TheWaningBorder.EditorTools
             for (int i = -1; i <= 1; i++)
             {
                 var at = new Vector3(i * 0.24f, 1.28f + (i == 0 ? 0.12f : 0f), -0.20f);
-                At("WardStones", K + "Props/K_SM_Prop_Gravestone_02.prefab", "Spine_03", at, new Vector3(-8f, 0f, -i * 16f), 0.62f, _stone);
+                // Gravestone_02 and _03 are crosses; the plain one is broad, so it is drawn in.
+                var stone = At("WardStones", K + "Props/K_SM_Prop_Gravestone_05.prefab", "Spine_03", at, new Vector3(-8f, 0f, -i * 16f), 0.62f, _stone);
+                if (stone != null) stone.transform.localScale = new Vector3(0.4f, 0.62f, 0.35f);
                 Set("WardStones", Bar("Spine_03", at + new Vector3(i * 0.10f, 0.42f, -0.10f), new Vector3(-8f, 0f, -i * 16f + 25f), new Vector3(0.02f, 0.16f, 0.02f)));
                 Set("WardStones", Bar("Spine_03", at + new Vector3(i * 0.10f, 0.42f, 0.10f), new Vector3(-8f, 0f, -i * 16f + 25f), new Vector3(0.02f, 0.16f, 0.02f)));
             }

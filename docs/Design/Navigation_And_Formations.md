@@ -445,23 +445,30 @@ The world has **two nav layers at the same XZ**: layer 0 (ground) and
 layer 1 (rampart / deck). BFME2-gate rule: **the same footprint can be
 walkable both on top (over) and underneath/through (under)**.
 
-- **Walls**: ground layer blocked, rampart layer walkable (existing).
+- **Walls** (2026-12-26): ground layer blocked. **Only a level 3 wall has a walk**,
+  and it uses the overpass bridges' machinery (`NavDeckNodes`): every cell of it
+  is a deck cell with a node of its own over the blocked ground. Differences to
+  a bridge: the cells come and go with the wall's pieces (`WallWalkSystem`,
+  `WallWalks`); ground and walk are joined by **lifts** in hubs, towers,
+  emplacements and gates and by the rubble of a breach, extra steps in the
+  planner (`NavDeckNodes.LiftAt`), ridden in `WallLiftSystem`; and a lift takes
+  foot units of its owner's side only
+  ([Age_1_Alanthor.md § The wall-walk](Age_1_Alanthor.md)). A unit on a walk
+  keeps `NavLayerIndex.LayerRampart`, which is what combat, the AI and the panels
+  go by. The climb portals and the per-unit wall-top paths of before are gone.
 - **Gates**: ground layer *conditionally* passable — owner + allies only,
-  blocked for everyone while **locked**; rampart layer walkable over the
+  blocked for everyone while **locked**; at level 3 the walk goes on over the
   arch. Lock/unlock is a dynamic nav property, not a geometry change.
-  (Existing, kept.)
 - **Overpass bridges** (new structure class): a deck spanning ground that
   remains walkable underneath.
   - **Under**: ground-layer cells beneath the deck keep their normal terrain
     cost — any unit walks under the bridge freely, no faction filter.
   - **Over**: deck cells are layer-1 walkable for **all factions** (a bridge
     is a road, not a fortification).
-  - **Ramps** at both ends are layer-transition cells (same mechanism as
-    wall climb-access); units path onto/off the deck automatically when the
-    deck route is cheaper — one order, no special input.
-  - Deck height per bridge instance (default 4 m, matching rampart DeckY).
-- Access filters (AoE4 parity, existing walls): allies climb walls via
-  towers/gates from either side; enemies only via breaches (destroyed
+  - **Ramps** at both ends lie on the ground; units path onto/off the deck
+    automatically when the deck route is cheaper — one order, no special input.
+- Access filters (AoE4 parity): allies go up a wall by its hubs, towers,
+  emplacements and gates from either side; enemies only via breaches (destroyed
   segments); enemies never descend via gates/towers.
 
 ## 6. Explicit non-goals

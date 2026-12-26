@@ -74,10 +74,10 @@
 >   old one, with no refund*.
 > - Runes are the unit's own: they are **lost when it falls***, unless it wore
 >   the Second Life.
-> - **Where**: with a giant selected, the middle row of the actions panel shows
->   the three slots. A click on a slot opens its six runes with their prices; a
->   click on one buys and fits it. A fitted rune that is an ability gets a cast
->   button beside the slots, showing the seconds it runs or recharges. With
+> - **Where**: with a giant selected, the dock's left tray is its runes: the
+>   three slots in the first row. A click on a slot opens its six runes with their
+>   prices; a click on one buys and fits it. A fitted rune that is an ability gets a
+>   cast button under its slot, showing the seconds it runs or recharges. With
 >   several giants selected a purchase or a cast goes to each of them.
 > - Buying and casting are lockstep orders (`FeraldisOp.RuneFit` / `RuneCast`);
 >   rules in `Civs/Feraldis/Ritual/GreatRunes.cs`, clocks in `RuneState`.

@@ -8,6 +8,10 @@
 // A site on top of it sweeps it up as the work goes on (PaintedBuildingRise). A
 // site that is destroyed itself just sinks away in its dust.
 //
+// The wreck of a machine lies on the platform of its tower (OnPlatform). There is
+// no ground there to take it: it is carried off piece by piece. When the tower
+// falls, it falls with it.
+//
 // Presentation only.
 
 using System.Collections.Generic;
@@ -36,6 +40,12 @@ namespace TheWaningBorder.Rendering
         private Vector2 _wave;
         private Vector3 _stood;
 
+        private Entity _platform;                           // it lies on this one
+        private bool _aloft;
+        private float _drops = -1f, _carried;               // seconds since its tower gave way; how far it has been carried off, 0..1
+        private bool _whole;                                // it goes down with its tower, and breaks when that does
+        private float _sought;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Begin() => _all.Clear();
 
@@ -44,15 +54,66 @@ namespace TheWaningBorder.Rendering
         private void OnDestroy() => _shown?.Destroy();
 
         /// <summary>The building falls: from now on this shows it.</summary>
-        public static PaintedRemains Of(PaintedBuildingBody shown, Transform view)
+        public static PaintedRemains Of(PaintedBuildingBody shown, Transform view) => Of(shown, view, true);
+
+        private static PaintedRemains Of(PaintedBuildingBody shown, Transform view, bool breaks)
         {
             if (shown.Rises && !shown.IsSite) shown.Raised();
             var made = Make(shown.Model, view.position, view.rotation, view.lossyScale);
             made._shown = shown;
             made._site = made._leaves = shown.IsSite;
             shown.MoveTo(made.transform);
-            if (!made._site) shown.Become(PaintedBuildingFall.Rubble, false);
+            if (!made._site && breaks) shown.Become(PaintedBuildingFall.Rubble, false);
+            made._whole = !made._site && !breaks;
             return made;
+        }
+
+        /// <summary>A machine is destroyed on its platform, or goes down with it.</summary>
+        public static PaintedRemains OnPlatform(PaintedBuildingBody shown, Transform view, Entity platform)
+        {
+            bool goesDown = GoesDown(platform);
+            var made = Of(shown, view, !goesDown);
+            made._platform = platform;
+            made._aloft = true;
+            if (goesDown) made._drops = 0f;
+            return made;
+        }
+
+        /// <summary>That tower has lost its last strength, or is gone.</summary>
+        private static bool GoesDown(Entity platform)
+        {
+            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return false;
+            var em = world.EntityManager;
+            return platform == Entity.Null || !em.Exists(platform) || em.HasComponent<BuildingCollapseState>(platform);
+        }
+
+        private const float GivesWay = 0.55f;               // seconds from the first stone of the tower to its platform
+        private const float OnHeap = 0.5f;                  // metres: it comes to lie on what is left of the tower
+        private const float Seeks = 0.3f;                   // seconds till what is left of the tower must be there
+
+        /// <summary>A tower that was whole breaks where it stands before it comes down.</summary>
+        private bool TowerStands(float dt)
+        {
+            foreach (var r in _all)
+                if (r != this && r._shown != null && !r._aloft && Flat(r._stood, _stood) < SamePlace) return !r._shown.Falls && !r._shown.CannotFall;
+            _sought += dt;
+            return _sought < Seeks;
+        }
+
+        /// <summary>Down with the tower.</summary>
+        private void Drop(float dt)
+        {
+            float ground = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(_stood.x, _stood.z) + OnHeap;
+            if (_stood.y <= ground || _drops <= 0f && TowerStands(dt)) return;
+            if (_whole) _shown.Become(PaintedBuildingFall.Rubble, false);
+            _whole = false;
+            float was = Mathf.Max(0f, _drops - GivesWay);
+            _drops += dt;
+            float now = Mathf.Max(0f, _drops - GivesWay);
+            _stood.y = Mathf.Max(ground, _stood.y - 4.9f * (now * now - was * was));
+            transform.position = _stood;
+            if (_stood.y <= ground) _aloft = false;         // now the ground may take it
         }
 
         private static PaintedRemains Make(PaintedBuildingModel model, Vector3 at, Quaternion turned, Vector3 scale)
@@ -138,9 +199,11 @@ namespace TheWaningBorder.Rendering
             {
                 _nextLook = Time.time + LookEvery;
                 _inSight = InSight(_stood);
+                if (_aloft && _drops < 0f && GoesDown(_platform)) _drops = 0f;
                 // Whatever is built over it that is no rebuilding of it pushes it into the ground.
                 if (!_leaves && _swept < 0f && _shown.Lies && PaintedBuilding.StandsOn(_stood, _shown.Model.body.bounds.extents.x, _shown.Model.id)) _leaves = true;
             }
+            if (_drops >= 0f) Drop(dt);
             if (_swept >= 0f && Time.time - _sweptLast > 0.3f)
             {
                 // The site is gone, or finished.
@@ -157,7 +220,13 @@ namespace TheWaningBorder.Rendering
                 _leaves = _lain > cfg.rubbleStays;
             }
             if (_shown.CannotFall) _leaves = true;
-            if (_leaves)
+            if (_leaves && _aloft && !_shown.CannotFall)
+            {
+                _carried += dt / Mathf.Max(0.5f, cfg.rubbleSinks);
+                if (_carried >= 1f) { Destroy(gameObject); return; }
+                _shown.Sweep(_carried * PaintedBuildingBody.Swept, _carried * cfg.rubbleSinks, PaintedBuildingFall.Way.CarriedOff, new Vector2(0f, 0.02f));
+            }
+            else if (_leaves)
             {
                 _gone += dt / (_site ? 1.7f : Mathf.Max(0.5f, cfg.rubbleSinks));
                 if (_gone >= 1f) { Destroy(gameObject); return; }

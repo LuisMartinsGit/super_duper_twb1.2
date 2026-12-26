@@ -289,9 +289,9 @@ namespace TheWaningBorder.Navigation
         }
 
         /// <summary>How far either side of a gate's centre its ground portal
-        /// cells sit, metres: clear of the stone wall's blocked ground band
-        /// (StampWallLayersJob.StoneHalfAcross) by a metre.</summary>
-        public const float GatePortalReach = 3.5f;
+        /// cells sit, metres: clear of the ground band the deepest wall closes
+        /// (WallShape.HalfClosed) by a metre.</summary>
+        public const float GatePortalReach = 4.5f;
 
         /// <summary>
         /// The cells a gate's two portals join (2026-10-20). GROUND: one on

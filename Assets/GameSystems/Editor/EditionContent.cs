@@ -65,6 +65,8 @@ namespace TheWaningBorder.EditorTools
             if (culture == "Feraldis") yield return TechTreeRoot + "Age0/Buildings/FiendstoneKeep/";
             // Thessara's Crossing likewise is the Runai landmark (Age_1_Runai.md §2).
             if (culture == "Runai") yield return TechTreeRoot + "Age0/Buildings/ThessarasCrossing/";
+            // What the interface wears for it (docs/Design/UI_Skins.md).
+            yield return "Assets/GameData/UISkins/" + culture + "/";
         }
 
         /// <summary>Model-branch names BuildingVariantVisual reads as this culture.</summary>
@@ -121,6 +123,9 @@ namespace TheWaningBorder.EditorTools
                 if (culturePrefabs > 0) Debug.Log($"[EditionContent] Stripped {culturePrefabs} building culture prefab(s).");
                 int clips = StripPaintedClips(cultures);
                 if (clips > 0) Debug.Log($"[EditionContent] Emptied {clips} painted building clip(s).");
+                int looks = StripListedAssets<TheWaningBorder.UI.Skin.UISkinCatalog>(
+                    UISkinCatalogPath, c => c.skins, cultures);
+                if (looks > 0) Debug.Log($"[EditionContent] Stripped {looks} interface look(s).");
                 if (configs > 0 || cards > 0)
                     Debug.Log($"[EditionContent] Also stripped {configs} component config(s) and {cards} ability card(s).");
 
@@ -128,6 +133,7 @@ namespace TheWaningBorder.EditorTools
                 // The build must pack the stripped catalog, not the imported copy from
                 // before the strip (the stale-catalog leak, seen 0.0.50 and 0.0.69).
                 AssetDatabase.ImportAsset(CatalogPath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                AssetDatabase.ImportAsset(UISkinCatalogPath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
                 Debug.Log($"[EditionContent] Edition {edition}: stripped {stripped.Count} def(s) of " +
                           $"{string.Join(" + ", cultures)} from the catalog and {branches} model " +
                           "branch(es) from shared building prefabs.");
@@ -190,6 +196,7 @@ namespace TheWaningBorder.EditorTools
 
         private const string ConfigCatalogPath = "Assets/Resources/ComponentConfigCatalog.asset";
         private const string AbilityCatalogPath = "Assets/Resources/AbilityCatalog.asset";
+        private const string UISkinCatalogPath = "Assets/Resources/UISkinCatalog.asset";
 
         /// <summary>Drop every entry of a catalog list whose asset lives in a stripped culture's folders.</summary>
         private static int StripListedAssets<TCatalog>(string path, Func<TCatalog, System.Collections.IList> list, string[] cultures)

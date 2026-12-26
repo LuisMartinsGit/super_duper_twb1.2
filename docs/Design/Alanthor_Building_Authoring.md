@@ -1624,6 +1624,10 @@ plot, at least 5 roof planes at L1.
 
 ### 10.6 A Small recipe: the House (not built yet)
 
+> **The House is painted since 2026-12-25** ([Art_Direction.md § 6.8](Art_Direction.md)):
+> its models come from `tools/blender/painted_buildings/`, not from this recipe, which
+> stays for small buildings made by hand.
+
 Also a recipe, not a tested build. Plot 4 x 4 m.
 
 1. `Footprint`: the ground patch at 0.4.

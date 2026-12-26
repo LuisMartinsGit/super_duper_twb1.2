@@ -291,12 +291,11 @@ The keys did not change with the 2026-11-18 rename (they can be rebound in
 the options). **D** now opens the stance shown as Standard and **H** the one
 shown as Defensive.
 
-The unit actions panel shows the three stances on its **bottom row**, under
-the formations on the top row (developer, 2026-11-18: "top row should be for
-Formation, bottom row for stance"; [Overview.md § The actions
-panel](Overview.md)). The stance the whole selection shares is lit gold; with
-a mixed selection every stance present is lit dimmer and the tooltip says how
-many units hold it.
+The right-hand tray of the dock shows the three stances as its last row, under
+orders and formation ([Overview.md § The units' panel](Overview.md),
+2026-12-26). The stance the whole selection shares is lit and named at the end of
+the row; with a mixed selection none is lit, the row says "mixed", and each hint
+says how many units hold that stance.
 
 ## 7. Multiplayer
 

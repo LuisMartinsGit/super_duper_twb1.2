@@ -29,7 +29,7 @@ namespace TheWaningBorder.Core.Localization
             t["30% of the enemy units in a large area go mad until killed or healed: their owner loses control and they attack everyone near them, their own side included."] = "30% das unidades inimigas numa área grande enlouquecem até serem mortas ou curadas: o dono perde o controlo e atacam todos à sua volta, incluindo o seu próprio lado.";
             t["30% of the enemy units in a medium area go mad for 20s: their owner loses control and they attack everyone near them, their own side included. A Heal cures them."] = "30% das unidades inimigas numa área média enlouquecem durante 20s: o dono perde o controlo e atacam todos à sua volta, incluindo o seu próprio lado. Uma Cura trata-as.";
             t["30% of the enemy units in a small area go mad for 8s: their owner loses control and they attack everyone near them, their own side included. A Heal cures them."] = "30% das unidades inimigas numa área pequena enlouquecem durante 8s: o dono perde o controlo e atacam todos à sua volta, incluindo o seu próprio lado. Uma Cura trata-as.";
-            t["<b>Be the last player standing.</b> Once you have had a Fortress, you are out when the last of your keystones falls: Fortress, Temple, landmark and sect buildings.\n<b>Keep the Shardroot in your Temple</b> through its countdown, or <b>hold every Sanctum</b> through theirs. Everyone can see those timers.\nOpen the <b>Field Guide</b> from the pause menu to read any card again."] = "<b>Sê o último jogador de pé.</b> Depois de teres tido uma Fortaleza, ficas fora quando cai a última das tuas pedras-chave: Fortaleza, Templo, marco e edifícios de seita.\n<b>Mantém a Shardroot no teu Templo</b> durante a contagem, ou <b>segura todos os Santuários</b> durante a sua. Todos veem esses temporizadores.\nAbre o <b>Guia de Campo</b> no menu de pausa para reler qualquer cartão.";
+            t["<b>Be the last player standing.</b> Once you have had a Fortress, you are out when the last of your keystones falls: Fortress, Temple, landmark and sect buildings.\n<b>Keep the Shardroot in your Temple</b> through its countdown, or <b>hold every Sanctum</b> through theirs. Everyone can see those timers.\nThe <b>Field Guide</b> in the pause menu tells all of this again."] = "<b>Sê o último jogador de pé.</b> Depois de teres tido uma Fortaleza, ficas fora quando cai a última das tuas pedras-chave: Fortaleza, Templo, marco e edifícios de seita.\n<b>Mantém a Shardroot no teu Templo</b> durante a contagem, ou <b>segura todos os Santuários</b> durante a sua. Todos veem esses temporizadores.\nO <b>Guia de Campo</b>, no menu de pausa, conta tudo isto outra vez.";
             t["<color=#C08040>This choice is for this Litharch's life: it will never plant another sect's ward.</color>"] = "<color=#C08040>Esta escolha é para a vida deste Litharch: nunca plantará a guarda de outra seita.</color>";
             t["<i>For life: this Litharch cannot plant another sect's ward.</i>"] = "<i>Para a vida: este Litharch não pode plantar a guarda de outra seita.</i>";
             t["A War Wagon that stands still for a few seconds gains armour."] = "Uma Carroça de Guerra parada durante uns segundos ganha armadura.";
@@ -37,7 +37,7 @@ namespace TheWaningBorder.Core.Localization
             t["A bolt thrower on the wall: single targets, heavy against buildings. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."] = "Um lança-virotes na muralha: alvos únicos, forte contra edifícios. Se a máquina for destruída a plataforma fica, e pode comprar-se outra com Substituir Equipamento.";
             t["A caravan that falls to half health stops and gains 80% armour for 15 seconds."] = "Uma caravana que desce a metade da vida para e ganha 80% de armadura durante 15 segundos.";
             t["A cheap timber lookout every culture can raise in any age. It sees far and does nothing else - no attack, no garrison, no levels."] = "Uma torre de vigia de madeira, barata, que todas as culturas podem erguer em qualquer era. Vê longe e mais nada - não ataca, não tem guarnição nem níveis.";
-            t["A counterweight engine on the wall: long range, splash, slow. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."] = "Uma máquina de contrapeso na muralha: longo alcance, dano em área, lenta. Se a máquina for destruída a plataforma fica, e pode comprar-se outra com Substituir Equipamento.";
+            t["A cannon on the wall: very long range, splash, slow. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."] = "Um canhão na muralha: alcance muito longo, dano em área, lento. Se a máquina for destruída a plataforma fica, e pode comprar-se outra com Substituir Equipamento.";
             t["A curse archer that shoots from range and hurts buildings."] = "Um arqueiro da maldição que dispara à distância e fere edifícios.";
             t["A decoy rider conjured by the Wayfinder's Mirage. Deals no damage and fades after a short time."] = "Um cavaleiro-isco conjurado pela Miragem do Desbravador. Não causa dano e desvanece ao fim de pouco tempo.";
             t["A fragile bomb on wheels: explodes on reaching its target building or when destroyed, hurting everything nearby, your own units included."] = "Uma bomba frágil sobre rodas: explode ao chegar ao edifício-alvo ou ao ser destruída, ferindo tudo à volta, incluindo as tuas unidades.";
@@ -65,7 +65,7 @@ namespace TheWaningBorder.Core.Localization
             t["Adopting is final and cannot be undone."] = "Adotar é definitivo e não pode ser desfeito.";
             t["Alanthor landmark - a bank of income bars"] = "Marco de Alanthor - um banco de barras de rendimento";
             t["Alanthor's king and hero, a mounted champion. Levels up from kills; his calls and horns lift the army around him. Can carry the Shardroot."] = "O rei e herói de Alanthor, um campeão a cavalo. Sobe de nível com as mortes; os seus apelos e cornos animam o exército à sua volta. Pode carregar a Shardroot.";
-            t["Alanthor's stone wall - walkable, upgraded at its hubs"] = "A muralha de pedra de Alanthor - percorrível, melhorada nos seus pilares";
+            t["Alanthor's stone wall - upgraded at its hubs, walkable at its last level"] = "A muralha de pedra de Alanthor - melhorada nos seus pilares, percorrível no último nível";
             t["All Feraldis cavalry trains here: fast Raiders that set buildings burning and War Chariots that mow down infantry. Researches cavalry weapons, Bloodrites and Blood-Burners."] = "Toda a cavalaria Feraldis treina aqui: Salteadores rápidos que incendeiam edifícios e Carros de Guerra que ceifam infantaria. Investiga armas de cavalaria, Ritos de Sangue e Queimadores de Sangue.";
             t["All six sect slots are used"] = "Os seis espaços de seita estão ocupados";
             t["All your units move faster near your Waystations, not only the caravans."] = "Todas as tuas unidades andam mais depressa perto dos teus Postos de Muda, não só as caravanas.";
@@ -221,7 +221,7 @@ namespace TheWaningBorder.Core.Localization
             t["Consecrated Ground"] = "Solo Consagrado";
             t["Contested {0}  {1}%"] = "Disputado {0}  {1}%";
             t["Converted from a wall section. Its Emplaced Ballista shoots far and hits hard but slowly, and cannot hit what stands right below the wall."] = "Convertida a partir de uma secção de muralha. A sua Balista Montada dispara longe e bate forte mas devagar, e não acerta no que está mesmo junto à muralha.";
-            t["Converted from a wall section. Its Emplaced Trebuchet hurls stones very far onto an area, but cannot hit what is close."] = "Convertida a partir de uma secção de muralha. O seu Trabuco Montado lança pedras para muito longe, sobre uma área, mas não acerta no que está perto.";
+            t["Converted from a wall section. Its Emplaced Cannon hits an area very far away, but cannot hit what is close."] = "Convertida a partir de uma secção de muralha. O seu Canhão Montado atinge uma área muito longe, mas não acerta no que está perto.";
             t["Corpse Engine"] = "Engenho de Cadáveres";
             t["Corpse Engines and Harpoon Rigs fire while driving."] = "Os Engenhos de Cadáveres e os Engenhos-Arpão disparam em andamento.";
             t["Corruptor"] = "Corruptor";
@@ -248,7 +248,7 @@ namespace TheWaningBorder.Core.Localization
             t["Desert Cloaks"] = "Mantos do Deserto";
             t["Draught Furnaces"] = "Fornos de Tiragem";
             t["Drawing blood pays points: every kill and every slave sacrificed. {0}/{1} toward the next Religion Point."] = "Derramar sangue paga pontos: cada morte e cada escravo sacrificado. {0}/{1} até ao próximo Ponto de Religião.";
-            t["Drawn hub to hub like the palisade but far tougher, and your troops can walk it. Battlements and Shielded Ramparts raise every wall you own; sections become gates, towers and emplacements."] = "Traça-se de pilar a pilar como a paliçada, mas é muito mais resistente e as tuas tropas podem percorrê-la. Ameias e Muralhas Blindadas melhoram todas as tuas muralhas; as secções tornam-se portões, torres e posições.";
+            t["Drawn hub to hub like the palisade but far tougher. Battlements and Shielded Ramparts raise every wall you own, and your troops can walk on a Shielded Wall; sections become gates, towers and emplacements."] = "Traça-se de pilar a pilar como a paliçada, mas é muito mais resistente. Ameias e Muralhas Blindadas melhoram todas as tuas muralhas, e as tuas tropas podem andar em cima de uma Muralha Blindada; as secções tornam-se portões, torres e posições.";
             t["Drawn hub to hub; you pay per hub and per 3 m section. Sections can become gates. Only siege engines can break it."] = "Traça-se de pilar a pilar; pagas por pilar e por cada secção de 3 m. As secções podem tornar-se portões. Só os engenhos de cerco a conseguem derrubar.";
             t["Dune Guard"] = "Guarda das Dunas";
             t["Dune Riders"] = "Cavaleiros das Dunas";
@@ -265,7 +265,7 @@ namespace TheWaningBorder.Core.Localization
             t["Embargo"] = "Embargo";
             t["Emergency Repairs"] = "Reparações de Emergência";
             t["Emplaced Ballista"] = "Balista Montada";
-            t["Emplaced Trebuchet"] = "Trabuco Montado";
+            t["Emplaced Cannon"] = "Canhão Montado";
             t["Empty ({0}/{1})"] = "Esvaziar ({0}/{1})";
             t["End of replay"] = "Fim da repetição";
             t["Endless Muster"] = "Recrutamento Incessante";
@@ -481,10 +481,10 @@ namespace TheWaningBorder.Core.Localization
             t["Monument"] = "Monumento";
             t["Monument - {0}"] = "Monumento - {0}";
             t["Mount Ballista"] = "Montar Balista";
-            t["Mount Trebuchet"] = "Montar Trabuco";
+            t["Mount Cannon"] = "Montar Canhão";
             t["Mounted archer. Strong against infantry and can hit flying machines; fires on the move after Parthian Shot."] = "Arqueiro montado. Forte contra infantaria e consegue atingir máquinas voadoras; dispara em movimento depois do Tiro Parto.";
             t["Mounted guard that rides with a caravan and runs down its attackers. Joins the army during The Call."] = "Guarda montado que acompanha uma caravana e persegue os seus atacantes. Junta-se ao exército durante O Chamamento.";
-            t["Mounted on a Shielded wall: hurls stones very far onto an area. Cannot hit anything close."] = "Montado numa Muralha Blindada: lança pedras para muito longe, sobre uma área. Não acerta em nada que esteja perto.";
+            t["Mounted on a Shielded wall: its iron balls hit an area very far away. Cannot hit anything close."] = "Montado numa Muralha Blindada: as suas balas de ferro atingem uma área muito longe. Não acerta em nada que esteja perto.";
             t["Mounted on a wall: long-range bolts that hit hard but slowly. Cannot hit anything right below the wall."] = "Montada numa muralha: virotes de longo alcance que batem forte mas devagar. Não acerta em nada mesmo junto à muralha.";
             t["Muster Yard"] = "Pátio de Recrutamento";
             t["Muster Yard — a stockade of training posts and armourers' racks. While it stands your equipment upgrades cost 50% less. One per player. Trains the Warbreaker, researches Endless Muster."] = "Pátio de Recrutamento — uma paliçada de postes de treino e armeiros. Enquanto estiver de pé, as tuas melhorias de equipamento custam menos 50%. Um por jogador. Treina o Quebra-Guerras, pesquisa Recrutamento Incessante.";
@@ -556,7 +556,7 @@ namespace TheWaningBorder.Core.Localization
             t["Play the replay again from the start."] = "Rever a repetição desde o início.";
             t["Population"] = "População";
             t["Population cap reached ({0}/{1}) - {2}"] = "Limite de população atingido ({0}/{1}) - {2}";
-            t["Powers are cast from the <b>column on the left edge</b>, one row per sect. Click a lit one, or press <b>F1-F6</b> (Shift / Ctrl for the second and third), and pick a target in sight.\nThe other powers and the sect's level arrive as its reserve fills; the level is the level of every power it has."] = "Os poderes lançam-se a partir da <b>coluna no bordo esquerdo</b>, uma fila por seita. Clica num aceso, ou carrega em <b>F1-F6</b> (Shift / Ctrl para o segundo e o terceiro), e escolhe um alvo à vista.\nOs outros poderes e o nível da seita chegam à medida que a sua reserva enche; o nível é o nível de todos os seus poderes.";
+            t["Powers are cast from the <b>column on the left edge</b>, one row per sect. Click a lit one, or press <b>F1-F6</b> (Shift / Ctrl for the second and third), and pick a target in sight.\nThe other powers and the sect's level come with the points you earn; the level is the level of every power it has."] = "Os poderes lançam-se a partir da <b>coluna no bordo esquerdo</b>, uma fila por seita. Clica num aceso, ou carrega em <b>F1-F6</b> (Shift / Ctrl para o segundo e o terceiro), e escolhe um alvo à vista.\nOs outros poderes e o nível da seita chegam com os pontos que ganhas; o nível é o nível de todos os seus poderes.";
             t["Price shown is per hub. Each 3 m of wall costs {0} more."] = "O preço mostrado é por pilar. Cada 3 m de muralha custa mais {0}.";
             t["Priest"] = "Sacerdote";
             t["Prosperity"] = "Prosperidade";
@@ -579,7 +579,7 @@ namespace TheWaningBorder.Core.Localization
             t["Raised complete by Fortify at level III; stands until destroyed. The toughest of the three, it shoots two enemies at once."] = "Erguido já completo por Fortificar no nível III; fica de pé até ser destruído. O mais resistente dos três, dispara sobre dois inimigos de cada vez.";
             t["Raised complete by the Sect of Fortitude's Fortify power; stands until destroyed and shoots enemies in range."] = "Erguida já completa pelo poder Fortificar da Seita da Fortitude; fica de pé até ser destruída e dispara sobre os inimigos ao alcance.";
             t["Raises every Stone Wall you own to the Battlemented Wall at once: much tougher, and able to carry Ballista Emplacements."] = "Eleva de uma vez todas as tuas Muralhas de Pedra a Muralha Ameada: muito mais resistente e capaz de receber Posições de Balista.";
-            t["Raises every wall you own to the Shielded Wall at once: the toughest wall, and the one Trebuchet Emplacements need."] = "Eleva de uma vez todas as tuas muralhas a Muralha Blindada: a muralha mais resistente, e a que as Posições de Trabuco exigem.";
+            t["Raises every wall you own to the Shielded Wall at once: the toughest wall. Your troops can walk on it, its hubs shoot, and it can carry Cannon Emplacements."] = "Eleva de uma vez todas as tuas muralhas a Muralha Blindada: a muralha mais resistente. As tuas tropas podem andar em cima dela, os seus pilares disparam, e pode receber Posições de Canhão.";
             t["Ram Rig"] = "Engenho-Aríete";
             t["Range {0:0} m, fires every {1:0.0} s"] = "Alcance {0:0} m, dispara a cada {1:0.0} s";
             t["Ranged"] = "À distância";
@@ -747,7 +747,7 @@ namespace TheWaningBorder.Core.Localization
             t["Territories"] = "Territórios";
             t["Territory"] = "Território";
             t["That purchase is no longer available"] = "Essa compra já não está disponível";
-            t["The <b>religion menu</b> on the right (<b>R</b>) shows the sects. Adopting one is free, and the choice is final.\nEvery religion point you earn fills its reserve: its powers and its level light up by themselves, and you can raise its building."] = "O <b>menu de religião</b> à direita (<b>R</b>) mostra as seitas. Adotar uma é grátis, e a escolha é definitiva.\nCada ponto de religião que ganhas enche a sua reserva: os seus poderes e o seu nível acendem-se sozinhos, e podes erguer o seu edifício.";
+            t["The <b>religion menu</b> on the right (<b>R</b>) shows the sects. Adopting one is free, and the choice is final.\nEvery religion point you earn makes it grow: its powers and its levels come by themselves, and you can raise its building."] = "O <b>menu de religião</b> à direita (<b>R</b>) mostra as seitas. Adotar uma é grátis, e a escolha é definitiva.\nCada ponto de religião que ganhas fá-la crescer: os seus poderes e os seus níveis chegam sozinhos, e podes erguer o seu edifício.";
             t["The Alanthor age-up landmark, one per player and one of your keystones. Pay resources into its bars; each full bar pays its own income every minute. The Coffers open more bars."] = "O marco de Alanthor de subida de era, um por jogador e uma das tuas pedras angulares. Deposita recursos nas suas barras; cada barra cheia rende o seu próprio rendimento por minuto. Os Cofres abrem mais barras.";
             t["The Breaking Hour"] = "A Hora da Rutura";
             t["The Feraldis age-up landmark, one per player and one of your keystones. A fortified keep that shoots volleys at attackers; its research adds targets, a ballista bolt and a trebuchet shot."] = "O marco Feraldis de subida de era, um por jogador e uma das tuas pedras angulares. Uma fortaleza que dispara salvas contra os atacantes; a sua investigação junta alvos, um virote de balista e um tiro de trabuco.";
@@ -841,9 +841,9 @@ namespace TheWaningBorder.Core.Localization
             t["Wagon Laager"] = "Círculo de Carroças";
             t["Wagonworks"] = "Oficina de Carroças";
             t["Wall Ballista"] = "Balista de Muralha";
-            t["Wall Trebuchet"] = "Trabuco de Muralha";
+            t["Wall Cannon"] = "Canhão de Muralha";
             t["Wall-mounted bolt thrower - needs a Battlemented wall"] = "Lança-virotes montado na muralha - precisa de uma Muralha Ameada";
-            t["Wall-mounted trebuchet - needs a Shielded wall"] = "Trabuco montado na muralha - precisa de uma Muralha Blindada";
+            t["Wall-mounted cannon - needs a Shielded wall"] = "Canhão montado na muralha - precisa de uma Muralha Blindada";
             t["Walls, gates, towers and the Stonehold cost 20% less and build 30% faster."] = "Muralhas, portões, torres e o Bastião de Pedra custam menos 20% e constroem-se 30% mais depressa.";
             t["War Chariot wheels deal 75% more damage to the infantry they drive through."] = "As rodas dos Carros de Guerra causam mais 75% de dano à infantaria que atravessam.";
             t["War Rig"] = "Engenho de Guerra";

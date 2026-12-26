@@ -156,9 +156,8 @@ namespace TheWaningBorder.UI.Data
                 {
                     info.CurrentHealth = sumHp;
                     info.MaxHealth = sumMax;
-                    info.Description = (info.Description != null && info.Description.Length > 0)
-                        ? info.Description + $"\n{alive} / {total} intact"
-                        : $"{alive} / {total} intact";
+                    string intact = string.Format(Loc.T("{0} / {1} intact"), alive, total);
+                    info.Description = string.IsNullOrEmpty(info.Description) ? intact : info.Description + "\n" + intact;
                 }
             }
 
@@ -325,14 +324,14 @@ namespace TheWaningBorder.UI.Data
                 {
                     int level = em.GetComponentData<BorderNodeLevel>(entity).Value;
                     string threat = level switch { 1 => "Low Threat", 2 => "Moderate Threat", _ => "High Threat" };
-                    info.Description = $"Level {level} — {threat}";
+                    info.Description = string.Format(Loc.T("Level {0} — {1}"), level, Loc.T(threat));
                 }
                 if (em.HasComponent<BorderNode>(entity) && em.HasComponent<BorderSpreadState>(entity))
                 {
                     var cn = em.GetComponentData<BorderNode>(entity);
                     var ss = em.GetComponentData<BorderSpreadState>(entity);
                     int pct = cn.SpreadRadius > 0 ? (int)(ss.CurrentRingRadius / cn.SpreadRadius * 100f) : 0;
-                    info.Description += $"\nSpread: {pct}%";
+                    info.Description += "\n" + string.Format(Loc.T("Spread: {0}%"), pct);
                 }
             }
             else if (em.HasComponent<BuildingTag>(entity))
@@ -365,7 +364,8 @@ namespace TheWaningBorder.UI.Data
                         ? depState.InitialIron
                         : depState.RemainingIron;
                     info.ResourceTypeName = "Iron";
-                    info.Description = depState.Depleted == 1 ? "Depleted" : "Active iron deposit";
+                    info.Description = Loc.T(depState.Depleted == 1 ? "It has run dry."
+                        : "Pays a trickle to whoever holds the ground, and far more once a Mine stands on it.");
                 }
             }
             else if (em.HasComponent<VeilstoneOutcroppingTag>(entity))
@@ -379,7 +379,8 @@ namespace TheWaningBorder.UI.Data
                     info.ResourceRemaining = cadState.RemainingVeilstone;
                     info.ResourceMax = cadState.MaxVeilstone > 0 ? cadState.MaxVeilstone : cadState.RemainingVeilstone;
                     info.ResourceTypeName = "Veilstone";
-                    info.Description = cadState.Depleted == 1 ? "Depleted" : "Harvestable veilstone";
+                    info.Description = Loc.T(cadState.Depleted == 1 ? "It has run dry."
+                        : "Pays a trickle to whoever holds the ground, and far more once a Veilstone Mine stands on it.");
                 }
             }
             else if (em.HasComponent<ShardrootPickupTag>(entity))
@@ -394,6 +395,16 @@ namespace TheWaningBorder.UI.Data
                 info.Description = Loc.T("The Shardroot lies here. Only a hero can take it: walk a hero to it, or right-click it with a hero selected.");
             }
 
+            // What the territory tick draws on (Territory_Claims.md § 11.3) is what is
+            // left, the same number as on the bar over the node. The amounts above are
+            // those of the retired worker mining and never move.
+            if (info.HasResourceInfo && em.HasComponent<NodeReserve>(entity))
+            {
+                var reserve = em.GetComponentData<NodeReserve>(entity);
+                info.ResourceRemaining = UnityEngine.Mathf.CeilToInt(UnityEngine.Mathf.Max(0f, reserve.Remaining));
+                info.ResourceMax = UnityEngine.Mathf.CeilToInt(reserve.Initial);
+            }
+
             // A monument (Monuments_And_Petriarchy.md): no health, nothing to fight.
             if (em.HasComponent<MonumentState>(entity))
             {
@@ -401,7 +412,7 @@ namespace TheWaningBorder.UI.Data
                 bool derelict = (int)ms.Holder >= 8;
                 info.Type = "Monument";
                 info.Name = "Monument";
-                info.Faction = derelict ? Loc.T("Derelict") : ms.Holder.ToString();
+                info.Faction = derelict ? Loc.T("Derelict") : Loc.T(FactionColors.GetColorName(ms.Holder));
                 info.CurrentHealth = null;
                 info.MaxHealth = null;
                 info.Description = string.Format(Loc.T("Owner: {0}"), info.Faction) + "\n"
@@ -426,7 +437,7 @@ namespace TheWaningBorder.UI.Data
                 bool unheld = (int)ch.Holder >= 8;
                 info.Type = "Counting House";
                 info.Name = Loc.T("Counting House");
-                info.Faction = unheld ? Loc.T("Derelict") : ch.Holder.ToString();
+                info.Faction = unheld ? Loc.T("Derelict") : Loc.T(FactionColors.GetColorName(ch.Holder));
                 info.CurrentHealth = null;
                 info.MaxHealth = null;
                 var rate = TheWaningBorder.Entities.CountingHouse.PerMinute(ch.Level);
@@ -462,7 +473,7 @@ namespace TheWaningBorder.UI.Data
                 int rp = GetFactionReligionPoints(em, faction);
                 if (rp > 0)
                     info.Description += (info.Description.Length > 0 ? "\n" : "")
-                        + $"Religion Points: {rp}";
+                        + string.Format(Loc.T("Religion Points: {0}"), rp);
             }
 
             // A depleted Gatherer's Hut / Guild (Territory_Claims.md § 11.3,
@@ -487,7 +498,7 @@ namespace TheWaningBorder.UI.Data
                 int minutes = (int)(timer.TimeRemaining / 60f);
                 int seconds = (int)(timer.TimeRemaining % 60f);
                 info.Description += (info.Description.Length > 0 ? "\n" : "")
-                    + $"Self-destructing in {minutes}m {seconds:D2}s";
+                    + string.Format(Loc.T("Self-destructing in {0}m {1:D2}s"), minutes, seconds);
             }
 
             // Worker info

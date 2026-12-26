@@ -14,7 +14,7 @@
 //   (HouseKitAuthor) is the idiom's reference.
 //   Alanthor — white stucco castle walls, red Roman columns, teal tile
 //   pyramids and gables, stone platforms inside a low stone wall with a stair,
-//   torii gates and hanging lanterns, player-colour flags. The House
+//   red lantern posts at the stair, player-colour flags. The House
 //   (HouseKitAuthor) is the idiom's reference. Levels grow tiers, wings and
 //   props inside the SAME plot, never the plot (the footprint fit stays 1).
 //
@@ -235,14 +235,17 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             return top;
         }
 
-        static void Torii(Transform props, float cx, float z, float halfW, float h)
+        /// <summary>Two red posts beside the stair, a lantern on each. A shrine gate
+        /// stood here until 2026-12-26: nothing in the game shows the sign of a real
+        /// faith (docs/Design/Art_Direction.md § 9).</summary>
+        static void GatePosts(Transform props, float cx, float z, float halfW, float h)
         {
+            float top = h * 0.75f;
             foreach (var sx in new[] { -1f, 1f })
-                PutAt(props, C_PillarStoneRound, "Torii", new Vector3(cx + sx * halfW, 0f, z), 0f, new Vector3(0.17f * h / 2.5f, h / 5f, 0.17f * h / 2.5f), _alRed);
-            PutCentred(props, P_TBeam, "ToriiLintel", new Vector3(cx, h + 0.05f, z), 0f, new Vector3(0.6f, 0.55f, (2 * halfW + 1.1f) / 5f), _alRed, true);
-            PutCentred(props, P_TBeam, "ToriiTie", new Vector3(cx, h - 0.5f, z), 0f, new Vector3(0.45f, 0.4f, (2 * halfW + 0.5f) / 5f), _alRed, true);
-            foreach (var sx in new[] { -1f, 1f })
-                PutCentred(props, P_BracketLamp, "ToriiLamp", new Vector3(cx + sx * halfW * 0.55f, h - 0.95f, z), 0f, Vector3.one * 0.6f, _synAtlas);
+            {
+                PutAt(props, C_PillarStoneRound, "GatePost", new Vector3(cx + sx * halfW, 0f, z), 0f, new Vector3(0.17f * h / 2.5f, top / 5f, 0.17f * h / 2.5f), _alRed);
+                PutCentred(props, P_BracketLamp, "PostLamp", new Vector3(cx + sx * halfW, top + 0.15f, z), 0f, Vector3.one * 0.8f, _synAtlas);
+            }
         }
 
         static void WallLamp(Transform props, Vector3 at) => PutCentred(props, P_BracketLamp, "Lamp", at, 0f, Vector3.one * 0.75f, _synAtlas);
@@ -552,7 +555,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             PutAt(g6, P_OreGold, "GoldB", new Vector3(1.3f, P, -3.3f), 40f, Vector3.one * 2.2f, _synAtlas);
             WallLamp(g6, new Vector3(-1.1f, P + 3.2f, -hz - 0.25f)); WallLamp(g6, new Vector3(1.1f, P + 3.2f, -hz - 0.25f));
             if (level >= 2) { AlFlag(g6, "FlagW", new Vector3(-3.7f, P, 3.5f), 5f); AlFlag(g6, "FlagE", new Vector3(3.7f, P, 3.5f), 5f); }
-            if (level >= 3) Torii(g6, 0f, -3.75f, 1.0f, 2.8f);
+            if (level >= 3) GatePosts(g6, 0f, -3.75f, 1.0f, 2.8f);
             if (age0) Pennant(Group(root, "7_Pennant"), new Vector3(3.5f, P, -3.5f), 1.2f);
         }
 
@@ -630,7 +633,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             });
         }
 
-        /// <summary>Garrison (8 m, the Alanthor Barracks): a drill yard before a long hall; L2 a loft and front towers; L3 taller towers and a torii.</summary>
+        /// <summary>Garrison (8 m, the Alanthor Barracks): a drill yard before a long hall; L2 a loft and front towers; L3 taller towers and gate posts.</summary>
         static void BuildGarrison(Transform root, int level)
         {
             float H = 4f, P = 0.28f;
@@ -651,7 +654,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             }
             if (level >= 3)
             {
-                Torii(props, 0f, -3.75f, 1.1f, 2.8f);
+                GatePosts(props, 0f, -3.75f, 1.1f, 2.8f);
                 AlFlag(props, "Flag", new Vector3(-3.5f, P, 3.4f), 5f);
             }
             else GateLamp(props, new Vector3(1.6f, 0f, -3.7f));
@@ -754,7 +757,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             AlFlag(props, "Flag", new Vector3(1.7f, P, 1.7f), 3.4f + 0.4f * level, 0.45f);
         }
 
-        /// <summary>Fortress (10 m, Alanthor): a pagoda keep on a walled platform with a torii; L2 three tiers and front towers; L3 four tiers and four towers.</summary>
+        /// <summary>Fortress (10 m, Alanthor): a pagoda keep on a walled platform with gate posts; L2 three tiers and front towers; L3 four tiers and four towers.</summary>
         static void BuildAlFortress(Transform root, int level)
         {
             float H = 5f, P = 0.35f;
@@ -762,7 +765,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             var walls = Group(root, "2_Walls"); var cap = Group(root, "3_Cap");
             Pagoda(walls, cap, 0f, 0.8f, 2.4f, P, level + 1, "Keep");
             var props = Group(root, "6_Props");
-            Torii(props, 0f, -4.7f, 1.4f, 3.2f);
+            GatePosts(props, 0f, -4.7f, 1.4f, 3.2f);
             WallLamp(props, new Vector3(-1.4f, P + 2.0f, 0.8f - 2.4f - 0.25f)); WallLamp(props, new Vector3(1.4f, P + 2.0f, 0.8f - 2.4f - 0.25f));
             PutAt(props, P_StatueKnight, "StatueW", new Vector3(-2.6f, P, -3.3f), 20f, Vector3.one * 0.8f, _synAtlas);
             PutAt(props, P_StatueKnight, "StatueE", new Vector3(2.6f, P, -3.3f), -20f, Vector3.one * 0.8f, _synAtlas);
@@ -800,10 +803,10 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 float a2 = TileCap(loftCap, -2.2f, 1.9f, 0.8f, t2, "Loft");
                 if (level >= 3) { float t3 = StuccoBox(loft, -2.2f, 1.9f, 0.5f, 0.5f, 1.0f, t2 + 0.3f, false, false, "Top"); TileCap(loftCap, -2.2f, 1.9f, 0.5f, t3, "Top"); }
             }
-            if (level >= 3) Torii(props, 0f, -3.75f, 1.1f, 2.8f); else GateLamp(props, new Vector3(1.6f, 0f, -3.7f));
+            if (level >= 3) GatePosts(props, 0f, -3.75f, 1.1f, 2.8f); else GateLamp(props, new Vector3(1.6f, 0f, -3.7f));
         }
 
-        /// <summary>Royal Stable (8 m): an open-fronted stable hall on red columns, hitching posts, hay cart; L2 a second bay; L3 a tower and torii.</summary>
+        /// <summary>Royal Stable (8 m): an open-fronted stable hall on red columns, hitching posts, hay cart; L2 a second bay; L3 a tower and gate posts.</summary>
         static void BuildRoyalStable(Transform root, int level)
         {
             float H = 4f, P = 0.28f;
@@ -826,7 +829,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 TileGable(loftCap, "Loft", -1.9f, 1.9f, 2.0f, 1.1f, t2 - 0.05f, 1.0f);
                 if (level >= 3) Pagoda(loft, loftCap, -3.1f, 3.1f, 0.7f, P, 2, "Tower", false);
             }
-            if (level >= 3) Torii(props, 0f, -3.75f, 1.1f, 2.8f); else GateLamp(props, new Vector3(1.6f, 0f, -3.7f));
+            if (level >= 3) GatePosts(props, 0f, -3.75f, 1.1f, 2.8f); else GateLamp(props, new Vector3(1.6f, 0f, -3.7f));
         }
 
         /// <summary>Siege Yard (8 m): a workshop hall, a crane, engines in the yard — catapult, then a ballista, then a ram.</summary>
@@ -855,7 +858,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             else GateLamp(props, new Vector3(1.8f, 0f, -3.7f));
         }
 
-        /// <summary>The Alanthor Temple (8 m): a colonnaded stucco shrine under a teal pyramid, the crystal on its plinth, torii, candles, a bell.</summary>
+        /// <summary>The Alanthor Temple (8 m): a colonnaded stucco shrine under a teal pyramid, the crystal on its plinth, gate posts, candles, a bell.</summary>
         static void BuildAlTemple(Transform root)
         {
             float H = 4f, P = 0.35f;
@@ -870,7 +873,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             PutAt(props, I_Crystal3, "Crystal", new Vector3(0f, P + 0.9f, -2.9f), 20f, Vector3.one * 3.8f, _age0Veil);
             PutAt(props, P_Candles, "CandlesA", new Vector3(-1.4f, P, -3.0f), 0f, Vector3.one * 2f, _synAtlas);
             PutAt(props, P_Candles, "CandlesB", new Vector3(1.4f, P, -3.0f), 50f, Vector3.one * 2f, _synAtlas);
-            Torii(props, 0f, -3.75f, 1.2f, 3.0f);
+            GatePosts(props, 0f, -3.75f, 1.2f, 3.0f);
             PutCentred(props, P_Bell, "Bell", new Vector3(3.2f, P + 2.6f, 3.0f), 0f, Vector3.one * 0.8f, _synAtlas);
             PutAt(props, C_PillarStoneRound, "BellPostA", new Vector3(2.6f, P, 3.0f), 0f, new Vector3(0.12f, 0.62f, 0.12f), _alRed);
             PutAt(props, C_PillarStoneRound, "BellPostB", new Vector3(3.8f, P, 3.0f), 0f, new Vector3(0.12f, 0.62f, 0.12f), _alRed);
@@ -891,7 +894,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 TileGable(c, "Hall", -2.35f, 2.35f, 0.9f, 1.95f, top - 0.05f, 1.6f);
                 PutAt(p, P_StatueKing, "King", new Vector3(0f, 0.28f, -2.6f), 0f, Vector3.one * 0.85f, _synAtlas);
                 PutAt(p, P_Books, "Books", new Vector3(-3.0f, 0.28f, -2.4f), 20f, Vector3.one * 1.5f, _synAtlas);
-                Torii(p, 0f, -3.75f, 1.1f, 2.8f);
+                GatePosts(p, 0f, -3.75f, 1.1f, 2.8f);
             });
             SectForm(SECTS + "Fortitude/Buildings/Stonehold/", "Stonehold", "Sect_Stonehold", 4f, (r, h) =>
             {
@@ -916,7 +919,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 PutAt(p, P_OreGold, "GoldA", new Vector3(-1.2f, 0.28f, -2.5f), 0f, Vector3.one * 2.4f, _synAtlas);
                 PutAt(p, P_OreGold, "GoldB", new Vector3(1.3f, 0.28f, -2.6f), 40f, Vector3.one * 2.2f, _synAtlas);
                 PutAt(p, P_Chest, "Chest", new Vector3(3.0f, 0.28f, -2.4f), -30f, Vector3.one * 0.9f, _synAtlas);
-                Torii(p, 0f, -3.75f, 1.1f, 2.8f);
+                GatePosts(p, 0f, -3.75f, 1.1f, 2.8f);
             });
             SectForm(SECTS + "Renewal/Buildings/MendingHall/", "MendingHall", "Sect_MendingHall", 4f, (r, h) =>
             {

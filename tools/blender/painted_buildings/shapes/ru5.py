@@ -57,9 +57,9 @@ def stall(s, L):
     jar5(q(-.40, -.36, zc), .34, "rteal"); jar5(q(-.18, -.30, zc), .24); roll5(q(.02, -.33, zc+.07), q(.40, -.28, zc+.07), .062, "rug2"); roll5(q(.06, -.30, zc+.18), q(.42, -.26, zc+.18), .055, "rug1"); sack5(q(.52, -.36, zc), .7, 40)
     jar5(q(-.66, -.47, .0), .48); jar5(q(-.40, -.53, .0), .34, "rteal"); sack5(q(.62, -.49, 0), .90, 20); sack5(q(.40, -.53, 0), .75, 80); crate5(q(.02, -.53, 0), .25, math.degrees(0)+rz)
 # ── the gate ──
-def starseal(c, r, T, m="sunline", w=.030):
-    """An eight-pointed star in a ring, the caravan's seal, drawn in light."""
-    torus(None, r, w*.75, T, m, 36, 4, name="gate seal"); torus(None, r*.34, w*.6, T, m, 20, 4, name="gate seal"); P = [T @ V((r*.93*(1 if i % 2 == 0 else .62)*C(22.5*i), r*.93*(1 if i % 2 == 0 else .62)*Sn(22.5*i), 0)) for i in range(17)]; n = T.to_3x3() @ V((0, 0, 1)); [bar(a, b, w, .022, m, "gate seal", n) for a, b in zip(P, P[1:])]
+def gateseal(c, r, T, m="sunline", w=.030):
+    """The caravan's seal: two rings, drawn in light. No star in it: eight points are a sign of a real faith."""
+    torus(None, r, w*.75, T, m, 36, 4, name="gate seal"); torus(None, r*.34, w*.6, T, m, 20, 4, name="gate seal")
 def gate(L):
     group("Gate"); y = -3.52; iwan((0, y, F), 0, 1.90, 3.72, 2.90, 4.50, .50, "rblock", None, .10, "stile", 0, name="gate"); box(2.9, .12, 4.45, (0, -2.52, F), "rdark", 0, "passage end"); [box(.55, .62, 4.46, (g*1.22, y+.34, F), "rsand", 0, "gate jamb") for g in (-1, 1)]; box(2.9, .60, .72, (0, y+.36, F+3.76), "rsand", 0, "gate vault")
     lamp((0, -2.90, 2.2), "sun", 85, .4); lamp((0, -4.05, 3.2), "sun", 34, .3)
@@ -67,7 +67,7 @@ def gate(L):
     [bar((-.92, y+.30, F+z), (.92, y+.30, F+z), .040, None, "rsteel", "portcullis bar") for z in (2.28, 2.70, 3.12)]
     drape5((-.95, y+.06), (.95, y+.06), F+.03, F+2.95, .42, "purpsilk", "creamsilk", .30, 5); [lantern5((g*1.02, -4.02, 4.86), 1.15, 0, .42) for g in (-1, 1)]
     group("Carpets"); carpet5((0, -3.46, .458), (1, 0, 0), (0, -1, 0), 1.02, 1.34, "rug1", .006)
-    group("Healed stones"); starseal((.05, -4.555, 5.40), .40, at((.05, -4.555, 5.40), rx=87))
+    group("Healed stones"); gateseal((.05, -4.555, 5.40), .40, at((.05, -4.555, 5.40), rx=87))
     # the portal over the old lintel: a tall framed arch with a lit screen between two slim turrets
     group("Portal"); z0, z1, yf = 5.90, 7.96, -4.36; box(3.42, .84, z1-z0, (0, yf+.89, z0), "rblock", 0, "portal"); [box(.62, .50, z1-z0, (g*1.40, yf+.255, z0), "rblock", 0, "portal") for g in (-1, 1)]; box(3.42, .50, .18, (0, yf+.255, z1-.18), "rblock", 0, "portal"); T = iwan((0, yf, z0+.06), 0, 2.02, 1.62, 3.20, 1.98, .46, "rblock", "screen", .10, "stile", .09, hs=.42, name="portal arch"); box(3.36, .20, .09, (0, yf+.02, z0-.01), "rpale", 0, "portal sill"); lamp((0, yf-.35, z0+.9), "sun", 26, .3)
     box(1.74, .16, .30, (0, yf+.02, z0+.06), "rpale", 0, "balcony wall"); [box(.05, .05, .26, (-.76 + .19*i, yf-.055, z0+.08), "stile" if i % 2 else "rpurp", 0, "balcony tile") for i in range(9)]

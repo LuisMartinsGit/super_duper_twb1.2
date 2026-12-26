@@ -269,6 +269,10 @@ namespace TheWaningBorder.UI.Ingame
                             PlacementFaction(_currentBuildId), out _);
                         _placementValid = _placementRefusal == PlacementRefusal.None;
                         UpdatePreviewColor(_placementValid);
+                        // Why the ghost is red, before anybody clicks.
+                        if (!_placementValid)
+                            CursorHint.Say(PlacementRefusalText.Of(_placementRefusal, _currentBuildId),
+                                TheWaningBorder.UI.Skin.Ink.Bad, "block");
 
                         // Grid marks under the cursor, then the footprint
                         // outline on top. docs/Design/Build_Grid.md

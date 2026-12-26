@@ -1,149 +1,145 @@
 // MapPreviewWidget.cs
-// uGUI map preview shared by the Skirmish and Multiplayer panels: map name/tag
-// header, the thumbnail with marker dots (player starts / resources / curse
-// nodes), description, and a legend.
-// All visuals are scene GameObjects (built once by MenuPanelsBuilder, then
-// hand-editable); this component only fills them per selected map.
+// The picture of a map in the lobbies, with what lies on it: the starts, which
+// can be pressed to place a player, and the outcrops, iron and cursed ground the
+// map was authored with. Under it, how many there are of each.
 //
-// Marker placement is rotation-agnostic by construction: a dot's anchorMin ==
-// anchorMax == the map's normalized (x, y), inside a MarkerLayer stretched over
-// the very same rect the thumbnail fills. Dots therefore track the thumbnail
-// whatever the preview's transform does. The Skirmish preview is an upright
-// square as of 2026-08-18; the Multiplayer one is still the 45° diamond, and
-// both place their markers correctly off the same code.
-//
-// The node names still say "Diamond" — the scenes bind the fields below to
-// those objects, and renaming them would be churn for nothing.
+// Thumbnails are baked SQUARE with a rectangular map letterboxed in the middle
+// (MapInfoBaker.GetMapBounds), and every mark is baked against that same square.
+// What is shown is the map, not the square: the picture is cut to the map's band,
+// its frame takes the map's shape, and the marks are carried over from the one to
+// the other.
 
-using TheWaningBorder.Core.Localization;
-using TheWaningBorder.Core.Maps;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using TheWaningBorder.Core.Localization;
+using TheWaningBorder.Core.Maps;
+using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Menus.Panels
 {
     public sealed class MapPreviewWidget : MonoBehaviour
     {
-        public TMP_Text MapName;
-        public TMP_Text MapTag;
+        // The look of the match: veilstone cyan, the curse purple (docs/Design/Art_Direction.md).
+        public static readonly Color StartsColor = new Color(0.910f, 0.722f, 0.290f);
+        private static readonly Color VeilstoneColor = new Color(0.45f, 0.88f, 1f);
+        private static readonly Color IronColor = new Color(0.86f, 0.87f, 0.90f);
+        private static readonly Color CurseColor = new Color(0.80f, 0.48f, 1f);
 
-        public RawImage Diamond;          // the thumbnail itself
-        public GameObject DiamondGem;     // placeholder shown when no thumbnail
-        public RectTransform MarkerLayer; // stretched over the thumbnail's rect
-        public GameObject MarkerTemplate; // inactive dot (Image), cloned per marker
+        private const float Rim = 5f, StartK = 0.64f, LegendH = 26f;
 
-        public TMP_Text Description;
-        public RectTransform LegendContainer;
-        public GameObject LegendTemplate; // inactive: "Swatch" Image + TMP label
+        private struct Start
+        {
+            public GameObject Root;
+            public RectTransform Rect;
+            public Image Fill;
+            public TMP_Text Number;
+            public SkinImage Ring;
+        }
 
-        public static readonly Color StartsColor    = new Color(0.910f, 0.722f, 0.290f);
-        public static readonly Color VeilstoneColor = new Color(0.247f, 0.749f, 0.604f);
-        public static readonly Color IronColor      = new Color(0.720f, 0.750f, 0.780f);
-        public static readonly Color CurseColor     = new Color(0.850f, 0.300f, 0.250f);
+        private RectTransform _frame, _marks, _legend;
+        private RawImage _picture;
+        private float _w, _h, _room, _foot, _aspect = 1f;
+        private readonly List<Start> _starts = new List<Start>();
+        private readonly List<RectTransform> _signs = new List<RectTransform>();
+        private int _startCount;
 
-        /// <summary>Fill every part of the widget for the given MapRegistry index.</summary>
+        /// <summary>
+        /// What is to be said of one start: whose colour it wears, and the number of the
+        /// player on it (empty: nobody's).
+        /// </summary>
+        public delegate void StartStateProvider(int startIndex, out Color tint, out string holderLabel);
+
+        public StartStateProvider StartState;
+
+        /// <summary>The player pressed a start. Null: starts are only shown.</summary>
+        public System.Action<int> OnStartClicked;
+
+        /// <summary>A preview w points wide, its left end at x. How much height it has: Room.</summary>
+        public static MapPreviewWidget Make(Transform parent, float x, float w)
+        {
+            var rt = Kit.Box(parent, "MapPreview", x, 0f, w, w);
+            var p = rt.gameObject.AddComponent<MapPreviewWidget>();
+            p._w = w;
+            p._frame = Kit.Rect(rt, "Frame");
+            Kit.Card(p._frame);
+            var go = new GameObject("Picture", typeof(RectTransform), typeof(RawImage));
+            go.transform.SetParent(p._frame, false);
+            p._picture = go.GetComponent<RawImage>();
+            p._picture.raycastTarget = false;
+            var pr = p._picture.rectTransform;
+            pr.anchorMin = Vector2.zero; pr.anchorMax = Vector2.one;
+            pr.offsetMin = new Vector2(Rim, Rim) * Kit.U;
+            pr.offsetMax = new Vector2(-Rim, -Rim) * Kit.U;
+            p._marks = Kit.Fill(pr, "Marks");
+            p._legend = Kit.Box(rt, "Legend", 0f, 0f, w, LegendH);
+            return p;
+        }
+
+        /// <summary>Its room: h points from y upward. The picture is as large as the map's shape
+        /// allows in it, over a line with the counts where the map has any.</summary>
+        public void Room(float y, float h)
+        {
+            var rt = (RectTransform)transform;
+            Kit.Place(rt, rt.anchoredPosition.x / Kit.U, y, _w, h);
+            _room = h;
+        }
+
+        /// <summary>Fill every part of it for a map of MapRegistry.</summary>
         public void Show(int mapIndex)
         {
             var maps = MapRegistry.Maps;
             if (maps.Count == 0) return;
-            mapIndex = Mathf.Clamp(mapIndex, 0, maps.Count - 1);
-            var info = MapInfoIndex.For(maps[mapIndex].SceneName);
+            var info = MapInfoIndex.For(maps[Mathf.Clamp(mapIndex, 0, maps.Count - 1)].SceneName);
 
-            if (MapName != null)
-                MapName.text = DisplayName(mapIndex).ToUpperInvariant();
-            if (MapTag != null)
-                MapTag.text = info == null ? "2–8P"
-                    : string.IsNullOrEmpty(info.SizeTag)
-                        ? $"{info.PlayerCount}P"
-                        : $"{info.PlayerCount}P · {Loc.T(info.SizeTag)}";
-            if (Description != null)
-                Description.text = info != null && !string.IsNullOrEmpty(info.Description)
-                    ? Loc.T(info.Description)
-                    : Loc.T("A hand-authored theatre. Warband starts, resources, and " +
-                            "border sites are placed by the map's own markers.");
+            var thumb = info != null ? info.Thumbnail : null;
+            _picture.texture = thumb;
+            _picture.enabled = thumb != null;      // without a picture it would draw white
+            _foot = Legend(info) ? LegendH : 0f;
+            _h = _room - _foot;
+            Fit(info != null ? info.Aspect : 1f);
 
-            bool hasThumb = info != null && info.Thumbnail != null;
-            if (Diamond != null)
-            {
-                Diamond.texture = hasThumb ? info.Thumbnail : null;
-                Diamond.enabled = hasThumb; // a null RawImage texture draws white
-            }
-            if (DiamondGem != null) DiamondGem.SetActive(!hasThumb);
-            FitAspect(info != null ? info.Aspect : 1f);
-
-            WarnOnMissingWiring();
-
-            ClearClones(MarkerLayer, MarkerTemplate);
-            ClearClones(LegendContainer, LegendTemplate);
+            int used = 0;
             if (info != null)
             {
-                AddStartMarkers(info.PlayerStarts);
-                AddMarkerSet(info.VeilstoneNodes, VeilstoneColor, "VEILSTONE");
-                AddMarkerSet(info.IronDeposits, IronColor, "IRON");
-                AddMarkerSet(info.CurseNodes, CurseColor, "CURSE");
+                Signs(info.CurseNodes, CurseColor, 11f, ref used);
+                Signs(info.VeilstoneNodes, VeilstoneColor, 9f, ref used);
+                Signs(info.IronDeposits, IronColor, 8f, ref used);
             }
+            for (int i = used; i < _signs.Count; i++) Kit.SetActive(_signs[i], false);
+
+            var starts = info != null && info.PlayerStarts != null ? info.PlayerStarts : new Vector2[0];
+            _startCount = starts.Length;
+            for (int i = 0; i < starts.Length; i++)
+            {
+                if (i == _starts.Count) _starts.Add(MakeStart(i));
+                var at = Remap(starts[i]);
+                _starts[i].Rect.anchorMin = _starts[i].Rect.anchorMax = at;
+                _starts[i].Rect.anchoredPosition = Vector2.zero;
+                _starts[i].Root.SetActive(true);
+                _starts[i].Rect.SetAsLastSibling();
+            }
+            for (int i = starts.Length; i < _starts.Count; i++) _starts[i].Root.SetActive(false);
+            RefreshStartMarkers();
         }
 
-        // ── Map aspect ──────────────────────────────────────────────────
-        //
-        // Thumbnails are baked SQUARE with a rectangular map letterboxed in
-        // the middle (MapInfoBaker.GetMapBounds), and every normalised marker
-        // is baked against that same square. The preview shows the map, not
-        // the square: the thumbnail is cropped to the map's band (uvRect),
-        // the box that holds it - the thumbnail's parent, authored square -
-        // takes the map's aspect inside that square, its Frame follows the
-        // box, and the markers are remapped from the square to the map.
-
-        private float _aspect = 1f;
-        private RectTransform _box, _frame;
-        private float _boxSide;
-        private Vector2 _frameExtra;
-
-        private void FitAspect(float aspect)
+        private void Fit(float aspect)
         {
             _aspect = aspect > 0f ? aspect : 1f;
-            if (Diamond == null) return;
-
-            if (_box == null)
-            {
-                _box = Diamond.rectTransform.parent as RectTransform;
-                if (_box == null) return;
-                // The box sits in a layout group that positions but does not
-                // size it, so its sizeDelta IS its authored size.
-                _boxSide = Mathf.Max(_box.sizeDelta.x, _box.sizeDelta.y);
-                _frame = _box.Find("Frame") as RectTransform;
-                if (_frame != null) _frameExtra = _frame.sizeDelta - _box.sizeDelta;
-            }
-
-            bool wide = _aspect >= 1f;
-            _box.sizeDelta = wide
-                ? new Vector2(_boxSide, _boxSide / _aspect)
-                : new Vector2(_boxSide * _aspect, _boxSide);
-
-            if (_frame != null)
-            {
-                // Authored anchored to a corner at a fixed size; made to
-                // follow the box with its authored overhang on every side.
-                _frame.anchorMin = Vector2.zero;
-                _frame.anchorMax = Vector2.one;
-                _frame.pivot = new Vector2(0.5f, 0.5f);
-                _frame.offsetMin = -_frameExtra * 0.5f;
-                _frame.offsetMax = _frameExtra * 0.5f;
-            }
-
+            float w = Mathf.Min(_w, _h * _aspect), h = w / _aspect;
+            Kit.Place(_frame, (_w - w) * 0.5f, _foot + (_h - h) * 0.5f, w, h);
             float band = Band();
-            Diamond.uvRect = wide
+            _picture.uvRect = _aspect >= 1f
                 ? new Rect(0f, band, 1f, 1f - 2f * band)
                 : new Rect(band, 0f, 1f - 2f * band, 1f);
         }
 
-        /// <summary>Letterbox band on each side of the map, as a fraction
-        /// of the square thumbnail (0 for a square map).</summary>
-        private float Band()
-            => _aspect >= 1f ? (1f - 1f / _aspect) * 0.5f : (1f - _aspect) * 0.5f;
+        /// <summary>The clear band on each side of the map, as a share of the square picture.</summary>
+        private float Band() => _aspect >= 1f ? (1f - 1f / _aspect) * 0.5f : (1f - _aspect) * 0.5f;
 
-        /// <summary>A baked square-normalised point as a map-normalised one.</summary>
+        /// <summary>A point of the baked square as a point of the map.</summary>
         private Vector2 Remap(Vector2 p)
         {
             float band = Band();
@@ -154,36 +150,108 @@ namespace TheWaningBorder.UI.Menus.Panels
                 : new Vector2(Mathf.Clamp01((p.x - band) / span), p.y);
         }
 
-        private bool _warned;
-
-        /// <summary>
-        /// Say so when a slot is unassigned, once per widget.
-        ///
-        /// Every consumer below is null-guarded, which means a reference
-        /// cleared by a scene edit does not throw - that part of the preview
-        /// simply stops appearing, with nothing in the console to say why. The
-        /// legend went missing exactly like that and took a scene diff to find.
-        /// </summary>
-        private void WarnOnMissingWiring()
+        private void Signs(Vector2[] points, Color color, float size, ref int used)
         {
-            if (_warned) return;
-            _warned = true;
-
-            string missing = "";
-            if (MapName == null) missing += " MapName";
-            if (MapTag == null) missing += " MapTag";
-            if (Diamond == null) missing += " Diamond";
-            if (MarkerLayer == null) missing += " MarkerLayer";
-            if (MarkerTemplate == null) missing += " MarkerTemplate";
-            if (Description == null) missing += " Description";
-            if (LegendContainer == null) missing += " LegendContainer";
-            if (LegendTemplate == null) missing += " LegendTemplate";
-
-            if (missing.Length == 0) return;
-            Debug.LogWarning($"[MapPreviewWidget] '{name}' has unassigned field(s):{missing}. " +
-                             "Those parts of the map preview will silently not render - " +
-                             "re-assign them in the Inspector.", this);
+            if (points == null) return;
+            foreach (var p in points)
+            {
+                if (used == _signs.Count)
+                {
+                    var under = Kit.Piece(_marks, "Sign", "lozenge");
+                    under.color = Kit.Seen(new Color(0f, 0f, 0f, 0.72f));
+                    var over = Kit.Piece(under.transform, "Face", "lozenge");
+                    var or = over.rectTransform;
+                    or.anchorMin = Vector2.zero; or.anchorMax = Vector2.one;
+                    or.offsetMin = new Vector2(1.6f, 1.6f) * Kit.U; or.offsetMax = new Vector2(-1.6f, -1.6f) * Kit.U;
+                    _signs.Add(under.rectTransform);
+                }
+                var rt = _signs[used++];
+                rt.anchorMin = rt.anchorMax = Remap(p);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = Vector2.zero;
+                rt.sizeDelta = new Vector2(size + 4f, size + 4f) * Kit.U;
+                rt.GetChild(0).GetComponent<Image>().color = color;
+                Kit.SetActive(rt, true);
+            }
         }
+
+        // ── the starts ──
+
+        private Start MakeStart(int index)
+        {
+            var hit = Kit.Middle(_marks, "Start", "coin_0", 0f, 0f, StartK, ray: true);
+            var s = new Start
+            {
+                Root = hit.gameObject,
+                Rect = hit.rectTransform,
+                Ring = hit.GetComponent<SkinImage>(),
+            };
+            s.Fill = Kit.Piece(s.Rect, "Colour", "disc");
+            var fr = s.Fill.rectTransform;
+            fr.anchorMin = fr.anchorMax = fr.pivot = new Vector2(0.5f, 0.5f);
+            fr.sizeDelta = Vector2.one * (34f * StartK * Kit.U);
+            s.Number = Kit.Text(s.Rect, "Number", 0f, 0f, "", 13f, Ink.Free, Face.Bold, Side.Centre).Halo(0.24f);
+            var nr = s.Number.rectTransform;
+            nr.anchorMin = nr.anchorMax = new Vector2(0.5f, 0.5f);
+            nr.anchoredPosition = new Vector2(0f, 0.5f) * Kit.U;
+            s.Number.color = Color.white;
+
+            var b = hit.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
+            b.targetGraphic = hit;
+            b.onClick.AddListener(() => OnStartClicked?.Invoke(index));
+            var relay = UITooltip.Relay(hit.gameObject);
+            var ring = s.Ring;
+            var rect = s.Rect;
+            relay.OnEnter = () => { if (OnStartClicked == null) return; ring.Show("coin_1"); rect.localScale = Vector3.one * 1.14f; };
+            relay.OnExit = () => { ring.Show("coin_0"); rect.localScale = Vector3.one; };
+            return s;
+        }
+
+        /// <summary>Colours and numbers the starts anew, after a player moved or changed colour.</summary>
+        public void RefreshStartMarkers()
+        {
+            for (int i = 0; i < _startCount && i < _starts.Count; i++)
+            {
+                Color tint = StartsColor;
+                string holder = string.Empty;
+                StartState?.Invoke(i, out tint, out holder);
+                bool held = !string.IsNullOrEmpty(holder);
+                _starts[i].Fill.color = held ? tint : new Color(0f, 0f, 0f, 0f);
+                _starts[i].Number.text = held ? holder : "–";
+                _starts[i].Number.alpha = held ? 1f : Kit.Seen(0.65f);
+            }
+        }
+
+        // ── the counts ──
+
+        private bool Legend(MapInfo info)
+        {
+            Kit.Clear(_legend);
+            if (info == null) return false;
+            var parts = new List<(Color, string, int)>
+            {
+                (VeilstoneColor, "VEILSTONE", info.VeilstoneNodes?.Length ?? 0),
+                (IronColor, "IRON", info.IronDeposits?.Length ?? 0),
+                (CurseColor, "CURSE", info.CurseNodes?.Length ?? 0),
+            };
+            parts.RemoveAll(p => p.Item3 == 0);
+            if (parts.Count == 0) return false;
+            float x = 0f;
+            var line = Kit.Rect(_legend, "Line");
+            foreach (var (color, word, count) in parts)
+            {
+                var sign = Kit.Middle(line, "Sign", "lozenge", x + 5f, 8f);
+                sign.color = color;
+                var t = Kit.Text(line, "Word", x + 15f, 8f, MenuStage.Sentence(Loc.T(word)) + "  " + count, 13.5f, Ink.Dim);
+                x += 15f + t.preferredWidth / Kit.U + 22f;
+            }
+            Kit.Place(line, (_w - (x - 22f)) * 0.5f, 0f, x - 22f, LegendH);
+            return true;
+        }
+
+        // ── what the lobbies ask about a map ──
 
         public static string DisplayName(int mapIndex)
         {
@@ -199,199 +267,6 @@ namespace TheWaningBorder.UI.Menus.Panels
             var maps = MapRegistry.Maps;
             var info = MapInfoIndex.For(maps[Mathf.Clamp(mapIndex, 0, maps.Count - 1)].SceneName);
             return info != null ? Mathf.Clamp(info.PlayerCount, 2, 8) : 8;
-        }
-
-        // ── Start-position assignment (docs/Design/Lobby_Setup.md) ──────────
-        //
-        // Start dots become clickable so the lobby can place players on
-        // specific spawns, BFME2 / Supreme Commander style. The widget stays
-        // dumb: it renders what the owner tells it and reports clicks back.
-        // The panel owns the roster and decides what a click means.
-
-        /// <summary>
-        /// Per-start display state supplied by the owning panel.
-        /// <paramref name="holderLabel"/> is empty when the start is free.
-        /// </summary>
-        public delegate void StartStateProvider(int startIndex, out Color tint, out string holderLabel);
-
-        /// <summary>Set to enable click-to-assign on the start dots.</summary>
-        public StartStateProvider StartState;
-
-        /// <summary>Raised with the start index the player clicked.</summary>
-        public System.Action<int> OnStartClicked;
-
-        private readonly System.Collections.Generic.List<GameObject> _startDots = new();
-
-        /// <summary>
-        /// Re-tint and re-label the start dots without rebuilding the preview.
-        /// Called whenever a slot's colour or start assignment changes.
-        /// </summary>
-        public void RefreshStartMarkers()
-        {
-            for (int i = 0; i < _startDots.Count; i++)
-                ApplyStartState(_startDots[i], i);
-        }
-
-        private void AddStartMarkers(Vector2[] points)
-        {
-            _startDots.Clear();
-
-            if (points == null || points.Length == 0) return;
-
-            if (MarkerLayer != null && MarkerTemplate != null)
-            {
-                for (int i = 0; i < points.Length; i++)
-                {
-                    var dot = Instantiate(MarkerTemplate, MarkerLayer);
-                    dot.SetActive(true);
-                    var rt = (RectTransform)dot.transform;
-                    rt.anchorMin = rt.anchorMax = Remap(points[i]);
-                    rt.anchoredPosition = Vector2.zero;
-
-                    // Start dots read larger than resource dots — they are the
-                    // interactive element and need a comfortable click target.
-                    rt.sizeDelta = MarkerTemplate.GetComponent<RectTransform>().sizeDelta * 2.2f;
-
-                    _startDots.Add(dot);
-
-                    if (StartState != null)
-                    {
-                        var img = dot.GetComponent<Image>();
-                        if (img != null) img.raycastTarget = true;
-
-                        var btn = dot.GetComponent<Button>() ?? dot.AddComponent<Button>();
-                        btn.targetGraphic = img;
-                        int captured = i;
-                        btn.onClick.AddListener(() => OnStartClicked?.Invoke(captured));
-                    }
-
-                    ApplyStartState(dot, i);
-                }
-            }
-
-            AddLegendEntry(StartsColor, "STARTS", points.Length);
-        }
-
-        /// <summary>Tint + number one start dot from the owner's state provider.</summary>
-        private void ApplyStartState(GameObject dot, int startIndex)
-        {
-            if (dot == null) return;
-
-            Color tint = StartsColor;
-            string holder = string.Empty;
-            StartState?.Invoke(startIndex, out tint, out holder);
-
-            var img = dot.GetComponent<Image>();
-            if (img != null) img.color = tint;
-
-            // Number label lives as a runtime child — the scene's marker
-            // template is a bare dot with no text.
-            var labelTf = dot.transform.Find("StartLabel");
-            TMP_Text label;
-            if (labelTf == null)
-            {
-                var go = new GameObject("StartLabel", typeof(RectTransform));
-                go.transform.SetParent(dot.transform, false);
-                var lrt = (RectTransform)go.transform;
-                lrt.anchorMin = Vector2.zero;
-                lrt.anchorMax = Vector2.one;
-                lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-                label = go.AddComponent<TextMeshProUGUI>();
-                label.alignment = TextAlignmentOptions.Center;
-                label.raycastTarget = false;
-                label.enableAutoSizing = true;
-                label.fontSizeMin = 6f;
-                label.fontSizeMax = 40f;
-                // Keep the number upright whatever the preview does. The
-                // Skirmish preview is an un-rotated square now, but the
-                // Multiplayer one is still the 45-degree diamond, and a start
-                // number tipped onto its corner is unreadable.
-                //
-                // Setting WORLD rotation, not local. The old line inverted
-                // MarkerLayer.localRotation, which is identity - the 45 degrees
-                // live on MarkerLayer's PARENT - so it corrected nothing.
-                lrt.rotation = Quaternion.identity;
-            }
-            else label = labelTf.GetComponent<TMP_Text>();
-
-            if (label != null)
-            {
-                label.text = string.IsNullOrEmpty(holder) ? (startIndex + 1).ToString() : holder;
-                // White, like every other label on this screen. These numbers
-                // sit ON a coloured dot rather than on the panel, so they used
-                // to pick black or white per dot for contrast (ReadableOn).
-                // Watch the pale player colours - white on the White faction's
-                // dot has nothing to read against; put ReadableOn(tint) back
-                // here if that turns out to matter in a real lobby.
-                label.color = Color.white;
-            }
-        }
-
-        /// <summary>
-        /// Black or white, whichever stays legible on the given fill.
-        /// Currently unused - the start numbers are plain white with the rest
-        /// of the screen. Kept deliberately: it is the one-line fix if a pale
-        /// player colour turns out to swallow its number.
-        /// </summary>
-        private static Color ReadableOn(Color fill)
-        {
-            float luma = 0.299f * fill.r + 0.587f * fill.g + 0.114f * fill.b;
-            return luma > 0.55f ? new Color(0.08f, 0.09f, 0.10f) : Color.white;
-        }
-
-        private void AddLegendEntry(Color color, string label, int count)
-        {
-            if (LegendContainer == null || LegendTemplate == null) return;
-            var item = Instantiate(LegendTemplate, LegendContainer);
-            item.SetActive(true);
-            var swatch = item.transform.Find("Swatch");
-            if (swatch != null && swatch.TryGetComponent(out Image swatchImg))
-                swatchImg.color = color;
-            var text = item.GetComponentInChildren<TMP_Text>(true);
-            if (text != null) text.text = $"{Loc.T(label)} ({count})";
-        }
-
-        private void AddMarkerSet(Vector2[] points, Color color, string label)
-        {
-            if (points == null || points.Length == 0) return;
-
-            if (MarkerLayer != null && MarkerTemplate != null)
-            {
-                foreach (var p in points)
-                {
-                    var dot = Instantiate(MarkerTemplate, MarkerLayer);
-                    dot.SetActive(true);
-                    var img = dot.GetComponent<Image>();
-                    if (img != null) img.color = color;
-                    var rt = (RectTransform)dot.transform;
-                    // Normalized map coords: x = west->east, y = south->north.
-                    // uGUI anchors are bottom-up, so y maps directly.
-                    rt.anchorMin = rt.anchorMax = Remap(p);
-                    rt.anchoredPosition = Vector2.zero;
-                }
-            }
-
-            if (LegendContainer != null && LegendTemplate != null)
-            {
-                var item = Instantiate(LegendTemplate, LegendContainer);
-                item.SetActive(true);
-                var swatch = item.transform.Find("Swatch");
-                if (swatch != null && swatch.TryGetComponent(out Image swatchImg))
-                    swatchImg.color = color;
-                var text = item.GetComponentInChildren<TMP_Text>(true);
-                if (text != null) text.text = $"{Loc.T(label)} ({points.Length})";
-            }
-        }
-
-        // Remove every previously-cloned child, leaving the inactive template.
-        private static void ClearClones(RectTransform container, GameObject template)
-        {
-            if (container == null) return;
-            for (int i = container.childCount - 1; i >= 0; i--)
-            {
-                var child = container.GetChild(i).gameObject;
-                if (child != template) Destroy(child);
-            }
         }
     }
 }

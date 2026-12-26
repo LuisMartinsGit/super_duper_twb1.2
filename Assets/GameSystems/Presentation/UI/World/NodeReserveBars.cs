@@ -20,7 +20,9 @@ using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.UI;
 using TheWaningBorder.Core;
+using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.UI.World
@@ -34,7 +36,7 @@ namespace TheWaningBorder.UI.World
         private const float Lift = 3.4f;
         /// <summary>Under the takeover bars (45) and the health bars (50).</summary>
         private const int CanvasSortingOrder = 40;
-        /// <summary>Below this many pixels per metre at the node the number
+        /// <summary>Below this many pixels (of a 1080-line screen) per metre at the node the number
         /// is hidden: the camera is too far out to read dozens of them.</summary>
         private const float LabelMinPixelsPerMetre = 2.2f;
 
@@ -42,7 +44,10 @@ namespace TheWaningBorder.UI.World
         private static readonly Color IronColor = new Color(0.70f, 0.74f, 0.80f);
         /// <summary>Cyan = veilstone (Art_Direction.md).</summary>
         private static readonly Color VeilstoneColor = new Color(0.30f, 0.86f, 0.95f);
-        private static readonly Color TrackColor = new Color(0f, 0f, 0f, 0.65f);
+
+        /// <summary>The bar of a node on the card at the bottom has the same colour.</summary>
+        internal static Color ColourOf(string resource)
+            => resource == "Iron" ? IronColor : resource == "Veilstone" ? VeilstoneColor : SupplyColor;
 
         private static readonly ComponentType[][] QT_Nodes =
         {
@@ -55,7 +60,7 @@ namespace TheWaningBorder.UI.World
         private sealed class Widget
         {
             public RectTransform Root;
-            public Image Fill;
+            public WorldBar Meter;
             public TMP_Text Label;
             public int Shown = -1;
         }
@@ -137,7 +142,8 @@ namespace TheWaningBorder.UI.World
             int used = 0;
             if (cam != null)
             {
-                float sw = Screen.width, sh = Screen.height, m = BarWidth;
+                float scale = HudCanvas.WorldScale;
+                float sw = Screen.width, sh = Screen.height, m = BarWidth * scale;
                 for (int i = 0; i < _entries.Count; i++)
                 {
                     var e = _entries[i];
@@ -145,14 +151,14 @@ namespace TheWaningBorder.UI.World
                     if (sp.z <= 0f || sp.x < -m || sp.x > sw + m || sp.y < -m || sp.y > sh + m) continue;
                     // pixels per metre at the node: is the number readable?
                     Vector3 sp2 = cam.WorldToScreenPoint(e.Anchor + cam.transform.right);
-                    bool label = (sp2 - sp).magnitude >= LabelMinPixelsPerMetre;
+                    bool label = (sp2 - sp).magnitude >= LabelMinPixelsPerMetre * scale;
 
                     var w = used < _pool.Count ? _pool[used] : Build();
                     used++;
                     if (!w.Root.gameObject.activeSelf) w.Root.gameObject.SetActive(true);
                     w.Root.anchoredPosition = new Vector2(sp.x, sp.y);
-                    w.Fill.fillAmount = e.Fill;
-                    if (w.Fill.color != e.Color) w.Fill.color = e.Color;
+                    w.Root.localScale = Vector3.one * scale;
+                    w.Meter.Set(e.Fill, e.Color);
                     if (w.Label.enabled != label) w.Label.enabled = label;
                     if (label && w.Shown != e.Remaining)
                     {
@@ -174,14 +180,7 @@ namespace TheWaningBorder.UI.World
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(BarWidth + 2f, BarHeight + 2f);
 
-            var track = Img(rt, "Track", TrackColor);
-            Stretch(track.rectTransform, Vector2.zero, Vector2.zero);
-            var fill = Img(rt, "Fill", Color.white);
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
-            fill.sprite = WhiteSprite();
-            Stretch(fill.rectTransform, Vector2.one, -Vector2.one);
+            var meter = WorldBar.Make(rt, "Meter", BarWidth, BarHeight).At(1f, 0f);
 
             var label = GameUIKit.Text(rt, "Amount", "", 13f, Color.white, TextAlignmentOptions.Center, wrap: false);
             var lrt = label.rectTransform;
@@ -191,42 +190,12 @@ namespace TheWaningBorder.UI.World
             lrt.anchoredPosition = new Vector2(0f, 1f);
             lrt.sizeDelta = new Vector2(30f, 16f);
             label.fontStyle = FontStyles.Bold;
-            label.outlineWidth = 0.3f;
-            label.outlineColor = new Color32(0, 0, 0, 230);
+            label.Halo(0.28f);
             label.raycastTarget = false;
 
-            var w = new Widget { Root = rt, Fill = fill, Label = label };
+            var w = new Widget { Root = rt, Meter = meter, Label = label };
             _pool.Add(w);
             return w;
-        }
-
-        private static Sprite _white;
-        /// <summary>A Filled Image needs a sprite to fill.</summary>
-        private static Sprite WhiteSprite()
-        {
-            if (_white != null) return _white;
-            var tex = Texture2D.whiteTexture;
-            _white = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
-            return _white;
-        }
-
-        private static Image Img(RectTransform parent, string name, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            var img = go.GetComponent<Image>();
-            img.color = color;
-            img.raycastTarget = false;
-            return img;
-        }
-
-        private static void Stretch(RectTransform rt, Vector2 offsetMin, Vector2 offsetMax)
-        {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = offsetMin;
-            rt.offsetMax = offsetMax;
         }
     }
 }

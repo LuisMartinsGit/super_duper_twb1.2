@@ -126,23 +126,15 @@ namespace TheWaningBorder.UI.Ingame
             return true;
         }
 
-        /// <summary>The three rune slots in the middle row, and a cast button
-        /// for each fitted rune that is an ability.</summary>
-        private void RenderRunes(EntityManager em, List<Entity> sel, bool lowered)
+        /// <summary>The three rune slots in the first row, and under each one that
+        /// is an ability its cast button.</summary>
+        private void RenderRunes(EntityManager em, List<Entity> sel)
         {
-            // The formations take the middle row when the separator is lowered
-            // for a mixed selection's skills; the runes then take the top one.
-            int row = lowered ? 0 : Cols;
-            int spare = lowered ? 2 * Cols - 1 : Cols - 1;
             var unit = FirstGreatUnit(em, sel);
-            if (unit == Entity.Null || _slots.Length < 2 * Cols) return;
+            if (unit == Entity.Null) return;
             var l = em.GetComponentData<BoundLoadout>(unit);
             var rs = em.GetComponentData<RuneState>(unit);
             bool forge = GreatRunes.HasForge(em, GameSettings.LocalPlayerFaction);
-            // Cast buttons: the two free cells of the row, then the one right of the formations.
-            int[] castCells = { row + 3, row + 4, spare };
-            int casts = 0;
-
             for (int i = 0; i < GreatRunes.Slots.Length; i++)
             {
                 var rune = BoundBindings.Get(BoundBindings.In(l, GreatRunes.Slots[i]));
@@ -159,13 +151,13 @@ namespace TheWaningBorder.UI.Ingame
                     Enabled = true, CanAfford = true,
                 };
                 int page = i;
-                FillSlot(_slots[row + i], b, Category.Religion, null, () =>
+                FillSlot(_slots[i], b, Category.Religion, null, () =>
                 {
                     _runePage = page;
                     _timer = RefreshInterval;
                 }, em);
 
-                if (!GreatRunes.Castable(rune) || casts >= castCells.Length) continue;
+                if (!GreatRunes.Castable(rune)) continue;
                 string refusal = GreatRunes.RefuseCast(em, unit, i);
                 float active = rs.Active(i), cool = rs.Cool(i);
                 var c = new ActionButton
@@ -179,10 +171,9 @@ namespace TheWaningBorder.UI.Ingame
                               + (refusal != null ? "\n" + Loc.T(refusal) : ""),
                     Enabled = refusal == null, CanAfford = true,
                 };
-                FillSlot(_slots[castCells[casts++]], c, Category.Military, null,
+                FillSlot(_slots[PaletteCols + i], c, Category.Military, null,
                     () => RuneOrder(em, FeraldisOp.RuneCast, page), em);
-                if (active > 0f)
-                    foreach (var img in _slots[castCells[casts - 1]].TintBg) img.color = GameUIKit.BarGold;
+                if (active > 0f) _slots[PaletteCols + i].Face.Chosen = true;
             }
         }
     }

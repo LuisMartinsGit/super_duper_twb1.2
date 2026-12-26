@@ -28,6 +28,19 @@ namespace TheWaningBorder.UI.Data
             return null;
         }
 
+        /// <summary>The building as a culture builds it at a level; before a culture,
+        /// or where that culture has no picture of its own, the plain one.</summary>
+        public static Texture2D Building(string buildingId, byte culture, int level)
+        {
+            if (culture != Cultures.None)
+                for (int l = Mathf.Max(level, 1); l >= 1; l--)
+                {
+                    var tex = Load("UI/Icons/Buildings/" + buildingId + "_" + CultureConfig.Names[culture] + "_L" + l);
+                    if (tex != null) return tex;
+                }
+            return Load("UI/Icons/Buildings/" + buildingId);
+        }
+
         public static Texture2D Tech(string techId) => Load("UI/Icons/Tech/" + techId);
 
         /// <summary>The level-up cell: an arrow pointing up with the level it leads to.</summary>

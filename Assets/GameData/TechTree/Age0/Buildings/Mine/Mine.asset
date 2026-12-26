@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Mine
   displayName: Mine
-  role: "Iron extractor - built on an iron node"
-  description: "Built on an iron node in your territory; pays iron until the node runs dry, then keeps paying a small share. Its levels raise the yield. Researches Deep Shafts and Rich Seams."
+  role: Iron extractor - built on an iron node
+  description: Built on an iron node in your territory; pays iron until the node
+    runs dry, then keeps paying a small share. Its levels raise the yield. Researches
+    Deep Shafts and Rich Seams.
   hp: 1200
   armorType: structure_human
   defense:
@@ -34,10 +36,24 @@ MonoBehaviour:
   - 100
   - 150
   - 250
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -59,9 +75,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 8853426550260800743, guid: e95486a4be18d524b9a7b7d98b0869ca, type: 3}
+  prefab: {fileID: 8293289967906151876, guid: 7e80fdc36ef6acc40942e0275e9b4eb2, type: 3}
   culturePrefabs: []
   presentationId: 364
   prefabPath: 

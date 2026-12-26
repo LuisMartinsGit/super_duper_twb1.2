@@ -41,10 +41,10 @@ MonoBehaviour:
   firePoints: []
   lineOfSight: 0
   grantsTechs: []
-  prefab: {fileID: 3585475824263923746, guid: 403e1103b5ebcac43aa35a37de3b9898, type: 3}
-  hub: {fileID: 8151903035407411025, guid: 3a413ca0bab9b1c45821aeef20b11c12, type: 3}
-  segment: {fileID: 7039971459522309866, guid: 05d19ef827632964f930c0a42949dbbb, type: 3}
-  gate: {fileID: 8224739932397211436, guid: 9e3b30a6704caba4e8cfcb7ed20faa41, type: 3}
-  tower: {fileID: 9153720640269883720, guid: b99aab663756d214f9cfcc5752ccdff1, type: 3}
-  ballistaMount: {fileID: 9016562185586416237, guid: 0f7d0341e62f78341a0f96f7c5259070, type: 3}
-  trebuchetMount: {fileID: 6645290618574878570, guid: 8afb84ebccb9ad3418a694059d5fb244, type: 3}
+  prefab: {fileID: 8698798387362405756, guid: 3ac97a77ca2966347afdc6f4ffff0754, type: 3}
+  hub: {fileID: 7491122804226215492, guid: 4b9d4fb99665b2b4d96a8a3983884fd2, type: 3}
+  segment: {fileID: 8698798387362405756, guid: 3ac97a77ca2966347afdc6f4ffff0754, type: 3}
+  gate: {fileID: 6971915520998086397, guid: 99858eb88944cf34fa12dfc126f610ca, type: 3}
+  tower: {fileID: 8095014795747688916, guid: 2e65005fd2e79824d909032b8fcb97ec, type: 3}
+  ballistaMount: {fileID: 7621967844427733930, guid: 128a051505d76a044a56fdff4f6662fe, type: 3}
+  trebuchetMount: {fileID: 707306800632496920, guid: 80d03e54ac7e94344820b0184595cf74, type: 3}

@@ -584,21 +584,29 @@ terrain. The debuff happens whenever a unit is on top of the curse."*
 
 #### 6.9.1 The field
 
-Cursed ground is a field over the whole map in **build cells** (Build_Grid.md,
-2 m). A cell is cursed or clean; a cursed cell remembers the curse node that
+Cursed ground is a field over the whole map in **triangles** (2026-12-26;
+before, in the build grid's squares). Developer: *"The curse is too much like
+a square grid. Can we make it a triangular grid so that it looks more
+matural"*. Their sides are about 3 m long, no two triangles are alike and no
+direction runs through the map, so the curse ends in broken crystal edges at
+every angle. On average one is as much ground as one build cell (4 m²): what
+is counted or paid by the cell is worth what it was. The same map always has
+the same triangles (`Border/CurseGround/CurseLattice.cs`).
+
+A cell is cursed or clean; a cursed cell remembers the curse node that
 **feeds** it. It is simulation state — every lockstep peer computes the same
 field, it is in the state hash and in saved games — and it is the ONE answer
 to "is this ground cursed": the debuff, the claim rule, the crystal shell
 drawn over it, the minimap and the AI's route-finding all read it.
-Water, cliffs and other impassable cells are never cursed: a cell must lie in
-a territory AND on walkable terrain (not blocked by the PassabilityGrid's
-terrain mask: mountains, cliff faces, deep water, forest), which every peer
-reads identically. Buildings do not block it.
+Water, cliffs and other impassable ground is never cursed: a cell must lie in
+a territory AND have walkable terrain in it (not blocked by the
+PassabilityGrid's terrain mask: mountains, cliff faces, deep water, forest),
+which every peer reads identically. Buildings do not block it.
 
 **The drawn edge is the damage edge (2026-12-24, developer: "There must be a
 CLEAR edge to the crystal curse (this is important for gameplay because units
 inside take damage)", "cell field is the truth source").** On ground one can
-walk, the shell ends at the cells' border, in one bright line
+walk, the shell ends along the triangles' own sides, in one bright line
 ([Art_Direction.md](Art_Direction.md) §6.6). The look alone goes further where
 nobody can stand: it climbs the cliffs, outcrops and trees that border cursed
 ground (this replaces the 2026-10-17 rule that it stops at a mountain's foot).
@@ -608,11 +616,18 @@ Those cells are still never cursed, and no line is drawn along them.
 
 1. **A node curses its circle at once.** When a curse node rises (and at
    match start), every passable cell within `nodeAuraRadius` of it turns
-   cursed, fed by that node.
+   cursed, fed by that node. A circle, this one and every other in this
+   section, takes the cells whose three corners all lie in it, or nearly: its
+   rim has no teeth, and its cells are as much ground as the circle is.
 2. **Creep.** Every `groundCreepSeconds` the front advances: each clean
    passable cell next to cursed ground turns cursed with a chance set by
    `groundCreepChance`, varied by a seeded noise so the edge grows in
-   organic fingers, not rings. Creep stops `groundCreepMaxDistance` from the
+   organic fingers, not rings. That is the chance of a cell the curse touches
+   on one side; with every further side it is `groundFillBias` times as large,
+   so gaps close and the front stays a broken edge instead of a comb. The
+   curse goes round a cliff, never through it: it passes from cell to cell
+   only over a side that can be walked across, and a cell that a cliff cuts
+   in two hands nothing on. Creep stops `groundCreepMaxDistance` from the
    feeding node — creep alone cannot eat the map.
 3. **Curse units stain it.** Ground under a STANDING curse unit (§6.2's
    rule: idle, or its order's destination is here) turns cursed much faster:
@@ -631,7 +646,8 @@ When a curse node dies, the ground it fed is **orphaned**. An orphaned cell
 that touches ground still fed by a living node is adopted by that node, so
 connected cursed ground fed by other nodes stays. The rest **recedes**: every
 creep step, an orphaned cell next to clean ground turns clean with
-`groundRecedeChance` — the edge eats inward, the same organic shape in
+`groundRecedeChance` (and `groundFillBias` with every further side, so single
+points break off first) — the edge eats inward, the same organic shape in
 reverse — until it is gone. If a new node rises nearby first, its creep
 re-adopts what is left.
 
@@ -705,15 +721,24 @@ work.
   ability's rate times the pulse length), so the radius slows as it widens,
   up to the ability's maximum radius. Between pulses a living node's creep
   may stain the edge back; the next pulse takes it again — **the curse
-  retreats in steps**. On screen the ward wears **one calm blue aura**
-  (2026-11-18: a blue copy of the Field Hospital's healing-area aura, no
-  burst rings), looping for as long as it stands, sized to the clean circle
-  and growing with it; a Cleanse Pulse plays the same aura once where it
-  lands. The pulse is heard (`CleanseWardVfx`, `CleanseSfx`; the prefab and
-  its authored radius are on `CleanseWardSystem.asset`).
+  retreats in steps**. **The circle is full with the fifth pulse after the ward was
+  planted** (2026-12-26, developer: *"about 5-6 pulses to drive the curse away
+  completely"*), and the ability's rate is set for that. On screen each pulse is
+  **a calm wave like rings on still water**, from the ward to the edge of the clean
+  circle, and that edge stands there faintly between two pulses and grows with the
+  circle. Where the wave meets the curse stands **a wall of light**: the pulse drives
+  it on, and it pushes the crystal back before it; between two pulses it stands low
+  and holds the line. A Cleanse Pulse is the same wave with the same wall, stronger,
+  once, out from where it lands (2026-12-26; before, one blue aura that looped). The
+  ground is clean the moment the ward pulses; on screen the crystal goes when the wall
+  comes to it, up to a second later. The ward is a crystal statue, and its pulse is
+  heard: [Art_Direction.md § 6.8](Art_Direction.md) (`WardPulseVfx`). Its prefab is on
+  `CleanseWardSystem.asset`.
 - **A falloff band** outside the circle is thinned on every pulse: a cursed
   cell in the band clears with a chance that is 1 at the circle and falls to
-  0 at the band's outer edge, so the cleared ground keeps a soft edge.
+  0 at the band's outer edge, so the cleared ground keeps a soft edge. The
+  dice fall for each corner, and a triangle goes when its three corners do:
+  the clean ground ends in one ragged line and leaves no crumbs.
 - **The curse goes for wards.** A curse unit with a ward in its scan picks it
   before anything else (`TargetingSystem`, the ward flag), and an attack wave
   sent at a faction strikes a ward in the territory before its production
@@ -751,7 +776,7 @@ AI uses it where a ward is refused or still on cooldown.
 
 The Litharch is the one non-hero unit allowed **several active abilities**:
 Cleanse and Cleanse Pulse from the start, and the Healing Ward once the
-Sect of Renewal's research is bought. The spells bar draws one button per
+Sect of Renewal's research is bought. The dock's skills tray draws one button per
 active, so all are castable.
 
 #### 6.9.8 Owned ground sheds the curse (2026-10-18)
@@ -973,6 +998,7 @@ and (2026-10-04, §6.8) `firstWaveSeconds`, `waveIntervalSeconds`,
 `shardrootHolderAggroRadius`, `shardrootHolderWaveIntervalMult`.
 `waveTargetDistanceSlack` is retired with the nearest-player rule.
 (2026-10-16, §6.9) `groundCreepSeconds`, `groundCreepChance`,
+`groundFillBias` (2026-12-26),
 `groundCreepMaxDistance`, `groundStainRadius`, `groundStainChance`,
 `groundRecedeChance`, `sacrificeShare`, `sacrificeIntervalSeconds`;
 `curseClaimMultiplier` is retired (the curse claims nothing).

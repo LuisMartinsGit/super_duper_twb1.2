@@ -1,7 +1,14 @@
 # Lobby Setup — colours and start positions
 
 **Status:** canonical. Covers how a player picks their colour and where on the
-map each player begins. Team assignment itself lives in [Teams.md](Teams.md).
+map each player begins. Team assignment itself lives in [Teams.md](Teams.md), the
+look of the page in [UI_Skins.md](UI_Skins.md).
+
+**The page** (skirmish and multiplayer alike, 2026-12-26): the map on the left, large,
+with its name, its start positions and the other maps under it as pictures; the
+players on the right, one line each; the rules of the match below them; Main Menu at
+the lower left and Start at the lower right. In multiplayer everybody sees the same
+page, and what only the host may change is still for the others.
 
 ---
 

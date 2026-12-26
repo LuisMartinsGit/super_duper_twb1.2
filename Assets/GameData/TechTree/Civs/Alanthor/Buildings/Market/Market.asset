@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Market
   role: Buys and sells supplies and iron for veilstone, at prices every player shares
   description: One per player. Buy or sell supplies and iron by the lot, for veilstone.
-    Buying raises a price and selling lowers it, and every player trades at the
-    same prices. Prices drift back to where they started.
+    Buying raises a price and selling lowers it, and every player trades at the same
+    prices. Prices drift back to where they started.
   hp: 1200
   armorType: structure_human
   defense:
@@ -33,8 +33,10 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 1
-  suppliesPerWorkerPerMinute: 0
+  cropRingMeters: 0
   marketSuppliesLot: 200
   marketIronLot: 100
   marketSuppliesLotPrice: 2500
@@ -48,6 +50,7 @@ MonoBehaviour:
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -69,9 +72,10 @@ MonoBehaviour:
     cooldown: 0
     maxTargets: 0
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 7188456679689861555, guid: 644aad2441eaadc4b88ba0d7e725fae3, type: 3}
+  prefab: {fileID: 5290742440633514992, guid: 3619de18fb9b8be4db235d9c2734b0df, type: 3}
   culturePrefabs: []
   presentationId: 513
   prefabPath: 

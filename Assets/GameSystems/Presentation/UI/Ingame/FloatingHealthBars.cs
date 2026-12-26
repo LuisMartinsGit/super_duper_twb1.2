@@ -1,4 +1,4 @@
-﻿// Renders floating health bars.
+// Renders floating health bars.
 //
 // A bar appears for three reasons: the entity is SELECTED (always), it is
 // HOVERED (every mode but None), or GameSettings.HealthBars asks for it
@@ -22,6 +22,7 @@ using TheWaningBorder.Input;
 using TheWaningBorder.World.FogOfWar;
 using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Data;
+using TheWaningBorder.UI.Skin;
 using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.UI.Ingame
@@ -46,16 +47,12 @@ namespace TheWaningBorder.UI.Ingame
         private EntityManager _em;
         private Camera _cachedCamera;
 
-        // Bar chrome — sourced from WorldOverlayPalette so HP bars share the
-        // jade panel palette.
-        private static readonly Color BgColor = new Color(
-            WorldOverlayPalette.PanelEdge.r, WorldOverlayPalette.PanelEdge.g,
-            WorldOverlayPalette.PanelEdge.b, 0.85f);
-        private static readonly Color BorderColor = WorldOverlayPalette.InlayShadow;
+        private static readonly Color Groove = new Color(0.015f, 0.02f, 0.025f, 0.86f);
 
-        // UGUI rendering — a pool of bar widgets reparented under a private
-        // canvas. Each widget has three nested rect transforms: outer border,
-        // background fill, foreground (ratio) fill.
+        /// <summary>Bars are measured in pixels of a 1080-line screen.</summary>
+        private float _scale = 1f;
+
+        // UGUI rendering — a pool of bar widgets under a private canvas.
         private Canvas _canvas;
         private RectTransform _canvasRect;
         private readonly List<BarWidget> _pool = new();
@@ -97,10 +94,8 @@ namespace TheWaningBorder.UI.Ingame
             _canvas.sortingOrder = canvasSortingOrder;
             _canvasRect = (RectTransform)go.transform;
 
-            // Constant-pixel-size scaling — bar dimensions are in screen
-            // pixels (matches the legacy IMGUI behaviour). If the rest of
-            // the HUD ever moves to ScaleWithScreenSize at a reference res,
-            // mirror it here for consistent sizing.
+            // The canvas is in screen pixels, where the bars are placed; their
+            // size follows the screen's height (HudCanvas.WorldScale).
             var scaler = go.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
         }
@@ -119,6 +114,7 @@ namespace TheWaningBorder.UI.Ingame
 
             _activeCount = 0;
             _drawn.Clear();
+            _scale = HudCanvas.WorldScale;
 
             var mode = GameSettings.HealthBars;
 
@@ -164,8 +160,8 @@ namespace TheWaningBorder.UI.Ingame
 
         // ── Hero bars (docs/Design/Heroes.md §2) ───────────────────────────
         // Every hero the viewer can see, friend or foe, whatever the setting:
-        // its own small authored bar with health, XP and level, instead of the
-        // plain one.
+        // its own small bar with health, XP and level (HeroBarWidget), instead of
+        // the plain one.
         private static readonly ComponentType[] QT_Heroes =
         {
             ComponentType.ReadOnly<HeroLevel>(), ComponentType.ReadOnly<Health>(),
@@ -173,49 +169,37 @@ namespace TheWaningBorder.UI.Ingame
         };
         private static CachedEntityQuery QC_Heroes;
         private readonly List<HeroBarWidget> _heroBars = new();
-        private GameObject _heroBarPrefab;
-        private bool _heroBarLooked;
 
         private void DrawHeroBars(Camera cam)
         {
-            if (!_heroBarLooked)
-            {
-                _heroBarLooked = true;
-                var catalog = Resources.Load<GameUICatalog>("GameUICatalog");
-                _heroBarPrefab = catalog != null ? catalog.heroBar : null;
-                if (_heroBarPrefab == null) Debug.LogError("[GameUI] GameUICatalog.heroBar is unassigned - heroes have no bar.");
-            }
             int used = 0;
-            if (_heroBarPrefab != null)
+            var q = QC_Heroes.Get(_em, QT_Heroes);
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            using var hps = q.ToComponentDataArray<Health>(Unity.Collections.Allocator.Temp);
+            using var xfs = q.ToComponentDataArray<LocalTransform>(Unity.Collections.Allocator.Temp);
+            using var lvls = q.ToComponentDataArray<HeroLevel>(Unity.Collections.Allocator.Temp);
+            using var facs = q.ToComponentDataArray<FactionTag>(Unity.Collections.Allocator.Temp);
+            for (int i = 0; i < ents.Length; i++)
             {
-                var q = QC_Heroes.Get(_em, QT_Heroes);
-                using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
-                using var hps = q.ToComponentDataArray<Health>(Unity.Collections.Allocator.Temp);
-                using var xfs = q.ToComponentDataArray<LocalTransform>(Unity.Collections.Allocator.Temp);
-                using var lvls = q.ToComponentDataArray<HeroLevel>(Unity.Collections.Allocator.Temp);
-                using var facs = q.ToComponentDataArray<FactionTag>(Unity.Collections.Allocator.Temp);
-                for (int i = 0; i < ents.Length; i++)
-                {
-                    if (hps[i].Max <= 0 || hps[i].Value <= 0 || !IsVisible(ents[i])) continue;
-                    var wp = xfs[i].Position;
-                    float barY = wp.y + yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value;
-                    // The Ledger stands more than twice as tall as a man.
-                    if (TheWaningBorder.Rendering.EntityViewManager.Instance.TryGetView(ents[i], out var view)
-                        && view.TryGetComponent<TheWaningBorder.Rendering.LedgerHero>(out var ledger)) barY = ledger.BarHeight;
-                    Vector3 sp = cam.WorldToScreenPoint(new Vector3(wp.x, barY, wp.z));
-                    if (sp.z < 0f) continue;
-                    while (_heroBars.Count <= used)
-                        _heroBars.Add(Instantiate(_heroBarPrefab, _canvasRect, false).GetComponent<HeroBarWidget>());
-                    int level = lvls[i].Value;
-                    int floor = TheWaningBorder.Economy.HeroProgressionConfig.XpToReach(level);
-                    int next = TheWaningBorder.Economy.HeroProgressionConfig.XpToReach(level + 1);
-                    int xp = _em.HasComponent<HeroExperience>(ents[i]) ? _em.GetComponentData<HeroExperience>(ents[i]).Xp : floor;
-                    float progress = next > floor ? Mathf.Clamp01((xp - floor) / (float)(next - floor)) : 1f;
-                    var bar = _heroBars[used++];
-                    bar.Place(new Vector2(sp.x, sp.y));
-                    bar.Show(Mathf.Clamp01((float)hps[i].Value / hps[i].Max), progress, level,
-                        FactionColors.Get(facs[i].Value));
-                }
+                if (hps[i].Max <= 0 || hps[i].Value <= 0 || !IsVisible(ents[i])) continue;
+                var wp = xfs[i].Position;
+                float barY = wp.y + yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value;
+                // The Ledger stands more than twice as tall as a man.
+                if (TheWaningBorder.Rendering.EntityViewManager.Instance.TryGetView(ents[i], out var view)
+                    && view.TryGetComponent<TheWaningBorder.Rendering.LedgerHero>(out var ledger)) barY = ledger.BarHeight;
+                Vector3 sp = cam.WorldToScreenPoint(new Vector3(wp.x, barY, wp.z));
+                if (sp.z < 0f) continue;
+                while (_heroBars.Count <= used)
+                    _heroBars.Add(HeroBarWidget.Make(_canvasRect));
+                int level = lvls[i].Value;
+                int floor = TheWaningBorder.Economy.HeroProgressionConfig.XpToReach(level);
+                int next = TheWaningBorder.Economy.HeroProgressionConfig.XpToReach(level + 1);
+                int xp = _em.HasComponent<HeroExperience>(ents[i]) ? _em.GetComponentData<HeroExperience>(ents[i]).Xp : floor;
+                float progress = next > floor ? Mathf.Clamp01((xp - floor) / (float)(next - floor)) : 1f;
+                var bar = _heroBars[used++];
+                bar.Place(new Vector2(sp.x, sp.y), _scale);
+                bar.Show(Mathf.Clamp01((float)hps[i].Value / hps[i].Max), progress, level,
+                    FactionColors.Get(facs[i].Value));
             }
             for (int i = used; i < _heroBars.Count; i++) _heroBars[i].Hide();
         }
@@ -244,7 +228,7 @@ namespace TheWaningBorder.UI.Ingame
             // edge still draws. Off-screen candidates used to be drawn (and
             // then clipped) and to eat the MaxUnpromptedBars budget, so a big
             // off-screen army could starve the bars the player was looking at.
-            float margin = barWidth + 8f;
+            float margin = (barWidth + 8f) * _scale;
             float sw = Screen.width, sh = Screen.height;
 
             // CHUNK WALK (2026-10-15, 3,000-unit pass): this copied four
@@ -418,8 +402,10 @@ namespace TheWaningBorder.UI.Ingame
 
             var bar = GetOrAllocate(_activeCount++);
             // UGUI uses bottom-left origin in screen space (matches WorldToScreenPoint).
-            bar.SetGeometry(screenPos.x, screenPos.y, barWidth, barHeight, barBorder);
-            bar.SetColors(BgColor, BorderColor, fillColor);
+            float w = barWidth * _scale, h = barHeight * _scale, border = barBorder * _scale;
+            float under = screenPos.y - h - 2f * border - 2f * _scale;   // the second bar
+            bar.SetGeometry(screenPos.x, screenPos.y, w, h, border);
+            bar.SetColors(Groove, fillColor);
             bar.SetFill(hpFill);
             bar.SetShield(hpFill, shieldFill);
             bar.SetActive(true);
@@ -449,11 +435,9 @@ namespace TheWaningBorder.UI.Ingame
 
                 if (progress >= 0f)
                 {
-                    float gap = 2f;
-                    float py = screenPos.y - barHeight - gap;
                     var pbar = GetOrAllocate(_activeCount++);
-                    pbar.SetGeometry(screenPos.x, py, barWidth, barHeight, barBorder);
-                    pbar.SetColors(BgColor, BorderColor, Color.white);
+                    pbar.SetGeometry(screenPos.x, under, w, h, border);
+                    pbar.SetColors(Groove, Color.white);
                     pbar.SetFill(progress);
                     pbar.SetShield(0f, 0f);
                     pbar.SetActive(true);
@@ -474,11 +458,9 @@ namespace TheWaningBorder.UI.Ingame
                 var ritual = _em.GetComponentData<RitualState>(e);
                 if (ritual.TotalDuration > 0f)
                 {
-                    float gap = 2f;
-                    float py = screenPos.y - barHeight - gap;
                     var rbar = GetOrAllocate(_activeCount++);
-                    rbar.SetGeometry(screenPos.x, py, barWidth, barHeight, barBorder);
-                    rbar.SetColors(BgColor, BorderColor, RitualFillColor(ritual.Kind));
+                    rbar.SetGeometry(screenPos.x, under, w, h, border);
+                    rbar.SetColors(Groove, RitualFillColor(ritual.Kind));
                     rbar.SetFill(Mathf.Clamp01(ritual.Progress / ritual.TotalDuration));
                     rbar.SetShield(0f, 0f);
                     rbar.SetActive(true);
@@ -508,60 +490,40 @@ namespace TheWaningBorder.UI.Ingame
         }
 
         /// <summary>
-        /// A single floating bar — three nested UGUI Images: border, bg, fill.
-        /// All positioned in screen-space (anchorMin=anchorMax=(0,0)) so the
-        /// pixel-accurate IMGUI placement carries over unchanged.
+        /// A single floating bar: a dark groove with round ends and a thread of
+        /// colour in it, the same pieces WorldBar is made of. In screen pixels,
+        /// measured from the lower left corner of the screen.
         /// </summary>
         private sealed class BarWidget
         {
+            /// <summary>Height at which the piece "fill" is drawn, in sheet pixels.</summary>
+            private const float Drawn = 14f;
+
             public GameObject Root;
             public RectTransform Rect;
-            public Image Border, Bg, Fill, Shield;
+            public Image Groove, Fill, Shield;
 
             public static BarWidget Create(RectTransform parent)
             {
-                var go = new GameObject("HpBar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                go.transform.SetParent(parent, false);
-                var w = new BarWidget
-                {
-                    Root = go,
-                    Rect = (RectTransform)go.transform,
-                    Border = go.GetComponent<Image>(),
-                };
-                AnchorBottomLeft(w.Rect);
-                w.Border.raycastTarget = false;
-
-                var bg = NewChild(go.transform, "Bg");
-                w.Bg = bg.AddComponent<Image>();
-                w.Bg.raycastTarget = false;
-
-                var fill = NewChild(go.transform, "Fill");
-                w.Fill = fill.AddComponent<Image>();
-                w.Fill.raycastTarget = false;
-
-                // Created after Fill so it draws on top of the track.
-                var shield = NewChild(go.transform, "Shield");
-                w.Shield = shield.AddComponent<Image>();
-                w.Shield.raycastTarget = false;
+                var groove = Part(parent, "HpBar");
+                var w = new BarWidget { Root = groove.gameObject, Rect = groove.rectTransform, Groove = groove };
+                // The shield runs from the left end too and lies under the health,
+                // so that the two round ends leave no notch between them.
+                w.Shield = Part(w.Rect, "Shield");
                 w.Shield.color = WorldOverlayPalette.Shield;
                 w.Shield.enabled = false;
-
+                w.Fill = Part(w.Rect, "Fill");
                 return w;
             }
 
-            private static GameObject NewChild(Transform parent, string name)
+            private static Image Part(Transform parent, string name)
             {
-                var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer));
-                go.transform.SetParent(parent, false);
-                AnchorBottomLeft((RectTransform)go.transform);
-                return go;
-            }
-
-            private static void AnchorBottomLeft(RectTransform r)
-            {
-                r.anchorMin = Vector2.zero;
-                r.anchorMax = Vector2.zero;
-                r.pivot = Vector2.zero;
+                var img = Kit.Piece(parent, name, "fill");
+                img.type = Image.Type.Sliced;
+                img.raycastTarget = false;
+                var r = img.rectTransform;
+                r.anchorMin = r.anchorMax = r.pivot = Vector2.zero;
+                return img;
             }
 
             public void SetActive(bool on) { if (Root.activeSelf != on) Root.SetActive(on); }
@@ -573,16 +535,13 @@ namespace TheWaningBorder.UI.Ingame
             private Vector2 _lastPos = new Vector2(float.NaN, float.NaN);
             private Vector3 _lastSize = new Vector3(float.NaN, float.NaN, float.NaN);
             private float _lastRatio = float.NaN;
-            private float _lastInnerWidth;
-            private float _lastBorder;
-            private float _lastShieldStart = float.NaN, _lastShieldWidth = float.NaN;
+            private float _lastInnerWidth, _lastHeight;
+            private float _lastShieldEnd = float.NaN;
 
             public void SetGeometry(float screenX, float screenY, float w, float h, float border)
             {
                 // Screen-space pixel position; bar is centred on (screenX, screenY).
-                float bx = screenX - w * 0.5f - border;
-                float by = screenY - h * 0.5f - border;
-                var pos = new Vector2(bx, by);
+                var pos = new Vector2(screenX - w * 0.5f - border, screenY - h * 0.5f - border);
                 if (pos != _lastPos)
                 {
                     Rect.anchoredPosition = pos;
@@ -593,24 +552,18 @@ namespace TheWaningBorder.UI.Ingame
                 if (size == _lastSize) return;
                 _lastSize = size;
                 Rect.sizeDelta = new Vector2(w + border * 2, h + border * 2);
-
-                ((RectTransform)Bg.transform).anchoredPosition  = new Vector2(border, border);
-                ((RectTransform)Bg.transform).sizeDelta         = new Vector2(w, h);
-
-                ((RectTransform)Fill.transform).anchoredPosition = new Vector2(border, border);
-                ((RectTransform)Fill.transform).sizeDelta        = new Vector2(w, h);
-                ((RectTransform)Shield.transform).sizeDelta      = new Vector2(0f, h);
+                Groove.pixelsPerUnitMultiplier = Mathf.Max(1f, Drawn / (h + border * 2));
+                Fill.pixelsPerUnitMultiplier = Shield.pixelsPerUnitMultiplier = Mathf.Max(1f, Drawn / h);
+                Fill.rectTransform.anchoredPosition = Shield.rectTransform.anchoredPosition = new Vector2(border, border);
                 _lastInnerWidth = w;
-                _lastBorder = border;
-                _lastRatio = float.NaN;   // the fill width was just reset
-                _lastShieldStart = _lastShieldWidth = float.NaN;
+                _lastHeight = h;
+                _lastRatio = _lastShieldEnd = float.NaN;   // both widths are to be written again
             }
 
-            public void SetColors(Color bg, Color border, Color fill)
+            public void SetColors(Color groove, Color fill)
             {
                 // Graphic.color early-outs on an equal value itself.
-                Border.color = border;
-                Bg.color = bg;
+                Groove.color = Kit.Seen(groove);
                 Fill.color = fill;
             }
 
@@ -618,25 +571,24 @@ namespace TheWaningBorder.UI.Ingame
             {
                 if (ratio == _lastRatio) return;
                 _lastRatio = ratio;
-                var s = ((RectTransform)Fill.transform).sizeDelta;
-                ((RectTransform)Fill.transform).sizeDelta = new Vector2(_lastInnerWidth * ratio, s.y);
+                Fill.rectTransform.sizeDelta = Thread(ratio);
             }
 
-            /// <summary>Shield segment: starts at <paramref name="start"/> of
-            /// the inner width (where the HP fill ends) and spans
-            /// <paramref name="width"/> of it. 0 width hides it.</summary>
+            /// <summary>Shield points: they go on from <paramref name="start"/>,
+            /// where the health ends, and span <paramref name="width"/> of the bar.
+            /// 0 width hides them.</summary>
             public void SetShield(float start, float width)
             {
                 bool on = width > 0f;
                 if (Shield.enabled != on) Shield.enabled = on;
-                if (!on) return;
-                if (start == _lastShieldStart && width == _lastShieldWidth) return;
-                _lastShieldStart = start;
-                _lastShieldWidth = width;
-                var r = (RectTransform)Shield.transform;
-                r.anchoredPosition = new Vector2(_lastBorder + _lastInnerWidth * start, _lastBorder);
-                r.sizeDelta = new Vector2(_lastInnerWidth * width, r.sizeDelta.y);
+                if (!on || start + width == _lastShieldEnd) return;
+                _lastShieldEnd = start + width;
+                Shield.rectTransform.sizeDelta = Thread(_lastShieldEnd);
             }
+
+            /// <summary>Never shorter than its own height: a sliver stays round.</summary>
+            private Vector2 Thread(float share)
+                => new Vector2(share > 0.004f ? Mathf.Max(_lastHeight, _lastInnerWidth * share) : 0f, _lastHeight);
         }
     }
 }

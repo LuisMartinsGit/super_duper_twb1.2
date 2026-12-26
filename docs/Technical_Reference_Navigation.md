@@ -26,7 +26,8 @@ the existing project convention at
 | Flow follow (M3) | `FlowFollowSystem` | per-unit `FlowDesiredDir` |
 | Spatial hash (M2) | `SpatialHashRebuildSystem` | `NavSpatialHash` |
 | Steering (M2) | `SteeringSystem` | per-unit `SteeringDesiredDir` |
-| Wall portals (M5) | `WallPortalDetectionSystem` + `WallPortalGraphAppender` + `WallGateRegistrationSystem` | climb / gate-ground / gate-rampart portals |
+| Wall portals (M5) | `WallPortalDetectionSystem` + `WallPortalGraphAppender` + `WallGateRegistrationSystem` | gate portals. The climb portals are gone (2026-12-26) |
+| Wall-walks | `WallWalkSystem`, `WallWalks`, `WallLiftSystem` | the decks of level 3 walls (`NavDeckNodes`), their lifts and breaches, and the ride |
 | Gate state (M5) | `GateStateSystem` | flips open-bit on `PortalOwnerBitsMirror` |
 | Layer transition (M5) | `LayerTransitionSystem` | climb / gate traversal animation |
 | Unit integrator | `UnitIntegratorSystem` | per-unit position integration (replaced legacy `MovementSystem`) |

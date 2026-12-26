@@ -37,6 +37,8 @@ namespace TheWaningBorder.Combat
         // ground under its engine and lands this far above the ground it was
         // aimed at. Flight shape only, like the arc constants above.
         private const float StoneMuzzleHeight = 2.6f;
+        // A cannon's leaves straight out of its barrel.
+        private const float CannonMuzzleHeight = 1.65f;
         private const float StoneLandHeight = 0.3f;
 
         // Terrain collision margin above ground for lasers
@@ -290,7 +292,7 @@ namespace TheWaningBorder.Combat
                             {
                                 // Landed: the blast below is measured from here.
                                 trans.Position = new float3(targetPos.x,
-                                    TerrainUtility.GetHeight(targetPos.x, targetPos.z) + StoneLandHeight,
+                                    TerrainUtility.GetSurfaceHeight(targetPos.x, targetPos.z, targetPos.y) + StoneLandHeight,
                                     targetPos.z);
                                 groundBlast = true;
                                 shouldDestroy = true;
@@ -357,10 +359,13 @@ namespace TheWaningBorder.Combat
             float terrainAtStart = TerrainUtility.GetHeight(startPos.x, startPos.z);
             // Chest height above terrain, except a building's shot,
             // which leaves from its own muzzle (a tower top).
-            if (proj.KeepStartHeight == 0) startPos.y = terrainAtStart + (stone ? StoneMuzzleHeight : 1.5f);
+            if (proj.KeepStartHeight == 0)
+                startPos.y = terrainAtStart + (!stone ? 1.5f
+                    : plan.HasHighArc != 0 && plan.ArcFraction <= 0f ? CannonMuzzleHeight : StoneMuzzleHeight);
 
-            float terrainAtEnd = TerrainUtility.GetHeight(targetPos.x, targetPos.z);
-            targetPos.y = terrainAtEnd + (stone ? StoneLandHeight : 1.0f); // Target center above terrain
+            // What the target stands on: the ground, a bridge, a wall-walk.
+            float surfaceAtEnd = TerrainUtility.GetSurfaceHeight(targetPos.x, targetPos.z, targetPos.y);
+            targetPos.y = surfaceAtEnd + (stone ? StoneLandHeight : 1.0f); // Target center above it
 
             float3 midpoint = (startPos + targetPos) * 0.5f;
             float horizontalDist = math.length(new float2(targetPos.x - startPos.x, targetPos.z - startPos.z));

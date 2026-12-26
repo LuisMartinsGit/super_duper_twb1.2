@@ -4,7 +4,7 @@ import bpy, sys
 sys.path.insert(0, "<work>/shapes")
 from kit_ol import *
 import kits2, fort
-GREY.update(daubm=.36, wattlem=.20, awicker=.30, orem=.10, oredm=.08, crag=.20, veilm=.50, veild=.30, pshield0=.30, alinen=.60, grainm=.40, asack=.40, alogd=.10, holy=.90, emberm=.10, flint=.10, berry=.10, leek=.30, waxm=.60, coinm=.40, vdoor=.15, atrunk=.16, atrunkd=.10, blog=.13, blogd=.09, trodm=.16, veilh=.7, soilm=.10, rustm=.13, ashsoil=.10, ironm=.35, gourdm=.25, vinem=.15, leaf0=.15, leaf1=.10, ringsand=.36, goldc=.6, goldd=.4, goldh=.8)
+GREY.update(daubm=.36, wattlem=.20, awicker=.30, orem=.10, oredm=.08, crag=.20, veilm=.50, veild=.30, pshield0=.30, alinen=.60, grainm=.40, asack=.40, alogd=.10, holy=.90, emberm=.10, flint=.10, berry=.10, leek=.30, waxm=.60, coinm=.40, vdoor=.15, atrunk=.16, atrunkd=.10, blog=.13, blogd=.09, trodm=.16, veilh=.7, soilm=.10, rustm=.13, ashsoil=.10, ironm=.35, gourdm=.25, vinem=.15, leaf0=.15, leaf1=.10, ringsand=.36, goldc=.6, goldd=.4, goldh=.8, maize=.42, squash=.28, pepper=.10, rustl=.12)
 kits2.LAMP.update(veil=(.16, .85, 1.0), holy=(1.0, .70, .30))
 nz = lambda *a: noise.noise(V(a))
 def trunk(a, b, r=.11, r1=None, n=8, m="atrunk", name="trunk", ends=(1, 1)):

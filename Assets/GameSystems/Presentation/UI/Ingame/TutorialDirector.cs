@@ -14,8 +14,8 @@
 //   7  Religion — Temple, sects, powers, sect buildings and units, sect heroes
 //   8  Monuments, level 10, the Shardroot and how the match is won
 //
-// A step may name infographic CARDS (TutorialCardViewer): they open by themselves
-// when it becomes the suggestion, and one click dismisses them.
+// A step may name PAGES of the Field Guide (FieldGuidePanel): the guide opens at the
+// first of them when the step becomes the suggestion.
 //
 // IT NEVER GATES THE PLAYER. This is the design rule the rest of the file
 // exists to serve:
@@ -109,8 +109,8 @@ namespace TheWaningBorder.UI.Ingame
             /// <summary>Religion Points paid out for this step's lesson.</summary>
             public int RpGrant;
             public string GrantLabel;
-            /// <summary>Cards shown once, when this step becomes the suggestion.</summary>
-            public string[] Cards;
+            /// <summary>Pages of the Field Guide shown once, when this step becomes the suggestion.</summary>
+            public string[] Pages;
             /// <summary>Setup that only makes sense once the player is actually
             /// looking at this step (the curse-node ping). Runs when the step
             /// becomes the suggestion.</summary>
@@ -159,7 +159,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch1,
                 Title = "Look around",
-                Cards = new[] { "01" },
+                Pages = new[] { "01" },
                 Body = "Push the mouse to any <b>screen edge</b> to pan, or use the "
                      + "<b>arrow keys</b>. Hold the <b>middle mouse button</b> to drag the "
                      + "view, or click the minimap to jump.\n"
@@ -196,7 +196,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch2,
                 Title = "Box-select and build",
-                Cards = new[] { "05" },
+                Pages = new[] { "05" },
                 Body = "<b>Drag a box</b> over two or more Workers, then pick <b>Hut</b> from "
                      + "the actions panel and left-click the ground.\n"
                      + "Your order first appears as a <b>white plan</b> only you can see; it "
@@ -224,7 +224,7 @@ namespace TheWaningBorder.UI.Ingame
                 // within seconds of the match starting.
                 Chapter = Ch2,
                 Title = "Your ground is already paying",
-                Cards = new[] { "03", "04" },
+                Pages = new[] { "03", "04" },
                 NoteSeconds = 9f,
                 Body = "<b>Nobody gathers anything.</b> Income comes from the ground you "
                      + "hold: every territory pays you per minute, and every resource "
@@ -254,7 +254,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch3,
                 Title = "Raise a Barracks",
-                Cards = new[] { "06" },
+                Pages = new[] { "06" },
                 Body = "Build a <b>Barracks</b>, then train <b>three Spearmen</b>.\n"
                      + "Units counter each other — select one and read the <b>Bonus vs</b> "
                      + "line in its stats.",
@@ -267,7 +267,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch3,
                 Title = "Chain your orders",
-                Cards = new[] { "02" },
+                Pages = new[] { "02" },
                 Body = "Hold <b>Shift</b> and <b>right-click</b> several points: the orders "
                      + "queue up and run in turn — up to <b>15</b>. The route is drawn on "
                      + "the ground.\n"
@@ -282,7 +282,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch3,
                 Title = "Take the fight out",
-                Cards = new[] { "07" },
+                Pages = new[] { "07" },
                 Body = "<b>Box-select</b> your soldiers and <b>right-click an enemy</b> to "
                      + "attack.\nPress <b>A</b> then click the ground to attack-move — they "
                      + "will engage anything they meet on the way.",
@@ -292,7 +292,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch3,
                 Title = "See first, and grow stronger",
-                Cards = new[] { "09", "08" },
+                Pages = new[] { "09", "08" },
                 NoteSeconds = 12f,
                 Body = "You only know what you can see: use your <b>Scout</b> to find what is "
                      + "out there, because powers can only be aimed at ground in sight.\n"
@@ -305,9 +305,9 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch4,
                 Title = "Build your landmark",
-                Cards = new[] { "14" },
-                Body = "The age-up <b>is</b> a building. Pick the <b>Vault of Almiérra</b> from "
-                     + "the top of the screen and place it on ground you own.\n"
+                Pages = new[] { "14" },
+                Body = "The age-up <b>is</b> a building. Select a Worker, pick the <b>Vault of "
+                     + "Almiérra</b> beside the build menu and place it on ground you own.\n"
                      + "Your Workers build it, like any other building - send them to the site. "
                      + "<b>Only one per match</b> — and if it is destroyed before it "
                      + "finishes, the progress and everything you paid are lost.",
@@ -319,7 +319,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch4,
                 Title = "Age up",
-                Cards = new[] { "15", "T1" },
+                Pages = new[] { "15", "T1" },
                 Body = "When the Vault finishes, you <b>are</b> Alanthor: Age 0 ends and your "
                      + "culture's units, buildings and upgrades open. Only now can your army "
                      + "claim new ground.\n"
@@ -333,7 +333,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch5,
                 Title = "Claim ground with your army",
-                Cards = new[] { "11" },
+                Pages = new[] { "11" },
                 Body = "<b>Ground belongs to whoever stands on it.</b> After age-up, march "
                      + "soldiers into a territory bordering yours and keep them there: its "
                      + "meter fills, faster the more population stands on it, and at "
@@ -351,7 +351,7 @@ namespace TheWaningBorder.UI.Ingame
                 // have this ticked before it was ever shown.
                 Chapter = Ch5,
                 Title = "Hold it, or lose it",
-                Cards = new[] { "12", "13" },
+                Pages = new[] { "12", "13" },
                 NoteSeconds = 14f,
                 Body = "Ground you claim <b>stays yours</b> when your soldiers leave: only an "
                      + "enemy army standing on it can take it.\n"
@@ -366,12 +366,12 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch5,
                 Title = "Walls and gates",
-                Cards = new[] { "10" },
+                Pages = new[] { "10" },
                 NoteSeconds = 10f,
                 Body = "Alanthor holds ground with stone. Every culture starts with a timber "
                      + "<b>Palisade</b>; yours becomes a <b>Stone Wall</b> you can level up.\n"
                      + "Draw walls, convert a piece into a <b>gate</b> or a <b>tower</b>, and "
-                     + "put soldiers on top. <b>Only siege can break a wall.</b>",
+                     + "at <b>level 3</b> put soldiers on top. <b>Only siege can break a wall.</b>",
             },
 
             // ── 6. The curse ───────────────────────────────────────────────
@@ -382,7 +382,7 @@ namespace TheWaningBorder.UI.Ingame
                 // the first minute.
                 Chapter = Ch6,
                 Title = "The curse",
-                Cards = new[] { "16", "17" },
+                Pages = new[] { "16", "17" },
                 NoteSeconds = 14f,
                 OnSuggest = (t, em, f) => t.PingNearestCurseNode(em, f),
                 Body = "The curse claims ground the same way you do — by standing on it. "
@@ -424,11 +424,11 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch7,
                 Title = "Raise the Temple of Ridan",
-                Cards = new[] { "18" },
+                Pages = new[] { "18" },
                 Body = "Place the <b>Temple of Ridan</b>. It costs only resources.\n"
                      + "It trains the <b>Litharch</b>, adds to every curse kill and trickles "
-                     + "religion on its own. Its <b>Tithe</b> — click your Religion Points — "
-                     + "buys an RP for resources, dearer each time. It can also trade RP for "
+                     + "religion on its own. While it stands, <b>Buy a point</b> in the religion "
+                     + "menu trades resources for an RP, dearer each time. It can also trade RP for "
                      + "resources and sell you the <b>Petriarchy's Army</b>.",
                 Grant = Cost.Of(supplies: 200, iron: 100),
                 GrantLabel = "Temple materials",
@@ -438,11 +438,11 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch7,
                 Title = "Adopt a sect",
-                Cards = new[] { "19", "21" },
+                Pages = new[] { "19", "21" },
                 Body = "The <b>religion menu</b> on the right (<b>R</b>) shows the sects. "
                      + "Adopting one is free, and the choice is final.\n"
-                     + "Every religion point you earn fills its reserve: its powers and its level "
-                     + "light up by themselves, and you can raise its building.",
+                     + "Every religion point you earn makes it grow: its powers and its levels "
+                     + "come by themselves, and you can raise its building.",
                 Grant = Cost.Of(supplies: 800, iron: 600, veilstone: 400), RpGrant = 3,
                 GrantLabel = "sect materials and 3 Religion Points",
                 Done = (t, em, f) => t.AdoptedSect(em, f) != null,
@@ -454,7 +454,7 @@ namespace TheWaningBorder.UI.Ingame
                 Body = "Powers are cast from the <b>column on the left edge</b>, one row per sect. "
                      + "Click a lit one, or press <b>F1-F6</b> (Shift / Ctrl for the second and "
                      + "third), and pick a target in sight.\n"
-                     + "The other powers and the sect's level arrive as its reserve fills; the "
+                     + "The other powers and the sect's level come with the points you earn; the "
                      + "level is the level of every power it has.",
                 Done = (t, em, f) => t.AnySectPowerOnCooldown(em, f),
             },
@@ -462,7 +462,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch7,
                 Title = "Raise the sect's building",
-                Cards = new[] { "20" },
+                Pages = new[] { "20" },
                 Body = "Workers build the sect's own <b>building</b>. While it stands it gives "
                      + "the sect's passive effect, and it sells the sect's research.\n"
                      + "It trains the <b>sect unit</b>: far stronger than a normal soldier, "
@@ -475,7 +475,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch7,
                 Title = "Recruit a sect hero",
-                Cards = new[] { "23" },
+                Pages = new[] { "23" },
                 Body = "The sect's building also recruits its <b>hero</b>, for 1 RP the first "
                      + "time plus its price. Heroes are the strongest units in the game, and "
                      + "they gain levels by fighting.\n"
@@ -492,7 +492,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch8,
                 Title = "Take a monument",
-                Cards = new[] { "22" },
+                Pages = new[] { "22" },
                 Body = "Monuments stand in the curse's first territories. Any unit standing in "
                      + "the circle takes one, even a Worker, and it <b>trickles Religion "
                      + "Points</b> while you hold it.\n"
@@ -504,7 +504,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch8,
                 Title = "Level 10",
-                Cards = new[] { "24" },
+                Pages = new[] { "24" },
                 NoteSeconds = 12f,
                 Body = "A hero's <b>level 10 ability</b> is the one you cast yourself. It has a "
                      + "very long cooldown, it reaches beyond the hero's sight, and it can "
@@ -516,7 +516,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch8,
                 Title = "The Shardroot",
-                Cards = new[] { "25" },
+                Pages = new[] { "25" },
                 NoteSeconds = 14f,
                 Body = "<b>Only a hero can take the Shardroot.</b> Carrying it makes the hero "
                      + "<b>Ascended</b>: very hard to kill, and hunted by the curse and every "
@@ -528,14 +528,14 @@ namespace TheWaningBorder.UI.Ingame
             {
                 Chapter = Ch8,
                 Title = "Three ways to win",
-                Cards = new[] { "26" },
+                Pages = new[] { "26" },
                 NoteSeconds = 14f,
                 Body = "<b>Be the last player standing.</b> Once you have had a Fortress, you are "
                      + "out when the last of your keystones falls: Fortress, Temple, landmark "
                      + "and sect buildings.\n"
                      + "<b>Keep the Shardroot in your Temple</b> through its countdown, or "
                      + "<b>hold every Sanctum</b> through theirs. Everyone can see those timers.\n"
-                     + "Open the <b>Field Guide</b> from the pause menu to read any card again.",
+                     + "The <b>Field Guide</b> in the pause menu tells all of this again.",
             },
         };
 
@@ -688,7 +688,6 @@ namespace TheWaningBorder.UI.Ingame
         private void Awake()
         {
             if (!GameSettings.TutorialActive) { enabled = false; return; }
-            TutorialCardViewer.AutoOff = false;
             _done = new bool[Steps.Length];
             _paid = new bool[Steps.Length];
             _suggested = new bool[Steps.Length];
@@ -714,7 +713,7 @@ namespace TheWaningBorder.UI.Ingame
             var chrome = GameUIKit.PanelChrome(rt);
             chrome.raycastTarget = false;
 
-            var stack = GameUIKit.VStack(rt, 24f, 10f);
+            var stack = GameUIKit.VStack(rt, 40f, 12f);
             stack.childForceExpandHeight = false;
             var fitter = _root.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -724,8 +723,7 @@ namespace TheWaningBorder.UI.Ingame
             _eyebrow.characterSpacing = 4f;
             GameUIKit.FixHeight(_eyebrow.gameObject, 28f);
 
-            _title = GameUIKit.Text(rt, "title", "", 36f, GameUIKit.Gold);
-            _title.fontStyle = FontStyles.Bold;
+            _title = GameUIKit.Title(rt, "title", "", 38f, TextAlignmentOptions.Left);
             GameUIKit.FixHeight(_title.gameObject, 46f);
 
             _body = GameUIKit.Text(rt, "body", "", 25f, GameUIKit.TextMain);
@@ -750,17 +748,7 @@ namespace TheWaningBorder.UI.Ingame
 
         private static void MakeButton(Transform parent, string name, string label,
             string tooltip, System.Action click)
-        {
-            var rt = GameUIKit.Rect(parent, name);
-            var bg = GameUIKit.Image(rt, "bg", GameUIKit.ButtonBg, raycast: true);
-            GameUIKit.Stretch(bg.rectTransform);
-            var text = GameUIKit.Text(rt, "label", label, 24f, GameUIKit.TextMain,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(text.rectTransform);
-
-            UITooltip.Relay(bg.gameObject).OnLeftClick = click;
-            UITooltip.Bind(bg.gameObject, tooltip);
-        }
+            => GameUIKit.Button(parent, name, label, 26f, click, tooltip);
 
         // ── Loop ───────────────────────────────────────────────────────────
 
@@ -803,7 +791,7 @@ namespace TheWaningBorder.UI.Ingame
                 {
                     _completedAt = Time.unscaledTime;
                     _eyebrow.text = ChapterLine(_index) + Loc.T("   —   DONE");
-                    _title.color = new Color(0.50f, 0.72f, 0.42f);
+                    _title.GetComponent<TheWaningBorder.UI.Skin.SkinText>().Colour(TheWaningBorder.UI.Skin.Ink.Good);
                 }
                 else if (Time.unscaledTime - _completedAt >= AdvanceDelay)
                 {
@@ -868,7 +856,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 _suggested[_index] = true;
                 Steps[_index].OnSuggest?.Invoke(this, em, faction);
-                TutorialCardViewer.ShowAuto(transform, Steps[_index].Cards);
+                FieldGuidePanel.OpenAt(transform, Steps[_index].Pages);
             }
             ShowStep();
         }
@@ -894,7 +882,7 @@ namespace TheWaningBorder.UI.Ingame
             var step = Steps[_index];
             _eyebrow.text = ChapterLine(_index);
             _title.text = Loc.T(step.Title);
-            _title.color = GameUIKit.Gold;
+            _title.GetComponent<TheWaningBorder.UI.Skin.SkinText>().Colour(TheWaningBorder.UI.Skin.Ink.Accent);
             _body.text = Loc.T(step.Body);
         }
 

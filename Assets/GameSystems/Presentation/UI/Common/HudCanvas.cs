@@ -96,6 +96,11 @@ namespace TheWaningBorder.UI.Common
             return Mathf.Min(Screen.width / reference.x, Screen.height / reference.y) * UserScale;
         }
 
+        /// <summary>Screen pixels to a pixel of a 1080-line screen. What floats over
+        /// the world is placed in pixels; its size has to grow with the screen, as
+        /// the units under it do.</summary>
+        public static float WorldScale => Mathf.Max(0.5f, Screen.height / 1080f);
+
         /// <summary>The player's HUD Scale setting, clamped to a safe range.</summary>
         public static float UserScale => Mathf.Clamp(GameSettings.HudScale, 0.5f, 2f);
 

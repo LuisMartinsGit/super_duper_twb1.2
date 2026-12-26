@@ -1,5 +1,8 @@
 # UI Review and Redesign Plan
 
+> **History.** The interface was remade in full on 2026-12-26: see
+> [Design/UI_Skins.md](Design/UI_Skins.md). Nothing below describes it.
+
 Date: 2026-07-05. Requested after the verdict "not readable at all and it
 seems cumbersome". This document is the full audit of every UI surface in
 the game plus the consolidation/redesign plan.

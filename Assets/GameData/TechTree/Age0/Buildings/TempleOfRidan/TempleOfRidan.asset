@@ -80,7 +80,7 @@ MonoBehaviour:
   prefab: {fileID: 4748616317317606887, guid: becf318808c2f9c48b1c5d9b26e5d160, type: 3}
   culturePrefabs:
   - culture: Alanthor
-    prefab: {fileID: 815774184676531782, guid: 56729d55fc42b7f48ba0cde965a3e119, type: 3}
+    prefab: {fileID: 198896315795326624, guid: bdb528ea4fd59b648807b5fc8f296d78, type: 3}
   - culture: Feraldis
     prefab: {fileID: 6931785480616682108, guid: 3dc4f565b3595254f87a0a8949750ee8, type: 3}
   presentationId: 521

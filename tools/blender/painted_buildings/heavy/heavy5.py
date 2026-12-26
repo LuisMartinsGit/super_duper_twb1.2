@@ -113,11 +113,12 @@ def smerlon(p, rz, w=.34, h=.46, t=.20, m="rpale", cap=None):
     if cap: O["box"](q*1.0+.06, t+.06, .05, tuple(T @ V((0, 0, h))), cap, 0, "merlon cap", rz=rz)
 put("smerlon", smerlon); wrap("merlons5", pitch=2.25); wrap("merlon_circle", n=lambda v: max(5, round(v*.46)), skip=lambda v: ()); wrap("corbels5", pitch=2.0, w=1.9, h=1.1, out=1.1); wrap("corbel_ring", n=.55, w=1.8); wrap("loop5", w=1.35, frame_=1.7); wrap("coursed", h=1.25)
 wrap("dome5", ribs=lambda v: max(6, round(v*.66)), rib=2.1); wrap("sail5", folds=lambda v: max(2, round(v*.6)), amp=1.5, hemw=1.6, tassels=lambda v: False); wrap("awning5", stripes=lambda v: 5 if v > 5 else 3, val=1.25); wrap("drape5", pleats=lambda v: 4); wrap("tassel", mods=[kit_ru, ru5]); put("tassel", lambda *a, **k: None)
-wrap("seam", w=1.9, forks=lambda v: 1); wrap("palm5", fronds=lambda v: 7, s=1.12); wrap("banner5", w=1.2, wave=1.5); wrap("lantern5", s=1.35); wrap("pegs5", r=1.6); wrap("skyboat", gores=lambda v: 8 if v >= 10 else v); wrap("starseal", w=1.15, mods=[ru5])
+wrap("seam", w=1.9, forks=lambda v: 1); wrap("palm5", fronds=lambda v: 7, s=1.12); wrap("banner5", w=1.2, wave=1.5); wrap("lantern5", s=1.35); wrap("pegs5", r=1.6); wrap("skyboat", gores=lambda v: 8 if v >= 10 else v); wrap("gateseal", w=1.15, mods=[ru5])
 BU = dict(al=al5.A_al5, fe=fe5.A_fe5, ru=ru5.A_ru5)
 def scene_(k, st, L):
     cnt.clear(); col = bpy.data.collections.new(f"{k} {st} {L}"); bpy.context.scene.collection.children.link(col); begin(col); kit_fe.RW.seed(101); fort.MOVE.clear(); fort.FX.clear()
     if hasattr(kit_ru, "RW"): kit_ru.RW.seed(101)
     for n_ in ("growth", "grown", "trodden", "slits", "cracks"):
         if hasattr(old5, n_): setattr(old5, n_, lambda *a, **k: None)
+    if st == "houseal": import al_house; al_house.house(L); return col                  # of the same parts, but not on the old fortress
     old5.ruin5(st); BU[st](L); return col

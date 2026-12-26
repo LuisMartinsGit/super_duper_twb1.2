@@ -58,7 +58,7 @@ namespace TheWaningBorder.AI
         /// template ring (0 = none).</summary>
         public int emplacementEveryNthLink;
 
-        /// <summary>Alternate Ballista and Trebuchet emplacements (off =
+        /// <summary>Alternate Ballista and Cannon emplacements (off =
         /// Ballista only).</summary>
         public bool alternateTrebuchet;
 

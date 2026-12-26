@@ -51,6 +51,7 @@ namespace TheWaningBorder.Input
         {
             var cfg = Cfg;
             if (cfg == null) return;   // the error is already logged by Require
+            if (KeyBindings.Typing) return;
 
             // Arms attack-move
             if (KeyBindings.Down(KeyAction.AttackMove))

@@ -1,6 +1,6 @@
 // ActionsPanelPrefabBinder.Slots.cs
-// Filling one grid slot - icon, tint, tooltip, category colour - and the
-// lookups that decide which of those a given id gets.
+// Making a cell out of the pieces of the look, filling it - picture, tint,
+// tooltip, category - and the lookups that decide which of those an id gets.
 
 using System.Collections.Generic;
 using TMPro;
@@ -15,7 +15,7 @@ using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Data;
 using TheWaningBorder.Economy;
 using TheWaningBorder.UI.Common;
-using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.UI.World;
 using TheWaningBorder.UI.Data;
 
@@ -23,6 +23,49 @@ namespace TheWaningBorder.UI.Ingame
 {
     public sealed partial class ActionsPanelPrefabBinder
     {
+        private static readonly Color SweepShade = new Color(0.012f, 0.02f, 0.03f, 0.76f);
+
+        /// <summary>A cell with its middle at x, y. kind: cell, round or hex (the button
+        /// over a place in the world), k its scale; mark: an empty one leaves a small
+        /// mark on the tray.</summary>
+        private Slot MakeCell(Transform parent, string name, float x, float y, float k, bool mark, string kind = "cell")
+        {
+            var slot = new Slot { Kind = kind, Size = (kind == "cell" ? 50f : kind == "hex" ? 60f : 42f) * k };
+            if (mark)
+                slot.Empty = Kit.Shape(parent, name + "Empty", "lozenge", Ink.Accent, x, y, 5f, 5f, 0.22f).gameObject;
+            var s = slot;
+            slot.Face = Kit.Press(parent, name, kind + (kind == "hex" ? "_green" : "_dark"), x, y, k, () => s.Click?.Invoke());
+            slot.Root = slot.Face.gameObject;
+            slot.Button = slot.Face.Button;
+            float half = slot.Face.Rect.sizeDelta.x / Kit.U * 0.5f, up = slot.Face.Rect.sizeDelta.y / Kit.U * 0.5f;
+
+            slot.Icon = Kit.Icon(slot.Root.transform, "ICON", null, half, up, 44f * k);
+            slot.CooldownFill = Kit.Piece(slot.Root.transform, "Sweep", kind == "cell" ? "box" : "disc");
+            slot.CooldownFill.color = Kit.Seen(SweepShade);
+            Kit.PlaceMiddle(slot.CooldownFill.rectTransform, half, up, slot.Size - 3f * k, slot.Size - 3f * k);
+            slot.CooldownFill.type = Image.Type.Filled;
+            slot.CooldownFill.fillMethod = Image.FillMethod.Radial360;
+            slot.CooldownFill.fillOrigin = (int)Image.Origin360.Top;
+            slot.CooldownFill.fillClockwise = false;
+            slot.CooldownFill.fillAmount = 0f;
+
+            slot.Caption = Kit.Text(slot.Root.transform, "Caption", half, up, "", 11f * k, Ink.Text, Face.Bold, Side.Centre, slot.Size - 6f * k);
+            slot.Caption.rectTransform.sizeDelta = new Vector2(slot.Size - 6f * k, slot.Size - 6f * k) * Kit.U;
+            slot.Caption.textWrappingMode = TextWrappingModes.Normal;
+            slot.Caption.enableAutoSizing = true;
+            slot.Caption.fontSizeMax = 11f * k * Kit.U;
+            slot.Caption.fontSizeMin = 7f * k * Kit.U;
+
+            var plate = Kit.Flat(slot.Root.transform, "Badge", new Color(0f, 0f, 0f, 0.66f));
+            Kit.PlaceMiddle(plate.rectTransform, half, up - slot.Size * 0.5f + 9.5f * k, slot.Size - 8f * k, 13f * k);
+            slot.BadgeRoot = plate.gameObject;
+            slot.Badge = Kit.Text(plate.transform, "Text", (slot.Size - 8f * k) * 0.5f, 6.5f * k, "", 12f * k, Ink.Text, Face.Bold, Side.Centre, slot.Size - 9f * k).Shrink(0.6f);
+            slot.BadgeRoot.SetActive(false);
+            UITooltip.Bind(slot.Root, () => s.Tooltip);
+            BlankSlot(slot);
+            return slot;
+        }
+
         private void FillSlot(Slot slot, in ActionButton b, Category cat, string[] chainIds,
             System.Action click, EntityManager em)
         {
@@ -34,24 +77,22 @@ namespace TheWaningBorder.UI.Ingame
             slot.Click = click;
             slot.Tooltip = ExpandTooltip(b, em);
             if (!slot.Root.activeSelf) slot.Root.SetActive(true);
-            SetGroupVisible(slot, true);
-            if (slot.Button != null) slot.Button.interactable = !locked;
+            if (slot.Empty != null && slot.Empty.activeSelf) slot.Empty.SetActive(false);
+            slot.Face.Kind = Tinted(slot, cat);
+            slot.Face.Usable = !locked;
+            slot.Face.Faint = poor;
+            slot.Face.Chosen = false;
 
-            var baseCol = CategoryColor(cat);
-            if (poor) baseCol = Color.Lerp(baseCol, new Color(0.16f, 0.16f, 0.16f), 0.55f);
-            foreach (var img in slot.TintBg) img.color = baseCol;
-
-            var sprite = ResolveSprite(b);
-            if (slot.Icon != null)
+            var sprite = ResolveSprite(b, out bool chased);
+            slot.Icon.enabled = sprite != null;
+            if (sprite != null)
             {
-                slot.Icon.enabled = sprite != null;
-                if (sprite != null)
-                {
-                    slot.Icon.sprite = sprite;
-                    slot.Icon.color = locked ? new Color(1f, 1f, 1f, 0.5f)
-                               : poor ? new Color(1f, 1f, 1f, 0.6f)
-                               : Color.white;
-                }
+                if (slot.Icon.sprite != sprite) slot.Icon.sprite = sprite;
+                slot.Icon.color = locked ? Kit.Seen(new Color(0.72f, 0.72f, 0.72f, 0.42f))
+                           : poor ? Kit.Seen(new Color(0.85f, 0.85f, 0.85f, 0.6f))
+                           : Color.white;
+                float size = slot.Size * (chased ? 0.62f : 0.9f) * Kit.U;
+                slot.Icon.rectTransform.sizeDelta = new Vector2(size, size);
             }
             bool showCaption = sprite == null;
             if (slot.Caption.gameObject.activeSelf != showCaption)
@@ -61,13 +102,12 @@ namespace TheWaningBorder.UI.Ingame
                 slot.Caption.text = b.Label;
                 slot.Caption.color = locked ? GameUIKit.TextDim : GameUIKit.TextMain;
             }
-
-            if (slot.CooldownFill != null) slot.CooldownFill.fillAmount = 0f;
+            slot.CooldownFill.fillAmount = 0f;
             HideBadge(slot);
-            ResetSkillChrome(slot);
         }
 
-        /// <summary>Show <paramref name="text"/> on the cell's badge strip.</summary>
+        /// <summary>A short number over the bottom of the cell (2026-11-15).
+        /// Call after FillSlot, which clears it.</summary>
         private static void SetBadge(Slot slot, string text, Color color)
         {
             if (slot.BadgeRoot == null) return;
@@ -89,39 +129,37 @@ namespace TheWaningBorder.UI.Ingame
             slot.ChainIds = null;
             slot.Click = null;
             slot.Tooltip = null;
-            HideBadge(slot);
-            ResetSkillChrome(slot);
             if (slot.Root.activeSelf) slot.Root.SetActive(false);
+            if (slot.Empty != null && slot.Empty.activeSelf) slot.Empty.SetActive(false);
         }
 
-        /// <summary>
-        /// An EMPTY CELL that still takes its place in the grid. ClearSlot
-        /// deactivates the button, and the GridLayoutGroup skips inactive
-        /// children, so a cleared cell lets everything after it slide up —
-        /// which is exactly what a category row must not do. The blank keeps
-        /// the root active and hides it through its CanvasGroup instead.
-        /// </summary>
+        /// <summary>An empty cell that keeps its place: only its mark is left.</summary>
         private void BlankSlot(Slot slot)
         {
             slot.ActionId = null;
             slot.ChainIds = null;
             slot.Click = null;
             slot.Tooltip = null;
-            if (slot.Caption != null && slot.Caption.gameObject.activeSelf)
-                slot.Caption.gameObject.SetActive(false);
             HideBadge(slot);
-            ResetSkillChrome(slot);
-            if (!slot.Root.activeSelf) slot.Root.SetActive(true);
-            SetGroupVisible(slot, false);
+            if (slot.Root.activeSelf) slot.Root.SetActive(false);
+            if (slot.Empty != null && !slot.Empty.activeSelf) slot.Empty.SetActive(true);
         }
 
-        private static void SetGroupVisible(Slot slot, bool visible)
+        /// <summary>The piece of a cell of this category, in the cell's own shape.</summary>
+        private static string Tinted(Slot slot, Category cat)
         {
-            if (slot.Group == null) return;
-            slot.Group.alpha = visible ? 1f : 0f;
-            slot.Group.interactable = visible;
-            slot.Group.blocksRaycasts = visible;
+            int c = (int)cat;
+            if (slot.Kind == "hex") return HexPieces[c];
+            return slot.Kind == "round" ? RoundPieces[c] : CellPieces[c];
         }
+
+        // In the order of Category: economy, defence, research, military, religion, Temple.
+        private static readonly string[] CellPieces =
+            { "cell_green", "cell_blue", "cell_brown", "cell_red", "cell_violet", "cell_gold" };
+        private static readonly string[] RoundPieces =
+            { "round_green", "round_blue", "round_brown", "round_red", "round_violet", "round_gold" };
+        private static readonly string[] HexPieces =
+            { "hex_green", "hex_blue", "hex_brown", "hex_red", "hex_violet", "hex_gold" };
 
         /// <summary>The data layer's tooltips end in a bare "Cost: " line
         /// (the IMGUI panel drew icons there); splice the amounts in.</summary>
@@ -146,16 +184,6 @@ namespace TheWaningBorder.UI.Ingame
             }
             return tip;
         }
-
-        private static Color CategoryColor(Category cat) => cat switch
-        {
-            Category.Economy  => EconomyGreen,
-            Category.Defense  => DefenseBlue,
-            Category.Research => ResearchBrown,
-            Category.Religion => ReligionPurple,
-            Category.Temple   => TempleGold,
-            _                 => MilitaryRed,
-        };
 
         private static Category BuildingCategory(string id)
         {
@@ -208,7 +236,30 @@ namespace TheWaningBorder.UI.Ingame
                 ? byName : null;
         }
 
-        private Sprite ResolveSprite(in ActionButton b)
+        /// <summary>The picture of an action. chased: a flat pictogram, worn in the
+        /// look's own metal and drawn smaller than a rendered unit or building.</summary>
+        private Sprite ResolveSprite(in ActionButton b, out bool chased)
+        {
+            chased = false;
+            string resource = ResourcePiece(b.Icon);
+            if (resource != null) return UISkins.Piece(resource);
+            var s = PlainSprite(b);
+            if (s != null && UISkins.TryIcon(s.name, out var own)) { chased = true; return own; }
+            chased = s != null && s.name.StartsWith("Glyph_", System.StringComparison.Ordinal);
+            return s;
+        }
+
+        /// <summary>A resource wears the picture the stores show for it (the file of
+        /// veilstone has a white ground), or null for any other picture.</summary>
+        private static string ResourcePiece(Texture2D icon) => icon == null ? null : icon.name switch
+        {
+            "Supplies" => "res_Supplies",
+            "Iron" => "res_Iron",
+            "Crystal" => "res_Veilstone",
+            _ => null,
+        };
+
+        private Sprite PlainSprite(in ActionButton b)
         {
             // A button that brings its own picture (the build menu's rendered
             // building icons, 2026-11-02) shows it; the catalog's symbol
@@ -220,6 +271,7 @@ namespace TheWaningBorder.UI.Ingame
                     own = Sprite.Create(b.Icon,
                         new Rect(0f, 0f, b.Icon.width, b.Icon.height),
                         new Vector2(0.5f, 0.5f), 100f);
+                    own.name = b.Icon.name;
                     _spriteCache[b.Icon] = own;
                 }
                 return own;

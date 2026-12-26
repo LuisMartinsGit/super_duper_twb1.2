@@ -295,6 +295,17 @@ namespace TheWaningBorder.Navigation
             return false;
         }
 
+        /// <summary>Is this point inside the masonry of a wall, on the ground a
+        /// piece of it closes? (Not in the passage of a gate.)</summary>
+        public static bool WallAt(float3 p)
+        {
+            if (!EnsureCache() || !_cachedCost.Flags.IsCreated) return false;
+            int2 c = WorldToCellInt2(p);
+            if (c.x < 0 || c.y < 0 || c.x >= _cachedGrid.Width || c.y >= _cachedGrid.Height) return false;
+            int i = c.y * _cachedCost.Width + c.x;
+            return _cachedCost.Cost[i] == NavCostField.CostImpassable && (_cachedCost.Flags[i] & NavCostField.FlagStaticWall) != 0;
+        }
+
         /// <summary>
         /// Can a unit walk the ground cell under (<paramref name="x"/>,
         /// <paramref name="z"/>)? Impassable cost (terrain, obstacles, stamped
@@ -415,14 +426,15 @@ namespace TheWaningBorder.Navigation
         /// <summary>
         /// Is somebody at this position on a bridge that passes over walkable
         /// ground? What is below (a territory's meter, cursed ground) is not
-        /// under its feet then. False on every map without overpasses.
+        /// under its feet then. False on every map without overpasses, and on
+        /// the walk of a wall: that stands on its owner's ground.
         /// </summary>
         public static bool OnOverpass(float3 p)
         {
             if (!NavDeckField.IsLive || !EnsureCache()) return false;
             var decks = NavDeckField.View(in _cachedGrid);
             int c = decks.CellAt(p);
-            return c >= 0 && decks.OnDeck(c, p.y);
+            return c >= 0 && !decks.IsWall(c) && decks.OnDeck(c, p.y);
         }
 
         /// <summary>
@@ -580,15 +592,14 @@ namespace TheWaningBorder.Navigation
         /// <summary>
         /// Layer-aware passability (cached). Layer 0 = Ground, layer 1 =
         /// Rampart. A cell is passable when its cost byte on that layer isn't
-        /// <see cref="NavCostField.CostImpassable"/>. Used by the integrator
-        /// so a unit standing on the rampart (NavLayerIndex.Layer == 1) walks
-        /// only on wall-top cells (which are walkable on layer 1 but
-        /// impassable on layer 0) instead of being blocked by the wall's
-        /// ground footprint.
+        /// <see cref="NavCostField.CostImpassable"/>. The Rampart is where the
+        /// walk on a wall passes (NavDeckField): its cells are not stamped,
+        /// they are deck nodes.
         /// </summary>
         public static bool IsCellPassable(int2 cell, byte layer)
         {
             if (!EnsureCache()) return false;
+            if (layer == NavLayerIndex.LayerRampart && NavDeckField.IsWallWalk(cell)) return true;
             if (layer >= _cachedCost.LayerCount) return false;
             if (cell.x < 0 || cell.x >= _cachedGrid.Width || cell.y < 0 || cell.y >= _cachedGrid.Height) return false;
             int layerArea = _cachedCost.Width * _cachedCost.Height;
@@ -620,6 +631,7 @@ namespace TheWaningBorder.Navigation
         public static bool IsCellPassableFor(int2 cell, byte layer, byte faction)
         {
             if (!EnsureCache()) return false;
+            if (layer == NavLayerIndex.LayerRampart && NavDeckField.IsWallWalk(cell)) return true;
             if (layer >= _cachedCost.LayerCount) return false;
             if (cell.x < 0 || cell.x >= _cachedGrid.Width
                 || cell.y < 0 || cell.y >= _cachedGrid.Height) return false;

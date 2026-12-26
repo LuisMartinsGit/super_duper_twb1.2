@@ -564,8 +564,8 @@ attackers whose damage type is **Siege**.
 
 ## Fighting from a wall-walk (2026-10-20)
 
-Foot units can stand on a stone wall's deck
-([Age_1_Alanthor.md § The stone wall](Age_1_Alanthor.md)). The rules that make
+Foot units can stand on the walk of a level 3 (Shielded) wall
+([Age_1_Alanthor.md § The wall-walk](Age_1_Alanthor.md)). The rules that make
 a wall worth manning:
 
 - **Troops on top of walls have 15 % damage and armour buff** (the
@@ -598,6 +598,8 @@ a wall worth manning:
 - **Men on the deck hold the wall.** They engage what is inside their reach,
   whatever their stance, and never chase off the deck.
 - **The Shielded wall hardens them** (`WallTiers.DeckArmorBonus`).
+- **Shots leave from where the shooter stands** (2026-12-26): from the walk, a
+  bridge or an engine's platform, not from the ground under it. Flight only.
 - The Wall Rule still stands: the men on a wall do not make its pieces
   attackable by anything but siege.
 

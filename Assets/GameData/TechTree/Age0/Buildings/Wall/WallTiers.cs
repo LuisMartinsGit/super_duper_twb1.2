@@ -5,8 +5,10 @@
 // wall (`Alanthor_Wall`, Alanthor only) is 1 stone — granted free by the
 // culture pick; 2 battlemented and 3 shielded — bought AT THE WALL HUB.
 //
-// Every stone level is the SAME wall (4 m deep, walkable, symmetrical): a
-// level changes the wall's HP and what may be fitted to it, never its size.
+// Every stone level is a BIGGER wall than the one before it (WallShape,
+// 2026-12-26): level 1 a thin wall like the palisade, level 2 a deep one with
+// a gallery that carries ballistas, level 3 a rampart with a wall-walk troops
+// move on, whose hubs shoot and which carries cannons.
 //
 // A wall's level is a FACTION fact, not a per-wall one: everything the
 // faction owns is re-clad the moment a tech lands, so there is never a
@@ -57,9 +59,9 @@ namespace TheWaningBorder.Entities
         /// <summary>Old name for <see cref="ShieldedTechId"/>.</summary>
         public const string ReinforcedTechId = ShieldedTechId;
 
-        /// <summary>RETIRED 2026-10-02: the deck is walkable at every stone
-        /// level, so units stand on the wall instead of vanishing into it.
-        /// Kept at 0 so nothing creates a WallGarrisonSlot.</summary>
+        /// <summary>RETIRED 2026-10-02: units stand on the wall instead of
+        /// vanishing into it. Kept at 0 so nothing creates a
+        /// WallGarrisonSlot.</summary>
         public const int ReinforcedGarrisonSlots = 0;
 
         /// <summary>Armour a foot unit gains on a Shielded deck — melee and
@@ -196,8 +198,9 @@ namespace TheWaningBorder.Entities
         /// <summary>A Shielded wall's hubs are towers (they shoot).</summary>
         public static bool HubIsTower(byte level) => level >= Shielded;
 
-        /// <summary>Only the stone wall has a wall-walk.</summary>
-        public static bool IsWalkable(byte level) => level >= Stone;
+        /// <summary>Only a level 3 wall carries a wall-walk: a thin wall has
+        /// no room for one, and level 2's gallery is roofed over.</summary>
+        public static bool IsWalkable(byte level) => level >= Shielded;
 
         /// <summary>The level a standing wall piece was clad at (1 when it
         /// carries no tier, which is every pre-2026-09-21 save).</summary>

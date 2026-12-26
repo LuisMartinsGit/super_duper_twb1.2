@@ -54,11 +54,6 @@ namespace TheWaningBorder.Navigation
         /// matches the legacy door teleport's perceived duration but
         /// animated.</summary>
         public const float TransitionRate = 1.6666666f;
-        /// <summary>LEGACY flat deck elevation (m). The wall-walk is no
-        /// longer at a fixed world Y — it follows the ground the wall stands
-        /// on: see <see cref="DeckYAt"/>. Kept for the wall-climb test rig.</summary>
-        public const float DeckY = 4.0f;
-
         /// <summary>
         /// World Y of the stone wall-walk over (x, z): the ground the wall
         /// stands on plus <c>AlanthorWall.DeckHeight</c>
@@ -67,7 +62,8 @@ namespace TheWaningBorder.Navigation
         /// on a wall in a valley floating above it.
         /// </summary>
         public static float DeckYAt(float x, float z)
-            => TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(x, z)
+            => WallWalks.TryGetHeight(x, z, out float y) ? y
+             : TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(x, z)
                + TheWaningBorder.Entities.AlanthorWall.DeckHeight;
 
         private EntityQuery _unitWithPathQuery;

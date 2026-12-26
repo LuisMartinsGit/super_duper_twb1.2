@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: VeilstoneMine
   displayName: Veilstone Mine
-  role: "Veilstone extractor - built on a veilstone outcrop"
-  description: "Built on a veilstone outcrop in your territory; pays veilstone until the seam runs dry. Its levels raise the yield steeply."
+  role: Veilstone extractor - built on a veilstone outcrop
+  description: Built on a veilstone outcrop in your territory; pays veilstone until
+    the seam runs dry. Its levels raise the yield steeply.
   hp: 1200
   armorType: structure_human
   defense:
@@ -35,9 +36,7 @@ MonoBehaviour:
   - 150
   - 250
   vaultBarCapacity: 
-  vaultBarBonus: 0
   vaultSubBars: 0
-  vaultBarResource: 
   maxPerFaction: 0
   cropRingMeters: 0
   marketSuppliesLot: 0
@@ -53,6 +52,7 @@ MonoBehaviour:
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -77,7 +77,7 @@ MonoBehaviour:
   firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 3396850927273225354, guid: 6c207a18a35d789449de99dbd512a73a, type: 3}
+  prefab: {fileID: 2880549241958201029, guid: a02938865ab79e44982f2bb605629572, type: 3}
   culturePrefabs: []
   presentationId: 566
   prefabPath: 

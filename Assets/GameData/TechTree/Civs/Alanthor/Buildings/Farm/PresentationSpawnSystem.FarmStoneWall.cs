@@ -48,8 +48,8 @@ public partial class PresentationSpawnSystem
                 var r = art.AddComponent<MeshRenderer>();
                 r.sharedMaterials = mr.sharedMaterials;
 
-                // The fence's fit (FarmCropField.PieceMatrix): long axis along
-                // the span, pitched with the ground, scaled to span and height.
+                // Long axis along the span, pitched with the ground, scaled to
+                // span and height.
                 var a3 = new Vector3(a.x, TerrainUtility.GetHeight(a.x, a.y), a.y);
                 var b3 = new Vector3(b.x, TerrainUtility.GetHeight(b.x, b.y), b.y);
                 var dir = b3 - a3;

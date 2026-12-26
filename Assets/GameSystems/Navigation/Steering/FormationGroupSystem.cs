@@ -987,7 +987,7 @@ namespace TheWaningBorder.Navigation
                 if (lx >= 0 && lx < Grid.Width && lz >= 0 && lz < Grid.Height)
                 {
                     int own = Decks.NodeAt(lz * Grid.Width + lx, from.y);
-                    Decks.Variants(Cost, gz * Grid.Width + gx, dest.y, out int firstVariant, out int lastVariant);
+                    Decks.Variants(Cost, gz * Grid.Width + gx, dest.y, factionIdx, Decks.IsDeckLevel(own), out int firstVariant, out int lastVariant);
                     bool sawNoField = false;
                     for (int v0 = firstVariant; v0 <= lastVariant; v0++)
                     {
@@ -995,7 +995,7 @@ namespace TheWaningBorder.Navigation
                         // The ground variant ends beside every deck. Asked by a
                         // leader ON one it answers "not covered", which means
                         // wait, and the whole formation stood on the bridge.
-                        if (variant == GoalFlowKey.VariantGround && Decks.IsDeckLevel(own)) continue;
+                        if (!Decks.Asks(own, variant)) continue;
                         var key = new GoalFlowKey
                         {
                             GoalCell = new int2(gx / quant, gz / quant),

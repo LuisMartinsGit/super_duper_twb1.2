@@ -70,8 +70,8 @@ Design references: [Overview.md](docs/Design/Overview.md),
 | **Sandbox** | Free building and testing, no victory conditions. |
 | **Observer** | A skirmish option: every slot is an AI and you watch ([§8](#observer-mode-ai-vs-ai)). |
 
-The alpha build also hides Campaign, Multiplayer and Load Game on the main
-menu ([Alpha_Build.md](docs/Design/Alpha_Build.md)).
+The alpha build also hides Campaign on the main menu
+([Alpha_Build.md](docs/Design/Alpha_Build.md)).
 
 ### Starting Conditions
 
@@ -139,13 +139,13 @@ military units over economy units when both are inside the box.
 > Speed is `keyPanSpeed` in `CameraController.asset`.
 >
 > Edge panning does **not** fire while the cursor is over the interface — the
-> minimap sits in the bottom-left corner, which is inside the edge band, so
+> minimap sits in the bottom-right corner, which is inside the edge band, so
 > reaching for it would otherwise scroll the view away from what you were about
 > to click.
 
 ### Keyboard Hotkeys
 
-These are the defaults. **Settings > Key Bindings** rebinds most of them; Esc, the control
+These are the defaults. **Settings > Keys** rebinds most of them; Esc, the control
 group keys, F1-F6 and the modifiers are fixed.
 
 | Key | Command |
@@ -160,8 +160,8 @@ group keys, F1-F6 and the modifiers are fixed.
 | **F8** | **AI budget window** (observer mode only, rebindable): shows the budget of the AI whose unit or building is selected - plan, posture, the three wallets and what each owes, bank, income, savings, the army's reading and its last purchases. Nothing for a human player or in a replay. |
 | **Ping buttons** (beside the minimap) | Three buttons: yellow (look here), red with swords (attack here), blue with a shield (defend here). Click one, then click the ground or the minimap: your team sees a marker over the spot and a flashing icon on the minimap for five seconds. Right-click or Esc cancels. |
 | **X** | Cycle formation shape: Box → Line → Wedge → Staggered. Re-slots the current selection immediately (AoE4-style). |
-| **Skill buttons** (units' panel, above the separator line; at most three a unit) | Every automatic skill of the selected units (Charge, Parry, Choreographed Volleys, War Horn, ...) with its cooldown. A gold frame and "AUTO" = the units use it by themselves (the default). **Right-click** a skill to switch that off or on; **left-click** a cast skill to use it now. With several unit types selected, click a portrait in the selection roster to see that type's skills alone; click it again for all of them. |
-| **B** | Cycle through idle Workers and center the camera. The **Idle** button in the resource panel, under the housing count, does the same and shows how many stand idle. |
+| **Skill buttons** (the dock's middle tray; at most three a unit) | Every kind of unit you have selected stands over its own skills and abilities (Charge, Parry, Choreographed Volleys, War Horn, ...). A dark dial sweeps over one that recharges, and it burns gold while it runs. **The small switch under a skill is its automatic use**, on by default: click the switch, or right-click the skill, to turn it off or on. **Left-click** a cast skill to use it now. Click a unit's coin to read that kind on the left; click it again to let go. |
+| **B** | Cycle through idle Workers and center the camera. The **Idle** button at the left end of the dock, under the housing count, does the same and shows how many stand idle. |
 | **Z** | Enter / exit Planning Mode (queue commands visually, execute on confirm). |
 | **R** | Show / hide the religion menu (from Age 1, once a Temple of Ridan stands). |
 | **F1–F6** | Cast the first power of that sect row in the power column; **Shift + F1–F6** the second, **Ctrl + F1–F6** the third. |
@@ -185,7 +185,7 @@ Right-click does whatever makes sense for the target:
 | Target | Result |
 |---|---|
 | Ground | Move (in formation: units hold their shape en route — melee front, ranged back — at the slowest member's speed, slows included, with a +40% catch-up boost for stragglers; workers and far-away outliers path independently). The rear ranks keep formation right up to their own slots after the front has arrived. On an attack-move a unit that steps out of rank to fight falls back in once its fight is over. Formations hold their shape in multiplayer too. |
-| Your own / allied stone wall (any piece, foot units) | Climb onto its wall-walk at the spot nearest the click — they go up at the nearest hub, wall tower or gate on their side. |
+| Your own / allied Shielded Wall (level 3; any piece, foot units) | Go up onto its wall-walk at the spot nearest the click — by the lift in the hub, tower, emplacement or gate that is nearest on their way. Walls of level 1 and 2 cannot be walked on. |
 | Your own Battle Tower (foot units) | Garrison: they walk there and go inside on arrival (up to 4). |
 | Your own finished Farm (Workers, Alanthor) | Put them to work: they walk there and go inside on arrival (up to 5); each one inside pays supplies every minute. A damaged Farm is repaired instead. |
 | Overpass bridge deck | Send the selection OVER the bridge — any unit type; they climb a ramp, cross the deck, and descend the far side. Units not ordered onto the deck simply walk UNDER the span. |
@@ -253,20 +253,27 @@ the camera.
 | Panel | Location | Contents |
 |---|---|---|
 | **Resource HUD** | Bottom-left | Housing (with the **Idle** builders button under it), then Supplies, Iron, Veilstone and Religion Points. Under each amount, in the same type, is its net income **per minute** (green rising, red draining, grey flat; Religion only while it flows — from a standing Temple, held monuments and held Sanctums). Hover anywhere on a row for where that income comes from, source by source. |
-| **Religion Menu** | Right edge | Sects, powers and the Tithe (**R**). Locked in Age 0: the tab stands dimmed reading "Age 1" until you age up; from Age 1 it opens once a Temple of Ridan is finished. |
+| **Religion Menu** | Right edge | Where you stand (**R**): how far the next point is, how many sects share it, and for every sect its five steps, what comes next and in how many points. The button on a row is the one thing to do now: build, rebuild, recruit or revive. **Buy a point** trades resources for one; **Adopt a sect** opens the choice of a sect. Locked in Age 0: the tab stands dimmed reading "Age 1" until you age up; from Age 1 it opens once a Temple of Ridan is finished. |
 | **Match Clock** | Top-center | Match time (sim time). While a **timed victory** runs — **Sanctum dominion** (one side holds every Sanctum) or **Shardroot ascension** (a Temple enshrines the Shardroot) — its countdown sits beside the clock for every player and spectator: "Your dominion: 07:32" in green when your side is winning, "Blue — Shardroot ascension 07:32" in red when you stand to lose. Two countdowns sit either side of the clock. A warning notice comes at the start, every 2.5 minutes of time left, at 1:00 and 0:30, and when the countdown is broken. |
-| **Game Stats** | Bottom-center | Population, unit count, building count, focus count. |
-| **Entity Info Panel** | Left | Portrait, HP, stats; or multi-selection grid for big groups. |
-| **Entity Action Panel** | Left | Build buttons, train queue, research. With a building selected: always a 4 x 4 grid — units it trains (or its own commands) on the top row, research below, the building's level-up in the bottom-right cell; a building with more than fits shows a page button at the start of the bottom row. With units selected: the four formation shapes (top row) and the three stances (second row). The stance the whole selection shares is lit gold; in a mixed selection every stance present is lit dimmer and its tooltip says how many units hold it. |
+| **Scores** | Top-right | Every player and their score. They step aside for the religion menu. |
+| **The dock: who is selected** | Bottom-left, beside the stores | To be read, nothing to press: portrait (the light running round it is the next blow, or a building's work), name, how many of how many, health, attack, range, speed, sight and the four armours. Green is better than what the unit is trained with, red worse. |
+| **The dock: middle tray** | Beside it | What the selection does of its own. **Units:** their skills. **A building:** what it is making, in a column (a click takes the last one out and gives its price back; the skull below demolishes the building), beside a 4 x 4 grid: units it trains (or its own commands) on the top row, research below, the building's level-up in the bottom-right cell; a page button at the start of the bottom row when there is more. **Workers:** the build menu. |
+| **The dock: right tray** | Beside it | What every unit can be told: **orders** (attack-move, patrol, stop, delete), **formation** and **stance**, with their keys. The one that is on is lit and named; "mixed" means the units do not agree, and each hint counts them. **Workers:** the landmarks, and later the Temple's and the sects' buildings. **The Vault:** its four bars. |
 | **Power column** | Left edge | One row per adopted sect: its powers with their cooldown time in large type, flashing twice when ready. Click a power, or use **F1–F6** (Shift / Ctrl for the second and third). |
-| **Minimap** | Corner | Terrain, fog of war, ally / enemy markers; click to pan. |
+| **Minimap** | Bottom-right | Terrain, fog of war, ally / enemy markers; click to pan. The three ping buttons stand in its ring. |
+
+**The interface wears your side's look**: hide and scratched stone in Age 0, your
+culture's own metalwork from your age-up on. Every button stays where it was. The thin
+line in the edge of every panel is your colour
+([UI_Skins.md](docs/Design/UI_Skins.md)). **Settings > Interface size** makes it larger or
+smaller.
 
 
 ### World Overlays
 
 - **Formation Preview** — Green chevrons mark each unit's destination slot and facing.
 - **Rally Point Display** — Blue marker plus a path line from the source building.
-- **Floating Health Bars** — Above every unit, colored by HP%.
+- **Floating Health Bars** — In the owner's colour, as long as the health that is left; a cyan part is a shield. Under a building's bar a white one shows what it is making. **Settings** says whose are always shown.
 - **Floating Income** — a `+N` readout rises over a building each time it pays you.
 - **Formation Drag Preview** — Right-drag on the ground instead of clicking: a ghost marker per unit shows where each will stand, and an arrow shows the facing, before you release to commit.
 - **Movement Lines** — A selected unit's order is drawn as a line to its destination (yellow move, red attack, green build / repair / heal), with its queued steps chained on. A formation draws **one** line for the whole army, from its centre to its destination; a unit that leaves the ranks (to fight, or because it was too far away to join) draws its own.
@@ -395,8 +402,10 @@ Defensive was called Hold Position; the keys did not change.)
 - **Your orders always win.** An attack order is carried out on every
   stance — a unit on Defensive walks over and fights the target you gave it.
   Stances only decide what a unit does *on its own*.
-- **Emplaced engines** (Ballista / Trebuchet emplacements) are fixed
-  mounts: they always shoot whatever comes into range and never move.
+- **Emplaced engines** (Ballista / Cannon emplacements) are fixed
+  mounts: they always shoot whatever comes into range and never move. An engine
+  can be destroyed while its tower stands: select the tower and press **Replace
+  Equipment** for a new one.
 - **Support units** (Litharch, Lorekeeper, Inquisitor) never go looking
   for a fight; once armed they only fight back, and never chase into
   melee. A Litharch heals from a few metres back, prefers patients who are
@@ -468,9 +477,10 @@ damage on hit.
 Many units have **skills** of their own, unlocked by research (each archery
 unit has two: Archer — Double Shot and Arrow Shower; Crossbowman — Pavise and
 Charged Shot; Longbowman — Deploy Stakes and Choreographed Volleys). They are
-buttons on the units' panel with a cooldown dial. A **gold frame and "AUTO"**
-means the units use it by themselves (the default); **right-click** switches
-that off or on per unit type, **left-click** uses it now. One cast puts every
+buttons in the dock's middle tray, with a dial while they recharge. **The small
+switch under a skill** means the units use it by themselves (the default); click it,
+or right-click the skill, to turn that off or on per unit type. **Left-click** uses
+the skill now. One cast puts every
 unit it reaches on the same cooldown.
 
 - **Full Gallop** (cavalry) lasts a few seconds and ends after a few tramples.
@@ -492,11 +502,12 @@ unit it reaches on the same cooldown.
 - **Battle Tower garrison** (Alanthor) — up to 4 foot units inside; each adds
   one target to its volley. An **n/max** badge shows who is in it; **Empty**
   puts them out; a destroyed tower puts them out alive.
-- **Wall-walks** (Alanthor stone wall) — right-click any part of your or an
-  ally's stone wall with foot units: they climb at the nearest hub, tower or
-  gate and stand on the wall-walk, fighting what is in reach with a damage and
+- **Wall-walks** (Alanthor's Shielded Wall, level 3) — right-click any part of your
+  or an ally's wall with foot units: they go up by the lift in the nearest hub,
+  tower or gate and stand on the wall-walk, fighting what is in reach with a damage and
   armour bonus (bowmen also shoot further). Right-click the ground to bring
-  them down. Palisades have no wall-walk.
+  them down. Where a section has fallen, anyone can climb the rubble, the enemy
+  too. Palisades and walls of level 1 and 2 have no wall-walk.
 - **Cursed ground rots buildings** ([§6](#the-curse)).
 
 ### What you see of the enemy
@@ -546,7 +557,8 @@ stand on it, sends **waves**, and hunts only the Shardroot's bearer
 - **Cleanse** — every Litharch's aimed spell plants a **Cleansing Ward** at a
   point in reach. The ward clears the cursed ground in a circle at once, then
   **pulses** every few seconds, each pulse pushing the curse back further
-  until the circle reaches its full size. It stands until destroyed — and
+  until the circle reaches its full size, with the fifth or sixth pulse. It
+  stands until destroyed — and
   **the curse goes for wards first**, so defend it. A team keeps only a few
   wards standing, spaced apart; a cast past that is refused and costs no
   cooldown.
@@ -571,11 +583,11 @@ stand on it, sends **waves**, and hunts only the Shardroot's bearer
   the last hit is paid), destroying a curse node, clearing cursed ground with a
   Cleansing Ward or a Cleanse Pulse, killing other players' units (less than
   curse units), a standing Temple, held monuments and Sanctums, damage dealt by
-  sect units, and the **Tithe** (buys points).
+  sect units, and **Buy a point** in the religion menu (the Tithe).
 - **Powers** are cast from the **power column** on the left edge or with
   **F1–F6** (Shift / Ctrl for the second and third power).
-- **A Litharch serves one sect for life.** With a Litharch selected, its
-  ability bar offers one **Serve &lt;sect&gt;** row per adopted sect. The
+- **A Litharch serves one sect for life.** With a Litharch selected, the
+  skills tray offers one **Serve &lt;sect&gt;** button per adopted sect. The
   choice is permanent: it gains that sect's ward and can never plant
   another's.
   - **Healing Ward** (Renewal) — slowly heals allied units around it.
@@ -677,6 +689,13 @@ units and deaths — with Play / Pause, five
 speeds, a timeline scrubber, mouse-wheel zoom and drag to pan. **Close**
 returns to the victory screen; **Main Menu** leaves. Every match is recorded
 for it automatically (docs/Design/Muster_Rolls_PostGame.md).
+
+### The Field Guide
+
+The pause menu (**Esc**) opens the **Field Guide**: the rules of the game in short
+pages, from the controls to the ways to win, with the keys as you have set them,
+every sect, and the tech tree of the version you play. It is there in every match,
+in the tutorials and while you watch a replay.
 
 ### Leaving a Match — Resign
 
@@ -857,9 +876,9 @@ for your team.
 | Take ground | Stand soldiers in a territory that borders your Fortress-connected ground (from Age 1). |
 | Age up | Build your culture's landmark (Alanthor: the Vault of Almiérra) from the Worker's build palette. |
 | Build a wall | Pick the Palisade (Age 0) or Stone Wall (Alanthor) and **drag** the line; hubs and sections are laid along it. |
-| Convert a wall section | Select the section: **Gate** or **Hub**; on a stone wall also **Tower**, **Mount Ballista** (wall level 2+) or **Mount Trebuchet** (wall level 3). |
+| Convert a wall section | Select the section: **Gate** or **Hub**; on a stone wall also **Tower**, **Mount Ballista** (wall level 2+) or **Mount Cannon** (wall level 3). |
 | Garrison a Battle Tower | Right-click it with foot units selected. |
-| Man the battlements | Right-click your stone wall with foot units selected. |
+| Man the battlements | Right-click your Shielded Wall (wall level 3) with foot units selected. |
 | Put Workers in a Farm | Right-click it with Workers selected. |
 | Heal a friendly unit | Right-click it with a Litharch selected. |
 | Push back the curse | Cast a Litharch's Cleanse to plant a Cleansing Ward. |

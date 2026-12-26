@@ -60,6 +60,14 @@ namespace TheWaningBorder.Bootstrap
         };
         static CachedEntityQuery QC_WallInstanceTagFactionTagLocalTransform;
 
+        static readonly ComponentType[] QT_WallSegments =
+        {
+            ComponentType.ReadOnly<WallSegmentTag>(),
+            ComponentType.ReadWrite<WallConnection>(),
+            ComponentType.ReadWrite<WallInstanceRef>(),
+        };
+        static CachedEntityQuery QC_WallSegments;
+
         #region Cached queries
 
         // CreateEntityQuery registers a NEW query with the world on every
@@ -120,6 +128,8 @@ namespace TheWaningBorder.Bootstrap
                 EnsureShowcaseTerrain(GallopTestFieldSize);
             if (GameSettings.ActiveScenario == ScenarioType.BoundTrial)
                 EnsureShowcaseTerrain(BoundTrialDriver.FieldSize);
+            if (GameSettings.ActiveScenario == ScenarioType.WallClimbTest)
+                EnsureShowcaseTerrain(WallClimbTestSetup.FieldSize);
             if (GameSettings.ActiveScenario == ScenarioType.GreatUnitStand)
                 EnsureShowcaseTerrain(GreatUnitStand.FieldSize);
         }
@@ -201,6 +211,7 @@ namespace TheWaningBorder.Bootstrap
                     SpawnAlanthorVsBorder(em);
                     break;
                 case ScenarioType.WallClimbTest:
+                    SpawnAlanthorHome(em, new float3(-60f, 0f, 0f));
                     WallClimbTestSetup.SpawnScenarioEntities(em);
                     break;
                 case ScenarioType.LongbowmanShowcase:
@@ -610,20 +621,7 @@ namespace TheWaningBorder.Bootstrap
         private static void SpawnWallDrawing(EntityManager em)
         {
             EnsureShowcaseTerrain(240f);
-            FactionColors.SetFactionCulture(Faction.Blue, Cultures.Alanthor);
-
-            var hallPos = new float3(0f, 0f, 0f);
-            hallPos = TerrainUtility.SnapToTerrain(hallPos);
-            var hall = BuildingFactory.Create(em, "Fortress", hallPos, Faction.Blue);
-            if (hall != Entity.Null)
-                StampCulture(em, hall, Cultures.Alanthor);
-
-            for (int i = 0; i < 3; i++)
-            {
-                var p = new float3(-6f + i * 6f, 0f, -14f);
-                p = TerrainUtility.SnapToTerrain(p);
-                UnitFactory.Create(em, "Worker", p, Faction.Blue);
-            }
+            SpawnAlanthorHome(em, float3.zero);
 
             // Foot units to put INTO a reinforced wall once the two Hall
             // techs are bought (docs/Design/Age_1_Alanthor.md § Garrison
@@ -648,6 +646,22 @@ namespace TheWaningBorder.Bootstrap
             var trebuchet = new float3(30f, 0f, -16f);
             trebuchet = TerrainUtility.SnapToTerrain(trebuchet);
             BuildingFactory.Create(em, "Alanthor_TrebuchetEmplacement", trebuchet, Faction.Blue);
+        }
+
+        /// <summary>A Hall stamped with the culture, so that the wall is Blue's to build, and three Workers beside it.</summary>
+        private static void SpawnAlanthorHome(EntityManager em, float3 at)
+        {
+            FactionColors.SetFactionCulture(Faction.Blue, Cultures.Alanthor);
+            var hall = BuildingFactory.Create(em, "Fortress", TerrainUtility.SnapToTerrain(at), Faction.Blue);
+            if (hall != Entity.Null)
+                StampCulture(em, hall, Cultures.Alanthor);
+
+            for (int i = 0; i < 3; i++)
+            {
+                var p = at + new float3(-6f + i * 6f, 0f, -14f);
+                p = TerrainUtility.SnapToTerrain(p);
+                UnitFactory.Create(em, "Worker", p, Faction.Blue);
+            }
         }
 
         private static void SpawnWallSiege(EntityManager em)
@@ -1900,6 +1914,26 @@ namespace TheWaningBorder.Bootstrap
                     var xf = em.GetComponentData<LocalTransform>(e);
                     xf.Position = Reground(xf.Position, ox, oz);
                     em.SetComponentData(e, xf);
+                }
+            }
+
+            // ... and what a stretch of wall knows about where it runs.
+            {
+                var q = QC_WallSegments.Get(em, QT_WallSegments);
+                using var ents = q.ToEntityArray(Allocator.Temp);
+                foreach (var e in ents)
+                {
+                    var c = em.GetComponentData<WallConnection>(e);
+                    c.PosA = Reground(c.PosA, ox, oz);
+                    c.PosB = Reground(c.PosB, ox, oz);
+                    em.SetComponentData(e, c);
+                    var cells = em.GetBuffer<WallInstanceRef>(e);
+                    for (int i = 0; i < cells.Length; i++)
+                        cells[i] = new WallInstanceRef { Instance = cells[i].Instance, Position = Reground(cells[i].Position, ox, oz) };
+                    if (!em.HasBuffer<WallCurvePoint>(e)) continue;
+                    var line = em.GetBuffer<WallCurvePoint>(e);
+                    for (int i = 0; i < line.Length; i++)
+                        line[i] = new WallCurvePoint { Position = Reground(line[i].Position, ox, oz) };
                 }
             }
 

@@ -1,5 +1,5 @@
 // Procedural Trebuchet Emplacement — the PLATFORM, not the engine
-// (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet emplacements).
+// (docs/Design/Age_1_Alanthor.md § Ballista and Cannon emplacements).
 //
 // Bigger and heavier than the ballista's: a stone revetment, a braced timber
 // bed with the pivot cradle the engine's frame drops into, a counterweight

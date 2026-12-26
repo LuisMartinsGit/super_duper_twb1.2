@@ -8,8 +8,8 @@
 // score is bold, in the player's colour. Highest score first. The number is
 // MatchScore's (docs/Design/Score.md) — the same one the stats board and the
 // Muster Rolls show; this only reads it. Hidden until the first score sample
-// exists. Text only, no panel. Placement, sizes and refresh rate are
-// ScoreBoardHUD.asset.
+// exists. No panel, only a soft shade behind the letters. Placement, sizes and
+// refresh rate are ScoreBoardHUD.asset.
 
 using System.Collections.Generic;
 using System.Text;
@@ -19,6 +19,7 @@ using TheWaningBorder.Core.Config;
 using TheWaningBorder.Core.Diagnostics;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Core.Settings;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
@@ -29,6 +30,7 @@ namespace TheWaningBorder.UI.Ingame
         const int Factions = 8;
 
         RectTransform _root;
+        RectTransform _shade;
         TMP_Text _label;
         float _nextRefresh;
         readonly List<(Faction f, float score)> _rows = new List<(Faction, float)>(Factions);
@@ -41,22 +43,29 @@ namespace TheWaningBorder.UI.Ingame
             _root.anchorMin = _root.anchorMax = Vector2.one;
             _root.pivot = Vector2.one;
             _root.anchoredPosition = cfg.offset;
-            _root.sizeDelta = new Vector2(cfg.width, cfg.rowHeight + 2f * cfg.padding);
-            // Text only — no panel behind it. A thin dark outline keeps it
-            // readable over bright ground.
+            _root.sizeDelta = new Vector2(cfg.width, cfg.rowHeight);
+
+            _shade = Kit.Piece(_root, "shade", "dusk").rectTransform;
+            _shade.GetComponent<UnityEngine.UI.Image>().color = Kit.Seen(new Color(0.02f, 0.03f, 0.04f, 0.74f));
+            _shade.anchorMin = _shade.anchorMax = Vector2.one;
+            _shade.pivot = new Vector2(0.5f, 0.5f);
+
             _label = GameUIKit.Text(_root, "scores", "", cfg.fontSize, GameUIKit.TextMain,
                 TextAlignmentOptions.TopRight, wrap: false);
             GameUIKit.Stretch(_label.rectTransform);
-            _label.margin = new Vector4(cfg.padding, cfg.padding, cfg.padding, cfg.padding);
             _label.overflowMode = TextOverflowModes.Overflow;
-            _label.outlineWidth = 0.15f;
-            _label.outlineColor = new Color32(0, 0, 0, 200);
-
+            _label.Halo(0.18f);
             _root.gameObject.SetActive(false);
         }
 
         void Update()
         {
+            // A long list steps aside for the religion menu, which hangs below the
+            // first three lines.
+            var at = Cfg.offset;
+            if (_rows.Count > 3 || ReligionPanelBinder.InCorner) at.x -= ReligionPanelBinder.CoveredRight * Kit.U;
+            if (_root.anchoredPosition != at) _root.anchoredPosition = at;
+
             if (Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + Mathf.Max(0.1f, Cfg.refreshSeconds);
             Refresh();
@@ -80,7 +89,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 var (f, score) = _rows[i];
                 if (i > 0) _sb.Append('\n');
-                _sb.Append(NameOf(f)).Append(": <b><color=#")
+                _sb.Append(NameOf(f)).Append("   <b><color=#")
                    .Append(ColorUtility.ToHtmlStringRGB(FactionColors.Get(f))).Append('>')
                    .Append(Mathf.RoundToInt(score)).Append("</color></b>");
             }
@@ -88,9 +97,13 @@ namespace TheWaningBorder.UI.Ingame
             if (_label.text != text) _label.text = text;
 
             var cfg = Cfg;
-            float h = _rows.Count * cfg.rowHeight + 2f * cfg.padding;
-            if (!Mathf.Approximately(_root.sizeDelta.y, h))
-                _root.sizeDelta = new Vector2(cfg.width, h);
+            float h = _rows.Count * cfg.rowHeight;
+            if (Mathf.Approximately(_root.sizeDelta.y, h)) return;
+            _root.sizeDelta = new Vector2(cfg.width, h);
+            // Lines as far apart as the config says, whatever the face measures.
+            _label.lineSpacing = (cfg.rowHeight / Mathf.Max(1f, cfg.fontSize) - 1.2f) * 100f;
+            _shade.anchoredPosition = new Vector2(-cfg.width * 0.32f, -h * 0.35f);
+            _shade.sizeDelta = new Vector2(cfg.width * 1.5f, h * 2.1f + 160f);
         }
 
         /// <summary>"AI Hard" for an AI seat; the player's name for a human.</summary>

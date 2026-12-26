@@ -296,6 +296,9 @@ namespace TheWaningBorder.Rendering
             return true;
         }
 
+/// <summary>What every ground decal is a copy of: the loading screen projects it once (EffectWarmUp).</summary>
+        internal static Material WarmUpSource() => EnsureSource() ? _source : null;
+
         static Material MaterialFor(Texture2D shape, Color tint)
         {
             uint key = Key(tint);

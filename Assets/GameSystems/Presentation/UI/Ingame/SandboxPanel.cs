@@ -1,4 +1,4 @@
-﻿// SandboxPanel.cs
+// SandboxPanel.cs
 // The unit/building sandbox: pick an entity, click the ground to place it,
 // watch it behave, and tune its SO in the Inspector WITHOUT leaving play mode.
 //
@@ -55,21 +55,8 @@ using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.UI.Ingame
 {
-    public class SandboxPanel : MonoBehaviour
+    public partial class SandboxPanel : MonoBehaviour
     {
-        // ── layout ──────────────────────────────────────────────────────────
-        // Both overlays live in the TOP corners, because the in-game HUD owns
-        // the bottom band across the full width (bottom-left dock, actions
-        // panel, minimap) and top-centre belongs to the match clock. The two
-        // reservations are read from their owners rather than copied, so a HUD
-        // re-layout moves the sandbox with it instead of silently overlapping —
-        // same contract TopChoiceBar has with GameClockHUD.
-        private const float PanelW = 300f;
-        private const float ResultW = 340f;
-        private const float PanelMargin = 8f;
-        /// <summary>Extra breathing room past each HUD reservation.</summary>
-        private const float ClearanceGap = 10f;
-
         // ── cadence ─────────────────────────────────────────────────────────
         /// <summary>Seconds between SO-change checks and ledger samples. The
         /// sandbox holds tens-to-hundreds of entities, so a full scan at 10 Hz
@@ -82,11 +69,8 @@ namespace TheWaningBorder.UI.Ingame
         /// RTSInputManager checks this in its "should I ignore this click"
         /// guard, exactly as it does for WorkerCommandPanel.IsPlacingBuilding.
         ///
-        /// The pointer-over-panel half matters as much as the armed half: these
-        /// are IMGUI panels, and RTSInputManager's normal "pointer is over UI"
-        /// test goes through the EventSystem, which cannot see IMGUI at all. So
-        /// without this, every click on a palette button would ALSO land on the
-        /// world underneath and clear the selection.
+        /// The pointer-over-panel half keeps a click on a palette button from
+        /// landing on the world underneath as well.
         /// </summary>
         public static bool IsPlacing { get; private set; }
 
@@ -200,7 +184,6 @@ namespace TheWaningBorder.UI.Ingame
         // like a unit brush: the sandbox already teaches "pick a thing, click
         // the ground", so casting should not invent a second idiom.
         private int _armedAbility = -1;
-        private Vector2 _abilityScroll;
         private string _abilityFilter = "";
         private string _lastAbilityFilter = null;
         private string _castNote = "";
@@ -212,7 +195,6 @@ namespace TheWaningBorder.UI.Ingame
         private struct TechRow { public string Id, Label, Group; }
         private readonly List<TechRow> _techRows = new List<TechRow>();
         private readonly List<int> _techHits = new List<int>();
-        private Vector2 _techScroll;
         private string _techFilter = "";
         private string _lastTechFilter = null;
         private string _techNote = "";
@@ -221,7 +203,6 @@ namespace TheWaningBorder.UI.Ingame
         private bool _armedIsBuilding;
         private Faction _brushFaction = Faction.Blue;
         private int _brushCount = 1;
-        private Vector2 _listScroll;
         private static readonly int[] BrushCounts = { 1, 5, 10, 20 };
 
         // terrain brush
@@ -256,11 +237,6 @@ namespace TheWaningBorder.UI.Ingame
 
         private float _nextPoll;
         private bool _showResults = true;
-        private Vector2 _resultScroll;
-
-        // GUI styles, built once (OnGUI must not allocate a GUIStyle per frame)
-        private GUIStyle _hdr, _row, _rowSel, _grp, _small, _box, _tog, _togOn;
-        private bool _stylesReady;
 
         // ────────────────────────────────────────────────────────────────────
 
@@ -277,10 +253,12 @@ namespace TheWaningBorder.UI.Ingame
             _ready = true;
 
             BuildCatalogLists();
+            BuildView();
         }
 
         private void OnDisable()
         {
+            if (_canvas != null) _canvas.gameObject.SetActive(false);
             IsPlacing = false;
 
             // Time.timeScale is global and survives a scene load, so a sandbox
@@ -431,6 +409,15 @@ namespace TheWaningBorder.UI.Ingame
             _techNoteAt = Time.unscaledTime;
         }
 
+        /// <summary>Open the Abilities tab from code (automated checks). The list
+        /// comes from AbilityShowcase, which derives it from AbilityCatalog and
+        /// the sect tables, so it never needs updating when an ability is added.</summary>
+        public void OpenAbilitiesTab()
+        {
+            _mode = PaletteMode.Abilities;
+            _armedId = null;
+        }
+
         /// <summary>Open the Research tab from code (automated checks).</summary>
         public void OpenResearchTab()
         {
@@ -498,14 +485,7 @@ namespace TheWaningBorder.UI.Ingame
         private List<string>[] CurrentGroups => _grouped[(int)_mode];
 
         /// <summary>
-        /// Rebuild the visible ability rows when the filter changes — from the
-        /// poll, NEVER from OnGUI.
-        ///
-        /// IMGUI lays a panel out on the Layout event and draws it on Repaint,
-        /// and the two must emit the SAME number of controls. Filtering inside
-        /// OnGUI let a keystroke change the row count between those passes,
-        /// which is the other half of the exception this tab threw. The roster
-        /// list has always been built out here for the same reason.
+        /// Rebuild the visible ability rows when the filter changes.
         /// </summary>
         private void RefreshAbilityFilter()
         {
@@ -575,6 +555,7 @@ namespace TheWaningBorder.UI.Ingame
                 SyncChangedStatsToLiveEntities();
                 SampleLedger();
             }
+            DrawView();
         }
 
         // ── placement ───────────────────────────────────────────────────────
@@ -1303,543 +1284,5 @@ namespace TheWaningBorder.UI.Ingame
             ents.Dispose();
             q.Dispose();
         }
-
-        // ── GUI ─────────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Top of both overlays: clear of the match clock. The clock pins
-        /// top-CENTRE, so strictly it only threatens a centred widget — but
-        /// matching its reserve keeps the sandbox aligned with the rest of the
-        /// HUD instead of riding higher than everything else.
-        /// </summary>
-        private static float TopLimit => GameClockHUD.ReservedScreenHeight + ClearanceGap;
-
-        /// <summary>
-        /// Bottom of both overlays: clear of the in-game HUD's bottom band —
-        /// the bottom-left dock, the actions panel and the minimap all live
-        /// there. Read from GameUIManager rather than copied, so a HUD
-        /// re-layout carries the sandbox with it.
-        /// </summary>
-        private static float BottomLimit => GameUIManager.ReservedBottomScreenHeight + ClearanceGap;
-
-        private static float AvailableHeight =>
-            Mathf.Max(120f, Screen.height - TopLimit - BottomLimit);
-
-        private Rect PanelRect =>
-            new Rect(PanelMargin, TopLimit, PanelW, AvailableHeight);
-
-        /// <summary>
-        /// The readout is capped at half the free column so it never grows down
-        /// into the HUD; its own scroll view absorbs the overflow.
-        /// </summary>
-        private Rect ResultRect =>
-            new Rect(Screen.width - ResultW - PanelMargin, TopLimit,
-                     ResultW, Mathf.Min(360f, AvailableHeight));
-
-        private bool IsPointerOverPanel()
-        {
-            var m = UnityEngine.Input.mousePosition;
-            var p = new Vector2(m.x, Screen.height - m.y);
-            if (PanelRect.Contains(p)) return true;
-            if (_showResults && ResultRect.Contains(p)) return true;
-            return false;
-        }
-
-        private void EnsureStyles()
-        {
-            if (_stylesReady) return;
-            _stylesReady = true;
-
-            _box = new GUIStyle(GUI.skin.box) { padding = new RectOffset(8, 8, 8, 8) };
-            _hdr = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 12 };
-            _row = new GUIStyle(GUI.skin.label) { fontSize = 11, padding = new RectOffset(4, 4, 1, 1) };
-            _rowSel = new GUIStyle(_row) { fontStyle = FontStyle.Bold, normal = { textColor = new Color(0.55f, 1f, 0.6f) } };
-            _grp = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 11,
-                fontStyle = FontStyle.Bold,
-                padding = new RectOffset(2, 2, 3, 3),
-                normal = { textColor = new Color(0.85f, 0.85f, 0.6f) }
-            };
-            _small = new GUIStyle(GUI.skin.label) { fontSize = 10, normal = { textColor = new Color(0.75f, 0.75f, 0.75f) } };
-            _tog = new GUIStyle(GUI.skin.toggle) { fontSize = 11 };
-            _togOn = new GUIStyle(_tog) { fontStyle = FontStyle.Bold };
-            var green = new Color(0.55f, 1f, 0.6f);
-            _togOn.normal.textColor = _togOn.onNormal.textColor = green;
-            _togOn.hover.textColor = _togOn.onHover.textColor = green;
-        }
-
-        private void OnGUI()
-        {
-            if (!_ready) return;
-            EnsureStyles();
-            RefreshFilter();
-
-            DrawPalette();
-            if (_showResults) DrawResults();
-        }
-
-        private void DrawPalette()
-        {
-            GUILayout.BeginArea(PanelRect, _box);
-
-            GUILayout.Label("SANDBOX", _hdr);
-
-            // mode tabs
-            GUILayout.BeginHorizontal();
-            DrawModeTab(PaletteMode.Units, "Units");
-            DrawModeTab(PaletteMode.Buildings, "Buildings");
-            DrawModeTab(PaletteMode.Terrain, "Terrain");
-            GUILayout.EndHorizontal();
-            // Five tabs do not fit one row at the panel width.
-            GUILayout.BeginHorizontal();
-            DrawModeTab(PaletteMode.Abilities, "Abilities");
-            DrawModeTab(PaletteMode.Research, "Research");
-            GUILayout.EndHorizontal();
-
-            if (_mode == PaletteMode.Research)
-            {
-                DrawResearchPalette();
-                GUILayout.EndArea();
-                return;
-            }
-
-            // Abilities share only the tab strip: no roster, no faction brush,
-            // no board controls — the same carve-out Terrain gets.
-            if (_mode == PaletteMode.Abilities)
-            {
-                DrawAbilityPalette();
-                GUILayout.EndArea();
-                return;
-            }
-
-            // The terrain brush shares only the tab strip; it has no roster,
-            // no faction brush count and no board controls.
-            if (_mode == PaletteMode.Terrain)
-            {
-                DrawTerrainBrush();
-                GUILayout.EndArea();
-                return;
-            }
-
-            GUILayout.Label(_armedId != null
-                ? $"Placing {Label(_armedId, _armedIsBuilding)} — click ground\nRMB/Esc cancel • Ctrl+click = place one"
-                : "Pick something below to arm placement", _small);
-
-            GUILayout.Space(4);
-
-            // faction
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Faction", _row, GUILayout.Width(50));
-            var prev = GUI.color;
-            GUI.color = FactionColors.Get(_brushFaction);
-            if (GUILayout.Button(FactionColors.GetColorName(_brushFaction), GUILayout.Height(20)))
-                _brushFaction = (Faction)(((int)_brushFaction + 1) % 8);
-            GUI.color = prev;
-            GUILayout.EndHorizontal();
-
-            // Brush count is a unit-only control: buildings always place one
-            // (see PlaceBrush), so showing it in Buildings mode would be a lie.
-            if (_mode == PaletteMode.Units)
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("Count", _row, GUILayout.Width(50));
-                for (int i = 0; i < BrushCounts.Length; i++)
-                {
-                    bool on = _brushCount == BrushCounts[i];
-                    var c = GUI.color;
-                    if (on) GUI.color = new Color(0.55f, 1f, 0.6f);
-                    if (GUILayout.Button("x" + BrushCounts[i], GUILayout.Height(20)))
-                        _brushCount = BrushCounts[i];
-                    GUI.color = c;
-                }
-                GUILayout.EndHorizontal();
-            }
-
-            GUILayout.Space(4);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Find", _row, GUILayout.Width(50));
-            _filter = GUILayout.TextField(_filter ?? "");
-            if (GUILayout.Button("x", GUILayout.Width(22))) _filter = "";
-            GUILayout.EndHorizontal();
-
-            // grouped, collapsible list
-            _listScroll = GUILayout.BeginScrollView(_listScroll);
-            for (int c = 0; c < CatCount; c++)
-            {
-                var items = _filtered[c];
-                if (items.Count == 0) continue;   // empty branches never show a header
-
-                string arrow = _expanded[c] ? "▼" : "▶";
-                if (GUILayout.Button($"{arrow}  {CategoryNames[c]}  ({items.Count})", _grp))
-                    _expanded[c] = !_expanded[c];
-
-                if (!_expanded[c]) continue;
-
-                for (int i = 0; i < items.Count; i++)
-                {
-                    string id = items[i];
-                    bool armed = id == _armedId;
-                    string label = Label(id, _mode == PaletteMode.Buildings);
-                    if (GUILayout.Button(armed ? "  ▸ " + label : "     " + label, armed ? _rowSel : _row))
-                    {
-                        if (armed) _armedId = null;
-                        else { _armedId = id; _armedIsBuilding = _mode == PaletteMode.Buildings; }
-                    }
-                }
-            }
-            GUILayout.EndScrollView();
-
-            GUILayout.Space(4);
-
-            // board controls
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Respawn all", GUILayout.Height(24))) RespawnAll();
-            if (GUILayout.Button("Clear", GUILayout.Height(24))) ClearBoard();
-            GUILayout.EndHorizontal();
-
-            // time control
-            GUILayout.Label("Speed", _grp);
-            DrawSpeedRows();
-
-            _showResults = GUILayout.Toggle(_showResults, " Show result readout");
-
-            if (Time.unscaledTime - _lastResyncNoteAt < 2.5f)
-                GUILayout.Label("SO applied: " + _lastResyncNote, _small);
-            else
-                GUILayout.Label("Edit any Unit/Building DefSO in the Inspector —\nchanges apply live to what is already placed.", _small);
-
-            GUILayout.EndArea();
-        }
-
-        /// <summary>
-        /// Every ability in the game at every level it has, filtered and
-        /// grouped, click to arm. The list comes from AbilityShowcase, which
-        /// derives it from AbilityCatalog and the sect tables — so this panel
-        /// never needs updating when an ability is added.
-        /// </summary>
-        /// <summary>Open the Abilities tab from code. Exists so the panel can
-        /// be exercised without a mouse — an IMGUI tab is otherwise unreachable
-        /// from an automated check.</summary>
-        public void OpenAbilitiesTab()
-        {
-            _mode = PaletteMode.Abilities;
-            _armedId = null;
-        }
-
-        private void DrawAbilityPalette()
-        {
-            var entries = TheWaningBorder.Abilities.Vfx.AbilityShowcase.Entries;
-            bool hasArmed = _armedAbility >= 0 && _armedAbility < entries.Count;
-
-            // Header carries the armed entry's numbers, so the ROWS can stay a
-            // fixed shape — a detail line that appeared only under the selected
-            // row changed the control count between Layout and Repaint.
-            GUILayout.Label(hasArmed
-                ? $"Casting {entries[_armedAbility].Label} — click ground\n" +
-                  $"{entries[_armedAbility].Detail}\n" +
-                  "RMB/Esc cancel • Ctrl+click = cast one"
-                : $"{entries.Count} abilities — every sect power at every level.\n" +
-                  "Pick one, then click the ground.\n ", _small);
-
-            // WHO is casting. Shares _brushFaction with the unit palette on
-            // purpose: "the colour I am placing as" and "the colour I am
-            // casting as" are the same idea, and two separate pickers would be
-            // two things to keep in sync by hand.
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Caster", _row, GUILayout.Width(50));
-            var prevCol = GUI.color;
-            GUI.color = FactionColors.Get(_brushFaction);
-            if (GUILayout.Button(FactionColors.GetColorName(_brushFaction), GUILayout.Height(20)))
-                _brushFaction = (Faction)(((int)_brushFaction + 1) % 8);
-            GUI.color = prevCol;
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Find", _row, GUILayout.Width(50));
-            _abilityFilter = GUILayout.TextField(_abilityFilter ?? "");
-            if (GUILayout.Button("x", GUILayout.Width(22))) _abilityFilter = "";
-            GUILayout.EndHorizontal();
-
-            // Fixed-height result line: a label that appeared only after a cast
-            // would change the control count between Layout and Repaint.
-            GUILayout.Label(Time.unscaledTime - _castNoteAt < 4f ? _castNote : " ", _small);
-
-            _abilityScroll = GUILayout.BeginScrollView(_abilityScroll);
-            string group = null;
-            for (int h = 0; h < _abilityHits.Count; h++)
-            {
-                int i = _abilityHits[h];
-                var e = entries[i];
-
-                // A header whenever the group changes: the list is already in
-                // table order, so this costs nothing and makes 120 rows
-                // navigable.
-                if (e.Group != group)
-                {
-                    group = e.Group;
-                    GUILayout.Label(group, _grp);
-                }
-
-                bool armed = i == _armedAbility;
-                if (GUILayout.Button(armed ? "  ▸ " + e.Label : "     " + e.Label,
-                                     armed ? _rowSel : _row))
-                    _armedAbility = armed ? -1 : i;
-            }
-            GUILayout.EndScrollView();
-
-            if (_abilityHits.Count == 0)
-                GUILayout.Label("Nothing matches that filter.", _small);
-        }
-
-        /// <summary>
-        /// Every technology with a switch, for the faction picked at the top.
-        /// The row count never changes inside a draw (the rows come from
-        /// RefreshTechFilter), only the ticks do.
-        /// </summary>
-        private void DrawResearchPalette()
-        {
-            var research = TheWaningBorder.Economy.FactionResearchState.Instance;
-
-            GUILayout.Label("Tick a technology to research it for the faction.\n" +
-                            "ON reaches the units already placed.\n" +
-                            "OFF rebuilds the board (Respawn all).", _small);
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Faction", _row, GUILayout.Width(50));
-            var prevCol = GUI.color;
-            GUI.color = FactionColors.Get(_brushFaction);
-            if (GUILayout.Button(FactionColors.GetColorName(_brushFaction), GUILayout.Height(20)))
-                _brushFaction = (Faction)(((int)_brushFaction + 1) % 8);
-            GUI.color = prevCol;
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Find", _row, GUILayout.Width(50));
-            _techFilter = GUILayout.TextField(_techFilter ?? "");
-            if (GUILayout.Button("x", GUILayout.Width(22))) _techFilter = "";
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("All listed ON", GUILayout.Height(22))) SetResearchForVisible(true);
-            if (GUILayout.Button("All listed OFF", GUILayout.Height(22))) SetResearchForVisible(false);
-            GUILayout.EndHorizontal();
-
-            int done = research != null ? research.GetCompletedCount(_brushFaction) : 0;
-            GUILayout.Label(Time.unscaledTime - _techNoteAt < 4f
-                ? _techNote
-                : $"{done} of {_techRows.Count} researched", _small);
-
-            _techScroll = GUILayout.BeginScrollView(_techScroll);
-            string group = null;
-            for (int h = 0; h < _techHits.Count; h++)
-            {
-                var row = _techRows[_techHits[h]];
-                if (row.Group != group)
-                {
-                    group = row.Group;
-                    GUILayout.Label(group, _grp);
-                }
-                bool was = research != null && research.HasResearched(_brushFaction, row.Id);
-                bool now = GUILayout.Toggle(was, " " + row.Label, was ? _togOn : _tog);
-                if (now != was) SetResearch(row.Id, now);
-            }
-            GUILayout.EndScrollView();
-
-            if (_techHits.Count == 0)
-                GUILayout.Label("Nothing matches that filter.", _small);
-        }
-
-        private void DrawTerrainBrush()
-        {
-            GUILayout.Label("Hold LMB on the map to paint.", _small);
-            GUILayout.Space(4);
-
-            GUILayout.Label("Layer", _grp);
-            DrawLayerTab(PaintLayer.Blood, "Blood",
-                         "Feraldis blood pool - chain-ignites (docs/Design/Fire.md)");
-            DrawLayerTab(PaintLayer.Curse, "Curse crust",
-                         "VeilField saturation - impassable above the crust threshold");
-            DrawLayerTab(PaintLayer.Influence, "Player influence",
-                         "Territory for the faction selected below");
-
-            GUILayout.Space(6);
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Mode", _row, GUILayout.Width(56));
-            var c = GUI.color;
-            if (!_erase) GUI.color = new Color(0.55f, 1f, 0.6f);
-            if (GUILayout.Button("Paint", GUILayout.Height(22))) _erase = false;
-            GUI.color = c;
-            if (_erase) GUI.color = new Color(1f, 0.55f, 0.5f);
-            if (GUILayout.Button("Erase", GUILayout.Height(22))) _erase = true;
-            GUI.color = c;
-            GUILayout.EndHorizontal();
-
-            // The faction picker only means something for the influence layer -
-            // blood and curse crust are not owned by anyone.
-            if (_layer == PaintLayer.Influence)
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("Faction", _row, GUILayout.Width(56));
-                var pc = GUI.color;
-                GUI.color = FactionColors.Get(_brushFaction);
-                if (GUILayout.Button(FactionColors.GetColorName(_brushFaction), GUILayout.Height(20)))
-                    _brushFaction = (Faction)(((int)_brushFaction + 1) % 8);
-                GUI.color = pc;
-                GUILayout.EndHorizontal();
-            }
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Label($"Radius {_brushRadius:0}m", _row, GUILayout.Width(92));
-            _brushRadius = GUILayout.HorizontalSlider(_brushRadius, 2f, 60f);
-            GUILayout.EndHorizontal();
-
-            if (!_erase)
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label($"Strength {_brushStrength:0.00}", _row, GUILayout.Width(92));
-                _brushStrength = GUILayout.HorizontalSlider(_brushStrength, 0.05f, 1f);
-                GUILayout.EndHorizontal();
-            }
-
-            GUILayout.Space(6);
-            GUILayout.Label("Speed", _grp);
-            DrawSpeedRows();
-
-            GUILayout.FlexibleSpace();
-
-            if (!string.IsNullOrEmpty(_paintNote))
-                GUILayout.Label(_paintNote, _small);
-
-            // These are LIVE simulations, not a static canvas. Saying so here
-            // beats the user concluding the brush is broken when their paint
-            // fades or spreads on its own.
-            GUILayout.Label("Painted layers keep simulating:", _small);
-            GUILayout.Label("  influence decays toward neutral,", _small);
-            GUILayout.Label("  blood decays inside influence, and", _small);
-            GUILayout.Label("  curse crust grows/recedes by its CA.", _small);
-        }
-
-        private void DrawLayerTab(PaintLayer l, string label, string tip)
-        {
-            bool on = _layer == l;
-            var c = GUI.color;
-            if (on) GUI.color = new Color(0.55f, 1f, 0.6f);
-            if (GUILayout.Button(label, GUILayout.Height(22))) _layer = l;
-            GUI.color = c;
-            if (on) GUILayout.Label("   " + tip, _small);
-        }
-
-        private void DrawModeTab(PaletteMode m, string label)
-        {
-            bool on = _mode == m;
-            var c = GUI.color;
-            if (on) GUI.color = new Color(0.55f, 1f, 0.6f);
-            if (GUILayout.Button(label, GUILayout.Height(22)) && !on)
-            {
-                _mode = m;
-                _armedId = null;        // an armed unit must not survive into Buildings mode
-            _armedAbility = -1;     // nor an armed ability into a placement tab
-            }
-            GUI.color = c;
-        }
-
-        /// <summary>
-        /// Time-scale presets, split across two rows: seven buttons do not fit
-        /// one row at the panel width. The sub-1x steps are the ones that earn
-        /// their place in a balance tool - .5x and .75x are where a fight is
-        /// slow enough to read individual trades without the .25x crawl.
-        /// </summary>
-        private void DrawSpeedRows()
-        {
-            GUILayout.BeginHorizontal();
-            DrawSpeed(0f, "||");
-            DrawSpeed(0.25f, ".25x");
-            DrawSpeed(0.5f, ".5x");
-            DrawSpeed(0.75f, ".75x");
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            DrawSpeed(1f, "1x");
-            DrawSpeed(2f, "2x");
-            DrawSpeed(4f, "4x");
-            GUILayout.EndHorizontal();
-        }
-
-        private void DrawSpeed(float scale, string label)
-        {
-            bool on = Mathf.Approximately(Time.timeScale, scale);
-            var c = GUI.color;
-            if (on) GUI.color = new Color(0.55f, 1f, 0.6f);
-            if (GUILayout.Button(label, GUILayout.Height(20))) Time.timeScale = scale;
-            GUI.color = c;
-        }
-
-        private void DrawResults()
-        {
-            GUILayout.BeginArea(ResultRect, _box);
-
-            string clock = _resolvedAt >= 0f
-                ? $"RESOLVED in {_resolvedAt:0.0}s"
-                : $"RUNNING {_boardClock:0.0}s";
-            GUILayout.Label("RESULT  —  " + clock, _hdr);
-
-            if (_tallyOrder.Count == 0)
-            {
-                GUILayout.Label("Nothing placed yet.", _small);
-                GUILayout.EndArea();
-                return;
-            }
-
-            // Per-side totals first: damage DEALT by a side is the damage every
-            // other side took, which is the one cross-attribution a health-delta
-            // ledger can make honestly.
-            var takenByFaction = new Dictionary<Faction, long>();
-            var aliveByFaction = new Dictionary<Faction, int>();
-            var spawnByFaction = new Dictionary<Faction, int>();
-            long grandTaken = 0;
-
-            foreach (var key in _tallyOrder)
-            {
-                var t = _tallies[key];
-                var f = FactionOf(key);
-                takenByFaction.TryGetValue(f, out long tk); takenByFaction[f] = tk + t.DamageTaken;
-                aliveByFaction.TryGetValue(f, out int al); aliveByFaction[f] = al + t.Alive;
-                spawnByFaction.TryGetValue(f, out int sp); spawnByFaction[f] = sp + t.Spawned;
-                grandTaken += t.DamageTaken;
-            }
-
-            _resultScroll = GUILayout.BeginScrollView(_resultScroll);
-            foreach (var kv in spawnByFaction)
-            {
-                var f = kv.Key;
-                var c = GUI.color;
-                GUI.color = FactionColors.Get(f);
-                long dealt = grandTaken - takenByFaction[f];
-                GUILayout.Label(
-                    $"{FactionColors.GetColorName(f).ToUpperInvariant()}  " +
-                    $"alive {aliveByFaction[f]}/{kv.Value}   dealt {dealt}   taken {takenByFaction[f]}", _row);
-                GUI.color = c;
-
-                foreach (var key in _tallyOrder)
-                {
-                    if (FactionOf(key) != f) continue;
-                    var t = _tallies[key];
-                    string id = key.Substring(key.IndexOf('|') + 1);
-                    string heal = t.HealingTaken > 0 ? $"  healed {t.HealingTaken}" : "";
-                    string kind = t.IsBuilding ? "[B] " : "";
-                    GUILayout.Label($"    {kind}{id}  {t.Alive}/{t.Spawned}   taken {t.DamageTaken}   lost {t.Deaths}{heal}", _small);
-                }
-            }
-            GUILayout.EndScrollView();
-
-            GUILayout.Label("\"dealt\" is every other side's damage taken —\nper-type attribution needs attacker hooks.", _small);
-
-            GUILayout.EndArea();
-        }
-
-        private static Faction FactionOf(string tallyKey)
-            => (Faction)int.Parse(tallyKey.Substring(0, tallyKey.IndexOf('|')));
     }
 }

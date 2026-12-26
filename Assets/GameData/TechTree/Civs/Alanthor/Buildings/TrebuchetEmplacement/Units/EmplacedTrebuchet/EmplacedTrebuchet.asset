@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: EmplacedTrebuchet
   m_EditorClassIdentifier: 
   id: Alanthor_EmplacedTrebuchet
-  displayName: Emplaced Trebuchet
+  displayName: Emplaced Cannon
   unitClass: machinery_siege
-  description: "Mounted on a Shielded wall: hurls stones very far onto an area. Cannot hit anything close."
+  description: 'Mounted on a Shielded wall: its iron balls hit an area very far away.
+    Cannot hit anything close.'
   hp: 320
   speed: 0
   trainingTime: 14
@@ -32,9 +33,9 @@ MonoBehaviour:
   minAttackRange: 14
   lineOfSight: 52
   aimTime: 1.5
-  radius: 1.4
-  trajectory: high
-  projectileSpeed: 22.4
+  radius: 1
+  trajectory: flat
+  projectileSpeed: 60
   cost:
     Supplies: 130
     Iron: 70
@@ -42,6 +43,7 @@ MonoBehaviour:
   populationCost: 0
   minBuildingLevel: 1
   buildSpeed: 0
+  repairSpeed: 0
   gatheringSpeed: 0
   healsPerSecond: 0
   healRange: 0
@@ -55,8 +57,9 @@ MonoBehaviour:
   bonusVsTags:
   - vsTag: Building
     amount: 45
+  torchDamage: 0
   preferTargets: []
   abilities: []
-  prefab: {fileID: 132866903991625, guid: 516d3df3946cc39f2f363f18aa224f48, type: 3}
-  presentationId: 433
+  prefab: {fileID: 2378200622914207223, guid: 167aa1d8dc77e884e806645e2f3dad78, type: 3}
+  presentationId: 434
   animatorController: {fileID: 0}

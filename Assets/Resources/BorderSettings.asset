@@ -144,7 +144,8 @@ MonoBehaviour:
   reseedSeconds: 180
   nodeAuraRadius: 20
   groundCreepSeconds: 2
-  groundCreepChance: 0.08
+  groundCreepChance: 0.09
+  groundFillBias: 3
   groundCreepMaxDistance: 40
   groundStainRadius: 3
   groundStainChance: 0.35

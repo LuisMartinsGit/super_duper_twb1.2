@@ -186,6 +186,9 @@ culture, faction-wide ([Age_1_Alanthor.md § Mine](Age_1_Alanthor.md),
 [Overview.md § Building levels](Overview.md#building-levels-faction-wide));
 the Veilstone Mine has no levels.
 
+**Look:** painted since 2026-12-26, and built round the node, which stays in sight
+([Art_Direction.md § 6.8](Art_Direction.md)).
+
 ---
 
 ### Archery Range — not an Age 0 building
@@ -210,7 +213,8 @@ Early supply generation. The hut stands **on a supply spot** (its footprint is
 the spot's, [Build_Grid.md](Build_Grid.md)) and pays **only its territory
 slot-income ladder** (decision 9: no construction safety-net income). Stats
 and the ladder are on `Age0/Buildings/GatherersHut/GatherersHut.asset`. No
-trainable units.
+trainable units. **Look:** painted since 2026-12-26, a corn store raised over the
+harvest, which stays in sight ([Art_Direction.md § 6.8](Art_Direction.md)).
 
 #### Researchable techs
 
@@ -309,7 +313,7 @@ engine ([Age_1_Feraldis.md § Walls](Age_1_Feraldis.md)).
 | Cost | a price **per hub plus a price per curtain module** (`PalisadeSegment.asset`), charged for the whole length when the fence is laid — supplies only. The gate conversion costs the same as the stone wall's gate (decision 36) |
 | HP | hub and module HP on their SOs; never scaled for Alanthor / Runai (their palisade has no levels). **Feraldis**: scaled once by the Wooden Wall level SO at age-up (above) |
 | Footprint | the hub's footprint is its SO's, **not grid-snapped** (the wall hubs are the buildings exempt from the build grid, [Build_Grid.md § 5](Build_Grid.md)). The curtain is freeform and **thin** |
-| Walkable | **no.** A fence has no wall-walk; only the stone wall has a deck. A right-click on a palisade with soldiers is an ordinary move to its foot (2026-10-20: the battlements of [Age_1_Alanthor.md § The stone wall](Age_1_Alanthor.md) are stone-only) |
+| Walkable | **no.** A fence has no wall-walk; only a level 3 stone wall has one. A right-click on a palisade with soldiers is an ordinary move to its foot (2026-10-20: the battlements of [Age_1_Alanthor.md § The stone wall](Age_1_Alanthor.md) are the stone wall's) |
 | Look | painted since 2026-12-25 ([Art_Direction.md § 6.8](Art_Direction.md)): every cell of the fence is a section of its own that follows the line and the ground, is built, breaks and falls by itself. The palisade slot (0) of `WallModuleArt.asset`; the Feraldis Wooden Wall keeps its own set |
 | Conversions | **Gate and Hub only.** No tower and no mounted engine. No placeholder cards. **Feraldis Wooden Wall: Gate, wall Tower and Hub** — still no mounted engine |
 | Joins | **palisade to palisade only.** A palisade never snaps to, auto-connects with, or is branched from a stone wall, and the reverse — they are different buildings |
@@ -400,6 +404,11 @@ and no culture-choice dialog: the landmark you build decides the culture.
   vault" — it used to build itself over its SO build time, and a free,
   self-building rebuilt Vault kept a beaten faction alive); more Workers, a
   faster age-up. On completion the faction ages up to that culture.
+- **The Vault looks Alanthor from its first stone** (2026-12-26), while everything round
+  it is still the people's. Developer: *"On age 1 the vault of Almiérra must already have the Alanthor look. It is the
+  monument that causes the rest of the age up, so it must be the teaser of what's to come."*
+  It wears the look of its level 1, so the age-up leaves it as it stands and the rest of
+  the base comes to look like it ([Art_Direction.md § 6.8](Art_Direction.md)).
 - **One landmark per faction.** Placing one disables the other buttons for the
   rest of the match.
 - **Destroyed before completion:** progress resets and **everything spent is

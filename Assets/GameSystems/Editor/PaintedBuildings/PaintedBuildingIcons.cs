@@ -4,7 +4,9 @@
 // one: it is seen from the same corner and in the same light as all other icons,
 // but its front is its other side, half of its foundation is under the ground, and
 // its fires are see-through. So it is taken twice, over black and over white ground,
-// and what differs is how much of the ground shows through.
+// and what differs is how much of the ground shows through. A building that lies open
+// to the side a match is looked at from is taken from there (Open), one that is built
+// round a resource node has a node in it, and an emplacement its machine on it.
 
 using System.Collections.Generic;
 using System.IO;
@@ -24,12 +26,24 @@ namespace TheWaningBorder.EditorTools
 
         private static readonly Vector3 Stage = new Vector3(0f, -4500f, 0f), From = new Vector3(1f, 1.15f, -1f).normalized;
 
+        /// <summary>By the model's id without its level: buildings with their garden, sails or stalls on the side the match camera sees, and the node in them.</summary>
+        private static readonly Dictionary<string, (NodeLand land, NodeKind kind, int version, float yaw)?> Open = new Dictionary<string, (NodeLand, NodeKind, int, float)?>
+        {
+            { "guild", (NodeLand.Citadel, NodeKind.Supplies, 0, 270f) }, { "mine", (NodeLand.Forest, NodeKind.Iron, 3, 155f) }, { "farm", null }, { "market", null },
+            { "gatherer", (NodeLand.Forest, NodeKind.Supplies, 2, 0f) }, { "ironpit", (NodeLand.Forest, NodeKind.Iron, 3, 155f) },
+            { "veilpit", (NodeLand.Forest, NodeKind.Veilstone, 0, 40f) }, { "veilmine", (NodeLand.Forest, NodeKind.Veilstone, 0, 40f) },
+            { "stonehold", null }, { "reliquary", null }, { "mendinghall", null }, { "treasury", null },
+            { "wardcleanse", null }, { "wardheal", null }, { "wardlookout", null }, { "wardbounty", null }, { "wardrepair", null },
+        };
+
         /// <summary>Takes the picture of a painted prefab and writes it. False: there is none, and the log says why.</summary>
         public static bool Draw(GameObject prefab, string path, StringBuilder log)
         {
             string name = Path.GetFileNameWithoutExtension(path);
             var painted = prefab.GetComponent<PaintedBuilding>();
-            if (painted == null || painted.model == null || painted.model.body == null) { log.AppendLine($"FAIL {name}: no model"); return false; }
+            var engine = prefab.GetComponent<PaintedEngine>();
+            var model = painted != null ? painted.model : engine != null ? engine.model : null;
+            if (model == null || model.body == null) { log.AppendLine($"FAIL {name}: no model"); return false; }
             var made = new List<Object>();
             bool fog = RenderSettings.fog, async = ShaderUtil.allowAsyncCompilation;
             var mode = RenderSettings.ambientMode;
@@ -45,7 +59,19 @@ namespace TheWaningBorder.EditorTools
                 var go = Object.Instantiate(prefab);
                 made.Add(go);
                 go.hideFlags = HideFlags.HideAndDontSave;
-                go.transform.SetPositionAndRotation(Stage, Quaternion.Euler(0f, 180f, 0f));
+                bool open = Open.TryGetValue(model.id.TrimEnd('1', '2', '3'), out var node);
+                go.transform.SetPositionAndRotation(Stage, Quaternion.Euler(0f, open ? 90f : 180f, 0f));
+                float tall = model.height;
+                var mounted = PaintedBuildingPass.MachineOn(model.id, out float up);
+                if (mounted != null)
+                {
+                    var machine = Object.Instantiate(mounted);
+                    made.Add(machine);
+                    machine.hideFlags = HideFlags.HideAndDontSave;
+                    machine.transform.SetPositionAndRotation(Stage + Vector3.up * up, go.transform.rotation);
+                    tall = Mathf.Max(tall, up + mounted.GetComponent<PaintedEngine>().model.height);
+                }
+                if (node.HasValue) Node(made, node.Value.land, node.Value.kind, node.Value.version, node.Value.yaw);
                 Lamp(made, 1.6f, new Color(1f, 0.95f, 0.88f), Quaternion.Euler(48f, -30f, 0f), LightShadows.Soft);
                 Lamp(made, 0.5f, new Color(0.78f, 0.84f, 1f), Quaternion.Euler(30f, 150f, 0f), LightShadows.None);
                 var ground = Ground(made);
@@ -58,11 +84,11 @@ namespace TheWaningBorder.EditorTools
                 cam.clearFlags = CameraClearFlags.SolidColor;
                 cam.allowHDR = false;
                 cam.allowMSAA = true;
-                var wide = painted.model.body.bounds.extents;
-                float reach = Mathf.Max(wide.x, wide.z, painted.model.height) * 2f;
+                var wide = model.body.bounds.extents;
+                float reach = Mathf.Max(wide.x, wide.z, tall) * 2f;
                 cam.nearClipPlane = 0.1f;
                 cam.farClipPlane = reach * 12f;
-                holder.transform.SetPositionAndRotation(Stage + Vector3.up * painted.model.height * 0.5f + From * reach * 4f, Quaternion.LookRotation(-From, Vector3.up));
+                holder.transform.SetPositionAndRotation(Stage + Vector3.up * tall * 0.5f + From * reach * 4f, Quaternion.LookRotation(-From, Vector3.up));
                 cam.orthographicSize = reach;
 
                 // Once from afar, to see how much room it takes, and then as large as that allows.
@@ -100,7 +126,7 @@ namespace TheWaningBorder.EditorTools
                 tex.SetPixels(pixels);
                 tex.Apply();
                 File.WriteAllBytes(path, tex.EncodeToPNG());
-                log.AppendLine($"OK {name}: painted, {wide.x * 2f:F1} x {painted.model.height:F1} x {wide.z * 2f:F1} m, {drawn * 100 / pixels.Length}% covered");
+                log.AppendLine($"OK {name}: painted, {wide.x * 2f:F1} x {tall:F1} x {wide.z * 2f:F1} m, {drawn * 100 / pixels.Length}% covered");
                 return true;
             }
             finally
@@ -123,6 +149,30 @@ namespace TheWaningBorder.EditorTools
             lamp.intensity = strength;
             lamp.color = colour;
             lamp.shadows = shadows;
+        }
+
+        /// <summary>A resource node in clear weather, on a patch of earth: its own ground is a decal on the terrain, and here is none.</summary>
+        private static void Node(List<Object> made, NodeLand land, NodeKind kind, int version, float yaw)
+        {
+            var set = ResourceNodeArt.Set(land);
+            if (set == null || set.MeshOf(kind, version) == null) return;
+            var go = new GameObject("IconNode") { hideFlags = HideFlags.HideAndDontSave };
+            made.Add(go);
+            go.transform.SetPositionAndRotation(Stage + Vector3.down * 0.04f, Quaternion.Euler(0f, yaw, 0f));
+            go.AddComponent<MeshFilter>().sharedMesh = set.MeshOf(kind, version);
+            go.AddComponent<MeshRenderer>().sharedMaterial = set.MaterialOf(kind);
+
+            var earth = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            earth.hideFlags = HideFlags.HideAndDontSave;
+            made.Add(earth);
+            Object.DestroyImmediate(earth.GetComponent<Collider>());
+            earth.transform.SetPositionAndRotation(Stage + Vector3.up * 0.01f, Quaternion.Euler(90f, 0f, 0f));
+            earth.transform.localScale = Vector3.one * 3.8f;
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.HideAndDontSave };
+            made.Add(material);
+            material.SetColor("_BaseColor", new Color(0.40f, 0.31f, 0.23f));
+            material.SetFloat("_Smoothness", 0f);
+            earth.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         /// <summary>The ground it stands on. It hides what is below, and is of the same colour as the empty picture round it.</summary>

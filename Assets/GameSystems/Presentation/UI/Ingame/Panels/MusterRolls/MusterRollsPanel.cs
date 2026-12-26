@@ -23,6 +23,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Diagnostics.MatchRecording;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Core.Settings;
 
@@ -53,7 +54,7 @@ namespace TheWaningBorder.UI.Ingame
         private RectTransform _root;
         private TMP_Text _subtitle;
         private readonly RectTransform[] _pages = new RectTransform[3];
-        private readonly Image[] _tabBg = new Image[3];
+        private readonly SkinButton[] _tabs = new SkinButton[3];
         private Tab _tab;
 
         // Standings
@@ -71,7 +72,7 @@ namespace TheWaningBorder.UI.Ingame
         private MusterMapView _map;
         private MusterScrubBar _scrub;
         private TMP_Text _clock, _counts, _playLabel;
-        private readonly List<Image> _speedBg = new List<Image>();
+        private readonly List<SkinButton> _speeds = new List<SkinButton>();
         private float _t;
         private bool _playing;
         private bool _mapShown;
@@ -183,7 +184,7 @@ namespace TheWaningBorder.UI.Ingame
             }
             _map.Render(_t);
             _scrub.SetValue(_t / dur);
-            _clock.text = $"{MatchRecord.Clock(_t)} <size=60%><color=#A8A390>/ {MatchRecord.Clock(dur)}</color></size>";
+            _clock.text = $"{MatchRecord.Clock(_t)} <size=60%><color=#{Dim}>/ {MatchRecord.Clock(dur)}</color></size>";
             if (Time.unscaledTime >= _nextCounts)
             {
                 _nextCounts = Time.unscaledTime + 0.25f;
@@ -197,17 +198,13 @@ namespace TheWaningBorder.UI.Ingame
         {
             _root = GameUIKit.Rect(transform, "MusterRolls");
             GameUIKit.Stretch(_root);
-            var scrim = GameUIKit.Image(_root, "scrim", new Color(0f, 0f, 0f, 0.85f), raycast: true);
-            GameUIKit.Stretch(scrim.rectTransform);
+            GameUIKit.Scrim(_root, 0.85f);
 
             var panel = GameUIKit.Rect(_root, "panel");
             Place(panel, Vector2.zero, Vector2.one, new Vector2(Inset, Inset), new Vector2(-Inset, -Inset));
-            GameUIKit.PanelChrome(panel);
+            GameUIKit.PanelChrome(panel, pattern: true);
 
-            var title = GameUIKit.Text(panel, "title", Loc.T("GAME REVIEW"), 64f, GameUIKit.Gold,
-                TextAlignmentOptions.TopLeft, wrap: false);
-            title.fontStyle = FontStyles.Bold;
-            title.characterSpacing = 8f;
+            var title = GameUIKit.Title(panel, "title", Loc.T("GAME REVIEW"), 68f, TextAlignmentOptions.TopLeft);
             Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(60f, -130f), new Vector2(-1500f, -40f));
 
             _subtitle = GameUIKit.Text(panel, "subtitle", "", 32f, GameUIKit.TextDim,
@@ -228,7 +225,7 @@ namespace TheWaningBorder.UI.Ingame
             for (int i = 2; i >= 0; i--)
             {
                 int idx = i;
-                _tabBg[i] = Button(panel, "tab" + i, tabNames[i], () => SelectTab((Tab)idx),
+                _tabs[i] = Button(panel, "tab" + i, tabNames[i], () => SelectTab((Tab)idx),
                     new Vector2(x - TabW, -40f - TabH), new Vector2(TabW, TabH));
                 x -= TabW + 16f;
             }
@@ -295,7 +292,8 @@ namespace TheWaningBorder.UI.Ingame
             GameUIKit.Stretch((RectTransform)_map.transform);
 
             // Sidebar: clock + live counts.
-            var side = GameUIKit.Image(page, "sidebar", new Color(0.03f, 0.04f, 0.09f, 0.75f)).rectTransform;
+            var side = GameUIKit.Rect(page, "sidebar");
+            GameUIKit.CardChrome(side);
             Place(side, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-SidebarW, TransportH + 20f), Vector2.zero);
             _clock = GameUIKit.Text(side, "clock", "0:00", 72f, GameUIKit.Gold, TextAlignmentOptions.Top, wrap: false);
             Place(_clock.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(20f, -130f), new Vector2(-20f, -24f));
@@ -310,7 +308,7 @@ namespace TheWaningBorder.UI.Ingame
             var bar = GameUIKit.Rect(page, "transport");
             Place(bar, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, TransportH));
             var play = Button(bar, "play", "", TogglePlay, new Vector2(0f, 0f), new Vector2(240f, TransportH), bottomLeft: true);
-            _playLabel = play.transform.parent.GetComponentInChildren<TMP_Text>();
+            _playLabel = play.Label;
             var speeds = Cfg != null ? Cfg.playbackSpeeds : null;
             float x = 260f;
             if (speeds != null)
@@ -320,7 +318,7 @@ namespace TheWaningBorder.UI.Ingame
                     var bg = Button(bar, "speed" + i, speeds[i].ToString("0.#") + "x",
                         () => { _speedIdx = idx; PaintSpeeds(); },
                         new Vector2(x, 0f), new Vector2(140f, TransportH), bottomLeft: true);
-                    _speedBg.Add(bg);
+                    _speeds.Add(bg);
                     x += 150f;
                 }
             var scrubHost = GameUIKit.Rect(bar, "scrubHost");
@@ -342,7 +340,7 @@ namespace TheWaningBorder.UI.Ingame
             for (int i = 0; i < 3; i++)
             {
                 _pages[i].gameObject.SetActive(i == (int)tab);
-                if (_tabBg[i] != null) _tabBg[i].color = i == (int)tab ? GameUIKit.BarBlue * 0.55f : GameUIKit.ButtonBg;
+                if (_tabs[i] != null) _tabs[i].Chosen = i == (int)tab;
             }
             if (tab != Tab.Map) _playing = false;
             if (tab == Tab.Map && !_mapShown)
@@ -383,7 +381,7 @@ namespace TheWaningBorder.UI.Ingame
             if (index > 0)
             {
                 var stripe = GameUIKit.Image(row, "stripe", index % 2 == 0
-                    ? new Color(1f, 1f, 1f, 0.035f) : new Color(1f, 1f, 1f, 0.07f));
+                    ? GameUIKit.Field(1f, 0.035f) : GameUIKit.Field(1f, 0.07f));
                 GameUIKit.Stretch(stripe.rectTransform);
             }
             float x0 = 0f;
@@ -421,9 +419,9 @@ namespace TheWaningBorder.UI.Ingame
                 case 1:
                 {
                     string name = ((Faction)f).ToString();
-                    if (!r.Observer && f == r.LocalFaction) name += " <color=#A8A390>(" + Loc.T("You") + ")</color>";
+                    if (!r.Observer && f == r.LocalFaction) name += " <color=#" + Dim + ">(" + Loc.T("You") + ")</color>";
                     if (r.Ended && r.Winner == ((Faction)f).ToString())
-                        name += " <color=#E8D5A0>- " + Loc.T("Winner") + "</color>";
+                        name += " <color=#" + ColorUtility.ToHtmlStringRGB(GameUIKit.Gold) + ">- " + Loc.T("Winner") + "</color>";
                     return name;
                 }
                 case 2: return MusterChart.Fmt(r.Last(RecordSeries.Score, f));
@@ -501,8 +499,7 @@ namespace TheWaningBorder.UI.Ingame
 
         private void PaintSpeeds()
         {
-            for (int i = 0; i < _speedBg.Count; i++)
-                _speedBg[i].color = i == _speedIdx ? GameUIKit.BarBlue * 0.55f : GameUIKit.ButtonBg;
+            for (int i = 0; i < _speeds.Count; i++) _speeds[i].Chosen = i == _speedIdx;
         }
 
         private void UpdateCounts()
@@ -534,35 +531,21 @@ namespace TheWaningBorder.UI.Ingame
             r.anchorMin = aMin; r.anchorMax = aMax; r.offsetMin = oMin; r.offsetMax = oMax;
         }
 
-        /// <summary>A chrome button. Anchored top-right of its parent unless
+        private static string Dim => ColorUtility.ToHtmlStringRGB(GameUIKit.TextDim);
+
+        /// <summary>A button. Anchored top-right of its parent unless
         /// <paramref name="bottomLeft"/>; <paramref name="pos"/> is its
-        /// bottom-left corner relative to that anchor. Returns the fill.</summary>
-        private static Image Button(RectTransform parent, string name, string label, System.Action click,
+        /// bottom-left corner relative to that anchor.</summary>
+        private static SkinButton Button(RectTransform parent, string name, string label, System.Action click,
             Vector2 pos, Vector2 size, bool bottomLeft = false)
         {
-            var rt = GameUIKit.Rect(parent, name);
-            var a = bottomLeft ? Vector2.zero : Vector2.one;
-            rt.anchorMin = rt.anchorMax = a;
+            var b = GameUIKit.Button(parent, name, label, 34f, click);
+            var rt = b.Rect;
+            rt.anchorMin = rt.anchorMax = bottomLeft ? Vector2.zero : Vector2.one;
             rt.pivot = Vector2.zero;
             rt.sizeDelta = size;
             rt.anchoredPosition = pos;
-
-            var bg = GameUIKit.ButtonChrome(rt, raycast: true);
-            var text = GameUIKit.Text(rt, "label", label, 34f, GameUIKit.TextMain,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(text.rectTransform);
-
-            // Hover is a separate wash, so selection tints on the fill (tabs,
-            // speeds) are never overwritten by a hover restore.
-            var hover = GameUIKit.Image(rt, "hover", new Color(1f, 1f, 1f, 0.10f));
-            GameUIKit.Stretch(hover.rectTransform);
-            hover.enabled = false;
-
-            var relay = UITooltip.Relay(bg.gameObject);
-            relay.OnLeftClick = click;
-            relay.OnEnter = () => hover.enabled = true;
-            relay.OnExit = () => hover.enabled = false;
-            return bg;
+            return b;
         }
     }
 }

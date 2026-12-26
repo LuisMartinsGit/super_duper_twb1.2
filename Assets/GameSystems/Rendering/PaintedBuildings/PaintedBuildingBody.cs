@@ -26,6 +26,7 @@ namespace TheWaningBorder.Rendering
         private Transform _home;
         private Material _worn;                                 // what the standing building wears
         private bool _anew;                                     // some of it has changed
+        private bool _told;                                     // whose it is (Own)
         private PaintedFooting _footing;
         private PaintedBuildingClip _fallClip, _riseClip;
         private PaintedBuildingFall _fall;
@@ -34,7 +35,7 @@ namespace TheWaningBorder.Rendering
         private Color _owner = Color.white;
         private float _faded = 1f, _groundLeft = 1f;
         private bool _wasAlive = true;
-        private Vector4 _bend;
+        private Vector4 _bend, _gaps, _beat;
         private float _doors;
 
         private int _state;                                     // PaintedBuildingFall: 0 whole .. 3 rubble
@@ -111,6 +112,9 @@ namespace TheWaningBorder.Rendering
         /// <summary>It is being built, or was finished a moment ago and the last of it still lands.</summary>
         public bool Rises => _building;
 
+        /// <summary>It comes down, or lies: it is past breaking where it stands.</summary>
+        public bool Falls => _fall != null && _fall.Stage == PaintedBuildingFall.Rubble;
+
         /// <summary>It is a building site: the work on it is not done.</summary>
         public bool IsSite => _building && !_built;
 
@@ -142,8 +146,8 @@ namespace TheWaningBorder.Rendering
         public void Own(Color owner)
         {
             _owner = owner;
-            _anew = true;
-            if (_standing != null) PaintedBuildingArt.SetOwner(_standing.material, owner);
+            _told = _anew = true;
+            if (_standing != null) PaintedBuildingArt.SetOwner(_standing.sharedMaterial, owner);
         }
 
         /// <summary>The wall it is a section of runs so where it stands (PaintedBend).</summary>
@@ -154,7 +158,7 @@ namespace TheWaningBorder.Rendering
             _anew = true;
             if (_standing != null)
             {
-                PaintedBuildingArt.SetBend(_standing.material, bend);
+                PaintedBuildingArt.SetBend(_standing.sharedMaterial, bend);
                 // The shader moves its corners: the bounds have to reach as far.
                 var room = _model.body.bounds;
                 float rise = Mathf.Max(Mathf.Abs(bend.z), Mathf.Abs(bend.w)), bow = Mathf.Abs(bend.x) * PaintedBend.Section * PaintedBend.Section * 0.25f;
@@ -172,6 +176,27 @@ namespace TheWaningBorder.Rendering
             if (_worn != null) PaintedBuildingArt.SetDoors(_worn, open);
             if (_fall != null) _fall.Doors = open;
             if (_rise != null) _rise.Doors = open;
+        }
+
+        /// <summary>A ward pulses (WardPulseVfx): light goes through its crystals. x: the height it has reached, y: half as wide as it is,
+        /// metres; z: how strong it is there; w: how much brighter everything is that shines by itself, and its light on the ground.</summary>
+        public void Beat(Vector4 beat)
+        {
+            if (beat == _beat) return;
+            _beat = beat;
+            if (_worn != null) PaintedBuildingArt.SetBeat(_worn, beat);
+            _fall?.Beat(beat);
+            _rise?.Beat(beat);
+            if (_fall == null && _rise == null) _footing?.Shine(_lamps, _faded * (1f + beat.w));
+        }
+
+        /// <summary>These of its numbered pieces are left out (PaintedWallGaps).</summary>
+        public void Gaps(Vector4 gaps)
+        {
+            if (gaps == _gaps) return;
+            _gaps = gaps;
+            _anew = true;
+            if (_standing != null) PaintedBuildingArt.SetGaps(_standing.sharedMaterial, gaps);
         }
 
         /// <summary>The rubble goes as the work on it goes on (PaintedBuildingFall.Sweep).</summary>
@@ -289,7 +314,8 @@ namespace TheWaningBorder.Rendering
                 Dress();
             }
             _rise.Tick(dt);
-            if (_rise.Stands) { Raised(); return; }
+            // Hurt already: it breaks now, and does not wait for its machines to get in step with the standing building's.
+            if (_rise.Stands || (_rise.Landed && _state > 0 && _fallClip != null && _fallClip.Poll())) { Raised(); return; }
             if (_rise.OnRubble) PaintedRemains.At(_home.position, _model.id)?.Sweep(_rise.Progress, _rise.Clock, WayOf(_model.id), _rise.Wave);
             _rise.Draw(_footing, there, alive, _plane);
         }
@@ -331,7 +357,9 @@ namespace TheWaningBorder.Rendering
         }
 
         /// <summary>The standing building's material is its own copy, made here, by its owner's colour or by a level-up's wave: when
-        /// another one takes its place that one is dressed too. What breaks or goes up wears the same.</summary>
+        /// another one takes its place that one is dressed too. What breaks or goes up wears the same. After the first
+        /// copy only sharedMaterial is touched: Renderer.material would put another one in the place of the wave's, which the wave then
+        /// neither moves on nor takes back.</summary>
         private void Dress()
         {
             var worn = _standing != null ? _standing.sharedMaterial : null;
@@ -341,6 +369,10 @@ namespace TheWaningBorder.Rendering
                 PaintedBuildingArt.Dress(worn, _look);
                 PaintedBuildingArt.SetGround(worn, _plane);
                 PaintedBuildingArt.SetDoors(worn, _doors);
+                PaintedBuildingArt.SetGaps(worn, _gaps);
+                PaintedBuildingArt.SetBeat(worn, _beat);
+                if (_onWall) PaintedBuildingArt.SetBend(worn, _bend);
+                if (_told) PaintedBuildingArt.SetOwner(worn, _owner);
                 _anew = true;
             }
             if (_standing == null && _anew)

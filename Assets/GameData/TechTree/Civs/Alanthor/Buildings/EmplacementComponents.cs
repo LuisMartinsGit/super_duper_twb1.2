@@ -110,5 +110,44 @@ namespace TheWaningBorder.Entities
 
         /// <summary>The Replace Equipment timer: the engine SO's trainingTime.</summary>
         public static float SecondsOf(string engineId) => TechCatalog.Unit(engineId).trainingTime;
+
+        static readonly ComponentType[] QT_Halls =
+        {
+            ComponentType.ReadOnly<HallTag>(),
+            ComponentType.ReadOnly<FactionTag>(),
+            ComponentType.ReadOnly<Unity.Transforms.LocalTransform>(),
+        };
+        static TheWaningBorder.Core.CachedEntityQuery QC_Halls;
+
+        /// <summary>
+        /// How a new engine stands on its platform until it has something to
+        /// aim at: looking out over the wall, away from its owner's nearest
+        /// Hall. The same on every peer (it reads simulation state only), and
+        /// where the machine's building site is drawn before it exists.
+        /// </summary>
+        public static Unity.Mathematics.quaternion FacingOf(EntityManager em, Entity platform)
+        {
+            var at = em.GetComponentData<Unity.Transforms.LocalTransform>(platform);
+            var way = Unity.Mathematics.math.mul(at.Rotation, new Unity.Mathematics.float3(1f, 0f, 0f));
+            way = Unity.Mathematics.math.normalizesafe(new Unity.Mathematics.float3(way.x, 0f, way.z), new Unity.Mathematics.float3(0f, 0f, 1f));
+            if (em.HasComponent<FactionTag>(platform))
+            {
+                var owner = em.GetComponentData<FactionTag>(platform).Value;
+                using var halls = QC_Halls.Get(em, QT_Halls).ToEntityArray(Allocator.Temp);
+                float near = float.MaxValue, side = 0f;
+                for (int i = 0; i < halls.Length; i++)
+                {
+                    if (em.GetComponentData<FactionTag>(halls[i]).Value != owner) continue;
+                    var to = em.GetComponentData<Unity.Transforms.LocalTransform>(halls[i]).Position - at.Position;
+                    to.y = 0f;
+                    float d = Unity.Mathematics.math.lengthsq(to);
+                    if (d >= near) continue;
+                    near = d;
+                    side = Unity.Mathematics.math.dot(to, way);
+                }
+                if (side > 0f) way = -way;
+            }
+            return Unity.Mathematics.quaternion.LookRotation(way, Unity.Mathematics.math.up());
+        }
     }
 }

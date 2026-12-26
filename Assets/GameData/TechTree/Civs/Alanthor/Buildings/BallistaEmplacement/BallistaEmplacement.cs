@@ -1,8 +1,8 @@
 // Ballista Emplacement — the PLATFORM half of the pair
-// (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet emplacements).
+// (docs/Design/Age_1_Alanthor.md § Ballista and Cannon emplacements).
 //
 // UNREACHABLE SINCE 2026-09-25: emplacements are WALL-MOUNT ONLY
-// (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet emplacements).
+// (docs/Design/Age_1_Alanthor.md § Ballista and Cannon emplacements).
 // This free-standing platform is no longer in any build list and
 // CommandRouter.IssuePlaceBuilding refuses its id. The factory and its
 // recipe row stay registered because the SO still loads (its cost is the

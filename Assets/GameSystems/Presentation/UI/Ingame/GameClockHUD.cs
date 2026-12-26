@@ -3,15 +3,17 @@
 // 2026-08-04: track AI pacing/wave timing accurately while spectating).
 // Shows SIMULATION time (the ECS world's ElapsedTime — the clock every AI
 // gate, wave interval and escalation curve runs on), not wall time, so what
-// you read is exactly what the systems see. Same pool-on-private-canvas
-// pattern as the other runtime HUD pieces; mounted by GameBootstrap.
+// you read is exactly what the systems see. It has a HUD canvas of its own,
+// under the panels; mounted by GameBootstrap.
 
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using EntityWorld = Unity.Entities.World;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.UI.Common;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
@@ -20,83 +22,77 @@ namespace TheWaningBorder.UI.Ingame
         private const float UpdateInterval = 0.25f;
         private const int CanvasSortingOrder = 60; // above bars (50), below web HUD (100)
 
-        /// <summary>Gap from the top screen edge to the clock label.</summary>
-        private const float TopGapPx = 6f;
-        /// <summary>Clock label height.</summary>
-        private const float LabelHeightPx = 26f;
+        /// <summary>Screen points the clock takes at top-centre, top edge down.</summary>
+        private const float Reserved = 72f;
 
         /// <summary>
         /// SCREEN PIXELS the clock reserves at top-centre, top edge down.
-        ///
-        /// Raw pixels, not canvas units: the clock lives on its own
-        /// constant-pixel canvas, so it is the same size on screen at every
-        /// resolution. Anything else that pins top-centre — TopChoiceBar's
-        /// "SELECT CULTURE" pill — must clear this, and if that widget's canvas
-        /// scales with screen size it has to convert through its own
-        /// scaleFactor rather than assume the two agree.
+        /// Anything else that pins top-centre must clear this; the clock lies on
+        /// a HUD canvas, so it grows with the screen like the other panels.
         /// </summary>
-        public const float ReservedScreenHeight = TopGapPx + LabelHeightPx;
+        public static float ReservedScreenHeight
+            => Reserved * Kit.U * HudCanvas.ScaleFactor(HudCanvas.StagingReference);
 
-        /// <summary>Clock label width.</summary>
-        private const float ClockWidth = 160f;
-        /// <summary>Width of each countdown label flanking the clock.</summary>
-        private const float CountdownWidth = 340f;
-        /// <summary>Half the clock text's width ("00:00" at 18 pt bold) plus a
-        /// gap: where a countdown starts, either side of the centre line.</summary>
-        private const float CountdownInsetPx = 34f;
+        /// <summary>Where a countdown starts, either side of the middle of the clock.</summary>
+        private const float CountdownInset = 112f;
+        private const float CountdownWidth = 420f;
 
-        private Text _label;
+        private TMP_Text _label;
         /// <summary>TIMED VICTORIES (2026-10-19): up to two countdowns -- the
         /// Sanctum dominion and the Shardroot ascension -- one either side of
         /// the clock, on the clock's own row, so they never push into the
         /// culture pill / special-building cluster pinned below it.</summary>
-        private Text _right, _left;
+        private TMP_Text _right, _left;
+        private UnityEngine.UI.Image _shadeRight, _shadeLeft;
         private float _nextUpdate;
         private readonly System.Collections.Generic.List<string> _countdowns =
             new System.Collections.Generic.List<string>(2);
 
         private void Start()
         {
-            var canvasGo = new GameObject("[Game Clock Canvas]");
+            var canvasGo = new GameObject("[Game Clock Canvas]", typeof(Canvas), typeof(CanvasScaler));
             canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.AddComponent<Canvas>();
+            var canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = CanvasSortingOrder;
-            canvasGo.AddComponent<CanvasScaler>();
+            HudCanvas.Configure(canvasGo.GetComponent<CanvasScaler>(), HudCanvas.StagingReference);
 
-            _label = MakeLabel(canvasGo.transform, "ClockText", TextAnchor.UpperCenter,
-                pivotX: 0.5f, x: 0f, width: ClockWidth);
-            _right = MakeLabel(canvasGo.transform, "CountdownRight", TextAnchor.UpperLeft,
-                pivotX: 0f, x: CountdownInsetPx, width: CountdownWidth);
-            _left = MakeLabel(canvasGo.transform, "CountdownLeft", TextAnchor.UpperRight,
-                pivotX: 1f, x: -CountdownInsetPx, width: CountdownWidth);
+            const float x = Kit.ScreenW * 0.5f;
+            var stage = Kit.Stage(canvasGo.transform, "Clock", 0.5f, 1f);
+            // The clock stands on the world: a soft shade behind it and an edge round
+            // the letters keep it readable on snow and on a pale roof alike.
+            _shadeRight = Shade(stage);
+            _shadeLeft = Shade(stage);
+            Kit.PlaceMiddle(Shade(stage).rectTransform, x, 1066f, 440f, 170f);
+            Kit.At(stage, "Rule", "clock", 860f, 1010f);
+            _label = Kit.Text(stage, "ClockText", x, 1052f, "", 26f, Ink.Text, Face.Bold, Side.Centre).Halo(0.18f);
+            _right = Kit.Text(stage, "CountdownRight", x + CountdownInset, 1052f, "", 20f, Ink.Text, Face.Bold, Side.Left, CountdownWidth).Halo(0.18f);
+            _left = Kit.Text(stage, "CountdownLeft", x - CountdownInset, 1052f, "", 20f, Ink.Text, Face.Bold, Side.Right, CountdownWidth).Halo(0.18f);
+            SeatShades();
         }
 
-        private static Text MakeLabel(Transform parent, string name, TextAnchor align,
-                                      float pivotX, float x, float width)
+        private static UnityEngine.UI.Image Shade(Transform stage)
         {
-            var textGo = new GameObject(name);
-            textGo.transform.SetParent(parent, false);
-            var label = textGo.AddComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 18;
-            label.fontStyle = FontStyle.Bold;
-            label.alignment = align;
-            label.color = new Color(1f, 1f, 1f, 0.9f);
-            label.supportRichText = true;
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var shade = Kit.Piece(stage, "Shade", "dusk");
+            shade.color = Kit.Seen(new Color(0.02f, 0.03f, 0.04f, 0.72f));
+            return shade;
+        }
 
-            var outline = textGo.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
-            outline.effectDistance = new Vector2(1f, -1f);
+        /// <summary>Each countdown has a shade as wide as what it says.</summary>
+        private void SeatShades()
+        {
+            const float x = Kit.ScreenW * 0.5f;
+            Seat(_shadeRight, _right, x + CountdownInset, 1f);
+            Seat(_shadeLeft, _left, x - CountdownInset, -1f);
+        }
 
-            var rt = label.rectTransform;
-            rt.anchorMin = new Vector2(0.5f, 1f);
-            rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(pivotX, 1f);
-            rt.anchoredPosition = new Vector2(x, -TopGapPx);
-            rt.sizeDelta = new Vector2(width, LabelHeightPx);
-            return label;
+        private static void Seat(UnityEngine.UI.Image shade, TMP_Text text, float from, float way)
+        {
+            bool on = text.text.Length > 0;
+            Kit.SetActive(shade, on);
+            if (!on) return;
+            float w = Mathf.Min(CountdownWidth, text.GetPreferredValues().x / Kit.U);
+            Kit.PlaceMiddle(shade.rectTransform, from + way * w * 0.5f, 1053f, w + 190f, 96f);
         }
 
         private void Update()
@@ -108,6 +104,7 @@ namespace TheWaningBorder.UI.Ingame
             if (world == null || !world.IsCreated)
             {
                 _label.text = string.Empty; _right.text = string.Empty; _left.text = string.Empty;
+                SeatShades();
                 return;
             }
 
@@ -144,6 +141,7 @@ namespace TheWaningBorder.UI.Ingame
             _right.text = _countdowns.Count > 0 ? _countdowns[0] : string.Empty;
             _left.text = _countdowns.Count > 1 ? _countdowns[1] : string.Empty;
             _label.text = clock;
+            SeatShades();
         }
 
         /// <summary>

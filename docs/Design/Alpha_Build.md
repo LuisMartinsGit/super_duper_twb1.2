@@ -179,7 +179,10 @@ culture's model branch inside the shared building prefabs (the Barracks,
 Fortress, Hut… carry per-culture branches for `BuildingVariantVisual`). The
 **Fiendstone Keep** counts as Feraldis (it is the Feraldis landmark).
 `PlayerBuild` then checks the build report and **fails the build** if any
-asset from a stripped culture's folders was packed anyway.
+asset from a stripped culture's folders was packed anyway. The interface's look of
+a stripped culture goes with it (`Assets/GameData/UISkins/<Culture>/`,
+[UI_Skins.md](UI_Skins.md)); Age 0's and Alanthor's are in every edition, because
+the menus wear Alanthor's.
 
 **What it does not strip:**
 - **the C#** — `Civs/<Culture>/` code compiles into the same assembly as the
@@ -188,7 +191,7 @@ asset from a stripped culture's folders was packed anyway.
   edition (2026-10-15, developer): **A offers only the House of Vaelith (the
   four Alanthor sects), B adds the four Feraldis sects, C all twelve.**
   `SectConfig.IsInEdition` (through `GameEdition.Allows`) gates adoption for
-  players and AI; the religion menu, picker and tree show only the edition's
+  players and AI; the religion menu and the choice of a sect show only the edition's
   clusters, and a set passive the edition cannot complete (Foreknown in B,
   everything but Sovereign Hour in A, Concord below C) is not shown.
 

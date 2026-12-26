@@ -78,7 +78,6 @@ namespace TheWaningBorder.UI.World
 
         private LineRenderer[] _rings = System.Array.Empty<LineRenderer>();
         private Material _ringMat;
-        private GUIStyle _hint;
 
         // ── API ──────────────────────────────────────────────────────
 
@@ -251,23 +250,11 @@ namespace TheWaningBorder.UI.World
             _rings = grown;
         }
 
-        private void OnGUI()
+        private void LateUpdate()
         {
-            if (!_active || _lines.Count == 0) return;
-            if (_hint == null)
-                _hint = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold };
-
-            Vector2 m = UnityEngine.Input.mousePosition;
-            // Below the cursor, clear of the refusal / targeting hints that sit beside it.
-            float x = m.x + 18f, y = Screen.height - m.y + 30f;
+            if (!_active) return;
             for (int i = 0; i < _lines.Count; i++)
-            {
-                var r = new Rect(x, y + i * 20f, 420f, 22f);
-                _hint.normal.textColor = WorldOverlayPalette.InlayShadow;
-                GUI.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), _lines[i], _hint);
-                _hint.normal.textColor = _lineColors[i];
-                GUI.Label(r, _lines[i], _hint);
-            }
+                TheWaningBorder.UI.Ingame.CursorHint.Say(_lines[i], _lineColors[i]);
         }
 
         // ── Plumbing ─────────────────────────────────────────────────

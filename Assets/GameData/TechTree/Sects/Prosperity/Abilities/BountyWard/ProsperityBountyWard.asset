@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Prosperity_BountyWard
   displayName: Bounty Ward
-  role: "Prosperity Litharch ward; allied units that die near it repay you"
-  description: "Planted by a Litharch who serves Prosperity. An allied unit that dies in its circle pays its owner back 30% of its price. Breaks at one blow; up to 4 per team."
+  role: Prosperity Litharch ward; allied units that die near it repay you
+  description: Planted by a Litharch who serves Prosperity. An allied unit that dies
+    in its circle pays its owner back 30% of its price. Breaks at one blow; up to
+    4 per team.
   hp: 1
   armorType: structure_human
   defense:
@@ -31,10 +33,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -60,7 +76,7 @@ MonoBehaviour:
   - {x: 0.0026606494, y: 1.8036091, z: 0.07942137}
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 4593680148556353695, guid: 8b3a7bb7ceb241d8a6f0d110afbfac1c, type: 3}
+  prefab: {fileID: 1647977809264091834, guid: 3884586a05749a240bbd88d43506b96f, type: 3}
   culturePrefabs: []
   presentationId: 595
   prefabPath: 

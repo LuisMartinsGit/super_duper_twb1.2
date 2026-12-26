@@ -699,13 +699,10 @@ public partial class PresentationSpawnSystem : MonoBehaviour
                 // (SwordsmanSyntyAuthor, 2026-11-13).
                 // 202 Archer: no procedural case - its SO prefab is the Synty
                 // kit (ArcheryKit).
-                // 347 Ram, 420 Catapult, 433 Trebuchet, 385 wall Ballista: their
-                // SO prefabs are SiegeKit's Synty engines (2026-11-26); the
-                // procedural placeholders are gone.
-                // The emplacement PLATFORMS. Their engines are separate
-                // entities and reuse the mobile Ballista / Trebuchet art
-                // (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet
-                // emplacements).
+                // 347 Ram, 420 Catapult, 433 Trebuchet: their SO prefabs are
+                // SiegeKit's Synty engines (2026-11-26); the procedural
+                // placeholders are gone. 385 and 434, the ballista and the cannon
+                // of a wall's emplacements, are painted (PaintedEngine).
                 // Raise Anew (Renewal) — the three conjured fortifications, one
                 // per power level. Permanent, and raised pre-built like the tent.
                 // Age 0 choice buildings (culture-neutral):
@@ -722,6 +719,10 @@ public partial class PresentationSpawnSystem : MonoBehaviour
                 // The Cleansing Ward (Territory_Claims.md §6.9.7): its prefab on
                 // CleanseWardSystem.asset, raised pre-built like the tent.
                 case TheWaningBorder.Entities.CleanseWard.PresentationID:
+                    // Painted (Art_Direction.md § 6.8), it is put there like every other building.
+                    var wardArt = TheWaningBorder.Border.CleanseWardSystemConfig.I != null ? TheWaningBorder.Border.CleanseWardSystemConfig.I.wardPrefab : null;
+                    if (wardArt != null && wardArt.TryGetComponent<TheWaningBorder.Rendering.PaintedBuilding>(out _))
+                        return SpawnBuildingFromSO(entity, wardArt, transform, pos);
                     authored = TheWaningBorder.Rendering.CleanseWardVisual.Build();
                     authoredIsBuilding = true; spawnsFinished = true; break;
 
@@ -1371,7 +1372,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         if (_em.HasComponent<NavLayerIndex>(entity)
             && _em.GetComponentData<NavLayerIndex>(entity).Layer == NavLayerIndex.LayerRampart)
             return true;
-        return _em.HasComponent<LayeredMoveOrder>(entity) || _em.HasComponent<LayerTraversalState>(entity);
+        return _em.HasComponent<LayerTraversalState>(entity);
     }
 
     private void SyncView(EntityViewManager evm, Entity entity, LocalTransform lt,
@@ -1486,6 +1487,11 @@ public partial class PresentationSpawnSystem : MonoBehaviour
             // (2026-10-20). Only a unit simulated clearly above the surface
             // pays for the layer lookup.
             if (sync.RenderPos.y - surfaceY > WallWalkLiftThreshold && IsOnWallLayer(entity))
+                surfaceY = sync.RenderPos.y;
+            // In a lift it is wherever the ride has brought it (WallLiftSystem),
+            // also when that is only a little below the walk.
+            else if (TheWaningBorder.Navigation.WallWalks.Any && Mathf.Abs(sync.RenderPos.y - surfaceY) > 0.02f
+                     && _em.HasComponent<LayerTraversalState>(entity))
                 surfaceY = sync.RenderPos.y;
             pos.y = surfaceY;
             // A building with corner markers stands on the highest ground

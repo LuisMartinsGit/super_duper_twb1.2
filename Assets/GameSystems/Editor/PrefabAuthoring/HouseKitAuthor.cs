@@ -249,14 +249,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 {
                     var tier = Group(root, "4_Top"); var tierRoof = Group(root, "5_TopCap");
                     StuccoHall(tier, tierRoof, HallZ, 0.6f, 1.1f, top2 + 0.35f, false, false, "Top");
-                    // the torii: two red columns and two red beams across the stair
-                    float gz = -Plot + 0.3f;
-                    foreach (var sx in new[] { -1f, 1f })
-                        PutAt(props, C_PillarStoneRound, "Torii", new Vector3(sx * 0.85f, 0f, gz), 0f, new Vector3(0.17f, 0.5f, 0.17f), _alRed);
-                    PutCentred(props, P_TBeam, "ToriiLintel", new Vector3(0f, 2.55f, gz), 0f, new Vector3(0.6f, 0.55f, 0.54f), _alRed, true);
-                    PutCentred(props, P_TBeam, "ToriiTie", new Vector3(0f, 2.05f, gz), 0f, new Vector3(0.45f, 0.4f, 0.44f), _alRed, true);
-                    foreach (var sx in new[] { -1f, 1f })
-                        PutCentred(props, P_BracketLamp, "ToriiLamp", new Vector3(sx * 0.5f, 1.65f, gz), 0f, Vector3.one * 0.6f, _synAtlas);
+                    GatePosts(props, 0f, -Plot + 0.3f, 0.85f, 2.5f);
                 }
             }
         }

@@ -1,34 +1,24 @@
 // PlayerNotificationSystem.cs
-// Floating notification pills at the top-centre of the screen.
+// Short notices at the top of the screen, under the clock: "Not enough iron",
+// "Garrison level 2 finished", and the events that concern everybody.
 //
-// Was IMGUI: an OnGUI stack drawing its own pill background texture and border,
-// with a cached GUIStyle set "to match the existing Dark Navy + Golden theme".
-// It is now an AUTHORED prefab (NotificationStack.prefab, beside this file) —
-// the pills are real uGUI objects cloned from a template in it, so they use the
-// same sprites and font as every other panel.
+// A notice is as wide as what it says. Three kinds, told apart by their colour
+// and their size: a plain one, a refusal in red, an announcement in the look's
+// own metal and its title face, which also stays longer.
 //
 // The class NAME, NAMESPACE and static API are unchanged on purpose: Notify and
 // NotifyError are called from 57 places.
-//
-// NO PREFAB -> CODE-BUILT (2026-10-11). NotificationStack.prefab was only ever
-// produced by an editor menu tool (NotificationStackPrefabBuilder) that was
-// never run, so GameUICatalog.notificationStack stayed empty, GameUIManager
-// logged "no toasts" and EVERY notice the game posted was dropped - the
-// player never saw a single message. With no authored template the stack now
-// builds its own (BuildCodeStack): top-centre, Synty pill chrome through
-// GameUIKit, and GameUIManager spawns it whenever the catalog has no prefab.
 
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
-    /// <summary>
-    /// Queues player feedback and shows it as pills cloned from the prefab's
-    /// template. Call <see cref="Notify"/> or <see cref="NotifyError"/> anywhere.
-    /// </summary>
+    /// <summary>Queues what the player must be told and shows it. Call
+    /// <see cref="Notify"/> or <see cref="NotifyError"/> from anywhere.</summary>
     public sealed class PlayerNotificationSystem : MonoBehaviour
     {
         #region Tunables
@@ -45,17 +35,10 @@ namespace TheWaningBorder.UI.Ingame
         /// <summary>Most pills on screen at once; the oldest is dropped past this.</summary>
         const int MaxVisible = 5;
 
-        // The code-built stack (no authored prefab), in HUD canvas pixels
-        // (HudCanvas.StagingReference, 3840 x 2160).
-        const float CodeTopOffset = 230f;
-        const float CodePillWidth = 1700f;
-        const float CodePillHeight = 64f;
-        const float CodeFontSize = 34f;
-        const float CodeSpacing = 8f;
-
-        static readonly Color ErrorColor = new Color(1f, 0.35f, 0.35f);
-        static readonly Color WarnColor = new Color(0.909f, 0.835f, 0.627f);
-        static readonly Color AnnounceColor = new Color(1f, 0.95f, 0.80f);
+        // In screen points, from the top of the screen.
+        const float Top = 115f, Gap = 5f;
+        const float PlainH = 34f, PlainSize = 17f, AnnounceH = 46f, AnnounceSize = 23f;
+        const float Margin = 30f, Narrowest = 170f, Widest = 860f;
 
         #endregion
 
@@ -72,7 +55,7 @@ namespace TheWaningBorder.UI.Ingame
         {
             Emitted?.Invoke(message, false);
             TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.Notice);
-            if (_instance != null) _instance.Add(message, WarnColor);
+            if (_instance != null) _instance.Add(message, Ink.Text);
         }
 
         /// <summary>Show an announcement: a match-level event (the Shardroot,
@@ -81,7 +64,7 @@ namespace TheWaningBorder.UI.Ingame
         {
             Emitted?.Invoke(message, false);
             TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.Message);
-            if (_instance != null) _instance.Add(message, AnnounceColor, AnnounceDuration);
+            if (_instance != null) _instance.Add(message, Ink.Accent, AnnounceDuration);
         }
 
         /// <summary>Show an error notification.</summary>
@@ -89,26 +72,27 @@ namespace TheWaningBorder.UI.Ingame
         {
             Emitted?.Invoke(message, true);
             TheWaningBorder.Audio.GameSounds.Play(TheWaningBorder.Audio.Sfx.UiRefused);
-            if (_instance != null) _instance.Add(message, ErrorColor);
+            if (_instance != null) _instance.Add(message, Ink.Bad);
         }
 
         #endregion
 
-        sealed class Pill
+        sealed class Notice
         {
-            public GameObject Root;
+            public RectTransform Root;
             public TMP_Text Label;
+            public SkinText Ink;
+            public SkinTint Left, Right;
             public CanvasGroup Fade;
             public string Message;
-            public float Remaining;
+            public float Remaining, Height;
         }
 
         static PlayerNotificationSystem _instance;
 
-        readonly List<Pill> _live = new();
-        readonly Stack<Pill> _pool = new();
+        readonly List<Notice> _live = new List<Notice>();
+        readonly Stack<Notice> _pool = new Stack<Notice>();
         RectTransform _stack;
-        GameObject _template;
 
         #region Lifecycle
 
@@ -116,57 +100,10 @@ namespace TheWaningBorder.UI.Ingame
         {
             if (_instance != null && _instance != this) { Destroy(this); return; }
             _instance = this;
-
-            _stack = GetComponent<RectTransform>();
-
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-                if (t.name == "PillTemplate") { _template = t.gameObject; break; }
-
-            if (_template == null) BuildCodeStack();
-            if (_template == null)
-                Debug.LogError("[Notifications] no 'PillTemplate' — nothing can be shown.");
-            else
-                _template.SetActive(false);
-        }
-
-        /// <summary>
-        /// The stack with no authored prefab: this RectTransform pinned
-        /// top-centre, growing downward, and an inactive pill template framed
-        /// with the Synty panel chrome (GameUIKit.PanelChrome).
-        /// </summary>
-        void BuildCodeStack()
-        {
-            if (_stack == null) return;
-            _stack.anchorMin = _stack.anchorMax = new Vector2(0.5f, 1f);
-            _stack.pivot = new Vector2(0.5f, 1f);
-            _stack.anchoredPosition = new Vector2(0f, -CodeTopOffset);
-            _stack.sizeDelta = new Vector2(CodePillWidth, 0f);
-
-            var layout = gameObject.GetComponent<VerticalLayoutGroup>();
-            if (layout == null) layout = gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = CodeSpacing;
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlHeight = true;
-            layout.childControlWidth = true;
-            layout.childForceExpandHeight = false;
-            layout.childForceExpandWidth = true;
-            var fitter = gameObject.GetComponent<ContentSizeFitter>();
-            if (fitter == null) fitter = gameObject.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var pill = GameUIKit.Rect(_stack, "PillTemplate");
-            GameUIKit.PanelChrome(pill);
-            pill.gameObject.AddComponent<CanvasGroup>();
-            var le = pill.gameObject.AddComponent<LayoutElement>();
-            le.minHeight = le.preferredHeight = CodePillHeight;
-            var label = GameUIKit.Text(pill, "Label", string.Empty, CodeFontSize, WarnColor,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(label.rectTransform);
-            label.margin = new Vector4(24f, 0f, 24f, 0f);
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            // A toast must never eat a click.
-            GameUIKit.DisableRaycasts(pill.gameObject);
-            _template = pill.gameObject;
+            _stack = Kit.Rect(transform, "Notices");
+            _stack.anchorMin = _stack.anchorMax = _stack.pivot = new Vector2(0.5f, 1f);
+            _stack.anchoredPosition = new Vector2(0f, -Top * Kit.U);
+            _stack.sizeDelta = Vector2.zero;
         }
 
         void OnDestroy()
@@ -177,43 +114,39 @@ namespace TheWaningBorder.UI.Ingame
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            bool gone = false;
 
             for (int i = _live.Count - 1; i >= 0; i--)
             {
-                var p = _live[i];
-                p.Remaining -= dt;
-
-                if (p.Remaining <= 0f)
+                var n = _live[i];
+                n.Remaining -= dt;
+                if (n.Remaining <= 0f)
                 {
-                    Release(p);
+                    Release(n);
                     _live.RemoveAt(i);
+                    gone = true;
                     continue;
                 }
 
-                // Fade only over the last stretch of life, so a pill reads as
-                // solid until it is genuinely on its way out.
-                p.Fade.alpha = p.Remaining >= FadeDuration
-                    ? 1f
-                    : Mathf.Clamp01(p.Remaining / FadeDuration);
+                // Fade only over the last stretch of life, so a notice reads as
+                // solid until it is on its way out.
+                n.Fade.alpha = Mathf.Clamp01(n.Remaining / FadeDuration);
             }
+            if (gone) Arrange();
         }
 
         #endregion
 
         #region Queue
 
-        void Add(string message, Color colour) => Add(message, colour, DefaultDuration);
-
-        void Add(string message, Color colour, float duration)
+        void Add(string message, Ink ink, float duration = DefaultDuration)
         {
-            if (_template == null) return;
-
-            // Duplicate suppression: the same message re-arriving refreshes the
-            // pill already on screen instead of stacking a second copy.
-            foreach (var existing in _live)
-                if (existing.Message == message)
+            // The same message again keeps the notice already on screen alive
+            // instead of stacking a second one.
+            foreach (var live in _live)
+                if (live.Message == message)
                 {
-                    existing.Remaining = Mathf.Max(existing.Remaining, duration);
+                    live.Remaining = Mathf.Max(live.Remaining, duration);
                     return;
                 }
 
@@ -223,35 +156,66 @@ namespace TheWaningBorder.UI.Ingame
                 _live.RemoveAt(0);
             }
 
-            var pill = _pool.Count > 0 ? _pool.Pop() : Clone();
-            pill.Message = message;
-            pill.Remaining = duration;
-            pill.Label.text = message;
-            pill.Label.color = colour;
-            pill.Fade.alpha = 1f;
-            pill.Root.SetActive(true);
-            pill.Root.transform.SetAsLastSibling();
-
-            _live.Add(pill);
+            bool loud = ink == Ink.Accent;
+            var n = _pool.Count > 0 ? _pool.Pop() : Make();
+            n.Message = message;
+            n.Remaining = duration;
+            n.Ink.Set(loud ? Face.Title : Face.Bold, ink, (loud ? AnnounceSize : PlainSize) * Kit.U);
+            n.Label.text = message;
+            n.Left.Set(ink, 0.9f);
+            n.Right.Set(ink, 0.9f);
+            n.Fade.alpha = 1f;
+            n.Height = loud ? AnnounceH : PlainH;
+            float w = Mathf.Clamp(n.Label.GetPreferredValues(message).x / Kit.U + 2f * Margin, Narrowest, Widest);
+            n.Root.sizeDelta = new Vector2(w, n.Height) * Kit.U;
+            n.Root.gameObject.SetActive(true);
+            _live.Add(n);
+            Arrange();
         }
 
-        Pill Clone()
+        void Arrange()
         {
-            var go = Instantiate(_template, _stack);
-            go.name = "Pill";
-
-            return new Pill
+            float y = 0f;
+            foreach (var n in _live)
             {
-                Root = go,
-                Label = go.GetComponentInChildren<TMP_Text>(true),
-                Fade = go.GetComponent<CanvasGroup>() ?? go.AddComponent<CanvasGroup>(),
-            };
+                n.Root.anchoredPosition = new Vector2(0f, -y * Kit.U);
+                y += n.Height + Gap;
+            }
         }
 
-        void Release(Pill p)
+        Notice Make()
         {
-            p.Root.SetActive(false);
-            _pool.Push(p);
+            var root = Kit.Rect(_stack, "Notice");
+            root.anchorMin = root.anchorMax = root.pivot = new Vector2(0.5f, 1f);
+            Kit.Card(root);
+            var label = Kit.Text(root, "Label", 0f, 0f, "", PlainSize, Ink.Text, Face.Bold, Side.Centre);
+            var lr = label.rectTransform;
+            lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one; lr.pivot = new Vector2(0.5f, 0.5f);
+            lr.offsetMin = new Vector2(Margin - 4f, 0f) * Kit.U; lr.offsetMax = new Vector2(4f - Margin, 0f) * Kit.U;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            var n = new Notice
+            {
+                Root = root, Label = label, Ink = label.GetComponent<SkinText>(),
+                Left = Mark(root, 0f), Right = Mark(root, 1f),
+                Fade = root.gameObject.AddComponent<CanvasGroup>(),
+            };
+            // A notice never eats a click.
+            n.Fade.blocksRaycasts = n.Fade.interactable = false;
+            return n;
+        }
+
+        static SkinTint Mark(RectTransform root, float side)
+        {
+            var img = Kit.Shape(root, "Mark", "lozenge", Ink.Text, 0f, 0f, 8f, 8f);
+            img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(side, 0.5f);
+            img.rectTransform.anchoredPosition = new Vector2(side < 0.5f ? 14f : -14f, 0f) * Kit.U;
+            return img.GetComponent<SkinTint>();
+        }
+
+        void Release(Notice n)
+        {
+            n.Root.gameObject.SetActive(false);
+            _pool.Push(n);
         }
 
         #endregion

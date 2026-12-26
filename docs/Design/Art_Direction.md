@@ -397,6 +397,7 @@ each one must carry information, or it is noise at zoom:
 | Warm windows | any complete building (dark = under construction / abandoned) | §4.3 |
 | Earthen trails and plazas | sites joined within one territory; someone builds or walks here | Roads.md |
 | Stone roads and paved plazas | an Age 1 culture holds this ground and the buildings are finished | Roads.md §5 |
+| Rows of crops between channels of water, round a mill | a Farm's field: the ground they stand on is the free ground it is paid for | [Age_1_Alanthor.md § The field's look](Age_1_Alanthor.md) |
 | Dust puffs at a building's foot | construction progressed (one Hovl puff per 5 % built; a painted building has its own dust, §6.8) | `BuildingEffectSystem.asset` |
 | Grey smoke plume from a roof | a finished building below half health; it grows as health falls and fades once repaired above 60 % (Hovl "Smoke loop", URP material in `GameData/Art/Vfx/`) | `BuildingEffectSystem.asset` |
 | A painted building broken down and on fire | less than half its health is left, or less than a fifth; repaired past that, it puts itself together again | `PaintedBuildingArt.asset`; §6.8 |
@@ -405,7 +406,9 @@ each one must carry information, or it is noise at zoom:
 | An ability's own effect on its target | the ability landed; timed ones loop for their duration, passive auras loop on the carrier (each ability's `<Name>_Effect.prefab`, `AbilityDefSO.vfxPrefab`) | `AbilityVfxPlayer.asset` |
 | Speed fog on an economy building | the Ledger has automated it (+30 % yield, 30 s) | Ledger `AutomateFacility_Effect` |
 | Gold orbs / gold dome / hearts / slowing fog on King Lexor | King's Call aura / Liquid Courage / Life Cling / Veilshift Withdrawal | KingLexor `Abilities/` |
-| Green healing ring / green dome / leaf poof | Renewal: Hands of Plenty landing (+ regen loop at III) / Second Wind ward / Raise Anew; the Healing Ward keeps a healing-area loop | `SectPowerVfx.asset`, `RenewalVfx.asset` |
+| Green healing ring / green dome / leaf poof | Renewal: Hands of Plenty landing (+ regen loop at III) / Second Wind ward / Raise Anew | `SectPowerVfx.asset`, `RenewalVfx.asset` |
+| A wave that runs over the ground from a crystal statue, and a faint edge where it ends | a Litharch's **ward** has just pulsed; the edge is how far it reaches. Its shape and colour say which ward: rings, green arms, a blue beam, gold squares, a toothed ring | §6.8; `WardPulseVfx.asset` |
+| A wall of light along the curse's edge | a Cleansing Ward holds the line there. When it rears up, a pulse is pushing the curse back; a Cleanse Pulse does that once, out from where it lands. The crystal behind it is still cursed | §6.8; `WardPulseVfx.asset` |
 | Loot glow on the ground / flicker on a unit | the Shardroot lies here / this unit carries it (drop and pick-up bursts mark the change) | `ShardrootVfx.asset` |
 
 ### 6.4 The curse veil (2026-09-18)
@@ -504,10 +507,13 @@ and bent by its facets; clear where it is thin, lost where it is thick.
 
 **The edge is the rule everything else gives way to.**
 
-- It is drawn from `CurseGroundSystem`'s 2 m cells, the same ones that hurt.
-  Smoothing may round the line but never carries it past a cell's middle: it
-  stays within half a metre of the true border. One exception: a hole of one or
-  two clean cells is drawn sealed, there being no room in it to stand clear.
+- **It runs along the sides of `CurseGroundSystem`'s triangles, the same ones
+  that hurt** (2026-12-26; squares of 2 m before, and the curse looked like a
+  grid). They are irregular, so the edge breaks at every angle like the crystal
+  behind it, and nothing of it lies along the map's axes. Only the very corners
+  come out a little rounded: a hand's breadth on average, never half a metre
+  off the true border. One exception: a hole of one or two clean triangles is
+  drawn sealed, there being no room in it to stand clear.
 - It reads as **one hard bright line** at every zoom (never thinner than a
   pixel), the lit cut edge of the layer, which rises from it as a solid pale
   lip about a metre wide, with shards leaning out over it. On the clean side a
@@ -515,7 +521,13 @@ and bent by its facets; clear where it is thin, lost where it is thick.
   No haze, no feathering, no noise-eaten front.
 - Grass stops short of it, so nothing hides it. Along ground nobody can cross
   (a cliff foot, deep water) there is no line: there is nothing to warn about.
-- When the cells change, the front glides to its new place in 0.8 s.
+- When the cells change, the front glides to its new place in 0.8 s. A new patch
+  grows out of its middle in that time, and one that goes dies back to it; nothing
+  is there or gone at a stroke. Ground that a
+  Cleansing Ward or a Cleanse Pulse has just cleaned is shown clean a moment later:
+  its crystal stands until the wall of light has come to it, a second at most, and
+  the edge is right at that wall as long as it moves (§6.8). So after a pulse the
+  line warns a moment too long.
 
 **Colour: violet where no light gets, sickly green where it does**, pale at
 tips and edges (§3.3). One mineral all over: the colour follows how thick the
@@ -534,6 +546,7 @@ How it is built:
 
 | Part | Where |
 |---|---|
+| The triangles, the same for every match on a map | `Border/CurseGround/CurseLattice.cs` |
 | The field: metres to the edge, how far it climbs, kept by one Burst job | `Rendering/Curse/CurseField.cs` |
 | The layer: four kinds of tile whose borders all match, on a fixed grid, set on the ground by the shader | `Rendering/Curse/CurseLayer.cs`, `TWBCurseLayer.shader`; its height on `Curse Layer.mat` (land) and `Curse Layer Water.mat`; how coarse it is, `CurseField.TileSize` (16 m a tile) |
 | Standing crystal, planted per 48 m square, drawn instanced, sized by the shader | `Rendering/Curse/CurseGrowth.cs`, numbers and meshes in `CurseGrowth.asset` |
@@ -605,10 +618,13 @@ before, and the ground closes over it.
 
 **What stays as it was.** The curse's pockets and wells and the Sanctum crystal
 (§6.5) are not resources of this set. The rules have not changed either: where the
-nodes stand, the 4 x 4 m they block and what they hold. The Gatherer's Hut and the
-mines are to be remade (developer, the same day: *"ignore the resource buildings,
-they will be remade. The resource nodes are fine like this."*): until then a tip of
-rock or crystal may show through one.
+nodes stand, the 4 x 4 m they block and what they hold.
+
+**The buildings on them** are made for the nodes, and leave them in sight (§6.8): the
+Gatherer's Hut and both mines of Age 0, and Alanthor's Guild, Mine and Veilstone Mine.
+Those of Feraldis and Runai have still to be remade (developer, 2026-12-25: *"ignore the
+resource buildings, they will be remade. The resource nodes are fine like this."*): until
+then a tip of rock or crystal may show through one.
 
 How it is built (paths from `Assets/GameData/TechTree/ResourceNodes/` where no
 other is given):
@@ -635,10 +651,15 @@ between 3 states then crumble."* And of the result: *"they look fine as they are
 stop changing them and apply them to Unity."* **So the look is approved: what comes
 after follows it, and these are not retuned.**
 
-**What is painted so far:** the Fortress from the bare ruin to level 3 of each
-culture, eleven states in all, and of Age 0 the House, the Barracks, the Watch Tower,
-the Temple of Ridan, the Vault of Almiérra and the palisade (fence, hub, gate). Every
-other building wears the look of §13 until it is made anew in this one.
+**What is painted so far:** the Fortress from the bare ruin to level 3 of each culture,
+eleven states in all, and of Age 0 the House, the Gatherer's Hut, the Mine, the Veilstone
+Mine, the Barracks, the Watch Tower, the Temple
+of Ridan, the Vault of Almiérra (made, but not shown any more: below) and the palisade
+(fence, hub, gate). Of Alanthor also
+the House, the Guild, the Mine, the Veilstone Mine, the Farm, the Garrison, the Archery Range, the Royal
+Stable, the Siege Yard and the Vault of Almiérra, levels 1 to 3, the Temple of Ridan and
+the Market (below), the stone wall, the Battle Tower at levels 1 to 3, the four sects'
+buildings and the Litharchs' five wards. Every other building wears the look of §13 until it is made anew in this one.
 
 **Painted as the maps are.** Few and heavy parts; brushwork laid on along every piece;
 edges worn light on top and dark below, dark in the gaps. The colours are those the
@@ -651,13 +672,246 @@ builds on. Nothing in a match moves them, neither damage nor the collapse. They 
 in the rubble, and the next Fortress goes up on them.
 
 **A level is height and machinery**, never one more corner tower and never a wider
-plot. Whatever else it is, it reads as a fortress.
+plot. Whatever else it is, it reads as a fortress. (The Battle Tower is the exception: its
+levels are all equally tall, see below.)
 
 | Culture | What it makes of the ruin |
 |---|---|
 | **Alanthor** | tinkerers first, Roman and Japanese second: clockwork, lenses, a coil, an aether light at the very top; thick red columns that reach the ground |
 | **Feraldis** | an industry that runs on blood: dark rough stone, dark timber, deep red glow and fire, a great wheel that works the bellows; not a chimney in every corner |
 | **Runai** | a place to trade and to rest from the sun: silk for shade, desert magic, and long balloons, never balls, that carry whole sections of the house |
+
+**Alanthor's Garrison, Archery Range, Royal Stable and Siege Yard** (plots of 8 m) follow
+the Alanthor Fortress: dressed stone, black tile roofs with toothed gold eaves, thick red
+columns, clockwork, and aether light. Each is told apart by its outline and by what
+stands in its yard, at every level:
+
+| Building | Level 1 | Level 2 adds | Level 3 adds |
+|---|---|---|---|
+| **Garrison** | a hall behind a walled drill yard, a clockwork lantern on its roof | a second storey and a coil engine | a gun turret on a turntable, where its shots leave from |
+| **Archery Range** | a hall beside three open lanes, targets under a roof at their far end | an upper gallery, crossbows on stands, a steel man to shoot at | the great target over it all, a range-finder on the roof |
+| **Royal Stable** | arched stalls round a paddock, the farrier's blue gable with a gold horseshoe | rooms over both ends, an engine that drives the forge | a clock tower with a golden horse |
+| **Siege Yard** | low works on an open yard, an armoured ram, a hoist turned by a great wheel | a trip hammer and its flywheel, a taller hoist | the great trebuchet, the furnace at full blast |
+
+The Garrison grows out of the Barracks and keeps its plan: the hall, the three old stones
+as its door, the yard, the gate, and every thing in the yard stand where they stood.
+
+Developer: *"Alanthor buildings should not have palisade wall elements or unfinished
+timber."* **That holds for every building of Alanthor's.** Of these four: *"No modern
+cranes on the siege yard"*, *"No carrossel in the Royal stables"*, and instead of a
+factory's sawtooth *"a normal roof like in the other buildings"*. **The four were approved on
+2026-12-26 and are not retuned either.**
+
+**The Alanthor House grows out of the Age 0 one** (a plot of 4 m) and keeps its plan. The
+old stones stay where they are; the clay wall becomes eight sides between red posts, the
+straw over the door an arch in the player's colour, the cooking fire a brass stove, the
+firewood jars of aether, the chopping block an anvil. Where there was a cone of straw
+there is machinery:
+
+| Level | What it adds |
+|---|---|
+| 1 | eight tiled blades with lit glass between them, and the clockwork that moves them behind a window in the roof |
+| 2 | a vaulted storey, pushed up through the roof on pistons, and the tall jar of aether that feeds it |
+| 3 | a glass lantern with a ring and a globe round it, and an aether light as its highest point |
+
+It goes up without a crane: posts push up, the upper storey is put together low and
+jacked up, the roof opens like a fan. Its pipes are iron and its rods are gold, because
+brass in the shade passes for raw timber.
+
+**Alanthor's Temple of Ridan and Vault of Almiérra** (plots of 8 m) show who commands the
+magic. Developer: *"These Must have monumental architecture that showcases Alanthor's
+dominion over magic."* Each is built over the people's own building of Age 0: the old
+stones, the altar and the wheel door stay where they are. Nothing of theirs is taller
+than the Fortress of the same level.
+
+**The Vault is Alanthor's from its first stone, in Age 0 already** (2026-12-26).
+Developer: *"On age 1 the vault of Almiérra must already have the Alanthor look. It is the
+monument that causes the rest of the age up, so it must be the teaser of what's to come."* So Age 0
+builds the model of level 1 (`vaultal1`): it goes up between the people's huts, and when
+it is finished it stays as it is while the rest of the base changes to its look. The
+people's own Vault (`vault`) lies in the project, and nothing shows it.
+
+| Building | What magic does there, and what holds it |
+|---|---|
+| **Temple of Ridan** | a crystal of golden light, as tall as a house, hangs over the old altar. It wants to rise: an iron collar, five gold chains and two turning rings hold it. Its light runs through the paving and lifts the lintel over the gate. Behind it stand two curved halls on red columns, and on the great stone a sun wheel |
+| **Vault, level 1** | liquid aether in four glass columns under the gable, each in five parts, as the Vault has four bars; a round strongroom of steel, whose lid is built like the old wheel door |
+| **Vault, level 2** | the lid is raised on six pistons, over a nest of veilstones |
+| **Vault, level 3** | the lid stands high on red columns, over one great veilstone that floats between two turning lock rings |
+
+What is magic comes last when they go up, and does the heavy work: the crystal climbs out
+of the altar on its own light and is caught, the lid is set down shut and then driven up.
+When they fall, the crystals go dark and break in three.
+
+**Alanthor's Guild, Mine, Farm and Market** (2026-12-26) are made for what they stand on.
+Developer: *"The farm and the guild must be designed in a way that incorporates the resource
+nodes into their design and enhances them. Beware that the same resource node may have more
+than one appearance."* The Guild stands on a supplies node and the Mine on an iron one, and
+neither covers it. A Farm can never stand on a node: it is made for the field round it.
+
+| Building | Level 1 | Level 2 adds | Level 3 adds |
+|---|---|---|---|
+| **Guild** | a walled garden whose beds are the node itself. On the two sides the camera looks from there is only a low kerb; on the two far ones walls with lit round windows, and sprinklers under their eaves. The house stands over the far corner, on red columns and on the glass main that draws the water up | a glass house, water mains along the walls, growing lenses | an aether sun between mirrors that shines on the beds |
+| **Mine** | a rig on four red columns that straddles the rock; its screw goes down through it, whatever its shape | a second coil, a smelter and its stamp | a screw edged with aether, four burning lenses, a crystal under a red crown |
+| **Farm** | a mill with cloth sails that waters its field: a basin with four sluices, corn on its terrace as there is round it | a storey more, wind jars on the sails, a glass water screw | a lens over the roof that gathers the sun for the corn |
+| **Market** (plot of 6 m, one level) | a hall under a working balance: supplies in one pan, iron in the other, and on its pivot veilstone, the money; two clocks for the two prices, two striped stalls | | |
+
+**The Farm's field belongs to it**, and is made with the nodes' own tools: two crops in rows,
+each land's own, parted by four stone channels that start at the mill's sluices
+([Age_1_Alanthor.md § The field's look](Age_1_Alanthor.md)).
+
+**The Gatherer's Hut, the Mine and the Veilstone Mine of Age 0** (2026-12-26). Developer:
+*"the resource buildings for age 0 are still using old assets. remake them."* They are made of
+what the rest of Age 0 is made of (old stones, round trunks, lashings, thatch), and what each
+is for can be seen in it:
+
+| Building | What it is |
+|---|---|
+| **Gatherer's Hut** | a slatted store full of corn on a stump of old stones, so that what grows on the node goes on below and round it. The harvest hangs from its eaves, a basket goes up on a pole, a notched trunk is the way up |
+| **Mine** | a deck on three trunks along the two far sides of the rock. Over the middle a great stone hangs from three trunks lashed together: let go, it breaks the ore, and a rope wheel hauls it up again |
+| **Veilstone Mine** | a thatched loft in one corner, and in the other a long sweep with a stone on its tail, that plucks the cut crystals out of the cluster in a net |
+
+What Alanthor builds there later keeps their places: the Mine its corners, wheel, flag and ore,
+the Veilstone Mine the house on its left and the hook on its right.
+
+**Alanthor's Veilstone Mine** (the same day). Developer: *"Alanthor veilstone mines are still
+using the old prefab, even though a mine asset exists (if the exiting one doesnt fit the
+crystals, make a new one.)"* The Mine does not fit them: crystals lean out as far as the plot's
+edge, and in seven of eight versions and turns they reach into its rig. So this one stands round
+them, and nothing but its crown goes over them: a great toothed ring on four red columns turns round the cluster, and
+the saws that ride on it cut the crystals free.
+
+| Level | What it adds |
+|---|---|
+| 1 | the ring with two saws, a drive house, a hook with a crystal in its claw, cut prisms in a stack |
+| 2 | the engine as a second storey, a third saw, jars of aether |
+| 3 | aether on the ring and on the saws, and a crown in which the greatest crystal of all turns |
+
+**What is built round a node has to fit all of them**, four versions in each of four lands
+and at every turn. For supplies that leaves free no more than the middle, for iron the four
+corners and what is higher than two metres, for veilstone the four corners, and over the
+crystals only what is higher than three and a half metres. `python3 economy/make.py check` (Alanthor) and
+`python3 check.py` (Age 0) put every version into the building at every turn: nothing may reach
+into one by more than 20 cm, and what does is masonry at the foot, or a post among leaves. When
+the node is spent it sinks away, and what is left shows it: an empty garden, a screw in an open
+shaft. A Veilstone Mine falls with its outcrop ([Territory_Claims.md](Territory_Claims.md)).
+
+**Alanthor's stone wall** (2026-12-26) is made of the Fortress's parts: dressed stone, red
+columns on stone piers, black tile with gold eaves, clockwork and aether. Developer: *"I want
+the slanted walls like in the current design"*, *"Level 1 wall should be thin (like the
+palisade)"*, *"Emplacements should look like towers above the walls, not below"*, *"The
+gatehouse must feel grandiose and monumental at level 3, so do the towers and hubs."* Every
+level is taller, deeper and has more machinery than the one before
+([Age_1_Alanthor.md § The stone wall](Age_1_Alanthor.md) has the sizes):
+
+| Piece | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| **Section** | a slanted wall under a tiled roof | a gallery under the roof, a glass main of aether along the ridge | an open walk between battlements with the owner's shields, a beacon on every section |
+| **Hub** | an eight-sided tower with one roof | a lantern storey over it | open columns round the walk, a storey of loopholes, a turning core |
+| **Tower** | a square tower | a clockwork gun turret on its roof | the walk runs through it; two storeys over it and the turret |
+| **Gatehouse** | one roof with clockwork in it, two flags | flank towers | two towers of three storeys, a great wheel between them |
+| **Ballista tower, cannon tower** | | the ballista's: a platform over the wall | both, on red columns; the walk goes through beneath |
+
+**The Battle Tower stands by itself and matches the wall** (2026-12-26). It has a plot of
+its own (4 m) and is made of the wall's parts by the same tools: at each level it has the
+wall's courses and slant, its red columns on stone piers, its roofs and its turret. All four
+sides are alike, with the owner's banner on each, but for the door in front, where its
+garrison goes in.
+
+Developer, of a first version that grew with the wall: *"level 1 tower is a cube, it must be a
+tower. in stead of growing taller every level, it can grow more ornate and keep height
+constant."* **So a level of the Battle Tower is ornament and machinery, never height.** All
+three have one outline (a tall slanted shaft, a head, a roof, a gun turret) and stand a
+little lower than the level 1 Fortress. The wall's own towers still grow with the wall: beside
+a wall of level 1 the Battle Tower is by far the taller one, beside a wall of level 3 it is not.
+
+| Level | What it adds |
+|---|---|
+| 1 | the shaft with its loopholes, four red columns from the ground to the eaves, a lit storey, a gun turret on a tiled roof |
+| 2 | a ledge with jars of aether round the shaft, the owner's enamel on the roof, coils on the gun and an aether light over it |
+| 3 | battlements with the owner's shields, an engine of aether in the open where the storey was, columns that go up through the roof and end in aether lights, two barrels |
+
+All of them break, fall and go up like every painted building. So do **the two engines, by
+themselves**: hurt, they come apart on their platform, their wreck lies there until it is
+cleared away, a new one is put together while Replace Equipment runs, and they come down
+with their tower. They turn to what they aim at and recoil. **What men and engines stand on
+holds to the end:** a wall that is nearly gone still has its walk, and an engine's tower its
+platform, until the piece itself falls.
+
+**The sects' buildings and the Litharchs' wards** (2026-12-26). Developer: *"they must look
+like statues"*, *"no animal statues, use crystal sculptures and abstract shapes in teh colors
+that represent the sect"*, *"these runes must be grid aligned"*, *"adn take up one tile"*, and
+*"The renewal one should be green (not to be confused with feraldis blood mechanics)"*. **So
+every sect has one crystal sculpture, and carries it twice:** large on its building, small on
+its ward.
+
+| Sect, crystal | Building (plot of 8 m) | Ward (one build cell) |
+|---|---|---|
+| **Fortitude**, steel | **Stonehold**: four slabs locked round a charge, held by an iron clamp, over a blockhouse without windows | **Repair Ward**: the same block, clenched in its clamp |
+| **Antiquity**, blue | **Reliquary**: a pile of plates like the leaves of one book, a slab of runes at every corner | **Celestar Lookout**: the pile, with a lens on top |
+| **Renewal**, green | **Mending Hall**: blades that grow back in a spiral round a crystal mended with gold, over a round hall with beds for the hurt | **Healing Ward**: the blades and the mended crystal |
+| **Prosperity**, gold | **Treasury**: cubes grown out of one another, over a strongroom with a round door | **Bounty Ward**: the cubes, the last one hanging free |
+| none, clear | | **Cleansing Ward**: a drop over a bowl of clear water, between four points |
+
+- **No animals and no figures**: crystal and plain shapes only. A ward is known by its outline
+  before its colour.
+- **A sect's colour is never the curse's or a people's.** Renewal is the green of leaves: not
+  red, which is Feraldis' blood, and not the yellow-green of the curse. The Lookout's blue keeps
+  away from veilstone's cyan, and from violet, which is the curse's.
+- **A ward fills its cell and stands square to the build grid.** Its slab is the whole cell, and
+  nothing of it is wider ([Build_Grid.md § Buildings raised by abilities](Build_Grid.md)).
+- The owner's colour is on the plates of a ward's plinth and on a building's shields, bands,
+  banners and roof panels. The crystal never takes it.
+- **A sect's ward breaks at one blow, and looks it**: it has no damaged states and shatters where
+  it stands. The Cleansing Ward stands more, and breaks in stages like a building.
+
+**A ward's pulse** (the same day). Developer: *"This redesign must also contemplate the pulse
+animation and sfx"*, *"And vfx"*. A ward that is planted grows out of the ground, though to the
+match it stands at once. At every pulse light climbs its crystal and the sculpture draws
+together, then it opens, flares and sinks back; a wave runs over the ground to the edge of its
+circle and throws up a few small crystals; and it has a sound of its own
+([Sound_Effects.md](Sound_Effects.md)). Every ward has a hand of its own, so that it is known by
+its pulse alone, also by someone who cannot tell the colours apart:
+
+| Ward | The wave | What it throws up |
+|---|---|---|
+| Cleansing | rings on still water | drops |
+| Healing | seven soft arms that turn inward | leaves that drift to the ward |
+| Lookout | a measured circle with its ticks, and a beam that looks once all round | pages, out of the lens |
+| Bounty | squares of gold, one in every build cell | cubes; a fountain of them when it has paid |
+| Repair | a toothed ring, and cracks that close behind it | slabs that lock into place, sparks off the clamp |
+
+**A common pulse is calm, and stays so.** It comes again and again as long as the ward stands,
+and the burst of before was *"too polluting"* (developer, 2026-11-18). Only a ward that has just
+been raised, or has paid, pulses at full strength. Between two pulses the edge of the circle
+stands there, faintly. Of all wards of one kind only the one nearest to the camera is heard. On
+snow light is lost, so there the ward's own colour carries the wave. Nothing is seen or heard of
+a ward the player does not see. A Cleanse Pulse is the Cleansing Ward's wave, once, where it
+lands.
+
+**Where the wave meets the curse stands a wall of light that pushes it back** (the same day).
+Developer: *"There should be a visual effects where the ward pulses meet the curse"*, and of a first
+version with a flare, cracks and flying splinters: *"I don't like this. The effect should look like an
+energy wall pushing back the curse"*. The wall is a sheet of light in the ward's colour that one looks
+through, made of panes, with strands of light that climb in it and a bright line along its head and its
+foot. It stands right before the crystal wherever the curse is in the ward's reach: one smooth line that
+goes from point to point of it and bridges the gaps between them.
+
+- **A pulse drives it on.** It rears up, leans over the curse and runs outward, fast at first and then
+  slower, and the edge of the curse goes with it. The crystal before it slides on, crowds together and
+  is heaped up against it, and shines in its light. Nothing breaks and nothing flies.
+- **Between two pulses it holds.** When it has come to rest the crystal settles, and the wall sinks to a
+  low, dim one. Where the curse creeps on, the wall gives way, until the next pulse.
+- **What has grown inside the circle goes with the wave.** A patch that curse units have laid there stands
+  until the front of the wave is over it. The wall keeps to the line and does not bend round such a patch.
+- **A Cleanse Pulse drives one out from where it lands**, once, and it is gone when it has come to rest.
+- **Where the circles of wards overlap** only the nearest one shows its wall, so that there is one line.
+- It belongs to those two alone: the other wards do nothing to the curse. And a common pulse pushes less
+  hard to look at than a Cleanse Pulse, for it comes again and again.
+- There is no wall where nobody can walk, for there is no edge there either (§6.6).
+
+**On water the wave runs over the water**, and the wall stands on it. The decal of
+the ground lies on the bed, so a second sheet carries it on top wherever there is water in a ward's
+circle.
 
 **The foundation goes into the ground**, deep enough for the steepest slope a building
 may stand on: a view is lifted until no corner is buried (`BuildingAnchors`), and what
@@ -672,6 +926,14 @@ of it as there is round about.
 **The player's colour** is on cloth, shields, bands and a few painted panels, and only
 where it is painted so (§4.1). It is made vivid by the rule of the tinted roofs.
 
+**Plain flags** (2026-12-26). Developer: *"Remove the four civ flags altogether"*, and then:
+*"I meant the flag symbols, not the flags themselves."* The flags hang where they always did,
+on walls and on poles, in the player's colour, with their seams, stripes and hems. The four
+signs are gone from the cloth: the rings of Age 0, Alanthor's four stones in a circle,
+Feraldis' horned wheel and Runai's sun in a star. The cloths themselves are drawn without
+them, so a flag on a new building is plain too. The seal over Runai's gate is two rings of
+light, without the eight-pointed star it had (§9).
+
 **What there is to see, and what it means:**
 
 | To be seen | It means |
@@ -682,6 +944,8 @@ where it is painted so (§4.1). It is made vivid by the rule of the tinted roofs
 | It puts itself together again | it was repaired past that limit |
 | Half a building that keeps still | a site nobody works on: a piece comes only when the work has got that far |
 | Rubble | it fell here. A keystone's stays until it is rebuilt on it; any other sinks into the ground after a while |
+| A wave from a ward to the edge of its circle | what the ward does has just been done to everything inside |
+| Gold cubes that leap out of a Bounty Ward | it has paid |
 
 There is no cut anywhere in this. From whole to rubble is one story, which runs
 backwards for a repair; a site goes up piece by piece at any level, and on its own
@@ -692,6 +956,11 @@ as it was last seen. The limits are on `PaintedBuildingArt.asset`.
 which bends with the line, reaches half way to its neighbours, goes up and down with
 the ground, and is built, breaks and falls by itself. When a gate is put into a
 standing fence, it goes up right there while the sections it replaces sink away.
+**So does the stone wall**, and its towers, hubs and emplacements go up in place too. Where the
+line turns, its sections reach into each other, and they run into the gatehouse, whose foot is
+wider than its head (`WallShape.GateHalf`): no slit may stay open between two pieces. On a
+level 3 wall the battlements that would stand across the walk are left out: a piece can carry
+a number, and the shader leaves out the numbers it is told (`PaintedWallGaps.cs`, `_Gaps`).
 
 How it is built (scripts in `Assets/GameSystems/Rendering/PaintedBuildings/` where no
 other place is given). All of it only shows the match and never touches it:
@@ -701,14 +970,20 @@ other place is given). All of it only shows the match and never touches it:
 | The prefabs, each next to the one of before | `<name>_Painted.prefab`, named by the SOs like any other |
 | The view of one building, and the form it has right now | `PaintedBuilding.cs`, `PaintedBuildingBody.cs` |
 | How it breaks, how it goes up, what remains | `PaintedBuildingFall.cs`, `PaintedBuildingRise.cs`, `PaintedRemains.cs` |
-| The fence, and a gate that is put into it | `PaintedWallRun.cs`, `PaintedBend.cs`; `WallCurveVisual` lays it instead of baking |
+| The fence and the stone wall, and whatever is put into them | `PaintedWallRun.cs`, `PaintedBend.cs`, `PaintedWallGaps.cs`; `WallCurveVisual` lays it instead of baking |
+| The engines on a wall: aim, recoil, damage; a new one going up | `PaintedEngine.cs`, `PaintedEngineSite.cs` |
 | Smoke, dust and fires of all of them together | `PaintedAir.cs` |
 | The ground round the foot, and the lamps' light on it | `PaintedFooting.cs` |
+| A ward's pulse: its clock, the sculpture, the wave, the small crystals, the sound | `WardPulseVfx.cs` in `Sects/Shared/LitharchWards/`; the simulation tells it what happens (`SimSignals.Ward`) and hears nothing back |
+| **The pulse's colours, strengths and times** (`commonPulse` is how calm a common one is, `commonPush` how hard it pushes the curse; `wallLow`, `wallHigh` and `wallHolds` are the wall) | `WardPulseVfx.asset` beside it |
+| How each wave is drawn, and the wall of light (`WardWall`) | `TWBWardLook.hlsl` in `Assets/Shaders/Wards/`; on the ground by `TWBWardPulse.shader`, on water by `TWBWardPulseWater.shader` |
+| Where the wall stands: each column of its mesh looks for the curse's edge as it is drawn at that moment | `TWBWardWall.shader` |
+| The curse's crystal waits for the wall, and is shoved and heaped before it | `CurseField.Push`; `TWBC_FieldAt` and `TWBC_PushAt` in `TWBCurseField.hlsl` (§6.6) |
 | Which land lies where | `PaintedBuildingArt.cs` |
 | **Limits of damage, how long rubble stays, the materials** | `PaintedBuildingArt.asset` |
 | The paint | `Assets/Shaders/PaintedBuildings/` |
 | Models and brushwork | `Assets/GameData/Art/PaintedBuildings/`; how each one falls and goes up in `Resources/PaintedBuildings/`, read when the first of its kind is hit or founded |
-| The build menu's pictures | `PaintedBuildingIcons.cs` (editor), called by `Render Building Icons` |
+| The build menu's pictures | `PaintedBuildingIcons.cs` (editor), called by `Render Building Icons`; `Open` there names the buildings that are taken from the match camera's side, and the node that is put into them |
 
 **There is no texture atlas and no second model for damage.** A mesh knows which stone,
 beam or strip of cloth each of its triangles belongs to and how far it is from a worn
@@ -717,21 +992,30 @@ paint on. So a building that comes apart keeps its paint, and one mesh serves ev
 land, every owner and every state of ruin. The price: the models are files of their
 own kind, not FBX (§13), written by `tools/blender/painted_buildings/`.
 
-What it costs: a building is one mesh and one material, from 8,000 triangles (House)
-to 98,000 (Runai Fortress, level 3), a section of the fence 2,400. With a base in view
+What it costs: a building is one mesh and one material, from 7,000 triangles (Veilstone Mine of
+Age 0; the House 8,000, the Alanthor one 10,000 to 14,000) to 98,000 (Runai Fortress, level 3), a sect's
+building 16,000 to 26,000, a section of
+the fence 2,400, a ward 1,400 to 5,300. With a base in view
 a frame took 5.5 to 9 ms in the Editor (films of real matches, 1280 x 720). After a
 change to a shader the Editor shows buildings in plain cyan for a few seconds while it
 compiles; a build never does.
 
 **A new one:** put its three files into the two folders, give it a row in `States` of
-`PaintedBuildingPass.cs` (its plot, prefab, SO, and where its shots leave from), then
+`PaintedBuildingPass.cs` (its plot, prefab, SO, and where its shots leave from; `#Alanthor` behind the SO
+means the look that culture gives a building without levels, `@hub` that slot of a wall's
+level; an engine gets a row in `Machines`), then
 run the steps of `Waning Border > Art > Painted Buildings` in order: `1` makes the
 prefab, `2` has the SOs use it, `4` draws its icon. `3` goes back to the models of
-before; draw the icons again after it (`Render Building Icons`).
+before; draw the icons again after it (`Render Building Icons`). **Mind its name:** one
+that begins with `age`, `al`, `fe`, `ru` or `site` is taken for a Fortress on the old
+stones (`PaintedBuildingModel.OnRuin`), and its rubble never sinks.
 
 **To check one**, enter Play mode and run `Film: Launch`, then `Film: Run`. It plays the
 shot list of `Temp/painted-film/film.json` in a real match, saves the pictures, and
-always leaves Play mode again; the orders are in the head of `PaintedBuildingFilm.cs`.
+always leaves Play mode again; the orders are in the head of `PaintedBuildingFilm.cs`. Wards,
+Cleanse Pulses, cursed ground, dying soldiers, a match that runs faster or slower than the film, and
+the list of moments at which a ward is heard (for the sound of a video) are in
+`PaintedBuildingFilm.Wards.cs`.
 
 **Editions:** `EditionContent` empties a stripped culture's clips for the length of a
 build, since a Resources folder ships whole.
@@ -792,6 +1076,15 @@ mint (Wild) and each nature region's owner swaps prototypes.
 
 Rocks, stumps and fallen logs are Synty FK. **Dead trees are the one asset
 gap** — FK has none (§12 Q3).
+
+**No sign of a real faith on anything** (developer, 2026-12-26; the rule for
+the interface is in [UI_Skins.md](UI_Skins.md) § 2): no cross, no star of
+David, no crescent with a star, no shrine gate, on a building, a unit or a
+prop. The bought packs are full of them. In Synty's Fantasy Kingdom
+`Prop_Cross_01`, `Gravestone_02` and `Gravestone_03` are crosses
+(`Gravestone_01`, `_04` and `_05` are plain), and every `Torii_Gate` of
+Samurai Empire is a shrine gate. A gate is two posts with a lantern on each
+(`GatePosts` in `AlanthorKitAuthor.cs`).
 
 ## 10. Performance guardrails
 
@@ -1077,7 +1370,7 @@ exception. if something breaks, author a new SO, FBX and .blend."
   `Age0_DarkStone`, `Age0_Slate`. Alanthor: white stucco castle walls with
   arched doors and windows, red Roman columns at every corner, teal tile
   pyramids and gables, stone platforms inside a low stone wall with a stair,
-  red torii gates with hanging lanterns, red masts with player-colour flags
+  two red lantern posts at the stair, red masts with player-colour flags
   — materials `Al_Stucco`, `Al_Stone`, `Al_Tile`, `Al_Red`, `Al_Gold`,
   `Al_PlayerColor_Cloth`. A level grows tiers, wings, towers and props
   INSIDE the same plot, never the plot: every model fills its footprint edge
@@ -1121,7 +1414,7 @@ exception. if something breaks, author a new SO, FBX and .blend."
   red Roman columns at the corners and a teal tile pyramid, on a stone
   platform inside a low stone wall; L2 adds a roofed loft tier, lamps both
   sides of the door and street lamps at the gate; L3 a pagoda top tier and a
-  red torii with hanging lanterns at the stair. Two rules the pieces obey:
+  pair of red lantern posts at the stair. Two rules the pieces obey:
   the roof tile is `Roof_Tile_04` (teal) because the faction-colour pass
   hue-swaps atlas pixels in the 190-260 band, and no node is named "roof"
   because the same pass paints such nodes slate. **Waning Border > Art >
@@ -1151,7 +1444,7 @@ exception. if something breaks, author a new SO, FBX and .blend."
   windows, red Roman columns at the corners and a teal tile pyramid roof, on a
   stone platform inside a low stone wall; L2 adds a roofed loft tier, lamps
   both sides of the door and street lamps at the gate; L3 a pagoda top tier
-  and a red torii with hanging lanterns at the stair. The roof tile is
+  and two red lantern posts at the stair. The roof tile is
   `Roof_Tile_04` (teal): the faction-colour pass hue-swaps atlas pixels in the
   190-260 band, so a bluer tile would turn player-coloured in game.
   **Waning Border > Art > Build House Lineup Scene** (`HouseLineupScene.cs`)
@@ -1267,10 +1560,10 @@ Buildings not yet remade keep the rules above (§4.1, §13) until they are.
    all seven materials in `Assets/GameData/Art/Atlases/`; the repaint (task
    5) should start with the one the Lv0 meshes actually use and the culture
    variants follow with their culture passes.
-2. **Menus.** The main-menu scene is a separate authored Synty skin with its
-   own camera and never runs `DayNightCycle`. Does it adopt the grade
-   (likely yes, for continuity into the match), and if so as its own
-   volume?
+2. **Menus.** Answered 2026-12-26: the menus are the interface's own stage in the
+   Alanthor look, drawn by the canvas alone ([UI_Skins.md](UI_Skins.md) § 4). Their
+   scenes hold a camera, an EventSystem and the screen's script, no lights and no
+   grade.
 3. **Dead-tree asset source** for Blighted regions (Synty FK has none).
 4. **Runai at dusk.** Sandstone and copper under a navy ambient — needs a
    comp before Runai's overlay and buildings are tuned, so its warmth does

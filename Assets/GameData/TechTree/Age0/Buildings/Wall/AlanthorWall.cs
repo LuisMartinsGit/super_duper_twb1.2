@@ -52,7 +52,7 @@ namespace TheWaningBorder.Entities
         /// <summary>A curved segment's cell: pick collider only, no visual.</summary>
         public const int CurveCellPresentationID = 556;
         /// <summary>A cell mounting a ballista (docs/Design/Age_1_Alanthor.md
-        /// § Ballista and Trebuchet emplacements).</summary>
+        /// § Ballista and Cannon emplacements).</summary>
         public const int BallistaEmplacementPresentationID = 557;
         /// <summary>A cell mounting a trebuchet.</summary>
         public const int TrebuchetEmplacementPresentationID = 558;
@@ -81,35 +81,29 @@ namespace TheWaningBorder.Entities
         public const float WallHeight = 2.6f;  // palisade crown top
 
         /// <summary>
-        /// The STONE wall's depth across the wall, in metres — the same at
-        /// every level (docs/Design/Age_1_Alanthor.md § The stone wall), and
-        /// equal to the hub's 2 x 2 cells so the walk lands flush on it.
+        /// The ground a STONE wall keeps clear across itself when it is laid,
+        /// in metres, whatever level it is raised at: how deep the standing
+        /// wall is at each level is WallShape.Depth.
         /// </summary>
         public const float StoneWallDepth = 4f;
 
         /// <summary>
-        /// Height of the stone wall-walk above the ground the wall stands on:
-        /// where a unit on the rampart layer stands, and the top of the
-        /// authored curtain body (the kit's 5 m wall at the shared 0.6 scale).
-        /// Read by the rampart layer's surface height, the deck click and the
-        /// emplacement deck, so the three cannot drift apart.
+        /// Height of the wall-walk above the ground the wall stands on (level
+        /// 3, the only one that carries a walk: WallTiers.IsWalkable). Where a
+        /// unit on the rampart stands, and what a click on the walk is read
+        /// against; the painted pieces' walks are laid at this height
+        /// (tools/blender/painted_buildings/walls/wkit.py, WALK).
         /// </summary>
-        public const float DeckHeight = 3f;
+        public const float DeckHeight = 6f;
 
-        /// <summary>
-        /// Half the walkable wall-walk across a stone curtain: the walkway
-        /// between its two parapets. The rampart stamp (StampWallLayersJob)
-        /// and the wall tower's art (its turrets stand just outside it) both
-        /// read this.
-        /// </summary>
+        /// <summary>Half the wall-walk across a curtain: the paving between
+        /// its two parapets (WallWalkSystem).</summary>
         public const float DeckHalfWidth = 1.6f;
 
         /// <summary>
-        /// Radius of a stone hub's walkable top: its round drum, drawn at
-        /// this radius and FLUSH with the wall-walk at every level, so hub and
-        /// curtain are one corridor (docs/Design/Age_1_Alanthor.md § The
-        /// stone wall, 2026-10-20). The rampart stamp lays the hub's deck as
-        /// this disc, so no deck cell lies off the drum.
+        /// Radius of the walk through a hub, FLUSH with the wall-walk on
+        /// either side of it, so hub and curtain are one corridor
+        /// (docs/Design/Age_1_Alanthor.md § The wall-walk).
         /// </summary>
         public const float HubDeckRadius = 2.3f;
 
@@ -144,20 +138,6 @@ namespace TheWaningBorder.Entities
         /// </summary>
         public static int ModuleCount(float length)
             => math.max(1, (int)math.ceil((length - 2f * HubInset) / InstanceSpacing));
-
-        /// <summary>
-        /// Top of the planked fighting deck a mounted module carries, above
-        /// the module's ground origin: the one number both the engine's
-        /// simulated Y (<see cref="MountEmplacement"/>) and the deck the
-        /// emplacement visual draws (PresentationSpawnSystem.Walls
-        /// CreateProceduralWallEmplacement) read, so the engine can never
-        /// float over or sink into its deck. It is wall GEOMETRY, derived
-        /// from the crown, not a per-entity balance stat — the same footing
-        /// as WallHeight. The deck is the same at every masonry level
-        /// (Stone / Battlemented / Shielded merlons top out at 2.60 / 2.80 /
-        /// 2.90 m, all at or under it), and palisades cannot mount.
-        /// </summary>
-        public const float EmplacementDeckHeight = DeckHeight;
 
         /// <summary>
         /// Hub radius, in metres: 0.7 of a wall section (2026-09-21 — 30 %
@@ -261,6 +241,7 @@ namespace TheWaningBorder.Entities
             // agree on where the hub ends.
             em.SetComponentData(entity, new BuildingSize { Width = (int)HubWidth, Height = (int)HubWidth });
             em.SetComponentData(entity, new Radius { Value = HubRadius });
+            if (!palisade) WallShape.Fit(em, entity, tier);
 
             // Combat type tags
             em.AddComponentData(entity, new ArmorTypeData { Value = ArmorType.StructureHuman });
@@ -712,11 +693,12 @@ namespace TheWaningBorder.Entities
             em.SetComponentData(entity, new LineOfSight { Radius = def.lineOfSight });
             em.AddComponentData(entity, new WallTier { Level = tier });
             if (palisade) em.AddComponent<PalisadeTag>(entity);
-            // No garrison slots (retired 2026-10-02): a stone wall's men stand
-            // on its deck. Footprint: as thick as the wall is deep (a 1 m
-            // fence, a 4 m stone wall), one 3 m module long. The nav grid is
-            // stamped from the same depth (StampWallLayersJob).
+            // No garrison slots (retired 2026-10-02): a level 3 wall's men
+            // stand on its walk. Footprint: as thick as the wall is deep (a
+            // 1 m fence; WallShape.Depth for stone), one 3 m module long. The
+            // nav grid is stamped from the same table (StampWallLayersJob).
             em.SetComponentData(entity, new BuildingSize { Width = (int)DepthOf(palisade), Height = (int)InstanceSpacing });
+            if (!palisade) WallShape.Fit(em, entity, tier);
             em.SetComponentData(entity, new Radius { Value = def.radius > 0f ? def.radius : InstanceSpacing * 0.5f });
             em.SetComponentData(entity, new WallInstanceParent { Segment = parentSegment });
 
@@ -811,7 +793,7 @@ namespace TheWaningBorder.Entities
             var before = new List<WallInstanceRef>();
             var after = new List<WallInstanceRef>();
             var swallowed = new List<Entity>();
-            float swallowR = HubRadius * 0.5f;
+            float swallowR = HubRadius * 0.5f;      // (what is left of the others stands under its skirts)
             for (int i = 0; i < cells.Count; i++)
             {
                 float dx = cells[i].Position.x - hubPos.x, dz = cells[i].Position.z - hubPos.z;
@@ -1298,12 +1280,30 @@ namespace TheWaningBorder.Entities
             return run;
         }
 
+        /// <summary>
+        /// Does this module of a STONE wall lie under a hub's skirts: one of
+        /// those the wall ends with, its middle less than a module from the
+        /// hub's own? It stays curtain — a tower there would stand inside the
+        /// hub (docs/Design/Age_1_Alanthor.md § What a module may become).
+        /// </summary>
+        public static bool BesideHub(EntityManager em, Entity cell)
+        {
+            if (cell == Entity.Null || !em.Exists(cell) || em.HasComponent<PalisadeTag>(cell)
+                || !em.HasComponent<WallInstanceParent>(cell)) return false;
+            var segment = em.GetComponentData<WallInstanceParent>(cell).Segment;
+            if (!em.Exists(segment) || !em.HasComponent<WallConnection>(segment)) return false;
+            var ends = em.GetComponentData<WallConnection>(segment);
+            float2 at = em.GetComponentData<LocalTransform>(cell).Position.xz;
+            const float Reach = InstanceSpacing * InstanceSpacing;
+            return math.distancesq(at, ends.PosA.xz) < Reach || math.distancesq(at, ends.PosB.xz) < Reach;
+        }
+
         /// <summary>A tower needs masonry under it — or a Feraldis Wooden Wall,
         /// the one palisade that carries towers (2026-10-13,
         /// docs/Design/Age_1_Feraldis.md § Walls) — and a clear run around it.</summary>
         public static bool CanConvertToTower(EntityManager em, Entity cell)
         {
-            if (FreeRunAround(em, cell) < FreeRunForTower) return false;
+            if (FreeRunAround(em, cell) < FreeRunForTower || BesideHub(em, cell)) return false;
             if (!IsPalisade(em, cell)) return WallTiers.AllowsTowers(WallTiers.Of(em, cell));
             return em.HasComponent<FactionTag>(cell)
                 && WallTiers.PalisadeAllowsTowers(em, em.GetComponentData<FactionTag>(cell).Value);
@@ -1318,12 +1318,16 @@ namespace TheWaningBorder.Entities
         {
             byte lvl = WallTiers.Of(em, cell);
             bool levelOk = trebuchet ? WallTiers.AllowsTrebuchet(lvl) : WallTiers.AllowsBallista(lvl);
-            return levelOk && !IsPalisade(em, cell) && FreeRunAround(em, cell) >= FreeRunForTower;
+            return levelOk && !IsPalisade(em, cell) && FreeRunAround(em, cell) >= FreeRunForTower && !BesideHub(em, cell);
         }
 
         /// <summary>A gate needs a longer clear run — see FreeRunForGate.</summary>
         public static bool CanConvertToGate(EntityManager em, Entity cell)
             => FreeRunAround(em, cell) >= FreeRunForGate;
+
+        /// <summary>A module that carries an engine is built heavier: its HP
+        /// over a plain module's.</summary>
+        public const float MountedHp = 1.5f;
 
         /// <summary>
         /// Mount an engine on a standing module: the module KEEPS being wall
@@ -1346,9 +1350,9 @@ namespace TheWaningBorder.Entities
             {
                 Engine = Entity.Null,
                 EngineId = engineId,
-                // The engine stands on the deck, not on the ground the
-                // module's origin sits on.
-                MountHeight = EmplacementDeckHeight,
+                // The engine stands on the platform of its tower, not on the
+                // ground the module's origin sits on.
+                MountHeight = WallShape.MountHeight(WallTiers.Of(em, cell)),
             });
 
             // A mounted module is reinforced to carry the engine.
@@ -1356,7 +1360,7 @@ namespace TheWaningBorder.Entities
             {
                 var hp = em.GetComponentData<Health>(cell);
                 float frac = hp.Max > 0 ? math.saturate((float)hp.Value / hp.Max) : 1f;
-                int max = (int)math.round(hp.Max * 1.5f);
+                int max = (int)math.round(hp.Max * MountedHp);
                 em.SetComponentData(cell, new Health
                 { Max = max, Value = math.max(1, (int)math.round(max * frac)) });
             }
@@ -1422,6 +1426,7 @@ namespace TheWaningBorder.Entities
                 Width = (int)DepthOf(IsPalisade(em, focus)),
                 Height = math.max(1, (int)math.round(span)),
             });
+            if (!IsPalisade(em, focus)) WallShape.Fit(em, focus, tier);
             em.SetComponentData(focus, new Radius { Value = span * 0.5f });
             if (gateDef.lineOfSight > 0f)
                 em.SetComponentData(focus, new LineOfSight { Radius = gateDef.lineOfSight });
@@ -1496,6 +1501,10 @@ namespace TheWaningBorder.Entities
                 // pieces that actually take damage are rescaled.
                 if (em.HasComponent<WallSegmentTag>(e)) continue;
 
+                // Every level is a bigger wall than the one before it.
+                WallShape.Fit(em, e, level);
+                if (em.HasComponent<EmplacementCrew>(e)) LiftEngine(em, e, level);
+
                 if (em.HasComponent<Health>(e))
                 {
                     // Each piece rescales off its OWN def.
@@ -1508,6 +1517,7 @@ namespace TheWaningBorder.Entities
                     }
                     else if (em.HasComponent<WallTowerTag>(e)) baseHp = towerDef.hp;
                     else if (em.HasComponent<WallHubTag>(e)) baseHp = hubDef.hp;
+                    else if (em.HasComponent<EmplacementTag>(e)) baseHp = segDef.hp * MountedHp;
                     else baseHp = segDef.hp;
                     int newMax = WallTiers.ScaleHp(baseHp, level);
                     var hp = em.GetComponentData<Health>(e);
@@ -1535,6 +1545,9 @@ namespace TheWaningBorder.Entities
                     em.SetComponentData(needTier[i], new WallTier { Level = level });
             }
             needTier.Dispose();
+            // Its foot is laid wider: the grid is stamped again, and who stood
+            // right beside it steps back.
+            if (promoted > 0) TheWaningBorder.Navigation.WallWalkSystem.MakeRoom();
             for (int i = 0; i < newTowerHubs.Count; i++)
                 if (em.Exists(newTowerHubs[i])) GiveHubTowerAttack(em, newTowerHubs[i]);
 
@@ -1553,6 +1566,19 @@ namespace TheWaningBorder.Entities
                     spawn.ForceRespawnWithTransition(t, flourish: structure);
                 }
             return promoted;
+        }
+
+        /// <summary>The mount's tower has grown: its engine goes up with the
+        /// platform.</summary>
+        static void LiftEngine(EntityManager em, Entity mount, byte level)
+        {
+            var crew = em.GetComponentData<EmplacementCrew>(mount);
+            crew.MountHeight = WallShape.MountHeight(level);
+            em.SetComponentData(mount, crew);
+            if (crew.Engine == Entity.Null || !em.Exists(crew.Engine)) return;
+            var at = em.GetComponentData<LocalTransform>(crew.Engine);
+            at.Position.y = em.GetComponentData<LocalTransform>(mount).Position.y + crew.MountHeight;
+            em.SetComponentData(crew.Engine, at);
         }
 
         /// <summary>
@@ -1661,6 +1687,10 @@ namespace TheWaningBorder.Entities
             int runLo = focusIdx, runHi = focusIdx;
             while (runLo > 0 && IsFreeCell(em, refs[runLo - 1].Instance)) runLo--;
             while (runHi < refs.Length - 1 && IsFreeCell(em, refs[runHi + 1].Instance)) runHi++;
+            // Clear of the hubs' skirts, where the run is long enough for it.
+            if (runHi - runLo >= GateRegionSpan && BesideHub(em, refs[runLo].Instance)) runLo++;
+            if (runHi - runLo >= GateRegionSpan && BesideHub(em, refs[runHi].Instance)) runHi--;
+            focusIdx = math.clamp(focusIdx, runLo, runHi);
 
             int half = GateRegionSpan / 2;
             int lo = math.max(runLo, focusIdx - half);

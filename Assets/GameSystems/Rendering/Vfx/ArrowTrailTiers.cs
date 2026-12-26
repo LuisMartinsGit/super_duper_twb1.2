@@ -400,6 +400,12 @@ namespace TheWaningBorder.Rendering
             return g;
         }
 
+/// <summary>Every tier's trail, made now: the loading screen draws them once (EffectWarmUp).</summary>
+        internal static void WarmUp(System.Collections.Generic.List<Material> into)
+        {
+            for (var tier = ArrowTrailTier.Stone; tier <= ArrowTrailTier.Shard; tier++) into.Add(MaterialFor(tier));
+        }
+
         private static Material MaterialFor(ArrowTrailTier tier)
         {
             int i = (int)tier;

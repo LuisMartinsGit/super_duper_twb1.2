@@ -228,6 +228,10 @@ namespace TheWaningBorder.World.Terrain
             {
                 return deckY;
             }
+            // The walk on a level 3 wall, for whoever is up there.
+            if (TheWaningBorder.Navigation.WallWalks.TryGetHeight(x, z, out float walkY)
+                && walkY - referenceY <= BridgeSurface.MountStepLimit)
+                return walkY;
 
             return ground;
         }
@@ -237,12 +241,13 @@ namespace TheWaningBorder.World.Terrain
         /// rally's: <paramref name="referenceY"/> is how high it runs at this
         /// spot. On a map with overpasses that is the level it runs on; over a
         /// chasm, where there is nothing to lie on, it goes straight across. On
-        /// every other map: the terrain, as always.
+        /// every other map: the terrain, or the wall-walk it runs along.
         /// </summary>
         public static float GetDrawnHeight(float x, float z, float referenceY)
         {
-            if (!BridgeSurface.HasOverpass) return GetHeight(x, z);
+            if (!BridgeSurface.HasOverpass && !TheWaningBorder.Navigation.WallWalks.Any) return GetHeight(x, z);
             float y = GetSurfaceHeight(x, z, referenceY);
+            if (!BridgeSurface.HasOverpass) return y;
             var water = WaterPlane.Instance;
             return water != null && y < water.WalkLine ? Mathf.Max(y, referenceY) : y;
         }

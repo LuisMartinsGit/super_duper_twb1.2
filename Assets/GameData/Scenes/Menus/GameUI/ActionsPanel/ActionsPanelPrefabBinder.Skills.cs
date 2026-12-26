@@ -1,45 +1,36 @@
 // ActionsPanelPrefabBinder.Skills.cs
-// Unit mode: THE SELECTION'S AUTOMATIC SKILLS (2026-11-29). Every skill a
-// selected military unit uses by itself (TheWaningBorder.Abilities.UnitSkills:
-// Charge, Shield Wall, Parry, Reckless Attack, Deploy Stakes, Siege Screens,
-// Ranging Shot, Choreographed Volleys, War Horn, Full Gallop) is a button on
-// the units' panel:
-//   * its icon is the icon of the research that grants it;
-//   * a dark dial sweeps over it while it recharges, with the seconds left on
-//     the strip under it; the cell turns gold while its effect is running;
-//   * a gold frame and an "AUTO" tag mean the unit uses it by itself (the
-//     default). RIGHT-CLICK switches that off or on for every selected unit
-//     that has the skill - the frame goes, the tag reads "OFF" and the icon
-//     dims. A selection that is part on, part off shows a dim frame and
-//     how many are on;
-//   * LEFT-CLICK uses a cast skill now (Volleys, the horns, Ranging Shot),
-//     whether its automatic use is on or not.
+// Tray A while units are selected: what they can do OF THEIR OWN - the skills
+// they use by themselves (TheWaningBorder.Abilities.UnitSkills: Charge, Shield
+// Wall, Parry, Reckless Attack ...) and the abilities they cast (UnitAbilityRows:
+// a hero's, a Litharch's). What every unit can be told is next door in tray B,
+// and looks different (ActionsPanelPrefabBinder.Controls.cs; developer,
+// 2026-12-26: "a clear distinction ... between unit general controls and unit
+// skill and ability buttons").
 //
-// WHERE (developer, 2026-11-29: "the abilities go above the separator line"):
-// in a strip of their own ABOVE the separator, in the empty top of the frame;
-// the formations and the stances keep the grid below it. The strip's first
-// row sits on the line and more stack above it for a mixed selection. With
-// more than one row the SEPARATOR MOVES DOWN a row (developer, same day:
-// "move the separator vertically so that the whole army skills fit"): the
-// formations drop to the grid's middle row, directly above the stances.
+// EVERY KIND OF UNIT STANDS OVER ITS OWN SKILLS. A mixed selection is a row of
+// coins - picture and number - and under each coin that kind's skills. Clicking
+// a coin puts that kind on the card (UnitRosterFocus) and lights its column. One
+// kind alone fills the tray: its skills large, with their names and what they
+// are doing (developer, 2026-11-29: "the icons should stretch to fill").
 //
-// THE BUTTONS FILL THAT AREA (developer, 2026-11-29: "the icons should
-// stretch to fill the entire upper portion of the panel"): the cells are
-// square and as large as the count allows between the separator and the top
-// of the frame - three skills are three large buttons, a whole army's are
-// smaller ones (LayoutSkillArea picks the column count).
+// A SKILL BUTTON SAYS THREE THINGS:
+//   * a dark dial sweeps over it while it recharges, with the seconds on top (a
+//     skill that counts swings counts down the swings);
+//   * it burns gold while its effect is running;
+//   * the small SWITCH under it is its automatic use: lit, the unit uses it by
+//     itself (the default). A click on the switch, or a right-click on the
+//     skill, turns it off or on for every selected unit of that kind; a kind
+//     that is part on, part off shows it half lit, and the click turns the rest
+//     on first. A LEFT-CLICK on the skill uses it now where that is possible
+//     (Volleys, the horns, the sprint, Ranging Shot, abilities), whatever the
+//     switch says.
+// A hero's lesser abilities cast themselves and cannot be switched: their
+// switch is lit and does not answer.
 //
-// THE HIGHLIGHTED UNIT (developer, same day: "when the whole army is
-// selected, the player can still highlight units, the action UI should show
-// the skills of the highlighted unit"): a click on a portrait of the roster
-// (UnitRosterFocus.FocusedName) narrows the strip to that unit type - its
-// skills, its cooldowns, and the switch and the cast go to that type only.
-// Clicking the portrait again gives the whole selection back.
-//
-// A UNIT HAS AT MOST THREE SKILLS, so at most three buttons (developer, same
-// day). Galloping and the Full Gallop sprint are one research and one button:
-// it sprints on a left-click, is gold while the rider gallops or sprints, and
-// its switch turns both off or on.
+// A UNIT HAS AT MOST THREE SKILLS (developer, 2026-11-29). Galloping and the
+// Full Gallop sprint are one research and one button: it sprints on a
+// left-click, is gold while the rider gallops or sprints, and its switch turns
+// both off or on.
 //
 // The switch itself is simulation state (UnitSkillSwitches) and changes only
 // through the SetSkillAutoCast lockstep command; this file reads it.
@@ -53,10 +44,11 @@ using UnityEngine.UI;
 using TheWaningBorder.Abilities;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
+using TheWaningBorder.Core.Commands.Issuing;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Data;
-using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Data;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
@@ -74,35 +66,16 @@ namespace TheWaningBorder.UI.Ingame
 
     public sealed partial class ActionsPanelPrefabBinder
     {
-        /// <summary>A unit never shows more than this many skills.</summary>
+        /// <summary>A unit never shows more than this many automatic skills.</summary>
         private const int MaxSkillsPerUnit = 3;
-        /// <summary>The strip above the separator: up to three rows of the
-        /// grid's five columns (the third fits once the separator is lowered).</summary>
-        private const int SkillStripRows = 3;
-        private const int SkillStripCells = SkillStripRows * Cols;
-        /// <summary>Clear of the frame's top border.</summary>
-        private const float SkillAreaTopInset = 36f;
-        /// <summary>A skill button grows to at most this many times the
-        /// grid's own cell.</summary>
-        private const float SkillCellMaxScale = 1.4f;
+        /// <summary>Kinds of unit the tray has room for; the rest of a wilder mix
+        /// is still selected, only not drawn.</summary>
+        private const int MaxKinds = 8;
+        private const int MaxRowsPerKind = 8;
+        /// <summary>Units of a kind asked for a ready ability before giving up.</summary>
+        private const int CastersAsked = 16;
 
-        /// <summary>What a skill cell adds to a slot: the autocast frame and
-        /// tag, built the first time the slot shows a skill.</summary>
-        private sealed class SkillChrome
-        {
-            public GameObject Frame;
-            public Image[] Edges;
-            public GameObject TagRoot;
-            public Image TagBg;
-            public TMP_Text Tag;
-            public ActionSlotRightClick Relay;
-            /// <summary>0 none, 1 on, 2 mixed. The frame pulses while 1.</summary>
-            public byte Auto;
-        }
-
-        private readonly Dictionary<Slot, SkillChrome> _skillChrome = new Dictionary<Slot, SkillChrome>();
-
-        /// <summary>One skill across the selection.</summary>
+        /// <summary>One button: an automatic skill of a kind, or one of its abilities.</summary>
         private struct SkillRow
         {
             public UnitSkillInfo Info;      // the first holder's
@@ -112,194 +85,121 @@ namespace TheWaningBorder.UI.Ingame
             /// <summary>The button also stands for Galloping (the Full
             /// Gallop research's passive half).</summary>
             public bool WithGalloping;
+            public bool IsAbility;
+            public UnitAbilityRow Ability;
         }
 
+        /// <summary>One kind of unit in the selection.</summary>
+        private sealed class Kind
+        {
+            public string Name;
+            public int Count;
+            public Entity First;
+            public readonly List<Entity> Units = new List<Entity>(16);
+            public readonly List<SkillRow> Rows = new List<SkillRow>(MaxRowsPerKind);
+        }
+
+        private sealed class KindCoin
+        {
+            public SkinButton Face;
+            public Image Icon, Column;
+            public TMP_Text Count;
+            public string Name;
+        }
+
+        private sealed class SkillCell
+        {
+            public RectTransform Root;
+            public SkinButton Face, Switch;
+            public Image Icon, Sweep;
+            public TMP_Text Count, Name, State;
+            public System.Action Use, Flip;
+            public string Tooltip;
+            public float Left, Total;       // seconds still to wait, running down between refreshes
+            public bool Clock, Working;
+        }
+
+        private RectTransform _skillsRoot, _coinsRoot, _cellsRoot;
+        private readonly KindCoin[] _coins = new KindCoin[MaxKinds];
+        private readonly List<SkillCell> _cells = new List<SkillCell>(24);
+        private TMP_Text _noSkills, _passive;
+        private string _passiveTip;
+        private readonly List<Kind> _kinds = new List<Kind>(MaxKinds);
+        private readonly List<Kind> _kindPool = new List<Kind>();
         private readonly List<UnitSkillInfo> _skillScratch = new List<UnitSkillInfo>(12);
-        private readonly List<SkillRow> _skillRows = new List<SkillRow>(UnitSkills.Count);
-        private bool _skillOverflowLogged;
+        private readonly List<UnitAbilityRow> _abilityScratch = new List<UnitAbilityRow>(MaxRowsPerKind);
 
-        // The strip and its cells.
-        /// <summary>Set by the refresh that drew skills; the strip is hidden
-        /// by SetShown when a refresh did not (like the Vault's bars).</summary>
-        private bool _skillsWanted;
-        private RectTransform _skillArea;
-        private GridLayoutGroup _skillLayout;
-        private Slot[] _skillSlots;
-        private readonly Vector3[] _corners = new Vector3[4];
-
-        private static readonly Color AutoGold = new Color(1f, 0.82f, 0.30f, 1f);
-        private static readonly Color AutoMixed = new Color(0.62f, 0.52f, 0.26f, 1f);
-        private static readonly Color AutoMixedTag = new Color(0.93f, 0.86f, 0.62f, 1f);
-        private static readonly Color AutoOffTag = new Color(0.72f, 0.70f, 0.66f, 1f);
-        private static readonly Color ActiveTint = new Color(0.80f, 0.62f, 0.16f, 1f);
-
-        // ── The strip above the separator ────────────────────────────────
-
-        /// <summary>Called from Awake BEFORE any slot is bound: the strip's
-        /// cells are pristine copies of the authored button, like the fourth
-        /// row and the religion panel's.</summary>
-        private void CreateSkillArea(GameObject template, Transform grid)
+        private void BuildSkills()
         {
-            var go = new GameObject("SkillCells", typeof(RectTransform));
-            _skillArea = (RectTransform)go.transform;
-            _skillArea.SetParent(grid.parent, false);
-            _skillArea.anchorMin = _skillArea.anchorMax = new Vector2(0.5f, 0.5f);
-            _skillArea.pivot = Vector2.zero;
-            GameUIKit.IgnoreLayout(go);
+            _skillsRoot = Kit.Fill(_trayA, "Skills");
+            // What the little switches mean, once, at the end of the caption.
+            var legend = Kit.Fill(_skillsRoot, "Legend");
+            Kit.Middle(legend, "Switch", "switch_1", MatchDock.AX + MatchDock.AW - 96f, CaptionY - 0.5f, 0.56f);
+            Kit.Text(legend, "Text", MatchDock.AX + MatchDock.AW - 3f, CaptionY, Loc.T("used by itself"), 13.5f, Ink.Dim, Face.Text, Side.Right, 82f).Shrink();
 
-            _skillLayout = go.AddComponent<GridLayoutGroup>();
-            // Centred in the area above the separator (LayoutSkillArea).
-            _skillLayout.startCorner = GridLayoutGroup.Corner.UpperLeft;
-            _skillLayout.startAxis = GridLayoutGroup.Axis.Horizontal;
-            _skillLayout.childAlignment = TextAnchor.MiddleCenter;
-            _skillLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            _skillLayout.constraintCount = Cols;
-
-            for (int i = 0; i < SkillStripCells; i++)
+            _coinsRoot = Kit.Fill(_skillsRoot, "Coins");
+            for (int i = 0; i < MaxKinds; i++)
             {
-                var clone = Instantiate(template, _skillArea);
-                clone.name = "Skill_" + i;
+                var c = _coins[i] = new KindCoin();
+                c.Column = Kit.Flat(_coinsRoot, "Column" + i, Color.white);
+                c.Column.gameObject.AddComponent<SkinTint>().Set(Ink.Accent, 0.13f);
+                c.Face = Kit.Press(_coinsRoot, "Kind" + i, "coin", 0f, 0f, 0.9f, () => FocusKind(c.Name));
+                c.Icon = Portrait(c.Face.transform, 24f * 0.9f, CoinR * 0.9f);
+                c.Count = CoinCount(c.Face.transform);
+                UITooltip.Bind(c.Face.gameObject, () => "<b>" + Loc.T(c.Name) + "</b>\n"
+                    + Loc.T("Click to read this kind of unit on the left."));
             }
-            go.SetActive(false);
+            // Named for the tutorial, which hides the abilities until they matter.
+            _cellsRoot = Kit.Fill(_skillsRoot, "GameUI_SpellsPanel");
+            _noSkills = Kit.Text(_skillsRoot, "None", MatchDock.AX + MatchDock.AW * 0.5f, MatchDock.AY + MatchDock.AH * 0.5f, "",
+                15f, Ink.Dim, Face.Text, Side.Centre, 260f);
+            _passive = Kit.Text(_skillsRoot, "Passive", MatchDock.AX + MatchDock.AW * 0.5f, MatchDock.AY + 15f, "",
+                14f, Ink.Dim, Face.Text, Side.Centre, 272f).Shrink();
+            _passive.raycastTarget = true;
+            UITooltip.Bind(_passive.gameObject, () => _passiveTip);
         }
 
-        private void BindSkillSlots()
+        private static void FocusKind(string name)
+            => UnitRosterFocus.FocusedName = UnitRosterFocus.FocusedName == name ? null : name;
+
+        // ── what the selection has ──
+
+        /// <summary>The kinds of owned units in the selection, each with its skills
+        /// and abilities, in the order they were selected.</summary>
+        private void CollectKinds(EntityManager em, List<Entity> sel)
         {
-            if (_skillArea == null) return;
-            _skillSlots = new Slot[_skillArea.childCount];
-            for (int i = 0; i < _skillSlots.Length; i++)
-            {
-                _skillSlots[i] = BindSlot(_skillArea.GetChild(i));
-                ClearSlot(_skillSlots[i]);
-            }
-        }
-
-        /// <summary>No skills to show (not the unit mode, or a selection with
-        /// none): the strip goes.</summary>
-        private void HideSkillArea()
-        {
-            if (_skillArea != null && _skillArea.gameObject.activeSelf)
-                _skillArea.gameObject.SetActive(false);
-        }
-
-        /// <summary>The strip is the whole area between the separator and
-        /// the top of the frame, as wide as the grid; its <paramref name="n"/>
-        /// cells are square and as large as fit, in whichever column count
-        /// gives the largest.</summary>
-        private void LayoutSkillArea(int n)
-        {
-            if (_skillArea == null || _gridRect == null || _gridLayout == null) return;
-            var parent = _skillArea.parent as RectTransform;
-            if (parent == null) return;
-
-            _skillLayout.spacing = _spacingAuthored;
-
-            _gridRect.GetWorldCorners(_corners);   // 0 bottom-left, 1 top-left, 2 top-right
-            Vector3 gridTopLeft = parent.InverseTransformPoint(_corners[1]);
-            Vector3 gridTopRight = parent.InverseTransformPoint(_corners[2]);
-            float left = gridTopLeft.x + _gridLayout.padding.left;
-            float bottom = gridTopLeft.y;
-            if (_separatorRect != null && _separatorRect.gameObject.activeInHierarchy)
-            {
-                _separatorRect.GetWorldCorners(_corners);
-                bottom = parent.InverseTransformPoint(_corners[1]).y;
-            }
-            bottom += _spacingAuthored.y * 0.5f;
-
-            float width = Mathf.Max(gridTopRight.x - left,
-                Cols * _cellAuthored.x + (Cols - 1) * _spacingAuthored.x);
-            float height = Mathf.Max(parent.rect.yMax - SkillAreaTopInset - bottom, _cellAuthored.y);
-
-            // The column count that gives the largest square cell.
-            n = Mathf.Clamp(n, 1, SkillStripCells);
-            float best = 0f; int bestCols = n;
-            for (int c = 1; c <= n; c++)
-            {
-                int r = (n + c - 1) / c;
-                float cell = Mathf.Min((width - (c - 1) * _spacingAuthored.x) / c,
-                                       (height - (r - 1) * _spacingAuthored.y) / r);
-                if (cell > best + 0.01f) { best = cell; bestCols = c; }
-            }
-            // ... but never more than a little larger than a formation button
-            // (developer, 2026-11-29: "now they are too large, but that's the
-            // correct idea").
-            best = Mathf.Min(best, _cellAuthored.x * SkillCellMaxScale);
-            var cellSize = new Vector2(best, best);
-            if (_skillLayout.cellSize != cellSize) _skillLayout.cellSize = cellSize;
-            if (_skillLayout.constraintCount != bestCols) _skillLayout.constraintCount = bestCols;
-
-            var size = new Vector2(width, height);
-            if (_skillArea.sizeDelta != size) _skillArea.sizeDelta = size;
-            var pos = new Vector3(left, bottom, 0f);
-            if (_skillArea.localPosition != pos) _skillArea.localPosition = pos;
-        }
-
-        /// <summary>
-        /// More than one row of skills (a mixed army): the separator comes
-        /// down one row so they all fit above it. The formations then take
-        /// the grid's middle row, which is free unless the Shardroot's bearer
-        /// is selected (its Enshrine / Drop live there) - with the bearer the
-        /// separator stays where it is authored.
-        /// </summary>
-        private bool SkillsNeedLoweredSeparator(EntityManager em, List<Entity> sel)
-        {
-            if (_skillRows.Count <= Cols) return false;
+            foreach (var k in _kinds) { k.Units.Clear(); k.Rows.Clear(); _kindPool.Add(k); }
+            _kinds.Clear();
             var local = GameSettings.LocalPlayerFaction;
             for (int i = 0; sel != null && i < sel.Count; i++)
             {
                 var e = sel[i];
-                if (!em.Exists(e) || !em.HasComponent<FactionTag>(e)
+                if (!em.Exists(e) || !em.HasComponent<UnitTag>(e) || em.HasComponent<BuildingTag>(e)
+                    || !em.HasComponent<Health>(e) || !em.HasComponent<FactionTag>(e)
                     || em.GetComponentData<FactionTag>(e).Value != local) continue;
-                if (TheWaningBorder.Entities.ShardrootEnshrine.IsBearer(em, e)) return false;
+                string name = EntityInfoExtractor.GetSelectionDisplayName(e, em);
+                Kind kind = null;
+                foreach (var k in _kinds) if (k.Name == name) { kind = k; break; }
+                if (kind == null)
+                {
+                    int last = _kindPool.Count - 1;
+                    kind = last >= 0 ? _kindPool[last] : new Kind();
+                    if (last >= 0) _kindPool.RemoveAt(last);
+                    kind.Name = name;
+                    kind.Count = 0;
+                    kind.First = e;
+                    _kinds.Add(kind);
+                }
+                kind.Count++;
+                kind.Units.Add(e);
             }
-            return true;
+            foreach (var k in _kinds) CollectSkills(em, k);
         }
 
-        private void SetSeparatorLowered(bool lowered)
+        private void CollectSkills(EntityManager em, Kind kind)
         {
-            if (_separatorRect == null) return;
-            var pos = new Vector2(_separatorPosAuthored.x,
-                _separatorPosAuthored.y - (lowered ? _rowPitch : 0f));
-            if (_separatorRect.anchoredPosition != pos) _separatorRect.anchoredPosition = pos;
-        }
-
-        // ── What the selection has ───────────────────────────────────────
-
-        private readonly List<Entity> _skillSel = new List<Entity>(64);
-
-        /// <summary>
-        /// The units the strip speaks for: the whole selection, or - when the
-        /// player highlighted a unit type on the roster - the selected units
-        /// of that type only. (The roster's automatic tint, hero or majority,
-        /// is not a highlight: only a click narrows the strip.)
-        /// </summary>
-        private List<Entity> SkillSelection(EntityManager em, List<Entity> sel)
-        {
-            string focus = UnitRosterFocus.FocusedName;
-            if (focus == null || sel == null) return sel;
-            _skillSel.Clear();
-            for (int i = 0; i < sel.Count; i++)
+            foreach (var e in kind.Units)
             {
-                var e = sel[i];
-                if (!em.Exists(e) || !em.HasComponent<UnitTag>(e) || !em.HasComponent<Health>(e)) continue;
-                if (EntityInfoExtractor.GetSelectionDisplayName(e, em) == focus) _skillSel.Add(e);
-            }
-            // The highlighted type left the selection: the whole of it again.
-            return _skillSel.Count > 0 ? _skillSel : sel;
-        }
-
-        /// <summary>The skills of the owned units in the selection (or of its
-        /// highlighted type), one row per skill, into <see cref="_skillRows"/>.</summary>
-        private void CollectSkills(EntityManager em, List<Entity> sel)
-        {
-            _skillRows.Clear();
-            sel = SkillSelection(em, sel);
-            var local = GameSettings.LocalPlayerFaction;
-            for (int i = 0; sel != null && i < sel.Count; i++)
-            {
-                var e = sel[i];
-                if (!em.Exists(e) || !em.HasComponent<FactionTag>(e)
-                    || em.GetComponentData<FactionTag>(e).Value != local) continue;
                 _skillScratch.Clear();
                 UnitSkills.Collect(em, e, _skillScratch);
 
@@ -325,9 +225,9 @@ namespace TheWaningBorder.UI.Ingame
                 {
                     var info = _skillScratch[k];
                     int at = -1;
-                    for (int r = 0; r < _skillRows.Count; r++)
-                        if (_skillRows[r].Info.Id == info.Id) { at = r; break; }
-                    var row = at >= 0 ? _skillRows[at]
+                    for (int r = 0; r < kind.Rows.Count; r++)
+                        if (kind.Rows[r].Info.Id == info.Id) { at = r; break; }
+                    var row = at >= 0 ? kind.Rows[at]
                         : new SkillRow { Info = info, Caster = Entity.Null, CasterSlot = -1 };
                     row.Holders++;
                     if (info.On) row.On++;
@@ -338,122 +238,340 @@ namespace TheWaningBorder.UI.Ingame
                         row.Caster = e;
                         row.CasterSlot = info.CardSlot;
                     }
-                    if (at >= 0) _skillRows[at] = row; else _skillRows.Add(row);
+                    if (at >= 0) kind.Rows[at] = row; else kind.Rows.Add(row);
                 }
             }
-
             // In id order: a unit's skills keep their places whatever else
             // is selected with it.
-            _skillRows.Sort((a, b) => ((int)a.Info.Id).CompareTo((int)b.Info.Id));
-        }
+            kind.Rows.Sort((a, b) => ((int)a.Info.Id).CompareTo((int)b.Info.Id));
 
-        /// <summary>Draw the collected skills into the strip above the
-        /// separator.</summary>
-        private void RenderSkills(EntityManager em)
-        {
-            if (_skillSlots == null || _skillRows.Count == 0) return;
-            _skillsWanted = true;
-            if (!_skillArea.gameObject.activeSelf) _skillArea.gameObject.SetActive(true);
-
-            int n = Mathf.Min(_skillRows.Count, _skillSlots.Length);
-            LayoutSkillArea(n);
-            if (_skillRows.Count > _skillSlots.Length && !_skillOverflowLogged)
+            // The abilities, below the skills. One button for the whole kind: it
+            // casts with a unit that is ready, if any is.
+            if (!UnitAbilityRows.Has(em, kind.First)) { AddShardrootRows(em, kind); return; }
+            int first = kind.Rows.Count;
+            for (int i = 0; i < kind.Units.Count && i < CastersAsked; i++)
             {
-                _skillOverflowLogged = true;
-                TWBLog.Log($"[GameUI] ActionsPanel: the selection has {_skillRows.Count} skills, " +
-                    $"the strip holds {_skillSlots.Length} - the last ones are not drawn.");
+                _abilityScratch.Clear();
+                UnitAbilityRows.Collect(em, kind.Units[i], _abilityScratch);
+                foreach (var a in _abilityScratch)
+                {
+                    int at = -1;
+                    for (int r = first; r < kind.Rows.Count; r++)
+                        if (kind.Rows[r].Ability.Slot == a.Slot && kind.Rows[r].Ability.Serve == a.Serve) { at = r; break; }
+                    if (at < 0)
+                    {
+                        if (kind.Rows.Count < MaxRowsPerKind) kind.Rows.Add(new SkillRow { IsAbility = true, Ability = a });
+                    }
+                    else if (!kind.Rows[at].Ability.Ready && a.Ready)
+                        kind.Rows[at] = new SkillRow { IsAbility = true, Ability = a };
+                }
             }
-            for (int i = 0; i < n; i++) FillSkillCell(_skillSlots[i], _skillRows[i], em);
-            for (int i = n; i < _skillSlots.Length; i++) ClearSlot(_skillSlots[i]);
+            AddShardrootRows(em, kind);
         }
 
-        private void FillSkillCell(Slot slot, SkillRow row, EntityManager em)
+        // ── drawing them ──
+
+        /// <summary>Both trays for a selection of units. False: nothing of ours in it.</summary>
+        private bool RenderUnits(EntityManager em)
+        {
+            var sel = TheWaningBorder.Input.SelectionSystem.CurrentSelection;
+            CollectKinds(em, sel);
+            if (_kinds.Count == 0) return false;
+
+            // A Feraldis great unit has its runes: they use the grid (Runes.cs).
+            if (RenderUnitGrid(em, sel))
+            {
+                SetMode(TrayMode.Palette);
+                Kit.SetActive(_side, false);
+                Say(_captionA, Loc.T("Runes"));
+            }
+            else
+            {
+                Kit.SetActive(_side, true);
+                SetMode(TrayMode.Skills);
+                PaintSkills(em);
+            }
+            RenderControls(em, sel);
+            ShowB(TrayContent.Controls);
+            Show(true, true);
+            return true;
+        }
+
+        private void PaintSkills(EntityManager em)
+        {
+            int used = 0;
+            bool army = _kinds.Count > 1;
+            if (army) used = PaintArmy(em);
+            else used = PaintOne(em, _kinds[0]);
+            for (int i = used; i < _cells.Count; i++) Kit.SetActive(_cells[i].Root, false);
+            if (!army) foreach (var c in _coins) { Kit.SetActive(c.Face, false); Kit.SetActive(c.Column, false); }
+            Say(_noSkills, used == 0 && !army ? Loc.T("No skills of its own") : "");
+        }
+
+        /// <summary>A column for every kind: its coin, and its skills under it.</summary>
+        private int PaintArmy(EntityManager em)
+        {
+            Say(_passive, "");
+            int n = Mathf.Min(_kinds.Count, MaxKinds), rows = 1;
+            for (int i = 0; i < n; i++) rows = Mathf.Max(rows, _kinds[i].Rows.Count);
+            float pitch = Mathf.Min(52f, (MatchDock.AW - 12f) / n);
+            float step = Mathf.Min(51f, (MatchDock.AH - 54f) / rows);
+            float k = Mathf.Min(1f, Mathf.Min((pitch - 5f) / 47f, step / 51f));
+            float x0 = MatchDock.AX + (MatchDock.AW - pitch * n) * 0.5f + pitch * 0.5f;
+            float top = MatchDock.AY + MatchDock.AH;
+            string lit = UnitRosterFocus.ResolveFocusName(UnitRosterFocus.BuildGroups(em));
+
+            int used = 0;
+            for (int i = 0; i < MaxKinds; i++)
+            {
+                var c = _coins[i];
+                bool on = i < n;
+                Kit.SetActive(c.Face, on);
+                Kit.SetActive(c.Column, on && _kinds[i].Name == lit);
+                if (!on) continue;
+                var kind = _kinds[i];
+                float x = x0 + pitch * i;
+                c.Name = kind.Name;
+                c.Face.Rect.anchoredPosition = new Vector2(x, top - 25f) * Kit.U;
+                c.Face.Chosen = kind.Name == lit;
+                Kit.Place(c.Column.rectTransform, x - pitch * 0.5f + 1f, MatchDock.AY + 4f, pitch - 2f, MatchDock.AH - 8f);
+                CoinPicture(em, c.Icon, kind, 0.9f);
+                Say(c.Count, kind.Count > 1 ? kind.Count.ToString() : "");
+                for (int r = 0; r < kind.Rows.Count; r++)
+                    PaintSkill(Cell(used++), kind, kind.Rows[r], x, top - 68f - (step - 51f * k) * 0f - r * step, 0.6f * k, false);
+            }
+            return used;
+        }
+
+        /// <summary>One kind of unit has the tray to itself.</summary>
+        private int PaintOne(EntityManager em, Kind kind)
+        {
+            Say(_passive, UnitAbilityRows.Passives(em, kind.First, out _passiveTip) ?? "");
+            int n = kind.Rows.Count;
+            if (n == 0) return 0;
+            int cols = n <= 6 ? 3 : 4, lines = (n + cols - 1) / cols;
+            float k = lines == 1 ? 0.94f : cols == 3 ? 0.70f : 0.62f;
+            float pitch = MatchDock.AW / Mathf.Max(3, Mathf.Min(n, cols));
+            for (int i = 0; i < n; i++)
+            {
+                int inLine = Mathf.Min(cols, n - i / cols * cols);
+                float x0 = MatchDock.AX + (MatchDock.AW - pitch * inLine) * 0.5f + pitch * 0.5f;
+                float y = lines == 1 ? MatchDock.AY + 131f : MatchDock.AY + MatchDock.AH - 36f - i / cols * 94f;
+                PaintSkill(Cell(i), kind, kind.Rows[i], x0 + pitch * (i % cols), y, k, true, lines == 1);
+            }
+            return n;
+        }
+
+        private void CoinPicture(EntityManager em, Image icon, Kind kind, float k)
+        {
+            Sprite face = Portraits.Unit(em, kind.First), sign = null;
+            if (face == null && _symbols != null && !_symbols.TryGetValue(kind.Name, out sign)) _symbols.TryGetValue("Unit", out sign);
+            Portraits.Seat(icon, face, sign, true, CoinR * k, 2f * CoinR * k);
+        }
+
+        // ── one skill ──
+
+        private const float SkillField = 72f;            // the drawn field of a skill piece, in points
+
+        private SkillCell Cell(int i)
+        {
+            while (_cells.Count <= i) _cells.Add(MakeSkillCell(_cells.Count));
+            return _cells[i];
+        }
+
+        private SkillCell MakeSkillCell(int i)
+        {
+            var c = new SkillCell { Root = Kit.Rect(_cellsRoot, "Skill" + i) };
+            Kit.PlaceMiddle(c.Root, 0f, 0f, 0f, 0f);
+            c.Face = Kit.Press(c.Root, "Field", "skill", 0f, 0f, 1f, () => c.Use?.Invoke());
+            c.Face.Bind("skill", 0, 0, 1, 2);
+            c.Face.Rect.anchorMin = c.Face.Rect.anchorMax = new Vector2(0.5f, 0.5f);
+            float half = c.Face.Rect.sizeDelta.x / Kit.U * 0.5f;
+            c.Icon = Kit.Icon(c.Face.transform, "ICON", null, half, half, 42f);
+            c.Sweep = Kit.Piece(c.Face.transform, "Sweep", "box");
+            c.Sweep.color = Kit.Seen(SweepShade);
+            Kit.PlaceMiddle(c.Sweep.rectTransform, half, half, SkillField - 7f, SkillField - 7f);
+            c.Sweep.type = Image.Type.Filled;
+            c.Sweep.fillMethod = Image.FillMethod.Radial360;
+            c.Sweep.fillOrigin = (int)Image.Origin360.Top;
+            c.Sweep.fillClockwise = false;
+            c.Sweep.fillAmount = 0f;
+            c.Count = Kit.Text(c.Face.transform, "Count", half, half, "", 33f, Ink.Free, Face.Bold, Side.Centre, 60f);
+            c.Count.color = Color.white;
+            c.Count.Halo();
+            c.Switch = Kit.Press(c.Root, "Switch", "switch", 0f, 0f, 1f, () => c.Flip?.Invoke());
+            c.Switch.Bind("switch", 0, 0, 1, 1);
+            c.Switch.Rect.anchorMin = c.Switch.Rect.anchorMax = new Vector2(0.5f, 0.5f);
+            // A finger's breadth round the switch, not only its few points of height.
+            c.Switch.GetComponent<Image>().raycastPadding = new Vector4(0f, -4f, 0f, 0f);
+            c.Name = Kit.Text(c.Root, "Name", 0f, 0f, "", 15.5f, Ink.Text, Face.Bold, Side.Centre, 94f).Shrink(0.66f);
+            // A long name takes two lines before it takes a smaller hand.
+            c.Name.textWrappingMode = TextWrappingModes.Normal;
+            c.Name.lineSpacing = -14f;
+            c.State = Kit.Text(c.Root, "State", 0f, 0f, "", 13.5f, Ink.Dim, Face.Text, Side.Centre, 92f).Shrink();
+            foreach (var t in new[] { c.Name, c.State })
+                t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            c.Face.gameObject.AddComponent<ActionSlotRightClick>().OnRight = () => c.Flip?.Invoke();
+            UITooltip.Bind(c.Face.gameObject, () => c.Tooltip);
+            UITooltip.Bind(c.Switch.gameObject, () => c.Tooltip);
+            return c;
+        }
+
+        private void PaintSkill(SkillCell c, Kind kind, SkillRow row, float x, float y, float k, bool named, bool state = false)
+        {
+            Kit.SetActive(c.Root, true);
+            c.Root.anchoredPosition = new Vector2(x, y) * Kit.U;
+            var scale = new Vector3(k, k, 1f);
+            c.Face.Scale = scale;
+            float drop = (SkillField * 0.5f + 11f) * k;
+            c.Switch.Scale = scale * 0.98f;
+            c.Switch.Rect.anchoredPosition = new Vector2(0f, -drop) * Kit.U;
+            Kit.SetActive(c.Name, named);
+            Kit.SetActive(c.State, named && state);
+            if (named)
+            {
+                c.Name.rectTransform.anchoredPosition = new Vector2(0f, -drop - (state ? 23f : 16f)) * Kit.U;
+                c.Name.rectTransform.sizeDelta = new Vector2(94f, state ? 31f : 27f) * Kit.U;
+                c.State.rectTransform.anchoredPosition = new Vector2(0f, -drop - 46f) * Kit.U;
+            }
+            if (row.IsAbility) PaintAbility(c, row.Ability);
+            else PaintAutomatic(c, kind, row);
+        }
+
+        private void PaintAutomatic(SkillCell c, Kind kind, SkillRow row)
         {
             var info = row.Info;
             bool allOn = row.On == row.Holders, noneOn = row.On == 0;
             string name = Loc.T(info.Name);
-
-            var b = new ActionButton
-            {
-                Id = "Skill_" + info.Id,
-                Label = name,
-                Tooltip = SkillTooltip(info, row, name),
-                Enabled = true,
-                CanAfford = true,
-                Icon = ActionIcons.Tech(SkillIconKey(info)),
-            };
+            c.Tooltip = SkillTooltip(info, row, name);
+            SetSkillIcon(c, SkillIconKey(info), noneOn && info.Phase != UnitSkillPhase.Active);
 
             UnitSkillId id = info.Id;
-            System.Action click;
-            if (info.Manual)
+            Entity caster = row.Caster;
+            int casterSlot = row.CasterSlot;
+            c.Use = !info.Manual ? null : (System.Action)(() =>
             {
-                Entity caster = row.Caster;
-                int casterSlot = row.CasterSlot;
-                click = () =>
+                var em = EM(out bool ok);
+                if (!ok) return;
+                if (id == UnitSkillId.RangingShot)
                 {
-                    if (id == UnitSkillId.RangingShot)
-                    {
-                        if (!CommandRouter.IssueRangingShot(em, OwnFaction(em)))
-                            PlayerNotificationSystem.NotifyError(Loc.T("Ranging Shot is not ready"));
-                    }
-                    else if (caster == Entity.Null || !em.Exists(caster)
-                             || !CommandRouter.IssueUnitAbilitySlot(em, caster, casterSlot))
-                        PlayerNotificationSystem.NotifyError(string.Format(Loc.T("{0} is not ready"), name));
-                    _timer = RefreshInterval;
-                };
-            }
-            else click = () => { };   // triggers by itself; the cell is not greyed
+                    if (!CommandRouter.IssueRangingShot(em, OwnFaction(em)))
+                        PlayerNotificationSystem.NotifyError(Loc.T("Ranging Shot is not ready"));
+                }
+                else if (caster == Entity.Null || !em.Exists(caster)
+                         || !CommandRouter.IssueUnitAbilitySlot(em, caster, casterSlot))
+                    PlayerNotificationSystem.NotifyError(string.Format(Loc.T("{0} is not ready"), name));
+                _timer = RefreshInterval;
+            });
 
-            FillSlot(slot, b, Category.Military, null, click, em);
-
-            // Cooldown dial + the seconds under it; gold while it runs.
-            if (info.Phase == UnitSkillPhase.Active)
+            // Part on, part off: a click turns the rest on first.
+            bool turnOn = !allOn, withGalloping = row.WithGalloping;
+            string kindName = kind.Name;
+            c.Flip = () =>
             {
-                foreach (var img in slot.TintBg) img.color = ActiveTint;
-                if (info.Remaining > 0f)
-                    SetBadge(slot, Mathf.CeilToInt(info.Remaining) + "s", AutoGold);
-            }
-            // (A swing count that no longer runs - the skill is off - is not shown.)
-            else if (info.Phase == UnitSkillPhase.Recharging && info.Total > 0f
-                     && !(noneOn && info.CountsSwings))
-            {
-                if (slot.CooldownFill != null)
-                    slot.CooldownFill.fillAmount = Mathf.Clamp01(info.Remaining / info.Total);
-                SetBadge(slot, info.CountsSwings
-                        ? Mathf.RoundToInt(info.Total - info.Remaining) + "/" + Mathf.RoundToInt(info.Total)
-                        : Mathf.CeilToInt(info.Remaining) + "s",
-                    GameUIKit.TextMain);
-            }
-
-            // The autocast mark and the right-click that flips it.
-            var chrome = SkillChromeOf(slot);
-            chrome.Auto = (byte)(allOn ? 1 : noneOn ? 0 : 2);
-            chrome.Frame.SetActive(!noneOn);
-            var edge = allOn ? AutoGold : AutoMixed;
-            foreach (var img in chrome.Edges) img.color = edge;
-            chrome.TagRoot.SetActive(true);
-            chrome.Tag.text = allOn ? Loc.T("AUTO")
-                : noneOn ? Loc.T("OFF")
-                : row.On + "/" + row.Holders;
-            chrome.Tag.color = allOn ? AutoGold : noneOn ? AutoOffTag : AutoMixedTag;
-            if (noneOn && slot.Icon != null && slot.Icon.enabled)
-                slot.Icon.color = new Color(0.62f, 0.62f, 0.62f, 0.70f);
-
-            // Part on, part off: a right-click turns the rest on first.
-            bool turnOn = !allOn;
-            bool withGalloping = row.WithGalloping;
-            chrome.Relay.OnRight = () =>
-            {
-                var sel = SkillSelection(em, TheWaningBorder.Input.SelectionSystem.CurrentSelection);
+                var em = EM(out bool ok);
+                if (!ok) return;
+                var units = UnitsOfKind(em, kindName);
                 var faction = GameSettings.LocalPlayerFaction;
-                TheWaningBorder.Core.Commands.Issuing.SelectionOrders.IssueSkillAutoCastToOwnedUnits(
-                    em, sel, id, turnOn, faction);
+                SelectionOrders.IssueSkillAutoCastToOwnedUnits(em, units, id, turnOn, faction);
                 // One button, both halves of the Full Gallop research.
                 if (withGalloping)
-                    TheWaningBorder.Core.Commands.Issuing.SelectionOrders.IssueSkillAutoCastToOwnedUnits(
-                        em, sel, UnitSkillId.Galloping, turnOn, faction);
-                _timer = RefreshInterval;   // repaint the mark now
+                    SelectionOrders.IssueSkillAutoCastToOwnedUnits(em, units, UnitSkillId.Galloping, turnOn, faction);
+                _timer = RefreshInterval;   // repaint the switch now
             };
+            Kit.SetActive(c.Switch, true);
+            c.Switch.Usable = true;
+            c.Switch.Chosen = !noneOn;
+            c.Switch.GetComponent<Image>().color = allOn || noneOn ? Color.white : Kit.Seen(new Color(1f, 1f, 1f, 0.55f));
+
+            // The dial and the seconds over it; gold while it runs. A swing count
+            // that no longer runs - the skill is off - is not shown.
+            bool active = info.Phase == UnitSkillPhase.Active;
+            bool recharging = info.Phase == UnitSkillPhase.Recharging && info.Total > 0f && !(noneOn && info.CountsSwings);
+            Clock(c, active, recharging, info.Remaining, info.Total, info.CountsSwings);
+            Say(c.Name, name);
+            Say(c.State, active ? Loc.T("at work")
+                : recharging ? info.CountsSwings
+                    ? string.Format(Loc.T("{0} more blows"), Mathf.RoundToInt(info.Remaining))
+                    : string.Format(Loc.T("{0} seconds"), Mathf.CeilToInt(info.Remaining))
+                : info.Manual ? Loc.T("click to use") : noneOn ? Loc.T("switched off") : Loc.T("ready"));
+        }
+
+        private void PaintAbility(SkillCell c, UnitAbilityRow a)
+        {
+            c.Tooltip = a.Tooltip;
+            SetSkillIcon(c, a.Icon, false);
+            c.Use = a.Ready ? () => { UnitAbilityRows.Cast(a); _timer = RefreshInterval; } : (System.Action)null;
+            c.Flip = null;
+            // It casts itself, and that is not the player's to change.
+            Kit.SetActive(c.Switch, a.ByItself);
+            c.Switch.Usable = false;
+            c.Switch.GetComponent<Image>().color = Kit.Seen(new Color(1f, 1f, 1f, 0.6f));
+            bool channel = a.Channel >= 0f;
+            Clock(c, channel, !channel && a.Left > 0f, a.Left, a.Total, false);
+            if (channel) { c.Sweep.fillAmount = 1f - a.Channel; c.Clock = false; }
+            Say(c.Name, a.Name);
+            Say(c.State, channel ? Loc.T("casting") : a.Left > 0f ? string.Format(Loc.T("{0} seconds"), Mathf.CeilToInt(a.Left))
+                : a.ByItself ? Loc.T("ready") : Loc.T("click to use"));
+        }
+
+        private void SetSkillIcon(SkillCell c, string key, bool dim)
+        {
+            Sprite s = UISkins.Icon(key);
+            if (s == null)
+            {
+                var tex = ActionIcons.Tech(key);
+                if (tex != null) s = PlainSprite(new ActionButton { Icon = tex });
+            }
+            if (c.Icon.sprite != s) c.Icon.sprite = s;
+            c.Icon.enabled = s != null;
+            c.Icon.color = dim ? Kit.Seen(new Color(0.8f, 0.8f, 0.8f, 0.55f)) : Color.white;
+        }
+
+        private static void Clock(SkillCell c, bool working, bool recharging, float left, float total, bool counts)
+        {
+            c.Working = working;
+            c.Face.Chosen = working;
+            c.Left = left;
+            c.Total = total;
+            c.Clock = !counts && left > 0f;
+            c.Sweep.fillAmount = recharging && total > 0f ? Mathf.Clamp01(left / total) : 0f;
+            Say(c.Count, recharging ? (counts ? Mathf.RoundToInt(left) : Mathf.CeilToInt(left)).ToString()
+                : working && left > 0f ? Mathf.CeilToInt(left).ToString() : "");
+            if (c.Count.text.Length > 0) c.Icon.color = Kit.Seen(new Color(1f, 1f, 1f, 0.28f));       // the figure is what is read now
+        }
+
+        /// <summary>Every frame: the dials run on between two refreshes, and what is
+        /// at work breathes.</summary>
+        private void UpdateSkillClocks()
+        {
+            if (_mode != TrayMode.Skills) return;
+            float breath = 0.90f + 0.10f * Mathf.Sin(Time.unscaledTime * 4.2f);
+            for (int i = 0; i < _cells.Count; i++)
+            {
+                var c = _cells[i];
+                if (!c.Root.gameObject.activeSelf) continue;
+                c.Face.GetComponent<Image>().color = c.Working ? new Color(breath, breath, breath, 1f) : Color.white;
+                if (!c.Clock) continue;
+                c.Left = Mathf.Max(0f, c.Left - Time.deltaTime);
+                if (!c.Working && c.Total > 0f) c.Sweep.fillAmount = c.Left / c.Total;
+            }
+        }
+
+        private readonly List<Entity> _kindUnits = new List<Entity>(64);
+
+        /// <summary>The selected units of one kind, as the selection stands now.</summary>
+        private List<Entity> UnitsOfKind(EntityManager em, string name)
+        {
+            _kindUnits.Clear();
+            var sel = TheWaningBorder.Input.SelectionSystem.CurrentSelection;
+            for (int i = 0; sel != null && i < sel.Count; i++)
+            {
+                var e = sel[i];
+                if (!em.Exists(e) || !em.HasComponent<UnitTag>(e) || !em.HasComponent<Health>(e)) continue;
+                if (EntityInfoExtractor.GetSelectionDisplayName(e, em) == name) _kindUnits.Add(e);
+            }
+            return _kindUnits;
         }
 
         /// <summary>The picture of a skill: its research's icon. The cavalry's
@@ -464,7 +582,7 @@ namespace TheWaningBorder.UI.Ingame
         private static string SkillTooltip(in UnitSkillInfo info, in SkillRow row, string name)
         {
             var sb = new System.Text.StringBuilder(256);
-            sb.Append("<b>").Append(name).Append("</b>  <color=#8FA8C0>")
+            sb.Append("<b>").Append(name).Append("</b>  ").Append(SkinText.Tag(Ink.Dim))
               .Append(Loc.T("automatic skill")).Append("</color>");
 
             var tech = TechCatalog.GetTechnology(info.TechId);
@@ -475,7 +593,7 @@ namespace TheWaningBorder.UI.Ingame
             switch (info.Phase)
             {
                 case UnitSkillPhase.Active:
-                    sb.Append("<color=#E8C96A>").Append(Loc.T("In effect.")).Append("</color>");
+                    sb.Append(SkinText.Tag(Ink.Accent)).Append(Loc.T("In effect.")).Append("</color>");
                     break;
                 case UnitSkillPhase.Recharging:
                     sb.Append("<color=#C08040>").Append(info.CountsSwings
@@ -490,10 +608,10 @@ namespace TheWaningBorder.UI.Ingame
 
             sb.Append('\n');
             if (row.On == row.Holders)
-                sb.Append("<color=#FFD24D>").Append(Loc.T("Automatic use: ON")).Append("</color>  ")
+                sb.Append(SkinText.Tag(Ink.Accent)).Append(Loc.T("Automatic use: ON")).Append("</color>  ")
                   .Append(Loc.T("Right-click to turn it off."));
             else if (row.On == 0)
-                sb.Append("<color=#B8B2A8>").Append(Loc.T("Automatic use: OFF")).Append("</color>  ")
+                sb.Append(SkinText.Tag(Ink.Dim)).Append(Loc.T("Automatic use: OFF")).Append("</color>  ")
                   .Append(Loc.T("Right-click to turn it on."));
             else
                 sb.Append("<color=#9E8542>")
@@ -501,86 +619,6 @@ namespace TheWaningBorder.UI.Ingame
                   .Append("</color>  ").Append(Loc.T("Right-click to turn it on for all."));
             if (info.Manual) sb.Append('\n').Append(Loc.T("Left-click to use it now."));
             return sb.ToString();
-        }
-
-        // ── The autocast frame and tag ────────────────────────────────────
-
-        private SkillChrome SkillChromeOf(Slot slot)
-        {
-            if (_skillChrome.TryGetValue(slot, out var c)) return c;
-            c = new SkillChrome();
-            var root = slot.Root.transform;
-
-            var frame = GameUIKit.Rect(root, "autoFrame");
-            GameUIKit.Stretch(frame);
-            frame.offsetMin = new Vector2(3f, 3f);
-            frame.offsetMax = new Vector2(-3f, -3f);
-            const float T = 0.055f;   // edge thickness, as a share of the cell
-            c.Edges = new[]
-            {
-                Edge(frame, "top",    new Vector2(0f, 1f - T), new Vector2(1f, 1f)),
-                Edge(frame, "bottom", new Vector2(0f, 0f),     new Vector2(1f, T)),
-                Edge(frame, "left",   new Vector2(0f, T),      new Vector2(T, 1f - T)),
-                Edge(frame, "right",  new Vector2(1f - T, T),  new Vector2(1f, 1f - T)),
-            };
-            c.Frame = frame.gameObject;
-
-            // The tag: a dark strip across the top of the cell with the state.
-            c.TagBg = GameUIKit.Image(root, "autoTag", new Color(0f, 0f, 0f, 0.70f));
-            var tr = c.TagBg.rectTransform;
-            tr.anchorMin = new Vector2(0.10f, 0.745f);
-            tr.anchorMax = new Vector2(0.90f, 0.975f);
-            tr.offsetMin = tr.offsetMax = Vector2.zero;
-            c.Tag = GameUIKit.Text(tr, "text", "", 14f, AutoGold, TextAlignmentOptions.Center, wrap: false);
-            c.Tag.enableAutoSizing = true;
-            c.Tag.fontSizeMin = 6f;
-            c.Tag.fontSizeMax = 20f;
-            c.Tag.fontStyle = FontStyles.Bold;
-            c.Tag.raycastTarget = false;
-            GameUIKit.Stretch(c.Tag.rectTransform);
-            c.TagRoot = c.TagBg.gameObject;
-
-            var host = slot.Button != null ? slot.Button.gameObject : slot.Root;
-            c.Relay = host.GetComponent<ActionSlotRightClick>();
-            if (c.Relay == null) c.Relay = host.AddComponent<ActionSlotRightClick>();
-
-            _skillChrome[slot] = c;
-            return c;
-        }
-
-        private static Image Edge(RectTransform frame, string name, Vector2 min, Vector2 max)
-        {
-            var img = GameUIKit.Image(frame, name, AutoGold);
-            img.rectTransform.anchorMin = min;
-            img.rectTransform.anchorMax = max;
-            img.rectTransform.offsetMin = img.rectTransform.offsetMax = Vector2.zero;
-            return img;
-        }
-
-        /// <summary>A slot that stops showing a skill loses the frame, the tag
-        /// and the right-click (FillSlot, BlankSlot and ClearSlot call this).</summary>
-        private void ResetSkillChrome(Slot slot)
-        {
-            if (!_skillChrome.TryGetValue(slot, out var c)) return;
-            c.Auto = 0;
-            c.Relay.OnRight = null;
-            if (c.Frame.activeSelf) c.Frame.SetActive(false);
-            if (c.TagRoot.activeSelf) c.TagRoot.SetActive(false);
-        }
-
-        /// <summary>Every frame: the gold frame of a skill on automatic
-        /// breathes, so it reads as "this one runs by itself".</summary>
-        private void PulseSkillFrames()
-        {
-            if (_skillChrome.Count == 0) return;
-            float a = 0.76f + 0.24f * Mathf.Sin(Time.unscaledTime * 4.2f);
-            foreach (var kv in _skillChrome)
-            {
-                var c = kv.Value;
-                if (c.Auto != 1 || !c.Frame.activeInHierarchy) continue;
-                var col = AutoGold; col.a = a;
-                foreach (var img in c.Edges) img.color = col;
-            }
         }
     }
 }

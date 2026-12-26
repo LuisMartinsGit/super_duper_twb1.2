@@ -1,5 +1,16 @@
 # Tutorial cards and story: proposal (2026-11-07)
 
+> **The cards are retired (2026-12-26).** They were pictures: they could not follow the four
+> looks of the interface, a rebound key or a rule that changed (they still taught Trading
+> Outposts, chapels, ranks and the religion tree), and the sign for Sanctums was a pentacle.
+> The pause menu's **Field Guide** took their place: pages the game draws itself, in the look
+> of the match, with the player's own keys, and with the tech tree and the sects read from the
+> game ([UI_Skins.md](UI_Skins.md) § 5, code in `Presentation/UI/Ingame/FieldGuide/`). A step
+> of the old coach names pages of the guide by the numbers the cards had.
+> `tools/tutorial_cards/` drew them and is retired with them; `docs/Tutorial/Cards/` keeps
+> pictures of the old set. What follows is history, except the story (§4) and its decisions
+> (§5).
+
 > **Superseded for the tutorial itself** by [Tutorial_Missions.md](Tutorial_Missions.md) (same
 > day): the tutorial is now scripted missions, and the cards are held back for review. §1-§3
 > describe the old coach (`TutorialDirector`), which is no longer launched.

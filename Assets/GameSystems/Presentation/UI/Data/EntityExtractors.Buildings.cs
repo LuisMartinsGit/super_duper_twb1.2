@@ -163,7 +163,7 @@ namespace TheWaningBorder.UI.Data
             Cost available = GetFactionResourcesAsCost(em, faction);
 
             // A mounted module whose engine was destroyed sells a new one
-            // (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet
+            // (docs/Design/Age_1_Alanthor.md § Ballista and Cannon
             // emplacements). First in the list: it is the reason the player
             // clicked an empty emplacement.
             AddReplaceEquipmentAction(actions, em, entity, faction, available);
@@ -184,7 +184,7 @@ namespace TheWaningBorder.UI.Data
             // module may become): a fitting needs a clear run of untouched
             // modules around it, and a tower needs masonry to stand on.
             int freeRun = AlanthorWall.FreeRunAround(em, entity);
-            bool roomForFitting = freeRun >= AlanthorWall.FreeRunForTower;
+            bool roomForFitting = freeRun >= AlanthorWall.FreeRunForTower && !AlanthorWall.BesideHub(em, entity);
             bool roomForGate = freeRun >= AlanthorWall.FreeRunForGate;
             byte tier = WallTiers.Of(em, entity);
             bool palisade = AlanthorWall.IsPalisade(em, entity);
@@ -193,7 +193,7 @@ namespace TheWaningBorder.UI.Data
             // still branch), and to nothing else — except the Feraldis Wooden
             // Wall, which also takes a wall TOWER (timberTower below). On the stone wall the level
             // decides the fittings: towers from Stone, a Ballista from
-            // Battlemented, a Trebuchet from Shielded
+            // Battlemented, a Cannon from Shielded
             // (docs/Design/Age_1_Alanthor.md § The stone wall).
             bool masonry = !palisade && WallTiers.AllowsTowers(tier);
 
@@ -264,7 +264,7 @@ namespace TheWaningBorder.UI.Data
 
             // Emplacement cells — mount a war engine on this module's crown.
             // The platform and the engine standing on it stay two entities
-            // (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet
+            // (docs/Design/Age_1_Alanthor.md § Ballista and Cannon
             // emplacements); the module itself is still wall.
             if (masonry && roomForFitting && WallTiers.AllowsBallista(tier))
                 AddEmplacementAction(actions, em, faction, available,
@@ -274,8 +274,8 @@ namespace TheWaningBorder.UI.Data
             if (masonry && roomForFitting && WallTiers.AllowsTrebuchet(tier))
                 AddEmplacementAction(actions, em, faction, available,
                     "WallToTrebuchet", "Alanthor_TrebuchetEmplacement",
-                    Loc.T("Mount Trebuchet"),
-                    Loc.T("A counterweight engine on the wall: long range, splash, slow. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."), tier);
+                    Loc.T("Mount Cannon"),
+                    Loc.T("A cannon on the wall: very long range, splash, slow. If the engine is destroyed the platform stays, and a new one can be bought with Replace Equipment."), tier);
 
             // NO PLACEHOLDER CELLS (2026-09-24). The panel used to fill the
             // gap with disabled "No room" / "No tower" cards explaining the
@@ -386,7 +386,7 @@ namespace TheWaningBorder.UI.Data
                 Cost = cost,
                 Enabled = true,
                 CanAfford = FactionEconomy.CanAfford(em, faction, cost),
-                Icon = null,
+                Icon = ActionIcons.Unit(engineId, 0),
             });
         }
 
@@ -433,7 +433,7 @@ namespace TheWaningBorder.UI.Data
             // The Farm and the Market (Unification decision 55).
             "Alanthor_Farm", "Alanthor_Market",
             // NO emplacement platforms (2026-09-25): emplacements are
-            // WALL-MOUNT ONLY — Mount Ballista / Mount Trebuchet on a masonry
+            // WALL-MOUNT ONLY — Mount Ballista / Mount Cannon on a masonry
             // curtain module's panel. The free-standing platforms are
             // guarded out by the static-ctor asserts below.
             // Feraldis culture buildings (2026-10-12, docs/Design/Age_1_Feraldis.md):
@@ -499,7 +499,7 @@ namespace TheWaningBorder.UI.Data
                 "Emplacements are wall-mount only (Mount Ballista on a masonry curtain module). Do not add Alanthor_BallistaEmplacement to BuildableBuildings.");
             UnityEngine.Debug.Assert(
                 !BuildableBuildings.Contains("Alanthor_TrebuchetEmplacement"),
-                "Emplacements are wall-mount only (Mount Trebuchet on a masonry curtain module). Do not add Alanthor_TrebuchetEmplacement to BuildableBuildings.");
+                "Emplacements are wall-mount only (Mount Cannon on a masonry curtain module). Do not add Alanthor_TrebuchetEmplacement to BuildableBuildings.");
         }
 
         // Cached queries — CreateEntityQuery per frame leaks into the world's query registry.

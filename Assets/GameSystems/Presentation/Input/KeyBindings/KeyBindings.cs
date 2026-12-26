@@ -15,7 +15,7 @@ namespace TheWaningBorder.Input
     {
         AttackMove, Patrol, Stop, HoldPosition, AggressiveStance, DefensiveStance,
         CycleFormation, CycleIdleWorkers, PlanningMode, PlanningExecute,
-        ReligionMenu, ReligionTree, PanUp, PanDown, PanLeft, PanRight, FollowCamera,
+        ReligionMenu, PanUp, PanDown, PanLeft, PanRight, FollowCamera,
         SelectNearestLitharch, SelectAllMilitary, AiBudgetWindow,
     }
 
@@ -50,7 +50,6 @@ namespace TheWaningBorder.Input
             new Entry { Action = KeyAction.PlanningMode, Label = "Planning mode", Default = c => c.planningMode },
             new Entry { Action = KeyAction.PlanningExecute, Label = "Execute plan", Default = c => c.planningExecute },
             new Entry { Action = KeyAction.ReligionMenu, Label = "Religion menu", Default = c => c.religionMenu },
-            new Entry { Action = KeyAction.ReligionTree, Label = "Religion tree", Default = c => c.religionTree },
             new Entry { Action = KeyAction.PanUp, Label = "Pan camera up", Default = c => c.panUp },
             new Entry { Action = KeyAction.PanDown, Label = "Pan camera down", Default = c => c.panDown },
             new Entry { Action = KeyAction.PanLeft, Label = "Pan camera left", Default = c => c.panLeft },
@@ -72,8 +71,21 @@ namespace TheWaningBorder.Input
             return _keys[(int)action];
         }
 
-        public static bool Down(KeyAction action) => UnityEngine.Input.GetKeyDown(Get(action));
-        public static bool Held(KeyAction action) => UnityEngine.Input.GetKey(Get(action));
+        public static bool Down(KeyAction action) => UnityEngine.Input.GetKeyDown(Get(action)) && !Typing;
+        public static bool Held(KeyAction action) => UnityEngine.Input.GetKey(Get(action)) && !Typing;
+
+        /// <summary>A text field has the keyboard (a save's name, a search): what is
+        /// typed there is text and never an order.</summary>
+        public static bool Typing
+        {
+            get
+            {
+                var es = UnityEngine.EventSystems.EventSystem.current;
+                var sel = es != null ? es.currentSelectedGameObject : null;
+                return sel != null && (sel.GetComponent<TMPro.TMP_InputField>() != null
+                                       || sel.GetComponent<UnityEngine.UI.InputField>() != null);
+            }
+        }
 
         private static void Rebuild()
         {

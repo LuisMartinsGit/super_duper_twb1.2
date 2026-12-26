@@ -4,6 +4,7 @@
 
 using UnityEngine;
 using UnityEngine.EventSystems;
+using TheWaningBorder.UI.Skin;
 using UnityEngine.UI;
 
 namespace TheWaningBorder.UI.Ingame
@@ -19,11 +20,13 @@ namespace TheWaningBorder.UI.Ingame
 
         public static MusterScrubBar Create(RectTransform parent)
         {
-            var bg = GameUIKit.Image(parent, "scrubber", GameUIKit.BarBg, raycast: true);
-            var bar = bg.gameObject.AddComponent<MusterScrubBar>();
-            bar._rt = bg.rectTransform;
+            var root = GameUIKit.Rect(parent, "scrubber");
+            Kit.Groove(root);
+            var bar = root.gameObject.AddComponent<MusterScrubBar>();
+            bar._rt = root;
 
-            var fill = GameUIKit.Image(bg.rectTransform, "fill", GameUIKit.BarGold * new Color(1f, 1f, 1f, 0.55f));
+            var fill = Kit.Shape(root, "fill", "fill", Ink.Accent, 0f, 0f, 1f, 1f, 0.7f);
+            fill.type = UnityEngine.UI.Image.Type.Sliced;
             bar._fill = fill.rectTransform;
             bar._fill.anchorMin = new Vector2(0f, 0f);
             bar._fill.anchorMax = new Vector2(0f, 1f);
@@ -31,12 +34,12 @@ namespace TheWaningBorder.UI.Ingame
             bar._fill.offsetMin = Vector2.zero;
             bar._fill.offsetMax = Vector2.zero;
 
-            var handle = GameUIKit.Image(bg.rectTransform, "handle", GameUIKit.Gold);
+            var handle = Kit.Piece(root, "handle", "knob");
             bar._handle = handle.rectTransform;
             bar._handle.anchorMin = new Vector2(0f, 0f);
             bar._handle.anchorMax = new Vector2(0f, 1f);
             bar._handle.pivot = new Vector2(0.5f, 0.5f);
-            bar._handle.sizeDelta = new Vector2(10f, 18f);
+            bar._handle.sizeDelta = new Vector2(48f, 20f);
             return bar;
         }
 

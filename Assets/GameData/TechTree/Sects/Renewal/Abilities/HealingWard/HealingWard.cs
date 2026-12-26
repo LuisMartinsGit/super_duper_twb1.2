@@ -164,6 +164,7 @@ namespace TheWaningBorder.Entities
                 Value = TheWaningBorder.Core.DisplayNames.ForBuildingFixed(Id)
             });
 
+            TheWaningBorder.Core.SimSignals.Ward(e, TheWaningBorder.Core.SimWardEvent.Raised);
             return e;
         }
     }

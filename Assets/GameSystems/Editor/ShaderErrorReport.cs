@@ -185,37 +185,13 @@ namespace TheWaningBorder.EditorTools
                       $"{TheWaningBorder.Border.CurseGroundSystem.Version}, camera {cam} -> {path}");
         }
 
-        /// <summary>Play mode: is the drawn curse the curse that hurts? Counts the
-        /// field's cells on unwalkable ground (must be 0) and, on walkable
-        /// ground, every cell drawn on the wrong side of the edge at its middle
-        /// (cursed but drawn clean must be 0; clean but drawn cursed may only be
-        /// holes of one or two cells, Art_Direction.md § 6.6).</summary>
+        /// <summary>Play mode: is the drawn curse the ground that hurts?
+        /// (CurseLookProbe.DrawnAgainstTrue; Art_Direction.md § 6.6)</summary>
         [MenuItem("Waning Border/Debug/Report Curse Cells vs Drawn Edge")]
-        public static void ReportCurseOnUnwalkable()
+        public static void ReportCurseEdge()
         {
-            var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
-            if (!EditorApplication.isPlaying || grid == null || !grid.IsMaskReady
-                || !TheWaningBorder.Border.CurseGroundSystem.Ready)
-            { Debug.LogWarning("[CurseWalk] needs a running match with the curse field"); return; }
-            var o = TheWaningBorder.Border.CurseGroundSystem.Origin;
-            float cs = TheWaningBorder.Border.CurseGroundSystem.CellSize;
-            int w = TheWaningBorder.Border.CurseGroundSystem.Width, h = TheWaningBorder.Border.CurseGroundSystem.Height;
-            int cursed = 0, cursedBlocked = 0, drawnClean = 0, drawnCursed = 0;
-            for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                float wx = o.x + (x + 0.5f) * cs, wz = o.y + (y + 0.5f) * cs;
-                bool blocked = grid.GetCell(grid.WorldToCell(new Unity.Mathematics.float3(wx, 0f, wz)))
-                               == TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked;
-                bool isCursed = TheWaningBorder.Border.CurseGroundSystem.CursedCell(x, y);
-                if (isCursed) { cursed++; if (blocked) cursedBlocked++; }
-                if (blocked) continue;
-                bool drawn = TheWaningBorder.Rendering.CurseField.DrawnDistance(wx, wz) > 0f;
-                if (isCursed && !drawn) drawnClean++;
-                if (!isCursed && drawn) drawnCursed++;
-            }
-            Debug.Log($"[CurseWalk] field: {cursed} cursed cells, {cursedBlocked} on unwalkable ground; " +
-                      $"look: {drawnClean} cursed cells drawn clean, {drawnCursed} clean cells drawn cursed.");
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[CurseEdge] needs a running match with the curse field"); return; }
+            Debug.Log("[CurseEdge] " + CurseLookProbe.DrawnAgainstTrue());
         }
 
         /// <summary>Play mode, a map running: write the minimap's terrain image

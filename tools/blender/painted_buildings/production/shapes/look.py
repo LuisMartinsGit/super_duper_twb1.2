@@ -1,0 +1,28 @@
+"""How each material is painted (Alanthor builds in dressed stone, plaster, lacquer and metal: there is no raw timber here on purpose): the numbers of the finished Fortress (docs/Design/Art_Direction.md 6.8), one row of nine by four for every piece."""
+import math, numpy as np
+# bed: the old stones, with hardly a streak and a soft brush: a tall one looks like a plank otherwise
+# brush slice, tile, way, edge width, light, dark, joint, ledge, foot, streaks, bend, light on tops, sheen, brush strength, picture strength, stuff class
+F = lambda sl, tile, way, e, l, d, j, ld, ft, st, top, sheen, pk, pic=0., cls=0, wet=.26: dict(sl=sl, tile=tile, way=way, e=e, l=l, d=d, j=j, ld=ld, ft=ft, st=st, top=top, sheen=sheen, pk=pk, pic=pic, cls=cls, wet=wet)
+FAM = dict(stone=F(0, 3.4, 0, .070, .85, .72, .60, 1., 1., .42, .12, 0, 1.5, cls=1, wet=1.), bed=F(0, 3.4, 0, .060, .66, .72, .60, 1., 1., .14, .12, 0, 1.3, cls=1, wet=1.), gilt=F(7, 1.6, 0, .030, .80, .60, .35, .30, .5, .20, .12, .30, 1.4), iron=F(7, 1.6, 0, .026, .75, .60, .35, .35, .5, .18, .12, .45, 1.2), lacquer=F(3, 2.2, 1, .034, .70, .62, .40, .35, .8, .22, .12, 0, 1.5), slate=F(9, 2.2, 0, .040, .75, .66, .45, .95, .8, .10, .12, 0, 1.3),
+    plaster=F(8, 4.0, 0, .050, .70, .55, .35, .80, 1., .34, .12, 0, 1.5, cls=2, wet=1.), paint=F(8, 1.8, 0, .034, .60, .66, .30, .30, .5, .22, .12, 0, 1.9, wet=.5), cloth=F(6, 1.5, 0, .040, .40, .70, .20, .196, .35, 0, .12, 0, 2.6, .85, wet=.5), straw=F(5, 2.4, 0, .045, .55, .78, .20, .30, .5, 0, .12, 0, 1.25, cls=3, wet=1.), hide=F(10, 1.8, 0, .028, .55, .60, .20, .25, .4, 0, .12, 0, 1.3, wet=.8), rope=F(5, .8, 1, 0, 0, 0, 0, 0, .2, 0, .10, 0, 1.0, wet=.6), water=F(7, 1.6, 0, 0, 0, 0, 0, .3, .2, 0, .05, .85, .8, wet=0.), small=F(8, 2.0, 0, .022, .50, .50, .20, .20, .4, 0, .12, 0, 1.0, wet=1.), dark=F(8, 3.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, wet=0.))
+# material: family, colour (linear), picture, wind
+MAT = dict(mega=("stone", (.2088, .1664, .1270)), old=("bed", (.2260, .2090, .1880)), wstone=("stone", (.3977, .3608, .3134)), ashlar=("stone", (.3080, .2720, .2280)), stone2=("stone", (.3712, .3392, .2967)), fstone=("stone", (.0831, .0678, .0547)), dstone=("stone", (.1493, .1200, .0967)),
+    gold=("gilt", (.3382, .1952, .0925)), brass=("gilt", (.1463, .0879, .0435)), copper=("gilt", (.1822, .0718, .0445)), dkiron=("iron", (.0699, .0699, .0840)), steel=("iron", (.0930, .0968, .1101)), bright=("iron", (.2300, .2350, .2450)), red=("lacquer", (.2504, .0335, .0290)), redd=("lacquer", (.1745, .0253, .0227)), tile=("slate", (.0986, .1083, .1326)), tilep=("slate", (.0630, .0711, .0799)),
+    black=("lacquer", (.0480, .0420, .0480)), cream=("plaster", (.4428, .3974, .3263)), hide=("hide", (.2370, .1460, .0900)), dhide=("hide", (.0950, .0560, .0380)), rope=("rope", (.2340, .1740, .1050)), white=("small", (.4600, .4400, .4000)), sand=("small", (.4000, .2750, .1500)), water=("water", (.0400, .1050, .1500)), hay=("straw", (.2900, .2050, .1080)),
+    player=("paint", (.606,)*3), pcloth=("cloth", (.574,)*3, 0, .0), pflag=("cloth", (.574,)*3, 0, .028), psaddle=("cloth", (.574,)*3, -1, .0), dark=("dark", (.0254, .0223, .0263)))
+MAT.update(horse1=("hide", (.1450, .0720, .0400)), horse2=("hide", (.0620, .0480, .0430)), horse3=("hide", (.3300, .3050, .2700)), mane=("rope", (.0420, .0330, .0310)))
+OWN = ("player", "pcloth", "pflag", "psaddle"); GLOW = dict(aether=((.0068, .0194, .0307), (.130, .660, 1.450, 0.)), aetherl=((.0068, .0198, .0311), (.040, .235, .600, 0.)), aetherm=((.0070, .0200, .0310), (.075, .400, .950, 0.)), aetherc=((.0090, .0253, .0373), (.260, .920, 2.000, -1.)), warm=((.0071, .0206, .0334), (.808, .357, .085, 0.)), warmh=((.0073, .0216, .0330), (.888, .393, .094, 0.)), forge=((.0300, .0140, .0080), (1.700, .520, .090, 0.)))
+YARD = ("yard",); PIC0 = {-1: -1}
+frac = lambda x: x - math.floor(x)
+def row(i, m, P):
+    """P: all corners of the piece."""
+    lo, hi = P.min(0), P.max(0); num = frac(math.sin(lo[0]*12.9898 + lo[1]*78.233 + lo[2]*37.719 + i*.137)*43758.5453); T = np.zeros((9, 4)); z0, h = lo[2], max(hi[2]-lo[2], .02); mid = float(np.sort(hi-lo)[1]); small, calm = max(.45, min(1., mid/.16)), min(1., max(.34, mid/.42)); T[3] = num, 0, z0, h; T[4] = .8, 0, 0, .12; T[8] = 0, 1, 1, 0; T[7] = -1, 0, 0, 0
+    if m in GLOW: col, em = GLOW[m]; f = FAM["stone"]; T[0] = *col, 0; T[1] = f["e"]*small, f["l"]*calm, f["d"]*calm, f["j"]*calm; T[2] = 1, 1, .42, 3.4; T[4] = .8, 2, 0, .12; T[5] = 0, 0, 0, 1.5; T[6] = em; T[8, 3] = 4; return T
+    if m in YARD: f = FAM["small"]; T[0] = .283, .191, .109, f["sl"]; T[1] = f["e"], f["l"], f["d"], f["j"]; T[2] = f["ld"], f["ft"], f["st"], f["tile"]; T[4] = .8, 1, 0, .12; T[5] = 0, 0, 0, 1; T[7] = -1, 0, 0, 1; T[8, 3] = 1; return T
+    q = MAT[m]; f = FAM[q[0]]; own = m in OWN; col = np.array(q[1]); cloth = q[0] == "cloth"
+    if own: tone = 1 + (num-.5)*(.16 if cloth else .44)*(.45 + .55*calm); col = col*tone
+    else: tone = .93 + .14*num if cloth else .78 + .44*num; w = frac(num*7.31); col = col*tone*(np.array([.93, .98, 1.08])*(1-w) + np.array([1.09, 1.01, .91])*w); tone = 1.
+    ax = np.zeros(3)
+    if f["way"] == 1: c = P - P.mean(0); ax = np.linalg.eigh(c.T @ c)[1][:, 2]
+    T[0] = *col, f["sl"]; T[1] = f["e"]*small, f["l"]*calm, f["d"]*calm, f["j"]*calm; T[2] = f["ld"], f["ft"], f["st"], f["tile"]; T[3, 1] = f["sheen"]; T[4] = .8, 0, f["way"], f["top"]; T[5] = *ax, f["pk"]; T[7] = (q[2] if len(q) > 2 else -1), 0, (q[3] if len(q) > 3 else 0), f["wet"]
+    T[8] = (f["pic"] if len(q) > 2 and q[2] >= 0 else 0), tone, 1, (0 if q[0] == "dark" else 1) + (2 if cloth or q[0] in ("hide",) else 0) + 16*own + 32*f["cls"] + 128*own; return T

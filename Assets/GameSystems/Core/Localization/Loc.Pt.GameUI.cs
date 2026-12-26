@@ -29,7 +29,7 @@ namespace TheWaningBorder.Core.Localization
             t["Research"] = "Investigação";
 
             // ── Unit skills (ActionsPanelPrefabBinder.Skills.cs) ───────────
-            t["automatic skill"] = "habilidade automática";
+            t["automatic skill"] = "perícia automática";
             t["AUTO"] = "AUTO";
             t["OFF"] = "DESL.";
             t["In effect - {0}s."] = "Em efeito - {0}s.";

@@ -40,6 +40,7 @@ namespace TheWaningBorder.Rendering
         private int _terrainVersion = int.MinValue;
         private bool _unseen = true;                        // nobody has looked at it lately: it is as it is, not becoming so
         private float _nextLook;
+        private float _raising, _raised;                    // it goes up by itself: in so many seconds, for so many already
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Begin() => _all.Clear();
@@ -95,15 +96,31 @@ namespace TheWaningBorder.Rendering
         /// <summary>The work on it is this far, 0..1.</summary>
         public void Work(float progress)
         {
-            if (_shown == null || (progress >= 1f && !_shown.IsSite)) return;
+            if (_shown == null || _raising > 0f || (progress >= 1f && !_shown.IsSite)) return;
             _shown.Build(progress, _unseen && _shown.IsSite);
         }
 
         /// <summary>The work is done.</summary>
-        public void Done() => _shown?.Finish();
+        public void Done() { if (_raising <= 0f) _shown?.Finish(); }
 
-        /// <summary>The leaves of a gate are so far open, 0..1 (WallGateDoors).</summary>
+        /// <summary>It was put there finished, and nobody works on it: a Litharch's ward (WardPulseVfx). It goes up by itself in so many
+        /// seconds; to the simulation it stands already.</summary>
+        public void Raise(float seconds)
+        {
+            if (_shown == null || _raising > 0f || _shown.Rises) return;
+            _raising = Mathf.Max(0.1f, seconds);
+            _raised = 0f;
+            _shown.Build(0f, true);
+        }
+
+        /// <summary>It goes up, or the last of it still lands.</summary>
+        public bool Rises => _shown != null && _shown.Rises;
+
+        /// <summary>The leaves of a gate are so far open, 0..1 (WallGateDoors). What opens on a ward's crystal is moved in the same way.</summary>
         public void Doors(float open) => _shown?.Doors(open);
+
+        /// <summary>Light goes through its crystals (PaintedBuildingBody.Beat).</summary>
+        public void Beat(Vector4 beat) => _shown?.Beat(beat);
 
         /// <summary>Somebody else has shown it going up so far: the wall it was put into (PaintedWallRun). It goes on from there.</summary>
         public void Adopt(PaintedBuildingBody shown, MeshRenderer itsBody, MeshRenderer itsFlames)
@@ -125,7 +142,7 @@ namespace TheWaningBorder.Rendering
         {
             if (_shown == null || (!_bound && !Bind()) || !_real) return;
             if (!_world.IsCreated || !_em.Exists(_entity)) return;
-            if (LastSeenBuildings.IsFrozen(_entity)) { _unseen = true; return; }
+            if (LastSeenBuildings.IsFrozen(_entity)) { _unseen = true; _raised = _raising; return; }
 
             if (transform.position != _stoodAt || transform.rotation != _stoodTurned || _terrainVersion != TerrainUtility.TerrainVersion)
             {
@@ -136,14 +153,18 @@ namespace TheWaningBorder.Rendering
             }
             if (_em.HasComponent<BuildingCollapseState>(_entity))
             {
-                // A view a level-up has just replaced goes with its wave; the new one falls.
-                var views = EntityViewManager.Instance;
-                if (views != null && views.TryGetView(_entity, out var current) && current != null && !transform.IsChildOf(current.transform)) return;
+                if (Replaced()) return;                     // the new one falls
                 PaintedRemains.Of(_shown, transform);
                 _shown = null;
                 return;
             }
             Look();
+            if (_raising > 0f)
+            {
+                _raised += Time.deltaTime;
+                if (_raised < _raising) _shown.Build(_raised / _raising, false);
+                else { _raising = 0f; _shown.Finish(); }
+            }
             _shown.Tick(Time.deltaTime, true);
             _unseen = false;
         }
@@ -162,11 +183,21 @@ namespace TheWaningBorder.Rendering
             return true;
         }
 
-        /// <summary>How badly it is hurt. Health moves in hits, so this looks a few times a second.</summary>
+        /// <summary>A level-up has just put another view in its place: it stays as it is, and goes with the wave.</summary>
+        private bool Replaced()
+        {
+            var views = EntityViewManager.Instance;
+            return views != null && views.TryGetView(_entity, out var current) && current != null && !transform.IsChildOf(current.transform);
+        }
+
+        /// <summary>How badly it is hurt, and which walls end at it. Health moves in hits, so this looks a few times a second.</summary>
         private void Look()
         {
-            if (_shown.Rises || (Time.time < _nextLook && !_unseen) || !_em.HasComponent<Health>(_entity)) return;
+            if (Time.time < _nextLook && !_unseen) return;
             _nextLook = Time.time + LookEvery;
+            if (Replaced()) return;
+            if (_em.HasComponent<WallHubTag>(_entity)) _shown.Gaps(PaintedWallGaps.OfHub(_em, _entity, transform));
+            if (_shown.IsSite || !_em.HasComponent<Health>(_entity)) return;
             var health = _em.GetComponentData<Health>(_entity);
             if (health.Max > 0) _shown.Hurt((float)health.Value / health.Max, _unseen);
         }

@@ -80,6 +80,15 @@ namespace TheWaningBorder.Rendering
             SetColor(_streakMat, Color.white);
         }
 
+/// <summary>The four materials of a thrown torch: the loading screen draws them once (EffectWarmUp).</summary>
+        internal void WarmUp(List<Material> into)
+        {
+            into.Add(_headMat);
+            into.Add(_haftMat);
+            into.Add(_flashMat);
+            into.Add(_streakMat);
+        }
+
         void OnEnable() => TorchThrows.Listening = true;
 
         void OnDisable()

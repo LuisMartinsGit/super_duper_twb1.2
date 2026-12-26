@@ -81,6 +81,10 @@ namespace TheWaningBorder.Rendering
         /// tower or emplacement rebuilt four times a second forever and ate
         /// the shared rebuild budget other walls were waiting on.</summary>
         int _existCount = -1;
+        /// <summary>Of those, the ones that draw their own masonry, as of the
+        /// last rebuild: a section that has become a tower, an engine's tower
+        /// or a gate since then must go.</summary>
+        int _ownCount = -1;
         float _nextPoll;
         EntityManager _em;
         bool _valid;
@@ -241,12 +245,13 @@ namespace TheWaningBorder.Rendering
             // Construction: the wall rises with its cells (baked into the
             // mesh — SyncTransforms owns the root's scale).
             float progress = 1f; int counted = 0;
-            int alive = 0;
+            int alive = 0, own = 0;
             for (int i = 0; i < _cells.Count; i++)
             {
                 var c = _cells[i];
                 bool exists = _em.Exists(c);
                 if (exists) alive++;
+                if (exists && OwnMasonry(c)) own++;
                 if (exists && _em.HasComponent<UnderConstruction>(c))
                 {
                     var uc = _em.GetComponentData<UnderConstruction>(c);
@@ -272,7 +277,7 @@ namespace TheWaningBorder.Rendering
             // mesh lives in the root's frame, so a moved root means a rebuild.
             bool moved = transform.localToWorldMatrix != _builtLocalToWorld;
             bool finished = progress >= 1f && _builtProgress < 1f;
-            if (alive != _existCount || moved || _tier != _builtTier || finished || sitesChanged)
+            if (alive != _existCount || own != _ownCount || moved || _tier != _builtTier || finished || sitesChanged)
             {
                 if (TakeRebuildBudget()) { _rebuildPending = false; Rebuild(); }
                 else _rebuildPending = true;   // picked up on a later frame
@@ -289,7 +294,7 @@ namespace TheWaningBorder.Rendering
                 for (int i = 0; i < buf.Length; i++) _curve.Add(buf[i].Position);
             }
             _cells.Clear(); _openHalf.Clear(); _arcs.Clear();
-            int exist = 0;
+            int exist = 0, own = 0;
             if (_em.HasBuffer<WallInstanceRef>(Segment))
             {
                 // A cell's place on the curve comes from its STORED position:
@@ -302,12 +307,13 @@ namespace TheWaningBorder.Rendering
                 {
                     var cell = buf[i].Instance;
                     _cells.Add(cell);
-                    if (_em.Exists(cell)) exist++;
+                    if (_em.Exists(cell)) { exist++; if (OwnMasonry(cell)) own++; }
                     _openHalf.Add(OpenHalfOf(cell));
                     _arcs.Add(cum != null ? TheWaningBorder.Entities.AlanthorWall.ArcLengthAlong(_curve, cum, buf[i].Position) : 0f);
                 }
             }
             _existCount = exist;
+            _ownCount = own;
 
             _builtLocalToWorld = transform.localToWorldMatrix;
             _builtProgress = _progress;
@@ -324,6 +330,7 @@ namespace TheWaningBorder.Rendering
                 _painted.Lay(_em, _curve, _cum, TheWaningBorder.Entities.AlanthorWall.HubInsetMetres, _cells, _arcs, _openHalf, OwnerColor());
                 _builtSiteCount = 0;
                 foreach (var cell in _cells) if (IsSite(cell)) _builtSiteCount++;
+                Wave();
                 return;
             }
             if (_painted != null) { Destroy(_painted.gameObject); _painted = null; }
@@ -334,12 +341,15 @@ namespace TheWaningBorder.Rendering
                                       1f, _mesh, transform.worldToLocalMatrix);
             _filter.sharedMesh = _mesh;
             SyncSites();
+            Wave();
+        }
 
-            if (_waveOld != null)
-            {
-                BuildingDissolveTransition.Begin(_waveOld, gameObject, 1.5f, OwnerColor());
-                _waveOld = null;
-            }
+        /// <summary>The new look is built: the level-up passes over it.</summary>
+        void Wave()
+        {
+            if (_waveOld == null) return;
+            BuildingDissolveTransition.Begin(_waveOld, gameObject, 1.5f, OwnerColor());
+            _waveOld = null;
         }
 
         /// <summary>The old look waiting for its level-up wave (null when none).</summary>
@@ -412,6 +422,9 @@ namespace TheWaningBorder.Rendering
                 // and may be longer than its span: open as wide as its body,
                 // so the two meet edge to edge.
                 var curtain = WallModuleArt.For(_tier, _culture);
+                // A painted stone wall runs into its gatehouse, whose base leans back at the ends too.
+                if (curtain != null && curtain.Painted != null && _tier >= TheWaningBorder.Entities.WallTiers.Stone)
+                    return TheWaningBorder.Entities.WallShape.GateHalf(_tier);
                 var gate = curtain != null
                     ? WallModuleArt.ForTier(WallModuleArt.WallPart.Gate, _tier, span, orientAlongZ: true,
                                             explicitScale: curtain.Scale, culture: _culture)
@@ -424,6 +437,9 @@ namespace TheWaningBorder.Rendering
                 return module * 0.5f;   // drawn by its construction site
             return -1f;
         }
+
+        bool OwnMasonry(Entity cell)
+            => _em.HasComponent<WallGateTag>(cell) || _em.HasComponent<WallTowerTag>(cell) || _em.HasComponent<EmplacementTag>(cell);
 
         /// <summary>Is <paramref name="cell"/> a plain curtain cell being built?</summary>
         bool IsSite(Entity cell)

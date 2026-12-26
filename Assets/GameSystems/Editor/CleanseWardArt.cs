@@ -1,11 +1,10 @@
 // CleanseWardArt.cs
 // Builds the Cleansing Ward's prefab (Territory_Claims.md §6.9.7) from two
 // Synty Fantasy Kingdom pieces — a statue plinth with a crystal standing on
-// it, the crystal given a holy cyan-white emissive — and binds it, with the
-// ward's blue aura (CleanseWard_Aura.prefab, a hand-recoloured copy of the
-// Field Hospital's healing-area loop, 2026-11-18; the old Lana Burst_rings
-// pulse is retired), to CleanseWardSystem.asset. Idempotent: run it again and
-// it rebuilds the ward prefab in place; the aura prefab is never rewritten.
+// it, the crystal given a holy cyan-white emissive — and binds it to
+// CleanseWardSystem.asset. That is the model of BEFORE 2026-12-26: the ward is
+// painted now (PaintedBuildingPass), and running this puts the old one back.
+// Idempotent: run it again and it rebuilds the ward prefab in place.
 
 using UnityEditor;
 using UnityEngine;
@@ -16,7 +15,6 @@ namespace TheWaningBorder.EditorTools
     {
         const string Folder = "Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/Units/Litharch/Abilities/Cleanse/";
         const string PrefabPath = Folder + "CleanseWard.prefab";
-        const string AuraPath = Folder + "CleanseWard_Aura.prefab";
         const string ConfigPath = Folder + "CleanseWardSystem.asset";
         const string PlinthFbx = "Assets/Synty/PolygonFantasyKingdom/Models/Bonus/SM_Prop_Statue_Plinth_05.fbx";
         const string CrystalFbx = "Assets/Synty/PolygonFantasyKingdom/Models/SM_Item_Crystal_01.fbx";
@@ -86,10 +84,9 @@ namespace TheWaningBorder.EditorTools
             var cfg = AssetDatabase.LoadAssetAtPath<TheWaningBorder.Border.CleanseWardSystemConfig>(ConfigPath);
             if (cfg == null) { Debug.LogError("[CleanseWardArt] no config at " + ConfigPath); return; }
             cfg.wardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            cfg.auraPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AuraPath);
             EditorUtility.SetDirty(cfg);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[CleanseWardArt] built {PrefabPath}; aura={(cfg.auraPrefab != null ? AuraPath : "none")}; bound to {ConfigPath}");
+            Debug.Log($"[CleanseWardArt] built {PrefabPath}; bound to {ConfigPath}");
         }
     }
 }

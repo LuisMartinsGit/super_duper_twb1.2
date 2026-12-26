@@ -96,7 +96,7 @@ namespace TheWaningBorder.Buildings
         /// layered move still under way.</summary>
         private static bool Idle(EntityManager em, Entity unit)
         {
-            if (em.HasComponent<LayeredMoveOrder>(unit) || em.HasComponent<LayerTraversalState>(unit)) return false;
+            if (em.HasComponent<LayerTraversalState>(unit)) return false;
             return !em.HasComponent<DesiredDestination>(unit)
                    || em.GetComponentData<DesiredDestination>(unit).Has == 0;
         }

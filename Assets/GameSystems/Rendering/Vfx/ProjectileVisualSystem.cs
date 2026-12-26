@@ -85,6 +85,18 @@ namespace TheWaningBorder.Rendering
         // A lobbed siege stone and its burst (SiegeStoneFx, decision 118).
         private GameObject _stoneTemplate;
         private GameObject _stoneImpactTemplate;
+        private GameObject _ballTemplate;                   // the cannon on a wall
+
+        /// <summary>A stone or a cannon's ball: it bursts where it lands, and does not point along its flight.</summary>
+        private bool IsStone(GameObject template) => template != null && (template == _stoneTemplate || template == _ballTemplate);
+
+        /// <summary>Was this shot fired by a machine on a wall?</summary>
+        private bool FromAWall(Entity shot)
+        {
+            if (!_em.HasComponent<ArrowProjectile>(shot)) return false;
+            var shooter = _em.GetComponentData<ArrowProjectile>(shot).Shooter;
+            return shooter != Entity.Null && _em.Exists(shooter) && _em.HasComponent<EmplacedEngineTag>(shooter);
+        }
         /// <summary>How long a landed stone's smoke is left to thin out.</summary>
         private const float StoneSmokeSeconds = 3f;
         /// <summary>How long a stone's burst plays before it is recycled.</summary>
@@ -116,6 +128,7 @@ namespace TheWaningBorder.Rendering
             // Feraldis Firethrower reuses the Synty catapult fire effect.
             _fireballTemplate    = LoadAuthoredTemplate("Prefabs/Effects/FX_CatapultShot", "FirethrowerFxTemplate");
             SiegeStoneFx.Build(out _stoneTemplate, out _stoneImpactTemplate);
+            _ballTemplate = SiegeStoneFx.Ball(_stoneTemplate);
             // Generic laser falls back to the Veilstinger missile if present,
             // else to the procedural cylinder. Anything that still tags itself
             // LaserProjectileTag without a more-specific tag (e.g. building
@@ -225,7 +238,7 @@ namespace TheWaningBorder.Rendering
 
                     // A SIEGE STONE BURSTS WHERE IT WAS LAST SEEN, the frame its
                     // projectile died — the same frame the blast's damage landed.
-                    if (pv != null && go != null && _stoneTemplate != null && pv.Template == _stoneTemplate)
+                    if (pv != null && go != null && IsStone(pv.Template))
                     {
                         if (_stoneImpactTemplate != null)
                         {
@@ -288,7 +301,7 @@ namespace TheWaningBorder.Rendering
                 }
                 else if (stone)
                 {
-                    template = _stoneTemplate;
+                    template = _ballTemplate != null && FromAWall(entity) ? _ballTemplate : _stoneTemplate;
                 }
                 else if (_em.HasComponent<FirethrowerShotTag>(entity) && _fireballTemplate != null)
                 {
@@ -343,7 +356,8 @@ namespace TheWaningBorder.Rendering
                 if (stone) SiegeStoneFx.Launch(go);
 
                 // The sound of the shot (docs/Design/Sound_Effects.md).
-                var shot = stone ? TheWaningBorder.Audio.Sfx.StoneShot
+                var shot = template == _ballTemplate && stone ? TheWaningBorder.Audio.Sfx.StoneImpact      // a cannon goes off
+                         : stone ? TheWaningBorder.Audio.Sfx.StoneShot
                          : bolt ? TheWaningBorder.Audio.Sfx.BoltShot
                          : template == _arrowTemplate ? TheWaningBorder.Audio.Sfx.ArrowShot
                          : TheWaningBorder.Audio.Sfx.CrystalShot;
@@ -403,7 +417,7 @@ namespace TheWaningBorder.Rendering
                 if (_visuals.TryGetValue(entities[i], out var pv) && pv != null && pv.Go != null)
                 {
                     // Direct position sync — NO terrain height snapping
-                    if (pv.Template == _stoneTemplate && _stoneTemplate != null)
+                    if (IsStone(pv.Template))
                     {
                         // A stone tumbles; it does not point along its flight.
                         pv.Go.transform.position = (Vector3)transforms[i].Position;

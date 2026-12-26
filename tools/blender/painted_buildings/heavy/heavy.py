@@ -2,7 +2,7 @@
 Import after the kits: every kit part keeps its call, but answers with a thicker one, and rows of small things come in half the number."""
 import sys, math, random; sys.path[:0] = ["<work>/age0", "<work>/shapes"]
 import bpy, tx0
-import kit_fe, kit_ol, kit0, kit5, kits2, old5, mega, fort, bkit
+import kit_fe, kit_ol, kit0, kit5, kits2, old5, mega, fort, bkit, dug0
 from kit_ol import *
 import importlib, types
 def patched(name, *ch):
@@ -16,8 +16,8 @@ patched("b_barracks", ('box(2.44, .08, 2.7, (0, yf+.30, .02), "fdark", 0, "dark 
 patched("b_lookout", ('mark((c[0]-s_-.12, c[1]+.04, zf+.78), (0, -1, 0), .74, 1.40, 4)', 'mark((c[0]-s_-.12, c[1]+.04, zf+.78), (0, -1, 0), .74, 1.40, 4); mark((c[0]+.06, c[1]+s_+.12, zf+.80), (-1, 0, 0), .74, 1.40, 6)'), ('log(p - V((.62, -.62, .34)), e, .040, .030, 6, name="signal boom")', 'log(p - V((.62, -.62, .34)), e, .085, .070, 7, name="signal boom")'))
 patched("b_vault", ('patch0(F1, .24, .46, .82, .72, W, 2, .122, "ahide", turn=-10)', 'patch0(F1, .24, .46, .82, .72, W, 2, .122, "ahide", turn=-10); patch0(F2, .42, .50, 1.25, .95, W, 3, .122, "pcl0p", turn=7)'))
 patched("b_palisade", ('mark((tc, -1.36, 2.46), (1, 0, 0), .84, 1.72, 2);', 'mark((tc, -1.36, 2.46), (1, 0, 0), .84, 1.72, 2); mark((-tc, 1.36, 2.46), (-1, 0, 0), .84, 1.50, 4); mark((tc, 1.36, 2.46), (-1, 0, 0), .84, 1.50, 5);'), ('@building("palhub",', 'def shields(): group("Shields"); pshield((0, -.20, 1.50), 0, .30, 4); pshield((0, .20, 1.50), 180, .30, 4)\n@building("palhub",'), ('    moss(.44, 14)\n@building("palgate"', '    group("Shields"); [pshield(tuple(pc((0, 0), a, 1.89, 1.72)), a+90, .30, -5) for a in (45, 135, 225, 315)]\n@building("palgate"'))
-B = [importlib.import_module("b_" + n) for n in ("house", "barracks", "lookout", "temple", "vault", "palisade")]
-b_barracks = B[1]; MODS = [kit_ol, kit0, old5] + B
+B = [importlib.import_module("b_" + n) for n in ("house", "barracks", "lookout", "temple", "vault", "palisade", "gatherer", "ironpit", "veilpit")]
+b_barracks = B[1]; MODS = [kit_ol, kit0, old5, dug0] + B
 O = {n: getattr(kit0, n) for n in dir(kit0) if callable(getattr(kit0, n))}; O.update({n: getattr(old5, n) for n in dir(old5) if callable(getattr(old5, n)) and n not in O})
 def put(name, fn):
     for m in MODS:

@@ -1,5 +1,5 @@
 // Emplaced Ballista — the ENGINE half of the Ballista Emplacement
-// (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet emplacements).
+// (docs/Design/Age_1_Alanthor.md § Ballista and Cannon emplacements).
 //
 // It is a unit, but it NEVER moves: no MoveSpeed, no DesiredDestination, no
 // population cost. Everything that moves a unit reads one of those, so a

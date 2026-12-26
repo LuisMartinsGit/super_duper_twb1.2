@@ -70,6 +70,9 @@ namespace TheWaningBorder.Rendering
         /// <summary>The work is done, everything has landed, and every machine is in step with the standing building's.</summary>
         public bool Stands { get; private set; }
 
+        /// <summary>The work is done and everything has landed. A slow machine may still take half a minute to get in step.</summary>
+        public bool Landed { get; private set; }
+
         /// <summary>It is this far, and has been for long: a site first seen, or seen again.</summary>
         public void Seen(float progress)
         {
@@ -111,7 +114,11 @@ namespace TheWaningBorder.Rendering
                 _passed[_next] = _clock - dt * (1f - Mathf.Clamp01(u));
             }
 
-            if (_after > 1.6f) Stands = FallIn(dt) && _after > Mathf.Max(4f, Mathf.Max(0f, _data.LastStart - 1f) * _data.Seconds + _data.LongestFlight + 0.5f);
+            if (_after > 1.6f)
+            {
+                Landed = _after > Mathf.Max(4f, Mathf.Max(0f, _data.LastStart - 1f) * _data.Seconds + _data.LongestFlight + 0.5f);
+                Stands = FallIn(dt) && Landed;
+            }
             else
             {
                 float v = Soft(0.2f, 1.6f, _after);

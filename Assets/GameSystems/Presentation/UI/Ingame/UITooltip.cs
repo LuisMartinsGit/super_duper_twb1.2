@@ -56,7 +56,7 @@ namespace TheWaningBorder.UI.Ingame
         // Canvas units (the game UI canvas is 3840x2160), so ~0.5x these in
         // screen pixels at 1080p.
         private const float MaxWidth = 760f;
-        private const float FontSize = 26f;
+        private const float FontSize = 29f;
         /// <summary>Clearance from the pointer. Must exceed the cursor
         /// GRAPHIC, not just its hotspot — the arrow extends ~20 screen px
         /// down-right of the point it reports, and a tooltip tucked under it
@@ -145,22 +145,13 @@ namespace TheWaningBorder.UI.Ingame
             _root.pivot = Vector2.zero;
             _root.sizeDelta = new Vector2(MaxWidth, 0f);
 
-            var bg = GameUIKit.Image(_root, "bg", GameUIKit.PanelBg);
-            GameUIKit.Stretch(bg.rectTransform);
-            GameUIKit.IgnoreLayout(bg.gameObject);
-
-            var border = GameUIKit.Image(_root, "border", GameUIKit.BorderGold);
-            border.rectTransform.anchorMin = Vector2.zero;
-            border.rectTransform.anchorMax = new Vector2(1f, 0f);
-            border.rectTransform.pivot = new Vector2(0.5f, 0f);
-            border.rectTransform.sizeDelta = new Vector2(0f, 3f);
-            GameUIKit.IgnoreLayout(border.gameObject);
+            GameUIKit.CardChrome(_root);
 
             _text = GameUIKit.Text(_root, "text", "", FontSize, GameUIKit.TextMain);
             _text.textWrappingMode = TextWrappingModes.Normal;
 
             var layout = _root.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(18, 18, 12, 14);
+            layout.padding = new RectOffset(26, 26, 18, 20);
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;

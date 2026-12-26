@@ -132,7 +132,7 @@ def gather(k, st, L):
                     l[nl] = q.normalized() if q.length > 1e-9 else f.normal
                 else: l[nl] = f.normal
         bm.faces.layers.int.new("cap"); closed = all(len(x.link_faces) == 2 for x in bm.edges); e.to_mesh_clear()
-        if len(bm.faces): out.append(dict(mt=mt, nm=nm, gp=o.users_collection[0].name.split(" | ")[1], sm=int(sm), bm=bm, closed=closed))
+        if len(bm.faces): out.append(dict(mt=mt, nm=nm, gp=o.users_collection[0].name.split(" | ")[1], sm=int(sm), bm=bm, closed=closed, gap=int(o.get("gap", -1))))
         else: bm.free()
     return out, lamps, [dict(e) for e in fort.FX], [m for m in fort.MOVE]
 def arrays(bm, nl="nn"):
@@ -187,10 +187,10 @@ def crack(f, target=170, seed=1):
         for j in range(n):
             if (a == j).any(): K[m[a == j]] = len(info); info.append(dict(name=f"{r[1]} {j}", kind="reg", reg=r[1]))
     # drop the faces between two cells that stay together
-    T, N, U, PI_, KK, pieces, cp = [], [], [], [], [], [], {}; by = {(q["i"], q["q"]): k for q, k in zip(parts, K)}
-    def piece(mt, nm, gp, b, sm):
-        pieces.append((mt, nm, gp, b, sm)); return len(pieces)-1
-    for i in stay: p = pcs[i]; t, n, u, c = arrays(p["bm"]); j = piece(p["mt"], p["nm"], p["gp"], p["b"], p["sm"]); T.append(t); N.append(n); U.append(u); PI_.append(np.full(len(t), j)); KK.append(np.full(len(t), -1))
+    T, N, U, PI_, KK, pieces, cp, gaps = [], [], [], [], [], [], {}, []; by = {(q["i"], q["q"]): k for q, k in zip(parts, K)}
+    def piece(mt, nm, gp, b, sm, gap=-1):                                                    # gap: which place it leaves open where another wall arrives (walls/wkit.py)
+        pieces.append((mt, nm, gp, b, sm)); gaps.append(gap); return len(pieces)-1
+    for i in stay: p = pcs[i]; t, n, u, c = arrays(p["bm"]); j = piece(p["mt"], p["nm"], p["gp"], p["b"], p["sm"], p.get("gap", -1)); T.append(t); N.append(n); U.append(u); PI_.append(np.full(len(t), j)); KK.append(np.full(len(t), -1))
     pj = {}
     for q, k in zip(parts, K):
         p = pcs[q["i"]]; t, n, u, c = arrays(q["bm"]); keep = np.ones(len(t), bool)
@@ -199,16 +199,16 @@ def crack(f, target=170, seed=1):
                 m = t[z].mean(0); nb = {by.get((q["i"], q["find"](V(m*.4 + x*.6 + n[z, 0]*.012)))) for x in t[z]} | {by.get((q["i"], q["find"](V(m + n[z, 0]*.012))))}; keep[z] = nb != {k}
         t, n, u, c = t[keep], n[keep], u[keep], c[keep]
         if not len(t): continue
-        if q["i"] not in pj: pj[q["i"]] = piece(p["mt"], p["nm"], p["gp"], p["b"], p["sm"])
+        if q["i"] not in pj: pj[q["i"]] = piece(p["mt"], p["nm"], p["gp"], p["b"], p["sm"], p.get("gap", -1))
         jj = np.full(len(t), pj[q["i"]])
         if c.any():
-            cm = CORE.get(p["mt"], p["mt"]); b = [round(float(x), 3) for x in (*t[c > 0].reshape(-1, 3).min(0), *t[c > 0].reshape(-1, 3).max(0))]; jj[c > 0] = piece(cm, "broken " + p["nm"], p["gp"], b, 0)
+            cm = CORE.get(p["mt"], p["mt"]); b = [round(float(x), 3) for x in (*t[c > 0].reshape(-1, 3).min(0), *t[c > 0].reshape(-1, 3).max(0))]; jj[c > 0] = piece(cm, "broken " + p["nm"], p["gp"], b, 0, p.get("gap", -1))
             if TEX.get(cm):
                 for z in np.where(c)[0]: fn = uv_face(V(n[z, 0]), V(t[z].mean(0)), cm, None); u[z] = [fn(V(x)) for x in t[z]]
         T.append(t); N.append(n); U.append(u); PI_.append(jj); KK.append(np.full(len(t), k))
     T, N, U, PI_, KK = (np.concatenate(x) for x in (T, N, U, PI_, KK)); vol = np.bincount(K, [q["vol"] for q in parts], len(info))
     for k, x in enumerate(info): v = T[KK == k].reshape(-1, 3); x["lo"], x["hi"] = ([round(float(y), 3) for y in z] for z in ((v.min(0), v.max(0)) if len(v) else (np.zeros(3), np.zeros(3)))); x["vol"] = round(float(vol[k]), 4); x["n"] = int((KK == k).sum())
     for x in lamps: pass
-    np.savez(OUT6 + f"{f}.npz", T=T.astype(np.float32), N=N.astype(np.float32), U=U.astype(np.float32), P=PI_.astype(np.int32), K=KK.astype(np.int32)); json.dump(dict(pieces=pieces, chunks=info, lamps=[[round(float(x), 3) for x in l[:3]] + [l[3], float(l[4])] for l in lamps], fx=fx, movers=mv), open(OUT6 + f"{f}.json", "w")); print(f, len(T), "triangles,", len(pieces), "pieces,", len(info), "chunks", {k: sum(x["kind"] == k for x in info) for k in ("reg", "whole", "gone")}, round(time.time()-t0, 1), "s", flush=True)
+    np.savez(OUT6 + f"{f}.npz", T=T.astype(np.float32), N=N.astype(np.float32), U=U.astype(np.float32), P=PI_.astype(np.int32), K=KK.astype(np.int32)); json.dump(dict(pieces=pieces, **(dict(gaps=gaps) if max(gaps, default=-1) >= 0 else {}), chunks=info, lamps=[[round(float(x), 3) for x in l[:3]] + [l[3], float(l[4])] for l in lamps], fx=fx, movers=mv), open(OUT6 + f"{f}.json", "w")); print(f, len(T), "triangles,", len(pieces), "pieces,", len(info), "chunks", {k: sum(x["kind"] == k for x in info) for k in ("reg", "whole", "gone")}, round(time.time()-t0, 1), "s", flush=True)
 if __name__ == "__main__":
     for f in sys.argv[1].split(","): crack(f)

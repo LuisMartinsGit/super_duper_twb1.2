@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e13b8d8ff9c14ba78d6690e5657e2a39, type: 3}
   m_Name: ScoreBoardHUD
   m_EditorClassIdentifier: 
-  offset: {x: -24, y: -24}
-  width: 640
-  rowHeight: 46
-  padding: 20
-  fontSize: 32
+  offset: {x: -44, y: -22}
+  width: 620
+  rowHeight: 52
+  fontSize: 37
   refreshSeconds: 1

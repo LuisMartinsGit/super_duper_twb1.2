@@ -9,6 +9,77 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+136. **A wall of light pushes back the curse, and a ward needs five or six pulses for it (2026-12-26,
+     developer).** Of the flare, the cracks and the splinters of 135: "I don't like this. The effect
+     should look like an energy wall pushing back the curse". Where a cleansing pulse meets the curse
+     there stands a wall of light now. The pulse drives it on, and it shoves and heaps up the crystal
+     before it; between two pulses it stands low and holds the line. A Cleanse Pulse drives one out
+     from where it lands, once. This part is looks and sound only.
+     "Also make it so that it takes about 5-6 pulses to drive the curse away completely": a Cleansing
+     Ward clears its first circle when it is planted, and the circle is full with the fifth pulse
+     after that, in about ten seconds. It took more than a minute. For that the rate on the `Cleanse`
+     card is higher. How far a ward reaches, how often it pulses and what a cleansed cell is worth
+     (124) stay, so it earns the same religion points, only sooner. Supersedes the look and the sound
+     of 135. See [Territory_Claims.md](Territory_Claims.md) § 6.9.7,
+     [Art_Direction.md](Art_Direction.md) § 6.8 and [Sound_Effects.md](Sound_Effects.md).
+135. **The curse breaks where a cleansing pulse meets it (2026-12-26, developer; look and sound
+     superseded by 136).** "There should be a
+     visual effects where the ward pulses meet the curse". The crystal a pulse takes stands until the
+     wave is there; then its edge flares, cracks of light run into it, splinters fly off, and it is
+     heard to break. The Cleansing Ward and the Cleanse Pulse have it, and no other ward, for no other
+     does anything to the curse. A common pulse breaks it more quietly, as 76 asks. On water the waves
+     of all wards run over the water now; they lay unseen on the bed. Looks and sounds only: the ground
+     is clean the moment the ward pulses, as before, so for up to a second crystal is still shown on
+     ground that is safe already. See [Art_Direction.md](Art_Direction.md) § 6.8 and
+     [Sound_Effects.md](Sound_Effects.md).
+134. **Cursed ground comes in triangles (2026-12-26, developer).** "The curse is too much like a square
+     grid. Can we make it a triangular grid so that it looks more matural". The simulation's own cells
+     are irregular triangles now, not the build grid's squares, so that the edge that is drawn stays
+     the edge that hurts. One is as much ground as a square was, on average, so a cell is worth the
+     same to `cleanseCellsPerPoint`, and the curse creeps at the pace it had: measured before and
+     after, and for that `groundCreepChance` is a little higher (a triangle has three neighbours, a
+     square had four). `groundRecedeChance` stays, so that owned ground sheds as much of the curse as
+     before; ground whose node is dead takes about a tenth longer to clear. New: `groundFillBias`,
+     which closes gaps in the front and breaks off its single points. See
+     [Territory_Claims.md](Territory_Claims.md) § 6.9 and [Art_Direction.md](Art_Direction.md) § 6.6.
+133. **The sects' buildings and the Litharchs' wards are crystal sculptures, and every ward has a pulse
+     of its own (2026-12-26, developer).** "Using the same flow as for the fortress": Stonehold,
+     Reliquary, Mending Hall and Treasury, and the Cleansing, Healing and Bounty Wards, the Celestar
+     Lookout and the Repair Ward. "They must look like statues"; "no animal statues, use crystal
+     sculptures and abstract shapes in teh colors that represent the sect"; "The renewal one should be
+     green (not to be confused with feraldis blood mechanics)". A ward is "grid aligned" and takes
+     "up one tile", as before. "This redesign must also contemplate the pulse animation and sfx",
+     "And vfx": each ward's sculpture, wave, small crystals and sound are its own. Supersedes the look
+     of 76 (a), one looping blue aura; what 76 asked for stands: a common pulse is calm, and only
+     raising a ward, being paid and a Cleanse Pulse are strong. Looks and sounds only: no number and
+     no rule changes. See [Art_Direction.md](Art_Direction.md) § 6.8.
+132. **Emplacements need no worker and take thirty seconds (2026-12-26, developer).** Asked whether
+     Workers should build the ballista's and the cannon's tower on a wall: "No". A section turns into
+     one by itself, like a wall tower. Asked whether the times on the assets should count, for him and
+     the AI: "Use thirty seconds". The time is the `buildTime` on the SO of each emplacement and of the
+     wall tower now, for everybody; the code had its own before (12 seconds, 10 for the AI and for
+     towers). Supersedes "worker-built" and both times in 26. See
+     [Age_1_Alanthor.md](Age_1_Alanthor.md), Ballista and Cannon emplacements.
+131. **The Farm's field is made anew, and has no fence (2026-12-26, developer).** "Remove the fences.
+     Also remake the fields and crops." The wooden fence of level 2 is gone; levels 1 and 2 have no
+     boundary. The low stone wall of level 3 stays as decided in 57 (f): it is an obstacle, not a
+     decoration. The field is painted like the Farm it belongs to: two crops in rows, each land's
+     own, four plots parted by channels that carry the mill's water. Looks only: no number and no
+     rule changes. See [Age_1_Alanthor.md](Age_1_Alanthor.md), The field's look.
+130. **Alanthor's stone wall is made anew (2026-12-26, developer).** "Look at the alanthor fortress
+     building. Using the same process and rules, create the wall system": hub, segment, tower and
+     gate at each of three levels, a ballista emplacement from level 2, a cannon emplacement at
+     level 3. Every level is a bigger wall, level 1 as thin as the palisade, the stone leans in from
+     its foot, emplacements are towers over the wall, and at level 3 gatehouse, towers and hubs are
+     monumental. "Level 3 - must enable troop movement on top of the wall. use same logic as in the
+     bridges": only level 3 has a wall-walk now, planned as an overpass deck, with lifts for the
+     owner's side and rubble for anyone. "Lvl 3 hubs fire arrows" stands as it was. The **cannon takes
+     the trebuchet's place on the wall** with its numbers, but shoots flat; the Siege Yard's Trebuchet
+     is untouched. "The machines on wall emplacements can be destroyed and rebuilt independently":
+     as decided in 26, now to be seen. New: no tower or emplacement on the module beside a hub, and
+     a wall that grows moves aside who stands where its foot will be. Supersedes 2026-10-20 (a walk
+     at every level, one size for all levels). See [Age_1_Alanthor.md](Age_1_Alanthor.md), The stone
+     wall and The wall-walk; [Navigation_And_Formations.md](Navigation_And_Formations.md) § 5.
 129. **The Alanthor's Garrison and Archery Range units have models of their own (2026-12-25,
      developer).** "Take this approach and do the Alanthor garrison and archery range units":
      the Spearman, the Swordsman, the Archer, the Crossbowman and the Longbowman follow the
@@ -1117,7 +1188,8 @@ Standing rules (user):
     door, open to everyone. Each piece blocks movement, has HP and armour, takes damage from any
     attacker (not covered by the Wall Rule), is never auto-acquired, and rebuilds itself after a
     while once the Farm is out of combat (never on a unit or a building). Pieces are not buildings
-    and never count against any Farm's yield. The level-2 fence stays drawn only.
+    and never count against any Farm's yield. ~~The level-2 fence stays drawn only.~~ (No fence
+    since decision 131.)
     [Age_1_Alanthor.md § Farm](Age_1_Alanthor.md).
 56. **Nodes are finite again, twice as long; the Market has no ceiling; a full Farm out-earns a
     level 3 Guild (2026-11-11, developer, after the first decision-55 test).** Supersedes decision
@@ -1329,7 +1401,7 @@ Everything else in the inventories (minor stat differences such as the Barracks/
 29. **Alanthor tech effects:** SO values (Fletching +5 m, Mason Guild +30%, War Horn/Full Gallop 15 m, Ranging Shot 60 s). The code must apply Charge's +50% speed.
 28. *(Placement superseded by decision 40, 2026-10-04: the Outpost now stands beside the outcrop, up to four per outcrop.)* **Trading Outpost:** it snaps ON the outcrop, but its model must read as standing BESIDE it (an art/visual requirement). Keep the on-outcrop placement for now. 1 s cycle. Add it to Age_1_Alanthor.md and Build_Grid.md, and fix the SO description.
 27. **L1 is free:** zero the Garrison, Archery Range and Guild L1 prices. (Also check the Age 0 Hut and Gatherer's Hut L1 code-table prices against the same rule.)
-26. **Emplacements:** SO build times (Ballista 35 s, Trebuchet 55 s, worker-built). Ballista needs wall L2+, Trebuchet L3.
+26. *("Worker-built" and both times superseded by decision 132, 2026-12-26: no worker, thirty seconds.)* **Emplacements:** SO build times (Ballista 35 s, Trebuchet 55 s, worker-built). Ballista needs wall L2+, Trebuchet L3.
 25. **Wall docs:** delete the stale wall sections in Age_1_Alanthor.md. GAME_MANUAL follows the code (read the real spacing and snap values from code).
 24. **Watch Tower:** SO stats (700 HP, 6/13/0/3) PLUS the 4-slot garrison from Age_1_Alanthor.md/JSON (units inside add arrows). This is a new SO field plus code; use the doc's garrison rule as written.
 23. **Armour/weapon ladders:** keep the raised SO prices (T3 140 Vs, T4 weapon/arrow 170 Vs). Fix Veilstone_Economy's "same costs".

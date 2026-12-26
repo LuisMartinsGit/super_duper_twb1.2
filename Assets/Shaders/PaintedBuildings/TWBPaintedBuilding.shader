@@ -21,6 +21,8 @@ Shader "TWB/Buildings/Painted"
         _Clock("Added To The Clock", Float) = 0
         _Open("How Far Its Doors Are Open", Range(0, 1)) = 0
         _Bend("Along A Wall (turn per metre, stretch, ground left, ground right)", Vector) = (0, 0, 0, 0)
+        _Gaps("What Is Left Out Of It (sixteen numbers in each)", Vector) = (0, 0, 0, 0)
+        _Beat("The Pulse Of A Ward (height, half as wide, light in the crystals, more of all other light)", Vector) = (0, 1, 0, 0)
 
         [HideInInspector] [NoScaleOffset] _Live("Now", 2D) = "black" {}
         [HideInInspector] [NoScaleOffset] _Pose("Tracks", 2D) = "black" {}

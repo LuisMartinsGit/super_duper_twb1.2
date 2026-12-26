@@ -347,14 +347,14 @@ flowchart TB
         a_wl_t1 --> a_wl_t2
     end
 
-    subgraph BE_A["Ballista Emplacement<br/>(worker-built; Stone Wall L2+)"]
+    subgraph BE_A["Ballista Emplacement<br/>(converted from a Stone Wall L2+ section)"]
         direction TB
         a_ebal(["Emplaced Ballista · L1"])
     end
 
-    subgraph TE_A["Trebuchet Emplacement<br/>(worker-built; Stone Wall L3)"]
+    subgraph TE_A["Cannon Emplacement<br/>(converted from a Stone Wall L3 section)"]
         direction TB
-        a_etre(["Emplaced Trebuchet · L1"])
+        a_etre(["Emplaced Cannon · L1"])
     end
 
     subgraph TempleA["Temple of Ridan (persists, no levels)"]

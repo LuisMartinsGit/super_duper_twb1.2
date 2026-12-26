@@ -37,13 +37,10 @@ namespace TheWaningBorder.Navigation
     {
         private EntityQuery _buildingQuery;
         private EntityQuery _buildingSizedQuery;
-        // task-112 M5 -- separate queries for wall entities so we can stamp
-        // BOTH layers (ground = impassable / conditional at gates; rampart
-        // = walkable top). Walls exclude WallHubTag from the climb-access
-        // path (hubs are stair cores in the AlanthorWall factory layout).
+        // Walls have passes of their own: as wide as their level makes them,
+        // turned to their heading, and conditional in a gate's opening.
         private EntityQuery _wallQuery;
         private EntityQuery _wallGateQuery;
-        private EntityQuery _wallClimbQuery;
         private EntityQuery _obstacleQuery;
         // Overpass bridges: deck walkable on layer 1, ground underneath
         // untouched, ramp ends as climb-access transition cells.
@@ -70,6 +67,10 @@ namespace TheWaningBorder.Navigation
 
         /// <summary>Force a full restamp on the next update.</summary>
         public static void RequestRestamp() => _externalVersion++;
+
+        /// <summary>How often the ground was stamped anew. Unlike NavCostField.Generation it does not move with the curse: what
+        /// depends on where buildings and walls stand asks here (WallWalkSystem).</summary>
+        public static int Stamps { get; private set; }
         private byte _stampedOnce;
         // The latch is MATCH state on a system object that outlives matches.
         // Left set, a second match on the same map whose first signature
@@ -113,8 +114,8 @@ namespace TheWaningBorder.Navigation
                 .WithNone<WallTag>()
                 .Build();
 
-            // task-112 M5: stamp walls into BOTH layers via dedicated jobs.
-            // Plain walls + tower walls: ground=impassable, rampart=walkable.
+            // Walls: impassable ground (the walk on a level 3 wall is a deck,
+            // WallWalkSystem's business).
             // FactionTag is required because StampWallLayersJob.Execute reads
             // it to encode the gate-owner faction in the cell flags.
             // Segments are excluded: a segment is a graph edge whose cells
@@ -127,12 +128,6 @@ namespace TheWaningBorder.Navigation
             // Gates: ground=conditional (254), rampart=walkable.
             _wallGateQuery = SystemAPI.QueryBuilder()
                 .WithAll<WallTag, WallGateTag, LocalTransform, FactionTag>()
-                .Build();
-            // Climb access (wall hubs in the M5 layout): ground=walkable
-            // (cost 1, so units can approach), rampart=walkable, plus the
-            // FlagClimbAccess bit.
-            _wallClimbQuery = SystemAPI.QueryBuilder()
-                .WithAll<WallTag, WallHubTag, LocalTransform, FactionTag>()
                 .Build();
 
             _overpassQuery = SystemAPI.QueryBuilder()
@@ -190,7 +185,6 @@ namespace TheWaningBorder.Navigation
                     $"o={_obstacleQuery.CalculateEntityCount()} " +
                     $"w={_wallQuery.CalculateEntityCount()} " +
                     $"g={_wallGateQuery.CalculateEntityCount()} " +
-                    $"c={_wallClimbQuery.CalculateEntityCount()} " +
                     $"p={_overpassQuery.CalculateEntityCount()}");
                 // Sorted position list of every sized building, so two peers'
                 // stamp logs diff to the exact entity that exists on one and
@@ -334,11 +328,8 @@ namespace TheWaningBorder.Navigation
                     : farmWallStamp.ScheduleParallel(_farmWallQuery, prevHandle);
             }
 
-            // task-112 M5: stamp walls into both layers. Order matters --
-            // the climb-access pass overwrites any wall-instance stamp at
-            // the hub cells so the ground stays walkable for approaching
-            // units; the gate pass writes 254 (conditional) onto the gate
-            // footprint after the plain-wall pass would have written 255.
+            // Walls. Order matters: the gate pass writes 254 (conditional) onto
+            // a gate's opening after the plain walls beside it have closed it.
             if (field.LayerCount > 1)
             {
                 float cs = SystemAPI.HasSingleton<NavGridSingleton>()
@@ -355,10 +346,9 @@ namespace TheWaningBorder.Navigation
                     Height = field.Height,
                     CellSize = cs,
                     Origin = org,
-                    LayerArea = layerArea,
                     HasBuildingSizeFootprint = 0,
                     IsGate = 0,
-                    IsClimbAccess = 0,
+                    Tier = SystemAPI.GetComponentLookup<WallTier>(true),
                     Palisade = SystemAPI.GetComponentLookup<PalisadeTag>(true),
                     Hub = SystemAPI.GetComponentLookup<WallHubTag>(true),
                     GateSpan = SystemAPI.GetComponentLookup<WallGateSpan>(true),
@@ -367,7 +357,7 @@ namespace TheWaningBorder.Navigation
                     ? stampWall.Schedule(_wallQuery, prevHandle)
                     : stampWall.ScheduleParallel(_wallQuery, prevHandle);
 
-                // Pass 2: gates -- ground = 254 (conditional), rampart = 1.
+                // Pass 2: gates -- 254 (conditional) in the opening.
                 var stampGate = new StampWallLayersJob
                 {
                     Cost = field.Cost,
@@ -376,10 +366,9 @@ namespace TheWaningBorder.Navigation
                     Height = field.Height,
                     CellSize = cs,
                     Origin = org,
-                    LayerArea = layerArea,
                     HasBuildingSizeFootprint = 0,
                     IsGate = 1,
-                    IsClimbAccess = 0,
+                    Tier = SystemAPI.GetComponentLookup<WallTier>(true),
                     Palisade = SystemAPI.GetComponentLookup<PalisadeTag>(true),
                     Hub = SystemAPI.GetComponentLookup<WallHubTag>(true),
                     GateSpan = SystemAPI.GetComponentLookup<WallGateSpan>(true),
@@ -388,34 +377,7 @@ namespace TheWaningBorder.Navigation
                     ? stampGate.Schedule(_wallGateQuery, prevHandle)
                     : stampGate.ScheduleParallel(_wallGateQuery, prevHandle);
 
-                // Pass 3: climb access (hubs / stair cells) -- ground is
-                // IMPASSABLE (a hub is masonry, same as the curtain it
-                // joins), rampart walkable, FlagClimbAccess set so
-                // WallPortalDetectionSystem can find them. See the
-                // StampWallLayersJob comment: this pass used to re-open the
-                // hub footprint to cost 1 and was the hole every wall had at
-                // its bastions.
-                var stampClimb = new StampWallLayersJob
-                {
-                    Cost = field.Cost,
-                    Flags = field.Flags,
-                    Width = field.Width,
-                    Height = field.Height,
-                    CellSize = cs,
-                    Origin = org,
-                    LayerArea = layerArea,
-                    HasBuildingSizeFootprint = 0,
-                    IsGate = 0,
-                    IsClimbAccess = 1,
-                    Palisade = SystemAPI.GetComponentLookup<PalisadeTag>(true),
-                    Hub = SystemAPI.GetComponentLookup<WallHubTag>(true),
-                    GateSpan = SystemAPI.GetComponentLookup<WallGateSpan>(true),
-                };
-                prevHandle = serialStamps
-                    ? stampClimb.Schedule(_wallClimbQuery, prevHandle)
-                    : stampClimb.ScheduleParallel(_wallClimbQuery, prevHandle);
-
-                // Pass 4: overpass bridges -- deck strip walkable on the
+                // Pass 3: overpass bridges -- deck strip walkable on the
                 // rampart layer (ground beneath untouched: units walk UNDER
                 // the span), ramp discs at both ends flagged as climb
                 // access on both layers.
@@ -449,6 +411,7 @@ namespace TheWaningBorder.Navigation
             // Bump generation. Write directly back — the singleton lives in
             // a chunk so SetSingleton is cheap.
             field.Generation++;
+            Stamps++;
             SystemAPI.SetSingleton(field);
         }
 
@@ -472,7 +435,6 @@ namespace TheWaningBorder.Navigation
                 h = (h ^ (uint)_obstacleQuery.CalculateEntityCount()) * P;
                 h = (h ^ (uint)_wallQuery.CalculateEntityCount()) * P;
                 h = (h ^ (uint)_wallGateQuery.CalculateEntityCount()) * P;
-                h = (h ^ (uint)_wallClimbQuery.CalculateEntityCount()) * P;
                 h = (h ^ (uint)_overpassQuery.CalculateEntityCount()) * P;
                 h = (h ^ (uint)_farmWallQuery.CalculateEntityCount()) * P;
                 h = (h ^ terrainBaked) * P;

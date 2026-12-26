@@ -36,12 +36,10 @@ def gore(seed=11):
     for x0, x1 in ((0, .014), (.986, 1)): poly(a, P(x0, 0, x1, 1), (70,)*3, .7)
     return shade_(a, None)
 def bannerr():
-    """Caravan banner: a lifted sun over dunes inside an eight-pointed star, a zigzag hem. White takes the player's colour. 1 wide, 2 tall."""
+    """Caravan banner: a zigzag hem, a dark seam, no sign on it. White takes the player's colour. 1 wide, 2 tall."""
     h, w = 2048, 1024; a = np.full((h, w), 226, np.float32); u, v = np.meshgrid(np.arange(w)/w, np.arange(h)/h); a *= .92 + .10*samp(noise(S, 6, 3, 31, 3), u, v) + .03*np.sin(u*26*np.pi)
     def F(P, val, al=1.0): m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.round(np.asarray(P, float)*8).astype(np.int32)], 255, cv2.LINE_AA, 3); q = m/255.*al; a[:] = a*(1-q) + q*val
-    D_, L_ = 40, 255; cx, cy = w/2, 700; F(star(cx, cy, 390, .765, 8, 22.5), D_); F(star(cx, cy, 335, .765, 8, 22.5), 226); ring = lambda r, a0=0, a1=360, n=48: [(cx + r*math.cos(math.radians(a0 + (a1-a0)*i/n)), cy-50 + r*math.sin(math.radians(a0 + (a1-a0)*i/n))) for i in range(n+1)]
-    F(ring(92), D_); [F([(cx + r0*math.cos(t-w0), cy-50 + r0*math.sin(t-w0)), (cx + r1*math.cos(t), cy-50 + r1*math.sin(t)), (cx + r0*math.cos(t+w0), cy-50 + r0*math.sin(t+w0))], D_) for i in range(12) for t, w0, r0, r1 in ((math.radians(i*30), .10, 112, 190 if i % 2 else 158),)]
-    for y, d in ((150, 46), (212, 40)): F([(cx-250+(y-150)*.5, cy+y), (cx-110, cy+y-d), (cx+10, cy+y+8), (cx+130, cy+y-d), (cx+250-(y-150)*.5, cy+y), (cx+200-(y-150)*.5, cy+y+34), (cx+120, cy+y-d+40), (cx+10, cy+y+44), (cx-110, cy+y-d+40), (cx-200+(y-150)*.5, cy+y+34)], D_)
+    D_ = 40
     for y in (1250, 1700): F([(0, y), (w, y), (w, y+30), (0, y+30)], D_)
     for i in range(6): x = (i+.5)*w/6; F([(x-w/12, 1310), (x+w/12, 1310), (x, 1470)], D_); F([(x-w/12, 1670), (x+w/12, 1670), (x, 1510)], D_, .55)
     for x in (0, w-40): F([(x, 0), (x+40, 0), (x+40, h), (x, h)], 66)

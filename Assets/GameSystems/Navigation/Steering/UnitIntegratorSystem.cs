@@ -26,7 +26,7 @@
 // main-thread foreach. It is now IntegrateUnitsJob, a Burst IJobEntity run
 // ScheduleParallel. What made it managed, and what replaced each piece:
 //   * TerrainUtility.GetSurfaceHeight (Terrain.SampleHeight + BridgeSurface)
-//     and LayeredMoveSystem.RampartSurfaceY  -> NavSurface (NavSurfaceField):
+//     and the walks on the walls             -> NavSurface (NavSurfaceField):
 //     a baked heightmap sampled bilinearly + a native copy of the bridge
 //     deck pieces. Heights differ from SampleHeight by millimetres between
 //     heightmap samples; they are identical on every peer.
@@ -639,8 +639,10 @@ namespace TheWaningBorder.Navigation
             float3 dir = to / math.max(1e-5f, dist);
 
             // Which nav layer is this unit on (0 = Ground, 1 = Rampart)?
+            // On a wall-walk the unit walks a deck like any bridge's: its height
+            // says so, not its layer (the layer is what combat goes by).
             byte unitLayer = 0;
-            if (Layer.HasComponent(entity))
+            if (Layer.HasComponent(entity) && Decks.HasDecks == 0)
                 unitLayer = Layer[entity].Layer;
             bool onRampart = unitLayer == NavLayerIndex.LayerRampart;
             // A FLYING unit (docs/Design/Age_1_Runai.md §6.4) ignores

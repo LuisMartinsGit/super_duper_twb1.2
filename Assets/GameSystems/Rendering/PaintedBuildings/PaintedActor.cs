@@ -95,6 +95,12 @@ namespace TheWaningBorder.Rendering
             }
         }
 
+        /// <summary>A ward pulses (PaintedBuildingBody.Beat).</summary>
+        public void Beat(Vector4 beat)
+        {
+            foreach (var part in _parts) if (part.Renderer != null) PaintedBuildingArt.SetBeat(part.Renderer.sharedMaterial, beat);
+        }
+
         /// <summary>What it wears right now: its own material, or a wave's copy of it.</summary>
         public Material Worn => _parts.Count > 0 && _parts[0].Renderer != null ? _parts[0].Renderer.sharedMaterial : null;
 

@@ -16,9 +16,10 @@
 //   Ping and input delay ride along in a corner line because they cost nothing
 //   and answer "is it me or the network".
 //
-// IMGUI on purpose. The shipped in-game UI is authored uGUI prefabs, but this is
-// a diagnostic surface that has to work when the simulation has stopped and
-// that must never depend on a prefab someone forgot to wire — the same reasoning
+// The words are here (Trouble); the match interface shows them in its own look
+// (UI/Ingame/NetworkNotice.cs) and sets Replaced while it does. This IMGUI
+// version is what is left when the interface never came up: a diagnostic
+// surface has to work without any of the interface's assets — the same reasoning
 // that keeps DebugLogOverlay on IMGUI. Multiplayer only; it does not exist in a
 // single-player match.
 //
@@ -35,6 +36,9 @@ namespace TheWaningBorder.Multiplayer
         private GUIStyle _banner;
         private GUIStyle _corner;
         private Texture2D _bannerBg;
+
+        /// <summary>The match interface is up and says it itself.</summary>
+        public static bool Replaced;
 
         /// <summary>Create the overlay if this is a multiplayer match.</summary>
         public static void EnsureExists()
@@ -80,7 +84,7 @@ namespace TheWaningBorder.Multiplayer
         private void OnGUI()
         {
             var ls = LockstepManager.Instance;
-            if (ls == null) return;
+            if (ls == null || Replaced) return;
 
             EnsureStyles();
 
@@ -92,41 +96,8 @@ namespace TheWaningBorder.Multiplayer
             GUI.Label(new Rect(Screen.width - 320f, 6f, 314f, 20f), tickInfo, _corner);
 
             // ── Banner: only when something is actually wrong ───────────
-            string message = null;
-            Color tint = Color.white;
-
-            if (ls.DesyncDetected && GameSettings.DeterministicLockstep)
-            {
-                message = string.Format(
-                    Loc.T("The two games have gone out of sync (tick {0}).\n" +
-                          "The match cannot continue. A report was written to the logs folder " +
-                          "beside the game — please send it along with the other player's copy."),
-                    ls.DesyncTick);
-                tint = new Color(1f, 0.55f, 0.5f);
-            }
-            else if (ls.PeerLost)
-            {
-                message = Loc.T("Lost contact with the other player.\n" +
-                                "They may have quit or lost their connection.");
-                tint = new Color(1f, 0.75f, 0.45f);
-            }
-            else if (ls.BlockedOnPlayer >= 0 && ls.DisconnectCountdown > 0f)
-            {
-                // Past the point of "they are just slow" — say what is about
-                // to happen, and count it down. A player watching a frozen
-                // game deserves to know it is going to end and when, rather
-                // than discovering it when the screen changes.
-                message = string.Format(
-                    Loc.T("Lost contact with player {0}.\nEnding the match in {1:0}s…"),
-                    ls.BlockedOnPlayer + 1, ls.DisconnectCountdown);
-                tint = new Color(1f, 0.6f, 0.45f);
-            }
-            else if (ls.BlockedOnPlayer >= 0 && ls.BlockedSeconds > LockstepManager.StallWarnSeconds)
-            {
-                message = string.Format(Loc.T("Waiting for player {0}…  ({1:0}s)"),
-                    ls.BlockedOnPlayer + 1, ls.BlockedSeconds);
-                tint = new Color(1f, 0.92f, 0.7f);
-            }
+            string message = Trouble(ls, out bool over);
+            Color tint = over ? new Color(1f, 0.6f, 0.45f) : new Color(1f, 0.92f, 0.7f);
 
             if (message == null) return;
 
@@ -136,6 +107,35 @@ namespace TheWaningBorder.Multiplayer
             GUI.Label(new Rect((Screen.width - w) * 0.5f, Screen.height * 0.12f, w, 110f),
                       message, _banner);
             GUI.color = prev;
+        }
+
+        /// <summary>What is wrong with the match's network, in words, or null.
+        /// <paramref name="over"/>: it will not come right by itself.</summary>
+        public static string Trouble(LockstepManager ls, out bool over)
+        {
+            over = true;
+            if (ls.DesyncDetected && GameSettings.DeterministicLockstep)
+                return string.Format(
+                    Loc.T("The two games have gone out of sync (tick {0}).\n" +
+                          "The match cannot continue. A report was written to the logs folder " +
+                          "beside the game — please send it along with the other player's copy."),
+                    ls.DesyncTick);
+            if (ls.PeerLost)
+                return Loc.T("Lost contact with the other player.\n" +
+                             "They may have quit or lost their connection.");
+            // Past the point of "they are just slow" — say what is about to
+            // happen, and count it down. A player watching a frozen game
+            // deserves to know it is going to end and when, rather than
+            // discovering it when the screen changes.
+            if (ls.BlockedOnPlayer >= 0 && ls.DisconnectCountdown > 0f)
+                return string.Format(
+                    Loc.T("Lost contact with player {0}.\nEnding the match in {1:0}s…"),
+                    ls.BlockedOnPlayer + 1, ls.DisconnectCountdown);
+            over = false;
+            if (ls.BlockedOnPlayer >= 0 && ls.BlockedSeconds > LockstepManager.StallWarnSeconds)
+                return string.Format(Loc.T("Waiting for player {0}…  ({1:0}s)"),
+                    ls.BlockedOnPlayer + 1, ls.BlockedSeconds);
+            return null;
         }
     }
 }

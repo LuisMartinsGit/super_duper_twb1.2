@@ -16,9 +16,6 @@ MonoBehaviour:
   fadeSeconds: 1
   markerSize: 96
   markerLift: 1
-  buttonSize: 116
-  buttonGap: 10
-  buttonMargin: 18
   minimapIconSize: 60
   minimapFlashesPerSecond: 3
   cooldownSeconds: 0.5
@@ -26,6 +23,3 @@ MonoBehaviour:
   referenceColor: {r: 1, g: 0.82, b: 0.2, a: 1}
   attackColor: {r: 0.9, g: 0.2, b: 0.16, a: 1}
   defendColor: {r: 0.2, g: 0.5, b: 0.95, a: 1}
-  referenceIcon: UI/Synty/Sprites/Icons_FantasyMenus/SPR_FantasyMenus_Icon_Flag_01
-  attackIcon: UI/Synty/Sprites/Icons_FantasyMenus/SPR_FantasyMenus_Icon_Swords_01
-  defendIcon: UI/Synty/Sprites/Crests/SPR_FantasyMenus_Crest_Shield_01_Greyscale

@@ -50,18 +50,10 @@ def shield():
         x, y = R.uniform(120, S-120, 2); d = R.uniform(0, 3.14); L = R.uniform(40, 150); th = R.uniform(2, 6); dx, dy = math.cos(d), math.sin(d); poly(a, [(x, y), (x+dx*L*.5-dy*th, y+dy*L*.5+dx*th), (x+dx*L, y+dy*L), (x+dx*L*.5+dy*th, y+dy*L*.5-dx*th)], (78, 92, 108), .70)
     return np.clip(a, 0, 255).astype(np.uint8)
 def bannerf():
-    """War banner: a horned wheel with a drop of blood at its hub, two bars, a dark seam. White takes the player's colour. 1 wide, 2 tall."""
+    """War banner: two bars, a dark seam, no sign on it. White takes the player's colour. 1 wide, 2 tall."""
     h, w = 2048, 1024; a = np.full((h, w), 230, np.float32); u, v = np.meshgrid(np.arange(w)/w, np.arange(h)/h); a *= .93 + .10*samp(noise(S, 9, 4, 21, 3), u, v) + .025*np.sin(u*40*np.pi)
     def F(P, val, al=1.0): m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.round(np.asarray(P, float)*8).astype(np.int32)], 255, cv2.LINE_AA, 3); q = m/255.*al; a[:] = a*(1-q) + q*val
-    ring = lambda cx, cy, r, n=64, a0=0, a1=360: [(cx + r*math.cos(math.radians(a0 + (a1-a0)*i/n)), cy + r*math.sin(math.radians(a0 + (a1-a0)*i/n))) for i in range(n+1)]
-    D_ = 34; cx, cy, r = w/2, 720, 235; base = a.copy(); F(ring(cx, cy, r), D_); q = np.zeros((h, w), np.uint8); cv2.fillPoly(q, [np.round(np.array(ring(cx, cy, r-52))*8).astype(np.int32)], 255, cv2.LINE_AA, 3); a[:] = a*(1-q/255.) + base*(q/255.)
-    for i in range(6): t = math.radians(30 + 60*i); d, n = np.array([math.cos(t), math.sin(t)]), np.array([-math.sin(t), math.cos(t)]); o = np.array([cx, cy]); F([o + d*20 + n*20, o + d*(r-30) + n*13, o + d*(r-30) - n*13, o + d*20 - n*20], D_)
-    F(ring(cx, cy, 92), D_); F([(cx, cy-70), (cx+22, cy-22), (cx+38, cy+16), (cx+30, cy+44), (cx, cy+58), (cx-30, cy+44), (cx-38, cy+16), (cx-22, cy-22)], 230)
-    for s in (-1, 1):                                                          # the two horns
-        L = [(150, -170), (265, -235), (335, -330), (345, -440), (300, -545)]; W_ = [58, 52, 42, 27, 3]; P0, P1 = [], []
-        for i, (x, y) in enumerate(L): j, k = max(0, i-1), min(len(L)-1, i+1); dx, dy = L[k][0]-L[j][0], L[k][1]-L[j][1]; l = math.hypot(dx, dy); nx, ny = -dy/l, dx/l; P0.append((cx + s*(x+nx*W_[i]), cy + y + ny*W_[i])); P1.append((cx + s*(x-nx*W_[i]), cy + y - ny*W_[i]))
-        F(P0 + P1[::-1], D_)
-    for y in (1180, 1270): F([(0, y), (w, y), (w, y+46), (0, y+46)], D_)
+    for y in (1180, 1270): F([(0, y), (w, y), (w, y+46), (0, y+46)], 34)
     for x in (0, w-46): F([(x, 0), (x+46, 0), (x+46, h), (x, h)], 60)
     return np.repeat(np.clip(cv2.resize(a, (S, S), interpolation=cv2.INTER_AREA), 0, 255)[..., None], 3, 2).astype(np.uint8)
 g2s = lambda x: np.where(x <= .0031308, 12.92*x, 1.055*np.maximum(x, 1e-9)**(1/2.4) - .055)

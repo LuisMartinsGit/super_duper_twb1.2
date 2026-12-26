@@ -1,166 +1,132 @@
 // WallClimbTestSetup.cs
-// Wall-climb / rampart-garrison test scenario.
+// The wall's three levels side by side, and troops on the walk of the third
+// (docs/Design/Age_1_Alanthor.md § The stone wall).
 //
-// Builds a straight east-west wall whose centre piece is a TOWER (the
-// friendly climb access), spawns a Blue squad south of it, and auto-issues a
-// layered move onto the WALL TOP so the squad walks to the tower, climbs onto
-// the deck, and spreads along the wall top. The same order is what a player
-// triggers by right-clicking the wall with units selected
-// (RTSInputManager -> CommandRouter.IssueLayeredMove).
+// Blue, an Alanthor faction with its Hall and Workers, owns three walls of the
+// same length, one behind the other: level 1 with a tower and a gate, level 2
+// with a ballista mount besides, level 3 with a cannon mount too, a corner and
+// a branch. Their fittings are ordered the way a player orders them
+// (WallUpgradeState, WallSegmentUpgradeState), so they go up piece by piece
+// after the start.
 //
-// Chain under test (AoE4-style layered movement):
-//   * CostFieldStampSystem stamps every wall piece ground=impassable /
-//     deck(rampart)=walkable.
-//   * LayeredMoveSystem walks each ordered unit to the nearest friendly
-//     access point (tower / gate), LERPs it up to the deck, then moves it
-//     freely on the wall top. Enemy units can only use a breach ramp.
-//   * UnitIntegratorSystem (layer-aware) walks deck units along wall-top
-//     cells only.
-//   * Right-clicking the ground issues a layered move back down (route to
-//     access -> LERP down -> ground move).
-//
-// Debug cubes: red = wall instance, cyan = tower (access). (No PresentationId,
-// so the prefab visualiser is skipped — mirrors Phase5TestSetup.)
+// Two squads stand before the level 3 wall and are sent onto its walk at once,
+// with the order a right-click on the wall gives (WallTopOrders ->
+// CommandRouter.IssueLayeredMove): what follows is
+//   * WallWalkSystem finds the walks and the lifts of the standing pieces and
+//     NavDeckField puts them on the grid as deck nodes;
+//   * the flow field leads each man to the nearest lift, WallLiftSystem carries
+//     him up, and he walks the deck to his place like a man on a bridge.
+// Right-click the ground to bring them down again.
 
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
-using UnityEngine;
 using TheWaningBorder.Core.Commands;
+using TheWaningBorder.Core.Commands.Issuing;
 using TheWaningBorder.Entities;
-using TheWaningBorder.Navigation;
 using TheWaningBorder.World.Terrain;
 
 namespace TheWaningBorder.Bootstrap
 {
-    /// <summary>
-    /// Straight wall + south stair. Spawns a Blue squad and auto-garrisons it
-    /// onto the wall so the climb / rampart / parapet chain runs on load.
-    /// </summary>
     public static class WallClimbTestSetup
     {
-        public const int WallCubes = 7;        // wall instances along +X
-        public const float CubeSpacing = 4f;   // 7x7 stamp overlaps neighbours -> sealed
-        public const float WallZ = 0f;
+        /// <summary>Side of the field, metres: three walls and room to walk round them.</summary>
+        public const float FieldSize = 240f;
 
-        public const int SquadSize = 10;
-        public const float SquadSpawnZ = -22f;
-        public const float UnitSpacing = 1.6f;
+        private const float Half = 24f;         // half a wall's length: two stretches of eight modules
+        private const float Apart = 34f;        // between two walls
+        private const float FittingTime = 6f;   // seconds till a fitting stands
+
+        private const int SquadSize = 8;
+        private const float UnitSpacing = 1.6f;
 
         public static void SpawnScenarioEntities(EntityManager em)
         {
-            float wallMinX = -((WallCubes - 1) * 0.5f) * CubeSpacing;
+            // The levels are a faction's fact (WallTiers.LevelFor), so the
+            // walls are laid one after the other, the highest first, and
+            // whatever stands by then is raised.
+            Entity top = Lay(em, Apart, WallTiers.Shielded);
+            Lay(em, 0f, WallTiers.Battlemented);
+            Lay(em, -Apart, WallTiers.Stone);
 
-            int centreCol = WallCubes / 2;
+            var walk = new List<Entity>();
+            Squad(em, "Swordsman", new float3(-8f, 0f, Apart - 16f), walk);
+            Squad(em, "Archer", new float3(8f, 0f, Apart - 16f), walk);
+            // (On its first tick the wall carries no walk yet.)
+            var go = new UnityEngine.GameObject("WallClimbTest");
+            go.AddComponent<WallClimbTestDriver>().Begin(top, walk);
+        }
 
-            // A straight wall of instances; the centre piece is a TOWER — the
-            // friendly access point units climb (AoE4: towers + gates are the
-            // only gated access). The rest are solid wall instances, so there
-            // is no ground gap: units must use the tower to get atop.
-            for (int col = 0; col < WallCubes; col++)
+        /// <summary>One wall along x: three hubs, a gate in the one half, towers and mounts in the other. Returns its middle hub.</summary>
+        private static Entity Lay(EntityManager em, float z, byte level)
+        {
+            Entity a = Hub(em, -Half, z), b = Hub(em, 0f, z), c = Hub(em, Half, z);
+            var left = AlanthorWall.CreateSegment(em, a, b, Faction.Blue);
+            var right = AlanthorWall.CreateSegment(em, b, c, Faction.Blue);
+            Entity corner = Entity.Null, branch = Entity.Null;
+            if (level >= WallTiers.Shielded)
             {
-                float x = wallMinX + col * CubeSpacing;
-                float3 pos = TerrainUtility.SnapToTerrain(new float3(x, 0f, WallZ));
-                SpawnWallCube(em, pos, isTower: col == centreCol, Faction.Blue);
+                corner = AlanthorWall.CreateSegment(em, c, Hub(em, Half, z + Half), Faction.Blue);
+                branch = AlanthorWall.CreateSegment(em, b, Hub(em, -Half * 0.7f, z + Half * 0.7f), Faction.Blue);
             }
+            if (level > WallTiers.Stone) AlanthorWall.PromoteFactionWalls(em, Faction.Blue, level);
 
-            SpawnDebugVisuals(em);
+            em.AddComponentData(left, new WallSegmentUpgradeState
+            { UpgradeType = 2, FocusInstance = Cell(em, left, 4), Total = FittingTime, Remaining = FittingTime });
+            Fit(em, Cell(em, right, 1), 1);
+            if (WallTiers.AllowsBallista(level)) Fit(em, Cell(em, right, 4), 4);
+            if (WallTiers.AllowsTrebuchet(level)) Fit(em, Cell(em, right, 6), 5);
+            if (corner != Entity.Null) Fit(em, Cell(em, corner, 4), 1);
+            return b;
+        }
 
-            // ── Blue squad south. Auto-issue a layered move onto the WALL TOP
-            // so the climb -> rampart-walk chain self-demonstrates on load.
-            // Each unit targets a distinct point along the wall top so they
-            // spread out instead of stacking. (Right-click the ground to send
-            // them back down; right-click the wall top to reposition.) ──
-            float halfRow = (SquadSize - 1) * 0.5f * UnitSpacing;
-            float wallSpan = (WallCubes - 1) * CubeSpacing;
+        private static Entity Hub(EntityManager em, float x, float z)
+            => AlanthorWall.CreateHub(em, TerrainUtility.SnapToTerrain(new float3(x, 0f, z)), Faction.Blue);
+
+        private static Entity Cell(EntityManager em, Entity segment, int i)
+        {
+            var cells = em.GetBuffer<WallInstanceRef>(segment);
+            return cells[math.min(i, cells.Length - 1)].Instance;
+        }
+
+        private static void Fit(EntityManager em, Entity cell, byte type)
+        {
+            if (!em.HasComponent<WallUpgradeState>(cell))
+                em.AddComponentData(cell, new WallUpgradeState { UpgradeType = type, Duration = FittingTime, Remaining = FittingTime });
+        }
+
+        private static void Squad(EntityManager em, string unit, float3 at, List<Entity> into)
+        {
             for (int i = 0; i < SquadSize; i++)
             {
-                float x = -halfRow + i * UnitSpacing;
-                float3 spawn = TerrainUtility.SnapToTerrain(new float3(x, 0, SquadSpawnZ));
-                var u = UnitFactory.Create(em, "Swordsman", spawn, Faction.Blue);
-                if (u == Entity.Null) continue;
-
-                // Spread targets across the wall top (x along the wall, z = WallZ).
-                float tx = wallMinX + (SquadSize <= 1 ? wallSpan * 0.5f
-                    : wallSpan * (i / (float)(SquadSize - 1)));
-                float3 wallTop = new float3(tx, LayerTransitionSystem.DeckY, WallZ);
-                CommandRouter.IssueLayeredMove(em, u, wallTop,
-                    NavLayerIndex.LayerRampart, CommandSource.LocalPlayer);
+                var p = at + new float3((i % 4 - 1.5f) * UnitSpacing, 0f, (i / 4) * -UnitSpacing);
+                var u = UnitFactory.Create(em, unit, TerrainUtility.SnapToTerrain(p), Faction.Blue);
+                if (u != Entity.Null) into.Add(u);
             }
         }
+    }
 
-        // Plain cubes are wall instances (WallInstanceTag); the tower cube is
-        // the friendly climb access (WallTowerTag). Both carry the 5x5
-        // BuildingSize the wall cost-field stamp keys off + FactionTag owner.
-        private static Entity SpawnWallCube(EntityManager em, float3 position,
-            bool isTower, Faction owner)
+    /// <summary>Sends the squads up as soon as there is a wall-walk to send them to.</summary>
+    public sealed class WallClimbTestDriver : UnityEngine.MonoBehaviour
+    {
+        private Entity _hub;
+        private List<Entity> _men;
+
+        public void Begin(Entity hub, List<Entity> men) { _hub = hub; _men = men; }
+
+        private void Update()
         {
-            var e = em.CreateEntity(
-                typeof(LocalTransform),
-                typeof(FactionTag),
-                typeof(BuildingTag),
-                typeof(BuildingSize),
-                typeof(WallTag));
-
-            em.SetComponentData(e, LocalTransform.FromPosition(position));
-            em.SetComponentData(e, new FactionTag { Value = owner });
-            em.SetComponentData(e, new BuildingTag { IsBase = 0 });
-            em.SetComponentData(e, new BuildingSize { Width = 5, Height = 5 });
-
-            if (isTower)
-                em.AddComponentData(e, new WallTowerTag());
-            else
-                em.AddComponentData(e, new WallInstanceTag());
-
-            return e;
-        }
-
-        private static void SpawnDebugVisuals(EntityManager em)
-        {
-            var wallQuery = em.CreateEntityQuery(
-                ComponentType.ReadOnly<WallTag>(),
-                ComponentType.ReadOnly<LocalTransform>());
-            int wallCount = wallQuery.CalculateEntityCount();
-            if (wallCount == 0) { wallQuery.Dispose(); return; }
-
-            var wallEntities = wallQuery.ToEntityArray(Allocator.Temp);
-            var root = new GameObject("WallClimbDebugVisuals");
-
-            for (int i = 0; i < wallEntities.Length; i++)
-            {
-                var e = wallEntities[i];
-                var xf = em.GetComponentData<LocalTransform>(e);
-
-                if (em.HasComponent<PresentationId>(e))
-                    em.RemoveComponent<PresentationId>(e);
-
-                bool isTower = em.HasComponent<WallTowerTag>(e);
-
-                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                cube.name = isTower ? $"Tower_{i}" : $"WallCube_{i}";
-                cube.transform.SetParent(root.transform, worldPositionStays: false);
-                cube.transform.position = new Vector3(
-                    xf.Position.x, xf.Position.y + 2.0f, xf.Position.z);
-                cube.transform.rotation = xf.Rotation;
-                cube.transform.localScale = new Vector3(CubeSpacing, 4.0f, CubeSpacing);
-
-                var rend = cube.GetComponent<Renderer>();
-                if (rend != null)
-                {
-                    rend.material.color = isTower
-                        ? new Color(0.2f, 0.8f, 1.0f)    // cyan = tower (access)
-                        : new Color(0.85f, 0.15f, 0.15f); // red = wall
-                }
-                // Keep the box collider so the wall is raycast-clickable, and
-                // link the cube to its wall entity so right-clicking it
-                // resolves to the wall (the AoE4 "click the wall" garrison
-                // path in RTSInputManager).
-                cube.AddComponent<TheWaningBorder.Core.EntityReference>().Entity = e;
-            }
-
-            wallEntities.Dispose();
-            wallQuery.Dispose();
+            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated || _men == null) return;
+            var em = world.EntityManager;
+            if (!em.Exists(_hub)) { Destroy(gameObject); return; }
+            float3 at = em.GetComponentData<LocalTransform>(_hub).Position;
+            if (!TheWaningBorder.Navigation.WallWalks.TryGetHeight(at.x, at.z, out at.y)) return;
+            _men.RemoveAll(e => !em.Exists(e));
+            WallTopOrders.IssueWallTopMove(em, _men, at, 1.6f, CommandSource.LocalPlayer);
+            Destroy(gameObject);
         }
     }
 }

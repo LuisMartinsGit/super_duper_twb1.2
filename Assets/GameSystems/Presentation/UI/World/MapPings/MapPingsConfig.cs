@@ -16,17 +16,10 @@ namespace TheWaningBorder.UI.World
         /// <summary>The last part of that time, over which it fades out.</summary>
         public float fadeSeconds;
 
-        /// <summary>Side of the hexagon over the pinged spot, in pixels at 1080 lines.</summary>
+        /// <summary>Side of the seal over the pinged spot, in pixels at 1080 lines.</summary>
         public float markerSize;
-        /// <summary>Metres above the ground the hexagon is centred on.</summary>
+        /// <summary>Metres above the ground the seal is centred on.</summary>
         public float markerLift;
-
-        /// <summary>Side of each of the three buttons beside the minimap, in canvas units.</summary>
-        public float buttonSize;
-        /// <summary>Gap between two buttons.</summary>
-        public float buttonGap;
-        /// <summary>Gap between the buttons and the minimap.</summary>
-        public float buttonMargin;
 
         /// <summary>Side of the icon that flashes on the minimap, in canvas units.</summary>
         public float minimapIconSize;
@@ -40,10 +33,5 @@ namespace TheWaningBorder.UI.World
         public Color referenceColor;
         public Color attackColor;
         public Color defendColor;
-
-        /// <summary>Resources paths of the three Synty pictures (textures).</summary>
-        public string referenceIcon;
-        public string attackIcon;
-        public string defendIcon;
     }
 }

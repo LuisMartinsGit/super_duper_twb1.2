@@ -9,11 +9,12 @@
 // hotkeys whenever the pointer is over a uGUI element, which is most of the
 // screen with the HUD up and all of it with this menu open.
 //
-//   Esc  →  menu open?          step back (save / confirm page → menu → closed)
+//   Esc  →  Field Guide open?   close it (it lies on the menu)
+//        →  menu open?          step back (save / confirm page → menu → closed)
 //        →  placing a building / aiming a ground ability?   their own
 //           handlers cancel; do nothing here
 //        →  planning mode?      cancel it
-//        →  culture menu open?  close it
+//        →  choosing a sect?    close the window
 //        →  attack-move / patrol armed, or units selected?  cancel / deselect
 //        →  otherwise           open the menu
 //
@@ -21,9 +22,8 @@
 // itself, a confirm page (Restart / Resign / Leave Match) and the save page,
 // where the player names the save. The confirm used to be a row ADDED under
 // the menu with every button still showing above it, which read as two menus
-// at once. Every Cancel is red (GameUIKit.StyleDanger). The top-left "Menu"
-// button opens it too — it was authored in the GameUI staging scene but never
-// built in a match.
+// at once. Every Cancel is red. The CREST in the top left corner opens it too
+// (2026-12-26): the emblem of the side you play, in its look.
 //
 // NO EXIT FROM HERE (2026-10-28). "Quit to Main Menu" and "Quit to Desktop"
 // are gone: a player leaves a match by RESIGNING, which is a lockstep order
@@ -46,6 +46,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.UI.World;
 using TheWaningBorder.UI.Data;
 
@@ -53,11 +54,12 @@ namespace TheWaningBorder.UI.Ingame
 {
     public sealed class PauseMenuPanel : MonoBehaviour
     {
-        private const float PanelWidth = 760f;
-        private const float ButtonHeight = 92f;
+        private const float PanelWidth = 820f;
+        private const float ButtonHeight = 88f;
         private const int SaveNameLimit = 40;
-        internal static readonly Vector2 MenuButtonSize = new Vector2(190f, 72f);
-        internal static readonly Vector2 MenuButtonMargin = new Vector2(24f, 24f);
+        /// <summary>Middle of the crest, in screen points from the top left corner.</summary>
+        private static readonly Vector2 CrestAt = new Vector2(48f, 42f);
+        private const float CrestR = 34f;
 
         public static bool IsOpen { get; private set; }
 
@@ -99,26 +101,25 @@ namespace TheWaningBorder.UI.Ingame
 
         // ── Construction ───────────────────────────────────────────────────
 
-        /// <summary>The always-visible top-left "Menu" button.</summary>
+        // ── The crest (top left) ───────────────────────────────────────
         private void BuildMenuButton()
         {
-            var rt = GameUIKit.Rect(transform, "MenuButton");
-            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 1f);
-            rt.anchoredPosition = new Vector2(MenuButtonMargin.x, -MenuButtonMargin.y);
-            rt.sizeDelta = MenuButtonSize;
+            var stage = Kit.Stage(transform, "Crest", 0f, 1f);
+            float x = CrestAt.x, y = Kit.ScreenH - CrestAt.y;
+            var crest = Kit.Middle(stage, "Body", "crest", x, y);
+            var line = Kit.Middle(stage, "PlayerLine", "crest_pl", x, y);
+            line.gameObject.AddComponent<SkinTint>().Player();
+            var hit = Kit.Middle(stage, "MenuButton", "disc", x, y, ray: true);
+            Kit.PlaceMiddle(hit.rectTransform, x, y, CrestR * 2f, CrestR * 2f);
+            hit.color = Color.clear;
 
-            var bg = GameUIKit.ButtonChrome(rt, raycast: true);
-            var text = GameUIKit.Text(rt, "label", Loc.T("Menu"), 30f, GameUIKit.TextMain,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(text.rectTransform);
-            var relay = UITooltip.Relay(bg.gameObject);
+            var relay = UITooltip.Relay(hit.gameObject);
             relay.OnLeftClick = Open;
-            relay.OnEnter = () => { bg.color = GameUIKit.BarBlue * 0.5f; text.color = GameUIKit.Gold; };
-            relay.OnExit = () => { bg.color = GameUIKit.ButtonBg; text.color = GameUIKit.TextMain; };
-            UITooltip.Bind(bg.gameObject, Loc.T("Menu (Esc): pause, save, restart or resign."));
-            _menuButton = rt.gameObject;
-            _menuButtonRect = rt;
+            relay.OnEnter = () => crest.color = Kit.Seen(new Color(1f, 1f, 1f, 0.86f));
+            relay.OnExit = () => crest.color = Color.white;
+            UITooltip.Bind(hit.gameObject, Loc.T("Menu (Esc): pause, save, restart or resign."));
+            _menuButton = stage.gameObject;
+            _menuButtonRect = hit.rectTransform;
         }
 
         private static RectTransform _menuButtonRect;
@@ -141,9 +142,7 @@ namespace TheWaningBorder.UI.Ingame
             // Full-screen dimmer; also swallows clicks aimed at the map.
             _root = GameUIKit.Rect(transform, "PauseMenu");
             GameUIKit.Stretch(_root);
-            var scrim = GameUIKit.Image(_root, "scrim", new Color(0f, 0f, 0f, 0.72f),
-                raycast: true);
-            GameUIKit.Stretch(scrim.rectTransform);
+            GameUIKit.Scrim(_root);
 
             BuildMenuPage();
             BuildConfirmPage();
@@ -160,18 +159,14 @@ namespace TheWaningBorder.UI.Ingame
             panel.anchorMax = new Vector2(0.5f, 0.5f);
             panel.pivot = new Vector2(0.5f, 0.5f);
             panel.sizeDelta = new Vector2(PanelWidth, 0f);
-            GameUIKit.PanelChrome(panel);
-
-            var stack = GameUIKit.VStack(panel, 36f, 16f);
+            GameUIKit.PanelChrome(panel, pattern: true);
+            var stack = GameUIKit.VStack(panel, 60f, 18f);
             stack.childAlignment = TextAnchor.UpperCenter;
             var fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var t = GameUIKit.Text(panel, "title", Loc.T(title), 52f, GameUIKit.Gold,
-                TextAlignmentOptions.Center, wrap: false);
-            t.fontStyle = FontStyles.Bold;
-            t.characterSpacing = 8f;
-            GameUIKit.FixHeight(t.gameObject, 70f);
+            var t = GameUIKit.Title(panel, "title", Loc.T(title), 56f);
+            GameUIKit.FixHeight(t.gameObject, 84f);
             return panel;
         }
 
@@ -180,10 +175,10 @@ namespace TheWaningBorder.UI.Ingame
             var panel = Page("menu", "PAUSED");
 
             MakeButton(panel, "resume", "Resume", "Close this menu and carry on (Esc).",
-                Close);
+                Close, "main");
             MakeButton(panel, "guide", "Field Guide",
-                "Read the infographic cards: every feature of the game and the tech tree.",
-                () => TutorialCardViewer.OpenFieldGuide(transform));
+                "The rules of the game in short pages, and the tech tree.",
+                () => FieldGuidePanel.Open(_root));
             _saveButton = MakeButton(panel, "save", "Save Game",
                 "Name this save and write it. Load it again from Load Game on the main menu.",
                 ShowSavePage);
@@ -214,13 +209,13 @@ namespace TheWaningBorder.UI.Ingame
             GameUIKit.FixHeight(_confirmLabel.gameObject, 90f);
 
             var row = ButtonRow(panel);
-            MakeSmall(row, "yes", "Confirm", GameUIKit.Gold, danger: false, () =>
+            MakeSmall(row, "yes", "Confirm", danger: false, () =>
             {
                 var action = _confirmAction;
                 _confirmAction = null;
                 action?.Invoke();
             });
-            MakeSmall(row, "no", "Cancel", GameUIKit.TextMain, danger: true, ShowMenuPage);
+            MakeSmall(row, "no", "Cancel", danger: true, ShowMenuPage);
 
             _confirmPage = panel.gameObject;
         }
@@ -237,13 +232,13 @@ namespace TheWaningBorder.UI.Ingame
 
             _saveName = NameField(panel);
 
-            _saveError = GameUIKit.Text(panel, "error", "", 24f, new Color(0.95f, 0.45f, 0.38f),
+            _saveError = GameUIKit.Text(panel, "error", "", 24f, GameUIKit.Bad,
                 TextAlignmentOptions.Center);
             GameUIKit.FixHeight(_saveError.gameObject, 34f);
 
             var row = ButtonRow(panel);
-            MakeSmall(row, "save", "Save", GameUIKit.Gold, danger: false, SaveGame);
-            MakeSmall(row, "cancel", "Cancel", GameUIKit.TextMain, danger: true, ShowMenuPage);
+            MakeSmall(row, "save", "Save", danger: false, SaveGame);
+            MakeSmall(row, "cancel", "Cancel", danger: true, ShowMenuPage);
 
             _savePage = panel.gameObject;
         }
@@ -252,8 +247,7 @@ namespace TheWaningBorder.UI.Ingame
         {
             var rt = GameUIKit.Rect(parent, "name");
             GameUIKit.FixHeight(rt.gameObject, 84f);
-            var bg = GameUIKit.Image(rt, "bg", GameUIKit.BarBg, raycast: true);
-            GameUIKit.Stretch(bg.rectTransform);
+            var bg = Kit.Field(rt);
 
             var area = GameUIKit.Rect(rt, "Text Area");
             GameUIKit.Stretch(area);
@@ -289,47 +283,16 @@ namespace TheWaningBorder.UI.Ingame
         }
 
         private GameObject MakeButton(Transform parent, string name, string label, string tooltip,
-            System.Action click)
+            System.Action click, string kind = "btn")
         {
-            var rt = GameUIKit.Rect(parent, name);
-            GameUIKit.FixHeight(rt.gameObject, ButtonHeight);
-
-            var bg = GameUIKit.ButtonChrome(rt, raycast: true);
-            var text = GameUIKit.Text(rt, "label", Loc.T(label), 32f, GameUIKit.TextMain,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(text.rectTransform);
-
-            var relay = UITooltip.Relay(bg.gameObject);
-            relay.OnLeftClick = click;
-            // Hover STYLING stays on the relay — it only recolours, so it
-            // cannot reflow anything. The tooltip itself is polled.
-            relay.OnEnter = () =>
-            {
-                bg.color = GameUIKit.BarBlue * 0.5f;
-                text.color = GameUIKit.Gold;
-            };
-            relay.OnExit = () =>
-            {
-                bg.color = GameUIKit.ButtonBg;
-                text.color = GameUIKit.TextMain;
-            };
-            UITooltip.Bind(bg.gameObject, Loc.T(tooltip));
-            return rt.gameObject;
+            var b = GameUIKit.Button(parent, name, Loc.T(label), 34f, click, Loc.T(tooltip), kind);
+            GameUIKit.FixHeight(b.gameObject, ButtonHeight);
+            return b.gameObject;
         }
 
-        private static void MakeSmall(Transform parent, string name, string label, Color color,
+        private static void MakeSmall(Transform parent, string name, string label,
             bool danger, System.Action click)
-        {
-            var rt = GameUIKit.Rect(parent, name);
-            var bg = GameUIKit.ButtonChrome(rt, raycast: true);
-            var text = GameUIKit.Text(rt, "label", Loc.T(label), 30f, color,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(text.rectTransform);
-            UITooltip.Relay(bg.gameObject).OnLeftClick = click;
-            if (danger) GameUIKit.StyleDanger(bg);
-        }
-
-        // ── Pages ──────────────────────────────────────────────────────────
+            => GameUIKit.Button(parent, name, Loc.T(label), 32f, click, null, danger ? "red" : "main");
 
         private void ShowPage(GameObject page)
         {
@@ -378,6 +341,7 @@ namespace TheWaningBorder.UI.Ingame
             if (_menuButton.activeSelf != showButton) _menuButton.SetActive(showButton);
 
             if (!UnityEngine.Input.GetKeyDown(KeyCode.Escape)) return;
+            if (FieldGuidePanel.CloseIfOpen()) return;
 
             if (IsOpen)
             {
@@ -396,6 +360,7 @@ namespace TheWaningBorder.UI.Ingame
             if (WorkerCommandPanel.IsPlacingBuilding) return;
             if (GroundTargeting.IsActive || EntityTargeting.IsActive || GroundPlacement.IsActive) return;
 
+            if (ReligionPanelBinder.CloseIfChoosing()) return;
             if (PlanningModeOverlay.IsActive) { PlanningModeOverlay.Cancel(); return; }
             if (TheWaningBorder.Input.RTSInputManager.CancelModesOrSelection()) return;
 
@@ -490,6 +455,7 @@ namespace TheWaningBorder.UI.Ingame
             }
             else
             {
+                error = Loc.T(error);
                 _saveError.text = error;
                 TheWaningBorder.Core.SimSignals.NotifyError(error);
             }

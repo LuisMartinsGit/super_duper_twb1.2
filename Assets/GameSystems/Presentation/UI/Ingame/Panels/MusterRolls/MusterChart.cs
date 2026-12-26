@@ -11,6 +11,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.Core.Diagnostics.MatchRecording;
 
 namespace TheWaningBorder.UI.Ingame
@@ -31,11 +32,12 @@ namespace TheWaningBorder.UI.Ingame
         public static MusterChart Create(RectTransform parent, string name, string title,
             RecordSeries series, bool[] visible, float lineWidth, int maxPoints)
         {
-            var bg = GameUIKit.Image(parent, name, new Color(0.03f, 0.04f, 0.09f, 0.75f));
+            var rt = GameUIKit.Rect(parent, name);
+            GameUIKit.CardChrome(rt);
             // CanvasRenderer up front: the custom graphic's RequireComponent was not
             // honoured here, and SetActive(false) then threw MissingComponentException.
             var go = new GameObject("lines", typeof(RectTransform), typeof(CanvasRenderer));
-            go.transform.SetParent(bg.transform, false);
+            go.transform.SetParent(rt, false);
             GameUIKit.Stretch((RectTransform)go.transform);
             var c = go.AddComponent<MusterChart>();
             c.raycastTarget = false;
@@ -44,7 +46,6 @@ namespace TheWaningBorder.UI.Ingame
             c._lineWidth = Mathf.Max(1f, lineWidth);
             c._maxPoints = Mathf.Max(16, maxPoints);
 
-            var rt = bg.rectTransform;
             c._title = GameUIKit.Text(rt, "title", title, 30f, GameUIKit.Gold, TextAlignmentOptions.TopLeft, wrap: false);
             Pin(c._title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(PadL, -PadT + 4f), new Vector2(-PadR, -8f));
             c._yTop = Axis(rt, "ymax", TextAlignmentOptions.Right);
@@ -129,11 +130,11 @@ namespace TheWaningBorder.UI.Ingame
             float w = Mathf.Max(10f, r.width - PadL - PadR), h = Mathf.Max(10f, r.height - PadT - PadB);
 
             // Grid: quarter lines, the base line stronger.
-            var grid = new Color(1f, 1f, 1f, 0.08f);
+            Color grid = Kit.Seen(new Color(1f, 1f, 1f, 0.08f)), axis = Kit.Seen(new Color(1f, 1f, 1f, 0.25f));
             for (int k = 1; k <= 4; k++)
                 Line(vh, new Vector2(x0, y0 + h * k / 4f), new Vector2(x0 + w, y0 + h * k / 4f), 1.5f, grid);
-            Line(vh, new Vector2(x0, y0), new Vector2(x0 + w, y0), 2f, new Color(1f, 1f, 1f, 0.25f));
-            Line(vh, new Vector2(x0, y0), new Vector2(x0, y0 + h), 2f, new Color(1f, 1f, 1f, 0.25f));
+            Line(vh, new Vector2(x0, y0), new Vector2(x0 + w, y0), 2f, axis);
+            Line(vh, new Vector2(x0, y0), new Vector2(x0, y0 + h), 2f, axis);
 
             if (_rec == null || _rec.SeriesCount == 0) return;
             float dur = Mathf.Max(1f, _rec.Duration);

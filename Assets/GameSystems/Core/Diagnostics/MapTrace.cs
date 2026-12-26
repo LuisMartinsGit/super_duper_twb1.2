@@ -74,9 +74,10 @@
 //                        reaches 0 or 100 -- a summary, not a per-second log.
 //
 // EXTENDED 2026-10-17: THE CURSED GROUND (Territory_Claims.md 6.9), so the
-// Muster Rolls map shows the curse spreading. CurseGroundSystem's field, on
-// its own grid of 2 m build cells:
-//   KG cell x0 z0 w h    the field's grid, once: cell size, south-west
+// Muster Rolls map shows the curse spreading. CurseGroundSystem keeps it in
+// triangles (since 2026-12-26); here it stands in squares of 2 m, each cursed
+// if the ground in its middle is:
+//   KG cell x0 z0 w h    their grid, once: cell size, south-west
 //                        corner, size in cells (row 0 is the south row)
 //   KS t                 a snapshot begins -- written every CurseEvery
 //                        seconds of match time, and only when the field
@@ -433,12 +434,12 @@ namespace TheWaningBorder.Core.Diagnostics
         private void WriteCurse(string ts, float t)
         {
             if (!TheWaningBorder.Border.CurseGroundSystem.Ready) return;
-            int w = TheWaningBorder.Border.CurseGroundSystem.Width;
-            int h = TheWaningBorder.Border.CurseGroundSystem.Height;
+            const float cell = BuildGrid.CellSize;
+            float2 o = TheWaningBorder.Border.CurseGroundSystem.Origin, size = TheWaningBorder.Border.CurseGroundSystem.Size;
+            int w = (int)math.ceil(size.x / cell), h = (int)math.ceil(size.y / cell);
             if (!_curseGrid)
             {
-                var o = TheWaningBorder.Border.CurseGroundSystem.Origin;
-                W("KG", F(TheWaningBorder.Border.CurseGroundSystem.CellSize), F(o.x), F(o.y), w, h);
+                W("KG", F(cell), F(o.x), F(o.y), w, h);
                 _curseGrid = true;
             }
             int version = TheWaningBorder.Border.CurseGroundSystem.Version;
@@ -453,7 +454,7 @@ namespace TheWaningBorder.Core.Diagnostics
                 int start = -1;
                 for (int i = 0; i <= w; i++)
                 {
-                    bool c = i < w && TheWaningBorder.Border.CurseGroundSystem.CursedCell(i, j);
+                    bool c = i < w && TheWaningBorder.Border.CurseGroundSystem.IsCursed(o.x + (i + 0.5f) * cell, o.y + (j + 0.5f) * cell);
                     if (c && start < 0) start = i;
                     else if (!c && start >= 0)
                     {

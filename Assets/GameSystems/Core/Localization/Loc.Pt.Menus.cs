@@ -240,7 +240,7 @@ namespace TheWaningBorder.Core.Localization
             t["Phase 4 Nav Test (50 swords + wall place/destroy)"] = "Teste de Navegação Fase 4 (50 espadas + construir/destruir muralha)";
             t["Phase 5 Nav Test (wall ring + 10 Blue + 10 Red)"] = "Teste de Navegação Fase 5 (anel de muralha + 10 Azuis + 10 Vermelhos)";
             t["Phase 7 Nav Test (determinism replay 100 units)"] = "Teste de Navegação Fase 7 (repetição determinista, 100 unidades)";
-            t["Wall Climb Test (stairs + rampart garrison)"] = "Teste de Escalada de Muralha (escadas + guarnição de adarve)";
+            t["Wall Levels (all three side by side, troops on the wall-walk)"] = "Níveis da Muralha (os três lado a lado, tropas no adarve)";
             t["Longbowman Showcase (idle/patrol/shoot/spawn)"] = "Demonstração de Arqueiro Longo (parado/patrulha/disparo/criação)";
             t["Longbowman Battle (30v30, 2x 3x5 blocks)"] = "Batalha de Arqueiros Longos (30v30, 2 blocos de 3x5)";
             t["Building Damage Test (Alanthor row, 5%/s)"] = "Teste de Dano a Edifícios (fila Alanthor, 5%/s)";
@@ -398,6 +398,132 @@ namespace TheWaningBorder.Core.Localization
             t["PLANNING MODE (Z to execute, ESC to cancel)"] =
                 "MODO DE PLANEAMENTO (Z para executar, ESC para cancelar)";
             t["{0} command(s) queued"] = "{0} comando(s) em fila";
+
+            // ── The front end remade on 2026-12-26: main menu ───────────────
+            t["A match against the computer, on a map of your choice."] = "Uma partida contra o computador, num mapa à tua escolha.";
+            t["A match with other players on your network."] = "Uma partida com outros jogadores na tua rede.";
+            t["Go on with a saved match, or watch a replay."] = "Continuar uma partida guardada ou ver uma repetição.";
+            t["Learn the game, one mission after the other."] = "Aprender a jogar, missão a missão.";
+            t["Picture, sound, language and keys."] = "Imagem, som, idioma e teclas.";
+            t["Test scenes. The shipped game leaves this out."] = "Cenas de teste. O jogo publicado não as traz.";
+            t["Not ready yet."] = "Ainda não está pronta.";
+            t["Leave the game."] = "Sair do jogo.";
+            t["WHAT SHOULD WE CALL YOU?"] = "COMO TE DEVEMOS CHAMAR?";
+            t["Other players see this name in multiplayer. You can change it any time in Settings."] = "Os outros jogadores veem este nome no multijogador. Podes mudá-lo quando quiseres nas Definições.";
+            t["CONTINUE"] = "CONTINUAR";
+            t["Missions"] = "Missões";
+
+            // ── Settings and keys ───────────────────────────────────────────
+            t["General"] = "Geral";
+            t["Keys"] = "Teclas";
+            t["Name"] = "Nome";
+            t["Shown to other players."] = "É o que os outros jogadores veem.";
+            t["Picture"] = "Imagem";
+            t["Quality"] = "Qualidade";
+            t["The one that fills your screen."] = "A que enche o teu ecrã.";
+            t["Full screen"] = "Ecrã inteiro";
+            t["Without a frame, or in a window."] = "Sem moldura, ou numa janela.";
+            t["Ink outlines"] = "Contornos a tinta";
+            t["Pencil lines drawn round the world."] = "Linhas a lápis à volta de tudo.";
+            t["Sound"] = "Som";
+            t["Everything"] = "Tudo";
+            t["Music"] = "Música";
+            t["Effects"] = "Efeitos";
+            t["In a match"] = "Numa partida";
+            t["Health bars"] = "Barras de vida";
+            t["Drag selection"] = "Seleção por arrasto";
+            t["What a box keeps when it catches soldiers and workers. Ctrl or Alt: everything."] = "O que a caixa guarda se apanhar soldados e trabalhadores. Ctrl ou Alt: tudo.";
+            t["Interface size"] = "Tamanho da interface";
+            t["How large the interface of a match is. From the next match on."] = "O tamanho da interface na partida. Vale a partir da próxima.";
+            t["Press a key's button, then the new key. Esc lets go. A change is saved at once; the dim ones are fixed."] = "Carrega no botão de uma tecla e depois na tecla nova. Esc desiste. A mudança fica logo guardada; as apagadas são fixas.";
+            t["Press a key"] = "Prime uma tecla";
+            t["Back to the defaults"] = "Repor as predefinições";
+            t["Keys reset to their defaults."] = "As teclas voltaram às predefinições.";
+            t["{0} is fixed and cannot be bound."] = "{0} é fixa e não pode ser escolhida.";
+            t["{0} was in use: {1} took the old key."] = "{0} já estava em uso: {1} ficou com a tecla antiga.";
+            t["Cycle formation"] = "Mudar de formação";
+            t["Next idle worker"] = "Próximo trabalhador parado";
+            t["Planning mode"] = "Modo de planeamento";
+            t["Execute plan"] = "Executar o plano";
+            t["Religion menu"] = "Menu da religião";
+            t["Pan camera up"] = "Câmara para cima";
+            t["Pan camera down"] = "Câmara para baixo";
+            t["Pan camera left"] = "Câmara para a esquerda";
+            t["Pan camera right"] = "Câmara para a direita";
+            t["AI budget window (observer)"] = "Janela de orçamento da IA (observador)";
+
+            // ── The lobbies ─────────────────────────────────────────────────
+            t["{0} players"] = "{0} jogadores";
+            t["Players"] = "Jogadores";
+            t["Team"] = "Equipa";
+            t["Strategy"] = "Estratégia";
+            t["Difficulty"] = "Dificuldade";
+            t["Culture"] = "Cultura";
+            t["BEGINNER"] = "PRINCIPIANTE";
+            t["CHEATING"] = "BATOTEIRO";
+            t["Beginner"] = "Principiante";
+            t["Easy"] = "Fácil";
+            t["Normal"] = "Normal";
+            t["Hard"] = "Difícil";
+            t["Expert"] = "Perito";
+            t["Cheating"] = "Batoteiro";
+            t["Computer"] = "Computador";
+            t["Free seat"] = "Lugar livre";
+            t["OPEN SEAT"] = "LUGAR LIVRE";
+            t["Add player"] = "Juntar jogador";
+            t["Take this player out."] = "Retirar este jogador.";
+            t["Change the colour."] = "Mudar a cor.";
+            t["Somebody has this one."] = "Já está ocupada.";
+            t["Choose a player, then a start on the map."] = "Escolhe um jogador e depois um início no mapa.";
+            t["Choose a player first, then a start on the map."] = "Escolhe primeiro um jogador e depois um início no mapa.";
+            t["Rules"] = "Regras";
+            t["Starting resources"] = "Recursos iniciais";
+            t["What every side begins with."] = "Com o que cada lado começa.";
+            t["Fog of war"] = "Névoa de guerra";
+            t["It claims ground and sends its own."] = "Toma terreno e envia as suas criaturas.";
+            t["Start with a culture"] = "Começar com cultura";
+            t["Each player's is chosen above."] = "Escolhe-se em cima, jogador a jogador.";
+            t["Only watch"] = "Só assistir";
+            t["The computer plays every side."] = "O computador joga por todos.";
+            t["On"] = "Ligado";
+
+            // ── Multiplayer ─────────────────────────────────────────────────
+            t["Host a game"] = "Criar um jogo";
+            t["Open a lobby on your network. You choose the map and the rules; the others come in."] = "Abre uma sala na tua rede. Tu escolhes o mapa e as regras; os outros entram.";
+            t["Name of the game"] = "Nome do jogo";
+            t["Join a game"] = "Entrar num jogo";
+            t["See the games that are open on your network, or go to one by its address."] = "Vê os jogos abertos na tua rede, ou entra num pelo endereço.";
+            t["Look for games"] = "Procurar jogos";
+            t["Open games"] = "Jogos abertos";
+            t["By its address"] = "Pelo endereço";
+            t["For a host this list does not show."] = "Para um anfitrião que não está na lista.";
+            t["Address"] = "Endereço";
+            t["Port"] = "Porta";
+            t["Host"] = "Anfitrião";
+            t["Join"] = "Entrar";
+            t["Open the lobby"] = "Abrir a sala";
+            t["Close the lobby"] = "Fechar a sala";
+            t["Leave the lobby"] = "Sair da sala";
+
+            // ── What the loading screen says it is doing ────────────────────
+            t["Building world…"] = "A construir o mundo…";
+            t["Computing reachability…"] = "A calcular os caminhos…";
+            t["Generating terrain…"] = "A gerar o terreno…";
+            t["Initialising world…"] = "A preparar o mundo…";
+            t["Laying out territory resources…"] = "A distribuir os recursos dos territórios…";
+            t["Loading Buildings..."] = "A carregar os edifícios…";
+            t["Loading tech tree…"] = "A carregar as tecnologias…";
+            t["Placing iron deposits…"] = "A colocar o ferro…";
+            t["Placing veilstone patches…"] = "A colocar a Veilstone…";
+            t["Raising nature regions…"] = "A erguer as florestas…";
+            t["Restoring the saved match…"] = "A repor a partida guardada…";
+            t["Seeding veilstone border…"] = "A semear a maldição…";
+            t["Setting up camera…"] = "A preparar a câmara…";
+            t["Spawning factions…"] = "A colocar as fações…";
+            t["Spawning managers…"] = "A preparar a partida…";
+            t["Waiting for terrain…"] = "À espera do terreno…";
+            t["Warming shader variants…"] = "A preparar as imagens…";
+            t["Warming up dissolve effect…"] = "A preparar os efeitos…";
         }
     }
 }

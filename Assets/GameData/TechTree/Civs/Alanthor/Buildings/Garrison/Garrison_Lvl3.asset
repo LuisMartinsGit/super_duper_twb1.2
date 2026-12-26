@@ -39,8 +39,8 @@ MonoBehaviour:
     maxTargets: 1
     siegeShotDamage: 0
   firePoints:
-  - {x: -3.599605, y: 6.0912695, z: 2.0998902}
+  - {x: 0, y: 7.14, z: 2.18}
   lineOfSight: 0
   grantsTechs:
   - EliteInfantry
-  prefab: {fileID: 1435027818078621703, guid: c0f319acd2920de48af913e2fedd8b4c, type: 3}
+  prefab: {fileID: 4538329924091736469, guid: 0c4466c54a5fe7448a9e50e9b2458ed2, type: 3}

@@ -314,10 +314,10 @@ namespace TheWaningBorder.Core.Commands
 
         /// <summary>
         /// Move a unit to <paramref name="dest"/> on layer
-        /// <paramref name="targetLayer"/> (0 = Ground, 1 = Rampart). If the
-        /// unit isn't already on that layer it routes to the nearest wall
-        /// access point (gate / stair), LERPs across, then moves freely on the
-        /// target layer. See <see cref="LayeredMoveSystem"/>.
+        /// <paramref name="targetLayer"/> (0 = Ground, 1 = Rampart: the walk
+        /// on a wall). An ordinary move whose point lies on that level: the
+        /// flow fields know the wall-walks and the lifts up to them
+        /// (NavDeckNodes, WallLiftSystem).
         /// </summary>
         public static void IssueLayeredMove(EntityManager em, Entity unit, float3 dest,
             byte targetLayer, CommandSource source = CommandSource.LocalPlayer)
@@ -344,26 +344,12 @@ namespace TheWaningBorder.Core.Commands
             byte targetLayer)
         {
             CommandHelper.ClearAllCommands(em, unit);
-
-            var order = new LayeredMoveOrder
-            {
-                FinalDest = dest,
-                TargetLayer = targetLayer,
-                Phase = 0,
-                Progress = 0f,
-            };
-            if (em.HasComponent<LayeredMoveOrder>(unit))
-                em.SetComponentData(unit, order);
-            else
-                em.AddComponentData(unit, order);
-
-            // A PLAYER move like any other (2026-10-20): shielded from
-            // auto-targeting on the way to the stairs, and where it ends —
-            // on the wall-walk — is its guard point. Without the guard point
-            // the stance leash walked a man on the wall back towards wherever
-            // he stood before the climb, i.e. off the edge of the deck.
-            TransientState.SetFlag<UserMoveOrder>(em, unit);
-            TransientState.Set(em, unit, new GuardPoint { Position = dest, Has = 1 });
+            // Gone since the order was given (the stretch has fallen): to the
+            // ground there.
+            bool onWalk = targetLayer == NavLayerIndex.LayerRampart
+                && TheWaningBorder.Navigation.WallWalks.TryGetHeight(dest.x, dest.z, out dest.y);
+            if (!onWalk) dest.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(dest.x, dest.z);
+            MoveCommandHelper.Execute(em, unit, dest, exactSlot: true, onWalk: onWalk);
         }
 
         // ═══════════════════════════════════════════════════════════════

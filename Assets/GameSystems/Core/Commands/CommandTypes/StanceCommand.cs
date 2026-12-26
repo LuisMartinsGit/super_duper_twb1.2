@@ -21,7 +21,7 @@ namespace TheWaningBorder.Core.Commands.Types
             if (em.HasComponent<BuildingTag>(unit)) return;
             if (!em.HasComponent<UnitTag>(unit)) return;
             // An emplaced engine is bolted to its platform and holds for ever
-            // (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet
+            // (docs/Design/Age_1_Alanthor.md § Ballista and Cannon
             // emplacements) — no stance can unbolt it.
             if (em.HasComponent<EmplacedEngineTag>(unit)) return;
 

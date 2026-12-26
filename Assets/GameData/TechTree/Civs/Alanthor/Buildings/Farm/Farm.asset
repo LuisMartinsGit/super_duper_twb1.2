@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_Farm
   displayName: Farm
-  role: "Supplies from the Workers inside it"
-  description: "Up to six per player, on your own ground. Workers inside pay supplies every minute - more when the field around it is clear. A Farm that is not full grows a free Worker now and then."
+  role: Supplies from the Workers inside it
+  description: Up to six per player, on your own ground. Workers inside pay supplies
+    every minute - more when the field around it is clear. A Farm that is not full
+    grows a free Worker now and then.
   hp: 800
   armorType: structure_human
   defense:
@@ -31,12 +33,20 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 6
   cropRingMeters: 10
-  suppliesPerIron: 0
-  suppliesPerVeilstone: 0
-  maxRatePerMinute: 0
-  rateStep: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 5
   garrisonArrowsPerOccupant: 0
@@ -62,9 +72,10 @@ MonoBehaviour:
     cooldown: 0
     maxTargets: 0
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 966386778828022813, guid: b9765bd0c5615504cadb6369623c5582, type: 3}
+  prefab: {fileID: 6801832426947244952, guid: a44a9c3aedb3c8e46ac909069b9a6b6e, type: 3}
   culturePrefabs: []
   presentationId: 512
   prefabPath: 

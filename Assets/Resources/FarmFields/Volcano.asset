@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1abf451b276221346b98a7de073914f0, type: 3}
+  m_Name: Volcano
+  m_EditorClassIdentifier: 
+  tall:
+    near:
+    - {fileID: -8069984333947319904, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    - {fileID: 5467290675429192783, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    - {fileID: 1884944188039467701, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    far:
+    - {fileID: -1062652745334275456, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    - {fileID: 1988794300331626835, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    - {fileID: -7307308066191411909, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    spacing: 0.34
+    alongRow: 0
+    wind: 1
+    lies: 1
+  low:
+    near:
+    - {fileID: 8284261166029761177, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    - {fileID: 7822481676970133484, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    - {fileID: -620071701298128802, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    far:
+    - {fileID: 6027590362413667824, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    - {fileID: -4005831775042627531, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    - {fileID: -1659414207505560819, guid: b28fe9614d02420468b79247c16f70f7, type: 3}
+    spacing: 0.86
+    alongRow: 1
+    wind: 0.16
+    lies: 0.65
+  crops: {fileID: 2100000, guid: 6803f27e82e54c64385529deb9fb2657, type: 2}
+  soil: {fileID: 2100000, guid: 177f4c100723dc84aa625c402c9d8dc2, type: 2}

@@ -16,74 +16,74 @@
 // commands; the AI does not run).
 //
 // Toggled by its key (KeyAction.AiBudgetWindow, F8 by default). Open by default
-// in the Editor and in development builds, closed in a release build.
-// IMGUI, like the sandbox panel: a debug tool, drawn over everything, with no
-// prefab to keep in step.
+// in the Editor and in development builds, closed in a release build. It can be
+// taken by its title and put elsewhere.
 
 using System.Collections.Generic;
 using System.Text;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using EntityWorld = Unity.Entities.World;
 using TheWaningBorder.AI;
 using TheWaningBorder.Core;
 using TheWaningBorder.Economy;
+using TheWaningBorder.Input;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
     public sealed class AIBudgetWindow : MonoBehaviour
     {
-        private const int WindowId = 0x41494257;      // any id no other IMGUI window uses
-        private const float Width = 540f;
         private const float RefreshSeconds = 0.25f;
-        // Column widths of the wallet table.
-        private const float ColName = 96f, ColWeight = 52f, ColAmount = 100f;
 
-        /// <summary>The cursor is over the open window: the click belongs to
-        /// it, not to the world underneath (InputBlocking).</summary>
-        public static bool PointerOver { get; private set; }
+        // In screen points.
+        private const float Wide = 560f, In = 24f, RowH = 26f;
+        private const float ShareX = 150f, ShareW = 62f, FirstCol = 330f, ColW = 102f;
+        private const int MostLines = 8, MostSpends = 8;
 
         private static readonly string[] WalletNames = { "Advancement", "Military", "Economy" };
         private static readonly string[] ResourceNames = { "supplies", "iron", "veilstone" };
 
         private readonly AIBudget.View _view = new AIBudget.View();
         private bool _open;
-        private Rect _rect = new Rect(320f, 60f, Width, 100f);
         private float _nextRefresh;
+        private int _madeAt;
 
-        // What OnGUI draws, rebuilt a few times a second in Update so the
-        // Layout and Repaint passes of one frame always see the same rows.
+        // What the window says, put together a few times a second.
         private string _title = "AI budget";
+        private string _under = "";                   // difficulty, personality, plan, posture
         private string _message;                      // set: the window shows only this
         private readonly string[,] _cells = new string[5, 5];   // 3 wallets + bank + income
+        private readonly float[] _shares = new float[3];
         private readonly List<string> _lines = new List<string>(16);
         private readonly List<string> _spends = new List<string>(8);
 
-        private GUIStyle _label, _dim, _head, _num;
-
-        /// <summary>Drawn at its authored size on a 1080-line screen and
-        /// larger in proportion above that, so it stays readable at 1440p / 4K.</summary>
-        private static float Scale => Mathf.Max(1f, Screen.height / 1080f * 1.15f);
-        private static readonly Color Backdrop = new Color(0.05f, 0.07f, 0.10f, 0.94f);
+        // The window.
+        private RectTransform _win, _table;
+        private TMP_Text _titleText, _underText, _messageText, _spendsText;
+        private readonly TMP_Text[,] _cellTexts = new TMP_Text[5, 5];
+        private readonly SkinBar[] _shareBars = new SkinBar[3];
+        private readonly List<TMP_Text> _lineTexts = new List<TMP_Text>();
+        private readonly List<TMP_Text> _spendTexts = new List<TMP_Text>();
 
         private void Awake() => _open = Debug.isDebugBuild;
 
-        private void OnDisable() => PointerOver = false;
-
         private void Update()
         {
-            if (!GameSettings.IsSpectating) { PointerOver = false; return; }
-            if (TheWaningBorder.Input.KeyBindings.Down(TheWaningBorder.Input.KeyAction.AiBudgetWindow))
-                _open = !_open;
-            if (!_open) { PointerOver = false; return; }
-
-            // The window is drawn scaled (Scale), so the cursor is too.
-            var m = UnityEngine.Input.mousePosition;
-            float k = Scale;
-            PointerOver = _rect.Contains(new Vector2(m.x / k, (Screen.height - m.y) / k));
-
-            if (Time.unscaledTime < _nextRefresh) return;
+            if (GameSettings.IsSpectating && KeyBindings.Down(KeyAction.AiBudgetWindow)) _open = !_open;
+            bool show = _open && GameSettings.IsSpectating;
+            if (show && _win == null) Build();
+            if (_win != null) Kit.SetActive(_win, show);
+            if (!show || Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + RefreshSeconds;
             Rebuild();
+            Write();
+        }
+
+        private void OnDisable()
+        {
+            if (_win != null) Kit.SetActive(_win, false);
         }
 
         private void Rebuild()
@@ -91,6 +91,7 @@ namespace TheWaningBorder.UI.Ingame
             _lines.Clear();
             _spends.Clear();
             _message = null;
+            _under = "";
 
             var viewed = GameSettings.ObserverViewFaction;
             if (viewed == null)
@@ -114,22 +115,26 @@ namespace TheWaningBorder.UI.Ingame
             }
 
             var v = _view;
-            if (v.HasContext)
-                _title += "  (" + v.Difficulty + ", " + v.Personality + ")";
-            _lines.Add((v.HasContext ? "Plan " + v.Plan + "   Posture " + v.Posture + "   " : "")
-                       + (v.Age >= 0f ? "read " + v.Age.ToString("0.0") + " s ago" : ""));
+            _under = (v.HasContext ? v.Difficulty + ", " + v.Personality + "     plan " + v.Plan + "     posture " + v.Posture + "     " : "")
+                     + (v.Age >= 0f ? "read " + v.Age.ToString("0.0") + " s ago" : "");
 
             // The wallet table.
             float[] sum = new float[3];
+            bool owes = false;
             for (int c = 0; c < 3; c++)
             {
                 _cells[c, 0] = WalletNames[c];
                 _cells[c, 1] = (v.Weights[c] * 100f).ToString("0") + "%";
+                _shares[c] = v.Weights[c];
                 for (int r = 0; r < 3; r++)
                 {
                     sum[r] += v.Wallets[c, r];
                     string cell = ((int)v.Wallets[c, r]).ToString();
-                    if (v.Owes[c, r] >= 1f) cell += " <color=#ff9a80>(owes " + (int)v.Owes[c, r] + ")</color>";
+                    if (v.Owes[c, r] >= 1f)
+                    {
+                        cell += " <color=#ff9a80>-" + (int)v.Owes[c, r] + "</color>";
+                        owes = true;
+                    }   // borrowed from the other two
                     _cells[c, 2 + r] = cell;
                 }
             }
@@ -145,6 +150,9 @@ namespace TheWaningBorder.UI.Ingame
             _cells[4, 0] = "Income /min";
             _cells[4, 1] = "";
             for (int r = 0; r < 3; r++) _cells[4, 2 + r] = (v.IncomePerSecond[r] * 60f).ToString("0");
+
+            if (owes) _lines.Add("<color=#ff9a80>Red</color><color=#9aa0a6>: borrowed from the other two wallets for something it could not cover, "
+                                 + "and repaid out of its share of income</color>");
 
             // Savings pot.
             if (v.SaveKey != null)
@@ -214,79 +222,133 @@ namespace TheWaningBorder.UI.Ingame
             return sb.Length > 0 ? sb.ToString() : "nothing to save";
         }
 
-        private void EnsureStyles()
-        {
-            if (_label != null) return;
-            _label = new GUIStyle(GUI.skin.label) { fontSize = 12, richText = true, wordWrap = true };
-            _dim = new GUIStyle(_label) { fontSize = 11, normal = { textColor = new Color(0.62f, 0.65f, 0.68f) } };
-            _head = new GUIStyle(_label) { fontStyle = FontStyle.Bold, fontSize = 11, alignment = TextAnchor.MiddleRight,
-                                           normal = { textColor = new Color(0.62f, 0.65f, 0.68f) } };
-            _num = new GUIStyle(_label) { alignment = TextAnchor.MiddleRight, wordWrap = false };
-        }
+        // ── The window ──────────────────────────────────────────────────────
 
-        private void OnGUI()
+        private void Build()
         {
-            if (!_open || !GameSettings.IsSpectating) return;
-            EnsureStyles();
-            float k = Scale;
-            var was = GUI.matrix;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(k, k, 1f));
-            _rect.width = Width;
-            _rect.height = 0f;   // GUILayout.Window grows it to its content
-            _rect = GUILayout.Window(WindowId, _rect, Draw, _title);
-            // Kept on screen.
-            _rect.x = Mathf.Clamp(_rect.x, 0f, Mathf.Max(0f, Screen.width / k - _rect.width));
-            _rect.y = Mathf.Clamp(_rect.y, 0f, Mathf.Max(0f, Screen.height / k - 40f));
-            GUI.matrix = was;
-        }
+            _madeAt = Time.frameCount;
+            var root = Kit.Overlay(transform, "AIBudget_Canvas", 95, out float high);
+            _win = Kit.Rect(root, "AIBudget");
+            _win.anchorMin = _win.anchorMax = Vector2.zero;
+            _win.pivot = new Vector2(0f, 1f);
+            _win.anchoredPosition = new Vector2(130f, high - 74f) * Kit.U;
+            _win.sizeDelta = new Vector2(Wide, 420f) * Kit.U;
+            Kit.Window(_win);
 
-        private void Draw(int id)
-        {
-            // An opaque ground: the stock window is see-through, and the map
-            // behind it made the numbers hard to read.
-            if (Event.current.type == EventType.Repaint)
+            // The whole head is its handle.
+            var handle = Kit.Flat(_win, "Handle", Color.clear, ray: true).rectTransform;
+            FromTop(handle, 0f, 0f, Wide, 56f);
+            handle.gameObject.AddComponent<SkinDrag>().Window = _win;
+            _titleText = Line(_win, "Title", In, 30f, 21f, Ink.Accent, Face.Title, Side.Left, 400f);
+            var hint = Line(_win, "Hint", Wide - In, 30f, 13f, Ink.Dim, Face.Text, Side.Right, 120f);
+            hint.text = KeyBindings.NameOf(KeyBindings.Get(KeyAction.AiBudgetWindow)) + " hides it";
+            _underText = Line(_win, "Under", In, 56f, 14f, Ink.Dim, Face.Text, Side.Left, Wide - In * 2f).Shrink();
+            _messageText = Wrapped(_win, "Message", 15f, Ink.Text);
+
+            _table = Kit.Rect(_win, "Table");
+            FromTop(_table, 0f, 72f, Wide, 176f);
+            string[] heads = { "res_Supplies", "res_Iron", "res_Veilstone" };
+            for (int c = 0; c < 3; c++)
             {
-                var tint = GUI.color;
-                GUI.color = Backdrop;
-                GUI.DrawTexture(new Rect(1f, 18f, _rect.width - 2f, _rect.height - 19f), Texture2D.whiteTexture);
-                GUI.color = tint;
+                var icon = Kit.Piece(_table, "Resource", heads[c]);
+                icon.preserveAspect = true;
+                FromTop(icon.rectTransform, FirstCol + c * ColW - 26f, 0f, 24f, 24f);
             }
-            if (_message != null)
+            for (int row = 0; row < 5; row++)
             {
-                GUILayout.Label(_message, _label);
+                float y = 38f + row * RowH + (row >= 3 ? 10f : 0f);
+                var ink = row < 3 ? Ink.Text : Ink.Dim;
+                _cellTexts[row, 0] = Line(_table, "Name", In, y, 15f, ink, row < 3 ? Face.Bold : Face.Text, Side.Left, 122f);
+                _cellTexts[row, 1] = Line(_table, "Share", ShareX + ShareW + 48f, y, 14.5f, ink, Face.Text, Side.Right, 44f);
+                for (int c = 0; c < 3; c++)
+                    _cellTexts[row, 2 + c] = Line(_table, "Amount", FirstCol + c * ColW, y, 15f, ink, Face.Text, Side.Right, ColW - 6f).Shrink();
+                if (row >= 3) continue;
+                _shareBars[row] = Kit.Bar(_table, "Bar", ShareX, 0f, ShareW, 6f, Color.white, Color.white).Tint(Ink.Accent);
+                FromTop((RectTransform)_shareBars[row].transform, ShareX, y - 3f, ShareW, 6f);
+            }
+            var rule = Kit.Rule(_table, 0f, 1f, 0f).rectTransform;
+            FromTop(rule, In - 5f, 38f + 2.5f * RowH - 1f, Wide - In * 2f + 10f, 12f);
+            _spendsText = Line(_win, "Purchases", In, 0f, 14f, Ink.Accent, Face.Bold, Side.Left, Wide - In * 2f);
+        }
+
+        /// <summary>Places something by how far its upper edge is from the window's.</summary>
+        private static void FromTop(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(x, -y) * Kit.U;
+            rt.sizeDelta = new Vector2(w, h) * Kit.U;
+        }
+
+        private static TMP_Text Line(Transform parent, string name, float x, float y, float size, Ink ink, Face face, Side side, float w)
+        {
+            var t = Kit.Text(parent, name, 0f, 0f, "", size, ink, face, side, w);
+            t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0f, 1f);
+            t.rectTransform.anchoredPosition = new Vector2(x, -y) * Kit.U;
+            return t;
+        }
+
+        private static TMP_Text Wrapped(Transform parent, string name, float size, Ink ink)
+        {
+            var t = Kit.Paragraph(parent, name, 0f, 0f, Wide - In * 2f, 20f, "", size, ink);
+            FromTop(t.rectTransform, In, 0f, Wide - In * 2f, 20f);
+            return t;
+        }
+
+        /// <summary>Writes what Rebuild found and packs it from the top; the
+        /// window is as high as what it has to say.</summary>
+        private void Write()
+        {
+            bool full = _message == null;
+            _titleText.text = _title;
+            _underText.text = _under;
+            Kit.SetActive(_messageText, !full);
+            Kit.SetActive(_table, full);
+            Kit.SetActive(_spendsText, full);
+            float y = 72f;
+            if (!full)
+            {
+                _messageText.text = _message;
+                y = Under(_messageText, 62f) + 8f;
             }
             else
             {
-                if (_lines.Count > 0) GUILayout.Label(_lines[0], _dim);
-
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("wallet", _dim, GUILayout.Width(ColName));
-                GUILayout.Label("share", _head, GUILayout.Width(ColWeight));
-                for (int r = 0; r < 3; r++) GUILayout.Label(ResourceNames[r], _head, GUILayout.Width(ColAmount + 20f));
-                GUILayout.EndHorizontal();
                 for (int row = 0; row < 5; row++)
-                {
-                    if (row == 3) GUILayout.Space(4f);
-                    GUILayout.BeginHorizontal();
-                    GUILayout.Label(_cells[row, 0] ?? "", row < 3 ? _label : _dim, GUILayout.Width(ColName));
-                    GUILayout.Label(_cells[row, 1] ?? "", _num, GUILayout.Width(ColWeight));
-                    for (int r = 0; r < 3; r++)
-                        GUILayout.Label(_cells[row, 2 + r] ?? "", _num, GUILayout.Width(ColAmount + 20f));
-                    GUILayout.EndHorizontal();
-                }
-                GUILayout.Label("\"owes\": that wallet bought something it could not cover and borrowed the rest from the other two. " +
-                                "It repays them out of its share of income.", _dim);
-                GUILayout.Space(4f);
-
-                for (int i = 1; i < _lines.Count; i++) GUILayout.Label(_lines[i], _label);
-
-                GUILayout.Space(4f);
-                GUILayout.Label(_spends.Count > 0 ? "Last purchases through the wallets" : "No purchases through the wallets yet", _dim);
-                for (int i = 0; i < _spends.Count; i++) GUILayout.Label(_spends[i], _label);
+                    for (int c = 0; c < 5; c++) _cellTexts[row, c].text = _cells[row, c] ?? "";
+                for (int c = 0; c < 3; c++) _shareBars[c].Value = Mathf.Clamp01(_shares[c]);
+                y += 184f;
             }
-            GUILayout.Label(TheWaningBorder.Input.KeyBindings.Get(TheWaningBorder.Input.KeyAction.AiBudgetWindow)
-                            + " hides this window. Drag it by its title.", _dim);
-            GUI.DragWindow(new Rect(0f, 0f, 10000f, 22f));
+            Fill(_lineTexts, _lines, full, MostLines, ref y, Ink.Text);
+            if (full)
+            {
+                y += 14f;
+                _spendsText.text = _spends.Count > 0 ? "Last purchases through the wallets" : "No purchases through the wallets yet";
+                _spendsText.rectTransform.anchoredPosition = new Vector2(In, -y) * Kit.U;
+                y += 14f;
+            }
+            Fill(_spendTexts, _spends, full, MostSpends, ref y, Ink.Dim);
+            _win.sizeDelta = new Vector2(Wide, y + 22f) * Kit.U;
+            if (Time.frameCount > _madeAt + 1) SkinDrag.Hold(_win);   // a new canvas does not know its size yet
+        }
+
+        private void Fill(List<TMP_Text> texts, List<string> says, bool on, int most, ref float y, Ink ink)
+        {
+            int n = on ? Mathf.Min(says.Count, most) : 0;
+            while (texts.Count < n) texts.Add(Wrapped(_win, "Says", 14f, ink));
+            for (int i = 0; i < texts.Count; i++)
+            {
+                Kit.SetActive(texts[i], i < n);
+                if (i >= n) continue;
+                texts[i].text = says[i];
+                y = Under(texts[i], y) + 3f;
+            }
+        }
+
+        /// <summary>Puts wrapped text at y; gives where it ends.</summary>
+        private static float Under(TMP_Text t, float y)
+        {
+            float h = Kit.HeightOf(t, t.text, Wide - In * 2f);
+            FromTop(t.rectTransform, In, y, Wide - In * 2f, h);
+            return y + h;
         }
     }
 }

@@ -18,6 +18,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Localization;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.Core.Multiplayer;
 using TheWaningBorder.Core.Replay;
 
@@ -36,8 +37,8 @@ namespace TheWaningBorder.UI.Ingame
         private TMP_Text _playLabel;
         private RectTransform _barFill;
         private RectTransform _barArea;
-        private readonly System.Collections.Generic.List<(float speed, Image bg, TMP_Text text)> _speedButtons
-            = new System.Collections.Generic.List<(float, Image, TMP_Text)>();
+        private readonly System.Collections.Generic.List<(float speed, SkinButton b)> _speedButtons
+            = new System.Collections.Generic.List<(float, SkinButton)>();
 
         private float _speedBeforePause = 1f;
 
@@ -57,19 +58,17 @@ namespace TheWaningBorder.UI.Ingame
             _root.anchorMin = new Vector2(0.5f, 1f);
             _root.anchorMax = new Vector2(0.5f, 1f);
             _root.pivot = new Vector2(0.5f, 1f);
-            _root.anchoredPosition = new Vector2(0f, -150f);
+            _root.anchoredPosition = new Vector2(0f, -210f);
             _root.sizeDelta = new Vector2(PanelWidth, 0f);
             GameUIKit.PanelChrome(_root);
-            var stack = GameUIKit.VStack(_root, 18f, 10f);
+            var stack = GameUIKit.VStack(_root, 40f, 12f);
             stack.childAlignment = TextAnchor.UpperCenter;
             var fit = _root.gameObject.AddComponent<ContentSizeFitter>();
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             // Row 1: title + clock + verification status.
             var head = Row(_root, "head", 52f);
-            var title = GameUIKit.Text(head, "title", Loc.T("REPLAY"), 34f, GameUIKit.Gold,
-                TextAlignmentOptions.Left, wrap: false);
-            title.fontStyle = FontStyles.Bold;
+            var title = GameUIKit.Title(head, "title", Loc.T("REPLAY"), 36f, TextAlignmentOptions.Left);
             Flex(title.gameObject, 1f);
             _clock = GameUIKit.Text(head, "clock", "0:00 / 0:00", 32f, GameUIKit.TextMain,
                 TextAlignmentOptions.Center, wrap: false);
@@ -81,9 +80,9 @@ namespace TheWaningBorder.UI.Ingame
             // Row 2: the progress bar — click to seek.
             _barArea = GameUIKit.Rect(_root, "bar");
             GameUIKit.FixHeight(_barArea.gameObject, 26f);
-            var barBg = GameUIKit.Image(_barArea, "bg", GameUIKit.BarBg, raycast: true);
-            GameUIKit.Stretch(barBg.rectTransform);
-            var fill = GameUIKit.Image(_barArea, "fill", GameUIKit.BarGold);
+            var barBg = Kit.Groove(_barArea);
+            var fill = Kit.Shape(_barArea, "fill", "fill", Ink.Accent, 0f, 0f, 1f, 1f);
+            fill.type = Image.Type.Sliced;
             _barFill = fill.rectTransform;
             _barFill.anchorMin = new Vector2(0f, 0f);
             _barFill.anchorMax = new Vector2(0f, 1f);
@@ -97,10 +96,10 @@ namespace TheWaningBorder.UI.Ingame
 
             // Row 3: transport.
             var row = Row(_root, "transport", RowHeight);
-            Button(row, "restart", "↺", Loc.T("Play the replay again from the start."), 0.6f,
+            Button(row, "restart", Loc.T("Restart"), Loc.T("Play the replay again from the start."), 0.8f,
                 () => SeekTo(0));
-            _playLabel = Button(row, "play", "II", Loc.T("Pause or resume (Space)."), 0.6f,
-                TogglePause).text;
+            _playLabel = Button(row, "play", Loc.T("Pause"), Loc.T("Pause or resume (Space)."), 0.8f,
+                TogglePause).Label;
             if (Cfg != null && Cfg.speeds != null)
             {
                 foreach (float sp in Cfg.speeds)
@@ -109,7 +108,7 @@ namespace TheWaningBorder.UI.Ingame
                     var b = Button(row, "speed" + speed, FormatSpeed(speed),
                         string.Format(Loc.T("Play at {0} speed."), FormatSpeed(speed)), 0.7f,
                         () => SetSpeed(speed));
-                    _speedButtons.Add((speed, b.bg, b.text));
+                    _speedButtons.Add((speed, b));
                 }
             }
             float skip = Cfg != null ? Cfg.skipSeconds : 60f;
@@ -137,19 +136,12 @@ namespace TheWaningBorder.UI.Ingame
             le.flexibleWidth = weight;
         }
 
-        private (Image bg, TMP_Text text) Button(Transform parent, string name, string label,
+        private SkinButton Button(Transform parent, string name, string label,
             string tooltip, float weight, System.Action click)
         {
-            var rt = GameUIKit.Rect(parent, name);
-            Flex(rt.gameObject, weight);
-            var bg = GameUIKit.ButtonChrome(rt, raycast: true);
-            var text = GameUIKit.Text(rt, "label", label, 28f, GameUIKit.TextMain,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(text.rectTransform);
-            var relay = UITooltip.Relay(bg.gameObject);
-            relay.OnLeftClick = click;
-            UITooltip.Bind(bg.gameObject, tooltip);
-            return (bg, text);
+            var b = GameUIKit.Button(parent, name, label, 30f, click, tooltip);
+            Flex(b.gameObject, weight);
+            return b;
         }
 
         private static string FormatSpeed(float s)
@@ -217,13 +209,10 @@ namespace TheWaningBorder.UI.Ingame
             float tps = LockstepTiming.TicksPerSecond;
             _clock.text = Clock(ReplaySession.CurrentTick / tps) + " / " + Clock(ReplaySession.StopTick / tps);
             _barFill.anchorMax = new Vector2(ReplaySession.Progress, 1f);
-            _playLabel.text = ReplaySession.Speed > 0f ? "II" : "▶";
+            _playLabel.text = ReplaySession.Speed > 0f ? Loc.T("Pause") : Loc.T("Play");
 
-            foreach (var (speed, bg, text) in _speedButtons)
-            {
-                bool on = Mathf.Approximately(speed, ReplaySession.Speed);
-                text.color = on ? GameUIKit.Gold : GameUIKit.TextMain;
-            }
+            foreach (var (speed, b) in _speedButtons)
+                b.Chosen = Mathf.Approximately(speed, ReplaySession.Speed);
 
             if (ReplaySession.SeekTick >= 0)
             {
@@ -234,7 +223,7 @@ namespace TheWaningBorder.UI.Ingame
             {
                 _status.text = string.Format(Loc.T("Out of sync from {0}"),
                     Clock(ReplaySession.DivergedTick / tps));
-                _status.color = new Color(0.95f, 0.42f, 0.36f);
+                _status.color = GameUIKit.Bad;
             }
             else if (ReplaySession.Ended)
             {

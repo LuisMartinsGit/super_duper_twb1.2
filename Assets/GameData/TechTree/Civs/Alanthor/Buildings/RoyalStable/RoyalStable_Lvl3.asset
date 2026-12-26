@@ -27,7 +27,9 @@ MonoBehaviour:
   maxTargets: 0
   populationProvided: 0
   slotIncomePerMinute: 0
-  tradeRateMultiplier: 0
+  vaultBarCapacity: 
+  vaultBarIncomePerMinute: 
+  suppliesPerWorkerPerMinute: 0
   attack:
     enabled: 0
     damage: 12
@@ -36,7 +38,8 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   lineOfSight: 0
   grantsTechs:
   - EliteCavalry
-  prefab: {fileID: 5708814948376836780, guid: ebc00ec29bbb77d41b225775bad68bca, type: 3}
+  prefab: {fileID: 9114535454984479278, guid: 78e89b4eff980d24e82782bf42c3cebd, type: 3}

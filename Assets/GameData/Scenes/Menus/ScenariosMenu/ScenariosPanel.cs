@@ -1,15 +1,7 @@
 // ScenariosPanel.cs
-// uGUI controller for the Scenarios browser (scene GameObjects under
-// UI_Canvas, built by MenuSceneBuilder from the Skirmish scene's own parts and
-// then hand-editable). Layout: scenario list on the left, thumbnail +
-// briefing on the right, < MAIN MENU / START SCENARIO in the footer.
-//
-// Lives in its own scene (ScenariosMenu.unity) since 2026-09-07 — it used to
-// be Panel_Scenarios inside MainMenu.unity, drawn in the older eyebrow-and-
-// gradient look, switched on with SetActive. The blue menu's entry now loads
-// this scene (ScenariosMenuButton), and BACK loads MainMenu, the same way the
-// Skirmish and Multiplayer screens work. OnEnable still does all the setup,
-// so the panel behaves the same whether it is switched on or scene-loaded.
+// The Scenarios screen (ScenariosMenu.unity), for the developer: the list on the
+// left, the briefing on the right. The shipped menu has no way here
+// (ShipGateMenuTrim).
 //
 // Entries: ScenarioLibrary definitions (thumbnail + description), then the
 // ScenarioCatalog code-driven test scenarios. The tutorial missions are on the
@@ -18,32 +10,13 @@
 using System.Collections.Generic;
 using TheWaningBorder.Core.Config;
 using TheWaningBorder.Core.Localization;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace TheWaningBorder.UI.Menus.Panels
 {
     public sealed class ScenariosPanel : MonoBehaviour
     {
-        // The list rows are clones of the skirmish roster row, so the resting
-        // colour is that row's own dark plate; selection is the menu's gold,
-        // dimmed the way MenuToggleSwitch dims a lit pill.
-        private static readonly Color RowNormal   = new Color(0.035f, 0.055f, 0.067f, 0.90f);
-        private static readonly Color RowSelected = new Color(0.282f, 0.204f, 0.075f, 0.95f);
-
-        public RectTransform ListContent;
-        public GameObject ListRowTemplate; // inactive Button + TMP label
-
-        public Image ThumbImage;
-        public GameObject ThumbPlaceholder;
-        public TMP_Text NameText;
-        public TMP_Text DescriptionText;
-
-        public Button BackButton;
-        public Button StartButton;
-
         private sealed class Entry
         {
             public string Name;
@@ -53,94 +26,37 @@ namespace TheWaningBorder.UI.Menus.Panels
         }
 
         private readonly List<Entry> _entries = new List<Entry>();
-        private readonly List<Image> _rowBackgrounds = new List<Image>();
+        private BriefingList _list;
         private int _selected = -1;
-        private bool _wired;
 
-        private void OnEnable()
-        {
-            Wire();
-            Populate();
-        }
-
-        private void Wire()
-        {
-            if (_wired) return;
-            _wired = true;
-
-            // BACK returns to the blue menu by loading it. This screen used to
-            // be a panel inside MainMenu.unity and closed itself with
-            // SetActive(false); it is its own scene now, so there is nothing
-            // behind it to uncover.
-            if (BackButton != null)
-                BackButton.onClick.AddListener(
-                    () => SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu));
-            if (StartButton != null) StartButton.onClick.AddListener(() =>
-            {
-                if (_selected >= 0 && _selected < _entries.Count)
-                    _entries[_selected].Launch();
-            });
-        }
-
-        private void Populate()
+        private void Awake()
         {
             CollectEntries();
-
-            if (ListContent != null && ListRowTemplate != null)
+            var stage = MenuStage.Raise(gameObject, 0.60f);
+            stage.Title(Loc.T("Scenarios"));
+            stage.Escape = Leave;
+            stage.Back(Loc.T("Main Menu"), Leave);
+            var rows = new List<(string, string)>();
+            foreach (var e in _entries) rows.Add(("Row_" + e.Name, Loc.T(e.Name)));
+            _list = new BriefingList(stage, MenuStage.Sentence(Loc.T("SCENARIO LIST")), rows) { Pressed = Select };
+            if (_entries.Count == 0)
             {
-                for (int i = ListContent.childCount - 1; i >= 0; i--)
-                {
-                    var child = ListContent.GetChild(i).gameObject;
-                    if (child != ListRowTemplate) Destroy(child);
-                }
-                _rowBackgrounds.Clear();
-
-                for (int i = 0; i < _entries.Count; i++)
-                {
-                    int idx = i;
-                    var row = Instantiate(ListRowTemplate, ListContent);
-                    row.SetActive(true);
-                    var label = row.GetComponentInChildren<TMP_Text>(true);
-                    if (label != null) label.text = Loc.T(_entries[i].Name);
-                    _rowBackgrounds.Add(row.GetComponent<Image>());
-                    var btn = row.GetComponent<Button>();
-                    if (btn != null) btn.onClick.AddListener(() => Select(idx));
-                }
+                _list.Show(-1, MenuStage.Sentence(Loc.T("NO SCENARIOS")),
+                    Loc.T("No scenario definitions found. Rebuild the scenario library via Tools ▸ TWB ▸ Scenarios."));
+                return;
             }
-
-            _selected = -1;
-            if (_entries.Count > 0) Select(0);
-            else
-            {
-                if (NameText != null) NameText.text = Loc.T("NO SCENARIOS");
-                if (DescriptionText != null)
-                    DescriptionText.text = Loc.T("No scenario definitions found. Rebuild the scenario " +
-                                                 "library via Tools ▸ TWB ▸ Scenarios.");
-            }
+            stage.On(MenuStage.Sentence(Loc.T("START SCENARIO")), () => _entries[_selected].Launch());
+            Select(0);
         }
+
+        private static void Leave() => SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu);
 
         private void Select(int index)
         {
             if (index == _selected) return;
-            if (_selected >= 0 && _selected < _rowBackgrounds.Count && _rowBackgrounds[_selected] != null)
-                _rowBackgrounds[_selected].color = RowNormal;
             _selected = index;
-            if (_selected < _rowBackgrounds.Count && _rowBackgrounds[_selected] != null)
-                _rowBackgrounds[_selected].color = RowSelected;
-
-            var e = _entries[_selected];
-            // Entries keep their English name/description (they are the
-            // translation keys); render translated here.
-            if (NameText != null) NameText.text = Loc.T(e.Name).ToUpperInvariant();
-            if (DescriptionText != null) DescriptionText.text = Loc.T(e.Description);
-
-            bool hasThumb = e.Thumbnail != null;
-            if (ThumbImage != null)
-            {
-                ThumbImage.sprite = hasThumb ? e.Thumbnail : null;
-                ThumbImage.enabled = hasThumb; // null sprite draws a white square
-            }
-            if (ThumbPlaceholder != null) ThumbPlaceholder.SetActive(!hasThumb);
+            var e = _entries[index];
+            _list.Show(index, Loc.T(e.Name), Loc.T(e.Description), e.Thumbnail);
         }
 
         private void CollectEntries()

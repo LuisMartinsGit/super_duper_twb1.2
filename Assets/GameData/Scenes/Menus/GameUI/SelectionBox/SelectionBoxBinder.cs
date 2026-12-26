@@ -1,77 +1,88 @@
 // SelectionBoxBinder.cs
-// The drag-select rectangle, drawn as an authored 9-sliced Synty frame.
+// The rectangle drawn while units are being boxed in: a thin line in the look's
+// accent over a dark one, so it reads on snow and on slate, with its four
+// corners set. SelectionSystem publishes the rect; this only draws it.
 //
-// It was four GUI.DrawTexture calls in SelectionSystem.OnGUI painting a solid
-// green box with a 2px border — the last IMGUI in the input layer. The frame
-// is now a real sprite on the HUD canvas, so it matches every other panel and
-// the input layer draws nothing at all.
+// Nothing of it catches the mouse: it lies under the pointer for the whole
+// drag, and a hit there would read as "over the interface" and end the very
+// selection it is drawing.
 
 using UnityEngine;
-using UnityEngine.UI;
 using TheWaningBorder.Input;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
-    /// <summary>
-    /// Positions the selection frame from SelectionSystem's published drag rect.
-    /// </summary>
     public sealed class SelectionBoxBinder : MonoBehaviour
     {
-        RectTransform _frame;
-        Canvas _canvas;
-        Graphic[] _graphics;
-        bool _shown;
+        // In canvas units: half a screen pixel at 1080 lines.
+        private const float Line = 3f, Dark = 2f, Corner = 30f, CornerLine = 6f;
 
-        void Awake()
+        private RectTransform _frame;
+        private GameObject _corners;
+        private Canvas _canvas;
+
+        private void Awake()
         {
-            _frame = GetComponent<RectTransform>();
             _canvas = GetComponentInParent<Canvas>();
-            _graphics = GetComponentsInChildren<Graphic>(true);
+            _frame = Kit.Rect(transform, "Frame");
+            _frame.anchorMin = _frame.anchorMax = _frame.pivot = Vector2.zero;
 
-            // The frame must never eat clicks: it sits under the cursor for the
-            // whole drag, and a raycast target there would read as pointer-over-UI
-            // and cancel the very selection it is drawing.
-            //
-            // Hidden by disabling the GRAPHICS, never this GameObject — a
-            // deactivated GameObject stops receiving LateUpdate, so a
-            // SetActive(false) here would put the box to sleep permanently.
-            foreach (var g in _graphics)
+            Bar(_frame, "Ground", 0f, 0f, 1f, 1f, 0f, 0f, 0f, 0f, Ink.Accent, 0.09f);
+            Edges(_frame, "Dark", Dark, Line + Dark * 2f, Ink.Dark, 0.6f);
+            Edges(_frame, "Line", 0f, Line, Ink.Accent, 0.9f);
+
+            var corners = Kit.Fill(_frame, "Corners");
+            _corners = corners.gameObject;
+            for (int i = 0; i < 4; i++)
             {
-                g.raycastTarget = false;
-                g.enabled = false;
+                float x = i & 1, y = i >> 1;
+                float sx = x > 0f ? -1f : 1f, sy = y > 0f ? -1f : 1f;
+                Span(corners, "Across", x, y, sx * -2f, sy * -2f, sx * Corner, sy * CornerLine);
+                Span(corners, "Up", x, y, sx * -2f, sy * -2f, sx * CornerLine, sy * Corner);
             }
-            _shown = false;
+            _frame.gameObject.SetActive(false);
         }
 
-        void SetShown(bool shown)
+        /// <summary>The four sides, w thick, standing out by that much.</summary>
+        private static void Edges(RectTransform on, string name, float reach, float w, Ink ink, float alpha)
         {
-            if (_shown == shown) return;
-            _shown = shown;
-            foreach (var g in _graphics) g.enabled = shown;
+            Bar(on, name + "Left", 0f, 0f, 0f, 1f, -reach, -reach, w - reach, reach, ink, alpha);
+            Bar(on, name + "Right", 1f, 0f, 1f, 1f, reach - w, -reach, reach, reach, ink, alpha);
+            Bar(on, name + "Low", 0f, 0f, 1f, 0f, w - reach, -reach, reach - w, w - reach, ink, alpha);
+            Bar(on, name + "High", 0f, 1f, 1f, 1f, w - reach, reach - w, reach - w, reach, ink, alpha);
         }
 
-        void LateUpdate()
+        /// <summary>A bar from one corner of the frame, between two offsets.</summary>
+        private static void Span(RectTransform on, string name, float ax, float ay, float x0, float y0, float x1, float y1)
+            => Bar(on, name, ax, ay, ax, ay, Mathf.Min(x0, x1), Mathf.Min(y0, y1), Mathf.Max(x0, x1), Mathf.Max(y0, y1), Ink.Accent, 1f);
+
+        private static void Bar(RectTransform on, string name, float ax0, float ay0, float ax1, float ay1,
+            float x0, float y0, float x1, float y1, Ink ink, float alpha)
         {
-            bool active = SelectionSystem.DragActive;
-            if (_frame == null) return;
+            var img = Kit.Flat(on, name, Color.white);
+            img.gameObject.AddComponent<SkinTint>().Set(ink, alpha);
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(ax0, ay0);
+            rt.anchorMax = new Vector2(ax1, ay1);
+            rt.offsetMin = new Vector2(x0, y0);
+            rt.offsetMax = new Vector2(x1, y1);
+        }
 
-            if (!active)
-            {
-                SetShown(false);
-                return;
-            }
+        private void LateUpdate()
+        {
+            bool shown = SelectionSystem.DragActive;
+            if (_frame.gameObject.activeSelf != shown) _frame.gameObject.SetActive(shown);
+            if (!shown) return;
 
-            SetShown(true);
-
-            // SelectionSystem publishes screen space with the origin bottom-left,
-            // which is what an anchored-to-bottom-left RectTransform wants, so no
-            // Y flip is needed here (the IMGUI version had to flip).
+            // SelectionSystem tracks the drag in raw pixels, y up; the canvas
+            // scales with the screen, so divide by its scale factor.
             var r = SelectionSystem.DragRect;
-            float scale = _canvas != null ? _canvas.scaleFactor : 1f;
-            if (scale <= 0f) scale = 1f;
-
-            _frame.anchoredPosition = new Vector2(r.x / scale, r.y / scale);
-            _frame.sizeDelta = new Vector2(r.width / scale, r.height / scale);
+            float scale = _canvas != null && _canvas.scaleFactor > 0f ? _canvas.scaleFactor : 1f;
+            _frame.anchoredPosition = new Vector2(r.x, r.y) / scale;
+            _frame.sizeDelta = new Vector2(r.width, r.height) / scale;
+            bool room = Mathf.Min(r.width, r.height) / scale > Corner * 2.4f;
+            if (_corners.activeSelf != room) _corners.SetActive(room);
         }
     }
 }

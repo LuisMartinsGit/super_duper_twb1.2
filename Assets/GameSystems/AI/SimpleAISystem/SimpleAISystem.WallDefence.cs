@@ -190,8 +190,9 @@ namespace TheWaningBorder.AI
                 {
                     bool onDeck = em.HasComponent<NavLayerIndex>(u)
                         && em.GetComponentData<NavLayerIndex>(u).Layer == NavLayerIndex.LayerRampart;
-                    bool climbing = em.HasComponent<LayeredMoveOrder>(u)
-                        && em.GetComponentData<LayeredMoveOrder>(u).TargetLayer == NavLayerIndex.LayerRampart;
+                    bool climbing = em.HasComponent<LayerTraversalState>(u)
+                        || (em.HasComponent<DesiredDestination>(u)
+                            && TheWaningBorder.Navigation.WallWalks.LeadsUp(em.GetComponentData<DesiredDestination>(u)));
                     keep = onDeck || climbing || now - p.Since < Cfg.wallPostGraceSeconds;
                 }
                 if (!keep) _wdScratch.Add(u);

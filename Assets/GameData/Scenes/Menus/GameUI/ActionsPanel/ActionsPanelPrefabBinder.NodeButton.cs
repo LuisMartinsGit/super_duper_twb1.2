@@ -10,16 +10,10 @@
 // rubble, for a share of its price (decision 69); the Fortress is never in the
 // palette, nor any keystone whose rubble lies.
 //
-// The button is a copy of the panel's own authored action button, so it wears
-// the same art, tint, icon, tooltip and afford / locked states (FillSlot). It
-// hangs off the HUD canvas rather than the panel, as the first sibling, so
-// every HUD panel draws over it.
-//
-// IT IS THE HEXAGONAL AGE-UP BUTTON (developer, 2026-11-13): a copy of the
-// Synty radial button the special-building menu uses, handed in by
-// GameUIManager from GameUICatalog.specialBuildingMenu. Only when that prefab
-// is missing does it fall back to the panel's own square button inside a
-// circular mask with a gold ring.
+// It is a cell like the dock's own - the same tint, icon, tooltip and afford /
+// locked states (FillSlot) - but HEXAGONAL (developer, 2026-11-13), so nobody
+// takes it for one of the panel's. It hangs off the HUD canvas rather than the
+// panel, as the first sibling, so every HUD panel draws over it.
 
 using System.Collections.Generic;
 using Unity.Entities;
@@ -30,17 +24,15 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Data;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.World.Regions;
 
 namespace TheWaningBorder.UI.Ingame
 {
     public sealed partial class ActionsPanelPrefabBinder
     {
-        /// <summary>Side of the node button, in canvas units.</summary>
-        private const float NodeButtonSize = 152f;
-        /// <summary>Ring width as a share of the button's radius.</summary>
-        private const float NodeRingWidth = 0.09f;
-        private static readonly Color NodeRingColor = new Color(0.86f, 0.70f, 0.32f, 1f);
+        /// <summary>Width of the node button, in screen points.</summary>
+        private const float NodeButtonSize = 76f;
         /// <summary>Metres above the node's base the button is centred on —
         /// under the node's reserve bar (NodeReserveBars.Lift).</summary>
         private const float NodeButtonLift = 1f;
@@ -84,168 +76,25 @@ namespace TheWaningBorder.UI.Ingame
         /// button's own (unscaled) units.</summary>
         private const float HexIconSize = 250f;
 
-        /// <summary>Called from Init: builds the node button from the
-        /// hexagonal age-up button, or from the fallback copy.</summary>
-        private void BindNodeButton(Transform clone, GameObject hexTemplate)
+        /// <summary>A cell of the look, on the canvas itself and not in the dock: it
+        /// stands over the node on the ground, under every panel.</summary>
+        private void BuildNodeButton()
         {
             var canvas = GetComponentInParent<Canvas>();
-            if (canvas == null || (clone == null && hexTemplate == null))
-            {
-                if (clone != null) Destroy(clone.gameObject);
-                return;
-            }
+            if (canvas == null) return;
             _nodeRootCanvas = canvas.rootCanvas;
             _nodeCanvasRect = canvas.transform as RectTransform;
-
-            // Root (placed on the node) > Disc (the circular mask) > the
-            // button; the ring is the root's second child, outside the mask.
-            var rootGo = new GameObject("NodeBuildButton", typeof(RectTransform), typeof(LayoutElement));
-            rootGo.GetComponent<LayoutElement>().ignoreLayout = true;
-            _nodeRect = (RectTransform)rootGo.transform;
-            _nodeRect.SetParent(canvas.transform, false);
+            _nodeRect = Kit.Rect(canvas.transform, "NodeBuildButton");
+            // First sibling: under every panel.
             _nodeRect.SetAsFirstSibling();
             _nodeRect.anchorMin = _nodeRect.anchorMax = new Vector2(0.5f, 0.5f);
             _nodeRect.pivot = new Vector2(0.5f, 0.5f);
-            _nodeRect.sizeDelta = new Vector2(NodeButtonSize, NodeButtonSize);
-
-            if (hexTemplate != null)
-            {
-                if (clone != null) Destroy(clone.gameObject);
-                var hex = Instantiate(hexTemplate, _nodeRect, false).transform;
-                hex.name = "Button";
-                hex.gameObject.SetActive(true);
-                if (hex is RectTransform hr)
-                {
-                    float native = Mathf.Max(hr.rect.width, hr.sizeDelta.x);
-                    if (native < 1f) native = HexNativeSize;
-                    hr.anchorMin = hr.anchorMax = new Vector2(0.5f, 0.5f);
-                    hr.pivot = new Vector2(0.5f, 0.5f);
-                    hr.anchoredPosition = Vector2.zero;
-                    hr.localRotation = Quaternion.identity;
-                    // Scaled as a whole: the Synty art is authored at one size.
-                    float s = NodeButtonSize / native;
-                    hr.localScale = new Vector3(s, s, 1f);
-                }
-                // The menu's own name label and its particle dressing are not
-                // this button's: the tooltip names it, and it pops on a hover.
-                foreach (var label in hex.GetComponentsInChildren<TMPro.TMP_Text>(true))
-                    label.gameObject.SetActive(false);
-                foreach (var fx in hex.GetComponentsInChildren<ParticleSystem>(true))
-                    fx.gameObject.SetActive(false);
-                _nodeSlot = BindSlot(hex);
-                // The menu's copy of the radial button carries no icon image
-                // (its buttons are named, not pictured), so the building's
-                // picture gets one: inside the hexagonal mask, under the frame.
-                if (_nodeSlot.Icon == null)
-                {
-                    var frame = GameUIKit.FindDeep(hex, "SPR_Frame");
-                    var holder = frame != null ? frame.parent : hex;
-                    var iconGo = new GameObject("ICON", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                    var irt = (RectTransform)iconGo.transform;
-                    irt.SetParent(holder, false);
-                    if (frame != null) irt.SetSiblingIndex(frame.GetSiblingIndex());
-                    irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
-                    irt.pivot = new Vector2(0.5f, 0.5f);
-                    irt.anchoredPosition = Vector2.zero;
-                    irt.sizeDelta = new Vector2(HexIconSize, HexIconSize);
-                    var icon = iconGo.GetComponent<Image>();
-                    icon.preserveAspect = true;
-                    icon.raycastTarget = false;
-                    icon.enabled = false;
-                    _nodeSlot.Icon = icon;
-                }
-                ClearSlot(_nodeSlot);
-                rootGo.SetActive(false);
-                return;
-            }
-
-            var disc = NodeImage(_nodeRect, "Disc", DiscSprite(0f), Color.white);
-            disc.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-
-            clone.SetParent(disc.transform, false);
-            clone.name = "Button";
-            if (clone is RectTransform cr)
-            {
-                cr.anchorMin = Vector2.zero;
-                cr.anchorMax = Vector2.one;
-                cr.pivot = new Vector2(0.5f, 0.5f);
-                cr.offsetMin = cr.offsetMax = Vector2.zero;
-                cr.localScale = Vector3.one;
-            }
-
-            NodeImage(_nodeRect, "Ring", DiscSprite(1f - NodeRingWidth), NodeRingColor);
-
-            _nodeSlot = BindSlot(clone);
-
-            // Everything the button draws must obey the disc. A graphic that
-            // opted out of masking is opted back in; one whose material has
-            // no stencil test cannot be clipped at all, so it is switched off
-            // rather than left drawing a square around the circle.
-            foreach (var g in clone.GetComponentsInChildren<MaskableGraphic>(true))
-            {
-                g.maskable = true;
-                var mat = g.material;
-                if (mat != null && mat != g.defaultMaterial && !mat.HasProperty("_Stencil"))
-                {
-                    TWBLog.Log($"[GameUI] Node button: '{g.name}' ({mat.shader.name}) cannot be masked - hidden.");
-                    g.enabled = false;
-                }
-            }
-            foreach (var nested in clone.GetComponentsInChildren<Canvas>(true))
-                TWBLog.Log($"[GameUI] Node button: nested canvas on '{nested.name}' escapes the round mask.");
-
+            _nodeRect.sizeDelta = new Vector2(NodeButtonSize, NodeButtonSize) * Kit.U;
+            _nodeSlot = MakeCell(_nodeRect, "Button", NodeButtonSize * 0.5f, NodeButtonSize * 0.5f, 1f, mark: false, kind: "hex");
             ClearSlot(_nodeSlot);
-            rootGo.SetActive(false);
+            _nodeRect.gameObject.SetActive(false);
         }
 
-        /// <summary>A stretched, click-through image under <paramref name="parent"/>.</summary>
-        private static Image NodeImage(RectTransform parent, string name, Sprite sprite, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            var img = go.GetComponent<Image>();
-            img.sprite = sprite;
-            img.color = color;
-            img.raycastTarget = false;
-            return img;
-        }
-
-        private static readonly Dictionary<float, Sprite> _discSprites = new Dictionary<float, Sprite>();
-
-        /// <summary>A white disc with a soft edge; <paramref name="inner"/>
-        /// above zero hollows it into a ring (inner radius as a share of the
-        /// outer). Drawn once per shape.</summary>
-        private static Sprite DiscSprite(float inner)
-        {
-            if (_discSprites.TryGetValue(inner, out var cached) && cached != null) return cached;
-            const int Size = 256;
-            var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
-            {
-                name = "NodeButtonDisc",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear,
-            };
-            var px = new Color32[Size * Size];
-            float half = Size * 0.5f, rOut = half - 1f, rIn = inner * rOut;
-            for (int y = 0; y < Size; y++)
-                for (int x = 0; x < Size; x++)
-                {
-                    float dx = x + 0.5f - half, dy = y + 0.5f - half;
-                    float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    float a = Mathf.Clamp01(rOut - d + 0.5f);
-                    if (inner > 0f) a *= Mathf.Clamp01(d - rIn + 0.5f);
-                    px[y * Size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-                }
-            tex.SetPixels32(px);
-            tex.Apply(false, true);
-            var sprite = Sprite.Create(tex, new Rect(0f, 0f, Size, Size), new Vector2(0.5f, 0.5f), 100f);
-            _discSprites[inner] = sprite;
-            return sprite;
-        }
 
         private void DestroyNodeButton()
         {

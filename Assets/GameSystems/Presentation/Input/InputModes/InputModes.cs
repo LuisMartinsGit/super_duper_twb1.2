@@ -1,10 +1,11 @@
 // InputModes.cs
 // The armed aiming modes (attack-move / patrol) — the state the hotkey layer
-// writes, the click layer consumes, and the banner reports.
+// writes, the click layer consumes, and the pointer shows.
 // Part of: Input/ — split out of RTSInputManager.
 
-using UnityEngine;
-using TheWaningBorder.Core.Settings;
+using TheWaningBorder.Core.Localization;
+using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.Input
 {
@@ -18,17 +19,11 @@ namespace TheWaningBorder.Input
     /// Mutually exclusive by construction — arming one disarms the other,
     /// which is why these are methods and not two public bools.
     ///
-    /// The on-screen banner is here too. It is not a separate feature, it is
-    /// this state made visible, and keeping it together is what lets the
-    /// labels and the plate live in InputModes.asset instead of being spelled
-    /// out inside somebody else's OnGUI.
+    /// What is armed is written beside the pointer (CursorHint) for as long as it
+    /// waits for its click.
     /// </summary>
     public sealed class InputModes
     {
-        private InputModesConfig _cfg;
-        private InputModesConfig Cfg
-            => _cfg != null ? _cfg : (_cfg = ComponentConfig.Require<InputModesConfig>());
-
         /// <summary>A + right-click: move, engaging anything on the way.</summary>
         public bool AttackMove { get; private set; }
 
@@ -55,35 +50,11 @@ namespace TheWaningBorder.Input
             return true;
         }
 
-        /// <summary>
-        /// Centred banner naming the armed mode. Called from the pump's OnGUI;
-        /// draws nothing while both modes are idle.
-        /// </summary>
-        public void DrawBanner()
+        /// <summary>Says which order is armed; called every frame.</summary>
+        public void Say()
         {
             if (!AnyArmed) return;
-
-            var cfg = Cfg;
-            if (cfg == null) return;
-
-            string label = AttackMove ? cfg.attackMoveBanner : cfg.patrolBanner;
-            var rect = new Rect((Screen.width - cfg.bannerWidth) * 0.5f,
-                                cfg.bannerTopMargin, cfg.bannerWidth, cfg.bannerHeight);
-
-            GUI.color = cfg.bannerBackground;
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = cfg.bannerTextColor;
-
-            var style = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontStyle = FontStyle.Bold,
-                fontSize = cfg.bannerFontSize
-            };
-            style.normal.textColor = cfg.bannerTextColor;
-
-            GUI.Label(rect, label, style);
-            GUI.color = Color.white;
+            CursorHint.Say(Loc.T(AttackMove ? "Attack-move" : "Patrol"), Ink.Accent, AttackMove ? "battle" : "flag");
         }
     }
 }

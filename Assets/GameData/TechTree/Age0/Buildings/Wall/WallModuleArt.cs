@@ -99,6 +99,31 @@ namespace TheWaningBorder.Rendering
         /// <summary>The wall parts that carry per-level art.</summary>
         public enum WallPart { Curtain, Hub, Gate, Tower, BallistaMount, TrebuchetMount }
 
+/// <summary>Every authored wall piece of every level and culture (WallModuleArt.asset), for the loading
+        /// screen to draw their materials once (BuildingPrefabPrewarm).</summary>
+        public static void CollectPrefabs(List<GameObject> into)
+        {
+            var cfg = Cfg;
+            if (cfg == null) return;
+            void Take(GameObject prefab) { if (prefab != null && !into.Contains(prefab)) into.Add(prefab); }
+            if (cfg.pieces != null)
+                foreach (var piece in cfg.pieces) if (piece != null) Take(piece.prefab);
+            if (cfg.stoneLevels != null)
+                foreach (var level in cfg.stoneLevels)
+                {
+                    if (level == null) continue;
+                    Take(level.prefab); Take(level.hub); Take(level.segment); Take(level.gate);
+                    Take(level.tower); Take(level.ballistaMount); Take(level.trebuchetMount);
+                }
+            if (cfg.cultureSets != null)
+                foreach (var set in cfg.cultureSets)
+                {
+                    if (set == null) continue;
+                    Take(set.curtain); Take(set.hub); Take(set.gate);
+                    Take(set.tower); Take(set.ballistaMount); Take(set.trebuchetMount);
+                }
+        }
+
         private static WallModuleArtConfig _cfg;
         private static bool _cfgLoaded;
         private static WallModuleArtConfig Cfg

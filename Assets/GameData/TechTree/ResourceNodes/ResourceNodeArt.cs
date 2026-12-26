@@ -20,6 +20,7 @@ namespace TheWaningBorder.Rendering
             public NodeLand Land;
             public NodeWeather Weather;
             public int Step;                           // how far the weather has come, in Steps
+            public float Amount => Step / (float)Steps;
         }
 
         private const string Folder = "ResourceNodes/";
@@ -91,6 +92,41 @@ namespace TheWaningBorder.Rendering
             return look;
         }
 
+/// <summary>
+        /// Every node this map can show, as it will be worn: each land of the map's row, each kind in its four
+        /// versions and the bed under them, in the row's weather. For the loading screen to draw once
+        /// (BuildingPrefabPrewarm). The weathered materials are the ones the nodes then use, so nothing is made twice.
+        /// </summary>
+        public static void WarmUp(ResourceNodeVisualConfig cfg, System.Action<Mesh, Material> draw)
+        {
+            if (cfg == null) return;
+            var terrain = TerrainUtility.GetActiveTerrain();
+            if (terrain != _terrain)
+            {
+                Forget();
+                _terrain = terrain;
+                WeatherShare = 1f;
+            }
+            var row = cfg.LookOf((terrain != null ? terrain.gameObject.scene : SceneManager.GetActiveScene()).name);
+            int step = Mathf.RoundToInt(Mathf.Clamp01(row.amount) * Steps);
+            for (int i = 0; i < 2; i++)
+            {
+                if (i == 1 && row.secondLand == row.land) break;
+                var look = new Look { Land = i == 0 ? row.land : row.secondLand, Weather = step == 0 ? NodeWeather.Clear : row.weather, Step = step };
+                var set = Set(look.Land);
+                if (set == null) continue;
+                for (int kind = 0; kind < 3; kind++)
+                {
+                    var material = MaterialOf(look, (NodeKind)kind);
+                    var all = kind == 0 ? set.supplies : kind == 1 ? set.iron : set.veilstone;
+                    if (material == null || all == null) continue;
+                    foreach (var mesh in all) if (mesh != null) draw(mesh, material);
+                }
+                var bed = BedOf(look);
+                if (bed != null) draw(null, bed);
+            }
+        }
+
         /// <summary>The land's nodes, or null when they are not in the project.</summary>
         public static ResourceNodeSet Set(NodeLand land)
         {
@@ -126,7 +162,7 @@ namespace TheWaningBorder.Rendering
             made = new Material(clear) { name = $"{clear.name} ({look.Weather} {look.Step}/{Steps})" };
             made.SetTexture(WeatherMapId, layer.paint);
             made.SetTexture(ArrivalMapId, layer.arrival);
-            made.SetFloat(WeatherId, look.Step / (float)Steps);
+            made.SetFloat(WeatherId, look.Amount);
             if (part != BedPart)
             {
                 made.SetFloat(PileId, weather.pile);

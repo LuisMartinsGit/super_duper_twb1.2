@@ -80,7 +80,7 @@ namespace TheWaningBorder.Tests.EditMode.NavStack.M5
                 PortalId = 0,
                 Progress = 0f,
                 StartPos = new float3(0, 0, 0),
-                EndPos = new float3(0, LayerTransitionSystem.DeckY, 4),
+                EndPos = new float3(0, TheWaningBorder.Entities.AlanthorWall.DeckHeight, 4),
             };
 
             int ticks = 0;

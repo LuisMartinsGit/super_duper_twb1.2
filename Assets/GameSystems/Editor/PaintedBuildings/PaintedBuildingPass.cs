@@ -45,8 +45,9 @@ namespace TheWaningBorder.EditorTools
         private const string Report = "painted-buildings.txt";
 
         /// <summary>A state of a building: its file, the side of its plot (0: a piece of a wall), its prefab, the SO that shows it (none:
-        /// nothing in the game asks for it yet; two, for a piece of a wall, with a | between them), and where its shots leave from: the
-        /// axes of its towers, to the right, to the back, up.</summary>
+        /// nothing in the game asks for it yet; more than one, for a piece of a wall, with a | between them; with #Culture behind it, the
+        /// look that culture gives a building without levels; with @slot behind it, that slot of a wall's level), and where its shots leave
+        /// from: the axes of its towers, to the right, to the back, up.</summary>
         private readonly struct State
         {
             public readonly string Id, Prefab;
@@ -58,8 +59,35 @@ namespace TheWaningBorder.EditorTools
                 Id = id;
                 Plot = plot;
                 Prefab = Tree + prefab + ".prefab";
-                Owners = owners.Split(new[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries).Select(o => Tree + o + ".asset").ToArray();
+                Owners = owners.Split(new[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries).Select(Asset).ToArray();
                 Fire = fire;
+            }
+            private static string Asset(string owner)
+            {
+                int more = owner.IndexOfAny(Marks);
+                return Tree + (more < 0 ? owner + ".asset" : owner.Insert(more, ".asset"));
+            }
+        }
+
+        private static readonly char[] Marks = { '#', '@' };
+
+        /// <summary>A machine that stands on a wall's tower (PaintedEngine): its file, its prefab, the unit's SO, whether a bolt lies on
+        /// it, how many metres a shot throws it back, how far up it looks, degrees, and where its smoke comes out.</summary>
+        private readonly struct Machine
+        {
+            public readonly string Id, Prefab, Owner;
+            public readonly bool Bolts;
+            public readonly float Kick, LooksUp;
+            public readonly Vector3 Muzzle;
+            public Machine(string id, string prefab, string owner, bool bolts, float kick, float looksUp, Vector3 muzzle)
+            {
+                Id = id;
+                Prefab = Tree + prefab + ".prefab";
+                Owner = Tree + owner + ".asset";
+                Bolts = bolts;
+                Kick = kick;
+                LooksUp = looksUp;
+                Muzzle = muzzle;
             }
         }
 
@@ -70,7 +98,21 @@ namespace TheWaningBorder.EditorTools
             return more.Concat(new[] { new Vector3(C, -C, up), new Vector3(C, C, up), new Vector3(-C, C, up), new Vector3(-C, -C, up) }).ToArray();
         }
 
-        private const string Palisade = "Age0/Buildings/Palisade/Lvl0/";
+        private const string Palisade = "Age0/Buildings/Palisade/Lvl0/", Stone = "Civs/Alanthor/Buildings/StoneWall/", Mounts = "Civs/Alanthor/Buildings/";
+        private const string Cleanse = "Age0/Buildings/TempleOfRidan/Units/Litharch/Abilities/Cleanse/";
+
+        /// <summary>A piece of the stone wall. slot: what WallLevelDefSO calls it; more: other SOs that show it.</summary>
+        private static State Piece(string id, int level, string name, string slot, string more = "")
+        {
+            string at = $"{Stone}Lvl{level}/Wall_Lvl{level}";
+            return new State(id, 0f, $"{Stone}Lvl{level}/Alanthor_Wall_{name}_lv{level}_Painted", string.Join("|", slot.Split(',').Select(s => at + "@" + s)) + (more.Length > 0 ? "|" + more : ""));
+        }
+
+        private static readonly Machine[] Machines =
+        {
+            new Machine("wallballista", Mounts + "BallistaEmplacement/Units/EmplacedBallista/EmplacedBallista_Painted", Mounts + "BallistaEmplacement/Units/EmplacedBallista/EmplacedBallista", true, 0.05f, 5f, Vector3.zero),
+            new Machine("wallcannon", Mounts + "TrebuchetEmplacement/Units/EmplacedTrebuchet/EmplacedCannon_Painted", Mounts + "TrebuchetEmplacement/Units/EmplacedTrebuchet/EmplacedTrebuchet", false, 0.14f, 9f, new Vector3(0f, -1.62f, 1.34f)),
+        };
 
         private static readonly State[] States =
         {
@@ -79,6 +121,53 @@ namespace TheWaningBorder.EditorTools
             new State("al1", 10f, "Civs/Alanthor/Buildings/Fortress/Art/Alanthor_Fortress_lv1_Painted", "Civs/Alanthor/Buildings/Fortress/Fortress_Lvl1", Towers(4.9f)),
             new State("al2", 10f, "Civs/Alanthor/Buildings/Fortress/Art/Alanthor_Fortress_lv2_Painted", "Civs/Alanthor/Buildings/Fortress/Fortress_Lvl2", Towers(4.9f)),
             new State("al3", 10f, "Civs/Alanthor/Buildings/Fortress/Art/Alanthor_Fortress_lv3_Painted", "Civs/Alanthor/Buildings/Fortress/Fortress_Lvl3", Towers(4.9f, new Vector3(0f, 0.45f, 11.35f))),
+            new State("houseal1", 4f, "Civs/Alanthor/Buildings/House/Art/Alanthor_House_lv1_Painted", "Civs/Alanthor/Buildings/House/House_Lvl1"),
+            new State("houseal2", 4f, "Civs/Alanthor/Buildings/House/Art/Alanthor_House_lv2_Painted", "Civs/Alanthor/Buildings/House/House_Lvl2"),
+            new State("houseal3", 4f, "Civs/Alanthor/Buildings/House/Art/Alanthor_House_lv3_Painted", "Civs/Alanthor/Buildings/House/House_Lvl3"),
+            new State("garrison1", 8f, "Civs/Alanthor/Buildings/Garrison/Art/Alanthor_Garrison_lv1_Painted", "Civs/Alanthor/Buildings/Garrison/Garrison_Lvl1"),
+            new State("garrison2", 8f, "Civs/Alanthor/Buildings/Garrison/Art/Alanthor_Garrison_lv2_Painted", "Civs/Alanthor/Buildings/Garrison/Garrison_Lvl2"),
+            new State("garrison3", 8f, "Civs/Alanthor/Buildings/Garrison/Art/Alanthor_Garrison_lv3_Painted", "Civs/Alanthor/Buildings/Garrison/Garrison_Lvl3", new Vector3(0f, 2.18f, 7.14f)),
+            new State("range1", 8f, "Civs/Alanthor/Buildings/ArcheryRange/Art/Alanthor_ArcheryRange_lv1_Painted", "Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_Lvl1"),
+            new State("range2", 8f, "Civs/Alanthor/Buildings/ArcheryRange/Art/Alanthor_ArcheryRange_lv2_Painted", "Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_Lvl2"),
+            new State("range3", 8f, "Civs/Alanthor/Buildings/ArcheryRange/Art/Alanthor_ArcheryRange_lv3_Painted", "Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_Lvl3"),
+            new State("stable1", 8f, "Civs/Alanthor/Buildings/RoyalStable/Art/Alanthor_RoyalStable_lv1_Painted", "Civs/Alanthor/Buildings/RoyalStable/RoyalStable_Lvl1"),
+            new State("stable2", 8f, "Civs/Alanthor/Buildings/RoyalStable/Art/Alanthor_RoyalStable_lv2_Painted", "Civs/Alanthor/Buildings/RoyalStable/RoyalStable_Lvl2"),
+            new State("stable3", 8f, "Civs/Alanthor/Buildings/RoyalStable/Art/Alanthor_RoyalStable_lv3_Painted", "Civs/Alanthor/Buildings/RoyalStable/RoyalStable_Lvl3"),
+            new State("siegeyard1", 8f, "Civs/Alanthor/Buildings/SiegeYard/Art/Alanthor_SiegeYard_lv1_Painted", "Civs/Alanthor/Buildings/SiegeYard/SiegeYard_Lvl1"),
+            new State("siegeyard2", 8f, "Civs/Alanthor/Buildings/SiegeYard/Art/Alanthor_SiegeYard_lv2_Painted", "Civs/Alanthor/Buildings/SiegeYard/SiegeYard_Lvl2"),
+            new State("siegeyard3", 8f, "Civs/Alanthor/Buildings/SiegeYard/Art/Alanthor_SiegeYard_lv3_Painted", "Civs/Alanthor/Buildings/SiegeYard/SiegeYard_Lvl3"),
+            // The Battle Tower: the stone wall's parts on a plot of its own, equally tall at every level. Its shots leave from the axis of the turret.
+            new State("battletower1", 4f, "Civs/Alanthor/Buildings/Tower/Art/Alanthor_BattleTower_lv1_Painted", "Civs/Alanthor/Buildings/Tower/Tower|Civs/Alanthor/Buildings/Tower/WatchTower_Lvl1", new Vector3(0f, 0f, 8.82f)),
+            new State("battletower2", 4f, "Civs/Alanthor/Buildings/Tower/Art/Alanthor_BattleTower_lv2_Painted", "Civs/Alanthor/Buildings/Tower/WatchTower_Lvl2", new Vector3(0f, 0f, 8.82f)),
+            new State("battletower3", 4f, "Civs/Alanthor/Buildings/Tower/Art/Alanthor_BattleTower_lv3_Painted", "Civs/Alanthor/Buildings/Tower/WatchTower_Lvl3", new Vector3(0f, 0f, 8.82f)),
+            new State("guild1", 4f, "Civs/Alanthor/Buildings/Guild/Art/Alanthor_Guild_lv1_Painted", "Civs/Alanthor/Buildings/Guild/Guild_Lvl1"),
+            new State("guild2", 4f, "Civs/Alanthor/Buildings/Guild/Art/Alanthor_Guild_lv2_Painted", "Civs/Alanthor/Buildings/Guild/Guild_Lvl2"),
+            new State("guild3", 4f, "Civs/Alanthor/Buildings/Guild/Art/Alanthor_Guild_lv3_Painted", "Civs/Alanthor/Buildings/Guild/Guild_Lvl3"),
+            new State("mine1", 4f, "Civs/Alanthor/Buildings/Mine/Art/Alanthor_Mine_lv1_Painted", "Civs/Alanthor/Buildings/Mine/Mine_Lvl1"),
+            new State("mine2", 4f, "Civs/Alanthor/Buildings/Mine/Art/Alanthor_Mine_lv2_Painted", "Civs/Alanthor/Buildings/Mine/Mine_Lvl2"),
+            new State("mine3", 4f, "Civs/Alanthor/Buildings/Mine/Art/Alanthor_Mine_lv3_Painted", "Civs/Alanthor/Buildings/Mine/Mine_Lvl3"),
+            new State("veilmine1", 4f, "Civs/Alanthor/Buildings/VeilstoneMine/Art/Alanthor_VeilstoneMine_lv1_Painted", "Civs/Alanthor/Buildings/VeilstoneMine/VeilstoneMine_Lvl1"),
+            new State("veilmine2", 4f, "Civs/Alanthor/Buildings/VeilstoneMine/Art/Alanthor_VeilstoneMine_lv2_Painted", "Civs/Alanthor/Buildings/VeilstoneMine/VeilstoneMine_Lvl2"),
+            new State("veilmine3", 4f, "Civs/Alanthor/Buildings/VeilstoneMine/Art/Alanthor_VeilstoneMine_lv3_Painted", "Civs/Alanthor/Buildings/VeilstoneMine/VeilstoneMine_Lvl3"),
+            new State("farm1", 4f, "Civs/Alanthor/Buildings/Farm/Art/Alanthor_Farm_lv1_Painted", "Civs/Alanthor/Buildings/Farm/Farm|Civs/Alanthor/Buildings/Farm/Farm_Lvl1"),
+            new State("farm2", 4f, "Civs/Alanthor/Buildings/Farm/Art/Alanthor_Farm_lv2_Painted", "Civs/Alanthor/Buildings/Farm/Farm_Lvl2"),
+            new State("farm3", 4f, "Civs/Alanthor/Buildings/Farm/Art/Alanthor_Farm_lv3_Painted", "Civs/Alanthor/Buildings/Farm/Farm_Lvl3"),
+            new State("market", 6f, "Civs/Alanthor/Buildings/Market/Art/Alanthor_Market_Painted", "Civs/Alanthor/Buildings/Market/Market"),
+            new State("templeal", 8f, "Civs/Alanthor/Buildings/TempleOfRidan/Art/Alanthor_TempleOfRidan_Painted", "Age0/Buildings/TempleOfRidan/TempleOfRidan#Alanthor"),
+            // Age 0 builds this one too: the Vault is what ages a side up, and shows what is to come (Age_0.md, Age-up by landmark).
+            new State("vaultal1", 8f, "Civs/Alanthor/Buildings/VaultOfAlmierra/Art/Alanthor_VaultOfAlmierra_lv1_Painted", "Age0/Buildings/VaultOfAlmierra/VaultOfAlmierra|Civs/Alanthor/Buildings/VaultOfAlmierra/VaultOfAlmierra_Lvl1"),
+            new State("vaultal2", 8f, "Civs/Alanthor/Buildings/VaultOfAlmierra/Art/Alanthor_VaultOfAlmierra_lv2_Painted", "Civs/Alanthor/Buildings/VaultOfAlmierra/VaultOfAlmierra_Lvl2"),
+            new State("vaultal3", 8f, "Civs/Alanthor/Buildings/VaultOfAlmierra/Art/Alanthor_VaultOfAlmierra_lv3_Painted", "Civs/Alanthor/Buildings/VaultOfAlmierra/VaultOfAlmierra_Lvl3"),
+            // The buildings of Alanthor's sects, and the wards their Litharchs plant (one cell each): crystal in the colour of the sect.
+            new State("stonehold", 8f, "Sects/Fortitude/Buildings/Stonehold/Art/Stonehold_Painted", "Sects/Fortitude/Buildings/Stonehold/Stonehold"),
+            new State("reliquary", 8f, "Sects/Antiquity/Buildings/Reliquary/Art/Reliquary_Painted", "Sects/Antiquity/Buildings/Reliquary/Reliquary"),
+            new State("mendinghall", 8f, "Sects/Renewal/Buildings/MendingHall/Art/MendingHall_Painted", "Sects/Renewal/Buildings/MendingHall/MendingHall"),
+            new State("treasury", 8f, "Sects/Prosperity/Buildings/Treasury/Art/Treasury_Painted", "Sects/Prosperity/Buildings/Treasury/Treasury"),
+            new State("wardcleanse", 2f, Cleanse + "Art/CleansingWard_Painted", Cleanse + "CleanseWardSystem@wardPrefab"),
+            new State("wardheal", 2f, "Sects/Renewal/Abilities/HealingWard/Art/HealingWard_Painted", "Sects/Renewal/Abilities/HealingWard/RenewalHealingWard"),
+            new State("wardlookout", 2f, "Sects/Antiquity/Abilities/CelestarLookout/Art/CelestarLookout_Painted", "Sects/Antiquity/Abilities/CelestarLookout/AntiquityCelestarLookout"),
+            new State("wardbounty", 2f, "Sects/Prosperity/Abilities/BountyWard/Art/BountyWard_Painted", "Sects/Prosperity/Abilities/BountyWard/ProsperityBountyWard"),
+            new State("wardrepair", 2f, "Sects/Fortitude/Abilities/RepairWard/Art/RepairWard_Painted", "Sects/Fortitude/Abilities/RepairWard/FortitudeRepairWard"),
             new State("fe1", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv1_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl1", Towers(5.7f)),
             new State("fe2", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv2_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl2", Towers(5.7f)),
             new State("fe3", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv3_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl3", Towers(5.7f)),
@@ -86,13 +175,33 @@ namespace TheWaningBorder.EditorTools
             new State("ru2", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv2_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl2", new Vector3(0.35f, 0.8f, 8.8f)),
             new State("ru3", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv3_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl3", new Vector3(0.35f, 0.8f, 11.8f)),
             new State("house", 4f, "Age0/Buildings/Hut/Art/Hut_Age_0_Painted", "Age0/Buildings/Hut/Hut"),
+            // The three that are built round a resource node, which stays in sight.
+            new State("gatherer", 4f, "Age0/Buildings/GatherersHut/Art/GatherersHut_Age_0_Painted", "Age0/Buildings/GatherersHut/GatherersHut"),
+            new State("ironpit", 4f, "Age0/Buildings/Mine/Art/Mine_Age_0_Painted", "Age0/Buildings/Mine/Mine"),
+            new State("veilpit", 4f, "Age0/Buildings/VeilstoneMine/Art/VeilstoneMine_Age_0_Painted", "Age0/Buildings/VeilstoneMine/VeilstoneMine"),
             new State("barracks", 8f, "Age0/Buildings/Barracks/Art/Barracks_Age_0_Painted", "Age0/Buildings/Barracks/Barracks"),
             new State("lookout", 4f, "Age0/Buildings/Lookout/Art/Lookout_Painted", "Age0/Buildings/Lookout/Lookout", new Vector3(0f, 0f, 4.6f)),
             new State("temple", 8f, "Age0/Buildings/TempleOfRidan/Art/TempleOfRidan_Age_0_Painted", "Age0/Buildings/TempleOfRidan/TempleOfRidan"),
-            new State("vault", 8f, "Age0/Buildings/VaultOfAlmierra/Art/VaultOfAlmierra_Age_0_Painted", "Age0/Buildings/VaultOfAlmierra/VaultOfAlmierra"),
+            new State("vault", 8f, "Age0/Buildings/VaultOfAlmierra/Art/VaultOfAlmierra_Age_0_Painted"),                      // the people's own; the game shows vaultal1
             new State("palsection", 0f, Palisade + "Segment/Palisade_Curtain_L0_Painted", Palisade + "Segment/Palisade_Segment_lv0|Age0/Buildings/Palisade/PalisadeSegment"),
             new State("palhub", 0f, Palisade + "Hub/Palisade_Hub_L0_Painted", Palisade + "Hub/Palisade_Hub_lv0|Age0/Buildings/Palisade/Palisade"),
             new State("palgate", 0f, Palisade + "Gate/Palisade_Gate_L0_Painted", Palisade + "Gate/Palisade_Gate_lv0|Age0/Buildings/Wall/Gate/WallGate"),
+            // The stone wall. What BuildingArtBinder.BindWalls gives the pieces' own SOs is what they get here.
+            Piece("wallseg1", 1, "Segment", "segment,prefab", Stone + "WallSegment"),
+            Piece("wallhub1", 1, "Hub", "hub", Stone + "WallHub"),
+            Piece("walltower1", 1, "Tower", "tower,ballistaMount,trebuchetMount", Stone + "WallTower"),
+            Piece("wallgate1", 1, "Gate", "gate"),
+            Piece("wallseg2", 2, "Segment", "segment,prefab"),
+            Piece("wallhub2", 2, "Hub", "hub"),
+            Piece("walltower2", 2, "Tower", "tower"),
+            Piece("wallgate2", 2, "Gate", "gate"),
+            Piece("wallbal2", 2, "Ballista", "ballistaMount", Mounts + "BallistaEmplacement/BallistaEmplacement"),
+            Piece("wallseg3", 3, "Segment", "segment,prefab"),
+            Piece("wallhub3", 3, "Hub", "hub"),
+            Piece("walltower3", 3, "Tower", "tower"),
+            Piece("wallgate3", 3, "Gate", "gate"),
+            Piece("wallbal3", 3, "Ballista", "ballistaMount"),
+            Piece("wallcan3", 3, "Cannon", "trebuchetMount", Mounts + "TrebuchetEmplacement/TrebuchetEmplacement"),
         };
 
         /// <summary>How light each tile of the brushwork is on average: which way round the importer cut the sheet is found by looking.</summary>
@@ -132,6 +241,13 @@ namespace TheWaningBorder.EditorTools
                 var model = Model(state.Id, report);
                 if (model == null) return false;
                 Prefab(state, model, brush, pictures, report);
+                made++;
+            }
+            foreach (var machine in Machines)
+            {
+                var model = Model(machine.Id, report);
+                if (model == null) return false;
+                Prefab(machine, model, brush, pictures, report);
                 made++;
             }
             report.AppendLine($"prefabs: {made}");
@@ -327,12 +443,7 @@ namespace TheWaningBorder.EditorTools
             {
                 var painted = root.AddComponent<PaintedBuilding>();
                 painted.model = model;
-                painted.body = Part(root, "Body", model.body, Body("Painted " + state.Id, null, brush, pictures, m =>
-                {
-                    m.SetTexture("_Pieces", model.pieces);
-                    m.SetFloat("_Top", model.top);
-                    m.SetFloat("_LampCount", Mathf.Min(model.lamps.Length, PaintedBuildingMesh.Lamps));
-                }), ShadowCastingMode.On);
+                painted.body = Stands(root, state.Id, model, brush, pictures);
                 if (model.flames != null)
                 {
                     var fire = AssetDatabase.LoadAssetAtPath<Texture2D>(Picture("Painted Fire.jpg"));
@@ -366,12 +477,47 @@ namespace TheWaningBorder.EditorTools
                 }
                 foreach (var f in state.Fire) { var p = PaintedBuildingMesh.FromOwn(f); Mark(FirePoint, p.x, p.z, p.y); }
 
-                MapAssetFolders.Ensure(Path.GetDirectoryName(state.Prefab).Replace('\\', '/'));
-                PrefabUtility.SaveAsPrefabAsset(root, state.Prefab, out bool saved);
-                var b = model.body.bounds;
-                report.AppendLine($"  {(saved ? "" : "FAILED ")}{name}: {model.body.GetIndexCount(0) / 3} triangles, {model.body.vertexCount} corners, {model.height:F1} m high, {b.size.x:F1} x {b.size.z:F1} m, {model.lamps.Length} lamps");
+                Save(root, state.Prefab, model, report);
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        /// <summary>A machine turns by itself: it stands on a part of its own below the unit's root.</summary>
+        private static void Prefab(Machine machine, PaintedBuildingModel model, Texture2DArray brush, Texture2DArray pictures, StringBuilder report)
+        {
+            var root = new GameObject(Path.GetFileNameWithoutExtension(machine.Prefab));
+            try
+            {
+                var engine = root.AddComponent<PaintedEngine>();
+                var place = new GameObject("Machine");
+                place.transform.SetParent(root.transform, false);
+                engine.model = model;
+                engine.place = place.transform;
+                engine.body = Stands(place, machine.Id, model, brush, pictures);
+                engine.laysBolts = machine.Bolts;
+                engine.kick = machine.Kick;
+                engine.looksUp = machine.LooksUp;
+                engine.muzzle = machine.Muzzle;
+                Save(root, machine.Prefab, model, report);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        /// <summary>The model as it stands, in its own paint.</summary>
+        private static MeshRenderer Stands(GameObject root, string id, PaintedBuildingModel model, Texture2DArray brush, Texture2DArray pictures)
+            => Part(root, "Body", model.body, Body("Painted " + id, null, brush, pictures, m =>
+            {
+                m.SetTexture("_Pieces", model.pieces);
+                m.SetFloat("_Top", model.top);
+                m.SetFloat("_LampCount", Mathf.Min(model.lamps.Length, PaintedBuildingMesh.Lamps));
+            }), ShadowCastingMode.On);
+
+        private static void Save(GameObject root, string path, PaintedBuildingModel model, StringBuilder report)
+        {
+            MapAssetFolders.Ensure(Path.GetDirectoryName(path).Replace('\\', '/'));
+            PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
+            var b = model.body.bounds;
+            report.AppendLine($"  {(saved ? "" : "FAILED ")}{root.name}: {model.body.GetIndexCount(0) / 3} triangles, {model.body.vertexCount} corners, {model.height:F1} m high, {b.size.x:F1} x {b.size.z:F1} m, {model.lamps.Length} lamps");
         }
 
         private static MeshRenderer Part(GameObject root, string name, Mesh mesh, Material material, ShadowCastingMode shadows)
@@ -397,17 +543,16 @@ namespace TheWaningBorder.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) { report.AppendLine("FAILED: play mode"); return false; }
             var before = File.Exists(BeforePath) ? File.ReadAllLines(BeforePath).ToList() : new List<string>();
-            foreach (var state in States)
-            foreach (string so in state.Owners)
+            foreach (var (path, so, shots) in States.SelectMany(s => s.Owners.Select(o => (s.Prefab, o, s.Fire))).Concat(Machines.Select(m => (m.Prefab, m.Owner, new Vector3[0]))))
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(state.Prefab);
-                if (prefab == null) { report.AppendLine($"FAILED: {state.Prefab} is not there; build the prefabs first"); return false; }
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null) { report.AppendLine($"FAILED: {path} is not there; build the prefabs first"); return false; }
                 if (!Slot(so, out var owner, out var slot, report)) return false;
                 string was = slot.objectReferenceValue != null ? AssetDatabase.GetAssetPath(slot.objectReferenceValue) : "", shot = Written(owner.FindProperty("firePoints"));
                 slot.objectReferenceValue = prefab;
                 // The view stands 180 degrees round from the building (PresentationSpawnSystem).
                 var fire = owner.FindProperty("firePoints");
-                if (fire != null && state.Fire.Length > 0) Write(fire, state.Fire.Select(f => new Vector3(f.x, f.z, f.y)).ToArray());
+                if (fire != null && shots.Length > 0) Write(fire, shots.Select(f => new Vector3(f.x, f.z, f.y)).ToArray());
                 if (!owner.hasModifiedProperties) continue;
                 if (!before.Any(l => l.StartsWith(so + "|"))) before.Add(so + "|" + was + "|" + shot);
                 owner.ApplyModifiedPropertiesWithoutUndo();
@@ -463,20 +608,57 @@ namespace TheWaningBorder.EditorTools
             for (int i = 0; i < all.Length; i++) points.GetArrayElementAtIndex(i).vector3Value = all[i];
         }
 
-        /// <summary>The model slot of a building's SO, or of one of its levels: both call it prefab.</summary>
+        /// <summary>The model slot of a building's SO, a unit's, or one of a building's levels: all call it prefab. With #Culture behind
+        /// the path it is the look that culture gives a building without levels (BuildingDefSO.culturePrefabs), with @slot the one of
+        /// that name (WallLevelDefSO has one for every piece of the wall).</summary>
         private static bool Slot(string path, out SerializedObject owner, out SerializedProperty slot, StringBuilder report)
         {
             owner = null;
             slot = null;
-            var so = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
+            var at = path.Split(Marks);
+            var so = AssetDatabase.LoadAssetAtPath<ScriptableObject>(at[0]);
             if (so != null)
             {
                 owner = new SerializedObject(so);
-                slot = owner.FindProperty("prefab");
+                slot = at.Length == 1 ? owner.FindProperty("prefab") : path.Contains("@") ? owner.FindProperty(at[1]) : LookOf(owner.FindProperty("culturePrefabs"), at[1]);
             }
             if (slot != null) return true;
             report.AppendLine($"FAILED: {path} has no slot for a model");
             return false;
+        }
+
+        /// <summary>The machine that stands on an emplacement, and how high: for its picture. Null: this model is no emplacement.</summary>
+        public static GameObject MachineOn(string id, out float up)
+        {
+            up = 0f;
+            bool cannon = id.StartsWith("wallcan");
+            if (!cannon && !id.StartsWith("wallbal") || id == "wallballista" || id == "wallcannon") return null;
+            up = TheWaningBorder.Entities.WallShape.MountHeight((byte)(id[id.Length - 1] - '0'));
+            return AssetDatabase.LoadAssetAtPath<GameObject>(Machines[cannon ? 1 : 0].Prefab);
+        }
+
+        /// <summary>The pictures of the machines themselves: the action that puts a new one in place shows it. The files that were
+        /// written.</summary>
+        public static IEnumerable<string> DrawMachines(StringBuilder log)
+        {
+            foreach (var machine in Machines)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(machine.Prefab);
+                var unit = AssetDatabase.LoadAssetAtPath<TheWaningBorder.Data.UnitDefSO>(machine.Owner);
+                if (prefab == null || unit == null) continue;
+                string path = $"Assets/Resources/UI/Icons/Units/{unit.id}_L0.png";
+                if (PaintedBuildingIcons.Draw(prefab, path, log)) yield return path;
+            }
+        }
+
+        private static SerializedProperty LookOf(SerializedProperty looks, string culture)
+        {
+            for (int i = 0; looks != null && i < looks.arraySize; i++)
+            {
+                var look = looks.GetArrayElementAtIndex(i);
+                if (look.FindPropertyRelative("culture").stringValue == culture) return look.FindPropertyRelative("prefab");
+            }
+            return null;
         }
     }
 }

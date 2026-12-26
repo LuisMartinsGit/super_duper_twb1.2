@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_Wall
   displayName: Stone Wall
-  role: "Alanthor's stone wall - walkable, upgraded at its hubs"
-  description: "Drawn hub to hub like the palisade but far tougher, and your troops can walk it. Battlements and Shielded Ramparts raise every wall you own; sections become gates, towers and emplacements."
+  role: Alanthor's stone wall - upgraded at its hubs, walkable at its last level
+  description: Drawn hub to hub like the palisade but far tougher. Battlements and
+    Shielded Ramparts raise every wall you own, and your troops can walk on a Shielded
+    Wall; sections become gates, towers and emplacements.
   hp: 600
   armorType: structure_human
   defense:
@@ -31,10 +33,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -56,9 +72,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 1023863396198033076, guid: 931f1be2e7f32dd428fd705714b31cad, type: 3}
+  prefab: {fileID: 2239446943336709868, guid: 04679554830bc504ebc3160260ff72f2, type: 3}
   culturePrefabs: []
   presentationId: 550
   prefabPath: 

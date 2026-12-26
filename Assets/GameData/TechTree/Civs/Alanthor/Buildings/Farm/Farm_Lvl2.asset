@@ -27,6 +27,8 @@ MonoBehaviour:
   maxTargets: 0
   populationProvided: 0
   slotIncomePerMinute: 0
+  vaultBarCapacity: 
+  vaultBarIncomePerMinute: 
   suppliesPerWorkerPerMinute: 70
   attack:
     enabled: 0
@@ -39,4 +41,4 @@ MonoBehaviour:
   firePoints: []
   lineOfSight: 0
   grantsTechs: []
-  prefab: {fileID: 966386778828022813, guid: b9765bd0c5615504cadb6369623c5582, type: 3}
+  prefab: {fileID: 6410322352983254804, guid: 34b0ae618bc2ec94fae60b2d12f513e2, type: 3}

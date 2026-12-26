@@ -23,7 +23,7 @@ namespace TheWaningBorder.Rendering
     {
         private const int Block = 3;                   // tiles a side drawn and culled together
         private const float MeshSize = 12f;            // side of a tile in the file, metres
-        private const float Tallest = 2f;              // the layer never stands this high, metres
+        private const float Tallest = 3f;              // the layer never stands this high, metres, not even heaped up before a ward's wall of light
         private const byte Dry = 1, Wet = 2;
 
         private struct Batch

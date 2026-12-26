@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1abf451b276221346b98a7de073914f0, type: 3}
+  m_Name: Forest
+  m_EditorClassIdentifier: 
+  tall:
+    near:
+    - {fileID: 2019588780027143285, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    - {fileID: -2123389492037737357, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    - {fileID: 5338857587575846143, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    far:
+    - {fileID: 920847298592071813, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    - {fileID: 5641746120183306166, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    - {fileID: 2606000375787194733, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    spacing: 0.34
+    alongRow: 0
+    wind: 1
+    lies: 1
+  low:
+    near:
+    - {fileID: 1588777478801649086, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    - {fileID: 1764232387341466868, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    - {fileID: 4931691048153280222, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    far:
+    - {fileID: -7699650628120333777, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    - {fileID: -1655777631317291225, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    - {fileID: 2581816236002080737, guid: 31795bdcf41a8bd4c81fb13da17a9f60, type: 3}
+    spacing: 0.58
+    alongRow: 0
+    wind: 0.06
+    lies: 0.5
+  crops: {fileID: 2100000, guid: ec5209a1ca0ec6642889d182af766d80, type: 2}
+  soil: {fileID: 2100000, guid: 2dc3074f30e3c8b4aa7e4022a1846687, type: 2}

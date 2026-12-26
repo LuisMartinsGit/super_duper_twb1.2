@@ -183,6 +183,7 @@ namespace TheWaningBorder.Entities
             // ward lands (the 2026-10-19 "immediate" rule kept).
             int cleared = TheWaningBorder.Border.CurseGroundSystem.ClearDisk(position, startRadius, falloff);
             TheWaningBorder.Economy.FactionReligionPointsHelper.NoteCleansed(em, faction, cleared);
+            TheWaningBorder.Core.SimSignals.Ward(e, TheWaningBorder.Core.SimWardEvent.Raised);
             return e;
         }
     }

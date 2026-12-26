@@ -1,12 +1,12 @@
 // SavedGamesScreen.cs
-// The main menu's Load Game screen: saved games to resume, and replays to
+// The main menu's Load Game screen: saved games to go on with, and replays to
 // watch. docs/Design/Replays_And_Saves.md
 //
-// Code-built uGUI on its own overlay canvas, opened by LoadGameMenuButton. The
-// rows are read with SavedGames.ReadInfo, which parses only the header and the
-// file's last few kilobytes, so a long list opens instantly. A file from a
-// different build is listed but cannot be played — a replay re-simulates the
-// match, and a different simulation would play a different game.
+// It opens over the main menu, on a stage of its own. The cards are read with
+// SavedGames.ReadInfo, which parses only the header and the file's last few
+// kilobytes, so a long list opens instantly. A file from a different build is
+// listed but cannot be played — a replay re-simulates the match, and a different
+// simulation would play a different game.
 
 using System.Collections.Generic;
 
@@ -15,39 +15,35 @@ using UnityEngine;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Core.Replay;
-using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Menus
 {
     public sealed class SavedGamesScreen : MonoBehaviour
     {
-        private const float PanelWidth = 2100f;
-        private const float PanelHeight = 1500f;
-        private const float RowHeight = 176f;
-        private const float ChipSize = 26f;
+        private const float CardH = 122f, Gap = 14f, Pad = 30f, Tab = 196f, Thumb = 102f;
 
         private static SavedGamesScreen _instance;
 
         private bool _showReplays;
+        private MenuStage _stage;
         private RectTransform _list;
-        private TMP_Text _error;
+        private ScrollRect _scroll;
         private TMP_Text _empty;
-        private (Image bg, TMP_Text text) _tabSaves, _tabReplays;
+        private SkinButton _tabSaves, _tabReplays;
+        private float _cardW, _room;
         private string _armedDelete;
-        /// <summary>Preview textures of the rows on screen, freed on every
+        /// <summary>Preview textures of the cards on screen, freed on every
         /// refresh and on close.</summary>
         private readonly List<Texture2D> _thumbs = new List<Texture2D>();
+
+        public static bool IsOpen => _instance != null;
 
         /// <summary>Open the screen (on the replays tab when <paramref name="replays"/>).</summary>
         public static void Open(bool replays = false)
         {
-            if (_instance == null)
-            {
-                var go = new GameObject("SavedGamesScreen");
-                _instance = go.AddComponent<SavedGamesScreen>();
-            }
+            if (_instance == null) _instance = new GameObject("SavedGamesScreen").AddComponent<SavedGamesScreen>();
             _instance._showReplays = replays;
-            _instance.gameObject.SetActive(true);
             _instance.Refresh();
         }
 
@@ -57,276 +53,167 @@ namespace TheWaningBorder.UI.Menus
             _instance = null;
         }
 
-        private void Awake() => Build();
-
-        private void Update()
+        private void Awake()
         {
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) Close();
+            _stage = MenuStage.Raise(gameObject, 0.60f, order: 10);
+            _stage.Title(Loc.T("Load Game"));
+            _stage.Escape = Close;
+            _stage.Back(Loc.T("Main Menu"), Close);
+            Kit.Word(_stage.Middle, "Folder", Loc.T("Open Folder"), MenuStage.Right - 230f, 40f, 230f, 52f, OpenFolder, "btn", 18f);
+
+            const float top = MenuStage.High - 44f;
+            _tabSaves = Kit.Word(_stage.Middle, "TabSaves", Loc.T("Saved Games"), MenuStage.Left + 34f, MenuStage.High - 30f,
+                Tab, 38f, () => Turn(false), "btn", 16f);
+            _tabReplays = Kit.Word(_stage.Middle, "TabReplays", Loc.T("Replays"), MenuStage.Left + 44f + Tab, MenuStage.High - 30f,
+                Tab, 38f, () => Turn(true), "btn", 16f);
+            var win = _stage.Window("Files", null, MenuStage.Left, MenuStage.Low, MenuStage.Right, top);
+            float w = MenuStage.Right - MenuStage.Left - Pad * 2f;
+            _room = top - MenuStage.Low - Pad * 2f + 8f;
+            _cardW = (w - 14f - Gap) * 0.5f;
+            _scroll = Kit.Scroll(win, "Scroll", Pad, Pad - 4f, w, _room, out _list);
+            _empty = Kit.Text(win, "Empty", Pad + w * 0.5f, Pad + _room * 0.5f, "", 19f, Ink.Dim, Face.Text, Side.Centre, w);
         }
 
-        // ── Construction ───────────────────────────────────────────────────
-
-        private void Build()
+        private void Turn(bool replays)
         {
-            var canvas = gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 500;
-            var scaler = gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(3840f, 2160f);
-            scaler.matchWidthOrHeight = 0.5f;
-            gameObject.AddComponent<GraphicRaycaster>();
-
-            var root = GameUIKit.Rect(transform, "root");
-            GameUIKit.Stretch(root);
-            var scrim = GameUIKit.Image(root, "scrim", new Color(0f, 0f, 0f, 0.78f), raycast: true);
-            GameUIKit.Stretch(scrim.rectTransform);
-
-            var panel = GameUIKit.Rect(root, "panel");
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0.5f);
-            panel.sizeDelta = new Vector2(PanelWidth, PanelHeight);
-            GameUIKit.PanelChrome(panel);
-            var v = GameUIKit.VStack(panel, 40f, 18f);
-            v.childAlignment = TextAnchor.UpperCenter;
-
-            var title = GameUIKit.Text(panel, "title", Loc.T("LOAD GAME"), 60f, GameUIKit.Gold,
-                TextAlignmentOptions.Center, wrap: false);
-            title.fontStyle = FontStyles.Bold;
-            title.characterSpacing = 8f;
-            GameUIKit.FixHeight(title.gameObject, 80f);
-
-            var tabs = Row(panel, "tabs", 80f);
-            _tabSaves = Button(tabs, "saves", Loc.T("Saved Games"), 1f, () => { _showReplays = false; Refresh(); });
-            _tabReplays = Button(tabs, "replays", Loc.T("Replays"), 1f, () => { _showReplays = true; Refresh(); });
-
-            // Scrolling list.
-            var scrollRt = GameUIKit.Rect(panel, "scroll");
-            var scrollLe = scrollRt.gameObject.AddComponent<LayoutElement>();
-            scrollLe.flexibleHeight = 1f;
-            scrollLe.minHeight = 600f;
-            var scrollBg = GameUIKit.Image(scrollRt, "bg", new Color(0f, 0f, 0f, 0.25f), raycast: true);
-            GameUIKit.Stretch(scrollBg.rectTransform);
-            GameUIKit.IgnoreLayout(scrollBg.gameObject);
-            var viewport = GameUIKit.Rect(scrollRt, "viewport");
-            GameUIKit.Stretch(viewport);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            _list = GameUIKit.Rect(viewport, "content");
-            _list.anchorMin = new Vector2(0f, 1f);
-            _list.anchorMax = new Vector2(1f, 1f);
-            _list.pivot = new Vector2(0.5f, 1f);
-            _list.sizeDelta = Vector2.zero;
-            var lv = GameUIKit.VStack(_list, 12f, 10f);
-            lv.childAlignment = TextAnchor.UpperCenter;
-            _list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var scroll = scrollRt.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.content = _list;
-            scroll.horizontal = false;
-            scroll.scrollSensitivity = 60f;
-
-            _empty = GameUIKit.Text(scrollRt, "empty", "", 34f, GameUIKit.TextDim,
-                TextAlignmentOptions.Center);
-            GameUIKit.Stretch(_empty.rectTransform);
-            GameUIKit.IgnoreLayout(_empty.gameObject);
-
-            _error = GameUIKit.Text(panel, "error", "", 30f, new Color(0.95f, 0.45f, 0.38f),
-                TextAlignmentOptions.Center);
-            GameUIKit.FixHeight(_error.gameObject, 44f);
-
-            var bottom = Row(panel, "bottom", 90f);
-            Button(bottom, "folder", Loc.T("Open Folder"), 1f, OpenFolder);
-            Button(bottom, "back", Loc.T("Back"), 1f, Close);
-        }
-
-        private static RectTransform Row(Transform parent, string name, float height)
-        {
-            var rt = GameUIKit.Rect(parent, name);
-            GameUIKit.FixHeight(rt.gameObject, height);
-            var h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.spacing = 16f;
-            h.childControlWidth = true;
-            h.childControlHeight = true;
-            h.childForceExpandWidth = true;
-            h.childForceExpandHeight = true;
-            return rt;
-        }
-
-        private static (Image bg, TMP_Text text) Button(Transform parent, string name, string label,
-            float weight, System.Action click)
-        {
-            var rt = GameUIKit.Rect(parent, name);
-            var le = rt.gameObject.AddComponent<LayoutElement>();
-            le.flexibleWidth = weight;
-            var bg = GameUIKit.ButtonChrome(rt, raycast: true);
-            var text = GameUIKit.Text(rt, "label", label, 32f, GameUIKit.TextMain,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(text.rectTransform);
-            var relay = UITooltip.Relay(bg.gameObject);
-            relay.OnLeftClick = click;
-            relay.OnEnter = () => bg.color = GameUIKit.BarBlue * 0.5f;
-            relay.OnExit = () => bg.color = GameUIKit.ButtonBg;
-            return (bg, text);
+            if (_showReplays == replays) return;
+            _showReplays = replays;
+            Refresh();
         }
 
         // ── Content ────────────────────────────────────────────────────────
 
         private void Refresh()
         {
-            _error.text = "";
+            _stage.Say(null);
             _armedDelete = null;
-            _tabSaves.text.color = _showReplays ? GameUIKit.TextMain : GameUIKit.Gold;
-            _tabReplays.text.color = _showReplays ? GameUIKit.Gold : GameUIKit.TextMain;
+            _tabSaves.Chosen = !_showReplays;
+            _tabReplays.Chosen = _showReplays;
 
             FreeThumbs();
-            for (int i = _list.childCount - 1; i >= 0; i--)
-            {
-                var c = _list.GetChild(i).gameObject;
-                c.SetActive(false);
-                Destroy(c);
-            }
-
+            Kit.Clear(_list);
             List<SavedGameInfo> items = _showReplays ? SavedGames.ListReplays() : SavedGames.ListSaves();
             _empty.text = items.Count > 0 ? ""
                 : _showReplays
                     ? Loc.T("No replays yet. Every skirmish you play is recorded here.")
                     : Loc.T("No saved games. Save a match from the pause menu (Esc).");
-            foreach (var info in items) AddRow(info);
+
+            // Two beside each other, the newest first.
+            int rows = (items.Count + 1) / 2;
+            float tall = Mathf.Max(_room, rows * (CardH + Gap) - Gap);
+            Kit.Tall(_list, tall);
+            for (int i = 0; i < items.Count; i++)
+                Card(items[i], i % 2 * (_cardW + Gap), tall - CardH - i / 2 * (CardH + Gap));
+            _scroll.verticalNormalizedPosition = 1f;
         }
 
-        private void AddRow(SavedGameInfo info)
+        private void Card(SavedGameInfo info, float x, float y)
         {
-            var row = GameUIKit.Rect(_list, "row");
-            GameUIKit.FixHeight(row.gameObject, RowHeight);
-            var bg = GameUIKit.Image(row, "bg", new Color(1f, 1f, 1f, 0.04f));
-            GameUIKit.Stretch(bg.rectTransform);
-            GameUIKit.IgnoreLayout(bg.gameObject);
-            var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.padding = new RectOffset(24, 24, 14, 14);
-            h.spacing = 16f;
-            h.childControlWidth = true;
-            h.childControlHeight = true;
-            h.childForceExpandWidth = false;
-            h.childForceExpandHeight = true;
+            var rt = Kit.Box(_list, "File", x, y, _cardW, CardH);
+            Kit.Card(rt);
+            Picture(rt, info);
 
-            AddThumb(row, info);
+            float left = Thumb + 26f, right = _cardW - 150f, w = right - left;
+            var header = info.Header;
+            string map = MapName(header?.Map);
+            bool named = info.IsSave && !string.IsNullOrEmpty(info.Label);
+            var fine = info.Compatible;
+            var name = Kit.Text(rt, "Name", left, CardH - 27f, named ? info.Label : map, 20f, fine ? Ink.Accent : Ink.Dim,
+                Face.Bold, Side.Left, w);
+            name.richText = false;
 
-            var textCol = GameUIKit.Rect(row, "text");
-            textCol.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-            var tv = GameUIKit.VStack(textCol, 0f, 4f);
-            tv.childAlignment = TextAnchor.MiddleLeft;
+            string detail = info.Written.ToString("yyyy-MM-dd HH:mm") + "  ·  " + Clock(info.Seconds);
+            if (named) detail = map + "  ·  " + detail;
+            if (header != null) detail += "  ·  " + header.TotalPlayers + " " + Loc.T("players");
+            if (!info.IsSave && !string.IsNullOrEmpty(info.Outcome)) detail += "  ·  " + info.Outcome;
+            Kit.Text(rt, "Detail", left, CardH - 53f, detail, 15f, fine ? Ink.Text : Ink.Dim, Face.Text, Side.Left, w).Shrink();
 
-            string map = MapName(info.Header.Map);
-            string head = info.IsSave && !string.IsNullOrEmpty(info.Label) ? info.Label : map;
-            var t1 = GameUIKit.Text(textCol, "head", head, 36f, GameUIKit.Gold, TextAlignmentOptions.Left, wrap: false);
-            GameUIKit.FixHeight(t1.gameObject, 50f);
-
-            string detail = string.Format("{0}  ·  {1}  ·  {2} {3}",
-                info.Written.ToString("yyyy-MM-dd HH:mm"),
-                Clock(info.Seconds),
-                info.Header.TotalPlayers, Loc.T("players"));
-            if (!info.IsSave && !string.IsNullOrEmpty(info.Outcome))
-                detail += "  ·  " + info.Outcome;
-            var t2 = GameUIKit.Text(textCol, "detail", detail, 28f, GameUIKit.TextMain,
-                TextAlignmentOptions.Left, wrap: false);
-            GameUIKit.FixHeight(t2.gameObject, 38f);
-
-            AddPlayers(textCol, info.Header);
-
-            if (!info.Compatible)
+            if (fine) Players(rt, header, left, 27f, right);
+            else
             {
-                // Listed, greyed, with the reason — never hidden (2026-10-19:
-                // an old-format save used to vanish from the list).
-                bg.color = new Color(0f, 0f, 0f, 0.25f);
-                t1.color = GameUIKit.TextLocked;
-                t2.color = GameUIKit.TextLocked;
-                var t3 = GameUIKit.Text(textCol, "build", info.IncompatibleReason ?? "",
-                    26f, GameUIKit.TextLocked, TextAlignmentOptions.Left, wrap: false);
-                t3.enableAutoSizing = true;
-                t3.fontSizeMin = 18f;
-                t3.fontSizeMax = 26f;
-                t3.overflowMode = TextOverflowModes.Ellipsis;
-                GameUIKit.FixHeight(t3.gameObject, 34f);
+                // Listed, faint, with the reason — never hidden (2026-10-19: an
+                // old-format save used to vanish from the list).
+                var why = Kit.Paragraph(rt, "Why", left, CardH - 68f, w, 42f, info.IncompatibleReason ?? "", 14f, Ink.Bad);
+                why.overflowMode = TextOverflowModes.Ellipsis;
             }
 
-            var play = RowButton(row, info.IsSave ? Loc.T("Load") : Loc.T("Watch"), 300f,
-                () => Play(info));
-            if (!info.Compatible) play.text.color = GameUIKit.TextLocked;
-
-            (Image bg, TMP_Text text) del = default;
-            del = RowButton(row, Loc.T("Delete"), 240f, () =>
+            var play = Kit.Word(rt, "StartFile", Loc.T(info.IsSave ? "Load" : "Watch"), _cardW - 134f, CardH * 0.5f + 5f,
+                120f, 42f, () => Play(info), "main", 17f);
+            play.Faint = !fine;
+            SkinButton del = null;
+            del = Kit.Word(rt, "Delete", Loc.T("Delete"), _cardW - 134f, CardH * 0.5f - 45f, 120f, 36f, () =>
             {
                 if (_armedDelete != info.Path)
                 {
                     _armedDelete = info.Path;
-                    del.text.text = Loc.T("Sure?");
-                    del.text.color = new Color(0.95f, 0.45f, 0.38f);
+                    del.Label.text = Loc.T("Sure?");
+                    del.Kind = "red";
                     return;
                 }
                 SavedGames.Delete(info.Path);
                 Refresh();
-            });
+            }, "btn", 15f);
         }
 
-        /// <summary>The save's minimap bake on the left of the row (2026-10-16);
-        /// an empty frame for a replay or an older save that carries none.</summary>
-        private void AddThumb(RectTransform row, SavedGameInfo info)
+        /// <summary>The save's minimap (2026-10-16); an empty frame for a replay
+        /// or an older save that carries none.</summary>
+        private void Picture(RectTransform card, SavedGameInfo info)
         {
-            float side = RowHeight - 28f;
-            var frame = GameUIKit.Image(row, "thumb", new Color(0.05f, 0.06f, 0.12f, 1f));
-            var le = frame.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = le.minWidth = side;
-            if (info.Preview == null || info.Preview.Length == 0) return;
+            var frame = Kit.Box(card, "Thumb", 10f, 10f, Thumb, Thumb);
+            Kit.Tray(frame);
+            if (info.Preview == null || info.Preview.Length == 0)
+            {
+                Kit.Icon(frame, "None", info.IsSave ? "folder" : "play", Thumb * 0.5f, Thumb * 0.5f, 40f).color = Kit.Seen(new Color(1f, 1f, 1f, 0.5f));
+                return;
+            }
 
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (!tex.LoadImage(info.Preview)) { Destroy(tex); return; }
             tex.wrapMode = TextureWrapMode.Clamp;
             _thumbs.Add(tex);
 
-            var raw = new GameObject("map", typeof(RectTransform), typeof(RawImage));
-            raw.transform.SetParent(frame.transform, false);
+            var raw = new GameObject("Map", typeof(RectTransform), typeof(RawImage));
+            raw.transform.SetParent(frame, false);
             var img = raw.GetComponent<RawImage>();
             img.texture = tex;
             img.raycastTarget = false;
-            // Fit inside the square, keeping the map's aspect.
-            var rt = (RectTransform)raw.transform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            float aspect = (float)tex.width / Mathf.Max(1, tex.height);
-            rt.sizeDelta = aspect >= 1f ? new Vector2(side, side / aspect) : new Vector2(side * aspect, side);
+            // Inside the square, in the map's own shape.
+            float aspect = (float)tex.width / Mathf.Max(1, tex.height), side = Thumb - 8f;
+            Kit.PlaceMiddle((RectTransform)raw.transform, Thumb * 0.5f, Thumb * 0.5f,
+                aspect >= 1f ? side : side * aspect, aspect >= 1f ? side / aspect : side);
         }
 
-        /// <summary>One colour chip + name per player in the match; the local
-        /// player's name in gold (2026-10-16).</summary>
-        private static void AddPlayers(RectTransform parent, ReplayHeader header)
+        /// <summary>Everybody in the match, each with their colour; the local
+        /// player's name stands out (2026-10-16).</summary>
+        private static void Players(RectTransform card, ReplayHeader header, float x, float y, float right)
         {
-            if (header?.Slots == null || header.Slots.Count == 0) return;
-
-            var line = GameUIKit.Rect(parent, "players");
-            GameUIKit.FixHeight(line.gameObject, 36f);
-            var h = line.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.spacing = 8f;
-            h.childAlignment = TextAnchor.MiddleLeft;
-            h.childControlWidth = true;
-            h.childControlHeight = true;
-            h.childForceExpandWidth = false;
-            h.childForceExpandHeight = false;
-
+            if (header?.Slots == null) return;
             foreach (var slot in header.Slots)
             {
                 if (slot.Type != 1 && slot.Type != 2) continue;   // only Human (1) / AI (2) seats play
                 if (header.ActiveSlots > 0 && slot.Index >= header.ActiveSlots) continue;
 
-                var chip = GameUIKit.Image(line, "chip", ColorOf(slot.Color));
-                var cle = chip.gameObject.AddComponent<LayoutElement>();
-                cle.preferredWidth = cle.minWidth = ChipSize;
-                cle.preferredHeight = cle.minHeight = ChipSize;
-
                 bool local = slot.Faction == header.LocalFaction && slot.Type == 1;   // 1 = human seat
                 string name = !string.IsNullOrEmpty(slot.Name) ? slot.Name : ColorName(slot.Color);
-                var t = GameUIKit.Text(line, "name", name, 24f, local ? GameUIKit.Gold : GameUIKit.TextDim,
-                    TextAlignmentOptions.Left, wrap: false);
-                if (local) t.fontStyle = FontStyles.Bold;
-                var tle = t.gameObject.AddComponent<LayoutElement>();
-                tle.preferredWidth = Mathf.Min(220f, t.preferredWidth + 14f);
+                var t = Kit.Text(card, "Player", x + 20f, y, name, 14.5f, local ? Ink.Accent : Ink.Dim,
+                    local ? Face.Bold : Face.Text);
+                t.richText = false;
+                float w = Mathf.Min(120f, t.preferredWidth / Kit.U + 2f);
+                if (x + 20f + w > right)
+                {
+                    // No room for the name: a last sign that there are more.
+                    t.text = "…";
+                    return;
+                }
+                t.overflowMode = TextOverflowModes.Ellipsis;
+                t.rectTransform.sizeDelta = new Vector2(w * Kit.U, t.rectTransform.sizeDelta.y);
+                var rim = Kit.Middle(card, "Rim", "disc", x + 7f, y);
+                Kit.PlaceMiddle(rim.rectTransform, x + 7f, y, 14f, 14f);
+                rim.color = Kit.Seen(new Color(0f, 0f, 0f, 0.8f));
+                var chip = Kit.Middle(card, "Colour", "disc", x + 7f, y);
+                Kit.PlaceMiddle(chip.rectTransform, x + 7f, y, 11.5f, 11.5f);
+                chip.color = ColorOf(slot.Color);
+                x += 20f + w + 16f;
             }
         }
 
@@ -344,27 +231,17 @@ namespace TheWaningBorder.UI.Menus
 
         private void OnDestroy() => FreeThumbs();
 
-        private static (Image bg, TMP_Text text) RowButton(Transform parent, string label, float width,
-            System.Action click)
-        {
-            var b = Button(parent, "btn", label, 0f, click);
-            var le = b.bg.transform.parent.GetComponent<LayoutElement>();
-            le.preferredWidth = width;
-            le.minWidth = width;
-            return b;
-        }
-
         private void Play(SavedGameInfo info)
         {
             if (!info.Compatible)
             {
-                _error.text = info.IncompatibleReason ?? "";
+                _stage.Say(info.IncompatibleReason, bad: true);
                 return;
             }
             var mode = info.IsSave ? ReplayMode.Resume : ReplayMode.Watch;
             if (!ReplaySession.Prepare(info.Path, mode, out string error))
             {
-                _error.text = error;
+                _stage.Say(error, bad: true);
                 return;
             }
             UnityEngine.Debug.Log($"[SavedGamesScreen] {(info.IsSave ? "Loading save" : "Watching replay")} " +
@@ -377,7 +254,7 @@ namespace TheWaningBorder.UI.Menus
         {
             string dir = _showReplays ? SavedGames.ReplaysDirectory : SavedGames.SavesDirectory;
             try { Application.OpenURL("file:///" + dir.Replace('\\', '/')); }
-            catch (System.Exception e) { _error.text = e.Message; }
+            catch (System.Exception e) { _stage.Say(e.Message, bad: true); }
         }
 
         private static string MapName(string scene)

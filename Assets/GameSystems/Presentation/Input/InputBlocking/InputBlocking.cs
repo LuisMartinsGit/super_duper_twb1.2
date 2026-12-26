@@ -60,14 +60,8 @@ namespace TheWaningBorder.Input
             if (SandboxPanel.IsPlacing)
                 return true;
 
-            // The observer's AI budget window is IMGUI too: a click on it (to
-            // drag it) must not also change the selection underneath, which
-            // would change whose budget it shows.
-            if (AIBudgetWindow.PointerOver)
-                return true;
-
-            // The Bound Trial's panel and the great units' rows are IMGUI as well.
-            if (BoundTrialPanel.PointerOver || GreatUnitPanel.PointerOver)
+            // The Bound Trial's panel is a scenario's and still IMGUI.
+            if (BoundTrialPanel.PointerOver)
                 return true;
 
             return false;

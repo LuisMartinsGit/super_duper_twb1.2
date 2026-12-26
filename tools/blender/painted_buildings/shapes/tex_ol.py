@@ -37,12 +37,8 @@ def cloth0(seed=17):
     a *= (1 - .16*np.clip((noise(S, 5, 5, seed+7, 4)-.58)*7, 0, 1))[..., None]
     return np.clip(a, 0, 255).astype(np.uint8)
 def banner0(seed=6):
-    """Banner of people who have only just found the place: the old builders' mark, three rings round a cup, painted by hand on coarse cloth. White takes the player's colour. 1 wide, 2 tall."""
-    R = np.random.default_rng(seed); h, w = 2048, 1024; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); n1 = cv2.resize(noise(S, 4, 8, seed, 4), (w, h)); a = np.full((h, w), 214, np.float32)*(.90 + .16*n1); a *= 1 + .03*np.sign(np.sin(xx*.75)) + .03*np.sign(np.sin(yy*.75)); cx, cy = w/2, 690; dx, dy = xx-cx, yy-cy; an = np.arctan2(dy, dx); r = np.hypot(dx, dy); wob = (8*np.sin(2*an+1) + 4*np.sin(5*an+2) + 14*(n1-.5))*np.clip(r/260, .15, 1); r = r + wob; dry = cv2.resize(noise(S, 40, 90, seed+3, 2), (w, h)); ink = np.zeros((h, w), np.float32)
-    for r0, t in ((330, 25), (222, 23), (120, 21)): ink = np.maximum(ink, np.clip((t - np.abs(r-r0))/4 + .5, 0, 1))
-    ink = np.maximum(ink, np.clip((46-r)/4 + .5, 0, 1))
-    for y0, t in ((1170, 22), (1262, 20), (1354, 18)): ink = np.maximum(ink, np.clip((t - np.abs(yy - y0 - 10*np.sin(xx*.011+y0) - 12*(n1-.5)))/4 + .5, 0, 1)*np.clip((w*.40 - np.abs(dx) + 14*(n1-.5))/6, 0, 1))
-    ink *= np.where(dry > .60, .45, 1.0); a = a*(1-ink*.92) + 34*ink*.92
+    """Banner of people who have only just found the place: coarse cloth, its sides sewn by hand, no sign on it. White takes the player's colour. 1 wide, 2 tall."""
+    h, w = 2048, 1024; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); n1 = cv2.resize(noise(S, 4, 8, seed, 4), (w, h)); a = np.full((h, w), 214, np.float32)*(.90 + .16*n1); a *= 1 + .03*np.sign(np.sin(xx*.75)) + .03*np.sign(np.sin(yy*.75))
     for x0 in (26, w-26): a = np.where(np.abs(xx-x0) < 3, 110, a); a = np.where((np.abs(xx-x0) < 12) & ((yy % 64) < 10), 120, a)
     return np.repeat(np.clip(cv2.resize(a, (S, S), interpolation=cv2.INTER_AREA), 0, 255)[..., None], 3, 2).astype(np.uint8)
 def fur(seed=2):

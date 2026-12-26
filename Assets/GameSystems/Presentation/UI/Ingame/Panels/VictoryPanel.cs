@@ -15,13 +15,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Localization;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
     public sealed class VictoryPanel : MonoBehaviour
     {
-        private const float PanelWidth = 820f;
-        private const float ButtonHeight = 96f;
+        private const float PanelWidth = 940f;
+        private const float ButtonHeight = 90f;
 
         public static VictoryPanel Instance { get; private set; }
         public static bool IsOpen { get; private set; }
@@ -67,10 +68,11 @@ namespace TheWaningBorder.UI.Ingame
         private void Open(string title, string subtitle, bool victory)
         {
             _title.text = title;
-            _title.color = victory ? GameUIKit.Gold : new Color(0.94f, 0.36f, 0.32f);
+            _title.GetComponent<SkinText>().Colour(victory ? Ink.Accent : Ink.Bad);
             _subtitle.text = subtitle ?? string.Empty;
             _subtitle.gameObject.SetActive(!string.IsNullOrEmpty(subtitle));
             RebuildExtras();
+            transform.SetAsLastSibling();
             _root.gameObject.SetActive(true);
             IsOpen = true;
         }
@@ -98,34 +100,29 @@ namespace TheWaningBorder.UI.Ingame
         {
             _root = GameUIKit.Rect(transform, "VictoryScreen");
             GameUIKit.Stretch(_root);
-            var scrim = GameUIKit.Image(_root, "scrim", new Color(0f, 0f, 0f, 0.78f),
-                raycast: true);
-            GameUIKit.Stretch(scrim.rectTransform);
+            GameUIKit.Scrim(_root, 0.78f);
 
             var panel = GameUIKit.Rect(_root, "panel");
             panel.anchorMin = new Vector2(0.5f, 0.5f);
             panel.anchorMax = new Vector2(0.5f, 0.5f);
             panel.pivot = new Vector2(0.5f, 0.5f);
             panel.sizeDelta = new Vector2(PanelWidth, 0f);
-            GameUIKit.PanelChrome(panel);
+            GameUIKit.PanelChrome(panel, pattern: true);
 
-            var stack = GameUIKit.VStack(panel, 40f, 20f);
+            var stack = GameUIKit.VStack(panel, 64f, 20f);
             stack.childAlignment = TextAnchor.UpperCenter;
             var fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            _title = GameUIKit.Text(panel, "title", Loc.T("VICTORY"), 72f, GameUIKit.Gold,
-                TextAlignmentOptions.Center, wrap: false);
-            _title.fontStyle = FontStyles.Bold;
-            _title.characterSpacing = 10f;
-            GameUIKit.FixHeight(_title.gameObject, 96f);
+            _title = GameUIKit.Title(panel, "title", Loc.T("VICTORY"), 84f);
+            GameUIKit.FixHeight(_title.gameObject, 116f);
 
             _subtitle = GameUIKit.Text(panel, "subtitle", "", 30f, GameUIKit.TextMain,
                 TextAlignmentOptions.Center, wrap: true);
             GameUIKit.FixHeight(_subtitle.gameObject, 44f);
 
             // The post-game report (docs/Design/Muster_Rolls_PostGame.md).
-            MakeButton(panel, "musterrolls", Loc.T("Game Review"), () => MusterRollsPanel.Open());
+            MakeButton(panel, "musterrolls", Loc.T("Game Review"), () => MusterRollsPanel.Open(), "main");
 
             // Buttons other code adds through ExtraButtons.
             _extras = GameUIKit.Rect(panel, "extras");
@@ -147,21 +144,11 @@ namespace TheWaningBorder.UI.Ingame
             => MakeButton(parent, "extra", label, click);
 
         private static RectTransform MakeButton(Transform parent, string name, string label,
-            System.Action click)
+            System.Action click, string kind = "btn")
         {
-            var rt = GameUIKit.Rect(parent, name);
-            GameUIKit.FixHeight(rt.gameObject, ButtonHeight);
-
-            var bg = GameUIKit.ButtonChrome(rt, raycast: true);
-            var text = GameUIKit.Text(rt, "label", label, 34f, GameUIKit.TextMain,
-                TextAlignmentOptions.Center, wrap: false);
-            GameUIKit.Stretch(text.rectTransform);
-
-            var relay = UITooltip.Relay(bg.gameObject);
-            relay.OnLeftClick = click;
-            relay.OnEnter = () => bg.color = GameUIKit.BarBlue * 0.5f;
-            relay.OnExit = () => bg.color = GameUIKit.ButtonBg;
-            return rt;
+            var b = GameUIKit.Button(parent, name, label, 36f, click, null, kind);
+            GameUIKit.FixHeight(b.gameObject, ButtonHeight);
+            return b.Rect;
         }
 
         private void ToMainMenu()

@@ -149,13 +149,13 @@ namespace TheWaningBorder.Core.Commands.Issuing
         }
 
         /// <summary>
-        /// A right-click on a friendly or allied STONE wall piece — hub,
-        /// curtain (the segment that owns the curtain mesh, which the old
-        /// handler skipped as "data-only"), wall tower or gate — orders the
-        /// selection's foot units onto its wall-walk at the deck cell nearest
-        /// the click (docs/Design/Age_1_Alanthor.md § The stone wall,
-        /// 2026-10-20). A click on the wall's FACE missed the deck plane and
-        /// used to fall through to a plain move to the foot of the wall.
+        /// A right-click on a piece of a friendly or allied wall that carries
+        /// a wall-walk — hub, curtain (the segment that owns the curtain mesh,
+        /// which the old handler skipped as "data-only"), wall tower or gate —
+        /// orders the selection's foot units onto the walk at the cell nearest
+        /// the click (docs/Design/Age_1_Alanthor.md § The wall-walk). A click
+        /// on the wall's FACE missed the deck plane and used to fall through
+        /// to a plain move to the foot of the wall.
         /// Returns how many units took the order (0: not a walkable wall, or
         /// nobody here may stand on one — the caller falls through).
         /// </summary>
@@ -163,7 +163,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         {
             if (wallPiece == Entity.Null || !_em.Exists(wallPiece)) return 0;
             if (!_em.HasComponent<WallTag>(wallPiece)) return 0;
-            if (_em.HasComponent<PalisadeTag>(wallPiece)) return 0;          // a fence has no walk
+            if (!WallTiers.IsWalkable(WallTiers.Of(_em, wallPiece))) return 0;   // nothing to stand on up there
             if (_em.HasComponent<UnderConstruction>(wallPiece)) return 0;
             if (!_em.HasComponent<FactionTag>(wallPiece)) return 0;
             if (Alliances.AreHostile(GameSettings.LocalPlayerFaction,
@@ -180,52 +180,25 @@ namespace TheWaningBorder.Core.Commands.Issuing
 
         /// <summary>How far from the click a wall-top order looks for a deck
         /// cell, metres: past half the wall's depth plus a click on its foot.</summary>
-        private const float WallTopSearchRadius = 4f;
+        private const float WallTopSearchRadius = 5f;
 
         private static bool TryNearestDeckPoint(float3 near, float radius, out float3 point)
             => WallTopOrders.TryNearestDeckPoint(near, radius, out point);
 
-        // Every wall instance, for resolving which one a deck cell belongs to.
-        // Cached: CreateEntityQuery registers permanently with the world.
-        static readonly ComponentType[] WallTypes =
-        {
-            ComponentType.ReadOnly<WallTag>(),
-            ComponentType.ReadOnly<LocalTransform>(),
-            ComponentType.ReadOnly<FactionTag>(),
-        };
-        static TheWaningBorder.Core.CachedEntityQuery _wallQuery;
-
         /// <summary>
         /// True when a walkable deck point may take a wall-top order from the
         /// local player: an overpass bridge (a road, nobody's), or the
-        /// rampart of a wall owned by the local player or an ally. The deck
-        /// layer is stamped walkable for EVERY faction's walls, so without
-        /// this an enemy rampart would read as a place to walk to.
+        /// wall-walk of the local player's or an ally's wall. Every faction's
+        /// level 3 walls carry one, so without this an enemy rampart would
+        /// read as a place to walk to.
         /// </summary>
         public bool IsFriendlyRampartDeck(float3 deckPoint)
         {
             if (TheWaningBorder.World.Terrain.BridgeSurface
                     .TryGetDeckHeight(deckPoint.x, deckPoint.z, out _))
                 return true;
-
-            var cell = TheWaningBorder.Navigation.NavGridQuery.WorldToCellInt2(deckPoint);
-            if (cell.x == int.MinValue) return false;
-
-            // Same square StampWallLayersJob writes around each wall's cell.
-            int half = TheWaningBorder.Navigation.StampWallLayersJob.FootprintCells / 2;
-            var local = GameSettings.LocalPlayerFaction;
-
-            var query = _wallQuery.Get(_em, WallTypes);
-            using var walls = query.ToEntityArray(Allocator.Temp);
-            using var xfs = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
-            using var factions = query.ToComponentDataArray<FactionTag>(Allocator.Temp);
-            for (int i = 0; i < walls.Length; i++)
-            {
-                var wc = TheWaningBorder.Navigation.NavGridQuery.WorldToCellInt2(xfs[i].Position);
-                if (math.abs(wc.x - cell.x) > half || math.abs(wc.y - cell.y) > half) continue;
-                if (!Alliances.AreHostile(local, factions[i].Value)) return true;
-            }
-            return false;
+            return TheWaningBorder.Navigation.WallWalks.TryGet(deckPoint.x, deckPoint.z, out _, out var owner)
+                && !Alliances.AreHostile(GameSettings.LocalPlayerFaction, owner);
         }
 
         /// <summary>

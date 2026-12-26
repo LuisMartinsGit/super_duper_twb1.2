@@ -1,39 +1,18 @@
 // TutorialsPanel.cs
-// uGUI controller for the Tutorials screen (TutorialsMenu.unity), a copy of the
-// Scenarios browser: the mission list on the left, the briefing on the right,
-// < MAIN MENU / START MISSION in the footer. The main menu's Tutorial entry loads
-// this scene (TutorialMenuItem); BACK loads MainMenu.
-//
-// One row per tutorial mission, in order. Each launches through
-// TutorialMenuItem.Launch, which configures the mission and loads its scene.
-// docs/Design/Tutorial_Missions.md
+// The Tutorials screen (TutorialsMenu.unity): the missions on the left, in order,
+// and what the chosen one teaches on the right. The main menu's Tutorial entry
+// loads this scene; a mission starts through TutorialMenuItem.Launch, which sets it
+// up and loads its scene. docs/Design/Tutorial_Missions.md
 
 using System.Collections.Generic;
 using TheWaningBorder.Core.Localization;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace TheWaningBorder.UI.Menus.Panels
 {
     public sealed class TutorialsPanel : MonoBehaviour
     {
-        // Same plates as the Scenarios list (ScenariosPanel).
-        private static readonly Color RowNormal   = new Color(0.035f, 0.055f, 0.067f, 0.90f);
-        private static readonly Color RowSelected = new Color(0.282f, 0.204f, 0.075f, 0.95f);
-
-        public RectTransform ListContent;
-        public GameObject ListRowTemplate; // inactive Button + TMP label
-
-        public Image ThumbImage;
-        public GameObject ThumbPlaceholder;
-        public TMP_Text NameText;
-        public TMP_Text DescriptionText;
-
-        public Button BackButton;
-        public Button StartButton;
-
         private sealed class Entry
         {
             public string Name;
@@ -73,77 +52,31 @@ namespace TheWaningBorder.UI.Menus.Panels
             },
         };
 
-        private readonly List<Image> _rowBackgrounds = new List<Image>();
+        private BriefingList _list;
         private int _selected = -1;
-        private bool _wired;
 
-        private void OnEnable()
+        private void Awake()
         {
-            Wire();
-            Populate();
-        }
-
-        private void Wire()
-        {
-            if (_wired) return;
-            _wired = true;
-
-            if (BackButton != null)
-                BackButton.onClick.AddListener(
-                    () => SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu));
-            if (StartButton != null) StartButton.onClick.AddListener(() =>
-            {
-                if (_selected >= 0 && _selected < Missions.Length)
-                    TutorialMenuItem.Launch(Missions[_selected].Mission);
-            });
-        }
-
-        private void Populate()
-        {
-            if (ListContent != null && ListRowTemplate != null)
-            {
-                for (int i = ListContent.childCount - 1; i >= 0; i--)
-                {
-                    var child = ListContent.GetChild(i).gameObject;
-                    if (child != ListRowTemplate) Destroy(child);
-                }
-                _rowBackgrounds.Clear();
-
-                for (int i = 0; i < Missions.Length; i++)
-                {
-                    int idx = i;
-                    var row = Instantiate(ListRowTemplate, ListContent);
-                    row.name = "Row_" + Missions[i].Mission;
-                    row.SetActive(true);
-                    var label = row.GetComponentInChildren<TMP_Text>(true);
-                    if (label != null) label.text = Loc.T(Missions[i].Name);
-                    _rowBackgrounds.Add(row.GetComponent<Image>());
-                    var btn = row.GetComponent<Button>();
-                    if (btn != null) btn.onClick.AddListener(() => Select(idx));
-                }
-            }
-
-            // No mission has a picture yet; the placeholder stands in.
-            if (ThumbImage != null) { ThumbImage.sprite = null; ThumbImage.enabled = false; }
-            if (ThumbPlaceholder != null) ThumbPlaceholder.SetActive(true);
-
-            _selected = -1;
+            var stage = MenuStage.Raise(gameObject, 0.60f);
+            stage.Title(Loc.T("Tutorial"));
+            stage.Escape = Leave;
+            stage.Back(Loc.T("Main Menu"), Leave);
+            stage.On(MenuStage.Sentence(Loc.T("START MISSION")), () => TutorialMenuItem.Launch(Missions[_selected].Mission));
+            var rows = new List<(string, string)>();
+            foreach (var m in Missions) rows.Add(("Row_" + m.Mission, Loc.T(m.Name)));
+            _list = new BriefingList(stage, Loc.T("Missions"), rows) { Pressed = Select };
             Select(0);
         }
 
-        /// <summary>Highlight a row and show its briefing. Public for the headless menu test.</summary>
+        private static void Leave() => SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu);
+
+        /// <summary>Choose a mission and show its briefing. Public for the headless menu test.</summary>
         public void Select(int index)
         {
             if (index == _selected || index < 0 || index >= Missions.Length) return;
-            if (_selected >= 0 && _selected < _rowBackgrounds.Count && _rowBackgrounds[_selected] != null)
-                _rowBackgrounds[_selected].color = RowNormal;
             _selected = index;
-            if (_selected < _rowBackgrounds.Count && _rowBackgrounds[_selected] != null)
-                _rowBackgrounds[_selected].color = RowSelected;
-
-            var e = Missions[_selected];
-            if (NameText != null) NameText.text = Loc.T(e.Name).ToUpperInvariant();
-            if (DescriptionText != null) DescriptionText.text = Loc.T(e.Description);
+            var e = Missions[index];
+            _list.Show(index, Loc.T(e.Name), Loc.T(e.Description));
         }
 
         public int MissionCount => Missions.Length;

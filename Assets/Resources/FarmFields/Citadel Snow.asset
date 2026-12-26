@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf6396e47c39af146a3aaae3e4285726, type: 3}
+  m_Name: Citadel Snow
+  m_EditorClassIdentifier: 
+  cropsPaint: {fileID: 2800000, guid: 6c1488433fbe94243b749846614bc95a, type: 3}
+  cropsArrival: {fileID: 2800000, guid: 8f3690208b97fd94a93284b37c079503, type: 3}
+  soilPaint: {fileID: 2800000, guid: 99ba36192f9ac0d47a898c873733370f, type: 3}
+  bounce: {x: 0.84, y: 1, z: 1.34}

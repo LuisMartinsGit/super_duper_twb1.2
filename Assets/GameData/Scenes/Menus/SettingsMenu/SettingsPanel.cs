@@ -1,58 +1,40 @@
-﻿// SettingsPanel.cs
-// uGUI controller for the Settings screen (scene GameObjects under UI_Canvas,
-// built by MenuSceneBuilder from the Skirmish scene's own parts and then
-// hand-editable). Layout: profile + display options on the left, audio,
-// language and visuals (Ink Outlines) on the right, < MAIN MENU / APPLY in
-// the footer.
+// SettingsPanel.cs
+// The Settings screen (SettingsMenu.unity). Two pages in one window: General - who
+// you are, the picture, the sound, how a match is shown and steered, the language -
+// and the keys (KeyBindingsTab).
 //
-// Lives in its own scene (SettingsMenu.unity) since 2026-09-07. Before that it
-// was OptionsPanelBinder driving an OptionsPanel prefab instance parked
-// inactive inside MainMenu.unity, drawn in a look of its own — sized for a
-// 1080p frame on a 2160p canvas, with a solid slider fill and button art
-// overlapping its labels. The screen is now assembled from the same widgets
-// the skirmish lobby uses (its option cells, dropdowns, pill and footer
-// buttons), so it cannot drift from that look, and the blue menu's Settings
-// entry loads it the way it loads the skirmish screen.
-//
-// Nothing here draws. It reads the authored nodes BY NAME, pushes the saved
-// profile into them, and writes it back on APPLY. Node names are the contract
-// with MenuSceneBuilder: renaming one there without renaming it here silently
-// disables that control (Find logs which node it could not find).
+// It shows the saved profile and writes it back on Apply. Two things do not wait
+// for Apply: the language, and the keys.
 
 using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 using TheWaningBorder.Core.Config;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Rendering;
 using TheWaningBorder.Audio;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Menus.Panels
 {
     public sealed class SettingsPanel : MonoBehaviour
     {
-        /// <summary>Seconds the "settings applied" line stays up.</summary>
-        const float StatusSeconds = 2f;
+        /// <summary>How long the word that settings were applied stays up.</summary>
+        const float StatusSeconds = 2.5f;
 
-        /// <summary>The Synty toggle the two ON / OFF options are dressed with
-        /// (MenuToggleSwitch.Replace); unwired, the authored tracks are driven.</summary>
-        public GameObject TogglePrefab;
-
+        MenuStage _stage;
+        RectTransform _general;
+        KeyBindingsTab _keys;
+        SkinButton _generalTab, _keysTab, _apply;
+        SkinButton[] _languages;
         TMP_InputField _playerName;
-        TMP_Dropdown _quality;
-        TMP_Dropdown _resolution;
-        TMP_Dropdown _healthBars;
-        TMP_Dropdown _dragPriority;
-        TMP_Dropdown _hudScale;
-        MenuToggleSwitch _fullscreenSwitch, _inkSwitch;
-        Slider _master, _music, _effects;
-        TMP_Text _masterValue, _musicValue, _effectsValue, _status;
+        SkinPicker _quality, _resolution, _healthBars, _dragPriority, _hudScale;
+        SkinSwitch _fullscreen, _ink;
+        SkinSlider _master, _music, _effects;
 
         Resolution[] _resolutions = Array.Empty<Resolution>();
-        float _statusTimer;
 
         #region Boot
 
@@ -137,119 +119,121 @@ namespace TheWaningBorder.UI.Menus.Panels
 
         #region Lifecycle
 
-        void Awake()
+        void Awake() => Build();
+
+        void OnEnable() => LoadIntoPanel();
+
+        void Build()
         {
-            gameObject.AddComponent<KeyBindingsTab>();
-            _playerName       = Find<TMP_InputField>("PlayerNameInput");
-            _quality          = Find<TMP_Dropdown>("QualityDropdown");
-            _resolution       = Find<TMP_Dropdown>("ResolutionDropdown");
-            _healthBars       = Find<TMP_Dropdown>("HealthBarsDropdown");
-            _dragPriority     = Find<TMP_Dropdown>("DragPriorityDropdown");
-            _hudScale         = BuildHudScaleRow();
-            _fullscreenSwitch = FindSwitch("FullscreenToggle", "FullscreenState");
-            _inkSwitch        = FindSwitch("InkOutlinesToggle", "InkOutlinesState");
-            _master           = Find<Slider>("MasterSlider");
-            _music            = Find<Slider>("MusicSlider");
-            _effects          = Find<Slider>("EffectsSlider");
-            _effectsValue     = Find<TMP_Text>("EffectsValue");
-            _masterValue      = Find<TMP_Text>("MasterValue");
-            _musicValue       = Find<TMP_Text>("MusicValue");
-            _status           = Find<TMP_Text>("Status");
+            _stage = MenuStage.Raise(gameObject, 0.60f);
+            _stage.Title(Loc.T("Settings"));
+            _stage.Escape = Leave;
+            _stage.Back(Loc.T("Main Menu"), Leave);
+            _apply = Kit.Word(_stage.Middle, "ApplyButton", Loc.T("Apply"), MenuStage.Right - 300f, 40f, 300f, 52f, Apply, "main", 21f);
 
-            // The footer keeps the skirmish footer's node names, so the same
-            // hover-motion hook (MenuMotion) picks its buttons up unchanged.
-            Bind("PrimaryButton", Apply);
-            Bind("BackButton", () => SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu));
-            Bind("EnglishButton", () => SetLanguage(false));
-            Bind("PortugueseButton", () => SetLanguage(true));
+            const float x0 = MenuStage.Left, x1 = MenuStage.Right, tab = 196f;
+            var win = _stage.Window("Window", null, x0, MenuStage.Low, x1, MenuStage.High - 44f);
+            float w = x1 - x0, h = MenuStage.High - 44f - MenuStage.Low;
+            // The two pages hang from the line under the title, over the window's edge.
+            _generalTab = Kit.Word(_stage.Middle, "TabGeneral", Loc.T("General"), x0 + 34f, MenuStage.High - 30f, tab, 38f, () => Show(false), "btn", 16f);
+            _keysTab = Kit.Word(_stage.Middle, "TabKeys", Loc.T("Keys"), x0 + 34f + tab + 10f, MenuStage.High - 30f, tab, 38f, () => Show(true), "btn", 16f);
 
-            if (_master != null) _master.onValueChanged.AddListener(v => Show(_masterValue, v));
-            if (_music != null) _music.onValueChanged.AddListener(v => Show(_musicValue, v));
-            if (_effects != null) _effects.onValueChanged.AddListener(v => Show(_effectsValue, v));
+            _general = Kit.Fill(win, "General");
+            const float pad = 44f, gap = 72f;
+            float col = (w - pad * 2f - gap) * 0.5f, right = pad + col + gap, top = h - 48f;
 
-            if (_status != null) _status.text = string.Empty;
-        }
-
-        void OnEnable()
-        {
-            LoadIntoPanel();
-            if (_status != null) _status.text = string.Empty;
-            _statusTimer = 0f;
-        }
-
-        void Update()
-        {
-            if (_statusTimer <= 0f) return;
-
-            _statusTimer -= Time.unscaledDeltaTime;
-            if (_statusTimer <= 0f && _status != null) _status.text = string.Empty;
-        }
-
-        /// <summary>
-        /// The HUD SCALE row, cloned at runtime from the Drag Selection row so
-        /// it carries the authored look without a scene re-bake (2026-10-24).
-        /// </summary>
-        TMP_Dropdown BuildHudScaleRow()
-        {
-            Transform source = null;
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-                if (t.name == "DragPriorityRow") { source = t; break; }
-            if (source == null)
+            float y = top;
+            Head("You", pad, ref y, col);
+            MenuStage.Caption(_general, "Name", "Shown to other players.", pad, y, col - 320f, LabelSize);
+            _playerName = Kit.Input(_general, "PlayerName", pad + col - 300f, y - 20f, 300f, 40f, "", 24, 18f);
+            y -= 86f;
+            Head("Picture", pad, ref y, col);
+            _quality = Choice("Quality", "Higher looks better and costs frames.", pad, ref y, col);
+            _resolution = Choice("Resolution", "The one that fills your screen.", pad, ref y, col);
+            _fullscreen = Toggle("Full screen", "Without a frame, or in a window.", pad, ref y, col);
+            _ink = Toggle("Ink outlines", "Pencil lines drawn round the world.", pad, ref y, col);
+            y -= 22f;
+            Head("Language", pad, ref y, col);
+            // Each in its own language on purpose: whoever is stuck in the wrong
+            // one must find the way back without reading it.
+            _languages = new[]
             {
-                Debug.LogWarning("[Settings] no 'DragPriorityRow' to clone — HUD Scale will not show.");
-                return null;
-            }
+                Kit.Word(_general, "English", "English", pad, y - 23f, (col - 14f) * 0.5f, 46f, () => SetLanguage(false), "btn", 18f),
+                Kit.Word(_general, "Portuguese", "Português", pad + (col + 14f) * 0.5f, y - 23f, (col - 14f) * 0.5f, 46f, () => SetLanguage(true), "btn", 18f),
+            };
 
-            var row = Instantiate(source.gameObject, source.parent, false);
-            row.name = "HudScaleRow";
-            row.transform.SetSiblingIndex(source.GetSiblingIndex() + 1);
+            y = top;
+            Head("Sound", right, ref y, col);
+            _master = Volume("Everything", null, right, ref y, col);
+            _music = Volume("Music", null, right, ref y, col);
+            _effects = Volume("Effects", "Clicks, voices, weapons and the world.", right, ref y, col);
+            y -= 22f;
+            Head("In a match", right, ref y, col);
+            _healthBars = Choice("Health bars", "Whose health you see without pointing at them.", right, ref y, col);
+            _dragPriority = Choice("Drag selection", "What a box keeps when it catches soldiers and workers. Ctrl or Alt: everything.", right, ref y, col);
+            _hudScale = Choice("Interface size", "How large the interface of a match is. From the next match on.", right, ref y, col);
 
-            TMP_Dropdown dd = null;
-            foreach (var d in row.GetComponentsInChildren<TMP_Dropdown>(true))
-            {
-                d.gameObject.name = "HudScaleDropdown";
-                d.onValueChanged.RemoveAllListeners();
-                dd = d;
-                break;
-            }
-            foreach (var txt in row.GetComponentsInChildren<TMP_Text>(true))
-            {
-                if (txt.gameObject.name == "Label") txt.text = Loc.T("HUD SCALE");
-                else if (txt.gameObject.name == "Caption")
-                    txt.text = Loc.T("How large the in-match interface is drawn. Applies to the next match.");
-            }
-            return dd;
+            _keys = new KeyBindingsTab(Kit.Fill(win, "Keys"), w, h, (text, bad) => _stage.Say(text, bad, 5f));
+            Show(false);
         }
+
+        void Leave()
+        {
+            // Esc lets go of a key that is being chosen, and only then leaves.
+            if (_keys.TakesEscape) return;
+            SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu);
+        }
+
+        /// <summary>Opens it on the keys, for the editor's probe.</summary>
+        public void ShowKeys() => Show(true);
+
+        void Show(bool keys)
+        {
+            if (_general.gameObject.activeSelf == keys) _general.gameObject.SetActive(!keys);
+            _keys.Show(keys);
+            _generalTab.Chosen = !keys;
+            _keysTab.Chosen = keys;
+            // Keys are saved as they are chosen: there is nothing to apply.
+            Kit.SetActive(_apply, !keys);
+        }
+
+        void Update() => _keys.Listen();
 
         #endregion
 
-        #region Binding helpers
+        #region Rows
 
-        T Find<T>(string node) where T : Component
+        const float RowStep = 72f, ControlW = 270f, LabelSize = 18f;
+
+        void Head(string text, float x, ref float y, float w)
         {
-            foreach (var c in GetComponentsInChildren<T>(true))
-                if (c.gameObject.name == node) return c;
-
-            Debug.LogWarning($"[Settings] scene has no '{node}' — that control will not work.");
-            return null;
+            MenuStage.Heading(_general, Loc.T(text), x, y, w);
+            y -= 62f;
         }
 
-        void Bind(string node, Action onClick)
+        SkinPicker Choice(string label, string hint, float x, ref float y, float w)
         {
-            var button = Find<Button>(node);
-            if (button != null) button.onClick.AddListener(() => onClick());
+            MenuStage.Caption(_general, label, hint, x, y, w - ControlW - 22f, LabelSize);
+            var p = Kit.Picker(_general, label + " Picker", x + w - ControlW, y - 20f, ControlW, 40f, 17f);
+            y -= RowStep;
+            return p;
         }
 
-        static void Show(TMP_Text label, float percent)
+        SkinSwitch Toggle(string label, string hint, float x, ref float y, float w)
         {
-            if (label != null) label.text = $"{Mathf.RoundToInt(percent)}%";
+            var s = Kit.Switch(_general, label + " Switch", null, x, y - 28f, w, 56f, 17f);
+            MenuStage.Caption(s.transform, label, hint, 0f, 28f, w - 110f, LabelSize);
+            y -= RowStep;
+            return s;
         }
 
-        /// <summary>An ON / OFF option, through the lobbies' own switch: the
-        /// authored tracks ship with raycastTarget off and never answer a
-        /// click by themselves.</summary>
-        MenuToggleSwitch FindSwitch(string track, string state)
-            => MenuToggleSwitch.Replace(Find<Button>(track), Find<TMP_Text>(state), TogglePrefab);
+        SkinSlider Volume(string label, string hint, float x, ref float y, float w)
+        {
+            MenuStage.Caption(_general, label, hint, x, y, w - 400f, LabelSize);
+            var s = Kit.Slider(_general, label + " Slider", x + w - 376f, y, 306f, 0f, 100f, "{0}%", 17f);
+            y -= RowStep;
+            return s;
+        }
 
         #endregion
 
@@ -257,47 +241,39 @@ namespace TheWaningBorder.UI.Menus.Panels
 
         void LoadIntoPanel()
         {
-            if (_playerName != null) _playerName.text = PlayerProfile.PlayerName;
+            _playerName.text = PlayerProfile.PlayerName;
 
-            if (_quality != null)
-            {
-                _quality.ClearOptions();
-                var names = new List<string>(QualitySettings.names.Length);
-                foreach (var n in QualitySettings.names) names.Add(Loc.T(n));
-                _quality.AddOptions(names);
-                int level = PlayerProfile.GraphicsQuality >= 0
-                    ? PlayerProfile.GraphicsQuality : QualitySettings.GetQualityLevel();
-                _quality.SetValueWithoutNotify(
-                    Mathf.Clamp(level, 0, QualitySettings.names.Length - 1));
-            }
+            var names = new string[QualitySettings.names.Length];
+            for (int i = 0; i < names.Length; i++) names[i] = Loc.T(QualitySettings.names[i]);
+            int level = PlayerProfile.GraphicsQuality >= 0
+                ? PlayerProfile.GraphicsQuality : QualitySettings.GetQualityLevel();
+            _quality.Options(names).Show(Mathf.Clamp(level, 0, names.Length - 1));
 
             BuildResolutionList();
 
-            FillEnumDropdown(_healthBars, HealthBarLabels, PlayerProfile.HealthBars);
-            FillEnumDropdown(_dragPriority, DragPriorityLabels, PlayerProfile.DragPriority);
-            if (_hudScale != null)
-            {
-                _hudScale.ClearOptions();
-                var opts = new List<string>(HudScaleValues.Length);
-                foreach (var v in HudScaleValues) opts.Add($"{Mathf.RoundToInt(v * 100f)}%");
-                _hudScale.AddOptions(opts);
-                _hudScale.SetValueWithoutNotify(HudScaleIndex(PlayerProfile.HudScale));
-            }
+            Fill(_healthBars, HealthBarLabels, PlayerProfile.HealthBars);
+            Fill(_dragPriority, DragPriorityLabels, PlayerProfile.DragPriority);
+            var scales = new string[HudScaleValues.Length];
+            for (int i = 0; i < scales.Length; i++) scales[i] = $"{Mathf.RoundToInt(HudScaleValues[i] * 100f)}%";
+            _hudScale.Options(scales).Show(HudScaleIndex(PlayerProfile.HudScale));
 
-            if (_fullscreenSwitch != null)
-                _fullscreenSwitch.SetOn(PlayerProfile.Fullscreen >= 0
-                    ? PlayerProfile.Fullscreen == 1 : Screen.fullScreen);
-
+            _fullscreen.SetOn(PlayerProfile.Fullscreen >= 0
+                ? PlayerProfile.Fullscreen == 1 : Screen.fullScreen);
             // Shows what is actually drawn, which before the player has chosen
             // is PencilOutline.asset's own switch.
-            if (_inkSwitch != null) _inkSwitch.SetOn(PencilOutline.Active);
+            _ink.SetOn(PencilOutline.Active);
 
-            if (_master != null) _master.SetValueWithoutNotify(PlayerProfile.MasterVolume);
-            if (_music != null) _music.SetValueWithoutNotify(PlayerProfile.MusicVolume);
-            Show(_masterValue, PlayerProfile.MasterVolume);
-            Show(_musicValue, PlayerProfile.MusicVolume);
-            if (_effects != null) _effects.SetValueWithoutNotify(PlayerProfile.EffectsVolume);
-            Show(_effectsValue, PlayerProfile.EffectsVolume);
+            _master.Set(PlayerProfile.MasterVolume);
+            _music.Set(PlayerProfile.MusicVolume);
+            _effects.Set(PlayerProfile.EffectsVolume);
+            MarkLanguage();
+        }
+
+        void MarkLanguage()
+        {
+            bool pt = Loc.Language == Loc.Portuguese;
+            _languages[0].Chosen = !pt;
+            _languages[1].Chosen = pt;
         }
 
         /// <summary>
@@ -322,17 +298,13 @@ namespace TheWaningBorder.UI.Menus.Panels
             });
 
             _resolutions = unique.ToArray();
-            if (_resolution == null) return;
-
             var labels = new List<string>(_resolutions.Length);
-            foreach (var r in _resolutions) labels.Add($"{r.width} x {r.height}  ({Aspect(r)})");
-
-            _resolution.ClearOptions();
-            _resolution.AddOptions(labels);
+            foreach (var r in _resolutions) labels.Add($"{r.width} × {r.height}   {Aspect(r)}");
+            _resolution.Options(labels);
 
             int curW = PlayerProfile.ResolutionWidth > 0 ? PlayerProfile.ResolutionWidth : Screen.width;
             int curH = PlayerProfile.ResolutionHeight > 0 ? PlayerProfile.ResolutionHeight : Screen.height;
-            _resolution.SetValueWithoutNotify(IndexOf(curW, curH));
+            _resolution.Show(IndexOf(curW, curH));
         }
 
         /// <summary>
@@ -373,100 +345,85 @@ namespace TheWaningBorder.UI.Menus.Panels
             return 0;
         }
 
-        static void FillEnumDropdown(TMP_Dropdown dd, string[] labels, int current)
+        static void Fill(SkinPicker picker, string[] labels, int current)
         {
-            if (dd == null) return;
-            dd.ClearOptions();
-            var localized = new List<string>(labels.Length);
-            foreach (var l in labels) localized.Add(Loc.T(l));
-            dd.AddOptions(localized);
-            dd.SetValueWithoutNotify(Mathf.Clamp(current, 0, labels.Length - 1));
+            var shown = new string[labels.Length];
+            for (int i = 0; i < labels.Length; i++) shown[i] = Loc.T(labels[i]);
+            picker.Options(shown).Show(Mathf.Clamp(current, 0, labels.Length - 1));
         }
 
         void Apply()
         {
-            if (_healthBars != null)
-            {
-                PlayerProfile.HealthBars = _healthBars.value;
-                GameSettings.HealthBars = ClampHealthBars(_healthBars.value);
-            }
-            if (_dragPriority != null)
-            {
-                PlayerProfile.DragPriority = _dragPriority.value;
-                GameSettings.DragPriority = ClampDragPriority(_dragPriority.value);
-            }
+            PlayerProfile.HealthBars = _healthBars.Index;
+            GameSettings.HealthBars = ClampHealthBars(_healthBars.Index);
+            PlayerProfile.DragPriority = _dragPriority.Index;
+            GameSettings.DragPriority = ClampDragPriority(_dragPriority.Index);
 
-            if (_hudScale != null)
-            {
-                float scale = HudScaleValues[Mathf.Clamp(_hudScale.value, 0, HudScaleValues.Length - 1)];
-                PlayerProfile.HudScale = scale;
-                GameSettings.HudScale = scale;
-            }
+            float scale = HudScaleValues[Mathf.Clamp(_hudScale.Index, 0, HudScaleValues.Length - 1)];
+            PlayerProfile.HudScale = scale;
+            GameSettings.HudScale = scale;
 
-            if (_quality != null)
-            {
-                int level = Mathf.Clamp(_quality.value, 0, QualitySettings.names.Length - 1);
-                QualitySettings.SetQualityLevel(level, true);
-                PlayerProfile.GraphicsQuality = level;
-            }
+            int level = Mathf.Clamp(_quality.Index, 0, QualitySettings.names.Length - 1);
+            QualitySettings.SetQualityLevel(level, true);
+            PlayerProfile.GraphicsQuality = level;
 
-            bool fullscreen = _fullscreenSwitch != null ? _fullscreenSwitch.IsOn : Screen.fullScreen;
-
-            if (_resolution != null && _resolution.value >= 0 && _resolution.value < _resolutions.Length)
+            bool fullscreen = _fullscreen.IsOn;
+            if (_resolution.Index >= 0 && _resolution.Index < _resolutions.Length)
             {
-                var res = _resolutions[_resolution.value];
+                var res = _resolutions[_resolution.Index];
                 Screen.SetResolution(res.width, res.height, fullscreen);
                 PlayerProfile.ResolutionWidth = res.width;
                 PlayerProfile.ResolutionHeight = res.height;
             }
             else
             {
-                // No resolution picker in this scene: the fullscreen switch
-                // still has to take effect NOW, not only on the next launch.
-                // Mirrors LoadAndApplySettings, which has always had this
-                // branch.
+                // The system named no resolutions: the switch still has to take
+                // effect now, not only on the next launch.
                 Screen.fullScreen = fullscreen;
             }
             PlayerProfile.Fullscreen = fullscreen ? 1 : 0;
 
-            if (_inkSwitch != null)
-            {
-                PlayerProfile.InkOutlines = _inkSwitch.IsOn ? 1 : 0;
-                GameSettings.InkOutlines = _inkSwitch.IsOn;
-            }
+            PlayerProfile.InkOutlines = _ink.IsOn ? 1 : 0;
+            GameSettings.InkOutlines = _ink.IsOn;
 
-            if (_master != null)
-            {
-                AudioListener.volume = Mathf.Clamp01(_master.value / 100f);
-                PlayerProfile.MasterVolume = _master.value;
-            }
-            if (_music != null)
-            {
-                MusicManager.SetVolume(Mathf.Clamp01(_music.value / 100f));
-                PlayerProfile.MusicVolume = _music.value;
-            }
-            if (_effects != null)
-            {
-                GameSounds.SetVolume(Mathf.Clamp01(_effects.value / 100f));
-                PlayerProfile.EffectsVolume = _effects.value;
-            }
+            AudioListener.volume = Mathf.Clamp01(_master.Value / 100f);
+            PlayerProfile.MasterVolume = _master.Value;
+            MusicManager.SetVolume(Mathf.Clamp01(_music.Value / 100f));
+            PlayerProfile.MusicVolume = _music.Value;
+            GameSounds.SetVolume(Mathf.Clamp01(_effects.Value / 100f));
+            PlayerProfile.EffectsVolume = _effects.Value;
 
             // The name writes through its own setter, so this one call covers
             // everything above it in a single file write.
-            if (_playerName != null) PlayerProfile.PlayerName = _playerName.text;
+            PlayerProfile.PlayerName = _playerName.text;
 
-            if (_status != null) _status.text = Loc.T("Settings applied!");
-            _statusTimer = StatusSeconds;
+            _stage.Say(Loc.T("Settings applied!"), seconds: StatusSeconds);
         }
 
         void SetLanguage(bool portuguese)
         {
-            // Language names are shown in THEIR OWN language on the buttons on
-            // purpose — a player stuck in the wrong one must be able to find
-            // their way back without reading it.
-            Loc.Language = portuguese ? Loc.Portuguese : Loc.English;
-            if (_status != null) _status.text = Loc.T("Settings applied!");
-            _statusTimer = StatusSeconds;
+            string to = portuguese ? Loc.Portuguese : Loc.English;
+            if (Loc.Language == to) return;
+            Loc.Language = to;
+            // The words on the screen are made once, so it is built again - with
+            // whatever has been changed and not applied yet still in place.
+            var name = _playerName.text;
+            var lists = new[] { _quality, _resolution, _healthBars, _dragPriority, _hudScale };
+            var chosen = Array.ConvertAll(lists, l => l.Index);
+            bool full = _fullscreen.IsOn, ink = _ink.IsOn;
+            float master = _master.Value, music = _music.Value, effects = _effects.Value;
+
+            Destroy(_stage.gameObject);
+            Build();
+            LoadIntoPanel();
+            _playerName.text = name;
+            lists = new[] { _quality, _resolution, _healthBars, _dragPriority, _hudScale };
+            for (int i = 0; i < lists.Length; i++) lists[i].Show(chosen[i]);
+            _fullscreen.SetOn(full);
+            _ink.SetOn(ink);
+            _master.Set(master);
+            _music.Set(music);
+            _effects.Set(effects);
         }
 
         #endregion

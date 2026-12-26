@@ -241,7 +241,6 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 vis.ShotFxTemplate = ShotFx(root, new Vector3(0, 3.2f, 0.8f));
                 var prefab = Save(root, f + "Trebuchet.prefab");
                 WireSo(f + "Trebuchet.asset", prefab, 433, null, "Alanthor_Trebuchet");
-                WireSo(TT + "Civs/Alanthor/Buildings/TrebuchetEmplacement/Units/EmplacedTrebuchet/EmplacedTrebuchet.asset", prefab, 433, null, "Alanthor_EmplacedTrebuchet");
             }
             catch (Exception e) { Fail("Alanthor_Trebuchet", e.ToString()); }
         }
@@ -603,9 +602,11 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 var root = new GameObject("HushVault");
                 Add(root, "Castle/K_SM_Bld_Castle_Wall_Tower_S_01.prefab", Vector3.zero, 0, 1f);
                 Add(root, "Props/K_SM_Prop_Gravestone_01.prefab", new Vector3(3.5f, 0, 2.0f), 20, 1f);
-                Add(root, "Props/K_SM_Prop_Gravestone_03.prefab", new Vector3(-3.5f, 0, 2.0f), -20, 1f);
+                // Plain stones and a plain post: nothing in the game shows the sign of a
+                // real faith (docs/Design/Art_Direction.md § 9).
+                Add(root, "Props/K_SM_Prop_Gravestone_05.prefab", new Vector3(-3.5f, 0, 2.0f), -20, 1f);
                 Add(root, "Props/K_SM_Prop_Candle_Melted_Group_01.prefab", new Vector3(0, 0, 3.5f), 0, 1.2f);
-                Add(root, "Props/K_SM_Prop_Cross_01.prefab", new Vector3(0, 0, -3.5f), 0, 1f);
+                Add(root, "Castle/K_SM_Bld_Walkway_Stone_Railing_Pillar_01.prefab", new Vector3(0, 1.45f, -3.5f), 0, 2.5f);
                 Banner(root, new Vector3(4.0f, 0, -2.5f), 0);
                 Save(root, f + "HushVault.prefab");
                 Report.Add("OK Sect_HushVault (no SO) -> " + f + "HushVault.prefab");
@@ -716,11 +717,11 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             {
                 var root = new GameObject("ChainAltar");
                 Add(root, "Props/K_SM_Prop_Throne_Plinth_01.prefab", Vector3.zero, 0, 1.5f);
-                Add(root, "Props/K_SM_Prop_Cross_01.prefab", new Vector3(0, 0.6f, -0.8f), 0, 1.3f);
+                Add(root, "Castle/K_SM_Bld_Castle_Pillar_Wood_02.prefab", new Vector3(0, 0.45f, -0.8f), 0, 0.75f);
                 Add(root, "Props/K_SM_Prop_Cage_Man_01.prefab", new Vector3(3.5f, 0, 1.0f), -30, 1f);
                 Add(root, "Props/K_SM_Prop_Cage_01.prefab", new Vector3(-3.5f, 0, 1.0f), 30, 1f);
-                Add(root, "Props/K_SM_Prop_Chain_Hanging_01.prefab", new Vector3(2.0f, 3.0f, -1.0f), 0, 1.2f);
-                Add(root, "Props/K_SM_Prop_Chain_Hanging_02.prefab", new Vector3(-2.0f, 3.0f, -1.0f), 0, 1.2f);
+                Add(root, "Props/K_SM_Prop_Chain_Hanging_01.prefab", new Vector3(1.65f, 3.0f, -1.0f), 0, 1.2f);
+                Add(root, "Props/K_SM_Prop_Chain_Hanging_02.prefab", new Vector3(-1.65f, 3.0f, -1.0f), 0, 1.2f);
                 Add(root, "Props/K_SM_Prop_Chain_Hanging_03.prefab", new Vector3(0, 3.2f, 1.5f), 0, 1.2f);
                 Add(root, "Props/K_SM_Prop_Candle_Skull_01.prefab", new Vector3(1.5f, 0, 2.8f), 0, 1.3f);
                 Add(root, "Props/K_SM_Prop_Candle_Skull_01.prefab", new Vector3(-1.5f, 0, 2.8f), 90, 1.3f);

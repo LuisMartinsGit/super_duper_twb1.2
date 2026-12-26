@@ -2,8 +2,8 @@
 // THE WORKER'S SECOND BUILD PANEL (developer, 2026-11-18: "draw another panel
 // to the side. the worker now has two build panels, one for normal buildings
 // and one for religion buildings"; docs/Design/Overview.md § The actions
-// panel). A frame of its own, drawn beside the build palette, 3 columns x 4
-// rows of the palette's own cells, shown whenever the palette is:
+// panel): tray B of the dock while Workers are selected, 3 columns x 4 rows of
+// the palette's own cells:
 //
 //   Age 0      row 0: the three age-up landmarks, each in its culture's
 //              column (Vault - Alanthor, Keep - Feraldis, Crossing - Runai),
@@ -21,10 +21,9 @@
 //              Age 0 Temple cell (developer, 2026-11-18: "panel 2 shows only
 //              a temple until it is built and religion is unlocked").
 //
-// The cells are clones of the authored button made at bind time, exactly as
-// the palette's fourth row is, and are a separate slot array: nothing in the
-// building / unit / Vault / Market paths ever touches them. They carry no
-// hotkeys (the palette has none either).
+// The cells are a slot array of their own: nothing in the building / unit /
+// Vault / Market paths ever touches them. They carry no hotkeys (the palette
+// has none either).
 
 using System.Collections.Generic;
 using Unity.Entities;
@@ -34,7 +33,7 @@ using TheWaningBorder.Core;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Economy;
-using TheWaningBorder.UI.Common;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.UI.Data;
 
 namespace TheWaningBorder.UI.Ingame
@@ -62,163 +61,56 @@ namespace TheWaningBorder.UI.Ingame
         private ActionsPanelPrefabBinderConfig Cfg
             => _cfg != null ? _cfg : (_cfg = ComponentConfig.Require<ActionsPanelPrefabBinderConfig>());
 
-        private RectTransform _religionRoot;
-        private RectTransform _religionGrid;
-        private GridLayoutGroup _religionLayout;
+        private RectTransform _sectsRoot;
         private Slot[] _religionSlots;
-        private RectTransform[] _columnFrames;
-        private Image[] _columnFills;
-        private float _religionCellLaidOut = -1f;
-        private bool _religionWanted;
+        private readonly Image[] _columnEdges = new Image[ReligionCols];
+        private readonly Image[] _columnFills = new Image[ReligionCols];
 
         /// <summary>An id the second panel draws, never the palette.</summary>
         private static bool IsReligionPanelBuilding(string id) => ReligionBuildings.Contains(id);
 
-        /// <summary>Builds the panel's frame, column frames and twelve cells
-        /// (pristine copies of <paramref name="template"/>; bound later by
-        /// BindReligionSlots). Hidden until a worker is selected.</summary>
-        private void CreateReligionPanel(GameObject template)
+        private void BuildReligionPanel()
         {
-            var go = new GameObject("ReligionBuildPanel", typeof(RectTransform));
-            _religionRoot = (RectTransform)go.transform;
-            _religionRoot.SetParent(transform, false);
-            // Beside the palette's right edge, vertically centred on it.
-            _religionRoot.anchorMin = _religionRoot.anchorMax = new Vector2(1f, 0.5f);
-            _religionRoot.pivot = new Vector2(0f, 0.5f);
-
-            // The palette's own frame, copied (Background = SPR_Background,
-            // SPR_Frame, SPR_Frame_Lip, stretched over the root).
-            // A direct child only: the Synty buttons carry their own
-            // background nodes deeper down.
-            var frame = transform.Find("Background");
-            if (frame != null)
-            {
-                var copy = (RectTransform)Instantiate(frame.gameObject, _religionRoot).transform;
-                copy.name = "Background";
-                GameUIKit.Stretch(copy);
-            }
-            else
-                TWBLog.Log("[GameUI] ActionsPanel prefab: no \"Background\" node - the religion panel has no frame.");
-
-            // One frame per culture column, behind the cells.
-            _columnFrames = new RectTransform[ReligionCols];
-            _columnFills = new Image[ReligionCols];
+            _sectsRoot = Kit.Fill(_trayB, "Sects");
+            const float x0 = MatchDock.BX + 33f, pitch = 52f;
             for (int c = 0; c < ReligionCols; c++)
             {
-                var edge = GameUIKit.Image(_religionRoot, "ColumnFrame_" + c, Color.clear);
-                edge.raycastTarget = false;
-                var er = edge.rectTransform;
-                er.anchorMin = er.anchorMax = new Vector2(0.5f, 0.5f);
-                er.pivot = new Vector2(0.5f, 0.5f);
-                var fill = GameUIKit.Image(er, "Fill", Color.clear);
-                fill.raycastTarget = false;
-                GameUIKit.Stretch(fill.rectTransform);
-                _columnFrames[c] = er;
-                _columnFills[c] = fill;
+                // The column of a culture: its ground, and a line of its colour.
+                float x = x0 + c * pitch - 25.5f, y = MatchDock.AY + 5f, h = MatchDock.AH - 10f;
+                _columnEdges[c] = Kit.Flat(_sectsRoot, "ColumnEdge" + c, Color.clear);
+                Kit.Place(_columnEdges[c].rectTransform, x, y, 51f, h);
+                _columnFills[c] = Kit.Flat(_sectsRoot, "ColumnFill" + c, Color.clear);
+                float e = Cfg.sectColumnEdgeWidth / Kit.U;
+                Kit.Place(_columnFills[c].rectTransform, x + e, y + e, 51f - 2f * e, h - 2f * e);
             }
-
-            var gridGo = new GameObject("Actions", typeof(RectTransform), typeof(GridLayoutGroup));
-            _religionGrid = (RectTransform)gridGo.transform;
-            _religionGrid.SetParent(_religionRoot, false);
-            _religionGrid.anchorMin = _religionGrid.anchorMax = new Vector2(0.5f, 0.5f);
-            _religionGrid.pivot = new Vector2(0.5f, 0.5f);
-            _religionLayout = gridGo.GetComponent<GridLayoutGroup>();
-            _religionLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            _religionLayout.constraintCount = ReligionCols;
-            _religionLayout.startCorner = GridLayoutGroup.Corner.UpperLeft;
-            _religionLayout.startAxis = GridLayoutGroup.Axis.Horizontal;
-            _religionLayout.childAlignment = TextAnchor.MiddleCenter;
+            _religionSlots = new Slot[ReligionCells];
             for (int i = 0; i < ReligionCells; i++)
-            {
-                var clone = Instantiate(template, _religionGrid);
-                clone.name = template.name + "_religion" + i;
-            }
-            go.SetActive(false);
+                _religionSlots[i] = MakeCell(_sectsRoot, "Sect" + i, x0 + (i % ReligionCols) * pitch,
+                    GridY - (i / ReligionCols) * CellPitch, CellScale * 0.96f, mark: true);
         }
 
-        private void BindReligionSlots()
-        {
-            if (_religionGrid == null) return;
-            _religionSlots = new Slot[_religionGrid.childCount];
-            for (int i = 0; i < _religionSlots.Length; i++)
-            {
-                _religionSlots[i] = BindSlot(_religionGrid.GetChild(i));
-                BlankSlot(_religionSlots[i]);
-            }
-        }
+        /// <summary>What the tray is called depends on what is in it.</summary>
+        private string SectsCaption => _landmarks ? Loc.T("Landmarks") : Loc.T("Sect buildings");
+        private bool _landmarks;
 
-        private void ShowReligionPanel(bool shown)
-        {
-            if (_religionRoot != null && _religionRoot.gameObject.activeSelf != shown)
-                _religionRoot.gameObject.SetActive(shown);
-        }
-
-        /// <summary>Sizes the panel to the palette's current cell: three of
-        /// them wide, four tall (the palette's height, so the rows line up),
-        /// inside the same inset the palette keeps from its frame.</summary>
-        private void LayoutReligionPanel()
-        {
-            if (_religionRoot == null || _gridLayout == null) return;
-            float cell = _gridLayout.cellSize.x;
-            if (Mathf.Approximately(cell, _religionCellLaidOut)) return;
-            _religionCellLaidOut = cell;
-            float sp = WorkerCellSpacing;
-            float w = ReligionCols * cell + (ReligionCols - 1) * sp;
-            float h = ReligionRows * cell + (ReligionRows - 1) * sp;
-            var root = (RectTransform)transform;
-            float rootH = root.rect.height > 0f ? root.rect.height : root.sizeDelta.y;
-
-            _religionRoot.sizeDelta = new Vector2(w + 2f * WorkerGridInset, rootH);
-            _religionRoot.anchoredPosition = new Vector2(Cfg.religionPanelGap, 0f);
-
-            _religionLayout.cellSize = new Vector2(cell, cell);
-            _religionLayout.spacing = new Vector2(sp, sp);
-            _religionGrid.sizeDelta = new Vector2(w, h);
-            // The palette's authored x offset keeps it centred inside the
-            // frame's slightly asymmetric border; the copied frame has it too.
-            float gx = _gridPosAuthored.x;
-            _religionGrid.anchoredPosition = new Vector2(gx, 0f);
-
-            // Column frames: the column's four cells, grown by half the
-            // spacing all round, so neighbouring frames meet in the gap.
-            float edge = Cfg.sectColumnEdgeWidth;
-            for (int c = 0; c < ReligionCols; c++)
-            {
-                float left = gx - w * 0.5f + c * (cell + sp);
-                _columnFrames[c].anchoredPosition = new Vector2(left + cell * 0.5f, 0f);
-                _columnFrames[c].sizeDelta = new Vector2(cell + sp, h + sp);
-                var fr = _columnFills[c].rectTransform;
-                fr.offsetMin = new Vector2(edge, edge);
-                fr.offsetMax = new Vector2(-edge, -edge);
-            }
-        }
 
         private void SetColumnFrames(bool on)
         {
             for (int c = 0; c < ReligionCols; c++)
             {
-                var edgeImg = _columnFrames[c].GetComponent<Image>();
-                if (!on)
-                {
-                    edgeImg.color = Color.clear;
-                    _columnFills[c].color = Color.clear;
-                    continue;
-                }
-                switch (ReligionColumnClusters[c])
-                {
-                    case SectCluster.Alanthor:
-                        edgeImg.color = Cfg.alanthorColumnEdge;
-                        _columnFills[c].color = Cfg.alanthorColumnFill;
-                        break;
-                    case SectCluster.Feraldis:
-                        edgeImg.color = Cfg.feraldisColumnEdge;
-                        _columnFills[c].color = Cfg.feraldisColumnFill;
-                        break;
-                    default:
-                        edgeImg.color = Cfg.runaiColumnEdge;
-                        _columnFills[c].color = Cfg.runaiColumnFill;
-                        break;
-                }
+                Color edge = Color.clear, fill = Color.clear;
+                if (on)
+                    switch (ReligionColumnClusters[c])
+                    {
+                        case SectCluster.Alanthor: edge = Cfg.alanthorColumnEdge; fill = Cfg.alanthorColumnFill; break;
+                        case SectCluster.Feraldis: edge = Cfg.feraldisColumnEdge; fill = Cfg.feraldisColumnFill; break;
+                        default: edge = Cfg.runaiColumnEdge; fill = Cfg.runaiColumnFill; break;
+                    }
+                // Quietly: the tray is the look's, the column says whose sects these are.
+                edge.a *= 0.55f;
+                fill.a *= 0.85f;
+                _columnEdges[c].color = Kit.Seen(edge);
+                _columnFills[c].color = Kit.Seen(fill);
             }
         }
 
@@ -228,7 +120,7 @@ namespace TheWaningBorder.UI.Ingame
         private int RenderReligionPanel(EntityManager em, List<ActionButton> religion, bool aged, bool placing)
         {
             if (_religionSlots == null || _religionSlots.Length < ReligionCells) return 0;
-            LayoutReligionPanel();
+            _landmarks = !aged || !ReligionUnlocked(em, OwnFaction(em));
             for (int i = 0; i < _religionSlots.Length; i++) BlankSlot(_religionSlots[i]);
 
             var byId = new Dictionary<string, ActionButton>(religion.Count);

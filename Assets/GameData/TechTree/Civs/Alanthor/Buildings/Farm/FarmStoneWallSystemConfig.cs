@@ -48,8 +48,7 @@ namespace TheWaningBorder.Entities
         public float roadOpeningHalfWidth;
         /// <summary>Width of the opening on the rim facing the Farm's door, metres.</summary>
         public float doorOpeningMeters;
-        /// <summary>The door faces the Farm's local +Z turned by this many degrees
-        /// (the fence and the wall both read it).</summary>
+        /// <summary>The door faces the Farm's local +Z turned by this many degrees.</summary>
         public float doorYawOffsetDegrees;
 
         // ── Presentation ──

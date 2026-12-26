@@ -301,18 +301,15 @@ namespace TheWaningBorder.EditorTools
         public static void ShowKeyBindingsPage()
         {
             if (!EditorApplication.isPlaying) return;
-            var tab = Object.FindFirstObjectByType<TheWaningBorder.UI.Menus.KeyBindingsTab>(FindObjectsInactive.Include);
-            if (tab == null)
+            var panel = Object.FindFirstObjectByType<TheWaningBorder.UI.Menus.Panels.SettingsPanel>();
+            if (panel == null)
             {
                 // The Settings screen is a scene of its own: load it, then run this again.
                 UnityEngine.SceneManagement.SceneManager.LoadScene("SettingsMenu");
                 Debug.Log("[SelTest] loading the Settings scene - run again");
                 return;
             }
-            for (var t = tab.transform; t != null; t = t.parent) t.gameObject.SetActive(true);
-            typeof(TheWaningBorder.UI.Menus.KeyBindingsTab)
-                .GetMethod("Show", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                .Invoke(tab, new object[] { true });
+            panel.ShowKeys();
             Debug.Log("[SelTest] key bindings page shown");
         }
 

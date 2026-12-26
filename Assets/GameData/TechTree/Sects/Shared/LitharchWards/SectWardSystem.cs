@@ -16,6 +16,9 @@
 //     to be revealed to the lookout's owner (the shot-reveal lane of
 //     FogReveal, so it lasts what a shot's reveal lasts).
 //
+// Every ward's pulse and every payment is told to the presentation
+// (SimSignals.Ward, WardPulseVfx); nothing comes back.
+//
 // Sim time and replicated state only; the lookout's dice are a hash of the
 // unit, the ward's pulse count and the match seed, so every peer rolls alike.
 
@@ -78,10 +81,12 @@ namespace TheWaningBorder.Buildings
             using var wardHp = _wards.ToComponentDataArray<Health>(Allocator.Temp);
             using var wardXf = _wards.ToComponentDataArray<LocalTransform>(Allocator.Temp);
 
-            PayBounties(em, cfg, wardData, wardFac, wardHp, wardXf);
+            PayBounties(em, cfg, wards, wardData, wardFac, wardHp, wardXf);
 
             float pulse = math.max(0.25f, cfg.pulseSeconds);
             if (_cadence.DueStep(World.Time.DeltaTime, pulse) <= 0f) return;
+            for (int w = 0; w < wards.Length; w++)
+                if (wardHp[w].Value > 0) SimSignals.Ward(wards[w], SimWardEvent.Pulse);
 
             Repair(em, cfg, wardData, wardFac, wardHp, wardXf);
             Look(em, cfg, wards, wardData, wardFac, wardHp, wardXf);
@@ -95,7 +100,7 @@ namespace TheWaningBorder.Buildings
 
         // ── Bounty ──────────────────────────────────────────────────────
 
-        private void PayBounties(EntityManager em, SectWardSystemConfig cfg,
+        private void PayBounties(EntityManager em, SectWardSystemConfig cfg, NativeArray<Entity> wards,
             NativeArray<SectWard> wardData, NativeArray<FactionTag> wardFac,
             NativeArray<Health> wardHp, NativeArray<LocalTransform> wardXf)
         {
@@ -116,15 +121,15 @@ namespace TheWaningBorder.Buildings
                 if (hps[i].Value > 0) continue;
                 var owner = facs[i].Value;
                 if ((int)owner < 0 || (int)owner > 7) continue;   // the curse has no purse
-                bool inside = false;
-                for (int w = 0; w < wardData.Length && !inside; w++)
+                int by = -1;
+                for (int w = 0; w < wardData.Length && by < 0; w++)
                 {
                     if (wardData[w].Kind != (byte)SectWardKind.Bounty || wardHp[w].Value <= 0) continue;
                     if (!Alliances.AreAllied(wardFac[w].Value, owner)) continue;
                     float2 d = xfs[i].Position.xz - wardXf[w].Position.xz;
-                    inside = math.dot(d, d) <= radSq;
+                    if (math.dot(d, d) <= radSq) by = w;
                 }
-                if (!inside) continue;
+                if (by < 0) continue;
                 if (!TechCatalog.TryGetUnit(ids[i].Value.ToString(), out var def) || def.cost == null) continue;
                 var back = Cost.Of(
                     supplies: def.cost.Supplies * cfg.bountySharePct / 100,
@@ -132,6 +137,7 @@ namespace TheWaningBorder.Buildings
                     veilstone: def.cost.Veilstone * cfg.bountySharePct / 100);
                 if (back.IsZero) continue;
                 FactionEconomy.Add(em, owner, back, IncomeSource.Refund);
+                SimSignals.Ward(wards[by], SimWardEvent.Paid);
             }
         }
 

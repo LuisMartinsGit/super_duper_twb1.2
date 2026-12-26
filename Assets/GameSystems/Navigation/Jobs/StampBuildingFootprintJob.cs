@@ -275,10 +275,8 @@ namespace TheWaningBorder.Navigation
 
     /// <summary>
     /// task-112 M5 -- per-wall stamp pass. Reads <see cref="WallTag"/>
-    /// entities with a <see cref="LocalTransform"/> and writes the wall
-    /// footprint into BOTH the Ground (layer 0 = impassable, sentinel
-    /// 254 at the gate's opening) and the Rampart (layer 1 = walkable cost 1)
-    /// cost slabs.
+    /// entities with a <see cref="LocalTransform"/> and closes the ground
+    /// they stand on (impassable, sentinel 254 at the gate's opening).
     ///
     /// THE FOOTPRINT FOLLOWS THE WALL (2026-10-02). Every piece used to stamp
     /// the same 7 x 7 square around its centre, whatever it was — a 7 m
@@ -289,22 +287,23 @@ namespace TheWaningBorder.Navigation
     ///   * along the wall: the 3 m module plus a 0.5 m lap each end, so the
     ///     pieces of a curved run overlap and the line has no seam — and a
     ///     dead module leaves a 2 m breach between its neighbours.
-    ///   * across the wall: the STONE wall blocks 5 m of ground (its 4 m plus
-    ///     a margin) and is walkable on the rampart layer over its ~3.2 m
-    ///     walkway; a PALISADE blocks a 3 m band and has no deck.
-    ///   * a hub blocks a 5 m square of ground (its drum); when stone, its
-    ///     deck is the drum's round top, a disc of AlanthorWall.HubDeckRadius
-    ///     flush with the walk (2026-10-20), so the corridor runs through it.
+    ///   * across the wall: as wide as it is at its level (WallShape,
+    ///     2026-12-26): three metres for a PALISADE and a level 1 wall, more
+    ///     for the deeper ones.
+    ///   * a hub blocks the square of its foot, a stone one without the
+    ///     corners (its drum has eight sides).
     ///   * a gate blocks its whole span except the middle third — the
-    ///     opening — which is the conditional (owner-only) cell; its deck
-    ///     runs over the passage roof.
+    ///     opening — which is the conditional (owner-only) cell.
+    ///
+    /// Only the ground. The walk on a level 3 wall is a deck of its own
+    /// (WallWalks, NavDeckNodes): it is there when the piece is finished.
     ///
     /// A cell counts when its CENTRE is inside the rectangle, which for a
     /// band at least 3 cells wide leaves no diagonal gap to slip through.
     ///
     /// Determinism: writes are idempotent for overlapping wall footprints
-    /// (every wall picks 255 / 254 for ground, 1 for rampart); the companion
-    /// flag bits are set by OR. Runs serial under lockstep (see the caller).
+    /// (every wall picks 255 / 254); the companion flag bits are set by OR.
+    /// Runs serial under lockstep (see the caller).
     /// </summary>
     [BurstCompile(FloatMode = FloatMode.Deterministic, FloatPrecision = FloatPrecision.High)]
     internal partial struct StampWallLayersJob : IJobEntity
@@ -315,35 +314,16 @@ namespace TheWaningBorder.Navigation
         public int Height;
         public float CellSize;
         public float3 Origin;
-        public int LayerArea; // == Width * Height
         public byte HasBuildingSizeFootprint;
         public byte IsGate;
-        public byte IsClimbAccess;
 
+        [ReadOnly] public ComponentLookup<WallTier> Tier;
         [ReadOnly] public ComponentLookup<PalisadeTag> Palisade;
         [ReadOnly] public ComponentLookup<WallHubTag> Hub;
         [ReadOnly] public ComponentLookup<WallGateSpan> GateSpan;
 
-        /// <summary>Side of the square that bounds what any wall piece
-        /// stamps, in cells. Public so the input layer can tell WHICH wall a
-        /// deck cell belongs to (SelectionOrders.IsFriendlyRampartDeck).</summary>
-        public const int FootprintCells = 5;
-
-        /// <summary>Half the ground band a STONE wall blocks across itself:
-        /// its 4 m depth plus half a metre each side.</summary>
-        public const float StoneHalfAcross = 2.5f;
-        /// <summary>Half the walkable deck across a stone wall: the walkway
-        /// between its two parapets.</summary>
-        public const float DeckHalfAcross = TheWaningBorder.Entities.AlanthorWall.DeckHalfWidth;
-        /// <summary>Half the ground band a PALISADE blocks: 3 cells.</summary>
-        public const float PalisadeHalfAcross = 1.5f;
         /// <summary>Half a module along the wall plus the 0.5 m lap.</summary>
         public const float ModuleHalfAlong = 2f;
-        /// <summary>Half a hub's square (its 4.2 m drum, rounded up).</summary>
-        public const float HubHalf = 2.5f;
-        /// <summary>Radius of a stone hub's deck disc (its drum top, flush
-        /// with the walk) — see AlanthorWall.HubDeckRadius.</summary>
-        public const float HubDeckRadius = TheWaningBorder.Entities.AlanthorWall.HubDeckRadius;
         /// <summary>Half the gate's opening along the wall — the middle
         /// third of a three-module gatehouse, plus the lap.</summary>
         public const float GateOpeningHalf = 2f;
@@ -361,31 +341,26 @@ namespace TheWaningBorder.Navigation
             fwd = math.lengthsq(fwd) > 1e-6f ? math.normalize(fwd) : new float3(0f, 0f, 1f);
             if (hub) fwd = new float3(0f, 0f, 1f);
 
+            byte level = palisade || !Tier.HasComponent(e) ? TheWaningBorder.Entities.WallTiers.Palisade : Tier[e].Level;
             float halfAlong, halfAcross;
             if (hub)
             {
-                halfAlong = HubHalf;
-                halfAcross = HubHalf;
+                halfAlong = halfAcross = TheWaningBorder.Entities.WallShape.HubHalfClosed(level);
             }
             else
             {
                 halfAlong = ModuleHalfAlong;
                 if (IsGate != 0 && GateSpan.HasComponent(e))
                     halfAlong = GateSpan[e].Metres * 0.5f + 0.5f;
-                halfAcross = palisade ? PalisadeHalfAcross : StoneHalfAcross;
+                halfAcross = TheWaningBorder.Entities.WallShape.HalfClosed(level);
             }
 
-            // Only the stone wall has a wall-walk.
-            float deckAlong = hub ? HubHalf : halfAlong;
-            float deckAcross = palisade ? -1f : (hub ? HubHalf : DeckHalfAcross);
-
             byte ownerBits = (byte)((byte)faction.Value & NavCostField.FlagOwnerMask);
-            StampFootprint(xf.Position, fwd, halfAlong, halfAcross, deckAlong, deckAcross,
-                           ownerBits, climb: IsClimbAccess != 0 && !palisade, deckDisc: hub);
+            StampFootprint(xf.Position, fwd, halfAlong, halfAcross, ownerBits, eightSided: hub && !palisade);
         }
 
         private void StampFootprint(float3 pos, float3 fwd, float halfAlong, float halfAcross,
-            float deckAlong, float deckAcross, byte ownerBits, bool climb, bool deckDisc)
+            byte ownerBits, bool eightSided)
         {
             float3 right = new float3(fwd.z, 0f, -fwd.x);
             float reach = math.sqrt(halfAlong * halfAlong + halfAcross * halfAcross);
@@ -398,7 +373,6 @@ namespace TheWaningBorder.Navigation
             for (int z = z0; z <= z1; z++)
             {
                 int rowG = z * Width;
-                int rowR = LayerArea + z * Width;
                 float cz = Origin.z + (z + 0.5f) * CellSize - pos.z;
                 for (int x = x0; x <= x1; x++)
                 {
@@ -406,23 +380,18 @@ namespace TheWaningBorder.Navigation
                     float along = cx * fwd.x + cz * fwd.z;
                     float across = cx * right.x + cz * right.z;
                     if (math.abs(along) > halfAlong || math.abs(across) > halfAcross) continue;
+                    if (eightSided && math.abs(along) + math.abs(across) > halfAlong * 1.42f) continue;
 
                     int idxG = rowG + x;
-                    int idxR = rowR + x;
 
                     // Ground: impassable wall (255); a gate's opening is the
                     // conditional cell (254) that only its owner passes.
                     //
-                    // Hubs are IMPASSABLE too — see the 2026-08-09 history:
-                    // the climb pass used to re-open the hub's footprint to
-                    // cost 1 and was the hole every wall had at its bastions.
-                    // FlagClimbAccess is still written so
-                    // WallPortalDetectionSystem keeps emitting its climb
-                    // portal; only the ground hole is gone.
+                    // Hubs are IMPASSABLE too: once a pass of their own
+                    // re-opened their footprint for climbers, and that was the
+                    // hole every wall had at its bastions (2026-08-09).
                     bool opening = IsGate != 0 && math.abs(along) <= GateOpeningHalf;
-                    byte flagBit = opening ? NavCostField.FlagGate
-                                 : climb ? NavCostField.FlagClimbAccess
-                                 : NavCostField.FlagStaticWall;
+                    byte flagBit = opening ? NavCostField.FlagGate : NavCostField.FlagStaticWall;
                     Cost[idxG] = opening ? NavCostField.CostConditional : NavCostField.CostImpassable;
                     byte newFlags = (byte)(Flags[idxG] | flagBit | NavCostField.FlagBuildingFootprint);
                     if (opening)
@@ -432,17 +401,6 @@ namespace TheWaningBorder.Navigation
                         newFlags = (byte)((newFlags & ~NavCostField.FlagOwnerMask) | ownerBits);
                     }
                     Flags[idxG] = newFlags;
-
-                    // Rampart: walkable over the wall-walk only — a hub's
-                    // round drum top, a module's walkway band.
-                    bool onDeck = deckDisc
-                        ? deckAcross > 0f && along * along + across * across <= HubDeckRadius * HubDeckRadius
-                        : math.abs(along) <= deckAlong && math.abs(across) <= deckAcross;
-                    if (onDeck)
-                    {
-                        Cost[idxR] = 1;
-                        Flags[idxR] = (byte)(Flags[idxR] | NavCostField.FlagStaticWall);
-                    }
                 }
             }
         }

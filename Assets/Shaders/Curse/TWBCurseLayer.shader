@@ -9,6 +9,10 @@
 // drained and bent by the terrain's and the water's own shaders, and shows
 // through wherever the layer is thin.
 //
+// Before a wall of light that a ward drives at it (TWBC_PushAt) the sheet is shoved
+// together: its facets slide on, crowd and rise, stand up right against the wall,
+// and shine in its light.
+//
 // _LayerWet: 0 on land, drawn with the solid things so that depth, decals and
 // ink know it; 1 on water, drawn right after the water it seals.
 //
@@ -61,6 +65,7 @@ Shader "TWB/Curse/Layer"
         float4 face       : TEXCOORD1;    // tone, sky seen, metres of crystal here, the face's mean
         float3 cuts       : TEXCOORD2;    // metres to its cut edges
         float3 place      : TEXCOORD3;    // depth of water over the ground, fog, on the map
+        float3 wall       : TEXCOORD4;    // the way to the wall of light, how much of that falls here
         UNITY_VERTEX_INPUT_INSTANCE_ID
         UNITY_VERTEX_OUTPUT_STEREO
     };
@@ -72,7 +77,8 @@ Shader "TWB/Curse/Layer"
         UNITY_TRANSFER_INSTANCE_ID(v, o);
         UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
         float3 flatWS = TransformObjectToWorld(v.positionOS.xyz);
-        float2 xz = flatWS.xz;
+        float4 push = TWBC_PushAt(flatWS.xz);
+        float2 xz = flatWS.xz + push.xy;
 
         float4 f = TWBC_FieldAt(xz);
         float ground = TWBC_GroundAt(xz);
@@ -82,8 +88,8 @@ Shader "TWB/Curse/Layer"
         float lies = TWBC_Lies(1.0 / sqrt(1.0 + dot(slope, slope)));
         float deep = _TWBCurseHeightSpan.z - ground;
         lies = lerp(lies, 1.0, step(0.0, deep));
-        float grown = lerp(smoothstep(0.30, 0.65, f.y), smoothstep(-0.10, _Grows, f.x), smoothstep(0.30, 0.70, f.w)) * lies;
-        float times = _Height * TWBC_Drift(xz) * lies * lerp(1.0, _OnWater, smoothstep(0.0, 0.3, deep));
+        float grown = lerp(smoothstep(0.30, 0.65, f.y), smoothstep(-0.10, lerp(_Grows, 0.30, saturate(push.z)), f.x), smoothstep(0.30, 0.70, f.w)) * lies;
+        float times = _Height * (1.0 + push.z) * TWBC_Drift(flatWS.xz) * lies * lerp(1.0, _OnWater, smoothstep(0.0, 0.3, deep));
         if (_TWBGrassPressOn > 0.5)
             times *= lerp(1.0, _Trodden, smoothstep(0.05, 0.75, SAMPLE_TEXTURE2D_LOD(_TWBGrassPress, sampler_LinearClamp, xz * _TWBGrassCutST.xy + _TWBGrassCutST.zw, 0).r));
         float up = lerp(-0.10, 0.035 + v.positionOS.y * times, grown);
@@ -101,7 +107,9 @@ Shader "TWB/Curse/Layer"
         o.cuts = float3(v.cutsA, v.cutsB.x) * length(TransformObjectToWorldDir(float3(1.0, 0.0, 0.0), false));
         float2 on = abs(xz * _TWBCurseHeightST.xy + _TWBCurseHeightST.zw - 0.5);
         o.place = float3(deep, ComputeFogFactor(o.positionCS.z), 0.5 - max(on.x, on.y));
-        if (f.x < -2.5 && f.y < 0.05) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);
+        o.wall = float3(-push.xy / max(length(push.xy), 1e-4), push.w);
+        // Well clear of all curse there is or was: folded away behind the camera.
+        if (f.x < -2.5 && f.y < 0.05 && TWBC_EverAt(xz) < -2.5) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);
         return o;
     }
 
@@ -174,7 +182,7 @@ Shader "TWB/Curse/Layer"
                 g.albedo = lerp(g.albedo, TWBC_Rim(i.face.x) * g.light, edge.guide * 0.85);
                 g.albedo = lerp(g.albedo, _TWBCurseTip.rgb, edge.seam * 0.85);
                 g.alpha = max(g.alpha, max(edge.guide * 0.95, edge.seam));
-                g.emission += _TWBCurseGlow.rgb * (_TWBCurseGlow.a * (edge.seam * _TWBCurseEdge.y + edge.guide * 0.03));
+                g.emission += _TWBCurseGlow.rgb * (_TWBCurseGlow.a * (edge.seam * _TWBCurseEdge.y + edge.guide * 0.03)) + TWBC_WallLight(n, i.wall);
 
                 float3 c = TWBC_Lit(p, i.positionCS, n, g.albedo, 1.0) * g.alpha + g.emission;
             #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)

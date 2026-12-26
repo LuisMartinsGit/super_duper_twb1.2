@@ -1,101 +1,47 @@
 // SkirmishPanel.cs
-// uGUI controller for the Skirmish vs AI panel (scene GameObjects under
-// UI_Canvas, scaffolded once by MenuPanelsBuilder and then hand-editable).
-// Layout: map preview + 2x2 map options on the left, warband roster on the
-// right, CANCEL / START in the footer (BeginButton keeps its field name — the
-// scene serialises the reference by name, so renaming it would unwire it).
+// The Skirmish screen (SkirmishMenu.unity): the map on the left (LobbyMapPane),
+// the players and the rules of the match on the right (LobbyRoster), the way back
+// and the way on below. docs/Design/Lobby_Setup.md
 //
-// Lives in its own scene (SkirmishMenu.unity) since 2026-08-18 — it used to be
-// a panel inside MainMenu.unity that the blue menu switched on with SetActive.
-// The blue menu's Skirmish entry now loads that scene through a MenuSceneLink,
-// and CANCEL loads MainMenu back. OnEnable still does all the setup, so the
-// panel behaves the same whether it is switched on or scene-loaded. All slot
-// state lives in LobbyConfig (static, so it survives the scene swap); the start
-// flow writes GameSettings and calls LoadingScreen.Show — identical to the
-// previous lobbies.
+// All seats live in LobbyConfig (static, so they survive the change of scene); the
+// start writes GameSettings and calls LoadingScreen.Show.
 
 using TheWaningBorder.Bootstrap;
 using TheWaningBorder.Core.Config;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Core.Maps;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Menus.Panels
 {
     public sealed class SkirmishPanel : MonoBehaviour
     {
-        private static readonly string[] StrategyNames = LobbyOptions.StrategyNames;
-        private static readonly string[] DifficultyNames = LobbyOptions.DifficultyNames;
-        private static readonly string[] DifficultyOptions = LobbyOptions.DifficultyOptions;
-        private static int OptionOf(LobbyAIDifficulty level) => LobbyOptions.OptionOf(level);
-        private static LobbyAIDifficulty LevelOf(int option) => LobbyOptions.LevelOf(option);
-        // The STARTING AGE dropdown was replaced by START WITH CULTURE
-        // (StartCultureOption, 2026-10-14): AgeDropdown stays wired in the
-        // scene only as the cell the toggle is built into.
-        private static readonly string[] ResourceNames = LobbyOptions.ResourceNames;
-
-        /// <summary>
-        /// Team dropdown entries, index-parallel with the team index itself:
-        /// entry 0 is <see cref="Alliances.NoTeam"/>, entry N is team N. Built
-        /// from <see cref="Alliances.MaxTeams"/> rather than written out, so
-        /// raising the team cap cannot leave the lobby offering fewer teams
-        /// than the game supports.
-        /// </summary>
-        private static readonly string[] TeamNames = LobbyOptions.TeamNames;
-
-        public MapPreviewWidget MapPreview;
-        public Button PrevMapButton;
-        public Button NextMapButton;
-
-        public TMP_Dropdown ResourcesDropdown;
-        public TMP_Dropdown AgeDropdown;
-        public Button FogToggle;
-        public TMP_Text FogState;
-        public Button CurseToggle;
-        public TMP_Text CurseState;
-        /// <summary>The Synty toggle prefab every ON/OFF option is drawn with
-        /// (MenuToggleSwitch.Replace). Unwired, the authored tracks stay.</summary>
-        public GameObject TogglePrefab;
-
-        public RectTransform RosterContent;
-        public GameObject RosterRowTemplate; // inactive; cloned per slot
-        public Button AddOpponentButton;
-
-        public Button BackButton;
-        public Button BeginButton;
-        public TMP_Text ErrorText;
-
         private int _mapIndex;
         private int _spawnSeed;
         private bool _fogOfWar, _curseNodes;
         private StartingResourcesLevel _startResources;
-        private bool _wired;
 
-        // START WITH CULTURE (StartCultureOption) — replaced the STARTING AGE
-        // dropdown. The static remembers the choice for the session.
+        private MenuStage _stage;
+        private LobbyMapPane _map;
+        private LobbyRoster _roster;
+        private SkinPicker _resources;
+        private SkinSwitch _fogSwitch, _curseSwitch, _cultureSwitch, _observerSwitch;
+        private string[] _levels;
+
+        // START WITH CULTURE (StartCultureOption). The static remembers the choice for the session.
         private static bool _startWithCultureDefault;
         private bool _startWithCulture;
-        private MenuToggleSwitch _cultureToggle;
-
-        // The authored fog / curse options, dressed (MenuToggleSwitch.Replace).
-        private MenuToggleSwitch _fogSwitch, _curseSwitch;
 
         // Observer mode (AI vs AI): the local player spectates and every
-        // slot — including slot 0 — is AI-controlled. Its option cell is a
-        // runtime clone of the fog cell on a third options row, so it sits
-        // in the same grid as the authored options. OFF by default; the
+        // slot — including slot 0 — is AI-controlled. OFF by default; the
         // static remembers the player's choice for the session.
         private static bool _observerDefault = false;
         private bool _observer;
-        private MenuToggleSwitch _observerToggle;
 
         private void OnEnable()
         {
-            MenuBackgroundFit.Apply();
-            MenuBackgroundFit.StretchPlateBackgrounds(transform.root, MenuBackgroundFit.LobbyPlates);
             // Same lobby reset the previous skirmish screens performed.
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
@@ -112,171 +58,109 @@ namespace TheWaningBorder.UI.Menus.Panels
             _startWithCulture = _startWithCultureDefault;
             _observer = _observerDefault;
 
-            Wire();
+            WearColour();
+            Build();
             SyncOptions();
             RefreshMap();
             ClampRoster();
-            RebuildRoster();
+            RefreshRoster();
             SetError(null);
         }
 
-        private void Wire()
+        // ── The screen ──────────────────────────────────────────────────
+
+        private void Build()
         {
-            if (_wired) return;
-            _wired = true;
+            if (_stage != null) return;
+            _stage = MenuStage.Raise(gameObject, 0.60f);
+            _stage.Title(Loc.T("Skirmish"));
+            _stage.Escape = Leave;
+            _stage.Back(Loc.T("Main Menu"), Leave);
+            _stage.On(MenuStage.Sentence(Loc.T("START MATCH")), StartGame);
 
-            // CANCEL returns to the blue menu by loading it. This screen used to
-            // be a panel inside MainMenu.unity and closed itself with
-            // SetActive(false); it is its own scene now, so there is nothing
-            // behind it to uncover.
-            if (BackButton != null)
-                BackButton.onClick.AddListener(
-                    () => SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu));
-            if (BeginButton != null) BeginButton.onClick.AddListener(StartGame);
-            if (PrevMapButton != null) PrevMapButton.onClick.AddListener(() => CycleMap(-1));
-            if (NextMapButton != null) NextMapButton.onClick.AddListener(() => CycleMap(+1));
+            _map = new LobbyMapPane(_stage) { Picked = PickMap };
 
-            if (ResourcesDropdown != null)
+            const float x0 = 768f, pad = 30f;
+            float w = MenuStage.Right - x0, h = MenuStage.High - MenuStage.Low;
+            var win = _stage.Window("Match", MenuStage.Sentence(Loc.T("PLAYERS")), x0, MenuStage.Low, MenuStage.Right, MenuStage.High);
+            Kit.Text(win, "HowTo", w - pad, h - 33f, Loc.T("Choose a player, then a start on the map."), 14f, Ink.Dim,
+                Face.Text, Side.Right, 460f).Shrink();
+            _roster = new LobbyRoster(win, pad, w - pad, h - 84f)
             {
-                SetOptions(ResourcesDropdown, ResourceNames);
-                ResourcesDropdown.onValueChanged.AddListener(v => _startResources = (StartingResourcesLevel)v);
-            }
-            // Clones are taken off the fog cell BEFORE it is dressed, so every
-            // option starts from the same authored pill.
-            CreateObserverCell();
-            _cultureToggle = StartCultureOption.BuildToggle(AgeDropdown, FogToggle, TogglePrefab);
-            if (_cultureToggle != null)
-                _cultureToggle.Changed += on =>
+                Chosen = i => { _selectedSlot = _selectedSlot == i ? -1 : i; RefreshRoster(); },
+                Added = AddOpponent,
+                Removed = i => { RemoveSlot(i); RefreshRoster(); },
+                ColourPressed = AskColour,
+                TeamPicked = (i, v) =>
                 {
-                    _startWithCulture = on;
-                    _startWithCultureDefault = on;
-                    SyncOptions();
-                    RebuildRoster();
-                };
-            _fogSwitch = MenuToggleSwitch.Replace(FogToggle, FogState, TogglePrefab);
-            if (_fogSwitch != null) _fogSwitch.Changed += on => { _fogOfWar = on; SyncOptions(); };
-            _curseSwitch = MenuToggleSwitch.Replace(CurseToggle, CurseState, TogglePrefab);
-            if (_curseSwitch != null) _curseSwitch.Changed += on => { _curseNodes = on; SyncOptions(); };
-            if (_observerToggle != null)
-                _observerToggle.Changed += on =>
-                {
-                    _observer = on;
-                    _observerDefault = on;
-                    SyncOptions();
-                    RebuildRoster();
-                    SetError(null);
-                };
-            if (AddOpponentButton != null) AddOpponentButton.onClick.AddListener(AddOpponent);
+                    LobbyConfig.Slots[i].TeamIndex = (byte)v;
+                    // The player has spoken: stop laying the map's preset
+                    // over their choice for this map.
+                    _teamsOverridden = true;
+                },
+                StrategyPicked = (i, v) => LobbyConfig.Slots[i].AIStrategy = (LobbyAIStrategy)v,
+                LevelPicked = (i, v) => { LobbyConfig.Slots[i].AIDifficulty = LobbyOptions.LevelOf(v); RefreshRoster(); },
+                CulturePicked = (i, c) => LobbyConfig.Slots[i].StartCulture = c,
+            };
+            _levels = LobbyOptions.Shown(LobbyOptions.DifficultyOptions);
+
+            // The rules, in three columns under the players.
+            float col = (w - pad * 2f - 56f) / 3f, top = 160f;
+            float X(int i) => pad + i * (col + 28f);
+            MenuStage.Heading(win, Loc.T("Rules"), pad, top + 47f, w - pad * 2f);
+            MenuStage.Caption(win, "Starting resources", "What every side begins with.", X(0), top, col - 124f);
+            _resources = Kit.Picker(win, "Resources", X(0) + col - 116f, top - 17f, 116f, 34f).Options(LobbyOptions.Shown(LobbyOptions.ResourceNames));
+            _resources.Picked = v => _startResources = (StartingResourcesLevel)v;
+            _fogSwitch = Rule(win, "Fog of war", "Scouts must uncover the map.", X(1), top, col, on => _fogOfWar = on);
+            _curseSwitch = Rule(win, "The curse", "It claims ground and sends its own.", X(2), top, col, on => _curseNodes = on);
+            _cultureSwitch = Rule(win, "Start with a culture", "Each player's is chosen above.", X(0), top - 64f, col, on =>
+            {
+                _startWithCulture = on;
+                _startWithCultureDefault = on;
+                RefreshRoster();
+            });
+            _observerSwitch = Rule(win, "Only watch", "The computer plays every side.", X(1), top - 64f, col, on =>
+            {
+                _observer = on;
+                _observerDefault = on;
+                RefreshRoster();
+                SetError(null);
+            });
         }
 
-        /// <summary>
-        /// The OBSERVER option: a clone of the whole fog cell (label, caption
-        /// and pill), placed on the MAP OPTIONS title line in the right
-        /// column - its rect copied off the live Curse cell for the column
-        /// and off the title for the line - so it reads as the top-right
-        /// cell of the grid. The two authored rows are hand-placed (their
-        /// layout elements ignore the box's layout group) and fill the box,
-        /// so a third row has nowhere to go: a cloned row landed on top of
-        /// the second (2026-10-28). Cloning the cell is what keeps it aligned
-        /// with the others - the hand-built version picked its own fonts,
-        /// sizes and spacing. The clone is checked, not trusted: a missing
-        /// label or track is a logged error and no option, never a silent
-        /// dead toggle.
-        /// </summary>
-        private void CreateObserverCell()
+        internal static SkinSwitch Rule(RectTransform win, string name, string hint, float x, float y, float w,
+            System.Action<bool> changed)
         {
-            if (_observerToggle != null || FogToggle == null) return;
-
-            // FogToggle sits in its cell's "Pill" row -> cell -> options row
-            // -> the options box, whose first child is the title.
-            Transform pillRow = FogToggle.transform.parent;
-            Transform cell = pillRow != null ? pillRow.parent : null;
-            Transform row = cell != null ? cell.parent : null;
-            var box = row != null ? row.parent as RectTransform : null;
-            var rightCell = row != null && row.childCount > 1 ? row.GetChild(row.childCount - 1) as RectTransform : null;
-            var title = box != null && box.childCount > 0 ? box.GetChild(0) as RectTransform : null;
-            if (box == null || rightCell == null || title == null)
-            {
-                Debug.LogError("[SkirmishPanel] fog option cell / options box not found - no OBSERVER option.", this);
-                return;
-            }
-
-            // The row's cells are sized by its layout group; make sure that
-            // has run before their rects are read.
-            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)row);
-
-            var cellGo = Instantiate(cell.gameObject, box, false);
-            cellGo.name = "OptObserver";
-            var rt = (RectTransform)cellGo.transform;
-            var le = cellGo.GetComponent<LayoutElement>() ?? cellGo.AddComponent<LayoutElement>();
-            le.ignoreLayout = true;   // hand-placed, like the rows
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            Vector2 column = box.InverseTransformPoint(rightCell.TransformPoint(rightCell.rect.center));
-            Vector2 line = box.InverseTransformPoint(title.TransformPoint(title.rect.center));
-            rt.sizeDelta = new Vector2(rightCell.rect.width, rightCell.rect.height);
-            rt.anchoredPosition = new Vector2(column.x, line.y);
-
-            TMP_Text label = null, caption = null;
-            foreach (var t in cellGo.GetComponentsInChildren<TMP_Text>(true))
-            {
-                if (t.name == "Label") label = t;
-                else if (t.name == "Caption") caption = t;
-            }
-            Button track = null;
-            TMP_Text state = null;
-            foreach (var b in cellGo.GetComponentsInChildren<Button>(true))
-                if (b.GetComponent<Toggle>() == null) { track = b; break; }
-            foreach (var t in cellGo.GetComponentsInChildren<TMP_Text>(true))
-                if (t.name == "State") { state = t; break; }
-            if (label == null || track == null)
-            {
-                Debug.LogError("[SkirmishPanel] the fog option cell has no Label / Track to clone - " +
-                               "its structure drifted; no OBSERVER option.", this);
-                Destroy(cellGo);
-                return;
-            }
-            label.text = Loc.T("OBSERVER");
-            if (caption != null) caption.text = Loc.T("AI against AI; you watch.");
-            track.onClick.RemoveAllListeners();
-            _observerToggle = MenuToggleSwitch.Replace(track, state, TogglePrefab);
+            var s = Kit.Switch(win, name + " Switch", null, x, y - 24f, w, 48f);
+            MenuStage.Caption(s.transform, name, hint, 0f, 24f, w - 116f);
+            s.Changed += changed;
+            return s;
         }
 
-        private static void SetOptions(TMP_Dropdown dd, string[] names)
-        {
-            // The arrays stay English (selection travels by index); the
-            // visible option list is translated here, at the render point.
-            dd.ClearOptions();
-            var list = new System.Collections.Generic.List<string>(names.Length);
-            for (int i = 0; i < names.Length; i++) list.Add(Loc.T(names[i]));
-            dd.AddOptions(list);
-        }
+        private static void Leave() => SceneManager.LoadScene(TheWaningBorder.Core.SceneNames.Menu);
 
         private void SyncOptions()
         {
-            if (ResourcesDropdown != null) ResourcesDropdown.SetValueWithoutNotify((int)_startResources);
-            _cultureToggle?.SetOn(_startWithCulture);
-            _fogSwitch?.SetOn(_fogOfWar);
-            _curseSwitch?.SetOn(_curseNodes);
-            _observerToggle?.SetOn(_observer);
+            _resources.Show((int)_startResources);
+            _cultureSwitch.SetOn(_startWithCulture);
+            _fogSwitch.SetOn(_fogOfWar);
+            _curseSwitch.SetOn(_curseNodes);
+            _observerSwitch.SetOn(_observer);
         }
 
         // ── Map ─────────────────────────────────────────────────────────
 
-        private void CycleMap(int delta)
+        private void PickMap(int index)
         {
-            int count = MapRegistry.Maps.Count;
-            if (count == 0) return;
-            _mapIndex = ((_mapIndex + delta) % count + count) % count;
+            if (index == _mapIndex) return;
+            _mapIndex = index;
             RefreshMap();
             ClampRoster();
-            RebuildRoster();
+            RefreshRoster();
         }
 
         private void RefreshMap()
         {
-            if (MapPreview == null) return;
-
             // Start positions belong to the map, so a map change invalidates
             // every assignment — a start index on Sundered Crown means nothing
             // on Twin Spans. docs/Design/Lobby_Setup.md
@@ -298,9 +182,9 @@ namespace TheWaningBorder.UI.Menus.Panels
             // every occupied slot has one.
             ApplyMapTeamPreset();
 
-            MapPreview.StartState = GetStartState;
-            MapPreview.OnStartClicked = OnStartPositionClicked;
-            MapPreview.Show(_mapIndex);
+            _map.Preview.StartState = GetStartState;
+            _map.Preview.OnStartClicked = OnStartPositionClicked;
+            _map.Show(_mapIndex);
         }
 
         // ── Start positions ─────────────────────────────────────────────
@@ -491,10 +375,7 @@ namespace TheWaningBorder.UI.Menus.Panels
                     LobbyConfig.Slots[holder].StartIndex = PlayerSlot.AutoStart;
                     RefreshStartMarkers();
                 }
-                else if (ErrorText != null)
-                {
-                    ErrorText.text = Loc.T("Pick a player on the left, then choose a start position.");
-                }
+                else _stage.Say(Loc.T("Choose a player first, then a start on the map."), seconds: 6f);
                 return;
             }
 
@@ -513,46 +394,15 @@ namespace TheWaningBorder.UI.Menus.Panels
             if (holder >= 0) LobbyConfig.Slots[holder].StartIndex = PlayerSlot.AutoStart;
 
             sel.StartIndex = startIndex;
-            if (ErrorText != null) ErrorText.text = string.Empty;
+            SetError(null);
             RefreshStartMarkers();
 
             // Moving to the far shore changes which side you are on, so the
-            // preset follows. Only rebuild the roster when a chip actually
-            // moved.
-            if (ApplyMapTeamPreset()) RebuildRoster();
+            // preset follows.
+            if (ApplyMapTeamPreset()) RefreshRoster();
         }
 
-        private void RefreshStartMarkers()
-        {
-            if (MapPreview != null) MapPreview.RefreshStartMarkers();
-        }
-
-        /// <summary>
-        /// Highlight the selected roster row and sink the unoccupied ones, so
-        /// the ladder reads as "these seats are taken, these are free".
-        /// </summary>
-        private void ApplyRowSelection()
-        {
-            for (int i = 0; i < _rowRoots.Count; i++)
-            {
-                if (_rowRoots[i] == null) continue;
-                var img = _rowRoots[i].GetComponent<Image>();
-                if (img == null) continue;
-
-                bool occupied = i < _rowKinds.Count && _rowKinds[i] == RowKind.Occupied;
-                if (i == _selectedSlot && occupied)
-                    img.color = new Color(0.16f, 0.24f, 0.30f, 1f);
-                else if (occupied)
-                    img.color = _rowBaseColor;
-                else
-                    img.color = new Color(_rowBaseColor.r, _rowBaseColor.g, _rowBaseColor.b,
-                                          _rowBaseColor.a * 0.45f);
-            }
-        }
-
-        private readonly System.Collections.Generic.List<GameObject> _rowRoots = new();
-        private readonly System.Collections.Generic.List<RowKind> _rowKinds = new();
-        private Color _rowBaseColor = new Color(0.08f, 0.11f, 0.13f, 1f);
+        private void RefreshStartMarkers() => _map.Preview.RefreshStartMarkers();
 
         private int MaxPlayers() => MapPreviewWidget.MaxPlayers(_mapIndex);
 
@@ -564,325 +414,62 @@ namespace TheWaningBorder.UI.Menus.Panels
 
         // ── Roster ──────────────────────────────────────────────────────
 
-        private void RebuildRoster()
+        /// <summary>Tells every rung of the roster what to show.</summary>
+        private void RefreshRoster()
         {
-            if (RosterContent == null || RosterRowTemplate == null) return;
-
-            // The template is a stencil, never a row. It is left ACTIVE in the
-            // scene so it can be styled in place, and the destroy loop below
-            // deliberately spares it - so without this it would render as a
-            // permanent extra row showing its placeholder content, which no
-            // rebuild ever updates. Switching it off here rather than in the
-            // scene keeps it editable and keeps the panel right either way.
-            if (RosterRowTemplate.activeSelf) RosterRowTemplate.SetActive(false);
-
             // Adding or removing an opponent changes who needs a start, so top
-            // the assignments up before the rows (and the map dots) are drawn.
+            // the assignments up before the seats and the map are drawn.
             AssignMissingStarts();
 
-            for (int i = RosterContent.childCount - 1; i >= 0; i--)
-            {
-                var child = RosterContent.GetChild(i).gameObject;
-                if (child != RosterRowTemplate &&
-                    (AddOpponentButton == null || child != AddOpponentButton.gameObject))
-                    Destroy(child);
-            }
-
-            // The roster is a FIXED ladder of 8 slots, occupied or not, rather
-            // than a list that grows and shrinks. A stable set of rows is what
-            // makes the columns line up and stops the panel reflowing every
-            // time an opponent is added. docs/Design/Lobby_Setup.md
-            _rowRoots.Clear();
-            _rowKinds.Clear();
-            int active = LobbyConfig.ActiveSlotCount;
-            int cap = MaxPlayers();
-            for (int i = 0; i < TotalSlotRows; i++)
-            {
-                RowKind kind =
-                    i < active ? RowKind.Occupied
-                    : i == active && active < cap ? RowKind.AddHere
-                    : RowKind.Empty;
-                BuildRosterRow(i, kind);
-            }
-
-            // Keep the selection valid across rebuilds (add/remove opponent).
+            int active = LobbyConfig.ActiveSlotCount, cap = MaxPlayers();
             if (_selectedSlot >= active) _selectedSlot = -1;
-            ApplyRowSelection();
+            _roster.Cultured = _startWithCulture;
+            for (int i = 0; i < LobbyRoster.Rungs; i++)
+            {
+                if (i >= active)
+                {
+                    _roster.Show(i, new RungState { Rung = i == active && active < cap ? Rung.Add : i < cap ? Rung.Empty : Rung.None });
+                    continue;
+                }
+                var slot = LobbyConfig.Slots[i];
+                // Watching, slot 0 is a computer player like the others.
+                bool ai = i != 0 || _observer;
+                _roster.Show(i, new RungState
+                {
+                    Rung = Rung.Taken,
+                    Chosen = i == _selectedSlot,
+                    Colour = slot.GetFactionColor(),
+                    ColourUsable = true,
+                    Name = ai ? Loc.T("Computer") : PlayerProfile.PlayerName,
+                    Note = ai ? null : Loc.T("You"),
+                    Team = Mathf.Clamp(slot.TeamIndex, 0, Alliances.MaxTeams),
+                    Computer = ai,
+                    Strategy = (int)slot.AIStrategy,
+                    Seat = ai,
+                    Levels = _levels,
+                    Level = LobbyOptions.OptionOf(slot.AIDifficulty),
+                    Cultured = true,
+                    Culture = slot.StartCulture,
+                    CultureUsable = true,
+                    Usable = true,
+                    Removable = i != 0 && active > 2,
+                });
+            }
             RefreshStartMarkers();
-
-            // The standalone "+ ADD OPPONENT" button is retired: the add
-            // affordance now lives on the top-most empty row, so the roster
-            // reads as one ladder instead of a list plus a stray button.
-            if (AddOpponentButton != null)
-                AddOpponentButton.gameObject.SetActive(false);
         }
 
-        /// <summary>What a roster row is showing.</summary>
-        private enum RowKind
-        {
-            /// <summary>A player (human or AI) sits here.</summary>
-            Occupied,
-            /// <summary>Top-most free slot — carries the add-player affordance.</summary>
-            AddHere,
-            /// <summary>Free, but not the next one to fill (or past the map's cap).</summary>
-            Empty
-        }
+        /// <summary>The line in every window's edge is the player's colour, here as in the match.</summary>
+        private static void WearColour()
+            => FactionColors.SetFactionColor((int)Faction.Blue, LobbyConfig.Slots[0].ColorIndex);
 
-        // Always eight slots, matching the engine's faction range (Blue..White).
-        private const int TotalSlotRows = 8;
-
-        private void BuildRosterRow(int index, RowKind kind)
-        {
-            var slot = LobbyConfig.Slots[index];
-            int idx = index;
-            bool occupied = kind == RowKind.Occupied;
-
-            var row = Instantiate(RosterRowTemplate, RosterContent);
-            row.SetActive(true);
-            var t = row.transform;
-
-            // A row is a straight COPY of the authored template. Nothing below
-            // reorders its children or overrides their widths - the template
-            // owns the row's look, and every row is the same clone, so the
-            // columns line up by construction. What varies per row is the DATA
-            // and which optional widgets are shown for that slot's state.
-            //
-            // This used to re-pin every column here (LobbyRowLayout.PrepareRow
-            // + a Column call per widget) because the template had no widths of
-            // its own and its layout group force-expanded children. It carries
-            // a LayoutElement on every column now, so the pinning only fought
-            // the authored design. MultiplayerPanel still clones a template
-            // that has not been through that pass, so LobbyRowLayout stays.
-
-            // The row itself selects the player for start-position placement.
-            // A Button on the row root works because the row already carries a
-            // background Image; child widgets (colour swatch, team chip,
-            // dropdowns) sit above it and consume their own clicks first.
-            // docs/Design/Lobby_Setup.md
-            _rowRoots.Add(row);
-            _rowKinds.Add(kind);
-            if (row.TryGetComponent(out Image rowImg))
-            {
-                if (_rowRoots.Count == 1) _rowBaseColor = rowImg.color;
-                rowImg.raycastTarget = true;
-                var rowBtn = row.GetComponent<Button>() ?? row.AddComponent<Button>();
-                rowBtn.transition = Selectable.Transition.None;
-                rowBtn.targetGraphic = rowImg;
-
-                if (occupied)
-                    rowBtn.onClick.AddListener(() =>
-                    {
-                        _selectedSlot = _selectedSlot == idx ? -1 : idx;
-                        ApplyRowSelection();
-                    });
-                else if (kind == RowKind.AddHere)
-                    rowBtn.onClick.AddListener(() => { AddOpponent(); });
-                else
-                    rowBtn.interactable = false;
-            }
-
-            var strip = t.Find("ColorStrip");
-            if (strip != null && !occupied)
-            {
-                // Empty rows carry no colour — a coloured swatch on a slot with
-                // nobody in it reads as an occupied slot.
-                if (strip.TryGetComponent(out Image emptyStrip))
+        private void AskColour(int index)
+            => ColorPickerPopup.Open(_stage, _roster.ColourOf(index), LobbyConfig.Slots[index].ColorIndex,
+                c => IsColorInUse(c, index), chosen =>
                 {
-                    emptyStrip.color = new Color(1f, 1f, 1f, 0.07f);
-                    emptyStrip.raycastTarget = false;
-                }
-                if (strip.TryGetComponent(out Button emptyStripBtn))
-                    emptyStripBtn.interactable = false;
-            }
-            else if (strip != null)
-            {
-                if (strip.TryGetComponent(out Image stripImg))
-                {
-                    stripImg.color = slot.GetFactionColor();
-                    // The builder creates swatches with raycastTarget off; the
-                    // Button needs a raycastable graphic to be clickable.
-                    stripImg.raycastTarget = true;
-                }
-                if (strip.TryGetComponent(out Button stripBtn))
-                    stripBtn.onClick.AddListener(() =>
-                    {
-                        // Opens the 12-swatch picker. This used to cycle to the
-                        // next free colour, which took up to eleven clicks to
-                        // reach a specific one. docs/Design/Lobby_Setup.md
-                        ColorPickerPopup.Open(
-                            this,
-                            strip as RectTransform,
-                            LobbyConfig.Slots[idx].ColorIndex,
-                            c => IsColorInUse(c, idx),
-                            chosen =>
-                            {
-                                LobbyConfig.Slots[idx].ColorIndex = chosen;
-                                if (stripImg != null)
-                                    stripImg.color = LobbyConfig.Slots[idx].GetFactionColor();
-                                // Start markers are tinted by slot colour.
-                                RefreshStartMarkers();
-                            });
-                    });
-            }
-
-            var team = t.Find("TeamDropdown")?.GetComponent<TMP_Dropdown>();
-            var chipRoot = t.Find("TeamChip");
-            var chip = chipRoot?.GetComponentInChildren<TMP_Text>(true);
-            var badge = t.Find("HostBadge");
-            var name = t.Find("NameLabel")?.GetComponent<TMP_Text>();
-            var strat = t.Find("StrategyDropdown")?.GetComponent<TMP_Dropdown>();
-            var diff = t.Find("DifficultyDropdown")?.GetComponent<TMP_Dropdown>();
-            var remove = t.Find("RemoveButton")?.GetComponent<Button>();
-
-            // Observer mode: the host slot is AI-controlled too — it gets the
-            // same strategy/difficulty dropdowns as every other AI warband.
-            bool aiRow = index != 0 || _observer;
-
-            // HOST is a multiplayer concept — there is no host in a single
-            // player skirmish, so the badge never shows here.
-            if (badge != null) badge.gameObject.SetActive(false);
-
-            // Team: a dropdown reading NO TEAM / TEAM 1 .. TEAM MaxTeams,
-            // styled and behaving like the personality and difficulty columns
-            // beside it. The dropdown VALUE is the team index, so no mapping is
-            // needed either way. docs/Design/Teams.md
-            if (team != null)
-            {
-                team.gameObject.SetActive(occupied);
-                if (occupied)
-                {
-                    SetOptions(team, TeamNames);
-                    team.SetValueWithoutNotify(
-                        Mathf.Clamp(slot.TeamIndex, 0, Alliances.MaxTeams));
-                    team.onValueChanged.AddListener(v =>
-                    {
-                        LobbyConfig.Slots[idx].TeamIndex = (byte)v;
-                        // The player has spoken: stop applying the map's preset
-                        // over the top of their choice for this map.
-                        _teamsOverridden = true;
-                    });
-                }
-                // The chip it replaced, if the row still carries one.
-                if (chipRoot != null) chipRoot.gameObject.SetActive(false);
-            }
-            // Fallback for a row template that has not been converted: the
-            // original chip, clicked to cycle "-" -> 1 .. MaxTeams -> "-".
-            else if (chipRoot != null)
-            {
-                chipRoot.gameObject.SetActive(occupied);
-                if (occupied)
-                {
-                    if (chip != null) chip.text = TeamLabel(slot.TeamIndex);
-                    var chipImg = chipRoot.GetComponent<Image>();
-                    if (chipImg != null) chipImg.color = TeamChipColor(slot.TeamIndex);
-
-                    var chipBtn = chipRoot.GetComponent<Button>()
-                                  ?? chipRoot.gameObject.AddComponent<Button>();
-                    chipBtn.onClick.AddListener(() =>
-                    {
-                        var s = LobbyConfig.Slots[idx];
-                        s.TeamIndex = (byte)((s.TeamIndex + 1) % (Alliances.MaxTeams + 1));
-                        _teamsOverridden = true;
-                        if (chip != null) chip.text = TeamLabel(s.TeamIndex);
-                        if (chipImg != null) chipImg.color = TeamChipColor(s.TeamIndex);
-                    });
-                }
-            }
-
-            if (name != null)
-            {
-                name.gameObject.SetActive(true);
-                name.alignment = TextAlignmentOptions.MidlineLeft;
-                switch (kind)
-                {
-                    case RowKind.Occupied:
-                        name.color = Color.white;
-                        name.text = aiRow
-                            ? string.Format(Loc.T("AI ({0})"),
-                                            Loc.T(DifficultyNames[(int)slot.AIDifficulty]))
-                            : (string.IsNullOrEmpty(slot.PlayerName) ? Loc.T("PLAYER")
-                                                                     : slot.PlayerName.ToUpperInvariant());
-                        break;
-                    case RowKind.AddHere:
-                        name.color = Color.white; // gold once; the screen is all-white text now
-                        name.text = Loc.T("+ ADD PLAYER");
-                        break;
-                    default:
-                        name.color = new Color(1f, 1f, 1f, 0.22f);
-                        name.text = index < MaxPlayers() ? Loc.T("EMPTY") : "—";
-                        break;
-                }
-            }
-
-            if (strat != null)
-            {
-                strat.gameObject.SetActive(occupied && aiRow);
-                if (occupied && aiRow)
-                {
-                    SetOptions(strat, StrategyNames);
-                    strat.SetValueWithoutNotify((int)slot.AIStrategy);
-                    strat.onValueChanged.AddListener(v => LobbyConfig.Slots[idx].AIStrategy = (LobbyAIStrategy)v);
-                }
-            }
-            if (diff != null)
-            {
-                diff.gameObject.SetActive(occupied && aiRow);
-                if (occupied && aiRow)
-                {
-                    SetOptions(diff, DifficultyOptions);
-                    diff.SetValueWithoutNotify(OptionOf(slot.AIDifficulty));
-                    diff.onValueChanged.AddListener(v =>
-                    {
-                        LobbyConfig.Slots[idx].AIDifficulty = LevelOf(v);
-                        // The name column carries the difficulty, so keep it
-                        // in step rather than letting the two disagree.
-                        if (name != null)
-                            name.text = string.Format(Loc.T("AI ({0})"), Loc.T(DifficultyOptions[v]));
-                    });
-                }
-            }
-            // START WITH CULTURE: every occupied row — the player's too — picks
-            // the culture it starts in, beside difficulty and personality.
-            var culture = StartCultureOption.RowDropdown(t, diff != null ? diff : strat);
-            if (culture != null)
-            {
-                bool show = occupied && _startWithCulture;
-                culture.gameObject.SetActive(show);
-                if (show)
-                    StartCultureOption.Fill(culture, slot.StartCulture,
-                        c => LobbyConfig.Slots[idx].StartCulture = c);
-            }
-            if (remove != null)
-            {
-                remove.gameObject.SetActive(occupied && index != 0 && LobbyConfig.ActiveSlotCount > 2);
-                if (occupied && index != 0)
-                    remove.onClick.AddListener(() => { RemoveSlot(idx); RebuildRoster(); });
-            }
-
-            // No column pass here on purpose - see the note where the row is
-            // cloned. Order and width come from the template.
-        }
-
-        /// <summary>Team column text: a number, or "-" when unteamed.</summary>
-        private static string TeamLabel(byte team)
-            => team == Alliances.NoTeam ? "-" : team.ToString();
-
-        /// <summary>
-        /// Tint for the team chip. Deliberately NOT a player colour — team
-        /// membership has to read as a separate axis from who is who, and
-        /// player colour never changes for any reason. docs/Design/Teams.md
-        /// </summary>
-        private static Color TeamChipColor(byte team) => team switch
-        {
-            // No team reads as an empty outlined chip holding "-", not a solid
-            // block — an unteamed slot is the default and should be quiet.
-            Alliances.NoTeam => new Color(1f, 1f, 1f, 0.06f),
-            1 => new Color(0.36f, 0.62f, 0.94f),
-            2 => new Color(0.94f, 0.48f, 0.36f),
-            3 => new Color(0.50f, 0.84f, 0.48f),
-            4 => new Color(0.84f, 0.74f, 0.38f),
-            _ => new Color(0.32f, 0.32f, 0.36f),
-        };
+                    LobbyConfig.Slots[index].ColorIndex = chosen;
+                    WearColour();
+                    RefreshRoster();
+                });
 
         /// <summary>
         /// True when two or more occupied slots exist and every one of them
@@ -916,7 +503,7 @@ namespace TheWaningBorder.UI.Menus.Panels
                 slot.AIDifficulty = LobbyAIDifficulty.Normal;
                 slot.AIStrategy = LobbyAIStrategy.Random;
             }
-            RebuildRoster();
+            RefreshRoster();
         }
 
         // SetupSinglePlayer resets every slot's type/difficulty, so save +
@@ -1102,8 +689,8 @@ namespace TheWaningBorder.UI.Menus.Panels
 
         private void SetError(string message)
         {
-            // Render chokepoint — callers pass the English source string.
-            if (ErrorText != null) ErrorText.text = message == null ? string.Empty : Loc.T(message);
+            // Callers pass the English source string.
+            _stage.Say(message == null ? null : Loc.T(message), bad: true, seconds: 8f);
         }
     }
 }

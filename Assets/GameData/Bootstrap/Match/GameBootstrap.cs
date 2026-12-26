@@ -652,10 +652,9 @@ namespace TheWaningBorder.Bootstrap
             managersGO.AddComponent<TheWaningBorder.Rendering.UnitHealVfx>();
             managersGO.AddComponent<TheWaningBorder.Rendering.UnitCombatVfx>();   // hits, charge impacts, speed / attack buffs
             managersGO.AddComponent<TheWaningBorder.Rendering.RenewalVfx>();
-            managersGO.AddComponent<TheWaningBorder.Rendering.CleanseWardVfx>();  // the Cleansing Ward's pulse aura
+            managersGO.AddComponent<TheWaningBorder.Rendering.WardPulseVfx>();    // the pulses of the Litharchs' wards, and Cleanse Pulses: seen and heard
             managersGO.AddComponent<TheWaningBorder.Rendering.WardDischargeVfx>(); // Ward Discharge: one wisp per charge round the warded building
             managersGO.AddComponent<TheWaningBorder.Rendering.ShardrootVfx>();
-            managersGO.AddComponent<TheWaningBorder.Rendering.CleanseSfx>();     // a Litharch's Cleanse: loop + burst (presentation only)
             managersGO.AddComponent<SelectionSystem>();          // Click + box select
             managersGO.AddComponent<RTSInputManager>();          // Right-click command routing
 

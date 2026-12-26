@@ -42,19 +42,7 @@ namespace TheWaningBorder.Border
         public int defenseMagic;
 
         // ── Presentation ──
-        /// <summary>The ward's model (Waning Border > Art > Build Cleansing Ward Prefab).</summary>
+        /// <summary>The ward's model. How its pulse looks is WardPulseVfx.asset's.</summary>
         public GameObject wardPrefab;
-        /// <summary>The ward's calm blue aura (CleanseWard_Aura.prefab, a blue
-        /// copy of the Field Hospital's healing-area loop, 2026-11-18): kept
-        /// looping on every standing ward, scaled to its clean circle's radius
-        /// over <see cref="auraAuthoredRadius"/>, and played once where a
-        /// Cleanse Pulse lands. No burst on the ward's pulses.</summary>
-        public GameObject auraPrefab;
-        /// <summary>The radius (m) the aura prefab is authored at.</summary>
-        public float auraAuthoredRadius;
-        /// <summary>Seconds a ward's aura takes to fade once the ward is gone.</summary>
-        public float auraFadeSeconds;
-        /// <summary>How often the presentation polls the wards (aura on / off / resize).</summary>
-        public float pollSeconds;
     }
 }

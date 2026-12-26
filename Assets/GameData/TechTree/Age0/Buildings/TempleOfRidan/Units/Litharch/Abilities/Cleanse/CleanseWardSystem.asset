@@ -23,8 +23,4 @@ MonoBehaviour:
   defenseRanged: 3
   defenseSiege: 0
   defenseMagic: 2
-  wardPrefab: {fileID: 4593680148556353695, guid: 84c5629e71ee45540820727eee44ba59, type: 3}
-  auraPrefab: {fileID: 4369787680043664565, guid: d1f72a2825d14a75bc69e5ff0d39288f, type: 3}
-  auraAuthoredRadius: 4
-  auraFadeSeconds: 1.5
-  pollSeconds: 0.1
+  wardPrefab: {fileID: 8383329345330551590, guid: d0a685e04c3a0f247be15476a8df1e8c, type: 3}

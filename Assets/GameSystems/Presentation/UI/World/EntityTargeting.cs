@@ -116,6 +116,7 @@ namespace TheWaningBorder.UI.World
             _hovered = overUi ? Entity.Null : PickVisible(em);
             _hoverReason = _hovered != Entity.Null ? _refusal?.Invoke(em, _hovered) : null;
             ShowOutline(em);
+            if (!overUi) SayWhy();
 
             if (UnityEngine.Input.GetMouseButtonDown(0) && !_armedThisFrame && !overUi)
             {
@@ -185,27 +186,14 @@ namespace TheWaningBorder.UI.World
             _outline.gameObject.SetActive(true);
         }
 
-        private GUIStyle _hint;
-
-        private void OnGUI()
+        /// <summary>What a click here would do, beside the pointer.</summary>
+        private void SayWhy()
         {
-            if (!IsActive) return;
-            if (_hint == null)
-            {
-                _hint = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold };
-            }
-            string text = _hovered != Entity.Null && _hoverReason != null
-                ? Loc.T(_hoverReason)
-                : Loc.T(CastTargetRules.Prompt(_kind));
-            Color col = _hovered == Entity.Null ? Color.white
-                      : _hoverReason == null ? ValidTint : InvalidTint;
-
-            Vector2 m = UnityEngine.Input.mousePosition;
-            var r = new Rect(m.x + 18f, Screen.height - m.y + 6f, 320f, 24f);
-            _hint.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
-            GUI.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), text, _hint);
-            _hint.normal.textColor = col;
-            GUI.Label(r, text, _hint);
+            bool none = _hovered == Entity.Null, good = _hoverReason == null;
+            TheWaningBorder.UI.Ingame.CursorHint.Say(
+                Loc.T(!none && !good ? _hoverReason : CastTargetRules.Prompt(_kind)),
+                none ? TheWaningBorder.UI.Common.WorldOverlayPalette.Inlay : good ? ValidTint : InvalidTint,
+                none ? "target_1" : good ? "check" : "block");
         }
     }
 }

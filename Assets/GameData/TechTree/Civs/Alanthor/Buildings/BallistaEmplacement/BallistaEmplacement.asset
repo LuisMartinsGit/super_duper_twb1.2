@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Alanthor_BallistaEmplacement
   displayName: Ballista Emplacement
-  role: "Wall-mounted bolt thrower - needs a Battlemented wall"
-  description: "Converted from a wall section. Its Emplaced Ballista shoots far and hits hard but slowly, and cannot hit what stands right below the wall."
+  role: Wall-mounted bolt thrower - needs a Battlemented wall
+  description: Converted from a wall section. Its Emplaced Ballista shoots far and
+    hits hard but slowly, and cannot hit what stands right below the wall.
   hp: 1000
   armorType: structure_human
   defense:
@@ -26,15 +27,29 @@ MonoBehaviour:
   radius: 2
   lineOfSight: 22
   footprintCells: {x: 2, y: 2}
-  buildTime: 35
+  buildTime: 30
   populationProvided: 0
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 2
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -56,9 +71,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 6069262288405100485, guid: 11bfed105869edb419b2b69652b84cb3, type: 3}
+  prefab: {fileID: 3092137282746484358, guid: 2a91377ecda234e40b461db4f7da761b, type: 3}
   culturePrefabs: []
   presentationId: 570
   prefabPath: 

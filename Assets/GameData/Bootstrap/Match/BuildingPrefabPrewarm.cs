@@ -11,6 +11,10 @@
 // (TechCatalog.AllBuildingPrefabs) plus the legacy Resources art. It used to
 // be only the Resources list, which by then held none of the live TechTree
 // prefabs — the Trading Outpost's House_1 met its first frame at age-up.
+//
+// 2026-12-26: PrewarmMaterials draws everything else too, without instantiating it:
+// units, per-culture buildings, ability effects, wall pieces, what stands in the
+// scene, the effects made in code (EffectWarmUp) and the map's resource nodes.
 
 // HUMAN REVIEW: DONE
 
@@ -119,6 +123,11 @@ namespace TheWaningBorder.Bootstrap
 
             // The painted buildings' other forms: breaking, going up, fire, smoke.
             yield return TheWaningBorder.Rendering.PaintedWarmUp.Run(cam, stagePos, PrewarmLayer);
+
+            // Units and ability effects: the first soldier trained, the first
+            // arrow and the first spell used to be drawn for the first time in
+            // the match.
+            yield return PrewarmMaterials(cam, stagePos);
 
             if (lastInstance != null) Object.Destroy(lastInstance);
 
@@ -233,6 +242,138 @@ namespace TheWaningBorder.Bootstrap
             // TO DO: Add the first four sect chappels + unique buildings.
 
             return paths;
+        }
+
+        // How many stand-ins are drawn before the loading screen gets a frame.
+        private const int MaterialsAFrame = 24;
+
+        /// <summary>One thing to draw: a mesh with its materials, or (no mesh) a decal.</summary>
+        private struct StandIn
+        {
+            public Mesh Mesh;
+            public Material[] Materials;
+            public bool Shadows;
+        }
+
+        /// <summary>
+        /// Draws once, off screen, every material the match can show that the
+        /// building prefabs above did not: the units', the buildings'
+        /// per-culture prefabs', the ability effects', every wall piece's, what
+        /// already stands in the scene (the projectile templates are there,
+        /// switched off), the effects made in code (EffectWarmUp) and this
+        /// map's resource nodes. So the shader variants they ask for exist,
+        /// and their textures are on the graphics card, before the match shows
+        /// them.
+        ///
+        /// Nothing is instantiated: a unit's view scripts expect an entity
+        /// behind them. Each renderer is stood in for by a bare MeshRenderer
+        /// with its mesh (a quad for particles, lines and trails) and its
+        /// materials; a decal by a projector. A material is drawn once however
+        /// many things share it.
+        /// </summary>
+        private static IEnumerator PrewarmMaterials(Camera cam, Vector3 stagePos)
+        {
+            LoadingScreen.SetStatus("Loading Units And Effects...");
+
+            var quadGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Mesh quad = quadGo.GetComponent<MeshFilter>().sharedMesh;
+            Object.Destroy(quadGo);
+
+            var seen = new HashSet<Material>();
+            var standIns = new List<StandIn>(256);
+            var renderers = new List<Renderer>(64);
+            var materials = new List<Material>(8);
+
+            void OfRenderer(Renderer r)
+            {
+                materials.Clear();
+                r.GetSharedMaterials(materials);
+                if (r is ParticleSystemRenderer p && p.trailMaterial != null) materials.Add(p.trailMaterial);
+                bool fresh = false;
+                foreach (var m in materials) fresh |= m != null && seen.Add(m);
+                if (!fresh) return;
+                Mesh mesh = r is SkinnedMeshRenderer skinned ? skinned.sharedMesh
+                          : r is MeshRenderer && r.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh
+                          : quad;
+                standIns.Add(new StandIn
+                {
+                    Mesh = mesh != null ? mesh : quad,
+                    Materials = materials.ToArray(),
+                    Shadows = r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off,
+                });
+            }
+
+            void OfMaterial(Mesh mesh, Material material, bool decal)
+            {
+                if (material == null || !seen.Add(material)) return;
+                standIns.Add(new StandIn { Mesh = decal ? null : mesh != null ? mesh : quad, Materials = new[] { material } });
+            }
+
+            // 1. Prefabs: units, per-culture buildings, ability effects, wall pieces.
+            var prefabs = TechCatalog.AllOtherPrefabs();
+            var abilities = Resources.Load<TheWaningBorder.Abilities.AbilityCatalogSO>("AbilityCatalog");
+            if (abilities != null && abilities.abilities != null)
+                foreach (var a in abilities.abilities)
+                    if (a != null && a.vfxPrefab != null && !prefabs.Contains(a.vfxPrefab)) prefabs.Add(a.vfxPrefab);
+            TheWaningBorder.Rendering.WallModuleArt.CollectPrefabs(prefabs);
+            foreach (var prefab in prefabs)
+            {
+                if (prefab == null) continue;
+                prefab.GetComponentsInChildren(true, renderers);
+                foreach (var r in renderers) OfRenderer(r);
+            }
+
+            // 2. What stands in the scene, switched off or not: the arrow, bolt,
+            //    stone, ball and laser templates wait there for the first shot.
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (r != null && r.gameObject.layer != PrewarmLayer) OfRenderer(r);
+
+            // 3. The effects made in code.
+            var meshed = new List<Material>(32);
+            var projected = new List<Material>(4);
+            var owned = new List<Material>(4);
+            TheWaningBorder.Rendering.EffectWarmUp.Collect(meshed, projected, owned);
+            foreach (var m in meshed) OfMaterial(quad, m, false);
+            foreach (var m in projected) OfMaterial(null, m, true);
+
+            // 4. This map's resource nodes, in its lands and weather.
+            TheWaningBorder.Rendering.ResourceNodeArt.WarmUp(
+                TheWaningBorder.Core.Settings.ComponentConfig.Find<TheWaningBorder.Rendering.ResourceNodeVisualConfig>(),
+                (mesh, material) => OfMaterial(mesh, material, mesh == null));
+
+            // Drawn a few at a time, so the loading screen keeps moving.
+            var stage = new GameObject("Prewarm Materials");
+            stage.transform.position = stagePos;
+            int waiting = 0;
+            foreach (var s in standIns)
+            {
+                if (s.Mesh == null)
+                    TheWaningBorder.Rendering.EffectWarmUp.Projector(s.Materials[0], stage.transform, PrewarmLayer);
+                else
+                {
+                    var go = new GameObject("Warm") { layer = PrewarmLayer };
+                    go.transform.SetParent(stage.transform, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = s.Mesh;
+                    var stand = go.AddComponent<MeshRenderer>();
+                    stand.sharedMaterials = s.Materials;
+                    stand.shadowCastingMode = s.Shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                if (++waiting < MaterialsAFrame) continue;
+                cam.Render();
+                Clear(stage.transform);
+                waiting = 0;
+                yield return null;
+            }
+            if (waiting > 0) cam.Render();
+            yield return null;
+            Object.Destroy(stage);
+            foreach (var m in owned) if (m != null) Object.Destroy(m);
+            yield return null;
+        }
+
+        private static void Clear(Transform stage)
+        {
+            for (int i = stage.childCount - 1; i >= 0; i--) Object.Destroy(stage.GetChild(i).gameObject);
         }
 
         private static void SetLayerRecursive(GameObject go, int layer)

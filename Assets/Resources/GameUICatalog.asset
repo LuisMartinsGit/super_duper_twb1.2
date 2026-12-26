@@ -12,19 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8df52a94a90a555f0c4f5a4d46a1aaa, type: 3}
   m_Name: GameUICatalog
   m_EditorClassIdentifier: 
-  resourcePanel: {fileID: 5473546403602641064, guid: 86feecfb893cdb34d974d5fddeceb508, type: 3}
-  selectionHeader: {fileID: 4551617726872865539, guid: 8c4555303b750ea4fbff6dc15e771807, type: 3}
-  unitDetailsPanel: {fileID: 8293112993088329884, guid: 77e6cf0965057d04e9a7d11ff90f5663, type: 3}
-  unitStatsPanel: {fileID: 8464892423247843843, guid: d398f723874446f45b02f2e62113d8b8, type: 3}
-  unitRosterPanel: {fileID: 3758048441573245736, guid: a921ec8a44ec64b4d9b078d619f7bd51, type: 3}
-  minimapPanel: {fileID: 5751338946779721562, guid: 9176c9cb4aae1274c9a1faa4112e2f18, type: 3}
-  actionsPanel: {fileID: 7193735503970001100, guid: f2c2dad614d662341be16952a49423a8, type: 3}
-  specialBuildingMenu: {fileID: 955989845005394636, guid: 2702b4cc2131009459028302a5205b42, type: 3}
-  cultureSelectionButton: {fileID: 6277049818944615522, guid: dd8232a55b4be2743aa9ff5565cf7dd7, type: 3}
-  objectivesPanel: {fileID: 5301000000000001, guid: 4f21c60e9a3b46d1a8b2d05c7e91aa02, type: 3}
-  religionPanel: {fileID: 5302000000000001, guid: 4f21c60e9a3b46d1a8b2d05c7e91aa04, type: 3}
-  selectionBox: {fileID: 5303000000000001, guid: 122d02ec6c6043028c8d80fa9b594d3a, type: 3}
-  heroBar: {fileID: 5304000000000001, guid: cd122c7e37304dfa9718cfb2f76e8e35, type: 3}
   entitySymbols:
   - key: Mixed
     sprite: {fileID: 21300000, guid: ee6f478863ab54b42b8437f2b606f20b, type: 3}
@@ -35,7 +22,7 @@ MonoBehaviour:
   - key: Worker
     sprite: {fileID: 21300000, guid: c26ab15f24b624f2094bf9f3abdaf944, type: 3}
   - key: Swordsman
-    sprite: {fileID: 21300000, guid: 6e2a726804f9a4210b3c805069bc8877, type: 3}
+    sprite: {fileID: 21300000, guid: eb35a04d9c1f9430d9402d94ee5bf2a3, type: 3}
   - key: Archer
     sprite: {fileID: 21300000, guid: b128ca3e8bd5946bc92779b62ecc3ff4, type: 3}
   - key: Crossbowman
@@ -95,7 +82,7 @@ MonoBehaviour:
   - key: Vault Keeper
     sprite: {fileID: 21300000, guid: dae8061d4d96a4ad7980694e9033e51b, type: 3}
   - key: Glassmark Arcanist
-    sprite: {fileID: 21300000, guid: aff36d813678640f0aa22688551eec58, type: 3}
+    sprite: {fileID: 21300000, guid: 8ca4ec50cd47744d2a5542538bc94f2c, type: 3}
   - key: Judicator
     sprite: {fileID: 21300000, guid: eb36458f1a13040e8bc05f5b3bbd74df, type: 3}
   - key: Ashblade
@@ -191,7 +178,7 @@ MonoBehaviour:
   - key: AttackType_Siege
     sprite: {fileID: 21300000, guid: 669e01e2f7d3c48b9be5f2629a48fed2, type: 3}
   - key: AttackType_Magic
-    sprite: {fileID: 21300000, guid: aff36d813678640f0aa22688551eec58, type: 3}
+    sprite: {fileID: 21300000, guid: 8ca4ec50cd47744d2a5542538bc94f2c, type: 3}
   - key: AttackType_True
     sprite: {fileID: 21300000, guid: ba76afc9d9d6b44198f7e6da513d60ec, type: 3}
   - key: Formation_Box
@@ -202,17 +189,3 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: e15984e5de343944092ab5c2fa78fdf6, type: 3}
   - key: Formation_Stagger
     sprite: {fileID: 21300000, guid: d4863f6771b41e24d9a1cefacfae8dad, type: 3}
-  chrome:
-    panelFrame: {fileID: 21300000, guid: 3521608170d7a034ebd94526251b585b, type: 3}
-    panelFrameMask: {fileID: 21300000, guid: 1bf29d8c6e8f8d14daad5f789c9f1015, type: 3}
-    panelFill: {r: 0.0144624505, g: 0.21135095, b: 0.23584908, a: 0.96}
-    panelSlice: 4
-    buttonFrame: {fileID: 21300000, guid: a5076572636704746bd029bd8e062eb0, type: 3}
-    buttonFrameMask: {fileID: 21300000, guid: dd4e8ef9581376949986eefae6366027, type: 3}
-    buttonSlice: 6
-  hud:
-    religionIcon: {fileID: 21300000, guid: 5b8762bb487653b4480d0f6932a59b4e, type: 3}
-    religionRing: {fileID: 21300000, guid: aa4ccfb5db9e49f4f95d3f3871c799a6, type: 3}
-    claimBarFrame: {fileID: 21300000, guid: c49a714c18b1cc246b77cef266bd8235, type: 3}
-    claimBarFill: {fileID: 21300000, guid: 4da15d8b9199c754bb2678e34b7658c7, type: 3}
-    deleteIcon: {fileID: 21300000, guid: e8ad9fd6ef0d0504c85b1d3a7fe11232, type: 3}

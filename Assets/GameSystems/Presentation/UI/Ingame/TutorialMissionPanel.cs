@@ -16,6 +16,7 @@ using UnityEngine;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Input;
 using TheWaningBorder.Tutorial;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
@@ -79,14 +80,17 @@ namespace TheWaningBorder.UI.Ingame
             root.sizeDelta = new Vector2(PanelWidth, 0f);
 
             GameUIKit.PanelChrome(root);
-            var stack = GameUIKit.VStack(root, 24f, 8f);
+            var stack = GameUIKit.VStack(root, 40f, 10f);
             stack.childForceExpandHeight = false;
             root.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>().verticalFit =
                 UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
 
-            _title = GameUIKit.Text(root, "title", "", 32f, GameUIKit.Gold);
-            _title.fontStyle = FontStyles.Bold;
-            _body = GameUIKit.Text(root, "body", "", 24f, GameUIKit.TextMain);
+            _title = GameUIKit.Title(root, "title", "", 36f, TextAlignmentOptions.Left);
+            _body = GameUIKit.Text(root, "body", "", 26f, GameUIKit.TextMain);
+            // What to do now above, the whole list below.
+            var line = GameUIKit.Rect(root, "Line");
+            GameUIKit.FixHeight(line.gameObject, 22f);
+            Kit.Rule(line, 0f, (PanelWidth - 80f) / Kit.U, 5.5f);
 
             bool Open(TutorialStage s) => TutorialMissionState.Stage >= s;
 

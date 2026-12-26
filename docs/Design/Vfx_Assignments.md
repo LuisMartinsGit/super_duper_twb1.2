@@ -69,7 +69,7 @@ circles / Resources/Spells), `—` = nothing.
 | 3.15 | Full Gallop (cavalry sprint) | loop | each rider | — | |
 | 3.16 | Choreographed Volleys (ranged) | loop | each archer | — | |
 | 3.17 | Healing Ward cast (Litharch) | once | Litharch | Lana Regeneration_health_area (`HealingWard_Effect.prefab`) | |
-| 3.18 | Healing Ward standing (until destroyed) | loop | ward | Lana Regeneration_health_area_loop (`HealingWard_Aura.prefab`) | |
+| 3.18 | A Litharch's ward (all five): raised, every pulse, paid; a Cleanse Pulse where it lands | once each | ward, ground of its circle | our own (`WardPulseVfx`, `Assets/Shaders/Wards/`; Art_Direction.md § 6.8). Where the Cleansing Ward's wave or a Cleanse Pulse meets the curse stands a wall of light (`TWBWardWall.shader`) that pushes the crystal back. Until 2026-12-26 the Healing Ward looped Lana Regeneration_health_area_loop | |
 | 3.19 | Ability cast channel (any) | loop | caster | — (cast bar only) | |
 
 ## 4. Sect powers (landing + lasting state)

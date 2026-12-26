@@ -35,6 +35,9 @@ namespace TheWaningBorder.Rendering
         /// <summary>Resources path of the dissolve material (Assets/Resources/CorpseDissolve.mat).</summary>
         private const string DissolveMaterialResource = "CorpseDissolve";
 
+        /// <summary>The material corpses fade with: the loading screen draws it once (EffectWarmUp).</summary>
+        internal static Material WarmUpMaster() => Resources.Load<Material>(DissolveMaterialResource);
+
         private static readonly int DissolveID  = Shader.PropertyToID("_Dissolve");
         private static readonly int BaseMapID   = Shader.PropertyToID("_BaseMap");
         // Where the corpse's own colours may sit: URP Lit, the Synty shaders, legacy.

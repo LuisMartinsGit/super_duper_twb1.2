@@ -157,6 +157,9 @@ namespace TheWaningBorder.Rendering
         //  SHARED MATERIAL + TEXTURE
         // ====================================================================
 
+/// <summary>The motes' material, made now: the loading screen draws it once (EffectWarmUp).</summary>
+        internal static void WarmUp(System.Collections.Generic.List<Material> into) => into.Add(GetMoteMaterial());
+
         private static Material GetMoteMaterial()
         {
             if (_moteMaterial != null) return _moteMaterial;

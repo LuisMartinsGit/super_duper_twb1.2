@@ -6,6 +6,7 @@ using Unity.Transforms;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Economy;
+using TheWaningBorder.World.Terrain;
 
 namespace TheWaningBorder.Combat
 {
@@ -52,6 +53,10 @@ namespace TheWaningBorder.Combat
         // 30 -> 39 (2026-09-03): arrow flight sped up 30 percent.
         private const float ArrowSpeed = 27.3f;
         private const float BoltSpeed = 38.5f; // Siege projectiles (ballista bolts) fly faster
+
+        // A shooter that stands this far above the ground is on something, and its
+        // shot leaves this far above its feet; a machine's from this far ahead of it.
+        private const float RaisedAbove = 1f, RaisedMuzzle = 1.4f, EngineMuzzleAhead = 1.5f;
 
         /// <summary>The per-unit reads, through lookups (2026-10-15 perf
         /// pass — see CombatLookups). Created once, refreshed every update.</summary>
@@ -397,6 +402,17 @@ namespace TheWaningBorder.Combat
             var velocity = direction * speed;
             var estimatedFlightTime = distance / speed;
 
+            // Whoever stands on something - a wall-walk, a bridge, the platform of a
+            // tower - shoots from up there, a machine from its muzzle (flight only).
+            float3 leaves = start;
+            bool raised = start.y - TerrainUtility.GetHeight(start.x, start.z) > RaisedAbove;
+            if (raised)
+            {
+                leaves.y += RaisedMuzzle;
+                if (shooterKind != 0)
+                    leaves += math.normalizesafe(new float3(targetPos.x - start.x, 0f, targetPos.z - start.z)) * EngineMuzzleAhead;
+            }
+
             // Create arrow entity. (An extra arrow comes without the system's
             // archetype - SpawnExtraArrow is static.)
             Entity arrow;
@@ -412,7 +428,7 @@ namespace TheWaningBorder.Combat
 
             ecb.SetComponent(arrow, new LocalTransform
             {
-                Position = start + new float3(0, spawnYOffset, 0),
+                Position = raised ? leaves : start + new float3(0, spawnYOffset, 0),
                 Rotation = quaternion.LookRotation(velocity, new float3(0, 1, 0)),
                 Scale = 1f
             });
@@ -427,14 +443,15 @@ namespace TheWaningBorder.Combat
 
             ecb.SetComponent(arrow, new Projectile
             {
-                Start = start,
+                Start = leaves,
                 End = targetPos,
                 StartTime = time,
                 FlightTime = estimatedFlightTime,
                 Damage = damage,
                 Target = targetEntity,
                 Faction = faction,
-                DmgType = dmgType
+                DmgType = dmgType,
+                KeepStartHeight = (byte)(raised ? 1 : 0)
             });
 
             if (isAOE)

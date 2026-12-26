@@ -27,6 +27,7 @@ using UnityEngine.UI;
 using TheWaningBorder.Core;
 using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.UI.World
@@ -59,7 +60,7 @@ namespace TheWaningBorder.UI.World
         private sealed class Widget
         {
             public RectTransform Root;
-            public Image Back;
+            public Image Edge, Back;
             public TMP_Text Label;
             public int ShownCount = -1;
             public int ShownMax = -1;
@@ -90,6 +91,7 @@ namespace TheWaningBorder.UI.World
             canvas.sortingOrder = CanvasSortingOrder;
             go.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             _canvasRoot = (RectTransform)go.transform;
+            UISkins.Changed += PaintAll;
         }
 
         private void LateUpdate()
@@ -166,7 +168,8 @@ namespace TheWaningBorder.UI.World
             int used = 0;
             if (cam != null)
             {
-                float sw = Screen.width, sh = Screen.height, m = BadgeWidth;
+                float scale = HudCanvas.WorldScale;
+                float sw = Screen.width, sh = Screen.height, m = BadgeWidth * scale;
                 for (int i = 0; i < _entries.Count; i++)
                 {
                     var e = _entries[i];
@@ -176,7 +179,8 @@ namespace TheWaningBorder.UI.World
                     var w = used < _pool.Count ? _pool[used] : Build();
                     used++;
                     if (!w.Root.gameObject.activeSelf) w.Root.gameObject.SetActive(true);
-                    w.Root.anchoredPosition = new Vector2(sp.x, sp.y + PixelRaise);
+                    w.Root.anchoredPosition = new Vector2(sp.x, sp.y + PixelRaise * scale);
+                    w.Root.localScale = Vector3.one * scale;
                     if (w.ShownCount != e.Count || w.ShownMax != e.Max || w.ShownField != e.Field)
                     {
                         w.ShownCount = e.Count;
@@ -204,39 +208,42 @@ namespace TheWaningBorder.UI.World
             rt.pivot = new Vector2(0.5f, 0f);
             rt.sizeDelta = new Vector2(BadgeWidth, BadgeHeight);
 
-            var edge = Img(rt, "Edge", WorldOverlayPalette.AccentSoft);
-            Stretch(edge.rectTransform, Vector2.zero, Vector2.zero);
-            var back = Img(rt, "Back", WorldOverlayPalette.PanelDeep);
-            Stretch(back.rectTransform, Vector2.one, -Vector2.one);
+            var w = new Widget { Root = rt, Edge = Plate(rt, "Edge", 1f), Back = Plate(rt, "Back", 0f) };
+            Paint(w);
 
             var label = GameUIKit.Text(rt, "Count", "", 13f, WorldOverlayPalette.Inlay,
                 TextAlignmentOptions.Center, wrap: false);
-            Stretch(label.rectTransform, Vector2.zero, Vector2.zero);
+            GameUIKit.Stretch(label.rectTransform);
             label.fontStyle = FontStyles.Bold;
             label.raycastTarget = false;
 
-            var w = new Widget { Root = rt, Back = back, Label = label };
+            w.Label = label;
             _pool.Add(w);
             return w;
         }
 
-        private static Image Img(RectTransform parent, string name, Color color)
+        /// <summary>A plate with round ends over the whole badge.</summary>
+        private static Image Plate(RectTransform parent, string name, float over)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            var img = go.GetComponent<Image>();
-            img.color = color;
-            img.raycastTarget = false;
+            var img = Kit.Piece(parent, name, "fill");
+            img.type = Image.Type.Sliced;
+            GameUIKit.Stretch(img.rectTransform);
+            img.rectTransform.offsetMin = Vector2.one * -over;
+            img.rectTransform.offsetMax = Vector2.one * over;
             return img;
         }
 
-        private static void Stretch(RectTransform rt, Vector2 offsetMin, Vector2 offsetMax)
+        private static void Paint(Widget w)
         {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = offsetMin;
-            rt.offsetMax = offsetMax;
+            w.Edge.color = Kit.Seen(WorldOverlayPalette.AccentSoft);
+            w.Back.color = Kit.Seen(WorldOverlayPalette.PanelDeep);
         }
+
+        private void PaintAll()
+        {
+            foreach (var w in _pool) Paint(w);
+        }
+
+        private void OnDestroy() => UISkins.Changed -= PaintAll;
     }
 }

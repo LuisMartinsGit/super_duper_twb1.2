@@ -386,6 +386,18 @@ namespace TheWaningBorder.Rendering
 
         /// <summary>The same code-built URP particle material the trained-unit
         /// sparkle uses (UnitTrainedSparkle), alpha-blended or additive.</summary>
+/// <summary>One blended and one additive particle material as the skills make them, for the loading screen to
+        /// draw once (EffectWarmUp). They are the caller's to destroy.</summary>
+        internal static void WarmUp(List<Material> into, List<Material> owned)
+        {
+            foreach (bool additive in new[] { false, true })
+            {
+                var m = ParticleMaterial(Texture2D.whiteTexture, additive);
+                into.Add(m);
+                owned.Add(m);
+            }
+        }
+
         private static Material ParticleMaterial(Texture2D tex, bool additive)
         {
             var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit")

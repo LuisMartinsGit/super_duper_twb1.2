@@ -3,10 +3,10 @@ usage: pack.py stand|fall|build <state>...   states: site1 age01 al1..3 fe1..3 r
 import sys, json, gzip, base64, zlib, struct, ctypes, math, os, time
 import numpy as np, cv2
 W = ctypes.CDLL("<work>/unity/wear.so"); SC = 16.0; F16 = SC/32767
-AGE0 = ("house", "barracks", "lookout", "temple", "vault", "palsection", "palhub", "palgate")
+AGE0 = ("house", "gatherer", "ironpit", "veilpit", "barracks", "lookout", "temple", "vault", "palsection", "palhub", "palgate"); HOMES = ("houseal1", "houseal2", "houseal3"); TEMPLE_VAULT = ("templeal", "vaultal1", "vaultal2", "vaultal3")
 V12, SET, STAND, OUT = "<work>/out/view12/", "<work>/out/viewset/", "<work>/files/stand/", "<work>/files/bin/"
 def source(kind, s):
-    if s in AGE0: return SET + {"stand": f"set_{s}.json", "fall": f"story_ag{s}1.json", "build": f"build_ag{s}1.json"}[kind]
+    if s in AGE0 + HOMES + TEMPLE_VAULT or s.startswith(("wall", "battletower")): n = "altemple1" if s == "templeal" else "alvault" + s[-1] if s in TEMPLE_VAULT else "ag" + (s if s in HOMES else s + "1"); return SET + {"stand": f"set_{s}.json", "fall": f"story_{n}.json", "build": f"build_{n}.json"}[kind]
     return STAND + f"stand_{s}.json" if kind == "stand" else V12 + {"fall": "story_", "build": "build_"}[kind] + s + ".json"
 def columns(p):
     """The page's own columns, back as arrays."""
@@ -43,14 +43,15 @@ def table(rows, mats, topz=None):
     c = rows; n = len(c["fam"]); T = np.zeros((n, 9, 4), np.float32); fam = np.array(SH["fam"], float)[c["fam"][:, 0]]; m = np.array(mats, float)[c["mat"][:, 0]]; flg = c["flg"][:, 0]; own, glow, yard, pic = flg & 1 > 0, flg & 4 > 0, flg & 2 > 0, flg & 8 > 0; num, sm, ca = c["num"][:, 0]/65535, c["small"][:, 0]/255, c["calm"][:, 0]/255; tone = c["tone"][:, 0]/20000; col = c["col"]/20000.; ow = own & ~glow; col[ow] *= (fam[ow, 15]*tone[ow])[:, None]
     T[:, 0] = np.c_[col, fam[:, 0]]; T[:, 1] = np.c_[fam[:, 3]*sm, fam[:, 4]*ca, fam[:, 5]*ca, fam[:, 6]*ca]; T[:, 2] = np.c_[np.where(own, np.minimum(.30, fam[:, 7]*1.4), fam[:, 7]), fam[:, 8], fam[:, 9], fam[:, 1]]; T[:, 3] = np.c_[num, fam[:, 12], c["z0"][:, 0]/1000, c["h"][:, 0]/1000]
     T[:, 4] = np.c_[fam[:, 10], np.where(glow, 2, np.where(yard, 1, 0)), fam[:, 2], fam[:, 11]]; T[:, 5] = np.c_[c["ax"]/127., fam[:, 13]]; T[:, 6] = m[:, 0:4]; T[:, 7] = m[:, 4:8]
-    code = m[:, 8] + 2*m[:, 9] + 4*m[:, 10] + 8*m[:, 11] + 16*own + 32*c["cls"][:, 0] + 128*ow*(fam[:, 16] > 0); T[:, 8] = np.c_[np.where(pic, fam[:, 14], 0), np.where(ow, tone, 1), c["was"][:, 0]/10000, code]; return T
+    cls = c["cls"][:, 0]; code = m[:, 8] + 2*m[:, 9] + 4*m[:, 10] + 8*m[:, 11] + 16*own + 32*(cls & 3) + 128*ow*(fam[:, 16] > 0) + 256*(cls >> 2); T[:, 8] = np.c_[np.where(pic, fam[:, 14], 0), np.where(ow, tone, 1), c["was"][:, 0]/10000, code]; return T
 def movers(l):
     """Turning, pressing, rocking and floating things, four rows of four each."""
-    M = np.zeros((len(l), 4, 4), np.float32); K = dict(spin=0, press=1, rock=2, bob=3)
+    M = np.zeros((len(l), 4, 4), np.float32); K = dict(spin=0, press=1, rock=2, bob=3, door=4)
     for i, e in enumerate(l):
-        a = np.array(e["axis"], float); a /= np.linalg.norm(a); M[i, 0] = [*e["pivot"], K[e["kind"]]]; M[i, 1] = [*a, e["turn"] if e["kind"] == "spin" else e["beat"]]
+        a = np.array(e["axis"], float); a /= np.linalg.norm(a); M[i, 0] = [*e["pivot"], K[e["kind"]]]; M[i, 1] = [*a, e["turn"] if e["kind"] == "spin" else e.get("beat", 1)]
         if e["kind"] == "press": M[i, 2] = [e["y"], e["z"], e["g"]*e["e"], e["r"]]; M[i, 3] = [e["k"], 0, 1, 0]
         elif e["kind"] == "rock": M[i, 2] = [e["tilt"], 0, 0, 0]
+        elif e["kind"] == "door": M[i, 2] = [math.radians(e["tilt"]), 0, 0, 0]; M[i, 3] = [0, 0, 1, 0]                 # how far it swings when the game opens it
         if e.get("bob"): M[i, 3, 1:3] = [e["bob"], e["beat"]]
     return M
 def sky(W_=1100, H_=1100):

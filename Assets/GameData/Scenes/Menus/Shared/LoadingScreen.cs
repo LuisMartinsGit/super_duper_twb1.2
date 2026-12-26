@@ -5,15 +5,19 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Localization;
+using TheWaningBorder.Core.Maps;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Menus
 {
     /// <summary>
     /// Full-screen loading overlay shown during scene transitions.
-    /// Persists across scene loads via DontDestroyOnLoad. Uses the same
-    /// "southood" background image as the main menu, with a full-width
-    /// jade progress bar pinned to the bottom and a cycling tip band
-    /// directly above it.
+    /// Persists across scene loads via DontDestroyOnLoad. The menus' picture
+    /// (MenuStage), and at its foot the name of the map, a hint that changes
+    /// every few seconds, and how far the loading has come.
+    ///
+    /// It keeps the look it was built in: the match puts its own on while it
+    /// is still being loaded, and that must not show here.
     ///
     /// WHY THIS IS uGUI AND NOT IMGUI (2026-08-21)
     /// It used to draw in OnGUI, with a DefaultExecutionOrder and a
@@ -41,28 +45,9 @@ namespace TheWaningBorder.UI.Menus
         /// lives in the low hundreds and the runtime prompts at 5000.</summary>
         private const int SortOrder = 32000;
 
-        // Visual config — jade palette matches the in-game pause menu
-        // (HudFrontend Menu.jsx + .hud-menu-modal gem accents). Bar
-        // lives at the screen bottom; the dim overlay over the
-        // southood background uses the same gem-tinted wash that the
-        // main menu does.
-        // Original names kept (GoldFill / GoldEdge) to avoid touching
-        // call sites; renaming would be a wider edit with no win.
-        private static readonly Color GoldFill    = new(0.247f, 0.749f, 0.604f, 1f); // #3fbf9a — bright jade
-        private static readonly Color GoldEdge    = new(0.6f,   0.95f,  0.80f,  1f); // brighter jade glint
-        private static readonly Color BarTrack    = new(0.04f,  0.10f,  0.08f,  0.85f); // dark jade groove
-        private static readonly Color JadeWash    = new(0.114f, 0.416f, 0.333f, 0.32f);
-        private const float BarHeight = 14f;          // px, full-width at the bottom
-        private const float TipBandHeight = 110f;     // px, sits directly above the bar
+        private const float BarW = 1080f;
         private const float TipCycleSeconds = 6f;
         private const float TipFadeSeconds  = 0.55f;
-
-        /// <summary>Reference height for the scaler. The IMGUI original sized
-        /// everything in raw screen pixels against a 1080p-ish window, so
-        /// matching height at 1080 reproduces that look exactly — and, unlike
-        /// the original, keeps it legible on a 4K display instead of shrinking
-        /// the tip text to twelve physical pixels.</summary>
-        private static readonly Vector2 ReferenceResolution = new(1920f, 1080f);
 
         private float _alpha = 1f;
         private float _fadeSpeed = 1.5f;
@@ -72,9 +57,6 @@ namespace TheWaningBorder.UI.Menus
         #pragma warning restore 414
         private string _statusText = "Loading...";
         private float _progress;
-
-        // Background image — shared with MainMenuUI.
-        private Texture2D _bgTexture;
 
         // Tip rotation state. Tips are loaded once from
         // Resources/UI/LoadingTips.json at startup. _tipIndex advances every
@@ -87,11 +69,8 @@ namespace TheWaningBorder.UI.Menus
 
         // Built widgets.
         private CanvasGroup _group;
-        private RawImage _background;
-        private TMP_Text _tipLabel;
-        private TMP_Text _statusLabel;
-        private RectTransform _barFill;
-        private RectTransform _barEdge;
+        private TMP_Text _name, _tipLabel, _statusLabel;
+        private SkinBar _bar;
         private string _shownTip;
         private string _shownStatus;
 
@@ -105,6 +84,7 @@ namespace TheWaningBorder.UI.Menus
             var go = new GameObject("LoadingScreen");
             _instance = go.AddComponent<LoadingScreen>();
             DontDestroyOnLoad(go);
+            _instance._name.text = NameOf(sceneName);
 
             // Publish downward: lockstep's world-ready gate reads this rather
             // than reaching up into the UI for IsVisible. See
@@ -162,8 +142,6 @@ namespace TheWaningBorder.UI.Menus
 
         void Awake()
         {
-            // Same background texture as MainMenuUI for visual continuity.
-            _bgTexture = Resources.Load<Texture2D>("UI/southood");
             LoadTips();
             if (_tips.Count > 0)
                 _tipIndex = Random.Range(0, _tips.Count);
@@ -175,14 +153,11 @@ namespace TheWaningBorder.UI.Menus
 
         private void Build()
         {
+            UISkins.Use(UISkins.MenuCulture);
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = SortOrder;
-
-            var scaler = gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = ReferenceResolution;
-            scaler.matchWidthOrHeight = 1f;   // match HEIGHT, like the menu canvas
+            MenuStage.Scale(gameObject.AddComponent<CanvasScaler>());
 
             // A raycaster IS needed, even though nothing here is clickable:
             // CanvasGroup.blocksRaycasts only blocks what a raycaster on this
@@ -195,113 +170,38 @@ namespace TheWaningBorder.UI.Menus
             _group.blocksRaycasts = true;   // eat clicks aimed at the menu behind
 
             var root = (RectTransform)transform;
+            var ground = Kit.Flat(root, "Ground", new Color(0.012f, 0.018f, 0.03f), ray: true).rectTransform;
+            ground.anchorMin = Vector2.zero; ground.anchorMax = Vector2.one;
+            ground.offsetMin = ground.offsetMax = Vector2.zero;
+            MenuStage.Picture(root);
+            MenuStage.Shade(root, false, 620f, 0.96f);
 
-            // ── Background ──────────────────────────────────────────────
-            // Same southood image MainMenuUI uses, cropped to cover (the
-            // IMGUI original used ScaleMode.ScaleAndCrop). Falls back to a
-            // flat navy fill if the texture failed to load.
-            var bg = Stretch("Background", root);
-            if (_bgTexture != null)
-            {
-                _background = bg.gameObject.AddComponent<RawImage>();
-                _background.texture = _bgTexture;
-            }
-            else
-            {
-                var flat = bg.gameObject.AddComponent<Image>();
-                flat.color = new Color(0.02f, 0.02f, 0.06f, 1f);
-            }
-
-            // Jade-tinted dim overlay — matches the main menu's same
-            // gem-tinted wash so the southood reads as the same scene
-            // across menu → lobby → loading → in-game pause.
-            Stretch("JadeWash", root).gameObject.AddComponent<Image>().color = JadeWash;
-            // Slight black wash for legibility.
-            Stretch("Darken", root).gameObject.AddComponent<Image>().color =
-                new Color(0f, 0.04f, 0.02f, 0.22f);
-
-            // ── Tip band (above bar) ────────────────────────────────────
-            var tip = Child("Tip", root);
-            tip.anchorMin = new Vector2(0f, 0f);
-            tip.anchorMax = new Vector2(1f, 0f);
-            tip.pivot = new Vector2(0.5f, 0f);
-            tip.offsetMin = new Vector2(60f, BarHeight);
-            tip.offsetMax = new Vector2(-60f, BarHeight + TipBandHeight);
-            _tipLabel = Label(tip, 18f, FontStyles.Italic,
-                              new Color(0.55f, 0.90f, 0.78f, 1f));
-
-            // Status text underneath the tip — small, muted. Sits just
-            // above the bar so the bar's % isn't visually crowded.
-            var status = Child("Status", root);
-            status.anchorMin = new Vector2(0f, 0f);
-            status.anchorMax = new Vector2(1f, 0f);
-            status.pivot = new Vector2(0.5f, 0f);
-            status.offsetMin = new Vector2(0f, BarHeight + 4f);
-            status.offsetMax = new Vector2(0f, BarHeight + 22f);
-            _statusLabel = Label(status, 12f, FontStyles.Normal,
-                                 new Color(0.78f, 0.85f, 0.82f, 0.85f));
-
-            // ── Progress bar (full-width, jade, bottom) ─────────────────
-            var track = Child("BarTrack", root);
-            track.anchorMin = Vector2.zero;
-            track.anchorMax = new Vector2(1f, 0f);
-            track.pivot = new Vector2(0.5f, 0f);
-            track.offsetMin = Vector2.zero;
-            track.offsetMax = new Vector2(0f, BarHeight);
-            track.gameObject.AddComponent<Image>().color = BarTrack;
-
-            // Inner inset for the fill so the bar reads as a recessed
-            // channel rather than a flat strip painted over the screen.
-            const float pad = 2f;
-
-            _barFill = Child("BarFill", root);
-            _barFill.anchorMin = Vector2.zero;
-            _barFill.anchorMax = new Vector2(0f, 0f);
-            _barFill.pivot = new Vector2(0f, 0f);
-            _barFill.anchoredPosition = new Vector2(pad, pad);
-            _barFill.sizeDelta = new Vector2(0f, BarHeight - pad * 2f);
-            _barFill.gameObject.AddComponent<Image>().color = GoldFill;
-
-            // Bright edge line at the top of the fill — fakes specular.
-            _barEdge = Child("BarEdge", root);
-            _barEdge.anchorMin = Vector2.zero;
-            _barEdge.anchorMax = new Vector2(0f, 0f);
-            _barEdge.pivot = new Vector2(0f, 0f);
-            _barEdge.anchoredPosition = new Vector2(pad, BarHeight - pad - 1.5f);
-            _barEdge.sizeDelta = new Vector2(0f, 1.5f);
-            _barEdge.gameObject.AddComponent<Image>().color = GoldEdge;
+            var foot = Kit.Rect(root, "Foot");
+            foot.anchorMin = foot.anchorMax = foot.pivot = new Vector2(0.5f, 0f);
+            foot.sizeDelta = new Vector2(Kit.ScreenW, 420f) * Kit.U;
+            float mid = Kit.ScreenW * 0.5f;
+            _name = Kit.Text(foot, "Name", mid, 292f, "", 50f, Ink.Accent, Face.Title, Side.Centre, 1300f).Shrink(0.5f);
+            Kit.Rule(foot, mid - 250f, mid - 16f, 244f);
+            Kit.Rule(foot, mid + 16f, mid + 250f, 244f);
+            Kit.Middle(foot, "Gem", "gem", mid, 244f);
+            _tipLabel = Kit.Text(foot, "Tip", mid, 178f, "", 20f, Ink.Text, Face.Text, Side.Centre, BarW);
+            _tipLabel.textWrappingMode = TextWrappingModes.Normal;
+            _tipLabel.overflowMode = TextOverflowModes.Overflow;
+            _tipLabel.rectTransform.sizeDelta = new Vector2(BarW, 84f) * Kit.U;
+            _bar = Kit.Bar(foot, "Progress", mid - BarW * 0.5f, 88f, BarW, 9f, SkinText.Of(Ink.Accent), SkinText.Of(Ink.Accent));
+            _statusLabel = Kit.Text(foot, "Status", mid, 58f, "", 15f, Ink.Dim, Face.Text, Side.Centre, BarW);
+            Kit.Keep(root);
         }
 
-        private static RectTransform Child(string name, RectTransform parent)
+        /// <summary>What the map is called; nothing for a scene that is not one.</summary>
+        private static string NameOf(string sceneName)
         {
-            var go = new GameObject(name, typeof(RectTransform));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            return rt;
-        }
-
-        private static RectTransform Stretch(string name, RectTransform parent)
-        {
-            var rt = Child(name, parent);
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-            return rt;
-        }
-
-        private static TMP_Text Label(RectTransform parent, float size,
-                                      FontStyles style, Color color)
-        {
-            var rt = Stretch("Text", parent);
-            var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            t.fontSize = size;
-            t.fontStyle = style;
-            t.color = color;
-            t.alignment = TextAlignmentOptions.Center;
-            t.textWrappingMode = TextWrappingModes.Normal;
-            t.raycastTarget = false;
-            return t;
+            var info = MapInfoIndex.For(sceneName);
+            if (info != null && !string.IsNullOrEmpty(info.DisplayName)) return info.DisplayName;
+            var maps = MapRegistry.Maps;
+            for (int i = 0; i < maps.Count; i++)
+                if (maps[i].SceneName == sceneName) return maps[i].DisplayName;
+            return "";
         }
 
         // Load the tip rotation from Resources/UI/LoadingTips.json. The file
@@ -439,25 +339,6 @@ namespace TheWaningBorder.UI.Menus
         {
             if (_group != null) _group.alpha = Mathf.Clamp01(_alpha);
 
-            // Cover-fit the background, the equivalent of the old
-            // ScaleMode.ScaleAndCrop: fill the screen, crop the overflow,
-            // never letterbox and never stretch.
-            if (_background != null && _bgTexture != null && _bgTexture.height > 0)
-            {
-                float screenAspect = (float)Screen.width / Mathf.Max(1, Screen.height);
-                float texAspect = (float)_bgTexture.width / _bgTexture.height;
-                if (screenAspect > texAspect)
-                {
-                    float h = texAspect / screenAspect;
-                    _background.uvRect = new Rect(0f, (1f - h) * 0.5f, 1f, h);
-                }
-                else
-                {
-                    float w = screenAspect / texAspect;
-                    _background.uvRect = new Rect((1f - w) * 0.5f, 0f, w, 1f);
-                }
-            }
-
             if (_tipLabel != null)
             {
                 // Tips are stored in English (the JSON is the key source);
@@ -465,8 +346,7 @@ namespace TheWaningBorder.UI.Menus
                 // domain table.
                 string tip = _tips.Count > 0 ? Loc.T(_tips[_tipIndex]) : string.Empty;
                 if (tip != _shownTip) { _shownTip = tip; _tipLabel.text = tip; }
-                var c = _tipLabel.color;
-                _tipLabel.color = new Color(c.r, c.g, c.b, _tipFadeT);
+                _tipLabel.alpha = _tipFadeT;
             }
 
             if (_statusLabel != null)
@@ -476,14 +356,7 @@ namespace TheWaningBorder.UI.Menus
                 if (status != _shownStatus) { _shownStatus = status; _statusLabel.text = status; }
             }
 
-            // Bar fill width, in the scaler's reference space rather than
-            // screen pixels — the canvas does the scaling.
-            var root = (RectTransform)transform;
-            const float pad = 2f;
-            float full = Mathf.Max(0f, root.rect.width - pad * 2f);
-            float w2 = full * Mathf.Clamp01(_progress);
-            if (_barFill != null) _barFill.sizeDelta = new Vector2(w2, BarHeight - pad * 2f);
-            if (_barEdge != null) _barEdge.sizeDelta = new Vector2(w2, 1.5f);
+            if (_bar != null) _bar.Value = _progress;
         }
 
         void OnDestroy()

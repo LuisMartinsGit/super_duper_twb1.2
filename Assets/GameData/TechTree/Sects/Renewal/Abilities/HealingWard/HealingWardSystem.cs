@@ -6,9 +6,8 @@
 //    "the cooldown can be per litharch".)
 // 2. THE PULSE. Every HealingWardSystem.asset pulseSeconds each standing ward
 //    heals every wounded allied unit inside the card's Radius by healPerPulse
-//    — the Cleansing Ward's shape (CleanseWardSystem). The presentation keeps
-//    a healing aura looping on it (RenewalVfx), as the Cleansing Ward wears
-//    its blue one.
+//    — the Cleansing Ward's shape (CleanseWardSystem). The presentation shows
+//    every pulse (WardPulseVfx).
 //
 // Sim time and replicated state only (SimCadence.Periodic for the pulse).
 
@@ -80,6 +79,7 @@ namespace TheWaningBorder.Buildings
             {
                 var ward = wards[w];
                 if (em.GetComponentData<Health>(ward).Value <= 0) continue;
+                TheWaningBorder.Core.SimSignals.Ward(ward, TheWaningBorder.Core.SimWardEvent.Pulse);
 
                 Faction fac = em.GetComponentData<FactionTag>(ward).Value;
                 float3 pos = em.GetComponentData<LocalTransform>(ward).Position;

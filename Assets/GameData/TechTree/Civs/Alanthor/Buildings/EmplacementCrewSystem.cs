@@ -1,6 +1,6 @@
 // EmplacementCrewSystem.cs
 // Keeps an emplacement's ENGINE and its PLATFORM in step
-// (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet emplacements).
+// (docs/Design/Age_1_Alanthor.md § Ballista and Cannon emplacements).
 //
 // Four rules, and nothing else:
 //   1. a finished platform that has never raised an engine raises one at
@@ -75,6 +75,7 @@ namespace TheWaningBorder.Buildings
 
             // ── Engines whose platform is gone ───────────────────────────
             var orphans = new List<Entity>();
+            var falling = new List<Entity>();
             foreach (var (on, entity) in SystemAPI
                          .Query<RefRO<EmplacedOn>>()
                          .WithAll<EmplacedEngineTag>()
@@ -83,6 +84,18 @@ namespace TheWaningBorder.Buildings
                 var platform = on.ValueRO.Emplacement;
                 if (platform == Entity.Null || !em.Exists(platform))
                     orphans.Add(entity);
+                else if (em.HasComponent<BuildingCollapseState>(platform))
+                    falling.Add(entity);
+            }
+            // While its tower comes down it does not shoot.
+            for (int i = 0; i < falling.Count; i++)
+            {
+                if (!em.HasComponent<ArcherState>(falling[i])) continue;
+                var aim = em.GetComponentData<ArcherState>(falling[i]);
+                aim.CooldownTimer = math.max(aim.CooldownTimer, 1f);
+                aim.AimTimer = 0;
+                aim.IsFiring = 0;
+                em.SetComponentData(falling[i], aim);
             }
 
             for (int i = 0; i < orphans.Count; i++)
@@ -104,6 +117,9 @@ namespace TheWaningBorder.Buildings
                 if (engine == Entity.Null) continue;
 
                 em.AddComponentData(engine, new EmplacedOn { Emplacement = platform });
+                var stands = em.GetComponentData<LocalTransform>(engine);
+                stands.Rotation = EmplacementEquipment.FacingOf(em, platform);
+                em.SetComponentData(engine, stands);
                 c.Engine = engine;
                 c.Raised = 1;
                 c.Restore = 0f;

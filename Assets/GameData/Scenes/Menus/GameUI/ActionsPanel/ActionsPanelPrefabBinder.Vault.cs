@@ -1,10 +1,10 @@
 // ActionsPanelPrefabBinder.Vault.cs
-// THE VAULT OF ALMIÉRRA'S TWO SQUARE PANELS (decision 60, 2026-11-15; rules in
+// THE VAULT OF ALMIÉRRA'S TWO PANELS (decision 60, 2026-11-15; rules in
 // docs/Design/Age_0.md § Vault of Almiérra). Developer: "it should be made
 // from two square panels: the buttons, in a 4x4 grid; each bar is dedicated to
-// a different resource."
+// a different resource." They are the dock's two trays.
 //
-// PANEL 1 — the actions panel, on the builder's square 4 x 4 grid:
+// TRAY A — the 4 x 4 grid of every building:
 //
 //            col 0 Iron       col 1 Veilstone   col 2 Supplies   col 3
 //   row 0    [+ deposit]      [+ deposit]       [+ deposit]      [- withdraw all]
@@ -20,10 +20,9 @@
 // resource's full bars pay a minute now. Row 2 is the Coffer chain (it opens
 // the next bar); the level-up raises what a full bar pays.
 //
-// PANEL 2 — a second square beside the first, the same frame: the four bars.
-// Each row: the resource it holds (or "iron or veilstone" while empty), the
-// bar cut into sub-bars, stored / capacity, and what it pays a minute when
-// full. A locked bar is dim and names the research that opens it.
+// TRAY B — the four bars. Each row: the resource it holds, stored / capacity,
+// what it pays a minute when full, and the bar cut into sub-bars. A locked bar
+// is dim, and its hint names the research that opens it.
 //
 // Deposits and withdrawals go through CommandRouter.IssueVaultTransfer.
 // Read-only on the simulation: VaultStorage, VaultBars and the bank.
@@ -37,6 +36,7 @@ using TheWaningBorder.Core.Commands;
 using TheWaningBorder.Core.Localization;
 using TheWaningBorder.Economy;
 using TheWaningBorder.UI.Data;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
@@ -66,32 +66,26 @@ namespace TheWaningBorder.UI.Ingame
         private const int VaultControlCells = 2 * PaletteCols;
         private const int VaultWithdrawCol = 3;
 
-        // ── Bars panel layout (panel units; the panel is the actions panel's size) ──
+        // ── The bars, in screen points ──
 
-        private const float VaultPanelGap = 12f;       // between the two squares
-        private const float VaultPanelInset = 44f;     // frame to content
-        private const float VaultTitleHeight = 42f;
-        private const float VaultLineHeight = 30f;
-        private const float VaultRowGap = 10f;
-        private const float VaultSegmentGap = 3f;
+        private const float VaultRowPitch = 51f;
+        private const float VaultSegmentGap = 1.5f;
 
         private sealed class VaultBarRow
         {
-            public RectTransform Root;
-            public RawImage Icon;
-            public TMP_Text Label, Value, Bonus;
+            public Image Icon;
+            public SkinImage IconSkin;
+            public TMP_Text Value, Bonus;
             public RectTransform Track;
             public Image[] SegBg;
             public Image[] SegFill;
             public string Tooltip;
         }
 
-        private RectTransform _vaultPanel;
-        private TMP_Text _vaultTitle, _vaultPerBar, _vaultTotals;
+        private RectTransform _vaultRoot;
         private VaultBarRow[] _vaultRows;
-        private bool _vaultWanted;
 
-        // ── Panel 1: the 4 x 4 grid ───────────────────────────────────────
+        // ── Tray A: the 4 x 4 grid ───────────────────────────────────────
 
         /// <summary>The whole Vault render: its two control rows, its research
         /// from row 2, its level-up, and the bars panel. Returns cells used.</summary>
@@ -102,7 +96,7 @@ namespace TheWaningBorder.UI.Ingame
             used += PaintRun(em, BuildResearchPlan(em), VaultControlCells);
             used += RenderUpgradeSlot(em);
             RenderProgress(em, info);
-            _vaultWanted = true;
+            _tray = TrayContent.Vault;
             return used;
         }
 
@@ -241,30 +235,33 @@ namespace TheWaningBorder.UI.Ingame
             _timer = RefreshInterval;
         }
 
-        // ── Panel 2: the four bars ────────────────────────────────────────
+        // ── Tray B: the four bars ──
+
+        private void BuildVaultBars()
+        {
+            _vaultRoot = Kit.Fill(_trayB, "GameUI_VaultBarsPanel");
+            _vaultRows = new VaultBarRow[VaultStorage.Bars];
+            for (int i = 0; i < _vaultRows.Length; i++)
+            {
+                float y = MatchDock.AY + MatchDock.AH - 31f - i * VaultRowPitch;
+                var row = _vaultRows[i] = new VaultBarRow();
+                var hit = Kit.Flat(_vaultRoot, "Bar" + (i + 1), Color.clear, ray: true);
+                Kit.Place(hit.rectTransform, MatchDock.BX + 6f, y - 24f, MatchDock.BW - 12f, 48f);
+                UITooltip.Bind(hit.gameObject, () => row.Tooltip);
+                row.Icon = Kit.Piece(_vaultRoot, "Icon" + i, "res_Iron");
+                row.Icon.preserveAspect = true;
+                row.IconSkin = row.Icon.GetComponent<SkinImage>();
+                Kit.PlaceMiddle(row.Icon.rectTransform, MatchDock.BX + 19f, y + 9f, 21f, 21f);
+                row.Value = Kit.Text(_vaultRoot, "Value" + i, MatchDock.BX + 34f, y + 9f, "", 15f, Ink.Text, Face.Bold, Side.Left, 78f).Shrink();
+                row.Bonus = Kit.Text(_vaultRoot, "Bonus" + i, MatchDock.BX + MatchDock.BW - 11f, y + 9f, "", 14f, Ink.Dim, Face.Bold, Side.Right, 52f).Shrink();
+                row.Track = Kit.Box(_vaultRoot, "Track" + i, MatchDock.BX + 11f, y - 13f, MatchDock.BW - 22f, 8f);
+                BuildSegments(row, VaultBars.SubBars);
+            }
+        }
 
         private void RenderVaultBars(in VaultStorage vault, Faction faction, int open, int level)
         {
-            EnsureVaultPanel();
-            if (_vaultPanel == null) return;
-            PlaceVaultPanel();
-
             int subs = VaultBars.SubBars;
-
-            _vaultTitle.text = "<b>" + Loc.T("Vault of Almiérra") + "</b>"
-                + "<size=75%><color=#BFB59A>   " + string.Format(Loc.T("Level {0}"), level) + "</color></size>";
-            _vaultPerBar.text = Loc.T("A full bar pays its amount a minute of what it holds: iron or veilstone, or supplies in the last bar.");
-
-            var sb = new System.Text.StringBuilder();
-            foreach (int r in new[] { 2, 3, 1 })
-            {
-                if (sb.Length > 0) sb.Append("    ");
-                int b = VaultBars.IncomePerMinute(vault, level, r);
-                sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(b > 0 ? VaultResColors[r] : GameUIKit.TextDim)).Append('>')
-                  .Append(string.Format(Loc.T("{0} +{1}/min"), VaultResName(r), b)).Append("</color>");
-            }
-            _vaultTotals.text = sb.ToString();
-
             for (int i = 0; i < _vaultRows.Length; i++)
             {
                 var row = _vaultRows[i];
@@ -275,34 +272,30 @@ namespace TheWaningBorder.UI.Ingame
                 int pays = VaultBars.IncomeOf(i, level);
                 bool locked = i >= open;
                 int fill = locked ? 0 : vault.Fill(i);
-                int filledSubs = locked ? 0 : VaultBars.FilledSubBars(vault, i, level);
                 Color col = VaultResColors[res];
                 string name = res != 0 ? VaultResName(res)
                     : i == VaultStorage.Bars - 1 ? Loc.T("Any resource") : Loc.T("Iron or veilstone");
 
-                var tex = ActionIcons.Resource(VaultBars.ResourceNames[res]);
-                row.Icon.texture = tex;
-                row.Icon.enabled = tex != null;
-                row.Icon.color = locked ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
-
-                row.Label.text = string.Format("{0}  <color=#{1}>{2}</color>", i + 1,
-                    ColorUtility.ToHtmlStringRGB(locked ? GameUIKit.TextDim : col), name);
-                row.Label.color = locked ? GameUIKit.TextDim : GameUIKit.TextMain;
+                // Empty, it shows no resource: it takes whichever comes first.
+                bool known = res != 0 && !locked;
+                if (known) row.IconSkin.Show("res_" + VaultBars.ResourceNames[res]);
+                else row.IconSkin.Show(locked ? "lock" : "chest", true);
+                row.Icon.color = locked || !known ? Kit.Seen(new Color(1f, 1f, 1f, 0.55f)) : Color.white;
 
                 if (locked)
                 {
                     string tech = VaultTechName(VaultBarTech[Mathf.Min(i, VaultBarTech.Length - 1)]);
-                    row.Value.text = string.Format(Loc.T("Locked: {0}"), tech);
-                    row.Value.color = GameUIKit.TextLocked;
+                    row.Value.text = Loc.T("Locked");
+                    row.Value.color = GameUIKit.TextDim;
                     row.Bonus.text = "";
                     row.Tooltip = string.Format(Loc.T("Bar {0} is locked. Research {1} at the Vault to open it. It holds {2} iron or veilstone and pays {3} a minute when full."),
                         i + 1, tech, cap, pays);
                 }
                 else
                 {
-                    row.Value.text = fill + " / " + cap;
-                    row.Value.color = fill >= cap ? GameUIKit.Gold : GameUIKit.TextMain;
                     bool full = fill >= cap;
+                    row.Value.text = fill + " / " + cap;
+                    row.Value.color = full ? GameUIKit.Gold : GameUIKit.TextMain;
                     row.Bonus.text = "+" + pays + "/m";
                     row.Bonus.color = full ? BadgeOn : GameUIKit.TextDim;
                     row.Tooltip = res == 0
@@ -312,9 +305,6 @@ namespace TheWaningBorder.UI.Ingame
                             i + 1, name, fill, cap, pays, full ? Loc.T(" (paying now)") : Loc.T(" (not full: nothing yet)"));
                 }
 
-                // Each segment is one sub-bar: filled ones in the resource's
-                // colour (full strength once the whole bar is full and pays),
-                // the rest empty.
                 float step = (float)cap / subs;
                 for (int k = 0; k < subs; k++)
                 {
@@ -322,13 +312,15 @@ namespace TheWaningBorder.UI.Ingame
                     var f = row.SegFill[k];
                     f.rectTransform.anchorMax = new Vector2(part, 1f);
                     f.enabled = part > 0f;
+                    // A bar that is not full pays nothing yet: it is drawn paler.
                     var c = col;
                     if (fill < cap) c.a = 0.55f;
-                    f.color = c;
-                    row.SegBg[k].color = locked ? GameUIKit.ButtonBgLocked : GameUIKit.BarBg;
+                    f.color = Kit.Seen(c);
+                    row.SegBg[k].color = Kit.Seen(new Color(1f, 1f, 1f, locked ? 0.05f : 0.12f));
                 }
             }
         }
+
 
         private static string VaultTechName(string id)
         {
@@ -337,159 +329,6 @@ namespace TheWaningBorder.UI.Ingame
                 ? Loc.T(t.name) : id;
         }
 
-        private void ShowVaultSection(bool on)
-        {
-            if (_vaultPanel != null && _vaultPanel.gameObject.activeSelf != on)
-                _vaultPanel.gameObject.SetActive(on);
-        }
-
-        /// <summary>
-        /// Builds the second square once: a sibling of the actions panel with
-        /// a copy of its frame (the prefab's "Background" art, which carries
-        /// no behaviour) and the bar rows inside.
-        /// </summary>
-        private void EnsureVaultPanel()
-        {
-            if (_vaultPanel != null) return;
-            var self = transform as RectTransform;
-            if (self == null || self.parent == null) return;
-
-            _vaultPanel = GameUIKit.Rect(self.parent, "GameUI_VaultBarsPanel");
-            var background = GameUIKit.FindDeep(transform, "Background");
-            if (background != null)
-            {
-                var copy = Instantiate(background.gameObject, _vaultPanel, false);
-                copy.name = "Background";
-            }
-            else
-                GameUIKit.Stretch(GameUIKit.Image(_vaultPanel, "Background", GameUIKit.PanelBg, raycast: true).rectTransform);
-
-            var content = GameUIKit.Rect(_vaultPanel, "Content");
-            GameUIKit.Stretch(content);
-            content.offsetMin = new Vector2(VaultPanelInset, VaultPanelInset);
-            content.offsetMax = new Vector2(-VaultPanelInset, -VaultPanelInset);
-
-            _vaultTitle = GameUIKit.Text(content, "title", "", 32f, GameUIKit.Gold,
-                TextAlignmentOptions.Left, wrap: false);
-            TopBand(_vaultTitle.rectTransform, 0f, VaultTitleHeight);
-            _vaultPerBar = GameUIKit.Text(content, "perBar", "", 21f, GameUIKit.TextMain,
-                TextAlignmentOptions.Left, wrap: false);
-            FitText(_vaultPerBar, 12f, 21f);
-            TopBand(_vaultPerBar.rectTransform, VaultTitleHeight, VaultLineHeight);
-            _vaultTotals = GameUIKit.Text(content, "totals", "", 21f, GameUIKit.TextMain,
-                TextAlignmentOptions.Left, wrap: false);
-            FitText(_vaultTotals, 12f, 21f);
-            TopBand(_vaultTotals.rectTransform, VaultTitleHeight + VaultLineHeight, VaultLineHeight);
-
-            float head = VaultTitleHeight + 2f * VaultLineHeight + VaultRowGap;
-            int bars = VaultStorage.Bars;
-            _vaultRows = new VaultBarRow[bars];
-            // The rows share what is left under the header, equally.
-            var rows = GameUIKit.Rect(content, "bars");
-            GameUIKit.Stretch(rows);
-            rows.offsetMax = new Vector2(0f, -head);
-            for (int i = 0; i < bars; i++) _vaultRows[i] = MakeVaultRow(rows, i, bars);
-
-            _vaultPanel.gameObject.SetActive(false);
-        }
-
-        /// <summary>The same size as the actions panel, immediately to its right.</summary>
-        private void PlaceVaultPanel()
-        {
-            var self = (RectTransform)transform;
-            _vaultPanel.anchorMin = self.anchorMin;
-            _vaultPanel.anchorMax = self.anchorMax;
-            _vaultPanel.pivot = self.pivot;
-            _vaultPanel.sizeDelta = self.sizeDelta;
-            _vaultPanel.localScale = self.localScale;
-            _vaultPanel.anchoredPosition = self.anchoredPosition
-                + new Vector2(self.rect.width * self.localScale.x + VaultPanelGap, 0f);
-        }
-
-        private static void FitText(TMP_Text t, float min, float max)
-        {
-            t.enableAutoSizing = true;
-            t.fontSizeMin = min;
-            t.fontSizeMax = max;
-            t.raycastTarget = false;
-        }
-
-        /// <summary>Stretch horizontally, a fixed band measured down from the top.</summary>
-        private static void TopBand(RectTransform rt, float fromTop, float h)
-        {
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -fromTop);
-            rt.sizeDelta = new Vector2(0f, h);
-        }
-
-        /// <summary>One bar row: [icon] label ......... stored / cap   +x%
-        ///                      [    the segmented track, full width      ]</summary>
-        private VaultBarRow MakeVaultRow(RectTransform rows, int index, int bars)
-        {
-            var row = new VaultBarRow();
-            var rt = GameUIKit.Rect(rows, "bar" + (index + 1));
-            float t0 = (float)index / bars, t1 = (float)(index + 1) / bars;
-            rt.anchorMin = new Vector2(0f, 1f - t1);
-            rt.anchorMax = new Vector2(1f, 1f - t0);
-            rt.offsetMax = new Vector2(0f, index == 0 ? 0f : -VaultRowGap * 0.5f);
-            rt.offsetMin = new Vector2(0f, index == bars - 1 ? 0f : VaultRowGap * 0.5f);
-
-            // A transparent hit area: the hover names the bar's state in full.
-            var hit = GameUIKit.Image(rt, "hit", new Color(0f, 0f, 0f, 0f), raycast: true);
-            GameUIKit.Stretch(hit.rectTransform);
-            UITooltip.Bind(hit.gameObject, () => row.Tooltip);
-
-            const float TopShare = 0.52f;   // the text line; the track takes the rest
-
-            var iconGo = new GameObject("icon", typeof(RectTransform), typeof(RawImage));
-            iconGo.transform.SetParent(rt, false);
-            row.Icon = iconGo.GetComponent<RawImage>();
-            row.Icon.raycastTarget = false;
-            var ir = row.Icon.rectTransform;
-            ir.anchorMin = new Vector2(0f, 1f - TopShare);
-            ir.anchorMax = new Vector2(0f, 1f);
-            ir.pivot = new Vector2(0f, 0.5f);
-            ir.sizeDelta = new Vector2(40f, 0f);
-            ir.anchoredPosition = Vector2.zero;
-
-            row.Label = GameUIKit.Text(rt, "label", "", 25f, GameUIKit.TextMain,
-                TextAlignmentOptions.Left, wrap: false);
-            FitText(row.Label, 12f, 25f);
-            var lr = row.Label.rectTransform;
-            lr.anchorMin = new Vector2(0f, 1f - TopShare);
-            lr.anchorMax = new Vector2(0.42f, 1f);
-            lr.offsetMin = new Vector2(48f, 0f);
-            lr.offsetMax = Vector2.zero;
-
-            row.Value = GameUIKit.Text(rt, "value", "", 22f, GameUIKit.TextMain,
-                TextAlignmentOptions.Right, wrap: false);
-            FitText(row.Value, 11f, 22f);
-            var vr = row.Value.rectTransform;
-            vr.anchorMin = new Vector2(0.42f, 1f - TopShare);
-            vr.anchorMax = new Vector2(0.82f, 1f);
-            vr.offsetMin = vr.offsetMax = Vector2.zero;
-
-            row.Bonus = GameUIKit.Text(rt, "bonus", "", 22f, GameUIKit.TextMain,
-                TextAlignmentOptions.Right, wrap: false);
-            FitText(row.Bonus, 11f, 22f);
-            var br = row.Bonus.rectTransform;
-            br.anchorMin = new Vector2(0.82f, 1f - TopShare);
-            br.anchorMax = new Vector2(1f, 1f);
-            br.offsetMin = br.offsetMax = Vector2.zero;
-
-            row.Track = GameUIKit.Rect(rt, "track");
-            row.Track.anchorMin = new Vector2(0f, 0.06f);
-            row.Track.anchorMax = new Vector2(1f, 1f - TopShare - 0.06f);
-            row.Track.offsetMin = row.Track.offsetMax = Vector2.zero;
-
-            row.Root = rt;
-            BuildSegments(row, VaultBars.SubBars);
-            return row;
-        }
-
-        /// <summary>(Re)cuts a row's track into <paramref name="subs"/> segments.</summary>
         private static void BuildSegments(VaultBarRow row, int subs)
         {
             if (row.SegBg != null)
@@ -500,19 +339,18 @@ namespace TheWaningBorder.UI.Ingame
             row.SegFill = new Image[subs];
             for (int k = 0; k < subs; k++)
             {
-                var bg = GameUIKit.Image(row.Track, "seg" + k, GameUIKit.BarBg);
+                var bg = Kit.Flat(row.Track, "seg" + k, Color.clear);
                 var r = bg.rectTransform;
                 r.anchorMin = new Vector2((float)k / subs, 0f);
                 r.anchorMax = new Vector2((float)(k + 1) / subs, 1f);
-                r.offsetMin = new Vector2(k == 0 ? 0f : VaultSegmentGap * 0.5f, 0f);
-                r.offsetMax = new Vector2(k == subs - 1 ? 0f : -VaultSegmentGap * 0.5f, 0f);
+                r.offsetMin = new Vector2(k == 0 ? 0f : VaultSegmentGap * 0.5f, 0f) * Kit.U;
+                r.offsetMax = new Vector2(k == subs - 1 ? 0f : -VaultSegmentGap * 0.5f, 0f) * Kit.U;
 
-                var fill = GameUIKit.Image(r, "fill", GameUIKit.BarGold);
+                var fill = Kit.Flat(r, "fill", Color.white);
                 var fr = fill.rectTransform;
                 fr.anchorMin = Vector2.zero;
                 fr.anchorMax = new Vector2(0f, 1f);
                 fr.offsetMin = fr.offsetMax = Vector2.zero;
-
                 row.SegBg[k] = bg;
                 row.SegFill[k] = fill;
             }

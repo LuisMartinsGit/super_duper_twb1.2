@@ -1429,7 +1429,8 @@ namespace TheWaningBorder.AI
                         float dx = instPos[k].x - slots[i].Position.x;
                         float dz = instPos[k].z - slots[i].Position.z;
                         float d2 = dx * dx + dz * dz;
-                        if (d2 < bestD2) { bestD2 = d2; best = k; }
+                        if (d2 >= bestD2 || AlanthorWall.BesideHub(em, instEnts[k])) continue;
+                        bestD2 = d2; best = k;
                     }
                     if (best < 0) continue;
                     Entity inst = instEnts[best];
@@ -1456,7 +1457,7 @@ namespace TheWaningBorder.AI
                     // (docs/Multiplayer_LAN_Readiness.md). Routed with
                     // CommandSource.AI so the host replicates the
                     // conversion instead of stamping it locally.
-                    CommandRouter.IssueWallUpgradeCharged(em, inst, 1, 10f,
+                    CommandRouter.IssueWallUpgradeCharged(em, inst, 1, TechCatalog.Building(AlanthorWall.TowerId).buildTime,
                         TheWaningBorder.Core.Commands.CommandSource.AI);
                     RecordWallSpend(faction, towerCost);
                     AILogger.Log(faction, "BUILDING",
@@ -1521,7 +1522,8 @@ namespace TheWaningBorder.AI
                         float dx = instPos[k].x - mid.x;
                         float dz = instPos[k].z - mid.z;
                         float d2 = dx * dx + dz * dz;
-                        if (d2 < bestD2) { bestD2 = d2; best = k; }
+                        if (d2 >= bestD2 || AlanthorWall.BesideHub(em, instEnts[k])) continue;
+                        bestD2 = d2; best = k;
                     }
                     if (best < 0) continue;
                     Entity inst = instEnts[best];
@@ -1541,7 +1543,7 @@ namespace TheWaningBorder.AI
                     string id = trebuchet ? "Alanthor_TrebuchetEmplacement" : "Alanthor_BallistaEmplacement";
                     if (!BuildCosts.TryGet(id, out var cost)) continue;
                     if (!WallSpendAllowed(em, faction, cost)) return false;
-                    CommandRouter.IssueWallUpgradeCharged(em, inst, trebuchet ? 5 : 4, 10f,
+                    CommandRouter.IssueWallUpgradeCharged(em, inst, trebuchet ? 5 : 4, TechCatalog.Building(id).buildTime,
                         TheWaningBorder.Core.Commands.CommandSource.AI);
                     RecordWallSpend(faction, cost);
                     AILogger.Log(faction, "BUILDING",

@@ -21,10 +21,6 @@ namespace TheWaningBorder.UI.Ingame
                      fileName = "ActionsPanelPrefabBinder")]
     public sealed class ActionsPanelPrefabBinderConfig : ScriptableObject, IComponentConfig
     {
-        /// <summary>Canvas pixels between the build palette's frame and the
-        /// religion panel's frame.</summary>
-        public float religionPanelGap;
-
         /// <summary>Width of a sect column's border line, canvas pixels.</summary>
         public float sectColumnEdgeWidth;
 

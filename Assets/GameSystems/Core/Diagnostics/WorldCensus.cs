@@ -41,6 +41,23 @@ namespace TheWaningBorder.Core.Diagnostics
         private const int ArchetypeWarnThreshold = 4000;
         private static bool _warnedArchetypes;
 
+        private static long _prevUsedMb;
+
+        /// <summary>What the game holds, in MB: the engine's own objects in use (meshes, textures, materials, native
+        /// containers) and how that moved since the last census, what it has reserved from Windows, and the managed heap.
+        /// These three counters also work in a release player. A match that ends for want of memory (2026-12-26: the
+        /// only crash on record was Windows out of memory) shows here as "used" climbing census after census.</summary>
+        private static string Memory()
+        {
+            const long Mb = 1024L * 1024L;
+            long used = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / Mb;
+            long reserved = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / Mb;
+            long managed = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / Mb;
+            long moved = _prevUsedMb == 0 ? 0 : used - _prevUsedMb;
+            _prevUsedMb = used;
+            return $"memMB used={used}({(moved >= 0 ? "+" : "")}{moved}) reserved={reserved} managed={managed}";
+        }
+
         /// <summary>Take a census if the interval has elapsed. Call once a
         /// frame; it returns immediately on every frame but one in ~900.</summary>
         public static void Tick()
@@ -85,7 +102,8 @@ namespace TheWaningBorder.Core.Diagnostics
                 + $"empty={emptyArchetypes} "
                 + $"chunks={chunks}(+{chunks - _prevChunks}) "
                 + $"fill={fill:F0}% views={views} "
-                + $"sysprobes={EcsSystemProfiler.ProbeCount}",
+                + $"sysprobes={EcsSystemProfiler.ProbeCount} "
+                + Memory(),
                 0.0);
 
             // Name the combinations that appeared since the last census.

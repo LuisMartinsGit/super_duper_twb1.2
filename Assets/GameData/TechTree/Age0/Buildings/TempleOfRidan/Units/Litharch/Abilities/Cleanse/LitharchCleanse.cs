@@ -73,13 +73,12 @@ namespace TheWaningBorder.Abilities
                 aim = new float3(here.x + d.x / dist * card.Range, aim.y, here.z + d.y / dist * card.Range);
             aim.y = TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(aim.x, aim.z);
 
-            float radius = math.max(0f, card.Radius);
-            int cleared = TheWaningBorder.Border.CurseGroundSystem.ClearDisk(aim, radius,
-                math.max(0f, card.EffectValue(AbilityEffectKind.CleanseFalloff, 0f)));
+            float radius = math.max(0f, card.Radius), falloff = math.max(0f, card.EffectValue(AbilityEffectKind.CleanseFalloff, 0f));
+            int cleared = TheWaningBorder.Border.CurseGroundSystem.ClearDisk(aim, radius, falloff);
             if (em.HasComponent<FactionTag>(caster))
                 TheWaningBorder.Economy.FactionReligionPointsHelper.NoteCleansed(
                     em, em.GetComponentData<FactionTag>(caster).Value, cleared);
-            TheWaningBorder.Rendering.CleansePulseSignals.Post(aim, radius);
+            TheWaningBorder.Rendering.CleansePulseSignals.Post(aim, radius, falloff);
         }
     }
 }

@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: TrebuchetEmplacement
   m_EditorClassIdentifier: 
   id: Alanthor_TrebuchetEmplacement
-  displayName: Trebuchet Emplacement
-  role: "Wall-mounted trebuchet - needs a Shielded wall"
-  description: "Converted from a wall section. Its Emplaced Trebuchet hurls stones very far onto an area, but cannot hit what is close."
+  displayName: Cannon Emplacement
+  role: Wall-mounted cannon - needs a Shielded wall
+  description: Converted from a wall section. Its Emplaced Cannon hits an area very
+    far away, but cannot hit what is close.
   hp: 1400
   armorType: structure_human
   defense:
@@ -26,15 +27,29 @@ MonoBehaviour:
   radius: 3
   lineOfSight: 26
   footprintCells: {x: 3, y: 3}
-  buildTime: 55
+  buildTime: 30
   populationProvided: 0
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 3
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -56,9 +71,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 6645290618574878570, guid: 8afb84ebccb9ad3418a694059d5fb244, type: 3}
+  prefab: {fileID: 707306800632496920, guid: 80d03e54ac7e94344820b0184595cf74, type: 3}
   culturePrefabs: []
   presentationId: 571
   prefabPath: 

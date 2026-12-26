@@ -27,7 +27,9 @@ MonoBehaviour:
   maxTargets: 0
   populationProvided: 0
   slotIncomePerMinute: 0
-  tradeRateMultiplier: 0
+  vaultBarCapacity: 
+  vaultBarIncomePerMinute: 
+  suppliesPerWorkerPerMinute: 0
   attack:
     enabled: 0
     damage: 12
@@ -36,6 +38,7 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   lineOfSight: 0
   grantsTechs: []
-  prefab: {fileID: 572455646790562508, guid: cfc2b54ad4880604eb9f1d460c1f0f11, type: 3}
+  prefab: {fileID: 7267708938624594048, guid: 2adfb021370a8ae4f944a79061d23c6a, type: 3}

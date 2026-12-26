@@ -28,7 +28,7 @@ public struct WallDeckArmor : IComponentData
 namespace TheWaningBorder.Buildings
 {
     [UpdateInGroup(typeof(SimulationSystemGroup))]
-    [UpdateAfter(typeof(LayeredMoveSystem))]
+    [UpdateAfter(typeof(TheWaningBorder.Navigation.WallLiftSystem))]
     public partial class WallDeckArmorSystem : SystemBase
     {
         /// <summary>How far from a wall piece's centre a deck unit counts as

@@ -162,8 +162,8 @@ Ability cards (`CastTime > 0`):
 
 A channel's progress (`AbilityCastState.Progress`, 0 to 1, read with
 `AbilityQuery.TryGetCast`) drives the **cast bar**: the channelling ability's
-button in the spells bar fills from left to right, and its label reads
-"casting N s".
+button in the dock's skills tray fills with light until it is done, and its hint says
+that it is casting.
 
 Sect powers keep a fixed **wind-up**, shown as a telegraph ring, in three
 tiers (§8.6):
@@ -297,7 +297,7 @@ same rule, judged the same way (`AbilityTargetRules.CastInSight`, asked by
   aim point; and casts by the curse, which has no fog.
 - A channelled card is judged when it starts; the completion re-check is the
   legality test only, exactly as a power's landing.
-- The spell panel's ring and entity pick turn red and say "You cannot see
+- The aiming ring and entity pick turn red and say "You cannot see
   there"; the AI (tactics micro, Harkon, the Litharch's Cleanse) picks only
   seen targets and points.
 

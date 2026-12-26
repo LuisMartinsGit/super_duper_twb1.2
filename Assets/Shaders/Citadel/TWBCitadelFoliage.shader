@@ -169,6 +169,9 @@ Shader "TWB/Citadel/Foliage"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                // At the edge of a far, tiny card MSAA reads the paint beyond the card itself, outside 0..1: the root of the
+                // shade below was then NaN, and bloom made a glaring ball of that one pixel.
+                i.paint = saturate(i.paint);
                 half4 leaf = Leaf(i);
                 half rnd = i.tree.x, light = i.paint.r;
                 bool bark = i.paint.a < 0.5h;

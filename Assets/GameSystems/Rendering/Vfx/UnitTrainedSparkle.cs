@@ -79,6 +79,9 @@ namespace TheWaningBorder.Rendering
         private static Material _sparkMaterial;
         private static Texture2D _sparkTexture;
 
+/// <summary>The sparkle's material, made now: the loading screen draws it once (EffectWarmUp).</summary>
+        internal static void WarmUp(System.Collections.Generic.List<Material> into) => into.Add(GetSparkMaterial());
+
         private static Material GetSparkMaterial()
         {
             if (_sparkMaterial != null) return _sparkMaterial;

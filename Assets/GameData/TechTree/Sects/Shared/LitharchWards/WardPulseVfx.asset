@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75fac84fe9a1260cf8b25cb51123417c, type: 3}
+  m_Name: WardPulseVfx
+  m_EditorClassIdentifier: 
+  wave: {fileID: 2100000, guid: 2a701a19b89d141a8f258d5291954315, type: 2}
+  water: {fileID: 2100000, guid: 8e867ff4c14f40a8b3fac26a71373e3e, type: 2}
+  wall: {fileID: 2100000, guid: 9d1c43974e385704a22dabfdefdfc2d7, type: 2}
+  shards: {fileID: 2100000, guid: d00d36a69aed1114c5524be140a32dfe, type: 2}
+  looks:
+  - ward: Cleansing
+    light: {x: 0.6, y: 0.88, z: 1.05}
+    body: {x: 0.035, y: 0.135, z: 0.185}
+    crystals: 0.62
+    foot: 0.9
+    head: 3.1
+    source: 2.6
+  - ward: Healing
+    light: {x: 0.24, y: 1.05, z: 0.34}
+    body: {x: 0.012, y: 0.15, z: 0.055}
+    crystals: 0.21
+    foot: 0.85
+    head: 3.1
+    source: 2
+  - ward: Lookout
+    light: {x: 0.05, y: 0.64, z: 1.25}
+    body: {x: 0.004, y: 0.115, z: 0.33}
+    crystals: 0.21
+    foot: 0.85
+    head: 3.4
+    source: 3
+  - ward: Bounty
+    light: {x: 1.25, y: 0.78, z: 0.1}
+    body: {x: 0.28, y: 0.135, z: 0.004}
+    crystals: 0.21
+    foot: 0.9
+    head: 3.3
+    source: 2.3
+  - ward: Repair
+    light: {x: 0.52, y: 0.78, z: 1}
+    body: {x: 0.03, y: 0.075, z: 0.125}
+    crystals: 0.21
+    foot: 0.9
+    head: 3
+    source: 1.25
+  waveSeconds: 1.25
+  commonPulse: 0.4
+  greatPulse: 0.85
+  cleansePulse: 0.65
+  ring: 0.16
+  fadeSeconds: 0.4
+  wallLow: 1.5
+  wallHigh: 3.6
+  wallLean: 0.6
+  wallHolds: 0.8
+  commonPush: 0.7
+  greatPush: 1
+  cleansePush: 1
+  pushSeconds: 0.55
+  pushSecondsPerMetre: 0.045
+  wallBehind: 3
+  shoved: 1.5
+  heaped: 1.5
+  shoveReach: 4
+  gatherSeconds: 0.35
+  waitSeconds: 0.5
+  squeeze: 0.15
+  openSeconds: 0.12
+  closeSeconds: 0.45
+  band: 0.45
+  climb: 0.9
+  flare: 0.55
+  flareSeconds: 0.32
+  glow: 1
+  raiseSeconds: 1.7
+  raiseMissedSeconds: 0.5
+  paidGapSeconds: 0.6
+  pollSeconds: 0.1

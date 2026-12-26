@@ -42,4 +42,4 @@ MonoBehaviour:
   lineOfSight: 0
   grantsTechs:
   - VeteranArchers
-  prefab: {fileID: 1435027818078621703, guid: a64aefe2f22ce7b4188ce49fa2952a64, type: 3}
+  prefab: {fileID: 546879243197129632, guid: b3ed7f5a52d3c204d98ecdbdd7eacfce, type: 3}

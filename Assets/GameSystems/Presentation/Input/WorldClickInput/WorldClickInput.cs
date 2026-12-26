@@ -713,14 +713,17 @@ namespace TheWaningBorder.Input
             if (!cam) return false;
 
             Ray ray = cam.ScreenPointToRay(UnityEngine.Input.mousePosition);
-            if (Mathf.Abs(ray.direction.y) < Cfg.rampartRayEpsilon) return false;
+            if (ray.direction.y > -Cfg.rampartRayEpsilon) return false;
 
             // The wall-walk follows the ground under the wall
             // (LayerTransitionSystem.DeckYAt), so there is no single plane to
-            // hit: start from the ground-level deck under the camera's aim and
-            // settle onto the surface in a few steps — terrain under a wall is
-            // gentle, so this converges at once.
-            float deckY = Nav.LayerTransitionSystem.DeckYAt(ray.origin.x, ray.origin.z);
+            // hit: start from the walk's height over the ground the cursor is
+            // on and settle onto the surface in a few steps — terrain under a
+            // wall is gentle, so this converges at once.
+            float deckY = TryGetClickPoint(out float3 under)
+                ? TheWaningBorder.World.Terrain.TerrainUtility.GetHeight(under.x, under.z)
+                  + TheWaningBorder.Entities.AlanthorWall.DeckHeight
+                : Nav.LayerTransitionSystem.DeckYAt(ray.origin.x, ray.origin.z);
             Vector3 hit = default;
             for (int i = 0; i < 4; i++)
             {

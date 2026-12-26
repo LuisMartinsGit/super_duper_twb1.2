@@ -27,7 +27,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Localization;
+using TheWaningBorder.UI.Common;
 using TheWaningBorder.UI.Ingame;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.World.Regions;
 using TheWaningBorder.World.Terrain;
 
@@ -37,26 +39,18 @@ namespace TheWaningBorder.UI.World
     {
         private const float UpdateInterval = 0.2f;
         /// <summary>Bar size at 1080p; scaled with the screen height.</summary>
-        private const float BarWidth = 340f;
-        private const float BarHeight = 56f;
-        private const float ReferenceHeight = 1080f;
+        private const float BarWidth = 230f;
+        private const float BarHeight = 9f;
         /// <summary>Under the floating health bars (50).</summary>
         private const int CanvasSortingOrder = 45;
 
-        /// <summary>The frame sprite is 512 x 256 with 200 px end caps; these
-        /// are where its bar channel sits, in the sprite's own pixels, so the
-        /// fill lands between the rails at any bar height.</summary>
-        private const float FrameSpriteHeight = 256f;
-        private const float ChannelInsetX = 150f;
-        private const float ChannelInsetY = 72f;
-
         private static readonly Color CurseColor = new Color(0.62f, 0.35f, 0.85f);
-        private static readonly Color TrackColor = new Color(0f, 0f, 0f, 0.6f);
 
         private sealed class Bar
         {
             public RectTransform Root;
-            public Image Fill;
+            public CanvasGroup Group;
+            public WorldBar Meter;
             public TMP_Text Label;
         }
 
@@ -71,15 +65,11 @@ namespace TheWaningBorder.UI.World
         private readonly Dictionary<int, Bar> _bars = new Dictionary<int, Bar>();
         private readonly List<Entry> _entries = new List<Entry>();
         private readonly HashSet<int> _live = new HashSet<int>();
-        private Sprite _frame, _fill;
         private RectTransform _canvasRoot;
         private float _next;
 
-        public void Init(Sprite frame, Sprite fill)
+        private void Awake()
         {
-            _frame = frame;
-            _fill = fill;
-
             var go = new GameObject("TerritoryClaimBars-Canvas", typeof(Canvas), typeof(CanvasScaler));
             go.transform.SetParent(transform, false);
             var canvas = go.GetComponent<Canvas>();
@@ -163,8 +153,7 @@ namespace TheWaningBorder.UI.World
                 if (!_bars.TryGetValue(e.Territory, out var bar))
                     _bars[e.Territory] = bar = BuildBar(e.Territory);
                 if (!bar.Root.gameObject.activeSelf) bar.Root.gameObject.SetActive(true);
-                bar.Fill.fillAmount = Mathf.Clamp01(e.Value / 100f);
-                if (bar.Fill.color != e.Color) bar.Fill.color = e.Color;
+                bar.Meter.Set(e.Value / 100f, e.Color);
                 if (bar.Label.text != e.Text) bar.Label.text = e.Text;
             }
             foreach (var kv in _bars)
@@ -180,7 +169,7 @@ namespace TheWaningBorder.UI.World
             var cam = Camera.main;
             if (cam == null || _bars.Count == 0) return;
 
-            float scale = Mathf.Max(0.5f, Screen.height / ReferenceHeight);
+            float scale = HudCanvas.WorldScale;
             foreach (var kv in _bars)
             {
                 var root = kv.Value.Root;
@@ -191,7 +180,7 @@ namespace TheWaningBorder.UI.World
                 Vector3 sp = cam.WorldToScreenPoint(centre);
                 bool visible = sp.z > 0f && sp.x > -BarWidth && sp.x < Screen.width + BarWidth
                                && sp.y > -BarHeight && sp.y < Screen.height + BarHeight;
-                var cg = root.GetComponent<CanvasGroup>();
+                var cg = kv.Value.Group;
                 cg.alpha = visible ? 1f : 0f;
                 if (!visible) continue;
                 root.position = new Vector3(sp.x, sp.y, 0f);
@@ -213,63 +202,31 @@ namespace TheWaningBorder.UI.World
             cg.blocksRaycasts = false;
             cg.interactable = false;
 
-            float s = BarHeight / FrameSpriteHeight;
-            var channelMin = new Vector2(ChannelInsetX * s, ChannelInsetY * s);
-            var channelMax = new Vector2(-ChannelInsetX * s, -ChannelInsetY * s);
-
-            // Track, then fill, both in the frame's channel; the frame on top.
-            var track = MakeImage(rt, "Track", _fill, TrackColor);
-            Stretch(track.rectTransform, channelMin, channelMax);
-
-            var fill = MakeImage(rt, "Fill", _fill, Color.white);
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
-            Stretch(fill.rectTransform, channelMin, channelMax);
-
-            var frame = MakeImage(rt, "Frame", _frame, Color.white);
-            frame.type = Image.Type.Sliced;
-            // The 200 px end caps scale with the bar, not with the sprite.
-            frame.pixelsPerUnitMultiplier = FrameSpriteHeight / BarHeight;
-            Stretch(frame.rectTransform, Vector2.zero, Vector2.zero);
-
-            // The name and percentage sit ABOVE the bar, large, so they read
-            // at a glance over busy terrain.
-            var label = GameUIKit.Text(rt, "Label", "", 22f, Color.white,
-                TextAlignmentOptions.Center, wrap: false);
-            var lrt = label.rectTransform;
-            lrt.anchorMin = new Vector2(0f, 1f);
-            lrt.anchorMax = new Vector2(1f, 1f);
-            lrt.pivot = new Vector2(0.5f, 0f);
-            lrt.anchoredPosition = new Vector2(0f, -4f);
-            lrt.sizeDelta = new Vector2(120f, 30f);
-            label.fontStyle = FontStyles.Bold;
-            label.outlineWidth = 0.25f;
-            label.outlineColor = new Color32(0, 0, 0, 230);
-            label.raycastTarget = false;
-
+            // A soft shade, so that the words read on snow and on sand.
+            var shade = Kit.Piece(rt, "Shade", "dusk");
+            shade.color = Kit.Seen(new Color(0.02f, 0.03f, 0.04f, 0.62f));
+            Middle(shade.rectTransform, 0f, 10f, BarWidth * 1.5f, 92f);
+            var bar = new Bar { Root = rt, Group = cg, Meter = WorldBar.Make(rt, "Meter", BarWidth, BarHeight).At(0f, 0f) };
+            // A lozenge of the look's metal at either end.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var end = Kit.Piece(rt, "End", "lozenge");
+                end.gameObject.AddComponent<SkinTint>().Set(Ink.Accent);
+                Middle(end.rectTransform, s * (BarWidth * 0.5f + 5f), 0f, 11f, 11f);
+            }
+            bar.Label = GameUIKit.Text(rt, "Label", "", 20f, GameUIKit.TextMain, TextAlignmentOptions.Center, wrap: false);
+            bar.Label.fontStyle = FontStyles.Bold;
+            bar.Label.Halo(0.26f);
+            Middle(bar.Label.rectTransform, 0f, 19f, BarWidth + 340f, 28f);
             go.SetActive(false);
-            return new Bar { Root = rt, Fill = fill, Label = label };
+            return bar;
         }
 
-        private static Image MakeImage(RectTransform parent, string name, Sprite sprite, Color color)
+        private static void Middle(RectTransform rt, float x, float y, float w, float h)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            var img = go.GetComponent<Image>();
-            img.sprite = sprite;
-            img.color = color;
-            img.raycastTarget = false;
-            return img;
-        }
-
-        private static void Stretch(RectTransform rt, Vector2 offsetMin, Vector2 offsetMax)
-        {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = offsetMin;
-            rt.offsetMax = offsetMax;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, y);
+            rt.sizeDelta = new Vector2(w, h);
         }
 
         private static Color ColorOf(int side)

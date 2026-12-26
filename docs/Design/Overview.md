@@ -319,48 +319,55 @@ auto-level systems stamp it on new buildings.
 
 ---
 
-## The units' panel: formations, skills, stances (2026-11-29)
+## The units' panel: skills in one tray, general controls in the other (2026-12-26)
 
-Selecting units shows the authored grid of **five columns** under the
-separator line: the **formations** on its top row and the **stances** on its
-bottom row (developer, 2026-11-18). **Above the separator** (developer,
-2026-11-29: "the abilities go above the separator line") are the selection's
-**automatic skills** (decision 122 in
-[Unification_Decisions](Unification_Decisions_2026-10-03.md)): one button per
-skill any selected unit of yours has. **A unit has at most three skills, so at
-most three buttons** (the three archery units have two each, all different:
-decision 123).
+Developer, 2026-12-26: "There must be a clear distinction between unit stats and
+unit actions, also between unit general controls and unit skill and ability
+buttons (should display cool downs and a toggle for autocast." Selecting units
+fills the dock from left to right ([UI_Skins.md](UI_Skins.md) § 3). It replaces the
+grid of 2026-11-29 with its separator line.
 
-- **Icon:** the icon of the research that grants the skill.
-- **Cooldown:** a dark dial sweeps over the button while the skill recharges,
-  with the seconds left under it (Reckless Attack counts swings instead). The
-  button is gold while the skill's effect is running.
-- **Automatic use:** a gold frame and an "AUTO" tag mean the unit uses the
-  skill by itself. This is the default for every skill. **Right-click** the
-  button to turn it off: the frame goes, the tag reads "OFF" and the icon
-  dims. Right-click again to turn it on. It applies to every selected unit
-  that has the skill; when only some have it on, the tag shows how many and a
-  right-click turns the rest on.
-- **Left-click** uses a cast skill now (Choreographed Volleys, War Horn, Full
-  Gallop, Ranging Shot), whether its automatic use is on or off.
+**Who is selected: to be read, nothing to press.** The portrait, with the light of
+the unit's next blow running round it; the name and how many of how many; health;
+attack, range, speed and sight; the four armours. A number above what the unit is
+trained with is green, one below it red. With several kinds selected it shows one
+of them: a hero first, else the most numerous, or the one the player picked.
+
+**Tray A, "Skills": what these units can do of their own**, the automatic skills
+(decision 122 in [Unification_Decisions](Unification_Decisions_2026-10-03.md)) and
+the abilities (heroes, Litharchs). **A unit has at most three skills** (the three
+archery units have two each, all different: decision 123).
+
+- **Every kind of unit stands over its own skills.** A mixed army is a row of coins,
+  a picture and a number, and under each coin that kind's skills. A click on a coin
+  puts that kind on the card and lights its column; a second click lets go. A skill
+  acts for the units of its own column. One kind alone fills the tray: its skills
+  large, with their names and what they are doing (developer, 2026-11-29: "the icons
+  should stretch to fill").
+- **Recharging:** a dark dial sweeps over the button, with the seconds on top
+  (Reckless Attack counts swings). **Running:** the button burns gold.
+- **The switch under a skill is its automatic use.** Lit, the unit uses it by itself,
+  which is the default for every skill. A click on the switch, or a right-click on
+  the skill, turns it off and on for every selected unit of that kind; where only
+  some have it on the switch is half lit, and the click turns the rest on first.
+- **Left-click** on the skill uses it now where it can be cast (Choreographed
+  Volleys, War Horn, Full Gallop, Ranging Shot, abilities), whatever the switch says.
 - **Full Gallop is one button.** The research gives a rider Galloping and the
   sprint; the button sprints on a left-click, is gold while the rider gallops
   or sprints, and its switch turns both off or on.
-- **Order and size:** a skill always comes in the same order, whatever else is
-  selected. **The buttons fill the whole area above the separator** (developer,
-  2026-11-29: "the icons should stretch to fill the entire upper portion of
-  the panel"): they are square and as large as their number allows, so one
-  unit type's three skills are three large buttons and a whole army's are
-  smaller. With more than five skills the **separator moves down one row** to
-  make room: the formations drop to the row directly above the stances
-  (developer, 2026-11-29). With the Shardroot's bearer selected the separator
-  stays put, because that row holds Enshrine and Drop.
-- **The highlighted unit:** with several unit types selected, a click on a
-  portrait of the selection roster highlights that type, and the panel then
-  shows **that type's skills only** (developer, 2026-11-29); the switch and a
-  cast then go to that type alone. A click on the highlighted portrait, or a
-  new selection, shows the whole selection's skills again. Formations and
-  stances always apply to the whole selection.
+- **A hero's lesser abilities cast themselves** ([Heroes.md](Heroes.md) § 3): their
+  switch is lit and does not answer. Passive ones are one line of words. The
+  Shardroot's bearer has Enshrine and Drop here.
+
+**Tray B, "Every unit": what every unit can be told, whoever it is.** Three rows of
+plain fields: **Orders** (attack-move, patrol, stop, delete), **Formation** (Box,
+Line, Wedge, Stagger), **Stance** (Aggressive, Standard, Defensive:
+[Stances.md § 9](Stances.md)). The formation and the stance taken are lit and named
+at the end of their row. The keys stand on the buttons. These apply to the whole
+selection.
+
+A Feraldis great unit has its runes in tray A, on the grid of the buildings
+([Age_1_Feraldis.md](Age_1_Feraldis.md) § Runes).
 
 **Each skill also has a small effect in the world** (developer, 2026-11-29:
 "nothing too strong or dramatic. There will be multiple instances on screen at
@@ -374,8 +381,8 @@ holds; War Horn and the Full Gallop sprint keep their ability effects. Their
 strength, sizes and colours are on `UnitSkillVfx.asset`
 (`Abilities/UnitSkills/UnitSkillVfx/`).
 
-Heroes' abilities are not in this grid; they stay on the spells bar
-([Heroes.md](Heroes.md) § 3). Code: `ActionsPanelPrefabBinder.Skills.cs`,
+Code: `UI/Ingame/Dock/SelectionCard.cs`, `ActionsPanelPrefabBinder.Skills.cs` and
+`.Controls.cs`, `UI/Ingame/Dock/UnitAbilityRows.cs`,
 `Abilities/UnitSkills/UnitSkills.cs`.
 
 ## The actions panel is a 4 x 4 grid, for every building (2026-11-18)
@@ -409,18 +416,14 @@ level-up in the last free cell) and the five-column building grid of
   (Age_1_Alanthor.md § The Garrison); the Market is one column per good
   (buy / price / sell) and the Vault one column per resource (Age_0.md
   § Vault of Almiérra).
+- **What the building is making stands beside the grid** (2026-12-26): a column of
+  coins, the first with the light of its progress round it; a run of the same thing
+  is one coin with a number. A click takes the last of that run out and gives its
+  price back. What a unit in training has cost is gone; a research can be taken back.
+  Below the queue, apart from everything that makes something, is **Demolish**.
 - **Colours** are unchanged: green economy, blue defences, brown research
   (the level-up and the page button too), red military, purple religion, gold
   the Temple.
-
-### Units: formations on top, stances at the bottom (2026-11-18)
-
-Units keep the panel's own 3 x 5. Developer: "top row should be for
-Formation, bottom row for stance." **Top row**: the four formations (Box,
-Line, Wedge, Stagger). **Bottom row**: the three stances, Aggressive /
-Standard / Defensive ([Stances.md § 9](Stances.md) — display names only).
-**Middle row**: the Shardroot bearer's Enshrine and Drop, moved out of the
-bottom row so nothing collides.
 
 ### The Worker has two build panels (2026-11-18)
 
@@ -428,7 +431,8 @@ Developer: "draw another panel to the side. the worker now has two build
 panels, one for normal buildings and one for religion buildings", and "age-up
 buildings should be in another 3x4 building panel, then be replaced by the
 sect buildings". Both panels show whenever a Worker is selected; neither has
-hotkeys.
+hotkeys. Since 2026-12-26 they are the dock's two trays: panel 1 is tray A, panel 2
+tray B, where soldiers have their orders.
 
 **Panel 1 — the build palette, 4 x 4, one FIXED row per category.** A row
 keeps its place even when it is empty, so nothing moves as buildings unlock.

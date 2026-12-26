@@ -50,8 +50,8 @@ namespace TheWaningBorder.Navigation
 
     /// <summary>
     /// Job-side walking-surface view: baked terrain heights + bridge decks.
-    /// Mirrors TerrainUtility.GetHeight / GetSurfaceHeight,
-    /// BridgeSurface.TryGetDeckHeight and LayeredMoveSystem.RampartSurfaceY.
+    /// Mirrors TerrainUtility.GetHeight / GetSurfaceHeight and
+    /// BridgeSurface.TryGetDeckHeight.
     /// </summary>
     public struct NavSurface
     {
@@ -66,6 +66,9 @@ namespace TheWaningBorder.Navigation
         [ReadOnly] public NativeArray<float4> BridgeAabb;   // minX, minZ, maxX, maxZ
         [ReadOnly] public NativeArray<int2> BridgeRange;    // first piece, piece count
         public int BridgeCount;
+
+        /// <summary>The walks on level 3 walls (WallWalks).</summary>
+        public WallWalkView Walls;
 
         /// <summary>Ground height at (x, z). Bilinear over the baked heightmap,
         /// clamped to its edges. <paramref name="fallback"/> when no terrain is
@@ -94,9 +97,17 @@ namespace TheWaningBorder.Navigation
             return h + BaseY;
         }
 
+        /// <summary>The deck over (x, z): a bridge's, or the walk on a wall.</summary>
+        public bool TryGetDeckHeight(float x, float z, out float y)
+        {
+            y = float.MinValue;
+            if (BridgeCount > 0 && TryGetBridgeHeight(x, z, out y)) return true;
+            return Walls.Any != 0 && Walls.TryGetHeight(x, z, out y, out _);
+        }
+
         /// <summary>BridgeSurface.TryGetDeckHeight: highest deck top face
         /// under the vertical line at (x, z).</summary>
-        public bool TryGetDeckHeight(float x, float z, out float y)
+        public bool TryGetBridgeHeight(float x, float z, out float y)
         {
             y = float.MinValue;
             bool hit = false;
@@ -132,7 +143,7 @@ namespace TheWaningBorder.Navigation
         public float SurfaceHeight(float x, float z, float referenceY)
         {
             float ground = GroundHeight(x, z, referenceY);
-            if (BridgeCount > 0
+            if ((BridgeCount > 0 || Walls.Any != 0)
                 && TryGetDeckHeight(x, z, out float deckY)
                 && deckY > ground
                 && deckY - referenceY <= BridgeSurface.MountStepLimit)
@@ -140,16 +151,10 @@ namespace TheWaningBorder.Navigation
             return ground;
         }
 
-        /// <summary>LayeredMoveSystem.RampartSurfaceY: a bridge deck where one
-        /// covers the point, else the stone wall-walk over the ground
-        /// (LayerTransitionSystem.DeckYAt).</summary>
+        /// <summary>The deck over the point, or as high as somebody up there is
+        /// now: nothing drops him but WallLiftSystem.</summary>
         public float RampartSurfaceY(float x, float z, float referenceY)
-        {
-            if (BridgeCount > 0 && TryGetDeckHeight(x, z, out float deckY))
-                return deckY;
-            const float deck = TheWaningBorder.Entities.AlanthorWall.DeckHeight;
-            return GroundHeight(x, z, referenceY - deck) + deck;
-        }
+            => TryGetDeckHeight(x, z, out float deckY) ? deckY : referenceY;
     }
 
     /// <summary>Job-side view of PassabilityGrid's terrain mask.</summary>
@@ -266,6 +271,7 @@ namespace TheWaningBorder.Navigation
                 BridgeAabb = s_aabb,
                 BridgeRange = s_range,
                 BridgeCount = s_bridgeCount,
+                Walls = WallWalks.View(),
             };
         }
 

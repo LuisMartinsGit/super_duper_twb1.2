@@ -185,8 +185,8 @@ namespace TheWaningBorder.Core.Localization
 
             // ── 5. Culture ─────────────────────────────────────────────────
             t["Build your landmark"] = "Constrói o teu marco";
-            t["The age-up <b>is</b> a building. Pick the <b>Vault of Almiérra</b> from the top of the screen and place it on ground you own.\nYour Workers build it, like any other building - send them to the site. <b>Only one per match</b> — and if it is destroyed before it finishes, the progress and everything you paid are lost."] =
-                "O avanço de Era <b>é</b> um edifício. Escolhe o <b>Cofre de Almiérra</b> no topo do ecrã e coloca-o em terreno teu.\nOs teus Trabalhadores constroem-no, como qualquer outro edifício - envia-os para o local. <b>Só um por partida</b> — e se for destruído antes de terminar, o progresso e tudo o que pagaste perdem-se.";
+            t["The age-up <b>is</b> a building. Select a Worker, pick the <b>Vault of Almiérra</b> beside the build menu and place it on ground you own.\nYour Workers build it, like any other building - send them to the site. <b>Only one per match</b> — and if it is destroyed before it finishes, the progress and everything you paid are lost."] =
+                "O avanço de Era <b>é</b> um edifício. Seleciona um Trabalhador, escolhe o <b>Cofre de Almiérra</b> ao lado do menu de construção e coloca-o em terreno teu.\nOs teus Trabalhadores constroem-no, como qualquer outro edifício - envia-os para o local. <b>Só um por partida</b> — e se for destruído antes de terminar, o progresso e tudo o que pagaste perdem-se.";
 
             t["Age up"] = "Avança de Era";
             t["When the Vault finishes, you <b>are</b> Alanthor: Age 0 ends and your culture's units, buildings and upgrades open. Only now can your army claim new ground.\nProtect the site until then. The <b>Advancing</b> pill at the top shows how far it has come."] =
@@ -215,8 +215,8 @@ namespace TheWaningBorder.Core.Localization
 
             // ── 7. Religion ────────────────────────────────────────────────
             t["Raise the Temple of Ridan"] = "Ergue o Templo de Ridan";
-            t["Place the <b>Temple of Ridan</b>. It costs only resources.\nIt trains the <b>Litharch</b>, adds to every curse kill and trickles religion on its own. Its <b>Tithe</b> — click your Religion Points — buys an RP for resources, dearer each time. It can also trade RP for resources and sell you the <b>Petriarchy's Army</b>."] =
-                "Coloca o <b>Templo de Ridan</b>. Custa só recursos.\nTreina o <b>Litharch</b>, soma a cada morte da maldição e gera religião por si, devagar. O seu <b>Dízimo</b> — clica nos teus Pontos de Religião — compra um PR com recursos, mais caro de cada vez. Também troca PR por recursos e vende-te o <b>Exército da Patriarquia</b>.";
+            t["Place the <b>Temple of Ridan</b>. It costs only resources.\nIt trains the <b>Litharch</b>, adds to every curse kill and trickles religion on its own. While it stands, <b>Buy a point</b> in the religion menu trades resources for an RP, dearer each time. It can also trade RP for resources and sell you the <b>Petriarchy's Army</b>."] =
+                "Coloca o <b>Templo de Ridan</b>. Custa só recursos.\nTreina o <b>Litharch</b>, soma a cada morte da maldição e gera religião por si, devagar. Enquanto estiver de pé, <b>Comprar ponto</b> no menu de religião troca recursos por um PR, mais caro de cada vez. Também troca PR por recursos e vende-te o <b>Exército da Patriarquia</b>.";
 
             t["Adopt a sect"] = "Adota uma seita";
             t["The <b>religion panel</b> on the right (<b>R</b>) shows the sects. Adopting one costs RP, cheaper for a sect of your own culture, and the choice is final.\nIt unlocks the sect's first power and lets you raise its building."] =
@@ -235,8 +235,8 @@ namespace TheWaningBorder.Core.Localization
             t["You only know what you can see: use your <b>Scout</b> to find what is out there, because powers can only be aimed at ground in sight.\nArmies grow three ways: <b>building levels</b>, which count for every building of that type, <b>research</b> and <b>unit ranks</b>."] =
                 "Só sabes o que consegues ver: usa o teu <b>Batedor</b> para descobrir o que há lá fora, porque os poderes só se apontam a terreno à vista.\nOs exércitos crescem de três formas: <b>níveis de edifício</b>, que contam para todos os edifícios desse tipo, <b>pesquisa</b> e <b>patentes</b>.";
             t["Walls and gates"] = "Muralhas e portões";
-            t["Alanthor holds ground with stone. Every culture starts with a timber <b>Palisade</b>; yours becomes a <b>Stone Wall</b> you can level up.\nDraw walls, convert a piece into a <b>gate</b> or a <b>tower</b>, and put soldiers on top. <b>Only siege can break a wall.</b>"] =
-                "Alanthor segura terreno com pedra. Todas as culturas começam com uma <b>Paliçada</b> de madeira; a tua torna-se uma <b>Muralha de Pedra</b> que podes subir de nível.\nDesenha muralhas, converte uma secção num <b>portão</b> ou numa <b>torre</b>, e põe soldados lá em cima. <b>Só o cerco parte uma muralha.</b>";
+            t["Alanthor holds ground with stone. Every culture starts with a timber <b>Palisade</b>; yours becomes a <b>Stone Wall</b> you can level up.\nDraw walls, convert a piece into a <b>gate</b> or a <b>tower</b>, and at <b>level 3</b> put soldiers on top. <b>Only siege can break a wall.</b>"] =
+                "Alanthor segura terreno com pedra. Todas as culturas começam com uma <b>Paliçada</b> de madeira; a tua torna-se uma <b>Muralha de Pedra</b> que podes subir de nível.\nDesenha muralhas, converte uma secção num <b>portão</b> ou numa <b>torre</b>, e no <b>nível 3</b> põe soldados lá em cima. <b>Só o cerco parte uma muralha.</b>";
             t["Raise the sect's building"] = "Ergue o edifício da seita";
             t["Workers build the sect's own <b>building</b>. While it stands it gives the sect's passive effect, and it sells the sect's research.\nIt trains the <b>sect unit</b>: far stronger than a normal soldier, but each one costs a <b>Religion Point</b> on top of its resources."] =
                 "Os trabalhadores erguem o <b>edifício</b> da seita. Enquanto estiver de pé dá o efeito passivo da seita, e vende a sua pesquisa.\nTreina a <b>unidade de seita</b>: muito mais forte do que um soldado normal, mas cada uma custa um <b>Ponto de Religião</b> além dos recursos.";
@@ -250,14 +250,12 @@ namespace TheWaningBorder.Core.Localization
             t["<b>Only a hero can take the Shardroot.</b> Carrying it makes the hero <b>Ascended</b>: very hard to kill, and hunted by the curse and every rival. If it dies anyway, <b>it explodes</b>.\nWith the bearer selected you can <b>Drop</b> it safely, or stow it in your Temple for the Temple victory."] =
                 "<b>Só um herói pode levar a Shardroot.</b> Carregá-la torna o herói <b>Ascendido</b>: muito difícil de matar, e caçado pela maldição e por todos os rivais. Se morrer na mesma, <b>explode</b>.\nCom o portador selecionado podes <b>Largá-la</b> em segurança, ou guardá-la no teu Templo para a vitória do Templo.";
             t["Three ways to win"] = "Três formas de vencer";
-            t["<b>Be the last player standing.</b> A faction is out with no Fortress, military building or Worker left, or after too long with no territory.\n<b>Keep the Shardroot in your Temple</b> through its countdown, or <b>hold every Sanctum</b> through theirs. Everyone can see those timers.\nOpen the <b>Field Guide</b> from the pause menu to read any card again."] =
-                "<b>Sê o último jogador de pé.</b> Uma fação está fora sem Fortaleza, edifício militar nem Trabalhador, ou após demasiado tempo sem território.\n<b>Mantém a Shardroot no teu Templo</b> durante a contagem, ou <b>segura todos os Sanctums</b> durante a sua. Todos veem esses temporizadores.\nAbre o <b>Guia de Campo</b> no menu de pausa para reler qualquer cartão.";
+            t["<b>Be the last player standing.</b> A faction is out with no Fortress, military building or Worker left, or after too long with no territory.\n<b>Keep the Shardroot in your Temple</b> through its countdown, or <b>hold every Sanctum</b> through theirs. Everyone can see those timers.\nThe <b>Field Guide</b> in the pause menu tells all of this again."] =
+                "<b>Sê o último jogador de pé.</b> Uma fação está fora sem Fortaleza, edifício militar nem Trabalhador, ou após demasiado tempo sem território.\n<b>Mantém a Shardroot no teu Templo</b> durante a contagem, ou <b>segura todos os Sanctums</b> durante a sua. Todos veem esses temporizadores.\nO <b>Guia de Campo</b>, no menu de pausa, conta tudo isto outra vez.";
             t["Field Guide"] = "Guia de Campo";
-            t["Read the infographic cards: every feature of the game and the tech tree."] = "Lê os cartões informativos: todas as funcionalidades do jogo e a árvore tecnológica.";
             t["Previous"] = "Anterior";
             t["Next"] = "Seguinte";
             t["Close"] = "Fechar";
-            t["Stop showing cards"] = "Não mostrar mais cartões";
 
             // ── The tutorial missions (docs/Design/Tutorial_Missions.md) ──
             t["1: The Basics"] = "1: O Essencial";
@@ -319,7 +317,7 @@ namespace TheWaningBorder.Core.Localization
             t["8a - Claim the monument ({0}/{1})"] = "8a - Conquista o monumento ({0}/{1})";
             t["8b - Explore its ruins ({0}/{1})"] = "8b - Explora as suas ruínas ({0}/{1})";
             t["9 - Win: destroy the rival, enshrine the Shardroot, or hold every Sanctum"] = "9 - Vence: destrói o rival, consagra a Shardroot, ou mantém todos os Santuários";
-            t["The camp has grown into a town, and its Litharch is now its king. Use the special building menu at the top of the screen to place the <b>Vault of Almiérra</b>. When it stands, your people become Alanthor."] = "O acampamento cresceu e é agora uma vila, e o seu Litharch é agora o seu rei. Usa o menu de edifícios especiais no topo do ecrã para colocar o <b>Cofre de Almiérra</b>. Quando estiver de pé, o teu povo torna-se Alanthor.";
+            t["The camp has grown into a town, and its Litharch is now its king. Select a Worker, pick the <b>Vault of Almiérra</b> beside the build menu and place it on your ground. When it stands, your people become Alanthor."] = "O acampamento cresceu e é agora uma vila, e o seu Litharch é agora o seu rei. Seleciona um Trabalhador, escolhe o <b>Cofre de Almiérra</b> ao lado do menu de construção e coloca-o no teu terreno. Quando estiver de pé, o teu povo torna-se Alanthor.";
             t["The Alanthor economy"] = "A economia de Alanthor";
             t["The Alanthor army"] = "O exército de Alanthor";
             t["The Barracks is now the <b>Garrison</b>. You can also build the <b>Archery Range</b>, the <b>Royal Stable</b> and the <b>Siege Yard</b>. Levelling up one building levels every building of that type."] = "O Quartel é agora a <b>Guarnição</b>. Também podes construir a <b>Campo de Tiro com Arco</b>, o <b>Estrebaria Real</b> e o <b>Estaleiro de Cerco</b>. Subir o nível de um edifício sobe o de todos os edifícios desse tipo.";
@@ -329,7 +327,7 @@ namespace TheWaningBorder.Core.Localization
             t["Another kingdom holds the east. It will not march on you. When two hostile armies share a territory, the stronger one pushes the meter. For now it stays out of reach."] = "Outro reino domina o leste. Não marchará contra ti. Quando dois exércitos hostis partilham um território, o mais forte empurra o medidor. Por agora, fica fora de alcance.";
             t["Religion Points"] = "Pontos de Religião";
             t["Every curse creature you kill earns religion points, and they turn into Religion Points. They are the key to victory. Keep your army at the walls and let the waves come."] = "Cada criatura da maldição que matas rende pontos, que se transformam em Pontos de Religião. São a chave da vitória. Mantém o exército junto às muralhas e deixa as vagas chegar.";
-            t["Build the <b>Temple</b>, then press <b>R</b> to open the religion menu and adopt a sect of the House of Vaelith. A sect gives you powers and its own unit. Press <b>T</b> for the full tree."] = "Constrói o <b>Templo</b>, depois carrega em <b>R</b> para abrir o menu de religião e adota uma seita da Casa de Vaelith. Uma seita dá-te poderes e uma unidade própria. Carrega em <b>T</b> para ver a árvore completa.";
+            t["Build the <b>Temple</b>, then press <b>R</b> to open the religion menu and adopt a sect of the House of Vaelith. A sect gives you powers and its own unit."] = "Constrói o <b>Templo</b>, depois carrega em <b>R</b> para abrir o menu de religião e adota uma seita da Casa de Vaelith. Uma seita dá-te poderes e uma unidade própria.";
             t["The cursed Sanctum"] = "O Santuário amaldiçoado";
             t["The curse node stands in a Sanctum, marked on the minimap. Select your army, press <b>A</b> and right-click the node. A Sanctum you hold pays Religion Points and shortens your powers' cooldowns."] = "O nó da maldição está num Santuário, assinalado no minimapa. Seleciona o exército, carrega em <b>A</b> e clica com o botão direito no nó. Um Santuário teu paga Pontos de Religião e encurta o tempo de recarga dos teus poderes.";
             t["The monument"] = "O monumento";

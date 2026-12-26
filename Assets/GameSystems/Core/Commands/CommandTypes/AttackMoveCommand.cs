@@ -48,29 +48,9 @@ namespace TheWaningBorder.Core.Commands.Types
                     destination = snapped;
             }
 
-            // Emit a real pathfinding request. Previously attack-move relied on
-            // a legacy NavMeshPathRequestSystem that was deleted in the M-series
-            // nav rewrite, so attack-move units never received a NavPathResult /
-            // FlowDesiredDir and the integrator beelined them straight at the
-            // goal -- they did not pathfind. Mirror MoveCommandHelper: reset any
-            // stale path state so the follower doesn't keep walking the previous
-            // goal's cached flow slabs, then enqueue the request.
-            if (em.HasComponent<NavPathResult>(unit))
-            {
-                em.SetComponentData(unit, new NavPathResult
-                {
-                    Status = NavPathRequest.StatusPending,
-                    Length = 0,
-                    CurrentPortalIndex = -1,
-                    Generation = 0,
-                });
-            }
-            if (em.HasBuffer<NavPathPortal>(unit))
-                em.GetBuffer<NavPathPortal>(unit).Clear();
+            // The flow field of the goal before says nothing about this one.
             if (TransientState.Active<FlowDesiredDir>(em, unit))
                 em.SetComponentData(unit, new FlowDesiredDir { HasValue = 0, Value = float3.zero });
-
-            MoveCommandHelper.EmitNavPathRequest(em, unit, destination);
 
             // Clear conflicting commands
             ClearConflictingCommands(em, unit);

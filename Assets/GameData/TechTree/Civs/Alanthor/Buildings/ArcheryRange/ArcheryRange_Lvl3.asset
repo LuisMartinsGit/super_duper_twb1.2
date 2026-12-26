@@ -42,4 +42,4 @@ MonoBehaviour:
   lineOfSight: 0
   grantsTechs:
   - EliteArchers
-  prefab: {fileID: 1435027818078621703, guid: ae3b5a67ec1e75f4f8f74b1a89ec65a1, type: 3}
+  prefab: {fileID: 3175572634404313451, guid: 606dc78da6352b94f87f991ff835eb07, type: 3}

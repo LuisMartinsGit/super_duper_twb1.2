@@ -115,7 +115,8 @@ namespace TheWaningBorder.UI.World
         private readonly List<Entity> _groupsDrawn = new();
 
         /// <summary>A point of a line. Its height only counts where a map has two levels to draw it on.</summary>
-        private static Vector3 At(float3 p) => new Vector3(p.x, BridgeSurface.HasOverpass ? p.y : 0f, p.z);
+        private static Vector3 At(float3 p)
+            => new Vector3(p.x, BridgeSurface.HasOverpass || TheWaningBorder.Navigation.WallWalks.Any ? p.y : 0f, p.z);
 
         private void DrawSelection(List<Entity> selection)
         {

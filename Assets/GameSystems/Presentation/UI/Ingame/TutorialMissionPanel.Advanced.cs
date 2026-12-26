@@ -76,8 +76,8 @@ namespace TheWaningBorder.UI.Ingame
             {
                 case AdvancedStage.Vault:
                     title = Loc.T("Age up");
-                    body = Loc.T("The camp has grown into a town, and its Litharch is now its king. Use the special "
-                        + "building menu at the top of the screen to place the <b>Vault of Almiérra</b>. When it "
+                    body = Loc.T("The camp has grown into a town, and its Litharch is now its king. Select a Worker, "
+                        + "pick the <b>Vault of Almiérra</b> beside the build menu and place it on your ground. When it "
                         + "stands, your people become Alanthor.");
                     break;
                 case AdvancedStage.Economy:
@@ -112,7 +112,7 @@ namespace TheWaningBorder.UI.Ingame
                 case AdvancedStage.Religion:
                     title = Loc.T("Religion");
                     body = Loc.T("Build the <b>Temple</b>, then press <b>R</b> to open the religion menu and adopt a sect of "
-                        + "the House of Vaelith. A sect gives you powers and its own unit. Press <b>T</b> for the full tree.");
+                        + "the House of Vaelith. A sect gives you powers and its own unit.");
                     break;
                 case AdvancedStage.Sanctum:
                     title = Loc.T("The cursed Sanctum");

@@ -53,8 +53,9 @@ first, and do not introduce a balance value anywhere but its SO.
 | [docs/Design/Planned_Buildings.md](docs/Design/Planned_Buildings.md) | **Build orders create PLANS (2026-10-01)** — a white owner-only preview, paid, with no BuildingTag/Health (invisible to enemies, no collision role, does nothing) that reserves only its owner's tiles; it becomes the real site when a worker breaks ground, cancelling and refunding any other faction's overlapping plan. The **Delete** button/key cancels plans and sites (full refund), demolishes buildings, kills units |
 | [docs/Design/Religion.md](docs/Design/Religion.md) | **Religion points (2026-09-29)** — pts from curse kills (last hit is paid, escalating pts-per-RP), Tithe buys RP, Age 0 Temple for 1 RP (Shrine of Ridan cut, Litharch trains there), chapels 2 / 3 RP, powers and chapel levels bought with RP, sect units are heroes (limit 1, 1 RP). Supersedes Sects.md §3 and Overview's RP rules |
 | [docs/Design/Monuments_And_Petriarchy.md](docs/Design/Monuments_And_Petriarchy.md) | **Monuments, ruins and the Petriarchy (2026-11-05)** — one conquerable monument per starting curse territory trickles religion points; exploring its ruins (paid, once per monument) grants one random buff from a pool of six, the single Shardroot lies hidden on the map from the start, one hidden monument reveals it to each player who explores it, and it is public only once picked up (no RP counter any more); the Temple costs no RP; sect units earn RP from damage; the Temple trades RP for resources and sells the Petriarchy's Army of sect units. Code in `TechTree/Monument/`, `Sects/ReligionPurchases.cs`, `Sects/PetriarchyArmy.cs` |
-| [docs/Design/Religion_Menu.md](docs/Design/Religion_Menu.md) | **2026-11-19: powers are CAST from an always-visible column on the left edge (row per sect = F-key, cooldown time in large type, flashes twice when ready, `ReligionPanelBinder.CastBar.cs`); the right-hand menu only tracks.** **2026-11-15 (decision 66): the menu is POWER RESERVES — a font that fills toward the next point and pours into one vessel per sect, powers beside the vessel at the height that unlocks them, every button a pictogram (`ReligionPanelBinder.Icons.cs`), hung from the top of the right edge clear of the minimap; nothing is bought but the Tithe and the tree (T) is retired.** **The religion UI (2026-10-15)** — the quick menu on the right edge (R; RP + Tithe, six slot dots, set-passive rings, one row per sect: chapel level bars, A / B / ★ power cells cast with F1-F6 / Shift / Ctrl, sect-building and hero chips) and the full-screen religion tree (T). Inline confirms, never modals; adopt / unlock say "Final". Code: `Scenes/Menus/GameUI/Religion/ReligionPanelBinder*.cs` (code-built) |
-| [docs/Design/Tutorial_Missions.md](docs/Design/Tutorial_Missions.md) | **Tutorial missions (2026-11-07)** — the tutorial is scripted missions on their own small scenes, never a skirmish. Mission 1 Basic (Age 0): one faction + a scripted curse on a two-territory map; Litharch rescues workers, camp, Shelter, settle, muster, survive waves, kill the node. UI hidden and action buttons filtered per stage. Mission 2 Alanthor (§4): a fresh town and a passive Beginner rival held as an ally until the victory options open. Cards held back. Code in `GameSystems/Tutorial/` (`TutorialMissionSystem`, `TutorialAdvancedSystem`), scenes under `MapRegistry.TutorialRoot` |
+| [docs/Design/UI_Skins.md](docs/Design/UI_Skins.md) | **The interface and its four looks (2026-12-26, full remake)** — Age 0 and one look per culture (`UISkin` assets in `Assets/GameData/UISkins/`, drawn by `tools/ui_skins/`), changed at the age-up by `UISkinDirector`; menus wear Alanthor's. Same places in every look; what lies flat is read, what sits in a sunk tray is pressed; what each button shape means; **no sign of a real faith anywhere**. Panels are built in code from `Kit` (`Presentation/UI/Skin/`) in points of 1920 x 1080 and name a colour of the look (`Ink`), never their own. The dock: stores, who is selected, tray A (skills / building / build menu), tray B (orders, formation, stance / sects' buildings / Vault bars) |
+| [docs/Design/Religion_Menu.md](docs/Design/Religion_Menu.md) | **The religion interface, rewritten 2026-12-26: in words** — the menu on the right edge (**R**) says how far the next point is, what every sect brings next and in how many points, and the one thing to do now; it casts nothing and buys only the point (`ReligionPanelBinder.Menu.cs`). The choice of a sect is a window (`.Choice.cs`), one click, free and final. Powers are CAST from the column on the left edge (row per sect = F-key, Shift, Ctrl; flashes twice when ready: `.CastBar.cs`) |
+| [docs/Design/Tutorial_Missions.md](docs/Design/Tutorial_Missions.md) | **Tutorial missions (2026-11-07)** — the tutorial is scripted missions on their own small scenes, never a skirmish. Mission 1 Basic (Age 0): one faction + a scripted curse on a two-territory map; Litharch rescues workers, camp, Shelter, settle, muster, survive waves, kill the node. UI hidden and action buttons filtered per stage. Mission 2 Alanthor (§4): a fresh town and a passive Beginner rival held as an ally until the victory options open. The infographic cards and `tools/tutorial_cards/` are retired (2026-12-26): the pause menu's Field Guide is drawn by the game. Code in `GameSystems/Tutorial/` (`TutorialMissionSystem`, `TutorialAdvancedSystem`), scenes under `MapRegistry.TutorialRoot` |
 | [docs/Design/Last_Seen_Buildings.md](docs/Design/Last_Seen_Buildings.md) | **Last-seen buildings (2026-11-07)** — other factions' buildings show as last seen: nothing appears, changes or disappears without direct vision, on screen or the minimap; presentation only. Own and allied buildings stay live |
 | [docs/Design/Tech_Tree.md](docs/Design/Tech_Tree.md) | At-a-glance Mermaid charts of every building, unit, and tech across Age 0 and the three cultures |
 | [docs/Design/Combat_Pacing.md](docs/Design/Combat_Pacing.md) | Match pacing — the five meta beats, the counter RELATIONSHIPS (which tag each unit's `bonusVsTags` targets; the amounts are on the unit SOs), armour ordering, weight tags, the siege-only wall rule |
@@ -197,7 +198,7 @@ the code currently does, often pre-design-pass) lives in
 - **The wall set is one folder, and it is an AGE 0 folder**:
   `Age0/Buildings/Wall/` holds the wall itself (SO, FBX, prefab, factory,
   tiers, curve mesh, systems), its two conversion-only forms in `Gate/` and
-  `Tower/`, and the two-layer `LayeredMove*` pair. They are one BFME2-style
+  `Tower/`, and the lifts up to the wall-walk (`WallLiftSystem`). They are one BFME2-style
   hub-and-segment system — the gate and the wall tower are conversion-only
   from a wall instance and cannot be placed directly — so they are filed as a
   set, not as sibling buildings.
@@ -215,15 +216,23 @@ the code currently does, often pre-design-pass) lives in
   the one test. `Alanthor_Wall` is now the Alanthor-only Stone Wall. The two
   never join (snap, auto-segment, branch) — every hub/cell finder takes the
   kind. docs/Design/Age_1_Alanthor.md § The stone wall.
-  **2026-10-02, the Stone Wall's CONTENT moved to `Civs/Alanthor/Buildings/Wall/`**
-  (`WallHub.asset`, `WallSegment.asset`, `Tower/`, the `Art/` models
+  **2026-10-02, the Stone Wall's CONTENT moved to `Civs/Alanthor/Buildings/StoneWall/`**
+  (`WallHub.asset`, `WallSegment.asset`, `WallTower.asset`, the models
   and the `Battlements` / `ShieldedRamparts` research), because Age0/ holds
   only what exists in Age 0. The shared hub/segment CODE, the Gate (a
   palisade takes gates too), the timber art and `WallModuleArt` stay in
   `Age0/Buildings/Wall/` — one machine, two kinds of content.
   **The stone wall's levels are level SOs** (2026-10-03):
-  `Civs/Alanthor/Buildings/Wall/Wall_Lvl1..3`, carrying the level name and
-  the wall HP multiplier the code used to hard-code.
+  `Civs/Alanthor/Buildings/StoneWall/Lvl1..3/Wall_Lvl1..3`, carrying the level
+  name, the wall HP multiplier the code used to hard-code and every piece's prefab.
+  **Each level is a bigger wall (2026-12-26)**: its sizes are `WallShape.cs`, which
+  the art, the blocked ground, the pick boxes, reach, the wall-walk, engines and
+  muzzles all read; never write one of them down a second time. **Only level 3 has a
+  wall-walk**, planned as an overpass deck (`GameSystems/Navigation/Walls/`: `WallWalks`,
+  `WallWalkSystem`; `NavDeckNodes`): ask `WallWalks.TryGetHeight`, order men up with
+  `MoveCommandHelper.Execute(…, onWalk: true)`; `NavLayerIndex.LayerRampart` says that a
+  unit stands up there. The cannon emplacement keeps the ids `Alanthor_TrebuchetEmplacement`
+  and `Alanthor_EmplacedTrebuchet`.
   `Civs/Alanthor/Buildings/Tower/` is NOT part of the set: the watch tower is
   a stand-alone building from the Age 0 hut conversion.
 - **`Assets/Scripts/` is gone (2026-11-26).** All of it moved into
@@ -414,7 +423,7 @@ the code currently does, often pre-design-pass) lives in
   belongs under `GameData/`, never under `Assets/GameSystems/` or `Assets/GameSystems/`.
 - **Resource nodes follow the same convention**: `Assets/GameData/TechTree/ResourceNodes/{VeilstoneOutcropping,VeilsteelDeposit,IronDeposit}/` carry each node's factory, bootstrap, map marker and visual code (the veilstone gem-cluster prefab cache lives in VeilstoneOutcropping and is shared by the well and veilsteel visuals). The branch is named `ResourceNodes`, **not** `Resources`, on purpose: a folder called `Resources` anywhere in `Assets/` is a Unity magic folder, so every asset under it would be force-included in builds and `Resources.Load`-able. Do not rename it back.
 - **The nodes' look is one painted set on every map (2026-12-25, Art_Direction.md §6.7)**: supplies, iron and veilstone in four versions for each of four lands (`NodeLand`), with the map's weather on them. `ResourceNodes/ResourceNodeVisual.asset` says which map wears what: **a new map gets a row there** if a clear forest does not suit it. `ResourceNodeVisual.cs` is the view, `ResourceNodeArt.cs` the land, weather and materials at a place; the visual code in the node folders only runs when a land's set is missing (and for the curse's pocket and well, which share the gem clusters). New art goes in through `Waning Border > Art > Resource Nodes: Import Art And Build Sets`.
-- **The Fortress and the Age 0 buildings are painted (2026-12-25, Art_Direction.md §6.8)**: Fortress (ruin, Shelter, three levels a culture), House, Barracks, Watch Tower, Temple of Ridan, Vault of Almiérra, palisade. **The look is approved: do not retune it.** Their prefabs are `<name>_Painted.prefab` next to the ones of before, with a `PaintedBuilding` on the root; `GameSystems/Rendering/PaintedBuildings/` shows them whole, breaking, going up and in ruins (presentation only), `Assets/Shaders/PaintedBuildings/` lays the paint on. They wear the land of `ResourceNodeVisual.asset`, so **a new map's row there dresses nodes and buildings alike**. New art goes in through `Waning Border > Art > Painted Buildings`; the models come from `tools/blender/painted_buildings/`. How each one falls and goes up lies in `Resources/PaintedBuildings/`; `EditionContent` empties a stripped culture's for the build.
+- **The Fortress and the Age 0 buildings are painted (2026-12-25, Art_Direction.md §6.8)**: Fortress (ruin, Shelter, three levels a culture), House, Barracks, Watch Tower, Temple of Ridan, Vault of Almiérra, palisade. **The look is approved: do not retune it.** **Their flags hang plain, in the player's colour, without a civilisation's sign (2026-12-26): keep the flags, never bring the four signs back.** Alanthor's stone wall, its towers, gates and emplacements at three levels and the two engines on them, follows it (`walls/`; an engine's view is `PaintedEngine`, not `PaintedBuilding`), and so does the stand-alone Battle Tower, made of the wall's parts (`walls/al_tower.py`): **all three of its levels are equally tall, a level only makes it more ornate**. Alanthor's Garrison, Archery Range, Royal Stable and Siege Yard, levels 1 to 3, follow it (made by `tools/blender/painted_buildings/production/`; approved 2026-12-26, not retuned either), and so do the House (`homes.py`), the Temple of Ridan and the Vault (`temple_and_vault.py`; **the Vault wears its Alanthor level 1 look in Age 0 already**, as the monument that ages a side up: the people's `vault` is shown nowhere), and the Guild, Mine, Farm and Market (`economy/`; Guild and Mine are built round their node and have to fit every version of it at every turn). **No Alanthor building has palisade parts or unfinished timber.** The four sects' buildings (Stonehold, Reliquary, Mending Hall, Treasury) and the Litharchs' five wards are crystal sculptures in their sect's colour (`sects/`; 2026-12-26): **no animals or figures, Renewal is green, a ward fills exactly its cell**; a ward's pulse (sculpture, wave, small crystals, sound) is `Sects/Shared/LitharchWards/WardPulseVfx.cs` + `.asset`, told by `SimSignals.Ward`, **and a common pulse stays calm**. Their prefabs are `<name>_Painted.prefab` next to the ones of before, with a `PaintedBuilding` on the root; `GameSystems/Rendering/PaintedBuildings/` shows them whole, breaking, going up and in ruins (presentation only), `Assets/Shaders/PaintedBuildings/` lays the paint on. They wear the land of `ResourceNodeVisual.asset`, so **a new map's row there dresses nodes and buildings alike**. New art goes in through `Waning Border > Art > Painted Buildings`; the models come from `tools/blender/painted_buildings/`; an id that begins with `age`, `al`, `fe`, `ru` or `site` is taken for a Fortress on the old stones (`PaintedBuildingModel.OnRuin`). How each one falls and goes up lies in `Resources/PaintedBuildings/`; `EditionContent` empties a stripped culture's for the build.
 - **Every entity stat comes from the SO. Factories hold no numbers.** A factory
   reads `TechCatalog.Unit(id)` / `TechCatalog.Building(id)` — never-null
   accessors — and assigns straight from the def:
@@ -548,7 +557,7 @@ the code currently does, often pre-design-pass) lives in
   `SectLeverEffects`, `SectInfo`, `SectDefinition`, … — set-level, one level above).
   `Sects/Retired/` parks units of sects that no longer exist but are still registered in
   `UnitFactory`. Nothing sect-related remains in `Scripts/`.
-- **The curse's code is all under `Buildings/Border/`**: set-level components/settings/construction/death-drop at the root, well code in `LargeNode/` (factory, bootstrap, marker, node-state, verb/victory/income systems, extinction), pocket code in `SmallNode/` (factory, bootstrap, marker, pocket system). The map-wide veil *field* simulation stays in `GameSystems/Border/` — it is a grid, not a structure.
+- **The curse's code is all under `Buildings/Border/`**: set-level components/settings/construction/death-drop at the root, well code in `LargeNode/` (factory, bootstrap, marker, node-state, verb/victory/income systems, extinction), pocket code in `SmallNode/` (factory, bootstrap, marker, pocket system). The map-wide veil *field* simulation stays in `GameSystems/Border/` — it is a grid, not a structure. **Cursed ground (`CurseGround/`) is kept in irregular triangles, not in the build grid's squares (2026-12-26, `CurseLattice.cs`)**: ask `CurseGroundSystem.IsCursed(x, z)`; there is no cell (x, y) any more.
 - All player commands route through `Core/Commands/CommandRouter.cs`
 
 ### Managed (MonoBehaviour)
@@ -562,20 +571,26 @@ the code currently does, often pre-design-pass) lives in
 
   | Folder | Namespace | Holds |
   |--------|-----------|-------|
-  | `UI/Ingame/` | `TheWaningBorder.UI.Ingame` | the in-match screen interface — GameUIManager/Kit/Catalog, tooltip, tutorial, clock, stats board, notifications, floating health bars & damage numbers, and `Panels/` (the 16 binders) |
+  | `UI/Skin/` | `TheWaningBorder.UI.Skin` | the looks and what panels are made of: `UISkin(s)`, `UISkinDirector`, `Kit` (windows, trays, cells, buttons, fields, lists) and the pieces that change over by themselves (docs/Design/UI_Skins.md) |
+  | `UI/Ingame/` | `TheWaningBorder.UI.Ingame` | the in-match screen interface — GameUIManager/Catalog, `Dock/` (the bottom panel: stores, selection card, portraits), tooltip, cursor hint, tutorial, `FieldGuide/` (the rules in short pages, opened from the pause menu; words in `FieldGuidePages.cs`, what the game can tell itself is read from it), clock, stats board, floating health bars & damage numbers, and `Panels/` |
   | `UI/World/` | `TheWaningBorder.UI.World` | things drawn ON the world — build footprint & grid, ground targeting, movement lines, rally points, unit indicators, placement overlay |
   | `UI/Data/` | `TheWaningBorder.UI.Data` | entity → view-model. `EntityExtractors.*` and `BuildingActionLayouts`. No rendering |
-  | `UI/Common/` | `TheWaningBorder.UI.Common` | styles, helpers, palette, and `SimSignalPump` (the sim→UI bridge, which is not a widget) |
+  | `UI/Common/` | `TheWaningBorder.UI.Common` | helpers, the scale of the HUD (`HudCanvas`), the colours of world overlays, and `SimSignalPump` (the sim→UI bridge, which is not a widget). The IMGUI theme `Styles.cs` is gone (2026-12-26) |
 
-  **An AUTHORED panel's binder lives with its prefab, not in `UI/`** (2026-09-01).
-  Same co-location rule the TechTree uses: `Assets/GameData/Scenes/Menus/GameUI/<Feature>/`
-  holds the prefab and the code that drives it, and that tree carries a
+  **No panel has a prefab any more (2026-12-26): every one builds itself from
+  `Kit`.** `GameUIManager` puts the components on named objects (the tutorial
+  finds and hides them by those names). What is left of the old Synty panels —
+  the prefabs under `Scenes/Menus/GameUI/`, the `GameUI.unity` staging scene and
+  `tools/sync_gameui_prefabs.py` — is unused and may be deleted.
+
+  **The code of a panel that once had a prefab still lives where the prefab was**
+  (2026-09-01), `Assets/GameData/Scenes/Menus/GameUI/<Feature>/`, and that tree carries a
   `TheWaningBorder.Presentation.asmref` so the binders compile into the UI
   assembly. Without that asmref they would land in Assembly-CSharp, which
   nothing references — `GameUIManager` could not see them.
-  Moved so far: `Minimap/` (MinimapPanelBinder, MinimapPings), `Objectives/`,
-  `Religion/`, `SelectionUI/` (ActionsPanelPrefabBinder, ProductionQueueStrip,
-  UnitRosterPanelBinder, UnitStatsPanelBinder, BuildingUpgradeAction).
+  There: `Minimap/`, `Religion/`, `ActionsPanel/` (the dock's two trays), `HeroBar/`,
+  `Notifications/`, `PlanningMode/`, `SelectionBox/`, `SelectionHeader/`
+  (BuildingUpgradeAction). `UnitStats` / `UnitRoster` became `UI/Ingame/Dock/`.
   They keep namespace `TheWaningBorder.UI.Ingame` — co-location wins over
   folder/namespace symmetry here, exactly as it does for the 34 entity-visual
   files that declare `TheWaningBorder.Rendering` from inside `GameData/TechTree`.
@@ -587,29 +602,23 @@ the code currently does, often pre-design-pass) lives in
 
   ```
   Scenes/Menus/
-    MainMenu/       MainMenu.unity + its 8 runtime scene hooks
-                    (SceneNames.Menu), Options/, Scenarios/
-    SkirmishMenu/   SkirmishMenu.unity + SkirmishPanel, MenuButtonMotion,
-                    MenuToggleSwitch
+    MainMenu/       MainMenu.unity + MainMenuScreen, SavedGamesScreen,
+                    PlayerNamePrompt, ShipGateMenuTrim, TutorialMenuItem
+    SkirmishMenu/   SkirmishMenu.unity + SkirmishPanel
     MultiplayerMenu/MultiplayerMenu.unity + MultiplayerPanel
-    Shared/         LoadingScreen, MenuSceneLink, and Lobby/ — the four
-                    widgets BOTH lobby screens use (MapPreviewWidget,
-                    ColorPickerPopup, LobbyOptions, LobbyRowLayout)
-    GameUI/         the in-match panels (unchanged)
+    SettingsMenu/ TutorialsMenu/ ScenariosMenu/   the same
+    Shared/         MenuStage (title, ground, back, go: every screen stands on
+                    it), LoadingScreen, BriefingList, and Lobby/ — what BOTH
+                    lobby screens use (LobbyMapPane, LobbyRoster,
+                    LobbyOptions, ColorPickerPopup, MapPreviewWidget)
+    GameUI/         in-match panels, see above
   ```
 
-  Which screen owns a file is not a judgement call: each runtime hook names
-  its scene in `OnSceneLoaded` (`scene.name != SceneNames.Menu`), and that is
-  what placed them. Note `MenuButtonMotion` targets **Skirmish**, not the main
-  menu, despite the generic name. Namespace stays `TheWaningBorder.UI.Menus`,
-  per the co-location rule above.
-
-  **`UI/Ingame/Panels/` now holds only panels with NO authored prefab yet**
-  (TopChoiceBar, SpellsPanelBinder, PauseMenuPanel, VictoryPanel). The code-built
-  ActionsPanelBinder and WorkerPanelBinder are gone (2026-11-10): every building, the Vault,
-  walls, gates and towers included, uses the authored ActionsPanelPrefabBinder. A panel graduates out of `UI/` the moment
-  its prefab exists. `UI/Data`, `UI/Common` and `UI/World` are NOT panels and
-  stay put.
+  **A menu scene holds a camera, an EventSystem and ONE object with the screen's
+  script; the script draws the rest** (2026-12-26). Nothing is authored in the
+  scene any more. The entries of the main menu keep their old object names
+  (`Menu_Item_Skirmish` …): the headless menu test presses them by name.
+  Namespace stays `TheWaningBorder.UI.Menus`, per the co-location rule above.
 
   **The screen folder is `Ingame/`, NOT `Screen/`.** `TheWaningBorder.UI.Screen`
   was tried and reverted: it shadows `UnityEngine.Screen`, so `Screen.width` /

@@ -16,6 +16,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TheWaningBorder.Core.Diagnostics.MatchRecording;
+using TheWaningBorder.UI.Skin;
 
 namespace TheWaningBorder.UI.Ingame
 {
@@ -51,7 +52,8 @@ namespace TheWaningBorder.UI.Ingame
 
         public static MusterMapView Create(RectTransform parent)
         {
-            var bg = GameUIKit.Image(parent, "mapStage", new Color(0.02f, 0.03f, 0.07f, 1f), raycast: true);
+            var bg = GameUIKit.Image(parent, "mapStage", GameUIKit.BarBg, raycast: true);
+            bg.gameObject.AddComponent<SkinTint>().Set(Ink.Field);   // the panel is made before the age-up
             bg.gameObject.AddComponent<RectMask2D>();
             var view = bg.gameObject.AddComponent<MusterMapView>();
             view._viewport = bg.rectTransform;
@@ -134,7 +136,7 @@ namespace TheWaningBorder.UI.Ingame
                 var r = rec.Regions[i];
                 if (string.IsNullOrEmpty(r.Name)) continue;
                 var t = GameUIKit.Text(_labelRoot, "region", r.Name.Replace('_', ' '), 22f,
-                    new Color(0.92f, 0.90f, 0.84f, 0.55f), TextAlignmentOptions.Center, wrap: false);
+                    Kit.Seen(new Color(0.92f, 0.90f, 0.84f, 0.55f)), TextAlignmentOptions.Center, wrap: false);
                 var rt = t.rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.pivot = new Vector2(0.5f, 0.5f);

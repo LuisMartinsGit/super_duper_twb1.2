@@ -42,4 +42,4 @@ MonoBehaviour:
   lineOfSight: 0
   grantsTechs:
   - VeteranInfantry
-  prefab: {fileID: 1435027818078621703, guid: 6e92391c172c7114488cffa9def9057f, type: 3}
+  prefab: {fileID: 7525260417382084526, guid: b06d8291b87e5bb4f850253afc20323e, type: 3}

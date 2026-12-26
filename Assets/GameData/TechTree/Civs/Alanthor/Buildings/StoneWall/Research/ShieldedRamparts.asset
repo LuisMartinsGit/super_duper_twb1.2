@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shielded Ramparts
   role: Fortification
   effect: 
-  desc: "Raises every wall you own to the Shielded Wall at once: the toughest wall, and the one Trebuchet Emplacements need."
+  desc: "Raises every wall you own to the Shielded Wall at once: the toughest wall. Your troops can walk on it, its hubs shoot, and it can carry Cannon Emplacements."
   researchAt: Alanthor_Wall
   minBuildingLevel: 0
   researchTime: 60

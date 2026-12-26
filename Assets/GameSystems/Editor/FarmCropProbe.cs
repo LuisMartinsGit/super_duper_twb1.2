@@ -81,18 +81,6 @@ namespace TheWaningBorder.EditorTools
             TheWaningBorder.CameraRig.CameraController.FocusOn(_pin.Value, instant: true);
         }
 
-        [MenuItem("Waning Border/Debug/Farm Crops: Level 1")]
-        public static void Level1() { FarmCropField.DebugLevelOverride = 1; }
-
-        [MenuItem("Waning Border/Debug/Farm Crops: Level 2")]
-        public static void Level2() { FarmCropField.DebugLevelOverride = 2; }
-
-        [MenuItem("Waning Border/Debug/Farm Crops: Level 3")]
-        public static void Level3() { FarmCropField.DebugLevelOverride = 3; }
-
-        [MenuItem("Waning Border/Debug/Farm Crops: Live Level")]
-        public static void LevelLive() { FarmCropField.DebugLevelOverride = null; }
-
         // ── The level-3 wall in the SIMULATION (FarmStoneWallSystem) ──
 
         [MenuItem("Waning Border/Debug/Farm Wall: Sim Level 3 (local player)")]
@@ -101,7 +89,6 @@ namespace TheWaningBorder.EditorTools
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[FarmCropProbe] play mode first"); return; }
             var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
             TheWaningBorder.Buildings.FactionBuildingLevels.ApplyToAll(em, GameSettings.LocalPlayerFaction, Farm.BuildingId, 3);
-            FarmCropField.DebugLevelOverride = null;
             Debug.Log("[FarmCropProbe] Farm level 3 for " + GameSettings.LocalPlayerFaction);
         }
 

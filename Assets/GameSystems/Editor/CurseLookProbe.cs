@@ -318,19 +318,25 @@ namespace TheWaningBorder.EditorTools
             _log.AppendLine($"turn: {what} {(on ? "on" : "off")}");
         }
 
-        /// <summary>Clean cells beside cursed ones, thinned to 30 m apart; the nth of them.</summary>
+        /// <summary>Sides where cursed ground meets clean, thinned to 30 m apart; the nth of them.</summary>
         static bool Front(int nth, out Vector2 at)
         {
             var found = new List<Vector2>();
-            float cell = CurseGroundSystem.CellSize;
-            for (int y = 1; y < CurseGroundSystem.Height - 1; y++)
-                for (int x = 1; x < CurseGroundSystem.Width - 1; x++)
+            var lattice = CurseGroundSystem.Lattice;
+            for (int i = 0; lattice != null && i < lattice.Count; i++)
+            {
+                if (!CurseGroundSystem.CursedCell(i)) continue;
+                lattice.Corners(i, out float2 a, out float2 b, out float2 c);
+                for (int side = 0; side < 3; side++)
                 {
-                    if (!CurseGroundSystem.CursedCell(x, y) || (CurseGroundSystem.CursedCell(x + 1, y) && CurseGroundSystem.CursedCell(x - 1, y) && CurseGroundSystem.CursedCell(x, y + 1) && CurseGroundSystem.CursedCell(x, y - 1))) continue;
-                    var p = new Vector2(CurseGroundSystem.Origin.x + (x + 0.5f) * cell, CurseGroundSystem.Origin.y + (y + 0.5f) * cell);
-                    if (CurseField.DrawnDistance(p.x, p.y) < 0f || !CurseField.Instance.Walkable(p.x + 3f, p.y) || !CurseField.Instance.Walkable(p.x - 3f, p.y) || found.Exists(f => Vector2.Distance(f, p) < 30f)) continue;
+                    int next = CurseLattice.Beside(i, side, lattice.Width, lattice.Height);
+                    if (next < 0 || CurseGroundSystem.CursedCell(next)) continue;
+                    Vector2 p = (side == 0 ? a + b : side == 1 ? b + c : c + a) * 0.5f;
+                    if (!CurseField.Instance.Walkable(p.x + 2f, p.y) || !CurseField.Instance.Walkable(p.x - 2f, p.y) || !CurseField.Instance.Walkable(p.x, p.y + 2f)
+                        || !CurseField.Instance.Walkable(p.x, p.y - 2f) || found.Exists(f => Vector2.Distance(f, p) < 30f)) continue;
                     found.Add(p);
                 }
+            }
             _log.AppendLine($"front: {found.Count} stretches: " + string.Join("  ", found.ConvertAll(f => $"({f.x:F0}, {f.y:F0})")));
             at = found.Count > 0 ? found[nth % found.Count] : default;
             return found.Count > 0;
@@ -360,21 +366,23 @@ namespace TheWaningBorder.EditorTools
 
         static void Where()
         {
-            float cell = CurseGroundSystem.CellSize;
             int cells = 0, wet = 0;
+            float ground = 0f;
             Vector2 sum = Vector2.zero, lo = Vector2.one * 1e9f, hi = -lo;
             var water = TheWaningBorder.World.Terrain.WaterPlane.Instance;
-            for (int y = 0; y < CurseGroundSystem.Height; y++)
-                for (int x = 0; x < CurseGroundSystem.Width; x++)
-                {
-                    if (!CurseGroundSystem.CursedCell(x, y)) continue;
-                    var p = new Vector2(CurseGroundSystem.Origin.x + (x + 0.5f) * cell, CurseGroundSystem.Origin.y + (y + 0.5f) * cell);
-                    cells++;
-                    sum += p;
-                    lo = Vector2.Min(lo, p);
-                    hi = Vector2.Max(hi, p);
-                    if (water != null && Ground(p.x, p.y).y < water.waterLevel) wet++;
-                }
+            var lattice = CurseGroundSystem.Lattice;
+            for (int i = 0; lattice != null && i < lattice.Count; i++)
+            {
+                if (!CurseGroundSystem.CursedCell(i)) continue;
+                lattice.Corners(i, out float2 a, out float2 b, out float2 c);
+                Vector2 p = (a + b + c) / 3f;
+                ground += ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) * 0.5f;
+                cells++;
+                sum += p;
+                lo = Vector2.Min(lo, p);
+                hi = Vector2.Max(hi, p);
+                if (water != null && Ground(p.x, p.y).y < water.waterLevel) wet++;
+            }
             var terrain = TheWaningBorder.World.Terrain.TerrainUtility.GetActiveTerrain();
             int trees = 0;
             Vector2 tree = Vector2.zero;
@@ -385,7 +393,7 @@ namespace TheWaningBorder.EditorTools
                 trees++;
                 tree = new Vector2(at.x, at.z);
             }
-            _log.AppendLine($"where: {cells} cursed cells ({wet} under water) from ({lo.x:F0}, {lo.y:F0}) to ({hi.x:F0}, {hi.y:F0}), middle ({sum.x / Mathf.Max(cells, 1):F0}, {sum.y / Mathf.Max(cells, 1):F0}); " +
+            _log.AppendLine($"where: {cells} cursed cells ({wet} under water), {ground:F0} m2, from ({lo.x:F0}, {lo.y:F0}) to ({hi.x:F0}, {hi.y:F0}), middle ({sum.x / Mathf.Max(cells, 1):F0}, {sum.y / Mathf.Max(cells, 1):F0}); " +
                 $"{trees} terrain trees in it, one at ({tree.x:F0}, {tree.y:F0}); map {terrain.terrainData.size} at {terrain.transform.position}");
         }
 
@@ -459,27 +467,38 @@ namespace TheWaningBorder.EditorTools
 
         static void Check()
         {
-            if (!CurseGroundSystem.Ready) { _log.AppendLine("check: no curse field"); return; }
-            var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
-            var o = CurseGroundSystem.Origin;
-            int cursed = 0, blockedCursed = 0, drawnClean = 0, drawnCursed = 0;
-            for (int y = 0; y < CurseGroundSystem.Height; y++)
-                for (int x = 0; x < CurseGroundSystem.Width; x++)
-                {
-                    float wx = o.x + (x + 0.5f) * CurseGroundSystem.CellSize, wz = o.y + (y + 0.5f) * CurseGroundSystem.CellSize;
-                    bool blocked = grid.GetCell(grid.WorldToCell(new float3(wx, 0f, wz))) == TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked;
-                    bool isCursed = CurseGroundSystem.CursedCell(x, y);
-                    if (isCursed) { cursed++; if (blocked) blockedCursed++; }
-                    if (blocked) continue;
-                    bool drawn = CurseField.DrawnDistance(wx, wz) > 0f;
-                    if (isCursed && !drawn) drawnClean++;
-                    if (!isCursed && drawn) drawnCursed++;
-                }
             int held = 0;
             for (int r = 0; r < TheWaningBorder.World.Regions.RegionMap.Count; r++)
                 if (TheWaningBorder.World.Regions.TerritoryOwnership.OwnerOf(r) == TheWaningBorder.World.Regions.TerritoryOwnership.Curse) held++;
             _log.AppendLine($"check: {held} territories held by the curse");
-            _log.AppendLine($"check: {cursed} cursed cells ({blockedCursed} on blocked ground); {drawnClean} drawn clean; {drawnCursed} clean cells drawn cursed; field version {(CurseField.Instance != null ? CurseField.Instance.Version : -1)}");
+            _log.AppendLine("check: " + DrawnAgainstTrue());
+        }
+
+        /// <summary>Is the drawn curse the ground that hurts? Asked of points 40 cm apart, all over the
+        /// ground one can walk on. Cursed ground drawn clean may only be the very corners of triangles;
+        /// clean ground drawn cursed those too, and holes of one or two triangles (Art_Direction.md § 6.6).</summary>
+        internal static string DrawnAgainstTrue()
+        {
+            var grid = TheWaningBorder.World.Terrain.PassabilityGrid.Instance;
+            if (!CurseGroundSystem.Ready || grid == null || CurseField.Instance == null) return "no curse field";
+            const float step = 0.4f, each = step * step;
+            float2 o = CurseGroundSystem.Origin, size = CurseGroundSystem.Size;
+            int cursed = 0, blocked = 0, hidden = 0, shown = 0;
+            float far = 0f;
+            for (float z = step * 0.5f; z < size.y; z += step)
+                for (float x = step * 0.5f; x < size.x; x += step)
+                {
+                    var p = new float2(o.x + x, o.y + z);
+                    bool hurts = CurseGroundSystem.IsCursed(p.x, p.y);
+                    float d = CurseField.DrawnDistance(p.x, p.y);
+                    if (hurts) cursed++;
+                    if (hurts == d > 0f) continue;
+                    if (grid.GetCell(grid.WorldToCell(new float3(p.x, 0f, p.y))) == TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked) { blocked++; continue; }
+                    if (hurts) { hidden++; far = math.max(far, -d); }
+                    else shown++;
+                }
+            return $"{cursed * each:F0} m2 of cursed ground; {hidden * each:F1} m2 of it drawn clean, never farther than {far:F2} m from the line; "
+                + $"{shown * each:F1} m2 of clean ground drawn cursed; field version {CurseField.Instance.Version}";
         }
 
         static void ShaderErrors()

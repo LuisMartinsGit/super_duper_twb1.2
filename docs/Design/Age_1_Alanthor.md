@@ -296,7 +296,9 @@ Each archery unit has two skills of its own (decision 123, 2026-11-29); Arrow Sh
 
 **Code id:** `Hut`. Levels in `House_Lvl1..3.asset`: housing, HP multiplier,
 upgrade price (supplies only) and model per level. Level 1 is free at age-up.
-No trainable units and no tech.
+No trainable units and no tech. Its look is the Age 0 House made anew on the same
+plan ([Art_Direction.md § 6.8](Art_Direction.md)): a level makes it taller and adds
+machinery, never wider.
 
 ---
 
@@ -307,7 +309,10 @@ The Alanthor Gatherer's Hut **becomes the Guild** at age-up (id still
 slot income — the Alanthor level SOs carry their own ladder — and gains a
 **level ladder (L1 free, L2-L3 bought)** plus two faction-wide research
 tracks hosted on it (`researchAt: GatherersHut`, filed in
-`Civs/Alanthor/Buildings/Guild/Research/`, Alanthor-gated; decision 16). The
+`Civs/Alanthor/Buildings/Guild/Research/`, Alanthor-gated; decision 16).
+**It is built round its node.** The plants stay in sight as its garden, whichever of the
+node's versions they are, and a depleted Guild stands round bare ground
+([Art_Direction.md § 6.8](Art_Direction.md)). The
 old per-hut Wall Hub / Watch Tower conversion at age-up is **retired** — walls
 and Watch Towers are built directly.
 
@@ -357,7 +362,9 @@ hosts **Deep Shafts** and **Rich Seams** ([Veilstone_Economy.md §6](Veilstone_E
 bought, **faction-wide** like every building level
 ([Overview.md § Building levels](Overview.md#building-levels-faction-wide)) —
 one level-up raises every Mine the faction owns, and its slot income with it.
-The AI levels Mines with its other economy buildings.
+The AI levels Mines with its other economy buildings. The Alanthor Mine straddles its node:
+the rock stands in the rig, and once it is spent the screw hangs in an open shaft
+([Art_Direction.md § 6.8](Art_Direction.md)).
 
 ---
 
@@ -372,17 +379,20 @@ always affordable; veilstone decides how much elite and siege a faction can fiel
 **The Veilstone Mine levels up as a real investment**: its Alanthor level SOs
 (`VeilstoneMine_Lvl1..3`) carry a steep `slotIncomePerMinute` ladder, so holding outcrops
 and levelling their mines is how a player chooses a veilstone economy. Prices and rates on
-the SOs.
+the SOs. **It has a look of its own since 2026-12-26** (it wore the one of Age 0 before):
+saws that run round the crystals on a great ring ([Art_Direction.md § 6.8](Art_Direction.md)).
 
 ### Vault of Almiérra — the Alanthor landmark
 
-Built in Age 0 as the landmark that ages the faction up
-([Age_0.md § Vault](Age_0.md)). **Four bars of income** (decision 46, 2026-11-10):
+Built in Age 0 as the landmark that ages the faction up, and Alanthor in its look from
+the first stone ([Age_0.md § Age-up by landmark](Age_0.md)). **Four bars of income** (decision 46, 2026-11-10):
 paid-in resources fill four bars, and a full bar raises the income of the resource it
 boosts; a withdrawal returns everything and empties every bar. Its Alanthor levels
 (`VaultOfAlmierra/VaultOfAlmierra_Lvl1..3`) raise HP only; the Coffers and Accounts
 research opens the bars and the boosts. **One Vault per faction** (2026-10-19,
-[Age_0.md § Vault](Age_0.md)).
+[Age_0.md § Vault](Age_0.md)). Each of the four glass columns at its front stands for a
+bar, and a level raises the lid of its strongroom higher
+([Art_Direction.md § 6.8](Art_Direction.md)).
 
 ---
 
@@ -522,7 +532,9 @@ A stand-alone defensive tower, built directly from the worker palette (no
 hut conversion). Levels `Tower/WatchTower_Lvl1..3`: each level raises its
 fire rate, range and sight, and the top level adds targets and a ballista
 bolt (a `BuildingSiegeShot`, so it may hit a wall piece). Every number is on
-`Tower.asset` and the level SOs.
+`Tower.asset` and the level SOs. It is made like the stone wall of the same level. All
+three levels are equally tall: a level makes it more ornate, not higher
+([Art_Direction.md § 6.8](Art_Direction.md)).
 
 **Garrison (decision 24).** The Battle Tower has **4 garrison slots**
 (`garrisonSlots`). Only **foot units** may enter — infantry and archers; not
@@ -642,42 +654,61 @@ folder.
   visuals share) in that folder; the preview is
   `UI/World/FarmYieldPreview.cs`. The slots are the wall garrison's
   (`WallGarrison.MayEnter` is the one rule that differs: a Farm takes Workers,
-  every other garrison foot units). The model is placeholder art (the Guild's
-  level-1 prefab, on all three levels).
+  every other garrison foot units). Its look is a mill with cloth sails that
+  waters its own field ([Art_Direction.md § 6.8](Art_Direction.md)).
 
-#### The field's look (2026-11-11)
+#### The field's look (2026-11-11, made anew 2026-12-26)
 
-Presentation only — it never changes what a Farm pays.
+Developer, 2026-12-26: *"Remove the fences. Also remake the fields and crops."*
+Presentation only: it never changes what a Farm pays.
 
-- **Crop only on free ground:** tall cereal (stalks about a metre high, with
-  ears) stands on the ring's free ground and nowhere else — the same blocked
-  test the pay uses (`FarmRing.Field`). Where two rings overlap each Farm's
-  crop runs right up to the split down the middle: no bare ground between
-  Farms.
-- **Roads cut through:** no stalk stands on a road (the road mask), and the
-  stalks shorten toward its rim, so a road through a field stays visible.
-  Roads still do not touch the yield.
+- **Only on free ground:** the field lies on the ring's free ground and nowhere
+  else, by the same blocked test the pay uses (`FarmRing.Field`). Where two
+  rings overlap each Farm's field runs right up to the split down the middle:
+  no bare ground between Farms.
+- **The mill waters it:** from each of its four sluices a stone channel with
+  running water leads out toward the rim. The channels part the field in four
+  plots, like the arms of a wheel round the mill, and each plot's rows run away
+  from the channel that feeds it; beside the water the furrows are wet. The
+  field turns with the Farm.
+- **Two crops, sown in rows:** a tall one to the mill's left and right, a low one
+  before it and behind it, so the mill's front is never hidden. **Every land
+  grows its own**, by the resource nodes' table of maps
+  (`ResourceNodeVisual.asset`, [Art_Direction.md § 6.7](Art_Direction.md)):
+
+  | Land | Tall | Low |
+  |---|---|---|
+  | Savannah | sorghum | melons |
+  | Forest | wheat | cabbages |
+  | Citadel (dry) | wheat | pumpkins |
+  | Volcano | wheat | vines |
+
+  It wears the map's weather with them: snow on the crops and in the furrows.
+- **Roads cut through:** nothing stands on a road (the road mask), and the crop
+  is shorter at its rim, so a road through a field stays visible. Roads still do
+  not touch the yield.
 - **Grows over time:** a Farm's field starts as tilled soil with sprouts the
-  moment it is finished and grows to a ripe, muted gold over a few minutes,
-  faster with Workers inside (times on the config asset). A Farm first seen
-  already finished shows ripe; a hostile Farm out of vision keeps the field it
-  had when last seen.
-- **Boundary by level:** level 1 has none; level 2 a rough wooden fence, level
-  3 a low stone wall, along the ring's outer edge and beside every road
-  through the field. **Between two Farms the fields either merge or are split
-  straight down the middle:** Farms of the same owner or of allies merge
-  completely — no boundary on the shared line, the rims run on continuously;
-  against a **hostile** Farm the boundary runs straight along the split (each
-  Farm's on its own side of it). A boundary
-  never crosses a road (an opening where one crosses), leaves one opening on
-  the rim facing the Farm's door, and simply has a gap where a building or
-  impassable ground cuts its line. The layout is one pure function,
-  `FarmBoundaryLayout.cs` in the Farm's folder (segments with an opening
-  flag). The level-2 fence is drawn only and blocks nothing; the level-3 wall
-  is a simulation object (next section).
-- Code: `GameSystems/Rendering/FarmCropField/` (`FarmCropField.cs`,
-  `.Fences.cs`, the `FarmCrop` / `FarmSoil` shaders and every tunable on
-  `FarmCropField.asset`).
+  moment it is finished and grows to ripe over a few minutes, faster with Workers
+  inside (times on the config asset); ears, heads and fruit come last. A Farm
+  first seen already finished shows ripe; a hostile Farm out of vision keeps the
+  field it had when last seen. When a Farm falls, its crop withers and the ground
+  closes over the field.
+- **Under feet it lies flat:** round every unit the player sees, and it rises
+  again behind it, so nobody is lost in the corn, nor the ring he stands in. The
+  maps' tall grass gives way to the whole field (`TallGrassMask`).
+- **No fence.** Levels 1 and 2 have no boundary (level 2 had a wooden fence until
+  2026-12-26). Level 3 has its low stone wall, a simulation object (next section).
+- **Painted like the maps**, by the rules of the painted buildings and the
+  resource nodes, whose tools make it (`tools/blender/farm_fields`): few and heavy
+  parts, light on the edges, dark between the rows. From afar each plant is drawn
+  with a quarter of its triangles.
+- Code: `GameSystems/Rendering/FarmCropField/`: `FarmCropField.cs` (which fields
+  there are, how far grown, drawing them), `.Build.cs` (setting one out),
+  `.Feet.cs`, `FarmFieldLayout.cs` (where every plant stands), the `FarmCrop` and
+  `FarmSoil` shaders, and every tunable on `FarmCropField.asset`. The crops, soil
+  and materials of each land are in `Civs/Alanthor/Buildings/Farm/Field/`, brought
+  in by `Waning Border > Art > Farm Fields: Import Art And Build Sets` and loaded
+  from `Resources/FarmFields/` with a map's first field.
 
 #### The level-3 wall (2026-11-11)
 
@@ -687,13 +718,12 @@ destroyed. It rebuilds automatically after some time out of combat."
 the piece length, the opening widths and the art — is on
 `Civs/Alanthor/Buildings/Farm/FarmStoneWallSystem.asset`.
 
-- **Where it runs:** the same layout as the look (`FarmBoundaryLayout`), laid
-  out by the **simulation** the moment a finished Farm's faction holds Farm
-  level 3 — along the ring's rim and, against a hostile Farm, along the split
+- **Where it runs:** one pure function (`FarmBoundaryLayout.cs`: segments, each
+  a piece or an opening), laid out by the **simulation** the moment a finished
+  Farm's faction holds Farm level 3 — along the ring's rim and, against a hostile Farm, along the split
   down the middle (a friendly neighbour's field merges, with no wall
-  between). It does **not** follow the roads through the field (no road-edge
-  pieces): the drawn road is a presentation trace the simulation does not
-  know, so the simulation's wall keeps to the rim. Laid out again only when
+  between). It does **not** follow the roads through the field: the drawn road is
+  a presentation trace the simulation does not know. Laid out again only when
   something that shapes it changes — a neighbouring Farm, a building in or
   near the ring, a road of the simulation road graph near it — never per
   frame. A piece whose line is unchanged keeps its HP through a re-layout.
@@ -701,8 +731,8 @@ the piece length, the opening widths and the art — is on
   road graph** (Roads.md §0) crosses the line — each graph edge taken as the
   straight line between its two nodes, with `roadOpeningHalfWidth` either
   side — and one gap on the rim facing the Farm's door (`doorOpeningMeters`).
-  A building or impassable ground on the line leaves a plain gap, as for the
-  fence. Enemies walk through the gaps too.
+  A building or impassable ground on the line leaves a plain gap. Enemies walk
+  through the gaps too.
 - **Pieces are real:** each piece is its own entity, owned by the Farm's
   owner, with its own HP and armour; it **blocks movement** (stamped into the
   nav cost field as a footprint), so units route through the openings. It is
@@ -786,13 +816,15 @@ drift — is on `Civs/Alanthor/Buildings/Market/Market.asset`.
 - Code: `Market.cs` (the trade and price rules), `MarketComponents.cs`,
   `MarketSystem.cs` (the drift) in that folder, `CommandRouter.Market.cs`, the panel in
   `ActionsPanelPrefabBinder.Market.cs`, the AI in `SimpleAISystem.Farms.cs`.
-  The model is the retired Trading Outpost's art (`Market/Art/`).
+  Its look is a trading hall under a great balance, supplies against iron
+  ([Art_Direction.md § 6.8](Art_Direction.md)).
 
 ### ~~Trading Outpost — `Alanthor_TradingOutpost` (L1-L3, decision 42, 2026-11-09)~~
 
 **RETIRED 2026-11-11 ([decision 55](Unification_Decisions_2026-10-03.md))**, with Trade
 Charters, Trade Ledgers and Merchant Houses: nodes never run out, so there is nothing for a
-post to hold. Its art is the Market's model. The text below is history.
+post to hold. Its art was the Market's model until
+2026-12-26. The text below is history.
 
 Alanthor's late-game income: unlocked by **Trade Charters** (Fortress research,
 Fortress L3). Alanthor mine veilstone like everyone else until then, and keep their
@@ -818,7 +850,7 @@ Veilstone Mines at age-up. The full rule is
 
 ---
 
-## The stone wall (2026-10-02 — CANONICAL)
+## The stone wall (2026-10-02, sizes, walk and look 2026-12-26 — CANONICAL)
 
 ### The stone wall
 
@@ -834,78 +866,106 @@ The wall is one hub-and-segment machine: **hubs** are the only placed piece;
 the **curtain** between two hubs is a chain of invisible **modules** that carry
 the HP, the passability and the conversions; a **gate**, a **wall tower** or
 an **emplacement** is a conversion of a module. The SOs:
-`Civs/Alanthor/Buildings/Wall/WallHub.asset` (hub), `WallSegment.asset` (one
-curtain module), `Tower/WallTower.asset`, `Age0/Buildings/Wall/Gate/WallGate.asset`
-(shared with the palisade), and the level SOs `Wall_Lvl1..3`.
+`Civs/Alanthor/Buildings/StoneWall/WallHub.asset` (hub), `WallSegment.asset` (one
+curtain module), `WallTower.asset`, `Age0/Buildings/Wall/Gate/WallGate.asset`
+(shared with the palisade), and the level SOs `Lvl1..3/Wall_Lvl1..3.asset`.
 
 **A wall is paid per module (2026-10-02).** Hubs have their price, and every
 curtain module has its own (`WallSegment.asset` `cost`), charged in the
 executor for exactly the modules it lays — the whole drawn wall must be
 affordable before any of it is built. The draw tool shows the full price.
 
-**Every level is the same wall.** One cross-section for all three: as deep as
-the hub's footprint (`AlanthorWall.StoneWallDepth`), with a wall-walk at
-`AlanthorWall.DeckHeight` between two parapets. A level changes the wall's
-toughness, its dressing and what may be fitted to it — never its size.
+**Every level is a bigger wall (2026-12-26).** Developer: *"The wall is smaller
+with each level up. This is not right."*, *"Level 1 wall should be thin (like
+the palisade)"*, *"I want the slanted walls"*, *"Emplacements should look like
+towers above the walls, not below"*, *"The gatehouse must feel grandiose and
+monumental at level 3, so do the towers and hubs."*
+
+| Metres | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Curtain, height | 3.7 | 6.2 | 8.6, its walk at 6 |
+| Curtain, depth at its foot | 1.7 | 3.5 | 5.9 |
+| Hub, height and width | 6.9, 4.1 | 10.8, 5.2 | 13.9, 6.8 |
+| Wall tower, gatehouse, height | 7.4, 8.4 | 10.5, 10.7 | 13.9, 13.9 |
+| An engine stands at | | 6.6 | 9.3 |
+
+These are one table in code, `Age0/Buildings/Wall/WallShape.cs`. The art is made
+to it; the ground a wall closes, its click boxes, an attacker's reach, the
+wall-walk and the height of the engines and of the shots are read from it, so
+that they cannot part. Nothing of a wall stands taller than the Fortress of the
+same level. **A wall that grows takes more ground:** when a promotion lands,
+whoever stands where its foot will be is moved out of it
+(`WallWalkSystem.MakeRoom`).
 
 **A wall has no inside.** Both faces are identical at every level. A wall
 drawn left-to-right and one drawn right-to-left are the same wall.
 
 | Lv | Name | Reached by | May fit | Look (both faces) |
 |----|------|-----------|---------|------|
-| **1** | **Stone Wall** | the Alanthor culture pick — free | **gate, wall tower** | dressed stone, a low parapet on both edges; hubs are round bastions flush with the walk |
-| **2** | **Battlemented Wall** | `Battlements`, at the Wall Hub | + **Ballista emplacement** | arrow-slit faces, full battlements on both edges |
-| **3** | **Shielded Wall** | `ShieldedRamparts`, at the Wall Hub, after `Battlements` | + **Trebuchet emplacement** | rough-coursed faces, battlements both edges, a **roofed hoarding gallery along both faces**; hubs stay flush with the walk (they fire — below) |
+| **1** | **Stone Wall** | the Alanthor culture pick — free | **gate, wall tower** | a thin wall of dressed stone that leans in from its foot, under a tiled roof |
+| **2** | **Battlemented Wall** | `Battlements`, at the Wall Hub | + **Ballista emplacement** | twice as deep, a gallery under its roof and an aether main along the ridge; hubs and towers grow a storey |
+| **3** | **Shielded Wall** | `ShieldedRamparts`, at the Wall Hub, after `Battlements` | + **Cannon emplacement** | a rampart: an open walk between battlements that carry the owner's shields; hubs, towers and gatehouse of three storeys over it, a turning core, guns on a turntable, a great wheel over the gate |
 
 Each level's HP multiplier is on its level SO (`Wall_Lvl1..3`). Level 3 also:
 
 - **Hardens the men on it.** A foot unit standing on its own (or an ally's)
   Shielded wall gains melee and ranged armour (`WallTiers.DeckArmorBonus`). It
   is gained on the deck and lost the moment the unit steps off it.
-- **Puts a tower on every hub.** A Shielded hub fires like a wall tower. Hubs
-  raised after the research are towers from the start; standing hubs gain it
-  with the promotion. It is still drawn **at deck height** (2026-10-20, next
-  bullet list) — the hub fires, it does not grow.
+- **Puts a tower on every hub.** A Shielded hub fires like a wall tower, from
+  the loopholes of its upper storey. Hubs raised after the research are towers
+  from the start; standing hubs gain it with the promotion.
+- **Carries a wall-walk**, next.
 
-**The wall is walkable.** The walk is a second nav layer (the rampart layer).
-Right-click a friendly or allied stone wall with **foot units** selected and
-they walk to the nearest of their side's **hubs, wall towers or gates**, climb,
-and walk the deck to the clicked spot. Order them to the ground and they come
-down the same way. A **breach** — a dead module — turns the modules either
-side of it into ramps **anyone** can climb, enemies included. Palisades have no
-deck. Cavalry, siege, workers and heroes stay on the ground. **Wall garrison
-slots are retired:** units stand on the deck, visibly, fighting from it.
+### The wall-walk (2026-12-26: level 3 only, with the bridges' logic)
 
-**On the battlements (AoE4 walls, 2026-10-20):**
+Developer: *"Level 3 - must enable troop movement on top of the wall. use same
+logic as in the bridges in the bridges map."* **Only the Shielded wall can be
+walked on.** Levels 1 and 2 have a roof where the walk would be, and a palisade
+has none. (From 2026-10-20 until then every stone level had a walk.)
 
-- **The wall-walk is ONE corridor.** A hub's top is flush with the walk at
-  every level — a round drum whose floor is the walk, its deck a disc of the
-  drum's radius (`AlanthorWall.HubDeckRadius`), so the curtain, the hubs, the
-  gatehouse roof and the wall towers are one continuous walk at
-  `AlanthorWall.DeckHeight` and men walk straight through a hub. A hub draws
-  no crown ring (it would cross the walk wherever a curtain meets it). A
-  **wall tower** keeps the walk too: the module is an ordinary run and its
-  two turrets hang off the faces just outside the walkway, so it is taller
-  without breaking the corridor.
-- **A wall-top order spreads the squad along the walk.** Each man gets his
-  own deck cell, chosen along the corridor joined to the clicked cell (so the
-  file follows the walk through hubs and round bends), centred on the click:
-  the middle of the walk first, a staggered file a spacing apart, then the
-  walk's edges when the squad is bigger than the middle. Never two on one
-  cell.
+The walk is planned and walked exactly like the deck of an overpass bridge
+([Navigation_And_Formations.md § 5](Navigation_And_Formations.md)): a second
+surface over the ground with cells of its own, six metres up
+(`AlanthorWall.DeckHeight`). Under it is masonry, or the passage of a gate: men
+march over a gate while others go through it. What a wall adds to a bridge:
 
+- **Lifts instead of ramps.** Every hub, wall tower, emplacement and gatehouse of
+  a Shielded wall has one; the red doors at its foot are theirs. A lift takes
+  foot units of the owner and his allies up to the walk and down again, on
+  either side of the wall. It costs a path as much as a detour of nine metres.
+  Cavalry, siege, workers and heroes stay on the ground. **An order to the ground
+  is walked on the ground, through a gate:** nobody rides up one lift and down
+  another to save the way round.
+- **A breach is open to anyone.** Where a module has fallen, its rubble leads up
+  to the walk that still stands on either side, enemies included. An enemy on foot
+  who is sent up there, or after somebody who stands there, climbs in by it; riders
+  and siege stop at the wall's foot (`WallClimbers`). Scaling Hooks bring men up as
+  well.
+- **The walk is ONE corridor.** Curtain, hubs, towers, emplacements and
+  gatehouse roof join; men walk straight through a hub and under an engine's
+  platform. Where a curtain meets a hub, the battlements that would stand
+  across the walk are left out.
+- **It ends where the wall ends.** Nobody steps off its edge. However badly a
+  module is hurt, its walk holds, and so does an engine's platform: who stands on
+  it comes down only when the module itself falls.
+
+Right-click a Shielded wall of your own or an ally's with **foot units** selected
+and they go up at the lift that is nearest on their way, and along the walk to
+the clicked spot. Order them to the ground and they come down the same way.
+**Wall garrison slots are retired:** units stand on the walk, visibly, fighting
+from it. More:
+
+- **An order spreads the squad along the walk.** Each man gets his own cell of
+  it, along the corridor joined to the clicked one, centred on the click: the
+  middle of the walk first, a staggered file a spacing apart, then its edges.
+  Never two on one cell.
 - **Any piece takes the order.** A right-click on a hub, a wall tower, a gate
-  or the curtain itself — its top or its face — sends the foot units to the
-  deck cell nearest the click. They walk to the access point on **their own
-  side** of the wall, climb, and walk the wall-walk to the spot. The access
-  is the nearest one **whose wall-walk joins the spot** (2026-10-20) — never a
-  nearer piece of a different, unconnected wall — and coming down, the
-  nearest one on the walk they stand on.
-- **They are visible and controllable up there.** A unit on the deck is drawn
-  standing on the walk at deck height, is selectable (click or box), and takes
-  orders: a move along the wall stays on the deck; Stop holds there; a move
-  to the ground brings it down the way it went up (landing beside the access
-  point, on the side it is heading for).
+  or the curtain itself, its top or its face, sends the foot units to the cell
+  of the walk nearest the click.
+- **They are visible and controllable up there.** A unit on the walk is drawn
+  standing on it, is selectable (click or box), and takes orders: a move along
+  the wall stays on the walk; Stop holds there; a move to the ground brings it
+  down, out of the lift door that lies nearest to where it is going.
 - **They fight from the wall.** A unit on the deck engages **only what is
   inside its reach**, whatever its stance, and never chases off the deck —
   the deck is its guard point. **Troops on top of walls have 15 % damage and
@@ -919,6 +979,9 @@ slots are retired:** units stand on the deck, visibly, fighting from it.
 - Simplified for now: an **ordered** attack on a target out of reach from the
   deck walks the unit along the deck towards it as far as the walk goes — it
   does not climb down to chase.
+
+Test scenario: **Wall Levels** (Scenarios menu): all three levels side by side with
+every fitting, men on the walk of the third.
 
 ### Promotion, research and the wall lock
 
@@ -941,7 +1004,7 @@ from 2026-09-27 every wall piece was).** From the moment `Battlements` or
 `ShieldedRamparts` is queued until it lands or is cancelled:
 
 - **the piece running the research is not converted**: its Convert to Gate /
-  Tower / Hub and Mount Ballista / Trebuchet are greyed with *"Walls are being
+  Tower / Hub and Mount Ballista / Cannon are greyed with *"Walls are being
   upgraded"*. Every other piece converts as usual, Build Wall works on every
   hub (the researching one too), and a drawn wall may join any standing hub
   or cell. Whatever stands, or is still being built, when the research lands
@@ -1089,7 +1152,7 @@ Fortress, workers, a full bank, open ground.
 ### What a module may become, and where
 
 A wall is a wall, not a rack for fittings. Every conversion — tower, gate,
-ballista, trebuchet — needs **a clear run of untouched modules around the one
+ballista, cannon — needs **a clear run of untouched modules around the one
 you clicked**, and the rule is checked twice: the action panel hides the card,
 and the executor re-checks it on every peer before it spends.
 
@@ -1097,14 +1160,18 @@ and the executor re-checks it on every peer before it spends.
 |---------|---------------------:|-----|
 | **Wall tower** | **3** modules (one clear either side) | any stone level (1+); never a palisade |
 | **Ballista emplacement** | **3** modules | **2+** (Battlemented) — `minWallLevel` on its SO |
-| **Trebuchet emplacement** | **3** modules | **3** (Shielded) — `minWallLevel` on its SO |
+| **Cannon emplacement** | **3** modules | **3** (Shielded) — `minWallLevel` on its SO |
 | **Gate** | **4** modules | any; a palisade too. The gatehouse eats three, the fourth keeps it off the next fitting |
 
 "Clear" means alive, finished, and not already a gate, a tower, an
 emplacement or mid-conversion. **A dead module is not clear either** — a
 breach is not building space. `AlanthorWall.FreeRunAround` walks the segment
-both ways from the clicked module and returns the run's length; that single
-number is the whole rule.
+both ways from the clicked module and returns the run's length.
+
+**Not beside a hub (2026-12-26).** The module next to a hub becomes neither a
+tower nor an emplacement (`AlanthorWall.BesideHub`): both are wider than their
+module and would stand in the hub. The window of a gate keeps clear of the hubs
+too, where the run is long enough.
 
 ### The gate is one structure, three modules wide
 
@@ -1144,48 +1211,61 @@ make the gate tougher — it is a pathing decision, not a defensive one.
 
 ### Wall towers
 
-A **wall tower** is a single module converted to a ranged tower on the
-wall — a run of curtain with a turret hanging off each face, the walk passing
-between them (2026-10-20) (`Alanthor_WallTower`, SO `Wall/Tower/WallTower.asset`; unrelated to the
-stand-alone Watch Tower). Stone levels only, the clear run of 3, a conversion
-price and timer on its SO, no worker.
+A **wall tower** is a single module converted to a ranged tower
+(`Alanthor_WallTower`, SO `StoneWall/WallTower.asset`; unrelated to the
+stand-alone Watch Tower). It stands over the wall at every level and shoots from
+its top. Stone levels only, the clear run of 3, a conversion price and timer on
+its SO, no worker. At level 3 the walk passes between its columns.
 
-### Ballista and Trebuchet emplacements (decision 26, 2026-10-03)
+### Ballista and Cannon emplacements (decision 26, 2026-10-03; cannon 2026-12-26)
+
+**The cannon takes the place of the trebuchet on the wall** (developer,
+2026-12-26: level 3 has a *"canon emplacement"*). It is the same weapon in the
+same slot: price, damage, splash, range and cooldown are unchanged. Its shot flies
+flat and fast instead of high, and the ids keep their old names
+(`Alanthor_TrebuchetEmplacement`, `Alanthor_EmplacedTrebuchet`). The Siege Yard's
+Trebuchet is another unit and stays what it is.
+
 
 In both cases **the emplacement and the engine are separate entities**: the
 emplacement is the platform (the thing that is built, repaired and holds the
 ground) and the engine is a unit standing on it that **never moves**.
 
 - **Wall-mount only.** Select a **masonry** curtain module and its action
-  panel offers **Mount Ballista** (wall **level 2+**) / **Mount Trebuchet**
+  panel offers **Mount Ballista** (wall **level 2+**) / **Mount Cannon**
   (wall **level 3**), subject to the clear run of 3. A palisade cannot carry
   an engine, and there is no free-standing platform.
-- **Worker-built.** Mounting places the emplacement as a construction site on
-  the module that **workers build**, over the emplacement SO's `buildTime` —
-  there is no worker-less self-mount timer any more. The module stays wall
-  (its HP, its footprint, its place in the segment); it gains corbels out to a
-  planked fighting deck, a mantlet and the engine's pintle ring, and extra HP
-  to carry the weight. The **first engine is raised when the mount
+- **No worker** (developer, 2026-12-26; decision 132). Mounting is a conversion
+  like a wall tower's: the price is paid at once, and the module turns into the
+  emplacement by itself after the `buildTime` of its SO, for the computer player
+  as for anyone. The module stays wall
+  (its HP, its footprint, its place in the segment); it becomes a tower with a
+  platform over the wall on either side, and gains extra HP to carry the weight,
+  which it keeps through a promotion. The **first engine is raised when the mount
   completes**.
-- **The engine stands on the deck** (`AlanthorWall.EmplacementDeckHeight` —
-  the same number the deck visual reads, so the two cannot drift apart),
-  which gives it the normal high-ground bonus.
+- **The engine stands on the platform** (`WallShape.MountHeight`, the number the
+  art is made to), over the men on the walk, which gives it the normal
+  high-ground bonus. It turns to what it aims at.
+- **Engine and tower are destroyed and rebuilt independently** (developer,
+  2026-12-26). The engine has its own health, is hurt, breaks and falls on its
+  own, and its wreck lies on the platform for a while. The tower stands on.
 - **A destroyed engine is not rebuilt for free.** The platform stays,
   **empty**, and its action panel offers **Replace Equipment** for the
   ENGINE's own SO price and `trainingTime` (`EmplacedBallista.asset` /
   `EmplacedTrebuchet.asset`), no worker. One lockstep command
-  (`ReplaceEquipment`, type 47).
+  (`ReplaceEquipment`, type 47). The new one is put together on the platform while
+  the order runs.
 - **Movement: none.** No move speed, no destination; the engine never chases,
   never backs off out of its minimum range, never returns to a guard post. A
   target outside its band is dropped.
-- **Platform destroyed:** the module dies as wall; its engine dies with it.
+- **Platform destroyed:** the module dies as wall; its engine comes down with it.
 - The engines carry **0 siege armour** and the **Heavy** tag
   ([Combat_Pacing.md](Combat_Pacing.md), decision 35), cost no population, and
   are deliberately *stronger per shot and slower* than the mobile Siege Yard
   versions: an emplacement is ground you have decided to hold, not an army you
   can move.
 
-| | **Wall Ballista** | **Wall Trebuchet** |
+| | **Wall Ballista** | **Wall Cannon** |
 |---|---|---|
 | Platform SO | `Alanthor_BallistaEmplacement` | `Alanthor_TrebuchetEmplacement` |
 | Engine SO | `Alanthor_EmplacedBallista` | `Alanthor_EmplacedTrebuchet` |
@@ -1243,28 +1323,25 @@ under construction, or a cell whose segment is mid-gate-conversion.
 
 ### The wall's art
 
-> **Re-authored 2026-10-20 in the House's architecture**
-> (docs/Design/Art_Direction.md § 13): one FBX + .blend per part per level,
-> `alanthor_StoneWall_<Part>_L1..3` in `Civs/Alanthor/Buildings/Wall/Art/`,
-> built by `tools/blender/alanthor/build_walls.py` (curtain, hub, gatehouse,
-> wall tower, ballista and trebuchet mounts) and bound per level in
-> `Age0/Buildings/Wall/WallModuleArt.asset` (slot 0 = the palisade: its timber
-> curtain / hub / gate plus `Palisade_<Part>_L0` tower and mounts). Every
-> level is symmetrical — both faces carry the same plaster-over-brick
-> facade and parapet; L2 adds battlement hoods along both parapets, L3 posts
-> and lanterns. The Synty castle-kit set (`Stone/`, Author Castle Prefabs)
-> is retired.
+> **Painted since 2026-12-26** ([Art_Direction.md § 6.8](Art_Direction.md)), by
+> the Fortress's rules and out of its parts: fifteen pieces (hub, curtain, tower
+> and gatehouse at three levels, the ballista's tower at levels 2 and 3, the
+> cannon's at 3) and the two engines. Made by
+> `tools/blender/painted_buildings/walls`, bound per level on `Wall_Lvl1..3.asset`
+> by `Waning Border > Art > Painted Buildings`; step 3 there goes back to the
+> pieces of before. Every piece breaks, falls and goes up in parts, on its own.
 
 **Where things live.** The shared hub/segment CODE, the Gate (a palisade takes
 gates too), the timber art and `WallModuleArt` stay in `Age0/Buildings/Wall/`
 — one machine, two kinds of content; the Stone Wall's content (`WallHub`,
-`WallSegment`, `Tower/`, `Art/`, the level SOs and the `Battlements` /
-`ShieldedRamparts` research) is in `Civs/Alanthor/Buildings/Wall/`. Every wall
+`WallSegment`, `WallTower`, the level SOs and the `Battlements` /
+`ShieldedRamparts` research) is in `Civs/Alanthor/Buildings/StoneWall/`. Every wall
 PIECE has its own SO and `presentationId`, but its ART comes only from its
 WallModuleArt slot for the level; an empty slot draws nothing and logs
 `[Wall] no art for …` (there is no procedural wall any more, 2026-10-20).
 
-**Textures do not travel in the FBX, and must not.** The FBX carries
+**For pieces made as FBX** (the palisade's and the Feraldis wall's, and the stone
+wall's of before): **textures do not travel in the FBX, and must not.** It carries
 **geometry, UVs and material NAMES**, and each name is remapped to a `.mat`
 asset in the piece's folder (`Wooden_Stakes`, `Player_cloth` — base colour
 stays white, the player's colour is applied on top — and `GroundMaterial`).
@@ -1274,7 +1351,9 @@ adding or replacing an FBX; it re-applies the importer settings (Read/Write on)
 and the House material remap a Blender re-export resets, and fills the
 WallModuleArt slots from the file names. Artist steps: [docs/Art_Pipeline_FBX.md](../Art_Pipeline_FBX.md).
 
-**How it is drawn.** Still **one mesh per segment**: the authored module baked
+**How it is drawn.** A painted wall has a section for every module, bent along the
+curve in the shader (`PaintedWallRun`): one mesh for all, and each breaks and goes up
+by itself. An FBX wall is **one mesh per segment**: the authored module baked
 along the curve, one copy per sim cell (`WallArtMesh`).
 `WallModuleArt` measures the module once and **fits its length to the sim
 module pitch**, so the art does not have to be authored to the game's numbers.

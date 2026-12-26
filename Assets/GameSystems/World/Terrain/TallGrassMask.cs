@@ -3,7 +3,8 @@
 // shader (TWB/Savannah/Tall Grass):
 //   cut    nothing stands here: the PassabilityGrid cells a building is on,
 //          copied twice a second, and the ground of every resource node in
-//          sight: the blades before it would hide it.
+//          sight (the blades before it would hide it) and of every Farm's
+//          field in sight.
 //   press  trodden down: round every unit on screen, letting go over a second
 //          and a half, so an army leaves a wake; and, for good, a lane along
 //          the territory borders. Border lines and selection rings are decals,
@@ -61,8 +62,8 @@ namespace TheWaningBorder.World.Terrain
 
         private Texture2D _cut, _press;
         private byte[] _cells;
-        private bool[] _nodes;
-        private int _nodesSeen = -1;
+        private bool[] _cleared;
+        private int _nodesSeen = -1, _fieldsSeen = -1;
         private NativeArray<byte> _lanes;
         private NativeList<float2> _feet;
         private bool _lanesDrawn;
@@ -122,12 +123,12 @@ namespace TheWaningBorder.World.Terrain
                 Shader.SetGlobalFloat(CutOnId, 1f);
             }
 
-            if (changed || _nodesSeen != ResourceNodeVisual.ShownVersion) MarkNodes(grid, w, h);
+            if (changed || _nodesSeen != ResourceNodeVisual.ShownVersion || _fieldsSeen != FarmCropField.ShownGroundVersion) MarkCleared(grid, w, h);
 
             var cells = grid.Cells;
             for (int i = 0; i < _cells.Length; i++)
             {
-                byte v = cells[i] == PassabilityGrid.BuildingBlocked || _nodes[i] ? (byte)255 : (byte)0;
+                byte v = cells[i] == PassabilityGrid.BuildingBlocked || _cleared[i] ? (byte)255 : (byte)0;
                 if (_cells[i] == v) continue;
                 _cells[i] = v;
                 changed = true;
@@ -137,12 +138,13 @@ namespace TheWaningBorder.World.Terrain
             _cut.Apply(false, false);
         }
 
-        /// <summary>The cells round every resource node the player sees. One the fog hides cuts nothing: the gap would give it away.</summary>
-        private void MarkNodes(PassabilityGrid grid, int w, int h)
+        /// <summary>The cells round every resource node the player sees, and under every field. What the fog hides cuts nothing: the gap would give it away.</summary>
+        private void MarkCleared(PassabilityGrid grid, int w, int h)
         {
             _nodesSeen = ResourceNodeVisual.ShownVersion;
-            if (_nodes == null || _nodes.Length != _cells.Length) _nodes = new bool[_cells.Length];
-            else System.Array.Clear(_nodes, 0, _nodes.Length);
+            _fieldsSeen = FarmCropField.ShownGroundVersion;
+            if (_cleared == null || _cleared.Length != _cells.Length) _cleared = new bool[_cells.Length];
+            else System.Array.Clear(_cleared, 0, _cleared.Length);
             float reach = NodeClearance / grid.CellSize;
             foreach (var node in ResourceNodeVisual.Shown)
             {
@@ -151,9 +153,17 @@ namespace TheWaningBorder.World.Terrain
                     for (int x = Mathf.Max(Mathf.FloorToInt(at.x - reach), 0); x <= Mathf.Min(Mathf.CeilToInt(at.x + reach), w - 1); x++)
                     {
                         float dx = x + 0.5f - at.x, dz = z + 0.5f - at.z;
-                        if (dx * dx + dz * dz <= reach * reach) _nodes[z * w + x] = true;
+                        if (dx * dx + dz * dz <= reach * reach) _cleared[z * w + x] = true;
                     }
             }
+            foreach (var field in FarmCropField.ShownGround)
+                foreach (var metre in field)
+                {
+                    // Every cell the square metre covers.
+                    int2 lo = (int2)math.floor((metre - 0.49f - grid.Origin.xz) / grid.CellSize), hi = (int2)math.floor((metre + 0.49f - grid.Origin.xz) / grid.CellSize);
+                    for (int z = math.max(lo.y, 0); z <= math.min(hi.y, h - 1); z++)
+                        for (int x = math.max(lo.x, 0); x <= math.min(hi.x, w - 1); x++) _cleared[z * w + x] = true;
+                }
         }
 
         private static Texture2D Mask(string name, int w, int h) => new Texture2D(w, h, TextureFormat.R8, false, true)

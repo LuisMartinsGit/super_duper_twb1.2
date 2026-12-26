@@ -4,8 +4,7 @@
 // factory. FarmStoneWallSystem decides WHEN (level 3, re-layout on a changed
 // signature, rebuilds); this file decides WHERE and WHAT.
 //
-// WHERE — FarmBoundaryLayout.Compute (the same pure rules the fence is drawn
-// with), fed only simulation data:
+// WHERE — FarmBoundaryLayout.Compute (the pure rules), fed only simulation data:
 //   * blocked: FarmRing.Field — the yield's own obstacle test (buildings, nodes,
 //     impassable ground, stone walls, other Farms' rings). Wall pieces are not in
 //     it (no BuildingTag, no wall flag), so they never cut a ring's yield;
@@ -17,9 +16,8 @@
 //     straight line between its two nodes; a point within roadOpeningHalfWidth
 //     of one is "road" (coverage 1, else 0). The drawn road (RoadNetwork's A*
 //     trace and road mask) is presentation, routed on frame time, and is never
-//     read here. With coverage 0/1 and RoadEdgeCoverage above 1 the layout lays
-//     no road-edge pieces: the sim wall keeps to the rim and neighbour rims, with
-//     an opening wherever a road crosses them.
+//     read here. The wall keeps to the rim and neighbour rims, with an opening
+//     wherever a road crosses them.
 //   * the door: the Farm's sim rotation turned by doorYawOffsetDegrees.
 // Endpoints are snapped to a 1/16 m lattice, so a slot's identity (and the
 // diff between two layouts) is exact. Lists are visited in entity-index order;
@@ -58,7 +56,7 @@ namespace TheWaningBorder.Entities
         // ── The door ──────────────────────────────────────────────────
 
         /// <summary>World XZ the door of a Farm with <paramref name="rotation"/>
-        /// faces. The fence (presentation) and the wall read this one rule.</summary>
+        /// faces.</summary>
         public static float2 DoorDirection(quaternion rotation)
         {
             float yaw = math.radians(FarmStoneWallSystemConfig.I.doorYawOffsetDegrees);
@@ -231,7 +229,7 @@ namespace TheWaningBorder.Entities
                 _others.Add(new FarmBoundaryLayout.Neighbour
                 {
                     Centre = em.GetComponentData<LocalTransform>(_otherEnts[i]).Position.xz,
-                    Fence = !em.HasComponent<FactionTag>(_otherEnts[i])
+                    Walled = !em.HasComponent<FactionTag>(_otherEnts[i])
                             || Alliances.AreHostile(mine, em.GetComponentData<FactionTag>(_otherEnts[i]).Value),
                 });
 
@@ -249,9 +247,7 @@ namespace TheWaningBorder.Entities
                 PieceLength = math.max(0.5f, cfg.pieceLength),
                 Inset = cfg.inset,
                 CropProbe = cfg.cropProbe,
-                RoadEdgeCoverage = 2f,     // coverage is 0/1: no road-edge pieces, roads never "not crop"
                 RoadBlockCoverage = 0.5f,  // a piece touching a road is an opening
-                GridMeters = 1f,           // unused: no road edges are traced
                 DoorOpeningMeters = cfg.doorOpeningMeters,
             };
             scratch.Clear();

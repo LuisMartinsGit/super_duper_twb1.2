@@ -11,13 +11,15 @@
 // the ECS world, so multiplayer determinism is unaffected.
 //
 // Same UGUI-pool-on-private-canvas pattern as FloatingHealthBars (sorting
-// order 50: above the 3D scene, below the CEF web HUD at 100).
+// order 50: above the 3D scene, below the HUD at 100).
 
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Unity.Entities;
 using Unity.Transforms;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.World.FogOfWar;
 using EntityWorld = Unity.Entities.World;
 
@@ -33,7 +35,7 @@ namespace TheWaningBorder.UI.Ingame
         [SerializeField] private float riseWorldUnits = 1.4f;
         [SerializeField] private float yOffsetAboveEntity = 2.1f;
         [SerializeField] private float buildingYOffset = 3.6f;
-        // FloatingHealthBars' canvas sits at 50 and the CEF web HUD at 100 —
+        // FloatingHealthBars' canvas sits at 50 and the HUD at 100 —
         // 60 draws damage numbers ON TOP of the health bars, under the HUD.
         [SerializeField] private int canvasSortingOrder = 60;
 
@@ -85,8 +87,7 @@ namespace TheWaningBorder.UI.Ingame
         // UGUI text pool.
         private Canvas _canvas;
         private RectTransform _canvasRect;
-        private readonly List<Text> _pool = new();
-        private Font _font;
+        private readonly List<TMP_Text> _pool = new();
 
         private int _pruneFrameCounter;
         private const int PruneEveryNFrames = 300; // ~5s at 60fps
@@ -109,8 +110,6 @@ namespace TheWaningBorder.UI.Ingame
             _canvas.sortingOrder = canvasSortingOrder;
             _canvasRect = (RectTransform)go.transform;
             go.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         void Update()
@@ -315,31 +314,9 @@ namespace TheWaningBorder.UI.Ingame
                 if (_pool[i].gameObject.activeSelf) _pool[i].gameObject.SetActive(false);
         }
 
-        private Text GetOrAllocate(int index)
+        private TMP_Text GetOrAllocate(int index)
         {
-            while (_pool.Count <= index)
-            {
-                var go = new GameObject("DmgNum", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
-                go.transform.SetParent(_canvasRect, false);
-                var rect = (RectTransform)go.transform;
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.zero;
-                rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.sizeDelta = new Vector2(120f, 30f);
-
-                var text = go.GetComponent<Text>();
-                text.font = _font;
-                text.fontSize = fontSize;
-                text.fontStyle = FontStyle.Bold;
-                text.alignment = TextAnchor.MiddleCenter;
-                text.raycastTarget = false;
-
-                var outline = go.GetComponent<Outline>();
-                outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
-                outline.effectDistance = new Vector2(1f, -1f);
-
-                _pool.Add(text);
-            }
+            while (_pool.Count <= index) _pool.Add(Kit.Floating(_canvasRect, "DmgNum", fontSize));
             return _pool[index];
         }
 

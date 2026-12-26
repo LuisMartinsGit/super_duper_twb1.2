@@ -200,6 +200,11 @@ public struct FlowDesiredDir : IComponentData, IEnableableComponent
 {
     public float3 Value;
     public byte HasValue;
+    /// <summary>1 + the lift of a wall (NavDeckNodes.Lifts) it stands in and has
+    /// to take now, and what the lift does (NavLiftRide). 0: none; there is no
+    /// direction either way (WallLiftSystem).</summary>
+    public byte Ride;
+    public ushort Lift;
 }
 
 // ==================== Direction lookup blob ====================

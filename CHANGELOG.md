@@ -11,6 +11,70 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.108] — 2026-12-26
+
+### Interface
+- **The whole interface is new, and it changes with you.** In Age 0 it is hide and scratched stone. From your age-up on it wears your culture's own metalwork. Every button stays where it was.
+- **What you read and what you press are apart.** The one you have selected stands beside your stores: portrait, health, attack, range, speed, sight and four armours, green where they are better than what the unit was trained with. Everything you can press sits in the two trays next to it.
+- **A node, a monument or the Shardroot says what it is for** when you select it, and a node how much is really left in it. The old panel showed an amount that never moved.
+- **Skills have a tray of their own.** Every kind of unit in your army stands over its own skills. A dial shows how long one recharges, gold means it is running, and a small switch under it says whether your units use it by themselves.
+- **Orders, formation and stance have the other tray.** Attack-move, patrol, stop and delete are buttons now, with their keys on them.
+- **What a building is making stands beside its buttons,** with its progress running round it.
+- **The religion menu says it in words:** how far the next point is, what each sect brings next and in how many points, and one button for the thing to do now.
+- **Choosing a sect has a window of its own,** with what every sect is good at and the three powers it brings, in the order it brings them.
+- **All menus are new:** main menu, lobbies, settings, saved games, tutorials and the loading screen. The lobby shows the map large, with every start on it, beside all the players.
+- **A line beside the pointer** says what a click would do there, or why it would do nothing.
+- **Bars and numbers over the battlefield are slimmer,** and as large on a 4K screen as on a small one.
+- **The Field Guide is new.** It is in the pause menu: short pages on how everything works, with the keys as you have set them, all the sects, and the tech tree of the version you play. The old picture cards, some of which told rules that had long changed, are gone.
+- **Typing a name no longer gives orders** to your army.
+
+### Walls
+- **Alanthor's stone wall is new, and every level is a bigger wall.** Level 1 is thin, under a tiled roof. Level 2 stands twice as deep. Level 3 is a rampart with battlements, great towers and a gatehouse with a turning wheel. Hubs and towers grow with it.
+- **Your troops walk on top of a level 3 wall.** Order foot soldiers onto it and they take the lift in the nearest hub, tower, emplacement or gate. They can cross over a gate while others pass through below, and where a section has fallen anyone can climb the rubble, the enemy too.
+- **Walls of level 1 and 2 can no longer be walked on.**
+- **Emplacements are towers that stand over the wall.** The ballista or cannon on them turns to its target and recoils. It can be destroyed while the tower stands, and you see a new one being put together when you replace it.
+- **The cannon takes the trebuchet's place on level 3 walls.** Price, damage and range are the same, but it shoots straight instead of high, so its shot lands much sooner.
+- **Towers and emplacements keep one section away from a hub.**
+- **Turning a wall section into a tower or an emplacement takes 30 seconds,** where it took 10 or 12. Computer players need as long as you do.
+- **A wall that gains a level takes more ground.** Units standing right beside it step aside.
+- **Every piece goes up, breaks and falls by itself,** and all of them have new pictures in the build menu.
+- **Shots from a wall or a bridge leave from where the shooter stands,** no longer from the ground below.
+
+### The curse
+- **The curse no longer looks like a grid.** It grows in uneven triangles, so its edge breaks at every angle, like crystal. The bright line still shows where the damage starts, and the curse spreads as fast as it did.
+- **A Cleansing Ward holds a wall of light against the curse.** Every pulse drives the wall outward, and it shoves the crystal back and heaps it up. Between pulses it stands low and holds the line. A Cleanse Pulse drives one out from where it lands. You can hear it push.
+- **A Cleansing Ward clears its whole circle in five or six pulses,** about ten seconds. It took more than a minute. Its reach is the same, and so are the religion points you get for the ground, only sooner.
+- **The pulses of all wards can be seen on water.**
+
+### Buildings
+- **The flags on the buildings are plain.** They hang where they did, in the player's colour, without the four civilisations' signs.
+- **The four sect buildings are new.** Each carries a great crystal sculpture in the colour of its sect: four locked slabs of steel on the Stonehold, a pile of blue leaves on the Reliquary, green blades round a crystal mended with gold on the Mending Hall, a cluster of golden cubes on the Treasury. They have new pictures in the build menu.
+- **The Litharchs' wards are crystal statues.** Each fills one tile, has its sect's colour and an outline of its own, and grows out of the ground when it is planted.
+- **You know a ward by its pulse.** The Cleansing Ward sends out rings like still water, the Healing Ward green arms that turn inward, the Celestar Lookout a beam that looks once all round, the Bounty Ward gold squares, the Repair Ward a toothed ring that closes cracks. Each has a sound of its own.
+- **A Bounty Ward shows it when it pays you:** gold cubes leap out of it, and you hear the coins.
+- **A faint line shows how far a ward reaches,** as long as it stands.
+- **Alanthor's Garrison, Archery Range, Royal Stable and Siege Yard are new.** They match the new Fortress: dressed stone, black tile roofs, red columns and clockwork. A level makes them taller and adds machinery.
+- **You can tell the four apart by what stands in them:** soldiers at drill, archery lanes, horses and a farrier's forge, or a battering ram and a trebuchet.
+- **The Garrison grows out of the Barracks.** Its hall, yard and gate stand where the Barracks' stood, and at level 3 its shots come from a gun turret on the roof.
+- **They go up, break, burn and fall piece by piece** like the other new buildings, and have new pictures in the build menu.
+- **The Alanthor House is new.** Where the straw hut of Age 0 stood, the Alanthor build a small clockwork house: a round tiled roof with lit glass between its blades, then a vaulted storey pushed up on pistons, then a glass lantern with a blue light on top. Its levels have new pictures in the build menu too.
+- **The Alanthor Temple of Ridan is new.** A crystal of golden light, as tall as a house, hangs over the old altar. Chains and turning rings hold it down, and its light lifts the stone over the gate.
+- **So is the Alanthor Vault of Almiérra.** Liquid aether fills four glass columns at its front, and a great round lid closes its strongroom. Each level raises the lid higher, until one whole veilstone floats below it. Both have new pictures in the build menu.
+- **The Vault shows what is to come.** It already looks Alanthor when you build it in Age 0, between your huts. When it is finished, the rest of your base follows.
+- **The Alanthor Guild is new, and it is built round its supplies.** What grows or lies on the node becomes its walled garden, watered from the roofs. Level 2 adds a glass house and level 3 a small blue sun that shines on the beds.
+- **The Alanthor Mine is new.** A drill on four red columns stands over the iron and goes down through it. Level 2 adds a smelter, level 3 burning lenses and a crystal under a red crown.
+- **You can see when their ground is empty:** the Guild's garden is bare, and the Mine's drill hangs in an open shaft.
+- **The Alanthor Farm has a look of its own.** It used to look like a Guild. Now a mill with cloth sails stands in the middle of its field and waters it, and every level makes it taller.
+- **Farm fields are new.** Two crops stand in rows on tilled earth, and stone channels carry the mill's water between them. Each land grows its own: sorghum and melons in the savannah, wheat with cabbages, pumpkins or vines elsewhere.
+- **Crops grow from sprouts to harvest**, lie down under your units and rise again behind them. Snow lies on them where it snows.
+- **Level 2 Farms no longer fence their field.** The low stone wall of level 3 stays.
+- **The Alanthor Market is new.** A trading hall under a great balance: supplies in one pan, iron in the other, and veilstone, the money, on top.
+- **The Gatherer's Hut, the Mine and the Veilstone Mine of Age 0 are new.** They are built round what they work on, and it stays in sight: a corn store raised over the harvest, a great stone that is let fall on the ore, a long pole that lifts cut crystals out of the cluster in a net.
+- **The Alanthor Veilstone Mine has a look of its own.** It used to look like the one of Age 0. Now saws ride round the crystals on a great gold ring. Level 2 adds an engine and a third saw, level 3 a crown in which a great crystal turns.
+- **All of these go up, break and fall piece by piece too,** and have new pictures in the build menu.
+- **A building that is hit right after it is finished shows the damage.** One with slow machinery could look whole for half a minute or more.
+- **The Alanthor Battle Tower is new, and it matches the stone wall:** the same stone, red columns, tiled roofs and gun turret as the wall of its level. It is a tall tower from level 1 on. Levels do not make it taller but richer: level 2 adds jars of aether, level 3 battlements and an open aether engine. Its shots leave from the turret. It goes up, breaks and falls piece by piece, and has new pictures in the build menu.
+
 ## [0.0.107] — 2026-12-25
 
 ### Maps

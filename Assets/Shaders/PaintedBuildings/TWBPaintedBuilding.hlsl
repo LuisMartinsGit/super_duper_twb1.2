@@ -52,6 +52,9 @@ CBUFFER_START(UnityPerMaterial)
     float _Open;                 // how far its doors are open, 0..1
     float4 _Bend;                // a section of a wall follows the wall (PaintedBend): its turn per metre, how far it is stretched along the
                                  // wall (0: this is no section), the ground under its left and its right end
+    float4 _Gaps;                // which of its numbered pieces are left out, sixteen in each (PaintedWallGaps)
+    float4 _Beat;                // a ward pulses (WardPulseVfx): the height the light in its crystals has reached and half as wide as it is, m;
+                                 // how strong it is there; how much brighter everything is that shines by itself
     float _WaveOn;               // a level-up passes over it (BuildingDissolveTransition)
     float _DissolveAmount;
     float _Inverted;
@@ -84,6 +87,15 @@ static const half3 PB_EdgeLight = half3(1.95, 1.86, 1.68);
 
 // ── the table ───────────────────────────────────────────────────────────
 float4 PB_Piece(uint id, uint row) { return LOAD_TEXTURE2D_LOD(_Pieces, uint2(id & 255u, PB_FIRST + (id >> 8) * PB_ROWS + row), 0); }
+
+// Some pieces have a number: they are left out while its bit is set (PaintedWallGaps). The parapet of a wall-walk is open
+// where another wall comes in, and a bolt is gone while the next one is laid on.
+bool PB_LeftOut(uint id)
+{
+    UNITY_BRANCH if (dot(_Gaps, 1.0) < 0.5) return false;
+    uint n = uint(PB_Piece(id, 8).w + 0.5) >> 8;
+    return n > 0u && n <= 64u && ((uint(_Gaps[(n - 1u) >> 4] + 0.5) >> ((n - 1u) & 15u)) & 1u) != 0u;
+}
 
 // ── this building now ───────────────────────────────────────────────────
 // row 0, 1: lamps (place and reach; light), row 2: the time every machine has run, how far the doors are open,
@@ -321,7 +333,7 @@ PBVaryings PB_Vertex(PBAttributes v)
     o.tag = uint2(id, 0u);
     o.open = float4(1.0, 0.0, 1.0, 0.0);
     o.normal.w = 1.0;
-    if (!PB_Stand(v, id, p, n, rest, q, o)) { o.positionCS = float4(2.0, 2.0, 2.0, 1.0); return o; }
+    if (PB_LeftOut(id) || !PB_Stand(v, id, p, n, rest, q, o)) { o.positionCS = float4(2.0, 2.0, 2.0, 1.0); return o; }
     p = PB_Wind(id, p, n);
     o.positionWS = TransformObjectToWorld(PB_FromOwn(PB_Follow(p)));
     o.positionCS = TransformWorldToHClip(o.positionWS);
@@ -443,7 +455,7 @@ PBPaint PB_LayOn(PBVaryings i, float3 toEye, float metresPerPixel)
         // what shines by itself: windows, seams of light, blood, coal
         if (owned) albedo *= i.owner;
         float4 e = PB_Piece(id, 6), s = PB_Piece(id, 7);
-        light = e.rgb * i.open.z;
+        light = e.rgb * (i.open.z * (1.0 + _Beat.w));
         float how = e.w, t = PB_Time(), sky = 0.16 + 0.84 * open;
         if (s.x > -0.5)
         {
@@ -546,6 +558,8 @@ PBPaint PB_LayOn(PBVaryings i, float3 toEye, float metresPerPixel)
             }
             if (t4.x > 0.0) n = normalize(n + bend * t4.x);
             sheen = t3.y;
+            // painted crystal has a light of its own in the table, and it wakes when the ward pulses
+            UNITY_BRANCH if (_Beat.z > 0.0) { float off = (p.z - _Beat.x) / max(_Beat.y, 1e-3); light = PB_Piece(id, 6).rgb * (_Beat.z * exp(-off * off) * (1.0 - smoothstep(0.15, 0.9, i.open.y))); }
         }
 
         // soot in broad strokes, dust on whatever looks up now, water

@@ -10,8 +10,13 @@
 // baked, so a breach, a repair or a finished cell costs nothing for the rest of
 // the wall. A section that just stands is not looked at from frame to frame.
 //
-// While the player has a gate put into the wall, its site goes up here, and the
-// sections it replaces make way for it. The finished gate's own view takes it over.
+// Whatever the player has put into the wall goes up here: a gate, for which the
+// sections it replaces make way, a tower, an engine's tower with its machine, or a
+// hub, which are built round the section that stands there. The finished one's own
+// view takes it over.
+//
+// On a rampart (level 3) the sections' battlements are open where a hub stands on
+// them (PaintedWallGaps).
 //
 // Presentation only: it reads the simulation and writes nothing.
 
@@ -38,24 +43,28 @@ namespace TheWaningBorder.Rendering
             public float Sunk;                          // 0..1: a gate is put in its place
         }
 
-        /// <summary>A gate that is being put into the wall.</summary>
-        private sealed class Gate
+        /// <summary>Something that is being put into the wall.</summary>
+        private sealed class Site
         {
-            public Entity Leader;                       // the cell that becomes the gate
-            public readonly List<Entity> Replaced = new List<Entity>();
+            public byte Kind;                           // WallUpgradeState.UpgradeType
+            public Entity Cell;                         // the cell that becomes it
+            public readonly List<Entity> Replaced = new List<Entity>();     // a gate's: what makes way for it
             public Transform Place;
             public PaintedBuildingBody Shown;
             public MeshRenderer Body, Flames;
             public float Done;                          // seconds since the work on it was
         }
 
+        private const byte Tower = 1, Gate = 2, Hub = 3, Ballista = 4, Cannon = 5;
+
         private const float LookEvery = 0.15f;
         private const float Least = 0.5f;               // metres: what is left of a cell beside a gatehouse, or nothing is drawn there
         private const float MakesWay = 1.4f;            // seconds a section takes to sink away for a gate
         private const float MovesUp = 0.5f;             // metres an end of a section moves each second, when a gate beside it comes or goes
-        private const float Awaited = 1f;               // seconds a gate's site waits for the finished gate's own view
+        private const float Awaited = 1f;               // seconds a site waits for the finished piece's own view
+        private const float Machine = 0.72f;            // the platform of an engine's tower is laid when the work is so far
 
-        private static readonly HashSet<Entity> _drawn = new HashSet<Entity>();
+        private static readonly Dictionary<Entity, PaintedWallRun> _drawn = new Dictionary<Entity, PaintedWallRun>();
         private static readonly List<int> _order = new List<int>();
         private static readonly List<Entity> _gone = new List<Entity>();
 
@@ -69,14 +78,17 @@ namespace TheWaningBorder.Rendering
         private MeshRenderer _pattern;                  // the prefab's own
         private Color _owner;
         private bool _unseen = true, _left;
-        private float _nextLook;
-        private Gate _gate;
+        private float _nextLook, _hubA = Nowhere, _hubB = Nowhere, _long;
+        private bool _walk;                             // a rampart: its sections are open where a hub stands
+        private readonly List<Site> _sites = new List<Site>();
+
+        private const float Nowhere = -1000f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Begin() => _drawn.Clear();
 
         /// <summary>This cell of a wall is drawn as a painted section: its dust, smoke and collapse are too (BuildingEffectSystem).</summary>
-        public static bool Shows(Entity cell) => _drawn.Contains(cell);
+        public static bool Shows(Entity cell) => _drawn.ContainsKey(cell);
 
         /// <summary>The sections of a segment, below its view. section: the painted prefab of one.</summary>
         public static PaintedWallRun Below(Transform view, Entity segment, PaintedBuilding section)
@@ -107,6 +119,8 @@ namespace TheWaningBorder.Rendering
             _line.AddRange(line);
             _along = along;
             _owner = owner;
+            _long = along != null ? along[along.Length - 1] : 0f;
+            Hubs(em);
             foreach (var s in _sections.Values) s.Laid = false;
             _waiting.Clear();
             _order.Clear();
@@ -122,7 +136,9 @@ namespace TheWaningBorder.Rendering
                 for (int j = 0; j < cells.Count; j++)
                 {
                     if (j == i || open[j] <= 0f || !em.Exists(cells[j]) || IsSection(em, cells[j])) continue;
-                    if (at[j] < at[i]) from = Mathf.Max(from, at[j] + open[j]); else to = Mathf.Min(to, at[j] - open[j]);
+                    // Up to the gatehouse itself, whose neighbours made way for it.
+                    if (k > 0 && at[j] < at[i]) from = at[_order[k - 1]] - at[j] < open[j] ? at[j] + open[j] : Mathf.Max(from, at[j] + open[j]);
+                    else if (k < _order.Count - 1) to = at[j] - at[_order[k + 1]] < open[j] ? at[j] - open[j] : Mathf.Min(to, at[j] - open[j]);
                 }
                 if (to - from < Least) continue;
                 // The cells of a new wall wait for their turn: there is nothing to see of them before.
@@ -167,13 +183,14 @@ namespace TheWaningBorder.Rendering
             place.transform.SetParent(transform, false);
             var standing = Instantiate(_pattern, place.transform);
             standing.gameObject.layer = gameObject.layer;
-            _drawn.Add(cell);
+            _drawn[cell] = this;
             return new Section { Cell = cell, Place = place.transform };
         }
 
         private void Place(Section s)
         {
             var bend = PaintedBend.Between(On(s.From), On((s.From + s.To) * 0.5f), On(s.To), out var at, out var turned);
+            bend.y += 2f * Lap(s, in bend, turned) / PaintedBend.Section;
             // The view carries the segment's scale; a section is as large as it was made.
             Vector3 whole = transform.lossyScale;
             s.At = at;
@@ -186,6 +203,53 @@ namespace TheWaningBorder.Rendering
                 s.Shown.Own(_owner);
             }
             s.Shown.Follow(bend);
+            Open(s);
+        }
+
+        /// <summary>The wall's line is drawn from point to point: where it has a corner two sections meet at an angle, and on the outside a
+        /// slit would stay open. So far does each of them reach into the other.</summary>
+        private float Lap(Section s, in Vector4 bend, Quaternion turned)
+        {
+            const float Next = PaintedBend.Section, Most = 0.3f;
+            float corner = 0f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float end = side > 0 ? s.To : s.From;
+                if (end + side * Next < 0f || end + side * Next > _long) continue;          // that is the hub's
+                var next = PaintedBend.Between(On(side > 0 ? end : end - Next), On(end + side * Next * 0.5f), On(side > 0 ? end + Next : end), out _, out var its);
+                corner = Mathf.Max(corner, Vector3.Angle(Runs(in bend, turned, side), Runs(in next, its, -side)));
+            }
+            return Mathf.Min(Most, 0.5f * (_model.body.bounds.extents.z - PaintedBuildingMesh.Room) * Mathf.Tan(corner * Mathf.Deg2Rad));
+        }
+
+        /// <summary>The way the wall runs at the end of a section: 1 its right one, -1 its left one.</summary>
+        private static Vector3 Runs(in Vector4 bend, Quaternion turned, int side)
+        {
+            float turn = bend.x * bend.y * PaintedBend.Section * 0.5f * side;
+            return turned * PaintedBuildingMesh.FromOwn(new Vector3(Mathf.Cos(turn), Mathf.Sin(turn), 0f));
+        }
+
+        /// <summary>Where the hubs at its ends stand, along the line. True: that is another than before.</summary>
+        private bool Hubs(EntityManager em)
+        {
+            _walk = em.Exists(_segment) && WallTiers.IsWalkable(WallTiers.Of(em, _segment));
+            float a = Nowhere, b = Nowhere;
+            if (_walk && em.HasComponent<WallConnection>(_segment))
+            {
+                var ends = em.GetComponentData<WallConnection>(_segment);
+                if (PaintedWallGaps.Stands(em, ends.HubA)) a = 0f;
+                if (ends.HubB != ends.HubA && PaintedWallGaps.Stands(em, ends.HubB)) b = _long;     // a seal ends at a rock
+            }
+            if (a == _hubA && b == _hubB) return false;
+            _hubA = a;
+            _hubB = b;
+            return true;
+        }
+
+        /// <summary>Its battlements make way for the hub it runs into.</summary>
+        private void Open(Section s)
+        {
+            if (s.Shown != null) s.Shown.Gaps(_walk ? PaintedWallGaps.OfSection(s.From, s.To, _hubA, _hubB) : Vector4.zero);
         }
 
         /// <summary>How far below its place a section is that makes way.</summary>
@@ -211,6 +275,9 @@ namespace TheWaningBorder.Rendering
             _owner = owner;
             foreach (var s in _sections.Values) s.Shown?.Own(owner);
         }
+
+        /// <summary>A level-up has put another in its place: it stays as it is until the wave has passed.</summary>
+        public void Hold() => _left = true;
 
         /// <summary>A level-up puts something else in its place: it stays as it is, in an object of its own, until the wave has passed.</summary>
         public GameObject Leave(string name)
@@ -243,12 +310,14 @@ namespace TheWaningBorder.Rendering
                 if (IsSection(em, cell)) Put(cell, from, to);
             }
             float dt = Time.deltaTime;
-            if (!_left && (look || _gate != null)) PutIn(em, dt);
+            if (!_left && look && Hubs(em)) foreach (var s in _sections.Values) Open(s);
+            if (!_left && look) Begin(em);
+            for (int i = _sites.Count - 1; i >= 0; i--) if (!_left && Work(em, _sites[i], dt)) _sites.RemoveAt(i);
             _gone.Clear();
             foreach (var s in _sections.Values)
             {
                 if (s.Shown == null) continue;
-                bool makesWay = _gate != null && _gate.Replaced.Contains(s.Cell);
+                bool makesWay = GivesWay(s.Cell);
                 if (makesWay ? s.Sunk < 1f : s.Sunk > 0f)
                 {
                     s.Sunk = Mathf.MoveTowards(s.Sunk, makesWay ? 1f : 0f, dt / MakesWay);
@@ -278,89 +347,155 @@ namespace TheWaningBorder.Rendering
                 return false;
             }
             if (s.Shown.IsSite) s.Shown.Finish();
-            if (s.Shown.Rises || !em.HasComponent<Health>(s.Cell)) return false;
+            if (s.Shown.IsSite || !em.HasComponent<Health>(s.Cell)) return false;
             var health = em.GetComponentData<Health>(s.Cell);
             if (health.Max > 0) s.Shown.Hurt((float)health.Value / health.Max, _unseen);
             return false;
         }
 
-        // ─── A gate is put into it ────────────────────────────────────────
+        // ─── Something is put into it ─────────────────────────────────────
 
-        /// <summary>The work on a gate goes on, is done, or was given up (WallSegmentUpgradeState).</summary>
-        private void PutIn(EntityManager em, float dt)
+        private bool GivesWay(Entity cell)
         {
-            bool work = em.Exists(_segment) && em.HasComponent<WallSegmentUpgradeState>(_segment);
-            if (work)
-            {
-                var state = em.GetComponentData<WallSegmentUpgradeState>(_segment);
-                if (_gate == null && !Begin(em, state.FocusInstance)) return;
-                _gate.Shown.Build(state.Total > 0f ? Mathf.Clamp01(1f - state.Remaining / state.Total) : 1f, false);
-                _gate.Shown.Tick(dt, true);
-                return;
-            }
-            if (_gate == null) return;
-            bool made = em.Exists(_gate.Leader) && em.HasComponent<WallGateTag>(_gate.Leader);
-            if (made)
-            {
-                _gate.Shown.Build(1f, false);
-                _gate.Shown.Finish();
-                var views = EntityViewManager.Instance;
-                if (views != null && views.TryGetView(_gate.Leader, out var view) && view != null && view.GetComponentInChildren<PaintedBuilding>() is PaintedBuilding painted)
-                {
-                    painted.Adopt(_gate.Shown, _gate.Body, _gate.Flames);
-                    Destroy(_gate.Place.gameObject);
-                    _gate = null;
-                    return;
-                }
-                _gate.Shown.Tick(dt, true);
-                if ((_gate.Done += dt) < Awaited) return;
-            }
-            // Given up, or its view shows something else: the site sinks away.
-            if (made) _gate.Shown.Destroy(); else PaintedRemains.Of(_gate.Shown, _gate.Place);
-            Destroy(_gate.Place.gameObject);
-            _gate = null;
+            foreach (var site in _sites) if (site.Replaced.Contains(cell)) return true;
+            return false;
         }
 
-        private bool Begin(EntityManager em, Entity focus)
+        /// <summary>Is there work on something new?</summary>
+        private void Begin(EntityManager em)
         {
+            if (!em.Exists(_segment)) return;
+            if (em.HasComponent<WallSegmentUpgradeState>(_segment) && !_sites.Exists(x => x.Kind == Gate))
+            {
+                using var members = AlanthorWall.PickGateRegionInstances(em, _segment, em.GetComponentData<WallSegmentUpgradeState>(_segment).FocusInstance, Unity.Collections.Allocator.Temp);
+                if (members.Length > 0)
+                {
+                    var gate = Put(em, members[members.Length / 2], Gate);
+                    for (int i = 0; gate != null && i < members.Length; i++) gate.Replaced.Add(members[i]);
+                }
+            }
+            _gone.Clear();
+            foreach (var cell in _sections.Keys)
+                if (em.Exists(cell) && em.HasComponent<WallUpgradeState>(cell) && !_sites.Exists(x => x.Cell == cell)) _gone.Add(cell);
+            foreach (var cell in _gone) Put(em, cell, em.GetComponentData<WallUpgradeState>(cell).UpgradeType);
+        }
+
+        /// <summary>The site of one, where the finished one's own view will stand: level, on the ground of its cell, turned as that
+        /// is, and half round as every building's view is (PresentationSpawnSystem.VisualRotation). Null: its art is not painted.</summary>
+        private Site Put(EntityManager em, Entity cell, byte kind)
+        {
+            if (!_sections.ContainsKey(cell)) return null;
             byte level = WallTiers.ArtLevelOf(em, _segment), culture = WallTiers.ArtCultureOf(em, _segment);
-            var art = WallModuleArt.ForTier(WallModuleArt.WallPart.Gate, level, AlanthorWall.GateSpanMetres, true, 1f, culture);
-            if (art == null || art.Painted == null) return false;
-            using var members = AlanthorWall.PickGateRegionInstances(em, _segment, focus, Unity.Collections.Allocator.Temp);
-            if (members.Length == 0 || !_sections.TryGetValue(members[members.Length / 2], out var middle)) return false;
-            var gate = new Gate { Leader = middle.Cell };
-            for (int i = 0; i < members.Length; i++) gate.Replaced.Add(members[i]);
-            // Where the gate's own view will stand: level, on the ground of its middle, turned as its cell is, and half round as
-            // every building's view is (PresentationSpawnSystem.VisualRotation).
-            var stands = em.GetComponentData<Unity.Transforms.LocalTransform>(middle.Cell);
-            var place = new GameObject("Gate Site") { layer = gameObject.layer };
+            var part = kind == Gate ? WallModuleArt.WallPart.Gate : kind == Tower ? WallModuleArt.WallPart.Tower : kind == Hub ? WallModuleArt.WallPart.Hub
+                     : kind == Ballista ? WallModuleArt.WallPart.BallistaMount : WallModuleArt.WallPart.TrebuchetMount;
+            var art = WallModuleArt.ForTier(part, level, kind == Gate ? AlanthorWall.GateSpanMetres : AlanthorWall.InstanceSpacing, kind != Hub, 1f, culture);
+            if (art == null || art.Painted == null) return null;
+            var stands = em.GetComponentData<Unity.Transforms.LocalTransform>(cell);
+            var place = new GameObject(part + " Site") { layer = gameObject.layer };
             place.transform.SetParent(transform, false);
             var at = (Vector3)stands.Position;
             at.y = TerrainUtility.GetHeight(at.x, at.z);
-            place.transform.SetPositionAndRotation(at, (Quaternion)stands.Rotation * Quaternion.Euler(0f, 180f, 0f) * art.Normalise.rotation);
-            place.transform.localScale = middle.Place.localScale;
-            gate.Place = place.transform;
-            gate.Body = Instantiate(art.Painted.body, place.transform);
-            gate.Body.gameObject.layer = gameObject.layer;
+            place.transform.SetPositionAndRotation(at, (kind == Hub ? Quaternion.identity : (Quaternion)stands.Rotation) * Quaternion.Euler(0f, 180f, 0f) * art.Normalise.rotation);
+            Vector3 whole = transform.lossyScale;
+            place.transform.localScale = new Vector3(1f / Mathf.Max(whole.x, 1e-4f), 1f / Mathf.Max(whole.y, 1e-4f), 1f / Mathf.Max(whole.z, 1e-4f));
+            var site = new Site { Kind = kind, Cell = cell, Place = place.transform, Body = Instantiate(art.Painted.body, place.transform) };
+            site.Body.gameObject.layer = gameObject.layer;
             if (art.Painted.flames != null)
             {
-                gate.Flames = Instantiate(art.Painted.flames, place.transform);
-                gate.Flames.gameObject.layer = gameObject.layer;
+                site.Flames = Instantiate(art.Painted.flames, place.transform);
+                site.Flames.gameObject.layer = gameObject.layer;
             }
-            gate.Shown = new PaintedBuildingBody(place.transform, art.Painted.model, gate.Body, gate.Flames);
-            gate.Shown.Own(_owner);
-            gate.Shown.Build(0f, false);
-            gate.Shown.Stand();
-            _gate = gate;
+            site.Shown = new PaintedBuildingBody(place.transform, art.Painted.model, site.Body, site.Flames);
+            site.Shown.Own(_owner);
+            site.Shown.Build(0f, false);
+            site.Shown.Stand();
+            _sites.Add(site);
+            return site;
+        }
+
+        /// <summary>The work on it goes on, is done, or was given up. True: it is no longer this one's.</summary>
+        private bool Work(EntityManager em, Site site, float dt)
+        {
+            if (Goes(em, site, out float progress))
+            {
+                site.Shown.Build(progress, false);
+                site.Shown.Tick(dt, true);
+                // Its machine comes when there is a platform to put it on.
+                if ((site.Kind == Ballista || site.Kind == Cannon) && progress > Machine)
+                    PaintedEngineSite.Work(em, site.Cell, site.Kind == Cannon ? EmplacedTrebuchet.Id : EmplacedBallista.Id,
+                                           WallShape.MountHeight(WallTiers.Of(em, _segment)), (progress - Machine) / (1f - Machine));
+                return false;
+            }
+            var piece = Finished(em, site);
+            if (piece != Entity.Null)
+            {
+                site.Shown.Build(1f, false);
+                site.Shown.Finish();
+                var views = EntityViewManager.Instance;
+                if (views != null && views.TryGetView(piece, out var view) && view != null && view.GetComponentInChildren<PaintedBuilding>() is PaintedBuilding painted)
+                {
+                    painted.Adopt(site.Shown, site.Body, site.Flames);
+                    Destroy(site.Place.gameObject);
+                    Remove(site.Cell);                  // it stands where the section stood
+                    return true;
+                }
+                site.Shown.Tick(dt, true);
+                if ((site.Done += dt) < Awaited) return false;
+                site.Shown.Destroy();
+            }
+            // Given up: the site sinks away.
+            else PaintedRemains.Of(site.Shown, site.Place);
+            Destroy(site.Place.gameObject);
             return true;
+        }
+
+        /// <summary>Is it being worked on, and how far is that?</summary>
+        private bool Goes(EntityManager em, Site site, out float progress)
+        {
+            progress = 0f;
+            float whole, left;
+            if (site.Kind == Gate)
+            {
+                if (!em.Exists(_segment) || !em.HasComponent<WallSegmentUpgradeState>(_segment)) return false;
+                var state = em.GetComponentData<WallSegmentUpgradeState>(_segment);
+                whole = state.Total;
+                left = state.Remaining;
+            }
+            else
+            {
+                if (!em.Exists(site.Cell) || !em.HasComponent<WallUpgradeState>(site.Cell)) return false;
+                var state = em.GetComponentData<WallUpgradeState>(site.Cell);
+                whole = state.Duration;
+                left = state.Remaining;
+            }
+            progress = whole > 0f ? Mathf.Clamp01(1f - left / whole) : 1f;
+            return true;
+        }
+
+        /// <summary>What it has become; nothing, when the work was given up.</summary>
+        private Entity Finished(EntityManager em, Site site)
+        {
+            if (site.Kind == Hub)
+            {
+                // Another building, at an end of what is left of this segment now (AlanthorWall.ConvertInstanceToHub).
+                if (!em.Exists(_segment) || !em.HasComponent<WallConnection>(_segment)) return Entity.Null;
+                var ends = em.GetComponentData<WallConnection>(_segment);
+                foreach (var hub in new[] { ends.HubA, ends.HubB })
+                    if (em.Exists(hub) && em.HasComponent<WallHubTag>(hub) && Vector3.Distance(site.Place.position, em.GetComponentData<Unity.Transforms.LocalTransform>(hub).Position) < 1.5f) return hub;
+                return Entity.Null;
+            }
+            if (!em.Exists(site.Cell)) return Entity.Null;
+            bool made = site.Kind == Gate ? em.HasComponent<WallGateTag>(site.Cell) : site.Kind == Tower ? em.HasComponent<WallTowerTag>(site.Cell) : em.HasComponent<EmplacementTag>(site.Cell);
+            return made ? site.Cell : Entity.Null;
         }
 
         private void OnDestroy()
         {
-            _gate?.Shown.Destroy();
+            foreach (var site in _sites) site.Shown.Destroy();
             foreach (var s in _sections.Values) s.Shown?.Destroy();
-            foreach (var cell in _sections.Keys) _drawn.Remove(cell);
-            foreach (var cell in _fallen) _drawn.Remove(cell);
+            // After a level-up another one may show them by now.
+            foreach (var cell in _sections.Keys) if (_drawn.TryGetValue(cell, out var run) && run == this) _drawn.Remove(cell);
+            foreach (var cell in _fallen) if (_drawn.TryGetValue(cell, out var run) && run == this) _drawn.Remove(cell);
         }
     }
 }

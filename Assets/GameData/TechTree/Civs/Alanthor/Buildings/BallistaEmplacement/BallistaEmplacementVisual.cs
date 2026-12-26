@@ -1,5 +1,5 @@
 // Procedural Ballista Emplacement — the PLATFORM, not the engine
-// (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet emplacements).
+// (docs/Design/Age_1_Alanthor.md § Ballista and Cannon emplacements).
 //
 // A low timber-and-stone firing platform: a stone footing, a planked deck on
 // joists, a waist-high mantlet of pavises on the outer face, a bolt rack and

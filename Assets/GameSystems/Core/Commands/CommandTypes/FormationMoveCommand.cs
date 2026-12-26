@@ -21,7 +21,7 @@ namespace TheWaningBorder.Core.Commands.Types
         public List<Entity> Units;        // filtered movable units
         public List<float3> SlotWorld;    // final world-space slot per unit
         public List<bool> Member;         // true = travels as a formation member
-        public List<bool> OnRampart;      // true = needs a layered move down first
+        public List<bool> OnRampart;      // true = stands on a wall-walk: he comes down by himself
         public List<float2> SlotLocal;    // leader-local slot offsets (right, forward)
         public float GroupSpeed;          // slowest member speed
         public float3 Centroid;
@@ -569,13 +569,8 @@ namespace TheWaningBorder.Core.Commands.Types
             for (int i = 0; i < plan.Units.Count; i++)
             {
                 var unit = plan.Units[i];
-                if (plan.OnRampart[i])
-                {
-                    // Wall-top units climb down via an access point first.
-                    CommandRouter.IssueLayeredMove(em, unit, plan.SlotWorld[i], 0,
-                        CommandSource.System);
-                    continue;
-                }
+                // (Who stands on a wall-walk goes to his slot alone, down the
+                // lifts: plan.Member says so.)
                 bool keep = reattaches && plan.Member[i];
                 if (attackMove)
                     AttackMoveCommandHelper.Execute(em, unit, plan.SlotWorld[i], keep, exactSlot: true);

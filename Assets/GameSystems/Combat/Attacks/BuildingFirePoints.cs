@@ -16,6 +16,14 @@ namespace TheWaningBorder.Combat
         public static float3 MuzzleFor(EntityManager em, Entity building, Faction faction, float3 target)
         {
             var transform = em.GetComponentData<LocalTransform>(building);
+            bool hub = em.HasComponent<WallHubTag>(building);
+            if ((hub || em.HasComponent<WallTowerTag>(building)) && !em.HasComponent<PalisadeTag>(building))
+            {
+                // A piece of a stone wall is as high as its level makes it.
+                float2 from = TheWaningBorder.Entities.WallShape.Muzzle(TheWaningBorder.Entities.WallTiers.Of(em, building), hub);
+                float2 way = math.normalizesafe(target.xz - transform.Position.xz) * from.y;
+                return transform.Position + new float3(way.x, from.x, way.y);
+            }
             var points = Of(em, building, faction);
             if (points == null || points.Length == 0)
                 return transform.Position + new float3(0f, FallbackHeight(em, building), 0f);
@@ -48,7 +56,7 @@ namespace TheWaningBorder.Combat
             return TechCatalog.BuildingFirePoints(id, key, culture, level);
         }
 
-        /// <summary>A wall piece's art has no level SO; anything else with no points
+        /// <summary>A palisade's tower has no fire points; anything else with none
         /// (a curse node) fires from just above its own radius.</summary>
         private static float FallbackHeight(EntityManager em, Entity building)
         {

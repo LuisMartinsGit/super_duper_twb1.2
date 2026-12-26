@@ -26,7 +26,14 @@
 //
 // OPT-IN PER MAP: at least one of its bridges is marked BridgeSurface.overpass.
 // On every other map, with bridges or without, the whole struct is inert
-// (HasDecks 0) and every reader takes the code path it always had.
+// (HasDecks 0) and every reader takes the code path it always had, until a wall
+// on it gets a wall-walk.
+//
+// THE WALK ON A LEVEL 3 WALL is such a deck too (2026-12-26, WallWalks.cs):
+// every cell of it is an over-cell, above masonry or above the passage of a
+// gate. Its cells come and go with the wall, so they are changed one by one and
+// their nodes come out of a stock set aside for them; and it is joined to the
+// ground by lifts, not by ramps: LiftAt.
 //
 // Deterministic: built from the passability mask, the baked heightmap and the
 // static deck pieces, in a fixed scan order, on every peer alike. Main thread
@@ -34,6 +41,7 @@
 
 using Unity.Burst;
 using Unity.Collections;
+using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 using TheWaningBorder.World.Terrain;
@@ -73,10 +81,16 @@ namespace TheWaningBorder.Navigation
         [ReadOnly] public NativeArray<int> OverIndex;    // per nav cell: its deck node minus Cells, or -1
         [ReadOnly] public NativeArray<int> OverCell;     // per deck node: its nav cell
         [ReadOnly] public NativeArray<byte> OverEdge;    // per deck node: 1 at the deck's edge
-        public int Width, Height, Cells, Count;
+        [ReadOnly] public NativeArray<byte> Wall;        // per nav cell: 1 + the owner's faction index where its deck is a wall-walk (and Breached), or 0
+        [ReadOnly] public NativeArray<ushort> LiftOf;    // per nav cell: 1 + the lift it belongs to, before its doors or up on the walk, or 0
+        [ReadOnly] public NativeArray<NavLift> Lifts;
+        [ReadOnly] public NativeArray<int> LiftCells;    // the cells of all lifts, one after the other
+        public int Width, Height, Cells, Count, LiftCount;
         public float CellSize;
         public float2 Origin;
         public byte HasDecks;
+        /// <summary>The map itself has decks to cross by (bridges): the ground's routes may lead over them.</summary>
+        public byte HasBridges;
 
         /// <summary>Length of anything that holds one value a node.</summary>
         public int NodeCount => Cells + Count;
@@ -113,6 +127,42 @@ namespace TheWaningBorder.Navigation
             => HasDecks != 0
                 ? Kind[cell] == DeckOnly || OnDeck(cell, y)
                 : cost[cell] == NavCostField.CostBridgeDeckOnly;
+
+        // ── Wall-walks ─────────────────────────────────────────────────
+
+        /// <summary>A bit of Wall: from here one gets down to the rubble of a breach, and up from it, whoever one is (MapWallWalksJob).</summary>
+        public const byte Breached = 0x80;
+
+        /// <summary>What a ride costs the planner, in steps of ten a metre: about the time it takes.</summary>
+        public const uint RideCost = 90;
+
+        /// <summary>Is the deck over this cell the walk on a wall?</summary>
+        public bool IsWall(int cell) => HasDecks != 0 && Wall[cell] != 0;
+
+        /// <summary>The lift (or the rubble of a breach) one gets into from this node, on the ground before its doors or up on the
+        /// walk; -1: none.</summary>
+        public int LiftAt(int node)
+        {
+            if (LiftCount == 0) return -1;
+            int cell = CellOf(node), lift = LiftOf[cell] - 1;
+            return lift >= 0 && (Wall[cell] != 0) == (node >= Cells) ? lift : -1;
+        }
+
+        /// <summary>A lift carries its owner's side; over a breach goes whoever likes.</summary>
+        public bool MayRide(int lift, byte faction)
+        {
+            byte owner = Lifts[lift].Owner;
+            return owner == NavLift.Anyone || Alliances.AreAlliedBurst(owner, faction);
+        }
+
+        /// <summary>Somebody is told to go to the walk on a wall that is not his side's, and is not up there himself. Where a
+        /// breach leads up to it he climbs in there. Anywhere else he goes to the wall's foot.</summary>
+        private bool Barred(int cell, byte faction, bool fromDeck)
+            => !fromDeck && Wall[cell] != 0 && (Wall[cell] & Breached) == 0
+               && !Alliances.AreAlliedBurst((byte)(Wall[cell] - 1), faction);
+
+        /// <summary>Does this errand end up on the walk of a wall? Who may not go up there (WallClimbers) goes to its foot.</summary>
+        public bool EndsOnWall(int cell, float y) => HasDecks != 0 && Wall[cell] != 0 && OnDeck(cell, y);
 
         /// <summary>A cell the ground level does not have. The cost marker alone
         /// cannot say so: the curse writes its travel cost over it.</summary>
@@ -313,55 +363,79 @@ namespace TheWaningBorder.Navigation
         /// the one that leads to that deck. The producer and every sampler ask
         /// here, or they would disagree on the key.
         /// </summary>
-        public void Variants(in NativeArray<byte> cost, int goalCell, float goalY, out int first, out int last)
+        public void Variants(in NativeArray<byte> cost, int goalCell, float goalY, byte faction, bool fromDeck,
+            out int first, out int last)
         {
             last = GoalFlowKey.VariantBridge;
-            if (!GoalOnDeck(cost, goalCell, goalY)) { first = GoalFlowKey.VariantGround; return; }
+            if (!GoalOnDeck(cost, goalCell, goalY) || (HasDecks != 0 && Barred(goalCell, faction, fromDeck)))
+            {
+                first = GoalFlowKey.VariantGround;
+                return;
+            }
             if (HasDecks != 0) last = DeckVariant(goalCell);
             first = last;
         }
+
+        /// <summary>Does somebody at this node ask that variant of a goal on the ground? The ground variant ends beside every deck:
+        /// it has no word, not even "wait", for somebody on one. And where there are walls but no bridges, no route over the
+        /// ground leads across a wall: the way down is only for who is up there.</summary>
+        public bool Asks(int node, byte variant)
+            => variant == GoalFlowKey.VariantGround ? !IsDeckLevel(node)
+             : variant != GoalFlowKey.VariantBridge || HasDecks == 0 || HasBridges != 0 || IsDeckLevel(node);
     }
 
     /// <summary>
-    /// Owner of the snapshot. <see cref="Rebuild"/> replaces the arrays, so it
-    /// is called from one place, GoalFlowFieldSystem, which drains the only
-    /// jobs that outlive a tick first; everybody else reads
-    /// <see cref="View"/>.
+    /// Owner of the snapshot. <see cref="Rebuild"/> replaces the arrays and
+    /// <see cref="MapWalls"/> changes them, so both are called from one place,
+    /// GoalFlowFieldSystem, which drains the only jobs that outlive a tick
+    /// first; everybody else reads <see cref="View"/>.
     /// </summary>
     public static class NavDeckField
     {
-        private static NativeArray<byte> s_kind, s_weight, s_near, s_overEdge;
+        private static NativeArray<byte> s_kind, s_weight, s_near, s_overEdge, s_wall;
         private static NativeArray<float> s_deckY, s_groundY;
         private static NativeArray<int> s_overIndex, s_overCell;
-        private static int s_count;
+        private static NativeArray<ushort> s_liftOf;
+        private static int s_count;                         // deck nodes over the bridges' ground; the walls' come after them
         private static bool s_live;
 
-        /// <summary>Bumped by every <see cref="Rebuild"/>: whoever keeps
+        // The wall-walks (MapWallWalksJob).
+        private static NativeArray<NavLift> s_lifts;
+        private static NativeArray<ulong> s_liftKeys;
+        private static NativeList<int> s_liftCells, s_mapped, s_free, s_newNodes, s_newLifts;
+        private static NativeReference<int> s_wallHigh, s_liftHigh;
+
+        /// <summary>Bumped when the bridges' part was taken anew: whoever keeps
         /// something per node starts afresh when it moves. Stays 0 on maps
-        /// without overpasses.</summary>
+        /// without overpasses; a wall-walk changes single nodes and says
+        /// which (<see cref="NewNodes"/>).</summary>
         public static int Revision { get; private set; }
 
-        /// <summary>Is the two-level planner on (this map has overpasses)?</summary>
+        /// <summary>Is the two-level planner on (this map has overpasses, or a wall-walk)?</summary>
         public static bool IsLive => s_live;
 
         private sealed class TwoLevelsKey { }
         private static readonly SharedStatic<byte> s_twoLevels =
             SharedStatic<byte>.GetOrCreate<TwoLevelsKey>();
 
-        /// <summary><see cref="IsLive"/> for Burst code that is not handed a
-        /// view.</summary>
+        /// <summary>This map has overpasses, for Burst code that is not handed a
+        /// view. (Not for a wall-walk: who stands on one is on the rampart layer,
+        /// NavLayerIndex.)</summary>
         public static bool TwoLevels => s_twoLevels.Data != 0;
 
         // What the snapshot was taken from.
         private static PassabilityGrid s_grid;
         private static int s_maskGeneration = int.MinValue;
         private static int s_bridgeVersion = int.MinValue;
-        private static int s_width, s_height;
+        private static int s_width, s_height, s_epoch;
+        private static bool s_bridged;
 
         // A job field must always hold allocated containers.
         private static NativeArray<byte> s_noBytes;
         private static NativeArray<float> s_noFloats;
         private static NativeArray<int> s_noInts;
+        private static NativeArray<ushort> s_noShorts;
+        private static NativeArray<NavLift> s_noLifts;
         private static bool s_quitHooked;
 
         /// <summary>A sloping deck costs a little more than a level one, so
@@ -369,19 +443,32 @@ namespace TheWaningBorder.Navigation
         private const float SlopeWeight = 12f;
         private const int MaxWeight = 40;
 
+        /// <summary>Values to keep for one field: a cell each, one for each
+        /// cell under an overpass, and the stock of the wall-walks, which is
+        /// there from the start so that nothing has to grow in a match.</summary>
+        public static int Room(in NavGridSingleton grid) => grid.Width * grid.Height + (s_live ? s_count : 0) + WallWalks.Nodes;
+
+        /// <summary>Do bridges belong into it? Overpasses always; any other
+        /// bridge as soon as a wall-walk switches the planner on, or it would
+        /// not know them.</summary>
+        private static bool WantsBridges(PassabilityGrid pg)
+            => (BridgeSurface.HasOverpass || (BridgeSurface.HasAny && (WallWalks.Any || WallWalks.Waiting))) && pg != null && pg.IsMaskReady;
+
         /// <summary>True when bridges, the walkable mask or the grid have
         /// changed since the snapshot was taken.</summary>
         public static bool IsStale(in NavGridSingleton grid)
         {
             var pg = PassabilityGrid.Instance;
-            bool want = BridgeSurface.HasOverpass && pg != null && pg.IsMaskReady;
-            if (!want) return s_live;
-            return !s_live || !ReferenceEquals(pg, s_grid) || pg.MaskGeneration != s_maskGeneration
-                || BridgeSurface.Version != s_bridgeVersion
-                || grid.Width != s_width || grid.Height != s_height;
+            bool bridges = WantsBridges(pg);
+            // Nothing asks for it: what a match before has left goes.
+            if (!bridges && !WallWalks.Any && !WallWalks.Waiting) return s_live && (s_bridged || s_epoch != SimCadence.Epoch);
+            if (!s_live || bridges != s_bridged || grid.Width != s_width || grid.Height != s_height
+                || (!s_bridged && s_epoch != SimCadence.Epoch)) return true;
+            return bridges && (!ReferenceEquals(pg, s_grid) || pg.MaskGeneration != s_maskGeneration
+                || BridgeSurface.Version != s_bridgeVersion);
         }
 
-        /// <summary>The current snapshot; inert on a map without overpasses.</summary>
+        /// <summary>The current snapshot; inert on a map without overpasses and wall-walks.</summary>
         public static NavDeckNodes View(in NavGridSingleton grid)
         {
             EnsureStandIns();
@@ -396,29 +483,41 @@ namespace TheWaningBorder.Navigation
                 OverIndex = live ? s_overIndex : s_noInts,
                 OverCell = live ? s_overCell : s_noInts,
                 OverEdge = live ? s_overEdge : s_noBytes,
+                Wall = live ? s_wall : s_noBytes,
+                LiftOf = live ? s_liftOf : s_noShorts,
+                Lifts = live ? s_lifts : s_noLifts,
+                LiftCells = live ? s_liftCells.AsArray() : s_noInts,
                 Width = grid.Width,
                 Height = grid.Height,
                 CellSize = grid.CellSize,
                 Origin = grid.Origin.xz,
                 Cells = grid.Width * grid.Height,
-                Count = live ? s_count : 0,
+                Count = live ? s_count + s_wallHigh.Value : 0,
+                LiftCount = live ? s_liftHigh.Value : 0,
                 HasDecks = (byte)(live ? 1 : 0),
+                HasBridges = (byte)(BridgeSurface.HasAny ? 1 : 0),
             };
         }
 
-        /// <summary>Take the snapshot again. No job may be reading the old one.</summary>
+        /// <summary>Take the snapshot again. No job may be reading the old one.
+        /// The wall-walks have to be put on it again too (<see cref="MapWalls"/>).</summary>
         public static void Rebuild(in NavGridSingleton grid)
         {
-            Release();
-            Revision++;
+            bool was = s_bridged, walls = WallWalks.Any || WallWalks.Waiting;
             var pg = PassabilityGrid.Instance;
-            if (!BridgeSurface.HasOverpass || pg == null || !pg.IsMaskReady) return;
+            bool bridges = WantsBridges(pg);
+            Release();
+            WallWalks.Clear();
+            if (was || bridges) Revision++;
+            if (!bridges && !walls) return;
 
             int w = grid.Width, h = grid.Height, n = w * h;
             float cs = grid.CellSize;
             s_kind = new NativeArray<byte>(n, Allocator.Persistent);
             s_weight = new NativeArray<byte>(n, Allocator.Persistent);
             s_near = new NativeArray<byte>(n, Allocator.Persistent);
+            s_wall = new NativeArray<byte>(n, Allocator.Persistent);
+            s_liftOf = new NativeArray<ushort>(n, Allocator.Persistent);
             s_deckY = new NativeArray<float>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
             s_groundY = new NativeArray<float>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
             s_overIndex = new NativeArray<int>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
@@ -426,17 +525,19 @@ namespace TheWaningBorder.Navigation
             // The baked heightmap, not SampleHeight: the same floats the
             // integrator walks on.
             var surface = NavSurfaceField.GetSurface();
+            new BareCellsJob
+            {
+                Surface = surface, Width = w, CellSize = cs, Origin = grid.Origin.xz,
+                GroundY = s_groundY, DeckY = s_deckY, OverIndex = s_overIndex,
+            }.Schedule(n, 4096).Complete();
+
             var over = new NativeList<int>(1024, Allocator.Temp);
-            for (int z = 0; z < h; z++)
+            for (int z = 0; bridges && z < h; z++)
                 for (int x = 0; x < w; x++)
                 {
                     int i = z * w + x;
                     float wx = grid.Origin.x + (x + 0.5f) * cs, wz = grid.Origin.z + (z + 0.5f) * cs;
                     int2 pc = pg.WorldToCell(new float3(wx, 0f, wz));
-                    s_groundY[i] = surface.GroundHeight(wx, wz, 0f);
-                    s_deckY[i] = NavDeckNodes.NoDeck;
-                    s_overIndex[i] = -1;
-
                     byte kind = pg.IsBridgeDeckOnly(pc) ? NavDeckNodes.DeckOnly
                         : pg.IsBridgeOver(pc) ? NavDeckNodes.Over
                         : pg.IsBridgeMount(pc) ? NavDeckNodes.Landing
@@ -453,12 +554,12 @@ namespace TheWaningBorder.Navigation
                 }
 
             s_count = over.Length;
-            s_overCell = new NativeArray<int>(math.max(1, s_count), Allocator.Persistent);
-            s_overEdge = new NativeArray<byte>(math.max(1, s_count), Allocator.Persistent);
+            s_overCell = new NativeArray<int>(s_count + WallWalks.Nodes, Allocator.Persistent);
+            s_overEdge = new NativeArray<byte>(s_count + WallWalks.Nodes, Allocator.Persistent);
             for (int i = 0; i < s_count; i++) s_overCell[i] = over[i];
             over.Dispose();
 
-            for (int z = 0; z < h; z++)
+            for (int z = 0; bridges && z < h; z++)
                 for (int x = 0; x < w; x++)
                 {
                     int i = z * w + x;
@@ -482,14 +583,75 @@ namespace TheWaningBorder.Navigation
                     s_overEdge[s_overIndex[i]] = (byte)(edge ? 1 : 0);
                 }
 
+            s_lifts = new NativeArray<NavLift>(WallWalks.Lifts, Allocator.Persistent);
+            s_liftKeys = new NativeArray<ulong>(WallWalks.Lifts, Allocator.Persistent);
+            s_liftCells = new NativeList<int>(256, Allocator.Persistent);
+            s_mapped = new NativeList<int>(256, Allocator.Persistent);
+            s_free = new NativeList<int>(256, Allocator.Persistent);
+            s_newNodes = new NativeList<int>(256, Allocator.Persistent);
+            s_newLifts = new NativeList<int>(64, Allocator.Persistent);
+            s_wallHigh = new NativeReference<int>(Allocator.Persistent);
+            s_liftHigh = new NativeReference<int>(Allocator.Persistent);
+
             s_grid = pg;
-            s_maskGeneration = pg.MaskGeneration;
+            s_maskGeneration = bridges ? pg.MaskGeneration : int.MinValue;
             s_bridgeVersion = BridgeSurface.Version;
             s_width = w;
             s_height = h;
+            s_epoch = SimCadence.Epoch;
+            s_bridged = bridges;
             s_live = true;
-            s_twoLevels.Data = 1;
+            s_twoLevels.Data = (byte)(BridgeSurface.HasOverpass ? 1 : 0);
             TWBLog.Log($"[NavDeck] decks mapped: {s_count} cells where a deck passes over walkable ground.");
+        }
+
+        /// <summary>
+        /// Put the wall-walks that WallWalkSystem has found on the grid. No job
+        /// may be reading it. <paramref name="cost"/>: this tick's, stamped.
+        /// </summary>
+        public static void MapWalls(in NavGridSingleton grid, in NavCostField cost)
+        {
+            WallWalks.Take(in grid, out var pieces, out var ways, out var pieceAt);
+            new MapWallWalksJob
+            {
+                Pieces = pieces, Ways = ways, Cost = cost.Cost,
+                Width = grid.Width, Height = grid.Height, CellSize = grid.CellSize, Origin = grid.Origin.xz,
+                FirstNode = s_count, NodeRoom = WallWalks.Nodes,
+                Kind = s_kind, Weight = s_weight, Near = s_near, Wall = s_wall, OverEdge = s_overEdge,
+                DeckY = s_deckY, OverIndex = s_overIndex, OverCell = s_overCell, PieceAt = pieceAt, LiftOf = s_liftOf,
+                Lifts = s_lifts, LiftKeys = s_liftKeys, LiftCells = s_liftCells, Mapped = s_mapped, Free = s_free,
+                NewNodes = s_newNodes, NewLifts = s_newLifts, High = s_wallHigh, LiftHigh = s_liftHigh,
+            }.Run();
+        }
+
+        /// <summary>Of the last <see cref="MapWalls"/>: the deck nodes (counted
+        /// from the cells on) that lie over another cell now, and the lifts whose
+        /// number means another one. What is known about them is about something
+        /// else.</summary>
+        public static NativeArray<int> NewNodes => s_newNodes.AsArray();
+        public static NativeArray<int> NewLifts => s_newLifts.AsArray();
+
+        /// <summary>Does the walk on a wall pass over this nav cell?</summary>
+        public static bool IsWallWalk(int2 cell)
+            => s_live && cell.x >= 0 && cell.y >= 0 && cell.x < s_width && cell.y < s_height && s_wall[cell.y * s_width + cell.x] != 0;
+
+        /// <summary>The ground under every cell, and no deck over it.</summary>
+        [BurstCompile(FloatMode = FloatMode.Deterministic, FloatPrecision = FloatPrecision.High)]
+        private struct BareCellsJob : IJobParallelFor
+        {
+            [ReadOnly] public NavSurface Surface;
+            public int Width;
+            public float CellSize;
+            public float2 Origin;
+            [WriteOnly] public NativeArray<float> GroundY, DeckY;
+            [WriteOnly] public NativeArray<int> OverIndex;
+
+            public void Execute(int i)
+            {
+                GroundY[i] = Surface.GroundHeight(Origin.x + (i % Width + 0.5f) * CellSize, Origin.y + (i / Width + 0.5f) * CellSize, 0f);
+                DeckY[i] = NavDeckNodes.NoDeck;
+                OverIndex[i] = -1;
+            }
         }
 
         // The deck over a cell: at its centre, or (a deck-only cell is taken
@@ -497,12 +659,12 @@ namespace TheWaningBorder.Navigation
         // the passability mask samples.
         private static bool DeckOverCell(in NavSurface surface, float x, float z, float cell, out float y)
         {
-            if (surface.TryGetDeckHeight(x, z, out y)) return true;
+            if (surface.TryGetBridgeHeight(x, z, out y)) return true;
             float o = cell * 0.35f;
-            if (surface.TryGetDeckHeight(x - o, z, out y)) return true;
-            if (surface.TryGetDeckHeight(x + o, z, out y)) return true;
-            if (surface.TryGetDeckHeight(x, z - o, out y)) return true;
-            return surface.TryGetDeckHeight(x, z + o, out y);
+            if (surface.TryGetBridgeHeight(x - o, z, out y)) return true;
+            if (surface.TryGetBridgeHeight(x + o, z, out y)) return true;
+            if (surface.TryGetBridgeHeight(x, z - o, out y)) return true;
+            return surface.TryGetBridgeHeight(x, z + o, out y);
         }
 
         private static float DeckFall(int i, int before, int after)
@@ -526,6 +688,8 @@ namespace TheWaningBorder.Navigation
             if (!s_noBytes.IsCreated) s_noBytes = new NativeArray<byte>(1, Allocator.Persistent);
             if (!s_noFloats.IsCreated) s_noFloats = new NativeArray<float>(1, Allocator.Persistent);
             if (!s_noInts.IsCreated) s_noInts = new NativeArray<int>(1, Allocator.Persistent);
+            if (!s_noShorts.IsCreated) s_noShorts = new NativeArray<ushort>(1, Allocator.Persistent);
+            if (!s_noLifts.IsCreated) s_noLifts = new NativeArray<NavLift>(1, Allocator.Persistent);
         }
 
         private static void Release()
@@ -533,12 +697,23 @@ namespace TheWaningBorder.Navigation
             if (s_kind.IsCreated) s_kind.Dispose();
             if (s_weight.IsCreated) s_weight.Dispose();
             if (s_near.IsCreated) s_near.Dispose();
+            if (s_wall.IsCreated) s_wall.Dispose();
+            if (s_liftOf.IsCreated) s_liftOf.Dispose();
             if (s_deckY.IsCreated) s_deckY.Dispose();
             if (s_groundY.IsCreated) s_groundY.Dispose();
             if (s_overIndex.IsCreated) s_overIndex.Dispose();
             if (s_overCell.IsCreated) s_overCell.Dispose();
             if (s_overEdge.IsCreated) s_overEdge.Dispose();
-            s_live = false;
+            if (s_lifts.IsCreated) s_lifts.Dispose();
+            if (s_liftKeys.IsCreated) s_liftKeys.Dispose();
+            if (s_liftCells.IsCreated) s_liftCells.Dispose();
+            if (s_mapped.IsCreated) s_mapped.Dispose();
+            if (s_free.IsCreated) s_free.Dispose();
+            if (s_newNodes.IsCreated) s_newNodes.Dispose();
+            if (s_newLifts.IsCreated) s_newLifts.Dispose();
+            if (s_wallHigh.IsCreated) s_wallHigh.Dispose();
+            if (s_liftHigh.IsCreated) s_liftHigh.Dispose();
+            s_live = s_bridged = false;
             s_twoLevels.Data = 0;
             s_count = 0;
             s_grid = null;
@@ -553,6 +728,8 @@ namespace TheWaningBorder.Navigation
             if (s_noBytes.IsCreated) s_noBytes.Dispose();
             if (s_noFloats.IsCreated) s_noFloats.Dispose();
             if (s_noInts.IsCreated) s_noInts.Dispose();
+            if (s_noShorts.IsCreated) s_noShorts.Dispose();
+            if (s_noLifts.IsCreated) s_noLifts.Dispose();
         }
     }
 }

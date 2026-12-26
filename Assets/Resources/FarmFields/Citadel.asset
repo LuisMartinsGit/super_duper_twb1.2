@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1abf451b276221346b98a7de073914f0, type: 3}
+  m_Name: Citadel
+  m_EditorClassIdentifier: 
+  tall:
+    near:
+    - {fileID: -4929162839548427611, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    - {fileID: 3743466772473069460, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    - {fileID: -3503283569032102078, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    far:
+    - {fileID: -2881988917123000922, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    - {fileID: 3078504736046834202, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    - {fileID: -7797613374092233300, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    spacing: 0.34
+    alongRow: 0
+    wind: 1
+    lies: 1
+  low:
+    near:
+    - {fileID: -6023838627079544610, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    - {fileID: 6934039218281551751, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    - {fileID: 7868880275516133049, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    far:
+    - {fileID: -2948603011788964854, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    - {fileID: 4914790468431019016, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    - {fileID: -4032049531612727531, guid: dd2ef9616e842ad488e1ec7594947291, type: 3}
+    spacing: 0.94
+    alongRow: 1
+    wind: 0.12
+    lies: 0.55
+  crops: {fileID: 2100000, guid: f4528ee2c561c4244a0d58ebb14ecbc4, type: 2}
+  soil: {fileID: 2100000, guid: 0424a708b12e1694bb55e517d01db3a0, type: 2}

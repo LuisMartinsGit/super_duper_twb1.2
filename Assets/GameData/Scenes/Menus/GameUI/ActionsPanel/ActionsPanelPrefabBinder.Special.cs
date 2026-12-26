@@ -165,7 +165,8 @@ namespace TheWaningBorder.UI.Ingame
                     // every lockstep peer debit the same bank at the same tick
                     // (docs/Multiplayer_LAN_Readiness.md).
                     if (CheckAfford(em, b.Cost))
-                        CommandRouter.IssueWallUpgradeCharged(em, entity, 1, 10f);
+                        CommandRouter.IssueWallUpgradeCharged(em, entity, 1,
+                            TechCatalog.Building(TheWaningBorder.Entities.AlanthorWall.TowerId).buildTime);
                     return true;
                 case "WallToBallista":
                 case "WallToTrebuchet":
@@ -173,7 +174,9 @@ namespace TheWaningBorder.UI.Ingame
                     // clear-run rule and does the spend.
                     if (CheckAfford(em, b.Cost))
                         CommandRouter.IssueWallUpgradeCharged(em, entity,
-                            b.Id == "WallToTrebuchet" ? 5 : 4, 12f);
+                            b.Id == "WallToTrebuchet" ? 5 : 4,
+                            TechCatalog.Building(b.Id == "WallToTrebuchet"
+                                ? "Alanthor_TrebuchetEmplacement" : "Alanthor_BallistaEmplacement").buildTime);
                     return true;
                 case "WallInstanceToHub":
                     // Type 3 is charged a hub's price in the executor; on

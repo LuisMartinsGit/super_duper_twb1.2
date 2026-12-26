@@ -19,3 +19,79 @@ Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Hub/Palisade_Hub_lv0.asset
 Assets/GameData/TechTree/Age0/Buildings/Palisade/Palisade.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Hub/Palisade_Hub_L0.prefab|
 Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Gate/Palisade_Gate_lv0.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Gate/Palisade_Gate_L0.prefab|
 Assets/GameData/TechTree/Age0/Buildings/Wall/Gate/WallGate.asset|Assets/GameData/TechTree/Age0/Buildings/Palisade/Lvl0/Gate/Palisade_Gate_L0.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Garrison_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Garrison_1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Garrison_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Garrison_2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Garrison_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Garrison/Garrison_3.prefab|-3.599605 6.09126949 2.09989023
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/ArcheryRange_3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/RoyalStable_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/Art/alanthor_RoyalStable_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/RoyalStable_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/Art/alanthor_RoyalStable_lv2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/RoyalStable_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/Art/alanthor_RoyalStable_lv3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/SiegeYard_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Art/alanthor_SiegeYard_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/SiegeYard_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Art/alanthor_SiegeYard_lv2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/SiegeYard_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Art/alanthor_SiegeYard_lv3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Guild_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Art/alanthor_Guild_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Guild_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Art/alanthor_Guild_lv2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Guild_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Art/alanthor_Guild_lv3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Mine/Mine_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Mine/Art/alanthor_Mine_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Mine/Mine_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Mine/Art/alanthor_Mine_lv2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Mine/Mine_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Mine/Art/alanthor_Mine_lv3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Farm/Farm.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Art/alanthor_Guild_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Farm/Farm_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Art/alanthor_Guild_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Farm/Farm_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Art/alanthor_Guild_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Farm/Farm_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Guild/Art/alanthor_Guild_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Market/Market.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Market/Art/alanthor_TradingOutpost_lv1.prefab|
+Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/TempleOfRidan.asset#Alanthor|Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/Art/alanthor_TempleOfRidan_lv1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/VaultOfAlmierra/VaultOfAlmierra_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/VaultOfAlmierra/VaultOfAlmiérra.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/VaultOfAlmierra/VaultOfAlmierra_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/VaultOfAlmierra/Art/alanthor_VaultOfAlmierra_lv2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/VaultOfAlmierra/VaultOfAlmierra_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/VaultOfAlmierra/Art/alanthor_VaultOfAlmierra_lv3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/House/House_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/House/House 1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/House/House_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/House/House 2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/House/House_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/House/House 3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Wall_Lvl1.asset@segment|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Alanthor_wall_segment_1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Wall_Lvl1.asset@prefab||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/WallSegment.asset||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Wall_Lvl1.asset@hub|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Alanthor_wall_hub_1 1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/WallHub.asset||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Wall_Lvl1.asset@tower|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Alanthor_wall_tower.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Wall_Lvl1.asset@ballistaMount|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Alanthor_wall_tower.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Wall_Lvl1.asset@trebuchetMount|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Alanthor_wall_tower.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/WallTower.asset||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Wall_Lvl1.asset@gate|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl1/Alanthor_wall_gate_1.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl2/Wall_Lvl2.asset@segment|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl2/Alanthor_wall_segment_2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl2/Wall_Lvl2.asset@prefab||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl2/Wall_Lvl2.asset@hub||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl2/Wall_Lvl2.asset@tower||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl2/Wall_Lvl2.asset@gate|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl2/Alanthor_wall_gate_2.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl2/Wall_Lvl2.asset@ballistaMount||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/BallistaEmplacement/BallistaEmplacement.asset||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Wall_Lvl3.asset@segment|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Alanthor_wall_segment_3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Wall_Lvl3.asset@prefab||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Wall_Lvl3.asset@hub|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Alanthor_wall_hub_3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Wall_Lvl3.asset@tower||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Wall_Lvl3.asset@gate|Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/alanthor_Wall_Gate_3.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Wall_Lvl3.asset@ballistaMount||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/Lvl3/Wall_Lvl3.asset@trebuchetMount||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/TrebuchetEmplacement/TrebuchetEmplacement.asset||
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/BallistaEmplacement/Units/EmplacedBallista/EmplacedBallista.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/BallistaEmplacement/Units/EmplacedBallista/Ballista.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/TrebuchetEmplacement/Units/EmplacedTrebuchet/EmplacedTrebuchet.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Units/Trebuchet/Trebuchet.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/Tower.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/Art/Alanthor_Tower_Age_0.prefab|0.006919861 3.186745 1.49449778
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/WatchTower_Lvl1.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/Tower 1.prefab|1.20690929E-05 5.40532827 -3.1454867E-05
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/WatchTower_Lvl2.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/Tower 2.prefab|-2.38418579E-07 6.19524431 0
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/WatchTower_Lvl3.asset|Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/Tower 3.prefab|-2.38418579E-07 7.532166 -1.1920929E-07
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/VeilstoneMine/VeilstoneMine_Lvl1.asset|Assets/GameData/TechTree/Age0/Buildings/VeilstoneMine/Art/VeilstoneMine_Age_0.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/VeilstoneMine/VeilstoneMine_Lvl2.asset|Assets/GameData/TechTree/Age0/Buildings/VeilstoneMine/Art/VeilstoneMine_Age_0.prefab|
+Assets/GameData/TechTree/Civs/Alanthor/Buildings/VeilstoneMine/VeilstoneMine_Lvl3.asset|Assets/GameData/TechTree/Age0/Buildings/VeilstoneMine/Art/VeilstoneMine_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/GatherersHut/GatherersHut.asset|Assets/GameData/TechTree/Age0/Buildings/GatherersHut/Art/GatherersHut_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/Mine/Mine.asset|Assets/GameData/TechTree/Age0/Buildings/Mine/Art/Mine_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/VeilstoneMine/VeilstoneMine.asset|Assets/GameData/TechTree/Age0/Buildings/VeilstoneMine/Art/VeilstoneMine_Age_0.prefab|
+Assets/GameData/TechTree/Sects/Fortitude/Buildings/Stonehold/Stonehold.asset|Assets/GameData/TechTree/Sects/Fortitude/Buildings/Stonehold/Art/Sect_Stonehold_Age_0.prefab|
+Assets/GameData/TechTree/Sects/Antiquity/Buildings/Reliquary/Reliquary.asset|Assets/GameData/TechTree/Sects/Antiquity/Buildings/Reliquary/Art/Sect_Reliquary_Age_0.prefab|
+Assets/GameData/TechTree/Sects/Renewal/Buildings/MendingHall/MendingHall.asset|Assets/GameData/TechTree/Sects/Renewal/Buildings/MendingHall/Art/Sect_MendingHall_Age_0.prefab|
+Assets/GameData/TechTree/Sects/Prosperity/Buildings/Treasury/Treasury.asset|Assets/GameData/TechTree/Sects/Prosperity/Buildings/Treasury/Art/Sect_Treasury_Age_0.prefab|
+Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/Units/Litharch/Abilities/Cleanse/CleanseWardSystem.asset@wardPrefab|Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/Units/Litharch/Abilities/Cleanse/CleanseWard.prefab|
+Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/RenewalHealingWard.asset|Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/Art/Renewal_HealingWard.prefab|0.00266064936 1.80360913 0.07942137
+Assets/GameData/TechTree/Sects/Antiquity/Abilities/CelestarLookout/AntiquityCelestarLookout.asset|Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/Art/Renewal_HealingWard.prefab|0.00266064936 1.80360913 0.07942137
+Assets/GameData/TechTree/Sects/Prosperity/Abilities/BountyWard/ProsperityBountyWard.asset|Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/Art/Renewal_HealingWard.prefab|0.00266064936 1.80360913 0.07942137
+Assets/GameData/TechTree/Sects/Fortitude/Abilities/RepairWard/FortitudeRepairWard.asset|Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/Art/Renewal_HealingWard.prefab|0.00266064936 1.80360913 0.07942137

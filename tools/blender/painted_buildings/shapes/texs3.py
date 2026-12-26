@@ -44,8 +44,8 @@ def build(only=None):
         if n == "rock": out[n] = rock(); continue
         if not fn: import tex_fe, tex_ru, tex_ol; out[n] = {**tex_fe.PROC, **tex_ru.PROC, **tex_ol.PROC}[n](); continue
         a = rd(fn)
-        if n == "banner":                                      # white cloth with the clan's emblem, 1 x 2, a thin dark border
-            em = a[640:1020, 6:386]; h, w = 1024, 512; bg = np.median(em[:20].reshape(-1, 3), 0); c = np.tile(bg.astype(np.uint8), (h, w, 1)); e = cv2.resize(em, (400, 400), interpolation=cv2.INTER_AREA); c[150:550, 56:456] = e; cv2.rectangle(c, (16, 16), (w-17, h-17), (70, 66, 62), 7); a = cv2.resize(c, (S, S), interpolation=cv2.INTER_AREA); out[n] = a; continue
+        if n == "banner":                                      # white cloth, 1 x 2, a thin dark border; the clan's emblem is left out
+            h, w = 1024, 512; bg = np.median(a[640:660, 6:386].reshape(-1, 3), 0); c = np.tile(bg.astype(np.uint8), (h, w, 1)); cv2.rectangle(c, (16, 16), (w-17, h-17), (70, 66, 62), 7); a = cv2.resize(c, (S, S), interpolation=cv2.INTER_AREA); out[n] = a; continue
         if cr: a = a[cr[1]:cr[3], cr[0]:cr[2]]
         if n == "rug2": a = np.concatenate([a[:, ::-1], a], 1).transpose(1, 0, 2)        # the pack draws half of this carpet
         out[n] = cv2.resize(a, (S, S), interpolation=cv2.INTER_AREA)

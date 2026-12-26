@@ -62,8 +62,8 @@ namespace TheWaningBorder.Runai
         public const int HookPortal = -1;
         // Engine-side motion constants, like LayerTransitionSystem's.
         private const float ClimbRate = 0.6666667f;   // 1.5 s a climb
-        private const float Reach = 2.5f;              // metres to the cell it climbs to
-        private const int SearchCells = 3;
+        private const float Reach = 4.5f;              // metres to the cell it climbs to: over the slanted foot of a wall-walk's wall
+        private const int SearchCells = 5;
 
         private SimCadence.Periodic _scan;
 

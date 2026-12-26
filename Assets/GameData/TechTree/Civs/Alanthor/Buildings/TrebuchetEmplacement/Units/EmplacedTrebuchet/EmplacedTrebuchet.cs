@@ -1,5 +1,5 @@
 // Emplaced Trebuchet — the ENGINE half of the Trebuchet Emplacement
-// (docs/Design/Age_1_Alanthor.md § Ballista and Trebuchet emplacements).
+// (docs/Design/Age_1_Alanthor.md § Ballista and Cannon emplacements).
 //
 // It is a unit, but it NEVER moves: no MoveSpeed, no DesiredDestination, no
 // population cost. Everything that moves a unit reads one of those, so a
@@ -15,10 +15,9 @@ namespace TheWaningBorder.Entities
 {
     public static class EmplacedTrebuchet
     {
-        /// <summary>Shares the mobile Trebuchet's art (pid 348) — an emplaced
-        /// engine is the same machine, bolted down. Its own model can take
-        /// this pid's place without touching anything here.</summary>
-        public const int PresentationID = 433;   // shares the mobile Trebuchet's prefab
+        /// <summary>The cannon of a level 3 wall: EmplacedCannon_Painted.prefab on its SO.
+        /// Not the mobile Trebuchet's 433: a prefab is looked up by this number.</summary>
+        public const int PresentationID = 434;
         public const string Id = "Alanthor_EmplacedTrebuchet";
 
         public static Entity Create(EntityManager em, float3 position, Faction faction)

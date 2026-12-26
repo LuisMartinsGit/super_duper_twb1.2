@@ -314,7 +314,7 @@ unit SO's `minBuildingLevel`.
 | Ballista / Catapult (`Alanthor_Ballista`, `Alanthor_Catapult`) | Siege Yard | L1 | Heavy |
 | Battering Ram (`Alanthor_BatteringRam`) | Siege Yard | L2 | Heavy |
 | Trebuchet (`Alanthor_Trebuchet`) | Siege Yard | L3 | Heavy |
-| Emplaced Ballista / Trebuchet | Worker-built emplacements on a stone wall (L2+ / L3) | - | Heavy |
+| Emplaced Ballista / Cannon (id `Alanthor_EmplacedTrebuchet`) | Emplacements on a stone wall (L2+ / L3) | - | Heavy |
 | Ledger, King Lexor | Fortress | L2 / L3 | Light / Heavy |
 
 Siege projectiles (Ballista / Catapult) still render at 2.5x arrow scale.
@@ -412,8 +412,8 @@ culture L1 is free at age-up.
 | Siege Yard (`Alanthor_SiegeYard`) | Ballista, Battering Ram, Catapult, Trebuchet | |
 | Guild (the `GatherersHut` renamed) | - | Surveys / walls research in `Guild/Research/` |
 | Trading Outpost (`Alanthor_TradingOutpost`) | - | Levels L1-L3 (`TradingOutpost_Lvl1..3`). Snaps to one of the four side slots (N/E/S/W) of a veilstone outcrop, up to four per outcrop, each further post there costing more (`outcropRampMultipliers`); buys veilstone or forges veilsteel. Trade cycle on `TradingOutpostSystem.asset`, scaled per post by its level's `tradeRateMultiplier` |
-| Stone Wall (`Alanthor_Wall`, `Alanthor_WallSegment`) | - | Hub/segment wall; levels are `Wall/Wall_Lvl1..3`; research Battlements, Shielded Ramparts |
-| Ballista / Trebuchet Emplacement | Emplaced Ballista / Trebuchet | Worker-built on a stone wall of L2+ / L3 (`minWallLevel` on the SO) |
+| Stone Wall (`Alanthor_Wall`, `Alanthor_WallSegment`) | - | Hub/segment wall; levels are `StoneWall/Lvl1..3/Wall_Lvl1..3`, sizes `WallShape.cs`; research Battlements, Shielded Ramparts; level 3 has a wall-walk |
+| Ballista / Cannon Emplacement (id `Alanthor_TrebuchetEmplacement`) | Emplaced Ballista / Cannon | Converted from a stone wall section of L2+ / L3 (`minWallLevel` on the SO), without a worker |
 | Watch Tower (`Alanthor_Tower`) | - | Garrison slots and arrow fire (values on the SO) |
 
 The King's Court entity, the Smelter (`Alanthor_Smelter`) and the Crucible are

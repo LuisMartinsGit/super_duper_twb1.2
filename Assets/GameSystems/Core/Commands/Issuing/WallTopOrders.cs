@@ -1,11 +1,10 @@
 // WallTopOrders.cs
-// Putting foot units ON a stone wall-walk (the rampart nav layer), spread
-// along the corridor — the order behind a right-click on your wall AND the
-// AI's wall manning (docs/Design/Age_1_Alanthor.md § The stone wall,
-// docs/Design/Game_AI.md § 6s). Lifted out of SelectionOrders on 2026-10-20
-// so the AI calls the same slot layout and the same CommandRouter layered
-// move the player does, instead of a copy. No selection, no ownership rules:
-// the caller decides who may go up.
+// Putting foot units ON the walk of a level 3 wall, spread along the corridor
+// — the order behind a right-click on your wall AND the AI's wall manning
+// (docs/Design/Age_1_Alanthor.md § The wall-walk, docs/Design/Game_AI.md
+// § 6s). Lifted out of SelectionOrders on 2026-10-20 so the AI calls the same
+// slot layout and the same CommandRouter layered move the player does, instead
+// of a copy. No selection, no ownership rules: the caller decides who may go up.
 
 using System.Collections.Generic;
 using Unity.Entities;
@@ -40,10 +39,9 @@ namespace TheWaningBorder.Core.Commands.Issuing
         /// Order <paramref name="units"/> onto the wall-walk at
         /// <paramref name="wallTopPoint"/> (a deck point), spread ALONG the
         /// corridor around it, one deck cell per man
-        /// (docs/Design/Age_1_Alanthor.md § The stone wall).
-        /// LayeredMoveSystem routes each to the nearest friendly access
-        /// (tower/gate) or a breach ramp, LERPs it up, then it walks the deck
-        /// to its slot. The caller has already filtered who may go up; this
+        /// (docs/Design/Age_1_Alanthor.md § The wall-walk). Each goes there by
+        /// himself: his flow field leads over the lift that is nearest his way
+        /// (WallLiftSystem). The caller has already filtered who may go up; this
         /// only lays the slots and issues one layered move per unit through
         /// CommandRouter (so it replicates for every source). Shared by the
         /// player's right-click (SelectionOrders) and the AI's wall manning
@@ -112,7 +110,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         /// <summary>
         /// <paramref name="n"/> standing spots on the wall-walk, one deck cell
         /// each, spread ALONG the corridor from <paramref name="at"/>
-        /// (docs/Design/Age_1_Alanthor.md § The stone wall, 2026-10-20). A
+        /// (docs/Design/Age_1_Alanthor.md § The wall-walk). A
         /// breadth-first walk over the rampart cells joined to the clicked one
         /// — so the spread follows the walk through hubs and round bends and
         /// never jumps to a wall that merely lies close — takes cells nearest

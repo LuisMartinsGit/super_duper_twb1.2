@@ -66,6 +66,7 @@ namespace TheWaningBorder.Core.Localization
             t["Fervored Masses"] = "Missas Fervorosas";
             t["Ballista Emplacement"] = "Posição de Balista";
             t["Trebuchet Emplacement"] = "Posição de Trabuco";
+            t["Cannon Emplacement"] = "Posição de Canhão";
             t["Additional Towers"] = "Torres Adicionais";
             t["Reinforced Walls"] = "Muralhas Reforçadas";
             t["Choreographed Volleys"] = "Salvas Coreografadas";
@@ -379,7 +380,7 @@ namespace TheWaningBorder.Core.Localization
             t["Right-click a Farm with Workers to put them to work inside. A Farm that isn't full slowly gains a Worker of its own."] = "Clica com o botão direito numa Quinta com Trabalhadores para os pôr a trabalhar lá dentro. Uma Quinta que não está cheia ganha devagar um Trabalhador seu.";
             t["The Market trades supplies and iron for veilstone. Every player shares its prices: buying raises them, selling lowers them."] = "O Mercado troca mantimentos e ferro por veilstone. Todos os jogadores partilham os preços: comprar sobe-os, vender desce-os.";
             t["A Vault bar stores iron or veilstone, whichever you pay in first. A full bar pays you a trickle of it."] = "Uma barra do Cofre guarda ferro ou veilstone, o que pagares primeiro. Uma barra cheia rende-te um pouco desse recurso.";
-            t["Right-click your stone wall with foot soldiers to send them up onto the wall-walk."] = "Clica com o botão direito na tua muralha de pedra com soldados a pé para os mandar subir ao adarve.";
+            t["Right-click your Shielded Wall with foot soldiers to send them up onto the wall-walk."] = "Clica com o botão direito na tua Muralha Blindada com soldados a pé para os mandar subir ao adarve.";
             t["Right-click a Battle Tower with foot soldiers to garrison it."] = "Clica com o botão direito numa Torre de Batalha com soldados a pé para a guarnecer.";
             t["Select your Fortress or a tower and right-click an enemy to focus its fire on that target."] = "Seleciona a tua Fortaleza ou uma torre e clica com o botão direito num inimigo para concentrar o fogo nesse alvo.";
             t["Field Intelligence, researched at the Fortress, marks every enemy in the territories where your soldiers stand."] = "A Informação de Campo, investigada na Fortaleza, assinala todos os inimigos nos territórios onde os teus soldados estão.";
@@ -396,7 +397,7 @@ namespace TheWaningBorder.Core.Localization
             t["G, D and H set the stance. Aggressive chases what it sees, Standard returns fire without chasing, Defensive never acts on its own."] = "G, D e H definem a postura. Agressiva persegue o que vê, Padrão responde ao fogo sem perseguir, Defensiva nunca age por si.";
             t["Right-drag on the ground to set where an army stands and which way it faces. A longer drag makes the ranks thinner and deeper."] = "Arrasta com o botão direito no chão para definir onde um exército fica e para onde está virado. Um arrasto mais longo faz fileiras mais finas e fundas.";
             t["Shift+right-click queues orders. Units on queued moves hold their fire, so queue an attack-move if the route should fight."] = "Shift+clique direito põe ordens em fila. Unidades em movimentos da fila não disparam, por isso põe um ataque-movimento se o caminho for de combate.";
-            t["A gold AUTO frame marks a skill units use by themselves. Right-click it to switch that off; left-click to use it now."] = "Uma moldura dourada AUTO marca uma habilidade que as unidades usam sozinhas. Clique direito para a desligar; clique esquerdo para a usar já.";
+            t["The small switch under a skill: lit, your units use it by themselves. Click the skill to use it now."] = "O pequeno interruptor por baixo de uma perícia: aceso, as unidades usam-na sozinhas. Clica na perícia para a usar já.";
             t["Only siege engines can damage walls. Melee soldiers throw torches at every other building, the Fortress included."] = "Só as máquinas de cerco danificam muralhas. Os soldados corpo a corpo atiram tochas a todos os outros edifícios, incluindo a Fortaleza.";
             t["With Fire Arrows researched, Archers and Longbowmen hit buildings as hard as siege does."] = "Com Flechas de Fogo investigadas, os Arqueiros e os Arqueiros de Arco Longo atingem edifícios com a força do cerco.";
             t["Spearmen can't be trampled. A galloping rider who reaches one stops at once and takes heavy damage back."] = "Os Lanceiros não podem ser atropelados. Um cavaleiro a galope que chega a um para logo e sofre muito dano de volta.";
@@ -413,7 +414,7 @@ namespace TheWaningBorder.Core.Localization
             t["Explore a monument's ruins once for a random blessing. One monument reveals where the Shardroot lies hidden."] = "Explora uma vez as ruínas de um monumento para uma bênção ao acaso. Um monumento revela onde a Shardroot está escondida.";
             t["A fallen hero can be trained again and returns at the same level, though a higher level costs more to bring back."] = "Um herói caído pode ser treinado de novo e volta com o mesmo nível, mas um nível mais alto custa mais a trazer de volta.";
             t["After a match, open the Game Review to see standings, charts, and how the map and the curse changed over time."] = "Depois da partida, abre a Revisão da Partida para veres classificações, gráficos e como o mapa e a maldição mudaram ao longo do tempo.";
-            t["Open the Field Guide from the pause menu to read any tutorial card again."] = "Abre o Guia de Campo no menu de pausa para releres qualquer cartão do tutorial.";
+            t["The Field Guide in the pause menu has the rules in short pages, and the tech tree."] = "O Guia de Campo, no menu de pausa, tem as regras em páginas curtas e a árvore tecnológica.";
 
             // ============================================================
             // Map infos — display names, size tags, descriptions

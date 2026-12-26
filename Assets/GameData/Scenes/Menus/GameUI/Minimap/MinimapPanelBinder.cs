@@ -1,8 +1,9 @@
 // MinimapPanelBinder.cs
-// Fills the authored Minimap panel's "Map" Image with a translucent
-// elevation image generated at runtime from the loaded map's baked Unity
-// Terrain (maps are hand-authored — there is no stored minimap art, so the
-// image is rebuilt per map from whatever terrain the scene ships).
+// The round minimap in the bottom right corner: the ring of the current look
+// ("map" of the UISkin, with three sockets for the map pings on its left) and
+// in it the map, an elevation image generated at runtime from the loaded map's
+// baked Unity Terrain (maps are hand-authored — there is no stored minimap art,
+// so the image is rebuilt per map from whatever terrain the scene ships).
 //
 // The image is a hillshaded hypsometric ramp (mossy lowland to pale
 // summit, lit from the north-west) whose alpha scales with height but
@@ -41,6 +42,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands;
+using TheWaningBorder.UI.Skin;
 using TheWaningBorder.World.FogOfWar;
 using TheWaningBorder.World.Terrain;
 
@@ -48,6 +50,10 @@ namespace TheWaningBorder.UI.Ingame
 {
     public sealed partial class MinimapPanelBinder : MonoBehaviour
     {
+        /// <summary>How high the map and its frame reach, in screen points from the foot
+        /// of the screen; what hangs above it keeps clear of this.</summary>
+        public const float Top = 316f;
+
         // Longest texture edge; the short edge follows the terrain's world
         // aspect so the Image's preserveAspect letterboxes instead of
         // stretching non-square maps.
@@ -179,133 +185,59 @@ namespace TheWaningBorder.UI.Ingame
         private void Awake()
         {
             Active = this;
-            foreach (var img in GetComponentsInChildren<Image>(true))
-            {
-                if (string.Equals(img.name, "Map", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    _mapImage = img;
-                    break;
-                }
-            }
-            if (_mapImage == null)
-            {
-                TWBLog.Log("[GameUI] Minimap: no \"Map\" Image child found — node renamed?");
-                return;
-            }
 
-            // Invisible until the generated sprite lands (the prefab keeps
-            // no placeholder art).
-            _mapImage.sprite = null;
-            _mapImage.color = new Color(1f, 1f, 1f, 0f);
+            var stage = Kit.Stage(transform, "Stage", 1f, 0f);
+            var hit = Kit.Flat(stage, "Hit", Color.clear, ray: true);
+            Kit.PlaceMiddle(hit.rectTransform, CentreX, CentreY, 2f * RingOut, 2f * RingOut);
+            Kit.At(stage, "Ring", "map", RingAt.x, RingAt.y);
+            Kit.At(stage, "PlayerLine", "map_pl", RingAt.x, RingAt.y).gameObject.AddComponent<SkinTint>().Player();
+
+            // A round window for the plate: the map's own corners stay inside
+            // the ring, but the camera's view lines reach past the map.
+            var window = Kit.Middle(stage, "Window", "disc", CentreX, CentreY);
+            Kit.PlaceMiddle(window.rectTransform, CentreX, CentreY, 2f * Radius, 2f * Radius);
+            window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+
+            // The plate turns with the camera (UpdateMapRotation).
+            _plate = Kit.Rect(window.transform, "Plate");
+            _plate.sizeDelta = Vector2.one * Radius;
+            _spinning = new[] { _plate };
+            var edge = Kit.Flat(_plate, "Edge", new Color(0f, 0f, 0f, 0.55f)).rectTransform;
+            edge.anchorMin = Vector2.zero; edge.anchorMax = Vector2.one;
+            edge.offsetMin = new Vector2(-3f, -3f); edge.offsetMax = new Vector2(3f, 3f);
+            _mapImage = Kit.Flat(_plate, "Map", new Color(1f, 1f, 1f, 0f));   // seen once the picture is there
             _mapImage.preserveAspect = true;
-
-            // The rotating plate (UpdateMapRotation): every direct child of the
-            // panel. They are stretched over the panel with centre pivots, so
-            // turning each about its own pivot turns the plate about its centre.
-            // The round "Disc_*" layers behind the plate are the one thing
-            // that does not turn: a circle looks the same at every angle, and
-            // the map's corners slide along it (FitPlateToMap).
-            var spinning = new System.Collections.Generic.List<RectTransform>();
-            foreach (Transform child in transform)
-            {
-                if (!(child is RectTransform rt)) continue;
-                if (child.name.StartsWith(DiscPrefix, System.StringComparison.Ordinal))
-                    _disc.Add(rt);
-                else spinning.Add(rt);
-            }
-            _spinning = spinning.ToArray();
-
-            // The contents node clips with BOTH a stencil Mask and a
-            // RectMask2D. A RectMask2D takes its clip rect from two opposite
-            // world corners of its rect, so once the plate turns the rect
-            // collapses - at 45 degrees to zero width - and the whole map
-            // vanished (2026-10-28). The stencil Mask clips correctly at any
-            // angle and stays.
-            foreach (var rm in GetComponentsInChildren<RectMask2D>(true))
-                Destroy(rm);
+            var mr = _mapImage.rectTransform;
+            mr.anchorMin = Vector2.zero; mr.anchorMax = Vector2.one;
+            mr.offsetMin = mr.offsetMax = Vector2.zero;
         }
 
-        /// <summary>The prefab's round layers behind the plate: "Disc_Background",
-        /// a plain dark disc (GameData/Art/Placeholders/UI_Disc_256), and
-        /// "Disc_Frame", the thin gold ring SPR_FantasyWarrior_Ring_Large_03
-        /// (the Menus pack's gem-studded Frame_Circle_01 was "too thick",
-        /// 2026-10-28). Sized here, never turned.</summary>
-        private const string DiscPrefix = "Disc_";
-        private const string DiscFrameName = "Disc_Frame";
-        private readonly System.Collections.Generic.List<RectTransform> _disc = new();
+        // Where the ring stands, in screen points from the bottom left of a
+        // 1920 x 1080 screen: these belong to the picture "map" (tools/ui_skins).
+        public const float CentreX = 1760f, CentreY = 160f;
+        /// <summary>The opening of the ring.</summary>
+        public const float Radius = 138f;
+        private const float RingOut = 152f;
+        private static readonly Vector2 RingAt = new Vector2(1520f, -4f);
+        /// <summary>The three sockets for the map pings, on the ring's left.</summary>
+        public static readonly Vector2[] PingAt = { Socket(146f), Socket(166f), Socket(186f) };
+        public const float PingRadius = 15f;
+        private static Vector2 Socket(float degrees)
+            => new Vector2(CentreX + 172f * Mathf.Cos(degrees * Mathf.Deg2Rad), CentreY + 172f * Mathf.Sin(degrees * Mathf.Deg2Rad));
 
-        // Measured off SPR_FantasyWarrior_Ring_Large_03 (700 px, hand-drawn,
-        // so the band wanders a little): the visible gold runs from 0.79 to
-        // 0.83 of the sprite's half-size, 0.77 at its narrowest. The plate's
-        // corners aim at 0.78 so they meet the band everywhere; the plain disc
-        // behind reaches to the band's middle so no seam shows.
-        private const float RingInnerFraction = 0.78f;
-        private const float RingReachFraction = 0.86f;
-        private const float DiscOverCornerFraction = 1.035f;
-        /// <summary>Canvas units kept between the ring and the screen edge -
-        /// the gap the authored square plate had; flush, the ring read as
-        /// cut off.</summary>
-        private const float ScreenMargin = 24f;
-        /// <summary>The plate is drawn at this fraction of its authored
-        /// 450 px side (2026-11-02: the minimap, ring included, is a fifth
-        /// smaller than authored); the ring and discs follow the plate.</summary>
-        private const float PlateScale = 0.8f;
+        /// <summary>The part of the ring's opening the map's corners reach.</summary>
+        private const float CornerShare = 0.985f;
+        private RectTransform _plate;
 
         /// <summary>
-        /// Size the plate to the MAP (2026-10-28): the panel is authored as a
-        /// 450 square, and a rectangular map (Yiel Lymwérra is 2:1) sat
-        /// letterboxed inside it with the frame around the empty bands. The
-        /// panel's rect takes the terrain's aspect - its children (shadow,
-        /// contents with map and inner frame, vignette, outer frame) all
-        /// stretch to it, so the frame hugs the map. The size never changes
-        /// with the angle.
-        ///
-        /// Behind it the ROUND frame is sized so the plate's outer corners
-        /// run exactly along the ring's inner edge as it turns - a
-        /// rectangular map no longer looks off-centre, because what is
-        /// centred is the circle the corners trace. The whole thing is then
-        /// moved INWARD so the ring (gems included) stays on the screen.
+        /// The plate takes the terrain's shape (Yiel Lymwérra is 2:1), as large
+        /// as fits the ring at any angle: its corners run along the ring's
+        /// inner edge as it turns.
         /// </summary>
-        private bool _plateScaled;
-
         private void FitPlateToMap(int texW, int texH)
         {
-            var root = (RectTransform)transform;
-            Vector2 size = root.sizeDelta;
-            float side = Mathf.Max(size.x, size.y);
-            if (!_plateScaled) { side *= PlateScale; _plateScaled = true; }
-            Vector2 fitted = texW >= texH
-                ? new Vector2(side, side * texH / (float)texW)
-                : new Vector2(side * texW / (float)texH, side);
-            root.sizeDelta = fitted;
-
-            // The outer frame overhangs the plate (its sizeDelta); its corners
-            // are what trace the circle.
-            float extra = 0f;
-            foreach (var rt in _spinning)
-                if (rt != null && rt.name == "SPR_Frame") extra = Mathf.Max(extra, rt.sizeDelta.x, rt.sizeDelta.y);
-            float w = fitted.x + extra, h = fitted.y + extra;
-            float cornerRadius = 0.5f * Mathf.Sqrt(w * w + h * h);
-
-            float ringSprite = cornerRadius / (0.5f * RingInnerFraction);
-            float discSize = 2f * cornerRadius * DiscOverCornerFraction;
-            foreach (var d in _disc)
-            {
-                if (d == null) continue;
-                float s = d.name == DiscFrameName ? ringSprite : discSize;
-                d.sizeDelta = new Vector2(s, s);
-            }
-            float reach = (_disc.Count > 0 ? 0.5f * ringSprite * RingReachFraction : cornerRadius) + ScreenMargin;
-
-            var parent = root.parent as RectTransform;
-            if (parent == null) return;
-            // Pinned to the screen's bottom-right corner at the ring's reach
-            // (2026-11-02): the plate is authored there, and a mere clamp left
-            // a smaller ring floating short of the corner.
-            Rect limit = parent.rect;
-            Vector2 centre = parent.InverseTransformPoint(root.TransformPoint(root.rect.center));
-            var pinned = new Vector2(limit.xMax - reach, limit.yMin + reach);
-            root.anchoredPosition += pinned - centre;
+            float across = 2f * Radius * CornerShare * Kit.U;
+            _plate.sizeDelta = new Vector2(texW, texH) * (across / Mathf.Sqrt((float)texW * texW + (float)texH * texH));
         }
 
         private IEnumerator Start()
@@ -408,31 +340,17 @@ namespace TheWaningBorder.UI.Ingame
         /// <summary>Last yaw the map content was rotated to.</summary>
         private float _mapYaw = float.NaN;
 
-        /// <summary>
-        /// Everything that turns with the camera: the panel's direct children
-        /// (the shadow, the contents with the map and its inner frame, the
-        /// vignette, the outer frame). Gathered in Awake; nothing is added
-        /// to the panel root later.
-        /// </summary>
+        /// <summary>What turns with the camera.</summary>
         private RectTransform[] _spinning = System.Array.Empty<RectTransform>();
 
         /// <summary>
         /// Spin the minimap so "up" is always where the camera is looking.
         ///
-        /// The whole plate turns - frame, shadow and vignette with the map -
-        /// not the map image inside a fixed frame (2026-10-28): a square map
-        /// turning inside a square frame showed its corners cut off and the
-        /// frame's corners empty. Rotating the panel's children rotates the
-        /// overlay, blips and view-cone lines along, so they stay registered
-        /// with the terrain for free; clicks keep working, since
-        /// TryGetWorldPosition goes through
-        /// RectTransformUtility.ScreenPointToLocalPointInRectangle, which
-        /// accounts for every ancestor's rotation and scale.
-        ///
-        /// The plate keeps its size at every angle (it was scaled down toward
-        /// 45 degrees to stay inside its footprint, which read as the map
-        /// breathing - 2026-10-28); FitPlateToMap places it far enough from
-        /// the screen edge for its corners to stay on screen when turned.
+        /// The plate turns, with the overlay, the blips and the view lines on
+        /// it, so they stay registered with the terrain for free; the ring round
+        /// it does not. Clicks keep working, since TryGetWorldPosition goes
+        /// through RectTransformUtility.ScreenPointToLocalPointInRectangle,
+        /// which accounts for every ancestor's rotation and scale.
         ///
         /// Runs every frame, NOT on the throttled overlay tick below — the map
         /// must track the camera smoothly while it is turning, and a 1/4 second
