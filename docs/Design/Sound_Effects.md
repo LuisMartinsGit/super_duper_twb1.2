@@ -42,9 +42,10 @@ dragged order from becoming noise.
 | Building falls | Where it stood. The player's own and allied are always heard |
 | Ability | At the caster, chosen by what the ability does: heal, shield, blessing, curse, charge, or a rune for the rest. Passives are silent, and so are the casts that plant a ward or cleanse: what they bring has sounds of its own (below) |
 | Ward raised | A Litharch's ward grows out of the ground: its sect's voice comes in with its first pulse |
-| Ward pulse | At every pulse, a breath and not a bell, for it comes as long as the ward stands. Cleansing: water in a bowl. Healing: a warm chord that is drawn in. Lookout: glass and a counting wheel. Bounty: small gold. Repair: stone and an iron clamp. Wards of one kind pulse together, and only the one nearest to the camera is heard |
+| Ward pulse | At every pulse, a breath and not a bell, for it comes as long as the ward stands. Cleansing: water in a bowl. Healing: a warm chord that is drawn in. Lookout: glass and a counting wheel. Bounty: small gold. Repair: stone and an iron clamp. War Drum: a skin struck softly three times. Ember: coals that breathe and crackle. Rust: iron that groans. Grudge: a breath drawn in, with chains. Wards of one kind pulse together, and only the one nearest to the camera is heard |
 | Bounty paid | A unit has died in the circle of a Bounty Ward, and the ward pays |
 | Cleanse Pulse | Where it lands |
+| Grudge answered | An enemy killed in the circle of a Grudge Ward, and is hurt for it: a blow and breaking glass |
 | Curse pushed back | The wall of light of a Cleansing Ward or a Cleanse Pulse sets out against the curse: a low swell that leans into it, and crystal that grinds as it slides. Heard once a pulse, where the curse in its reach is nearest to the camera |
 | Building work | Hammering from a building site near the point the camera looks at |
 | Hooves, boots | Riders on the move near that point; men on foot when enough move together |

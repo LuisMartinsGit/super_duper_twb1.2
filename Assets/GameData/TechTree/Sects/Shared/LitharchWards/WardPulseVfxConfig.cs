@@ -40,7 +40,7 @@ namespace TheWaningBorder.Rendering
         /// <summary>TWB/Wards/Shards.</summary>
         public Material shards;
 
-        /// <summary>Cleansing, Healing, Lookout, Bounty, Repair: the order is the shaders'.</summary>
+        /// <summary>Cleansing, Healing, Lookout, Bounty, Repair, Drum, Ember, Rust, Grudge: the order is the shaders'.</summary>
         public Look[] looks;
 
         // ── the wave ──

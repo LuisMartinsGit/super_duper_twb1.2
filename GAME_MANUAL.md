@@ -612,6 +612,11 @@ stand on it, sends **waves**, and hunts only the Shardroot's bearer
   - **Bounty Ward** (Prosperity) — an allied unit that dies inside it pays its
     owner back part of its price.
   - **Repair Ward** (Fortitude) — slowly repairs allied buildings around it.
+  - **War Drum** (War) — allied units around it attack faster.
+  - **Ember Ward** (Ash) — enemy units around it slowly lose health.
+  - **Rust Ward** (Ruin) — enemy buildings around it cannot be repaired.
+  - **Grudge Ward** (Wrath) — an enemy unit that kills one of yours near it is
+    hurt.
 - **Sect units** are far stronger than normal units and cost a religion point
   each on top of their resources; cancelling one before it spawns refunds the
   point.

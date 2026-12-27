@@ -15,15 +15,16 @@ C = dict(
     treasury=dict(h=(4, 4), n=165, s=10., mound=(2.6, 2.6, .72), d1=((-2.5, -2.4, 2.8, 1.05), (-1.6, -.5, 6.2, .9), (2.4, 2.3, 2.8, .8)), d2=((-2.2, -2.2, 2.6, 1.8), (-.4, -.4, 8.3, 1.5), (2.4, -2.3, 2.8, 1.3), (1.6, .8, 5.8, 1.1), (2.4, 2.4, 2.7, 1.1)),
         fires=(((-2.3, -2.1, 1.00, 1), (2.2, 2.0, .80, 0)), ((-2.0, -1.9, 1.30, 1), (2.1, -2.0, 1.10, 1), (1.7, 2.1, .84, 0)), ((-1.6, -1.4, .88, 1), (1.6, 1.3, .74, 1), (1.9, -1.8, .54, 0)))),
     wardcleanse=_ward(d1=((-.40, -.40, 1.38, .25),), d2=((.40, -.40, 1.38, .25), (-.40, .40, 1.38, .25))),
-    wardheal=_blow(), wardlookout=_blow(), wardbounty=_blow(), wardrepair=_blow())
+    wardheal=_blow(), wardlookout=_blow(), wardbounty=_blow(), wardrepair=_blow(),
+    warddrum=_blow(), wardember=_blow(), wardrust=_blow(), wardgrudge=_blow())
 c = C[KIND]; HX, HY = c["h"]; H = max(HX, HY); K = H/5.0; AREA = HX*HY/25.0; SMALL = H < 3; D1, D2, FIRES, NC = c["d1"], c["d2"], c["fires"], c["n"]
 BLOW = c.get("blow", False); START = (-HX*.72, -HY*.80); SK = 3. if BLOW else K**.5; MOUND = c["mound"]; SECONDS = c["s"]                 # SK: how slowly the breaking spreads from where the blow fell
 LEN, N3 = ((16, 16, 104), {1: 2, 2: 2, 3: 76}) if BLOW else ((96, 112, 104), {1: 60, 2: 72, 3: 76})
 LIKE, NAMED, DROP, HEAP = "al", {}, {}, "moo"
 raw = lambda nm: nm.rsplit("#", 1)[0]; num = lambda nm: int(nm.rsplit("#", 1)[1]) if "#" in nm else -1; grp = lambda g: g.split("@")[0]
-CRYSTAL = tuple(s + k for s in ("ant", "ren", "fort", "pros", "pure") for k in "dmhlge")
+CRYSTAL = tuple(s + k for s in ("ant", "ren", "fort", "pros", "pure", "drm", "emb", "rst", "grd") for k in "dmhlge")
 CLOTH = ("pflag", "pcloth")
-SECT = dict(stonehold="fort", reliquary="ant", mendinghall="ren", treasury="pros", wardcleanse="pure", wardheal="ren", wardlookout="ant", wardbounty="pros", wardrepair="fort")[KIND]
+SECT = dict(stonehold="fort", reliquary="ant", mendinghall="ren", treasury="pros", wardcleanse="pure", wardheal="ren", wardlookout="ant", wardbounty="pros", wardrepair="fort", warddrum="drm", wardember="emb", wardrust="rst", wardgrudge="grd")[KIND]
 BITS = [(SECT + k, (.20, .62), (.11, .28), (.09, .22), w) for k, w in (("m", .20), ("h", .14), ("d", .10))]              # splinters of its crystal lie among the stones
 def stays(g, nm, b):
     """What nothing brings down: the ground, low masonry, a ward's slab."""
@@ -61,11 +62,15 @@ def whole(g, nm, c):
     if g == "Clamp" and SMALL: return "clamp " + quarter(c)
     if g == "Pistons": return "piston " + side(c)
     if g == "Bowl": return "bowl"
+    if g in ("Yoke", "Claws", "Pylons"): return g.lower() + " " + side(c)
+    if g in ("Drum of war", "Hanging crystal"): return g.lower()
+    if g == "Chains": return "chain " + side(c)
+    if g == "Arch": return f"arch {mv}"
     if g == "Plinth" and nm != "plinth head": return "plinth body"
     return None
 def floats(name):
     """What hangs in the air by itself falls when its own time comes, not because nothing holds it."""
-    return name.startswith(("spindle", "free cube", "newest page", "drifting shards", "mended crystal"))
+    return name.startswith(("hanging crystal", "chain", "spindle", "free cube", "newest page", "drifting shards", "mended crystal"))
 def region(c, g):
     """Which part of the building a piece belongs to, so that no chunk ties a wall to what stands behind it."""
     g = grp(g)

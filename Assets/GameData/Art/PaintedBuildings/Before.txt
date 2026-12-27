@@ -135,3 +135,7 @@ Assets/GameData/TechTree/Age0/Buildings/TempleOfRidan/TempleOfRidan.asset#Runai|
 Assets/GameData/TechTree/Sects/Ash/Buildings/AshPyre/AshPyre.asset||
 Assets/GameData/TechTree/Sects/Ruin/Buildings/Ruinworks/Ruinworks.asset||
 Assets/GameData/TechTree/Sects/Wrath/Buildings/ChainAltar/ChainAltar.asset||
+Assets/GameData/TechTree/Sects/War/Abilities/WarDrum/WarWarDrum.asset||0.00266064936 1.80360913 0.07942137
+Assets/GameData/TechTree/Sects/Ash/Abilities/EmberWard/AshEmberWard.asset||0.00266064936 1.80360913 0.07942137
+Assets/GameData/TechTree/Sects/Ruin/Abilities/RustWard/RuinRustWard.asset||0.00266064936 1.80360913 0.07942137
+Assets/GameData/TechTree/Sects/Wrath/Abilities/GrudgeWard/WrathGrudgeWard.asset||0.00266064936 1.80360913 0.07942137

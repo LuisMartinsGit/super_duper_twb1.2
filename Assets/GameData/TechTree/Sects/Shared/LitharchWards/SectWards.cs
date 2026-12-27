@@ -10,13 +10,19 @@
 //   Prosperity  Bounty Ward       an allied unit that dies inside its circle
 //                                 pays its owner back a share of its price
 //   Fortitude   Repair Ward       slowly repairs allied buildings around it
+//   War         War Drum          allied units in its circle attack faster
+//   Ash         Ember Ward        enemy units in its circle lose health each pulse
+//   Ruin        Rust Ward         enemy buildings in its circle cannot be repaired
+//   Wrath       Grudge Ward       an enemy unit that kills one of yours in its
+//                                 circle is hurt
 //
-// The Healing Ward keeps its own files (it came first); the other three are
+// The Healing Ward keeps its own files (it came first); the others are
 // made, placed and judged here, on the same rules: a one-cell building the
 // Litharch places within the card's reach, finished at once, standing until
 // destroyed, no territory gate, a cap per team and a least spacing per KIND
 // (SectWardSystem.asset). Every stat is the ward's building SO's; the circle
-// and the cooldown are its card's; what it does is SectWardSystem's.
+// and the cooldown are its card's; what it does is SectWardSystem's, and for the
+// four Feraldis sects FeraldisWards'.
 
 using TheWaningBorder.Core.Multiplayer;
 using TheWaningBorder.Entities;
@@ -33,10 +39,14 @@ public enum SectWardKind : byte
     Lookout = 1,
     Bounty = 2,
     Repair = 3,
+    Drum = 4,
+    Ember = 5,
+    Rust = 6,
+    Grudge = 7,
 }
 
-/// <summary>Marks a Celestar Lookout, Bounty Ward or Repair Ward (the Healing
-/// Ward carries HealingWardTag).</summary>
+/// <summary>Marks every sect's ward but the Healing Ward, which carries
+/// HealingWardTag.</summary>
 public struct SectWard : IComponentData
 {
     public byte Kind;      // SectWardKind
@@ -47,16 +57,19 @@ namespace TheWaningBorder.Sects
 {
     public static class SectWards
     {
-        public const int Kinds = 4;
+        public const int Kinds = 8;
 
         // Indexed by SectWardKind.
         private static readonly string[] SectIds =
-            { SectConfig.Renewal, SectConfig.Antiquity, SectConfig.Prosperity, SectConfig.Fortitude };
+            { SectConfig.Renewal, SectConfig.Antiquity, SectConfig.Prosperity, SectConfig.Fortitude,
+              SectConfig.War, SectConfig.Ash, SectConfig.Ruin, SectConfig.Wrath };
         private static readonly string[] BuildingIds =
-            { HealingWard.Id, "Antiquity_CelestarLookout", "Prosperity_BountyWard", "Fortitude_RepairWard" };
+            { HealingWard.Id, "Antiquity_CelestarLookout", "Prosperity_BountyWard", "Fortitude_RepairWard",
+              "War_WarDrum", "Ash_EmberWard", "Ruin_RustWard", "Wrath_GrudgeWard" };
         private static readonly string[] CardNames =
-            { HealingWard.CardName, "Celestar Lookout", "Bounty Ward", "Repair Ward" };
-        private static readonly int[] PresentationIds = { HealingWard.PresentationID, 594, 595, 597 };
+            { HealingWard.CardName, "Celestar Lookout", "Bounty Ward", "Repair Ward",
+              "War Drum", "Ember Ward", "Rust Ward", "Grudge Ward" };
+        private static readonly int[] PresentationIds = { HealingWard.PresentationID, 594, 595, 597, 604, 605, 606, 607 };
 
         public static string SectOf(SectWardKind kind) => SectIds[(int)kind];
         public static string BuildingId(SectWardKind kind) => BuildingIds[(int)kind];

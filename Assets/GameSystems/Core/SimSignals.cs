@@ -101,7 +101,7 @@ namespace TheWaningBorder.Core
         Raised = 0,
         /// <summary>It cleansed, healed, looked, repaired; or the time for it came and there was nothing to do.</summary>
         Pulse = 1,
-        /// <summary>A Bounty Ward paid for a fallen unit.</summary>
+        /// <summary>A Bounty Ward paid for a fallen unit, or a Grudge Ward for one that was killed.</summary>
         Paid = 2,
     }
 

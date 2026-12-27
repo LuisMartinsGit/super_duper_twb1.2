@@ -100,6 +100,7 @@ namespace TheWaningBorder.EditorTools
         [MenuItem("Waning Border/Debug/Feraldis Play: Run Orders")]
         public static void Run()
         {
+            EditorApplication.isPaused = false;      // Error Pause may have stopped a match on somebody else's error
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[FeraldisPlay] not playing"); return; }
             foreach (string line in File.ReadAllLines(Orders))
             {
@@ -405,6 +406,7 @@ namespace TheWaningBorder.EditorTools
             {
                 if (em.GetComponentData<FactionTag>(e).Value != Me) continue;
                 string id = em.HasComponent<UnitTypeId>(e) ? em.GetComponentData<UnitTypeId>(e).Value.ToString()
+                    : em.HasComponent<SectWard>(e) ? TheWaningBorder.Sects.SectWards.BuildingId((SectWardKind)em.GetComponentData<SectWard>(e).Kind)
                     : em.HasComponent<BuildingTag>(e) ? Id(em, e) : null;
                 if (id == name && --n == 0) return e;
             }

@@ -50,6 +50,10 @@ sect**, and may then plant that sect's ward:
 | Antiquity | **Celestar Lookout** | each pulse, every hostile unit standing in a territory that **borders** the one the lookout stands in has a chance to be revealed to the lookout's owner (for as long as a shot's reveal lasts) |
 | Prosperity | **Bounty Ward** | an allied unit that dies inside its circle pays **its owner** back a share of its price |
 | Fortitude | **Repair Ward** | pulses repairs over damaged, finished allied buildings in its circle |
+| War | **War Drum** | allied units in its circle attack faster |
+| Ash | **Ember Ward** | each pulse, enemy units in its circle lose health |
+| Ruin | **Rust Ward** | enemy buildings in its circle cannot be repaired |
+| Wrath | **Grudge Ward** | an enemy unit that kills one of your side's in its circle is hurt |
 
 **Serving.** Each Litharch chooses, once, one of the sects **its player has
 adopted**. The choice is **for that Litharch's life**: it unlocks that sect's
@@ -665,8 +669,8 @@ health on each SO. Rules in `FeraldisSects.cs` and `FeraldisSectSystem.cs`.
 | **Ruin** | takes bases, or takes them over | fighting an army in the field |
 | **Wrath** | gets stronger as your own fall | a fight you are already winning |
 
-**What is built:** buildings, their effects, research, units and powers. **Still to build:** the wards
-and the heroes. The powers' numbers are in `SectLeverEffects.Feraldis.cs`, what they do in
+**What is built:** buildings, their effects, research, units, powers and wards. **Still to build:** the
+heroes. The powers' numbers are in `SectLeverEffects.Feraldis.cs`, what they do in
 `SectActivePowerSystem.Feraldis.cs`, `FeraldisSectSystem.cs` and `SeizureSystem.cs`; what they look
 like while they last, burning ground included, in `FeraldisSectsVfx.cs`.
 
@@ -769,7 +773,7 @@ passes to the enemies nearest its target. What came through a chain never runs o
 **[RESEARCH] Blood Debt** — when an enemy kills one of your units, its full health is **shared out**
 among your wounded near it, so a death never gives back more than was lost.
 
-### The wards and heroes of the four *(to build)*
+### The wards of the four *(built 2026-12-27)*
 
 | Ward | What it does |
 |---|---|
@@ -777,6 +781,24 @@ among your wounded near it, so a death never gives back more than was lost.
 | **Ember Ward** (Ash) | enemy units in it take 3 damage a pulse. It is no fire and lights nothing |
 | **Rust Ward** (Ruin) | enemy buildings in it cannot be repaired, by Workers, wards or powers |
 | **Grudge Ward** (Wrath) | an enemy that kills one of your units in it takes 40 damage |
+
+They are planted, capped and broken like every other ward (§ 1b), and the numbers are on
+`SectWardSystem.asset`. Settled while building them:
+
+- **Circles do not add up.** However many overlap, a unit hears one drum, feels one ember and answers
+  to one grudge. A drum beside another boost to attack speed: the stronger of the two counts.
+- **The drum speeds up blows and shots**, of every allied unit in the circle, great units included.
+- **Ember and grudge damage goes through armour.** It never spreads and lights neither blood nor fuel.
+- **A building is in a Rust Ward's circle when its walls reach into it.** Nothing mends it there:
+  Workers (their order ends, and the player is told why), Repair Wards, repairing powers and the
+  repair a building does by itself. A building site still goes up. A keystone can still be rebuilt on its rubble.
+- **Only a unit answers to a Grudge Ward**, and only for a kill by its own hand. Nobody answers for a
+  power, a fire, a tower or another ward.
+
+Rules: `FeraldisWards.cs`.
+
+### The heroes of the four *(to build)*
+
 
 They cost what every sect hero costs: religion points, 300 / 200 / 150 and 3 population.
 **Below level 10 every ability casts itself**, as all heroes' do. Their health, damage and armour wait in

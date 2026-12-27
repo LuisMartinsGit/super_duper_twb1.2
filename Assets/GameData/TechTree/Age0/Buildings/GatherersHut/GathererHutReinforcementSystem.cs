@@ -114,7 +114,7 @@ namespace TheWaningBorder.Economy
                 // ── Auto-repair (Iron reinforcements) ───────────────────────
                 if (ironReinf && hp.Value < hp.Max)
                 {
-                    bool outOfCombat = true;
+                    bool outOfCombat = !TheWaningBorder.Sects.FeraldisWards.RepairBarred(em, hutEntities[h]);
                     if (em.HasComponent<BuildingDamageState>(hutEntities[h]))
                     {
                         var dmg = em.GetComponentData<BuildingDamageState>(hutEntities[h]);

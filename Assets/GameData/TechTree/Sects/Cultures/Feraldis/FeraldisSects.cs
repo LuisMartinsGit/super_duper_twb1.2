@@ -307,6 +307,8 @@ namespace TheWaningBorder.Sects
                 return;
             }
 
+            FeraldisWards.Answer(em, dead, owner, killer);
+
             var altar = SectQuery.StandingSectBuilding<ChainAltarTag>(em, owner);
             if (altar != Entity.Null && em.HasComponent<AltarGrief>(altar))
             {

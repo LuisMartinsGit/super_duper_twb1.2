@@ -3,15 +3,15 @@ sect's; the plinth wears the owner's colour; what stands on it is the sculpture 
 from crystal import *
 from signs import shine, sign
 Z = .86                                                   # the top of the plinth
-def base(m):
+def base(m, slab="ashlar", line="gold", foot="stone2", body_="wstone"):
     foundation(.985, .985, .85, 2, -.02, seed=5)
     with group("Ward slab"):
-        frus(1.99, 1.99, 1.91, 1.91, .145, (0, 0, -.02), "ashlar", "ward slab"); [bar(V(-.915, -.915, .118) @ Rz(-90*i)[:3, :3], V(.915, -.915, .118) @ Rz(-90*i)[:3, :3], .05, .045, "gold", "slab line") for i in range(4)]
+        frus(1.99, 1.99, 1.91, 1.91, .145, (0, 0, -.02), slab, "ward slab"); [bar(V(-.915, -.915, .118) @ Rz(-90*i)[:3, :3], V(.915, -.915, .118) @ Rz(-90*i)[:3, :3], .05, .045, line, "slab line") for i in range(4)]
         sign(m, .84, .19)
     with group("Plinth"):
-        block(1.10, 1.10, .16, (0, 0, .12), 0, "stone2", .035, "plinth foot", back=True); frus(.92, .92, .86, .86, .40, (0, 0, .27), "wstone", "plinth"); box(.99, .99, .05, (0, 0, .66), "gold", "plinth line"); block(1.08, 1.08, .15, (0, 0, .71), 0, "wstone", .035, "plinth head", back=True)
+        block(1.10, 1.10, .16, (0, 0, .12), 0, foot, .035, "plinth foot", back=True); frus(.92, .92, .86, .86, .40, (0, 0, .27), body_, "plinth"); box(.99, .99, .05, (0, 0, .66), line, "plinth line"); block(1.08, 1.08, .15, (0, 0, .71), 0, body_, .035, "plinth head", back=True)
         for i in range(4):
-            with place(Rz(90*i)): box(.50, .05, .22, (0, -.455, .36), "player", "plinth plate"); [box(.06, .075, .28, (g*.265, -.458, .33), "gold", "plate end") for g in (-1, 1)]
+            with place(Rz(90*i)): box(.50, .05, .22, (0, -.455, .36), "player", "plinth plate"); [box(.06, .075, .28, (g*.265, -.458, .33), line, "plate end") for g in (-1, 1)]
 def wardcleanse(L=1):
     """A clear spindle that hangs over its bowl between four leaning points."""
     m = "pure"; base(m)

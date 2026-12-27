@@ -124,7 +124,7 @@ namespace TheWaningBorder.Sects
                 // by DeathSystem and by the Shardroot drop (2026-10-20).
                 bool dead = health.ValueRO.Value <= 0
                     || TransientState.Active<DeathAnimationState>(em, e);
-                if (heal > 0 && !dead)
+                if (heal > 0 && !dead && !FeraldisWards.RepairBarred(em, e))
                 {
                     int v = health.ValueRO.Value + heal;
                     health.ValueRW.Value = v > health.ValueRO.Max ? health.ValueRO.Max : v;

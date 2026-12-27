@@ -112,6 +112,9 @@ namespace TheWaningBorder.Combat
                     em.SetComponentEnabled<LastDamagedByFaction>(victim, true);
                 }
             }
+            // Nobody's hand struck this last blow (the Grudge Ward asks).
+            if (applied > 0 && hp.Value <= 0 && em.HasComponent<SlainByNoHand>(victim))
+                em.SetComponentEnabled<SlainByNoHand>(victim, true);
             return applied;
         }
     }

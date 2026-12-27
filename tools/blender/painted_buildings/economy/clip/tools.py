@@ -7,7 +7,7 @@ STANDINS = '''import os, sys, numpy as np, cv2, PIL.Image as PI
 W = sys.argv[1] + "/"; sys.path[:0] = [W + "shapes", W + "age0"]; grey = lambda n: np.full((n, n, 3), 128, np.uint8); read, open_ = cv2.imread, PI.open
 def imread(fn, *a): q = read(fn, *a); return grey(4096) if q is None else q
 cv2.imread = imread; PI.open = lambda fn, *a, **k: open_(fn, *a, **k) if os.path.exists(str(fn)) else PI.fromarray(grey(2048))
-import texs3, tex6; texs3.rd = lambda fn: read(fn)[..., :3] if os.path.exists(fn) else grey(4096)
+import texs3, tex6; rd = texs3.rd; texs3.rd = lambda fn: rd(fn) if os.path.exists(fn) else grey(4096)
 texs3.build(); tex6.noise(); tex6.puffs(); import tx0; tx0.make(tx0.PROC)
 cv2.imwrite(W + "data/plates/curse-look/t_s7.jpg", np.full((1080, 1920, 3), 110, np.uint8))
 for n in "wood bark thatch cloth metal plaster slate hide stone sand block".split(): np.save(W + "data_heavy/paint/" + n + ".npy", np.ones((1024, 1024, 3), np.float32))

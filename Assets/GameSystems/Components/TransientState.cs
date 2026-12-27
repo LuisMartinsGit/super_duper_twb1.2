@@ -167,6 +167,8 @@ public static class TransientState
         ComponentType.ReadWrite<PyreWalker>(),
         ComponentType.ReadWrite<FinalHour>(),
         ComponentType.ReadWrite<Chained>(),
+        ComponentType.ReadWrite<DrumBeat>(),
+        ComponentType.ReadWrite<SlainByNoHand>(),
     };
 
     // Third and fourth halves (2026-10-07). The 8-player headless matches
@@ -367,6 +369,8 @@ public static class TransientState
         em.SetComponentEnabled<PyreWalker>(e, false);
         em.SetComponentEnabled<FinalHour>(e, false);
         em.SetComponentEnabled<Chained>(e, false);
+        em.SetComponentEnabled<DrumBeat>(e, false);
+        em.SetComponentEnabled<SlainByNoHand>(e, false);
     }
 
     /// <summary>Disable a Worker's pre-added work orders (BuildCommand,
@@ -472,5 +476,7 @@ public static class TransientState
         ecb.SetComponentEnabled<PyreWalker>(e, false);
         ecb.SetComponentEnabled<FinalHour>(e, false);
         ecb.SetComponentEnabled<Chained>(e, false);
+        ecb.SetComponentEnabled<DrumBeat>(e, false);
+        ecb.SetComponentEnabled<SlainByNoHand>(e, false);
     }
 }

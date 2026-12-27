@@ -66,6 +66,8 @@ namespace TheWaningBorder.Sects
                     SectConfig.Renewal, SectLeverKind.Passive);
                 if (level == 0) continue;
 
+                if (FeraldisWards.RepairBarred(em, entity)) continue;
+
                 // Out-of-combat gate: skip if damaged within the last threshold.
                 if (em.HasComponent<BuildingDamageState>(entity))
                 {

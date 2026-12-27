@@ -386,6 +386,10 @@ namespace TheWaningBorder.Economy
             SectConfig.Renewal    => Loc.T("Healing Ward — slowly heals allied units around it."),
             SectConfig.Fortitude  => Loc.T("Repair Ward — slowly repairs allied buildings around it."),
             SectConfig.Prosperity => Loc.T("Bounty Ward — an allied unit that dies inside its circle pays its owner back 30% of its price."),
+            SectConfig.War        => Loc.T("War Drum — allied units in its circle attack 10% faster."),
+            SectConfig.Ash        => Loc.T("Ember Ward — enemy units in its circle lose 3 health every 2 seconds. It is no fire and lights nothing."),
+            SectConfig.Ruin       => Loc.T("Rust Ward — enemy buildings in its circle cannot be repaired."),
+            SectConfig.Wrath      => Loc.T("Grudge Ward — an enemy unit that kills one of yours in its circle takes 40 damage."),
             _ => null,
         };
 

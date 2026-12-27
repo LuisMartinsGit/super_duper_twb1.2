@@ -16,6 +16,11 @@
 //                  out of the ward when it has paid
 //   4  Repair      a toothed ring, cracks that close behind it; slabs lock into
 //                  place, sparks off the clamp
+//   5  War Drum    three beats, broken into marching bars; the bars hop
+//   6  Ember       a ragged breath of heat, glowing veins behind it; embers rise
+//   7  Rust        blotches that eat outward and fade where they stood; flakes peel
+//   8  Grudge      jagged spokes that run in, toward the ward, not out; teeth
+//                  close on it, and spring from it when it has answered a kill
 //
 // The Cleansing Ward's wave does something where it arrives: it pushes back the
 // curse. Its front runs on past the ward's circle through the band it thins
@@ -137,6 +142,46 @@ float2 WardWave(int kind, float2 p, float t, float radius, float front, float pi
             wave = float2(1.50 * rim + 0.26 * body, 0.60 * rim + 2.20 * body) * pow(1.0 - v, 1.3) * (0.60 + 0.40 * other);
         }
     }
+    else if (kind == 5)
+    {
+        // Three beats one behind the other. Each is a ring of bars, every other ring half a bar on.
+        for (int b = 0; b < 3; b++)
+        {
+            float off = d - 0.16 - 1.05 * b, high = b == 0 ? 1.0 : b == 1 ? 0.62 : 0.36, q = a / WARD_ROUND * 28.0 + 0.5 * b;
+            float bar_ = WardLine((frac(q) - 0.5) * WARD_ROUND / 28.0 * r, 0.30 * WARD_ROUND / 28.0 * r, pixel);
+            wave += high * bar_ * WardLine(off, 0.20 - 0.035 * b, pixel) * float2(1.05, 1.45);
+        }
+        wave = (wave + exp(-max(d, 0.0) / 1.4) * behind * float2(0.10, 0.34)) * goes;
+    }
+    else if (kind == 6)
+    {
+        // The edge of the breath licks out and back; what glows behind it runs in veins and dies.
+        float lick = 0.75 * (WardNoise(float2(a * 5.0 + 3.0, r * 0.35 - t * 1.6)) + 0.5 * WardNoise(float2(a * 13.0, r * 0.8 - t * 3.0)) - 0.75), e = d + lick;
+        float vein = saturate(1.0 - abs(2.0 * WardNoise(p * 1.25 + 7.0) - 1.0) * 5.5), rear = WardSoft(-pixel, pixel, e), trail = exp(-max(e, 0.0) / 2.3) * rear;
+        wave = float2(0.85 * WardBump(e - 0.10, 0.15 + pixel * 0.5) + trail * (0.10 + 1.05 * vein), 0.9 * WardBump(e - 0.10, 0.24 + pixel * 0.5) + trail * (0.32 + 1.2 * vein)) * goes;
+    }
+    else if (kind == 7)
+    {
+        // Rust comes in blotches: each spreads when the front has reached it, bright only along its rim.
+        float v = (t - WardArrives(r / radius)) / 0.95;
+        if (v > 0.0 && v < 1.0)
+        {
+            float n = 0.62 * WardNoise(p * 0.85 + 11.0) + 0.38 * WardNoise(p * 2.3 + 5.0), eaten = lerp(0.24, 0.60, 1.0 - (1.0 - v) * (1.0 - v)), off = eaten - n, soft = 0.012 + 0.9 * pixel;
+            float body = WardSoft(-soft, soft, off), rim = WardBump(off, 0.030 + pixel * 0.6);
+            wave = float2(0.95 * rim + 0.05 * body, 0.70 * rim + 1.55 * body) * pow(1.0 - v, 0.8);
+        }
+    }
+    else if (kind == 8)
+    {
+        // It comes home: from the edge of the circle to the ward, along jagged spokes.
+        const float spokes = 18.0;
+        float k = floor(a / WARD_ROUND * spokes), own = WardHash(float2(k, 3.0)), zig = (abs(frac(r * 0.42 + own) - 0.5) - 0.25) * 0.85;
+        float off = (frac(a / WARD_ROUND * spokes) - 0.5) * WARD_ROUND / spokes * r + zig, home = radius * (1.0 - u * (1.0 + 0.25 * own)), back = r - home;
+        float line_ = WardLine(off, 0.055 + 0.05 * exp(-abs(back) / 0.5), pixel), lit = WardSoft(-0.15, 0.10, back) * exp(-max(back, 0.0) / (1.3 + 1.2 * own));
+        wave = line_ * lit * float2(1.25, 1.9) * (1.0 - WardSoft(0.86, 1.05, u));
+        wave += WardBump(r - radius * (1.0 - u), 0.10 + pixel * 0.5) * float2(0.28, 0.55) * (1.0 - WardSoft(0.7, 1.0, u));
+        return wave * (0.55 + 0.45 * saturate(r / radius));
+    }
     else
     {
         const float teeth = 40.0;
@@ -176,6 +221,29 @@ float2 WardEdge(int kind, float2 p, float radius, float pixel)
         // The outermost cells of the circle, each with its own square.
         float2 cell = floor(p / WARD_CELL + 0.5) * WARD_CELL, away = abs(p - cell), next = abs(cell) + WARD_CELL;
         if (length(cell) < radius && max(length(float2(next.x, cell.y)), length(float2(cell.x, next.y))) >= radius) on = WardLine(max(away.x, away.y) - 0.62, 0.045, pixel);
+    }
+    else if (kind == 5)
+    {
+        float q = a / WARD_ROUND * 44.0;
+        on = WardLine(off + 0.10, 0.085, pixel) * WardLine((frac(q) - 0.5) * WARD_ROUND / 44.0 * r, 0.30 * WARD_ROUND / 44.0 * r, pixel);
+    }
+    else if (kind == 6)
+    {
+        float lick = 0.55 * (WardNoise(float2(a * 9.0 + 20.0, 0.5)) - 0.5) + 0.25 * (WardNoise(float2(a * 24.0 + 20.0, 4.5)) - 0.5);
+        on = WardLine(off + 0.35 + lick, 0.055, pixel) + 0.35 * WardBump(off + 0.42 + lick, 0.16);
+    }
+    else if (kind == 7)
+    {
+        // A line that is eaten through.
+        float n = WardNoise(p * 1.4 + 11.0);
+        on = WardLine(off + 0.12, 0.075, pixel) * WardSoft(0.34, 0.44, n) + 0.7 * WardLine(off + 0.36, 0.030, pixel) * WardSoft(0.52, 0.60, n);
+    }
+    else if (kind == 8)
+    {
+        // Thorns that look inward.
+        const float thorns = 54.0;
+        float q = abs(frac(a / WARD_ROUND * thorns) - 0.5) * 2.0, deep = 0.62 * saturate(1.0 - q * 1.7);
+        on = WardLine(off + 0.05, 0.035, pixel) + 0.75 * WardSoft(-pixel, pixel, -off - 0.05) * WardSoft(-pixel, pixel, deep + off);
     }
     else
     {
@@ -286,6 +354,17 @@ float WardShard(int kind, float i, float4 own, float3 place, float t, float paid
             shine = 1.4 - k;
         }
     }
+    else if (kind == 8 && paid >= 0.0 && paid < 1.2)
+    {
+        // It has answered: splinters spring from it all round.
+        k = (paid - 0.12 * own.w) / (0.55 + 0.35 * own.x);
+        float way = WARD_ROUND * own.z, out_ = 0.4 + (3.0 + 7.0 * own.y) * (1.0 - pow(1.0 - saturate(k), 2.0));
+        at = float3(cos(way) * out_, lerp(top * 0.8, 0.25, saturate(k)) + 1.6 * k * (1.0 - k), sin(way) * out_);
+        size = float3(0.055, 0.40, 0.055) * WardSoft(0.0, 0.08, k) * WardSoft(1.0, 0.70, k);
+        axis = float3(sin(way), 0.0, -cos(way));
+        over = 1.5708 + 0.35 * k;
+        shine = 1.5 - k;
+    }
     else if (!some) return -1.0;
     else if (kind == 0)
     {
@@ -339,6 +418,50 @@ float WardShard(int kind, float i, float4 own, float3 place, float t, float paid
         axis = own.y < 0.5 ? float3(1.0, 0.0, 0.0) : float3(0.0, 0.0, 1.0);
         over = 3.14159 * k;
         shine = 1.0 - 0.4 * k;
+    }
+    else if (kind == 5)
+    {
+        // Bars that hop as the beat goes under them.
+        k = (t - WardArrives(r / radius)) / (0.52 + 0.14 * own.x);
+        at.y += 0.08 + (1.5 + 1.7 * own.y) * k * (1.0 - k);
+        size = float3(0.34, 0.085, 0.085) * WardSoft(0.0, 0.12, k) * WardSoft(1.0, 0.80, k);
+        about = 1.5708 - a;
+        axis = float3(cos(a), 0.0, sin(a));
+        over = (own.w - 0.5) * 2.2 * k;
+        shine = 1.1 - 0.5 * k;
+    }
+    else if (kind == 6)
+    {
+        // Embers that rise and sway, and go out.
+        k = (t - WardArrives(r / radius)) / (1.00 + 0.35 * own.x);
+        float sway = 0.30 * sin(6.0 * k + WARD_ROUND * own.z);
+        at += float3(cos(WARD_ROUND * own.w) * sway, 0.10 + (0.9 + 2.3 * own.y) * k, sin(WARD_ROUND * own.w) * sway);
+        size = (0.050 + 0.055 * own.z) * WardSoft(0.0, 0.10, k) * (1.0 - saturate(k));
+        axis = float3(cos(WARD_ROUND * own.y), 0.0, sin(WARD_ROUND * own.y));
+        over = 7.0 * k;
+        shine = 2.6 - 1.8 * k;
+    }
+    else if (kind == 7)
+    {
+        // Flakes that peel off the ground, turn over and fall back.
+        k = (t - WardArrives(r / radius)) / (0.95 + 0.25 * own.x);
+        at.y += 0.06 + (1.3 + 1.6 * own.y) * k * (1.0 - k);
+        size = float3(0.23, 0.020, 0.17) * (0.65 + 0.7 * own.z) * WardSoft(0.0, 0.10, k) * WardSoft(1.0, 0.75, k);
+        about = WARD_ROUND * own.w;
+        axis = float3(cos(about), 0.0, sin(about));
+        over = 3.8 * k;
+        shine = 0.55 - 0.4 * k;
+    }
+    else if (kind == 8)
+    {
+        // Teeth that lean to the ward as what runs home goes by them.
+        k = (t - WARD_WAVE * (1.0 - min(r / radius, 0.98)) * 0.9) / 0.75;
+        float stands = WardSoft(0.0, 0.14, k) * WardSoft(1.0, 0.62, k);
+        at.y += -0.30 + 0.52 * stands;
+        size = float3(0.080, 0.46 + 0.20 * own.y, 0.080);
+        axis = float3(-sin(a), 0.0, cos(a));
+        over = 0.75 * WardSoft(0.05, 0.40, k);
+        shine = 1.1 - 0.7 * k;
     }
     else if (i < 13.5)
     {

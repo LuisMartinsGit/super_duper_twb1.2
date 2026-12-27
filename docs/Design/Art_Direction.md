@@ -970,6 +970,7 @@ its ward.
 - **A ward fills its cell and stands square to the build grid.** Its slab is the whole cell, and
   nothing of it is wider ([Build_Grid.md § Buildings raised by abilities](Build_Grid.md)).
 - The owner's colour is on the plates of a ward's plinth and on a building's shields, bands,
+| **War**, **Ash**, **Ruin**, **Wrath** | Muster Yard, Ash Pyre, Ruinworks, Chain Altar (Feraldis buildings, above) | **War Drum**, **Ember Ward**, **Rust Ward**, **Grudge Ward**: each its sect's crystal on black stone, held in rusted iron |
   banners and roof panels. The crystal never takes it.
 - **A sect's ward breaks at one blow, and looks it**: it has no damaged states and shatters where
   it stands. The Cleansing Ward stands more, and breaks in stages like a building.
@@ -1065,6 +1066,7 @@ as it was last seen. The limits are on `PaintedBuildingArt.asset`.
 **The palisade follows its line.** Every cell of the fence has a section of its own,
 which bends with the line, reaches half way to its neighbours, goes up and down with
 the ground, and is built, breaks and falls by itself. When a gate is put into a
+| Dark splinters that fly out of a Grudge Ward | an enemy has just been hurt for a kill |
 standing fence, it goes up right there while the sections it replaces sink away.
 **So does the stone wall**, and its towers, hubs and emplacements go up in place too. Where the
 line turns, its sections reach into each other, and they run into the gatehouse, whose foot is

@@ -52,6 +52,34 @@ MonoBehaviour:
     foot: 0.9
     head: 3
     source: 1.25
+  - ward: Drum
+    light: {x: 1.2, y: 0.07, z: 0.05}
+    body: {x: 0.24, y: 0.006, z: 0.008}
+    crystals: 0.21
+    foot: 1.1
+    head: 2.7
+    source: 1.9
+  - ward: Ember
+    light: {x: 1.35, y: 0.34, z: 0.04}
+    body: {x: 0.34, y: 0.062, z: 0.004}
+    crystals: 0.21
+    foot: 0.85
+    head: 3.0
+    source: 1.9
+  - ward: Rust
+    light: {x: 0.85, y: 0.29, z: 0.14}
+    body: {x: 0.14, y: 0.032, z: 0.013}
+    crystals: 0.21
+    foot: 0.85
+    head: 3.1
+    source: 2.4
+  - ward: Grudge
+    light: {x: 0.9, y: 0.86, z: 0.8}
+    body: {x: 0.26, y: 0.25, z: 0.235}
+    crystals: 0.21
+    foot: 0.95
+    head: 3.0
+    source: 2.0
   waveSeconds: 1.25
   commonPulse: 0.4
   greatPulse: 0.85

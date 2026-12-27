@@ -55,7 +55,7 @@ def plan_(w):
     for (x, y), c in zip(e, cnt):
         if c >= 2: A[x].add(int(y)); A[y].add(int(x))                               # A[-1] is what never moves
     lo = np.array([x["lo"][2] for x in w.ch]); soft = [x["name"].startswith("cloth") for x in w.ch]; gone = [x["kind"] == "gone" for x in w.ch]
-    for s in (1, 2):
+    for s in () if getattr(Q, "BLOW", False) else (1, 2):                             # what breaks at one blow is held by all of itself until then
         for _ in range(12):
             held = set(); todo = [k for k in A[-1] if k >= 0 and st[k] > s and not gone[k]] + [k for k in range(n) if (lo[k] < .06 or Q.floats and Q.floats(w.ch[k]["name"])) and st[k] > s and not gone[k]]
             while todo:

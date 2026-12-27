@@ -53,6 +53,8 @@ namespace TheWaningBorder.Sects
         {
             foreach (var (g, on) in SystemAPI.Query<RefRW<GlowSpared>, EnabledRefRW<GlowSpared>>())
                 if ((g.ValueRW.TimeRemaining -= dt) <= 0f) on.ValueRW = false;
+            foreach (var (d, on) in SystemAPI.Query<RefRW<DrumBeat>, EnabledRefRW<DrumBeat>>())
+                if ((d.ValueRW.TimeRemaining -= dt) <= 0f) on.ValueRW = false;
             foreach (var (s, on) in SystemAPI.Query<RefRW<Sundered>, EnabledRefRW<Sundered>>())
                 if ((s.ValueRW.TimeRemaining -= dt) <= 0f) on.ValueRW = false;
             var gone = new NativeList<Entity>(Allocator.Temp);

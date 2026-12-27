@@ -289,6 +289,7 @@ namespace TheWaningBorder.Sects
 
                 var hp = em.GetComponentData<Health>(e);
                 if (hp.Value <= 0) continue;            // dead, and DeathSystem owns it
+                if (FeraldisWards.RepairBarred(em, e)) continue;      // a building beside an enemy's Rust Ward
                 hp.Value = math.min(hp.Max, hp.Value + (int)(hp.Max * fraction));
                 em.SetComponentData(e, hp);
 

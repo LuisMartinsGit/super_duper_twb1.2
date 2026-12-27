@@ -7,7 +7,7 @@ Shader "TWB/Wards/Shards"
 {
     Properties
     {
-        [Enum(Cleansing, 0, Healing, 1, Lookout, 2, Bounty, 3, Repair, 4)] _Kind("Which Ward", Float) = 0
+        _Kind("Which Ward", Float) = 0
         _Light("Its Light (linear)", Vector) = (1, 1, 1, 0)
         _Body("Its Colour (linear)", Vector) = (0.2, 0.2, 0.2, 0)
         _Place("The Foot Of The Ward (world), How High Its Crystal Is", Vector) = (0, 0, 0, 2)

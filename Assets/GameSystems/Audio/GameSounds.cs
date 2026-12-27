@@ -45,6 +45,9 @@ namespace TheWaningBorder.Audio
         WardCleanse, WardHeal, WardLook, WardBounty, WardRepair,
         WardCleanseRaised, WardHealRaised, WardLookRaised, WardBountyRaised, WardRepairRaised,
         WardPaid, CleanseBurst, WardPushesCurse,
+        // The wards of Feraldis' sects, and a Grudge Ward that has answered a kill
+        WardDrum, WardEmber, WardRust, WardGrudge,
+        WardDrumRaised, WardEmberRaised, WardRustRaised, WardGrudgeRaised, WardAnswers,
     }
 
     public partial class GameSounds : MonoBehaviour

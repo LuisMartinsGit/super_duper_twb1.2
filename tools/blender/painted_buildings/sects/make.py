@@ -1,7 +1,7 @@
-"""The sect buildings and the Litharch's five wards, from their shapes to the files Unity reads. What they are: README.md in this folder.
+"""The sect buildings and the Litharchs' wards, from their shapes to the files Unity reads. What they are: README.md in this folder.
 
     python3 make.py stonehold wardheal     these: standing, breaking, going up
-    python3 make.py all                    all nine
+    python3 make.py all                    every one
     python3 make.py stand reliquary        only as it stands, when nothing but the shape is being tried
     python3 make.py check                  plots, heights, bases, moving parts and lamps
     python3 make.py put all                copy what was made into the project

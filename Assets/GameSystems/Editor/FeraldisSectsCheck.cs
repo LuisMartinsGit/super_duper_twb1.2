@@ -225,6 +225,74 @@ namespace TheWaningBorder.EditorTools
                     s.Append($"mine {Hp(em, _own)}, beside {Hp(em, _wound1)}, enemy {Hp(em, _hot)} far {Hp(em, _cold)}; chained lost {5000 - Hp(em, _t1)} {5000 - Hp(em, _t2)} {5000 - Hp(em, _t3)} outside {5000 - Hp(em, _t4)}, still chained {TransientState.Active<Chained>(em, _t1)}");
                     if (em.Exists(_t2) && TransientState.Active<Chained>(em, _t2)) SetHp(em, _t2, Hp(em, _t2) - 1000);
                     return s.ToString();
+                // The wards: "wa", a breath of play, "wb", then "wc", a few seconds, "wd"
+                case "wa":
+                {
+                    Here(em, me);
+                    _own = Unit(em, "Sect_Warbreaker", 0, 0, me); _wound1 = Unit(em, "Sect_Warbreaker", 60, 0, me); _hot = Unit(em, "Worker", 0, 34, foe); _cold = Unit(em, "Worker", 60, 34, foe);      // unarmed: a Spearman breaks the wards first
+                    foreach (var u in new[] { _hot, _cold }) em.SetComponentData(u, new Health { Value = 5000, Max = 5000 });
+                    foreach (var u in new[] { _own, _wound1, _hot, _cold }) Hold(em, u, 40f);
+                    foreach (float x in new[] { -3f, 3f }) { Ward(em, SectWardKind.Drum, x, 5, me); Ward(em, SectWardKind.Ember, x, 38, me); }
+                    _hut = Building(em, "Hut", 0, 70, foe); _hut2 = Building(em, "Hut", 60, 70, foe);
+                    SetHp(em, _hut, 100); SetHp(em, _hut2, 100);
+                    Ward(em, SectWardKind.Rust, 0, 78, me); Ward(em, SectWardKind.Repair, 3, 62, foe); Ward(em, SectWardKind.Repair, 63, 62, foe);
+                    return $"two drums and two embers; huts {Hp(em, _hut)} {Hp(em, _hut2)}, barred {FeraldisWards.RepairBarred(em, _hut)} {FeraldisWards.RepairBarred(em, _hut2)}";
+                }
+                case "wb":
+                    return $"drum: in {CombatDamageHelper.GetHasteCooldownMult(em, _own):0.000} out {CombatDamageHelper.GetHasteCooldownMult(em, _wound1):0.000} enemy {CombatDamageHelper.GetHasteCooldownMult(em, _hot):0.000}; ember took {5000 - Hp(em, _hot)} outside {5000 - Hp(em, _cold)}; huts {Hp(em, _hut)} {Hp(em, _hut2)}";
+                case "wc":
+                {
+                    Ward(em, SectWardKind.Grudge, 0, -40, me); Ward(em, SectWardKind.Grudge, 5, -40, me);
+                    _t1 = Unit(em, "Sect_Warbreaker", 0, -34, me); _t2 = Unit(em, "Spearman", 1.2f, -34, foe); _t3 = Unit(em, "Sect_Warbreaker", 60, -34, me); _t4 = Unit(em, "Spearman", 61.2f, -34, foe);
+                    foreach (var u in new[] { _t1, _t3 }) { SetHp(em, u, 1); Hold(em, u, 40f); }
+                    TheWaningBorder.Core.Commands.Types.AttackCommandHelper.Execute(em, _t2, _t1); TheWaningBorder.Core.Commands.Types.AttackCommandHelper.Execute(em, _t4, _t3);
+                    _war = Unit(em, "Sect_Warbreaker", 8, -44, me); _null = Unit(em, "Spearman", 9.5f, -44, foe); Hold(em, _null, 40f); Hold(em, _war, 40f);
+                    TransientState.Set(em, _war, new LastAttackerEntity { Value = _null });
+                    SpellDamage.Apply(em, _war, 99999, DamageType.True, foe);
+                    return "a blow in the circle, a blow outside, a power in the circle";
+                }
+                case "wl":   // orders as the player gives them: a Litharch for each sect plants its ward, Slaves mend a Hut beside an enemy Rust Ward and one that is free; "wm" six seconds later
+                {
+                    Here(em, me);
+                    string[] sects = { SectConfig.War, SectConfig.Ash, SectConfig.Ruin, SectConfig.Wrath };
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (!SectQuery.IsAdopted(em, me, sects[i])) SectAdoption.ApplyAdoption(em, me, sects[i]);
+                        // on my own ground, beside home: elsewhere a ward is refused
+                        var at = em.GetComponentData<LocalTransform>(FeraldisPlayProbe.Capital(em)).Position + new float3(-9 + i * 6, 0, -30);
+                        var l = UnitFactory.Create(em, "Litharch", TerrainUtility.SnapToTerrain(at), me); at = TerrainUtility.SnapToTerrain(at - new float3(0, 0, 4)); SectWards.TryKindOf(sects[i], out var kind);
+                        s.Append($"{sects[i]} serves {LitharchServiceRules.Serve(em, l, sects[i])}, ordered {TheWaningBorder.Core.Commands.CommandRouter.IssueUnitAbility(em, l, Entity.Null, at, slot: SlotOf(em, l, kind))}, refused {SectWards.SiteRefusal(em, kind, l, TheWaningBorder.Abilities.AbilityCatalog.Get(SectWards.CardName(kind)), SectWards.SiteFor(kind, at)) ?? "no"}; ");
+                    }
+                    _hut = Building(em, "Hut", 0, 40, me); _hut2 = Building(em, "Hut", 60, 40, me); SetHp(em, _hut, 100); SetHp(em, _hut2, 100);
+                    Ward(em, SectWardKind.Rust, 0, 50, foe);
+                    TheWaningBorder.Core.Commands.CommandRouter.IssueRepair(em, Unit(em, "Feraldis_Slave", 0, 36, me), _hut);
+                    TheWaningBorder.Core.Commands.CommandRouter.IssueRepair(em, Unit(em, "Feraldis_Slave", 60, 36, me), _hut2);
+                    return s.ToString();
+                }
+                case "wm":
+                    foreach (var e in FeraldisPlayProbe.All(em, typeof(SectWard), typeof(FactionTag)))
+                        s.Append((SectWardKind)em.GetComponentData<SectWard>(e).Kind + (em.GetComponentData<FactionTag>(e).Value == me ? " mine, " : " theirs, "));
+                    return s.Append($"huts {Hp(em, _hut)} {Hp(em, _hut2)}").ToString();
+                case "wv":   // the four in a row beside home, to be looked at: "cam War_WarDrum 14"
+                {
+                    var home = em.GetComponentData<LocalTransform>(FeraldisPlayProbe.Capital(em)).Position;
+                    for (int i = 0; i < 4; i++) { var kind = (SectWardKind)((int)SectWardKind.Drum + i); SectWards.Create(em, kind, SectWards.SiteFor(kind, TerrainUtility.SnapToTerrain(home + new float3(-9 + i * 6, 0, -30))), me); }
+                    return "ok";
+                }
+                case "wx":   // an enemy kills one of mine beside the Grudge Ward of "wv"; then the four are broken
+                case "wy":
+                    foreach (var e in FeraldisPlayProbe.All(em, typeof(SectWard), typeof(FactionTag)))
+                    {
+                        if (em.GetComponentData<FactionTag>(e).Value != me) continue;
+                        if (step == "wy") { SetHp(em, e, 0); continue; }
+                        if (em.GetComponentData<SectWard>(e).Kind != (byte)SectWardKind.Grudge) continue;
+                        var at = em.GetComponentData<LocalTransform>(e).Position;
+                        _t2 = UnitFactory.Create(em, "Spearman", TerrainUtility.SnapToTerrain(at + new float3(4, 0, 3)), foe); _t1 = UnitFactory.Create(em, "Sect_Warbreaker", TerrainUtility.SnapToTerrain(at + new float3(3, 0, 4)), me);
+                        TransientState.Set(em, _t1, new LastAttackerEntity { Value = _t2 }); KilledBy(em, _t1, foe);
+                    }
+                    return "ok";
+                case "wd":
+                    return $"mine alive {Hp(em, _t1)} {Hp(em, _t3)} {Hp(em, _war)}; answered: in {5000 - Hp(em, _t2)}, outside {5000 - Hp(em, _t4)}, for a power {5000 - Hp(em, _null)}";
             }
             return "no step " + step;
         }
@@ -234,6 +302,13 @@ namespace TheWaningBorder.EditorTools
             var home = em.GetComponentData<LocalTransform>(FeraldisPlayProbe.Capital(em)).Position;
             _at = home + math.normalizesafe(-new float3(home.x, 0, home.z)) * 110f;
         }
+        static int SlotOf(EntityManager em, Entity l, SectWardKind kind)
+        {
+            var has = em.GetComponentData<TheWaningBorder.Abilities.UnitAbilities>(l);
+            for (int i = 0; i < TheWaningBorder.Abilities.UnitAbilities.Count; i++) if (has.Get(i) == TheWaningBorder.Abilities.AbilityCatalog.IndexOf(SectWards.CardName(kind))) return i;
+            return -1;
+        }
+        static void Ward(EntityManager em, SectWardKind kind, float x, float z, Faction f) => SectWards.Create(em, kind, SectWards.SiteFor(kind, P(x, z)), f);
         static void Hold(EntityManager em, Entity e, float seconds) => TransientState.Set(em, e, new SpellDebuff { SpeedReduction = 1f, TimeRemaining = seconds });
         static float Glow(EntityManager em) => em.GetComponentData<BoundGlow>(_hero).Value;
         static int Siege(EntityManager em, Entity by, Entity at) => CombatDamageHelper.ScaleVsBuilding(em, by, at, 100, DamageType.Siege);

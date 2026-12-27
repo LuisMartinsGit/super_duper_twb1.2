@@ -422,6 +422,59 @@ MonoBehaviour:
     - {fileID: 8300000, guid: e5397ae4d6d3c8e712885a6cd767b929, type: 3}
     volume: 0.4
     minGapSeconds: 0.4
+  - id: WardDrum
+    clips:
+    - {fileID: 8300000, guid: 05133f392c06d05c0694a6a3321b4e90, type: 3}
+    - {fileID: 8300000, guid: 39e6e9bbf7f2b94f3a992ab504d7a6eb, type: 3}
+    - {fileID: 8300000, guid: c44072a7e4edb404ff0bb66c24ed1513, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardEmber
+    clips:
+    - {fileID: 8300000, guid: ee8ed13afeaa4853281b367413955f62, type: 3}
+    - {fileID: 8300000, guid: de01bcd5a40b38537e0d7c64a5edaafc, type: 3}
+    - {fileID: 8300000, guid: ffe20eea33305d3faff96de2f7dd77b3, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardRust
+    clips:
+    - {fileID: 8300000, guid: f49cdc81fa873381ef5060672aa0a8c6, type: 3}
+    - {fileID: 8300000, guid: da6d23b602a571694ec514bcc9a79324, type: 3}
+    - {fileID: 8300000, guid: 3f541c7e21804bea4c9e6822d8eca50a, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardGrudge
+    clips:
+    - {fileID: 8300000, guid: c5db2d5b752392568e275f256772ab2f, type: 3}
+    - {fileID: 8300000, guid: f19a078f67b3f69e194c200f33b6ae10, type: 3}
+    - {fileID: 8300000, guid: 6fc7ad1b28e024a2c30ac286cc99a535, type: 3}
+    volume: 0.32
+    minGapSeconds: 0.3
+  - id: WardDrumRaised
+    clips:
+    - {fileID: 8300000, guid: f7ec83ec27db7f0e0aa2d39e57891d9c, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardEmberRaised
+    clips:
+    - {fileID: 8300000, guid: 2bf293ca0f84f7f78be24a2eb52cf5d0, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardRustRaised
+    clips:
+    - {fileID: 8300000, guid: 5be6f0755d614f84c379ebae8ef9eb82, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardGrudgeRaised
+    clips:
+    - {fileID: 8300000, guid: d238be4d124ad518beedde0e397b13b6, type: 3}
+    volume: 0.45
+    minGapSeconds: 0.5
+  - id: WardAnswers
+    clips:
+    - {fileID: 8300000, guid: 2af83b63ef7649f57581e6a0b68bc17a, type: 3}
+    volume: 0.38
+    minGapSeconds: 0.5
   interfaceVolume: 0.8
   worldVolume: 0.9
   worldVoices: 14

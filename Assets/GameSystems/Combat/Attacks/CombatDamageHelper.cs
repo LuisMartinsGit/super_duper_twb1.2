@@ -301,7 +301,8 @@ namespace TheWaningBorder.Combat
 
         /// <summary>
         /// Attack-cooldown multiplier from timed haste (SectHaste, i.e. Blood
-        /// Rain). Returns 1 when the unit is not hasted, so callers can multiply
+        /// Rain) and from a War Drum; of two the stronger counts, a drum lifts a
+        /// slowed unit all the same. Returns 1 when the unit is not hasted, so callers can multiply
         /// it in unconditionally.
         ///
         /// SectHaste.Multiplier is a SPEED multiplier, so the cooldown is
@@ -312,10 +313,15 @@ namespace TheWaningBorder.Combat
         /// </summary>
         public static float GetHasteCooldownMult(EntityManager em, Entity attacker)
         {
-            if (!TransientState.Active<SectHaste>(em, attacker)) return 1f;
-            var haste = em.GetComponentData<SectHaste>(attacker);
-            if (haste.TimeRemaining <= 0f) return 1f;
-            return haste.Multiplier <= 0f ? 1f : 1f / haste.Multiplier;
+            float drum = TransientState.Active<DrumBeat>(em, attacker) ? em.GetComponentData<DrumBeat>(attacker).Multiplier : 1f;
+            float speed = 1f;
+            if (TransientState.Active<SectHaste>(em, attacker))
+            {
+                var haste = em.GetComponentData<SectHaste>(attacker);
+                if (haste.TimeRemaining > 0f && haste.Multiplier > 0f) speed = haste.Multiplier;
+            }
+            speed = speed < 1f ? speed * drum : Unity.Mathematics.math.max(speed, drum);
+            return 1f / speed;
         }
 
         /// <summary>

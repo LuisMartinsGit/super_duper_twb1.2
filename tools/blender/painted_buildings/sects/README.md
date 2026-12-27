@@ -16,11 +16,12 @@ paint and the order of their work are made here.
 | `wardlookout` | Celestar Lookout: the Reliquary's plates, with a lens on top | Antiquity |
 | `wardheal` | Healing Ward: the Mending Hall's blades and mended crystal | Renewal |
 | `wardbounty` | Bounty Ward: the Treasury's cubes | Prosperity |
+| `warddrum`, `wardember`, `wardrust`, `wardgrudge` | War Drum, Ember Ward, Rust Ward, Grudge Ward: crystal on black stone, held in rusted iron (`wards_feraldis.py`) | War, Ash, Ruin, Wrath |
 | `wardcleanse` | Cleansing Ward: a drop that hangs over a bowl of clear water, four points round it | no sect, clear |
 
 ```
 python3 make.py stonehold wardheal # these: standing, breaking, going up
-python3 make.py all                # all nine: two minutes for a building, most of one for a ward
+python3 make.py all                # all of them: two minutes for a building, most of one for a ward
 python3 make.py stand reliquary    # only as it stands, when nothing but the shape is being tried
 python3 make.py check              # plots, heights, bases, moving parts and lamps
 python3 make.py put all            # copy what was made into the project

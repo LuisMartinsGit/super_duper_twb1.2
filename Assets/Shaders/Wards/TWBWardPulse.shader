@@ -9,7 +9,7 @@ Shader "TWB/Wards/Pulse"
 {
     Properties
     {
-        [Enum(Cleansing, 0, Healing, 1, Lookout, 2, Bounty, 3, Repair, 4)] _Kind("Which Ward", Float) = 0
+        _Kind("Which Ward", Float) = 0
         _Light("Its Light (linear)", Vector) = (1, 1, 1, 0)
         _Body("Its Colour (linear), How Much Snow Lies There", Vector) = (0.2, 0.2, 0.2, 0)
         _Place("Its Middle (world), Metres The Edge Of Its Circle Is Not There Yet", Vector) = (0, 0, 0, 0)

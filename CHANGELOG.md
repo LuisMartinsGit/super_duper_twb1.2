@@ -32,6 +32,7 @@ build always name the same number.
 - **The Temple, Fiendstone Keep, Blood Pool, Great Forge, Veilstone Mine and Muster Yard are new,** and Feraldis walls are dark iron stakes on black stone.
 - **You can read some of them from afar.** A red fire on the Keep's throne means the Crowned is dead, the blood in the pool stands as high as the pool is full, and each mouth of the Great Forge is walled up until its bay is bought and glows while it runs.
 
+- **Each of the four sects has a ward.** A Litharch who serves War plants a War Drum (allies near it attack 10% faster), Ash an Ember Ward (enemy units near it lose health), Ruin a Rust Ward (enemy buildings near it cannot be repaired) and Wrath a Grudge Ward (an enemy unit that kills one of yours near it takes 40 damage).
 ## [0.0.109] — 2026-12-27
 
 ### Arrows

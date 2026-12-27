@@ -441,7 +441,7 @@ namespace TheWaningBorder.AI
                 if (bHps[i].Max <= 0 || bHps[i].Value <= 0) continue;
                 if (em.HasComponent<UnderConstruction>(bEnts[i])) continue;
                 float frac = bHps[i].Value / (float)bHps[i].Max;
-                if (frac < worstFrac) { worstFrac = frac; worst = bEnts[i]; }
+                if (frac < worstFrac && !TheWaningBorder.Sects.FeraldisWards.RepairBarred(em, bEnts[i])) { worstFrac = frac; worst = bEnts[i]; }
             }
             if (worst == Entity.Null) return;
 

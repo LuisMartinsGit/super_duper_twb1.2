@@ -1,5 +1,5 @@
 // SectWardSystem.cs
-// Runs the three wards SectWards makes (docs/Design/Sects.md § The Litharch's
+// Runs the wards SectWards makes (docs/Design/Sects.md § The Litharch's
 // ward, decision 125):
 //
 // THE BOUNTY WARD, as units die. An allied unit that dies inside a standing
@@ -15,6 +15,9 @@
 //     stands in: each hostile unit standing there has lookoutRevealChancePct
 //     to be revealed to the lookout's owner (the shot-reveal lane of
 //     FogReveal, so it lasts what a shot's reveal lasts).
+//
+// The four Feraldis wards beat on the same pulse (FeraldisWards.Pulse); the
+// Rust Ward and the Grudge Ward act where a repair or a kill happens.
 //
 // Every ward's pulse and every payment is told to the presentation
 // (SimSignals.Ward, WardPulseVfx); nothing comes back.
@@ -90,9 +93,10 @@ namespace TheWaningBorder.Buildings
 
             Repair(em, cfg, wardData, wardFac, wardHp, wardXf);
             Look(em, cfg, wards, wardData, wardFac, wardHp, wardXf);
+            FeraldisWards.Pulse(em, cfg, pulse, _units, wardData, wardFac, wardHp, wardXf);
         }
 
-        private static float RadiusSq(SectWardKind kind)
+        internal static float RadiusSq(SectWardKind kind)
         {
             var card = AbilityCatalog.Get(SectWards.CardName(kind));
             return card != null ? card.Radius * card.Radius : 0f;
@@ -172,7 +176,7 @@ namespace TheWaningBorder.Buildings
                     float2 d = xfs[i].Position.xz - wardXf[w].Position.xz;
                     inside = math.dot(d, d) <= radSq;
                 }
-                if (!inside) continue;
+                if (!inside || FeraldisWards.RepairBarred(em, ents[i])) continue;
                 hp.Value = (int)math.min(hp.Max, hp.Value + amount);
                 em.SetComponentData(ents[i], hp);
             }

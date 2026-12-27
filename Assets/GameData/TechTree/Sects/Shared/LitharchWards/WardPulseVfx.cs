@@ -1,10 +1,10 @@
 // WardPulseVfx.cs
 // The pulse of a Litharch's ward, seen and heard (docs/Design/Art_Direction.md
-// § 6.8, docs/Design/Sound_Effects.md). All five of them: the Cleansing Ward
+// § 6.8, docs/Design/Sound_Effects.md). All of them: the Cleansing Ward
 // (Territory_Claims.md § 6.9.7) and the wards of the sects (Sects.md § 1b).
 //
 // The simulation says when a ward was raised, when it pulses and when a Bounty
-// Ward has paid (SimSignals.Ward). What is shown of that goes by one clock:
+// Ward has paid or a Grudge Ward has answered a kill (SimSignals.Ward). What is shown of that goes by one clock:
 //   * the sculpture (PaintedBuilding): shortly before a pulse is due, light
 //     climbs up its crystal and it draws together; with the pulse it opens,
 //     flares and sinks back;
@@ -52,9 +52,9 @@ namespace TheWaningBorder.Rendering
     public sealed class WardPulseVfx : MonoBehaviour
     {
         /// <summary>The order of the asset's looks, and of _Kind in the shaders.</summary>
-        private enum Kind { Cleansing, Healing, Lookout, Bounty, Repair }
+        private enum Kind { Cleansing, Healing, Lookout, Bounty, Repair, Drum, Ember, Rust, Grudge }
 
-        private const int Kinds = 5;
+        private const int Kinds = 9;
         private const float Never = -1000f;
 
         private const int MostStand = 16;                                               // of _TWBWardStands (TWBWardWall.shader)
@@ -63,8 +63,10 @@ namespace TheWaningBorder.Rendering
         private static readonly int StandsId = Shader.PropertyToID("_TWBWardStands"), StandsManyId = Shader.PropertyToID("_TWBWardStandsMany");
         private static readonly Vector4[] Stands = new Vector4[MostStand];
 
-        private static readonly Sfx[] Pulses = { Sfx.WardCleanse, Sfx.WardHeal, Sfx.WardLook, Sfx.WardBounty, Sfx.WardRepair };
-        private static readonly Sfx[] Raisings = { Sfx.WardCleanseRaised, Sfx.WardHealRaised, Sfx.WardLookRaised, Sfx.WardBountyRaised, Sfx.WardRepairRaised };
+        private static readonly Sfx[] Pulses = { Sfx.WardCleanse, Sfx.WardHeal, Sfx.WardLook, Sfx.WardBounty, Sfx.WardRepair,
+                                                 Sfx.WardDrum, Sfx.WardEmber, Sfx.WardRust, Sfx.WardGrudge };
+        private static readonly Sfx[] Raisings = { Sfx.WardCleanseRaised, Sfx.WardHealRaised, Sfx.WardLookRaised, Sfx.WardBountyRaised, Sfx.WardRepairRaised,
+                                                   Sfx.WardDrumRaised, Sfx.WardEmberRaised, Sfx.WardRustRaised, Sfx.WardGrudgeRaised };
 
         private static readonly ComponentType[] QT_Cleansing =
             { ComponentType.ReadOnly<CleanseWardTag>(), ComponentType.ReadOnly<CleanseWardState>(), ComponentType.ReadOnly<Health>(), ComponentType.ReadOnly<LocalTransform>() };
@@ -294,13 +296,7 @@ namespace TheWaningBorder.Rendering
             if (em.HasComponent<CleanseWardState>(e)) kind = Kind.Cleansing;
             else if (em.HasComponent<HealingWardTag>(e)) kind = Kind.Healing;
             else if (em.HasComponent<SectWard>(e))
-                switch ((SectWardKind)em.GetComponentData<SectWard>(e).Kind)
-                {
-                    case SectWardKind.Lookout: kind = Kind.Lookout; break;
-                    case SectWardKind.Bounty: kind = Kind.Bounty; break;
-                    case SectWardKind.Repair: kind = Kind.Repair; break;
-                    default: kind = Kind.Healing; break;
-                }
+                kind = (Kind)(em.GetComponentData<SectWard>(e).Kind + 1);               // SectWardKind, after the Cleansing Ward
             else return false;
             w = new Ward { Entity = e, Kind = kind, Stands = true };
             Measure(em, w);
@@ -322,7 +318,7 @@ namespace TheWaningBorder.Rendering
                 return;
             }
             var card = AbilityCatalog.Get(SectWards.CardName(
-                w.Kind == Kind.Healing ? SectWardKind.Healing : w.Kind == Kind.Lookout ? SectWardKind.Lookout : w.Kind == Kind.Bounty ? SectWardKind.Bounty : SectWardKind.Repair));
+                (SectWardKind)((int)w.Kind - 1)));
             w.Radius = card != null ? card.Radius : 0f;
         }
 
@@ -409,7 +405,7 @@ namespace TheWaningBorder.Rendering
             w.There = Mathf.MoveTowards(w.There, 1f, Time.deltaTime / Mathf.Max(0.01f, cfg.fadeSeconds));
             Wave(w, now, gathers, cfg);
             if (w.PulsedAt == now && !w.Great && w.GrownAt <= Never) Listen(w);         // the raising sounds have the first pulse in them
-            if (w.PaidAt == now) GameSounds.PlayAt(Sfx.WardPaid, w.Foot, seen: true);
+            if (w.PaidAt == now) GameSounds.PlayAt(w.Kind == Kind.Grudge ? Sfx.WardAnswers : Sfx.WardPaid, w.Foot, seen: true);
             return true;
         }
 

@@ -37,6 +37,20 @@ public struct BurningBlood : IComponentData
     public float Left;
 }
 
+// ── wards ─────────────────────────────────────────────────────────────
+
+/// <summary>A War Drum beats close to this unit: it attacks faster. Its own clock
+/// and not SectHaste's, so that a drum never makes a Blood Rain last longer.</summary>
+public struct DrumBeat : IComponentData, IEnableableComponent
+{
+    public float Multiplier;
+    public float TimeRemaining;
+}
+
+/// <summary>What took this unit's last health was no blow and no shot, but a
+/// power, a fire or a ward: no enemy unit answers for it (Grudge Ward).</summary>
+public struct SlainByNoHand : IComponentData, IEnableableComponent { }
+
 // ── powers ────────────────────────────────────────────────────────────
 
 /// <summary>Bloodfury on a giant: it fights without burning Glow.</summary>

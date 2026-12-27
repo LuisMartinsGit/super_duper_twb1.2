@@ -114,6 +114,16 @@ namespace TheWaningBorder.Work
                     continue;
                 }
 
+                // An enemy's Rust Ward stands by it (Sects.md § 6).
+                if (TheWaningBorder.Sects.FeraldisWards.RepairBarred(em, site))
+                {
+                    TransientState.Clear<RepairOrder>(em, worker);
+                    if (em.HasComponent<FactionTag>(worker)
+                        && em.GetComponentData<FactionTag>(worker).Value == GameSettings.LocalPlayerFaction)
+                        SimSignals.Notify(TheWaningBorder.Core.Localization.Loc.T("An enemy Rust Ward keeps this building from being repaired - destroy the ward first"));
+                    continue;
+                }
+
                 var hp = em.GetComponentData<Health>(site);
                 if (hp.Value >= hp.Max)
                 {
