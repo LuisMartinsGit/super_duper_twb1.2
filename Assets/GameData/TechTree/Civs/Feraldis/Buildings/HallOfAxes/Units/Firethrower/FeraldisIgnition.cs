@@ -56,18 +56,22 @@ namespace TheWaningBorder.Combat
                 < TheWaningBorder.Core.Config.FeraldisConstants.IgnitionBloodThreshold)
                 return false;
 
-            // The blood is SPENT — it becomes fire, not a lasting stain.
+            // The blood is SPENT — it becomes fire, not a lasting stain. A giant
+            // whose owner has an Ash Pyre still drinks it out of the flames.
+            float soaked = BloodMap.SampleWorld(at.x, at.z);
             BloodMap.Drain(at.x, at.z, spec.Radius);
 
             // Pitch Pots (Hall of Axes): the fire burns longer and wider.
             float pitch = attributed ? TheWaningBorder.Feraldis.FeraldisCombat.BurnMult(source) : 1f;
             var fire = ecb.CreateEntity();
-            ecb.AddComponent(fire, new BurningGround
+            var burning = new BurningGround
             {
                 DPS = spec.DamagePerSecond,
                 TimeRemaining = spec.Duration * pitch,
                 Radius = spec.Radius * pitch,
-            });
+            };
+            ecb.AddComponent(fire, attributed ? TheWaningBorder.Sects.FeraldisSects.Feed(source, burning) : burning);
+            ecb.AddComponent(fire, new BurningBlood { Left = soaked });
             ecb.AddComponent(fire, LocalTransform.FromPositionRotationScale(
                 at, quaternion.identity, 1f));
             if (attributed)

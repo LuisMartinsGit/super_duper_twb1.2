@@ -134,6 +134,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fa11d15e0001b10041e5000000000202, type: 2}
   - {fileID: 11400000, guid: f22560c0d005402199f3e3cacbff4ceb, type: 2}
   - {fileID: 11400000, guid: 1694cf3a3bf28c7dd47b9c7cb0e5478a, type: 2}
+  - {fileID: 11400000, guid: 2197a2862c87fdd19bd03e9ab75a11bb, type: 2}
+  - {fileID: 11400000, guid: b1ba9b4e8ae195b5b53bbf596544f335, type: 2}
+  - {fileID: 11400000, guid: edef36e9cff7727c72aa4365d7d932f4, type: 2}
   technologies:
   - {fileID: 11400000, guid: 48e0821406a559d1a176e186c35cda8e, type: 2}
   - {fileID: 11400000, guid: 0bb52ba9fa225d42811fe603de96afee, type: 2}
@@ -300,6 +303,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 91af066799f6105de4af1b52d78c6179, type: 2}
   - {fileID: 11400000, guid: e03fd849a854e5bb4135baee54682791, type: 2}
   - {fileID: 11400000, guid: e8a4e7326e554b909d3d3fab0ce65bd4, type: 2}
+  - {fileID: 11400000, guid: 37cd8754735b2e60ade20715a003777d, type: 2}
+  - {fileID: 11400000, guid: 9cbdf73b5e2356fa88be472ac2b24b3a, type: 2}
+  - {fileID: 11400000, guid: 23f55d248ac5dcf183ca1d4bf7a07d1f, type: 2}
   buildingLevels:
   - {fileID: 11400000, guid: 42affab44ff08aa95182bde194c6fd73, type: 2}
   - {fileID: 11400000, guid: 33d56a15a8cbd5b75b608d1856e5755c, type: 2}

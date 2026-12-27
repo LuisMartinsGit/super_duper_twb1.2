@@ -1,8 +1,5 @@
-// Sect of War's building. A stockade of training posts and armourers' racks.
-//
-// Structure comes from SectBuilding — every sect building is the same shape
-// (capped at 5, trains its sect's unit, sells its sect's research) and differs
-// only in stats, tag and mesh. See docs/Design/Sects.md section 1.
+// The Sect of War's building (docs/Design/Sects.md § 6). What it does while it
+// stands, cheaper rituals and revivals, is in FeraldisSects.cs.
 
 using Unity.Entities;
 using Unity.Mathematics;
@@ -19,12 +16,6 @@ namespace TheWaningBorder.Entities
         public const string BuildingId = "Sect_MusterYard";
 
 
-        /// <summary>
-        /// A working yard, not a fortress: middling HP, good sightlines over
-        /// the muster ground. Its real output is the per-battalion upgrade
-        /// discount, which is faction-wide and does not stack
-        /// (MusterYardDiscount).
-        /// </summary>
         public static Entity Create(EntityManager em, float3 position, Faction faction)
             => SectBuilding.Create<MusterYardTag>(em, BuildingId, PresentationID, position, faction);
 

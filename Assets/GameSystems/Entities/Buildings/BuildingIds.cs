@@ -36,6 +36,9 @@ namespace TheWaningBorder.Entities
             if (em.HasComponent<MendingHallTag>(entity)) return "Sect_MendingHall";
             if (em.HasComponent<StoneholdTag>(entity)) return "Sect_Stonehold";
             if (em.HasComponent<MusterYardTag>(entity)) return "Sect_MusterYard";
+            if (em.HasComponent<AshPyreTag>(entity)) return "Sect_AshPyre";
+            if (em.HasComponent<RuinworksTag>(entity)) return "Sect_Ruinworks";
+            if (em.HasComponent<ChainAltarTag>(entity)) return "Sect_ChainAltar";
             if (em.HasComponent<TreasuryTag>(entity)) return "Sect_Treasury";
             // Runai culture buildings
             if (em.HasComponent<ThessarasCrossingTag>(entity)) return TheWaningBorder.Entities.ThessarasCrossing.BuildingId;

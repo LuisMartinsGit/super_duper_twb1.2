@@ -10,8 +10,8 @@
 // them greppable when the design doc moves.
 //
 // Shipped so far: the four Alanthor researches (Cartography, Healing Ward,
-// Deep Foundations, Charter of Works — Sects.md §4, 2026-10-15) and War's.
-// The remaining seven land with their clusters' passes.
+// Deep Foundations, Charter of Works — Sects.md §4, 2026-10-15) and the four
+// Feraldis ones (§ 6). The Runai cluster's land with its pass.
 //
 // IMPORTANT: before this file existed the four Alanthor techs parsed, appeared
 // on their sect buildings and charged full price for NOTHING - they had no
@@ -29,7 +29,11 @@ namespace TheWaningBorder.Economy
         public const string CharterOfWorks   = "CharterOfWorks";   // Prosperity
         public const string EndlessMuster    = "EndlessMuster";    // War
 
-        private static bool Has(Faction faction, string techId)
+        public const string Everburning      = "Everburning";      // Ash     (FeraldisSects.Feed)
+        public const string Debris           = "Debris";           // Ruin    (FeraldisSects.NoteDeath)
+        public const string BloodDebt        = "BloodDebt";        // Wrath   (FeraldisSects.NoteDeath)
+
+        internal static bool Has(Faction faction, string techId)
         {
             var research = FactionResearchState.Instance;
             return research != null && research.HasResearched(faction, techId);

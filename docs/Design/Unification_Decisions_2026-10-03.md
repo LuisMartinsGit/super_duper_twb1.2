@@ -9,6 +9,18 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+142. **The four Feraldis sects are the Burning Hours (2026-12-27, developer: "Ok to all").** War, Ash,
+     Ruin and Wrath get Alanthor's frame: one building a player whose standing effect **is** the
+     passive, one research, one unit, one ward, one hero. The old passives (Forged in Battle, Pyre's
+     Promise, Profane Hands, Spite of the Forsaken) and the small stat bonuses beside them are gone.
+     **Muster Yard:** fewer lives for rituals and revivals, in place of the cheaper upgrades. **Ash
+     Pyre:** fire hurts its owner's units less, their giants drink burning blood, and enemies lose
+     health in its heat. **Ruinworks:** more damage to buildings. **Chain Altar:** its owner's dead make
+     the living hit harder. New research **Everburning**, **Debris**, **Blood Debt**. Settled with it: a
+     building taken by Seizure stays once the ground is yours; Blood Debt shares out the dead unit's
+     health and pays no resources; the Slaves The Last Levy arms die at its end. Blood Rain now leaves
+     blood that giants can drink; until now it left only a mark that nothing drank from. The buildings,
+     research and units are built; powers, wards and heroes follow. See [Sects.md](Sects.md) § 6.
 141. **Alanthor's Veilstone Mines do not level (2026-12-27, developer).** Asked whether they
      should, as decision 48 (b) says: no. The game never allowed it, so nothing changes in play;
      the rule now says what the game does. Alanthor get more veilstone from more outcrops and from

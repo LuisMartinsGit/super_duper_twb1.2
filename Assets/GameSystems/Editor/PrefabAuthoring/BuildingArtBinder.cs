@@ -55,7 +55,8 @@ namespace TheWaningBorder.EditorTools
         static readonly Regex BaseName = new Regex(@"^(\w+)_Age_0$");
         static readonly Dictionary<string, int> SectPids = new Dictionary<string, int> {
             { "Sect_Reliquary", 561 }, { "Sect_MendingHall", 562 }, { "Sect_Stonehold", 563 },
-            { "Sect_Treasury", 564 }, { "Sect_MusterYard", 565 } };
+            { "Sect_Treasury", 564 }, { "Sect_MusterYard", 565 },
+            { "Sect_AshPyre", 567 }, { "Sect_Ruinworks", 568 }, { "Sect_ChainAltar", 569 } };
         static readonly string[] KeepPrefab = { };   // the Hut exception was lifted 2026-10-27: Hut_Age_0.fbx is Synty-built
 
         static StringBuilder _log;

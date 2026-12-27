@@ -11,6 +11,16 @@ build always name the same number.
 
 ## [Unreleased]
 
+### Feraldis sects: the Burning Hours
+- **War, Ash, Ruin and Wrath each have a building of their own.** Build one of each once you have adopted the sect. What it does lasts as long as it stands.
+- **The Muster Yard** makes rituals and revivals cost a fifth fewer lives.
+- **The Ash Pyre** halves what fire does to your units, lets your great units drink burning blood, and burns enemies who come close.
+- **The Ruinworks** gives your units 20% more damage to buildings.
+- **The Chain Altar** makes your army stronger for each of your units an enemy kills, up to 12%, until 20 seconds pass without a death.
+- **Three new researches:** Everburning (longer, hotter fires), Debris (enemy buildings burst when they fall to you) and Blood Debt (your dead mend your wounded).
+- **The four sect units are new in what they do, and cost supplies, iron and veilstone.** Warbreakers hit harder in company, Ashblades set their victims alight, Nullblades ignore a building's armour, and Chaincasters root an enemy and hurt the ones beside it.
+- **Blood Rain leaves blood your great units can drink.**
+
 ### Feraldis buildings
 - **Dark stone and rusted metal.** The Fortress at all three levels and the Halls of Blood, Arrows, Wheels and Stones have black stone below and rusted iron girders and riveted plates above, with no timber left.
 - **The Hut, Labor Camp and Mine are new,** three levels each. The camp and the mine stand round their resource, which stays in sight.

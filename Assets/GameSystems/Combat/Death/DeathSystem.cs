@@ -249,6 +249,9 @@ namespace TheWaningBorder.Combat
                     if (isBuilding && !state.EntityManager.HasComponent<UnderConstruction>(dead))
                         TheWaningBorder.Entities.KeystoneRubbles.Spawn(state.EntityManager, ecb, dead);
 
+                    // The Chain Altar's anger, Blood Debt and Debris (Sects.md § 6).
+                    TheWaningBorder.Sects.FeraldisSects.NoteDeath(state.EntityManager, dead, isBuilding);
+
                     if (!isBuilding)
                     {
                         TransientState.Set(ecb, dead, new DeathAnimationState { Timer = DeathAnimationDuration });

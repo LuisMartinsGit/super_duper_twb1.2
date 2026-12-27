@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Sect_Chaincaster
   displayName: Chaincaster
   unitClass: magic
-  description: "Wrath sect caster. Chain Bind: roots an enemy in place for 3s."
+  description: "Wrath sect caster. Roots an enemy for 3 seconds now and then, and 30% of its damage passes to the two enemies nearest its target."
   hp: 295
   speed: 5
   trainingTime: 21
@@ -36,11 +36,11 @@ MonoBehaviour:
   trajectory: 
   projectileSpeed: 0
   cost:
-    Supplies: 0
-    Iron: 22
-    Veilstone: 95
+    Supplies: 60
+    Iron: 35
+    Veilstone: 80
   populationCost: 1
-  minBuildingLevel: 1
+  minBuildingLevel: 0
   buildSpeed: 0
   gatheringSpeed: 0
   healsPerSecond: 0

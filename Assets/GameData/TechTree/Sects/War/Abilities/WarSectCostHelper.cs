@@ -29,44 +29,8 @@ namespace TheWaningBorder.Economy
         public static float CostMultiplierFor(byte level) => 0.90f;
 
         /// <summary>
-        /// Military training-time multiplier - a flat -20% (train 20% faster)
-        /// at every level. Read by TrainingSystem when computing the per-unit
-        /// train cooldown.
-        /// </summary>
-        public static float TrainTimeMultiplierFor(byte level) => 0.80f;
-
-        /// <summary>
-        /// Returns the cost the faction should be charged for training
-        /// <paramref name="unitId"/>. Applies War's military discount if the
-        /// faction has War adopted AND the unit is a military class.
-        /// Non-military units (workers / scouts / support) pay the base cost.
-        /// </summary>
-        public static Cost MilitaryDiscount(EntityManager em, Faction faction, string unitId, in Cost baseCost)
-        {
-            if (!IsMilitaryUnit(unitId)) return baseCost;
-            byte level = SectQuery.LevelOf(em, faction, SectConfig.War, SectLeverKind.Passive);
-            if (level == 0) return baseCost;
-            return Scale(baseCost, CostMultiplierFor(level));
-        }
-
-        /// <summary>
-        /// True if a unit id is a military class (melee / ranged / siege).
-        /// Sect units are special — see SectUniqueUnitTag check at runtime.
-        /// </summary>
-        public static bool IsMilitaryUnit(string unitId)
-        {
-            if (string.IsNullOrEmpty(unitId)) return false;
-            var cls = TheWaningBorder.Entities.UnitFactory.GetUnitClass(unitId);
-            return cls == UnitClass.Melee
-                || cls == UnitClass.Ranged
-                || cls == UnitClass.Siege;
-        }
-
-        /// <summary>
         /// Call to Arms' training-cost multiplier for one building - 1 when the
-        /// building carries no boon. Separate from the War PASSIVE discount
-        /// above: the passive is faction-wide and permanent, this is a timed
-        /// area effect, and the two multiply.
+        /// building carries no boon.
         /// </summary>
         public static float TrainingBoonCostMultiplier(EntityManager em, Entity building)
         {

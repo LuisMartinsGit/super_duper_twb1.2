@@ -94,9 +94,10 @@ namespace TheWaningBorder.Feraldis
                && em.GetComponentData<Health>(s.Unit).Value > 0;
 
         /// <summary>Lives this building's unit costs now: the full number to draw
-        /// it, reviveShare of it to bring it back.</summary>
-        public static int Needed(RitualDef d, in RitualHall s)
-            => s.Fallen == 0 ? d.slaves : math.max(1, (int)math.ceil(d.slaves * Cfg.reviveShare));
+        /// it, reviveShare of it to bring it back, fewer of both with a Muster Yard.</summary>
+        public static int Needed(EntityManager em, Entity building, RitualDef d, in RitualHall s)
+            => TheWaningBorder.Sects.FeraldisSects.Lives(em, Owner(em, building),
+                s.Fallen == 0 ? d.slaves : math.max(1, (int)math.ceil(d.slaves * Cfg.reviveShare)));
 
         /// <summary>Slaves and Thralls may be sacrificed.</summary>
         public static bool CanBeOffered(EntityManager em, Entity e)
@@ -280,7 +281,7 @@ namespace TheWaningBorder.Feraldis
             {
                 var d = DefOf(em, building);
                 var s = em.GetComponentData<RitualHall>(building);
-                if (++s.Given >= Needed(d, s)) { s.Stage = RitualStage.Ritual; s.Left = d.seconds; }
+                if (++s.Given >= Needed(em, building, d, s)) { s.Stage = RitualStage.Ritual; s.Left = d.seconds; }
                 em.SetComponentData(building, s);
             }
             BloodMap.AddBlood(em.GetComponentData<LocalTransform>(slave).Position, Cfg.sacrificeBlood);

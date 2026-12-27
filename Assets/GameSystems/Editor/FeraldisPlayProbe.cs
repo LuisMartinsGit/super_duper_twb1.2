@@ -272,6 +272,8 @@ namespace TheWaningBorder.EditorTools
                         .OrderBy(x => math.distance(Pos(em, x), c))
                         .Select(x => $"{math.distance(Pos(em, x), c):0} m {VeilstoneNodeStateSystem.KindOf(em, x)}"));
                 }
+                case "adopt": return SectAdoption.ApplyAdoption(em, Me, a[1]).ToString();
+                case "sects": return FeraldisSectsCheck.Run(em, a[1], Me);
                 case "state": return State(em);
             }
             return "unknown order";
@@ -411,10 +413,10 @@ namespace TheWaningBorder.EditorTools
 
         static string Id(EntityManager em, Entity b)
             => em.HasComponent<BloodPoolTag>(b) ? "Feraldis_BloodPool" : em.HasComponent<VeilstoneMineTag>(b) ? "VeilstoneMine"
-             : em.HasComponent<FiendstoneKeepTag>(b) ? "FiendstoneKeep" : em.HasComponent<TempleTag>(b) ? "TempleOfRidan" : em.HasComponent<MusterYardTag>(b) ? "Sect_MusterYard"
+             : em.HasComponent<FiendstoneKeepTag>(b) ? "FiendstoneKeep" : em.HasComponent<TempleTag>(b) ? "TempleOfRidan" : (BuildingIds.Of(b, em) ?? "").StartsWith("Sect_") ? BuildingIds.Of(b, em)
              : UpgradeBuildingCommandHelper.ResolveBuildingId(em, b);
 
-        static Entity[] All(EntityManager em, params System.Type[] t)
+        internal static Entity[] All(EntityManager em, params System.Type[] t)
         {
             using var q = em.CreateEntityQuery(t.Select(x => ComponentType.ReadOnly(x)).ToArray());
             using var a = q.ToEntityArray(Allocator.Temp);

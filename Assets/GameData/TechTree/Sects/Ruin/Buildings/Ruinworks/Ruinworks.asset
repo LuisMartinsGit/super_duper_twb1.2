@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b98b52f4032a91549814ef127e8e0bff, type: 3}
+  m_Name: Ruinworks
+  m_EditorClassIdentifier: 
+  id: Sect_Ruinworks
+  displayName: Ruinworks
+  role: Ruin sect building; trains the Nullblade
+  description: While it stands, your units do 20% more damage to buildings. Walls
+    still fall only to siege. Trains the Nullblade and researches Debris.
+  hp: 2200
+  armorType: structure_human
+  defense:
+    melee: 0
+    ranged: 50
+    siege: 0
+    magic: 0
+  radius: 1.6
+  lineOfSight: 14
+  footprintCells: {x: 4, y: 4}
+  buildTime: 30
+  populationProvided: 0
+  suppliesPerTick: 0
+  suppliesInterval: 0
+  slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
+  maxPerFaction: 1
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
+  minWallLevel: 0
+  garrisonSlots: 0
+  garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
+  maxIron: 0
+  maxVeilstone: 0
+  segmentHp: 0
+  segmentLineOfSight: 0
+  trains:
+  - Sect_Nullblade
+  research:
+  - Debris
+  minEra: 1
+  cost:
+    Supplies: 280
+    Iron: 160
+    Veilstone: 0
+  tags:
+  - Building
+  attack:
+    enabled: 0
+    damage: 0
+    damageType: ranged
+    range: 0
+    cooldown: 1.5
+    maxTargets: 1
+    siegeShotDamage: 0
+  firePoints: []
+  levels: []
+  unitUpgrades: []
+  prefab: {fileID: 91225935143273497, guid: c15c6de0680cb6743882b9e49a4b4467, type: 3}
+  culturePrefabs: []
+  presentationId: 568
+  prefabPath: 
+  canUpgradeTo: []

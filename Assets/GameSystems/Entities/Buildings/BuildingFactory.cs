@@ -157,6 +157,9 @@ namespace TheWaningBorder.Entities
                 ["Sect_Stonehold"]          = new BuildingRecipe(Stonehold.Create, Stonehold.Create, Stonehold.PresentationID),
                 ["Sect_Treasury"]          = new BuildingRecipe(Treasury.Create, Treasury.Create, Treasury.PresentationID),
                 ["Sect_MusterYard"]         = new BuildingRecipe(MusterYard.Create, MusterYard.Create, MusterYard.PresentationID),
+                ["Sect_AshPyre"]         = new BuildingRecipe(AshPyre.Create, AshPyre.Create, AshPyre.PresentationID),
+                ["Sect_Ruinworks"]         = new BuildingRecipe(Ruinworks.Create, Ruinworks.Create, Ruinworks.PresentationID),
+                ["Sect_ChainAltar"]         = new BuildingRecipe(ChainAltar.Create, ChainAltar.Create, ChainAltar.PresentationID),
 
                 // Raise Anew (Sect of Renewal active power) — three PERMANENT
                 // conjured fortifications, one per power level. Not placeable
@@ -430,6 +433,10 @@ namespace TheWaningBorder.Entities
                 case "Sect_MendingHall": built = GetFactionBuildingCount<MendingHallTag>(em, faction); break;
                 case "Sect_Stonehold": built = GetFactionBuildingCount<StoneholdTag>(em, faction); break;
                 case "Sect_Treasury": built = GetFactionBuildingCount<TreasuryTag>(em, faction); break;
+                case "Sect_MusterYard": built = GetFactionBuildingCount<MusterYardTag>(em, faction); break;
+                case "Sect_AshPyre": built = GetFactionBuildingCount<AshPyreTag>(em, faction); break;
+                case "Sect_Ruinworks": built = GetFactionBuildingCount<RuinworksTag>(em, faction); break;
+                case "Sect_ChainAltar": built = GetFactionBuildingCount<ChainAltarTag>(em, faction); break;
                 // Six Farms and one Market a player (decision 55).
                 case Farm.BuildingId: built = GetFactionBuildingCount<FarmTag>(em, faction); break;
                 case Market.BuildingId: built = GetFactionBuildingCount<MarketTag>(em, faction); break;

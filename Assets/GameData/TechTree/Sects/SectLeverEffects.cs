@@ -319,17 +319,13 @@ namespace TheWaningBorder.Economy
             // Class indices match the UnitClass enum (Melee 0..Scout 7).
             switch (sectId)
             {
-                // The Alanthor sects (2026-10-15 redesign, Sects.md §4) have no
+                // The Alanthor and Feraldis sects (Sects.md §4, § 6) have no
                 // blanket stat bump: their effects are the sect building's
                 // standing effect, the unit, the hero and the powers.
                 case SectConfig.Silence:     return new SectUnitLeverSpec { AppliesToClass = 1,  DamageMultiplier = 1.06f }; // ranged
                 case SectConfig.Justice:     return new SectUnitLeverSpec { AppliesToClass = -1, DamageMultiplier = 1.04f };
                 case SectConfig.Veneration:  return new SectUnitLeverSpec { AppliesToClass = 0,  DamageMultiplier = 1.05f };
                 case SectConfig.Witness:     return new SectUnitLeverSpec { AppliesToClass = 7,  HpMultiplier = 1.10f }; // scouts
-                case SectConfig.War:         return new SectUnitLeverSpec { AppliesToClass = 0,  DamageMultiplier = 1.06f, ArmorBonus = 1 };
-                case SectConfig.Ash:         return new SectUnitLeverSpec { AppliesToClass = -1, DamageMultiplier = 1.04f };
-                case SectConfig.Ruin:        return new SectUnitLeverSpec { AppliesToClass = 2,  DamageMultiplier = 1.10f }; // siege
-                case SectConfig.Wrath:       return new SectUnitLeverSpec { AppliesToClass = -1, DamageMultiplier = 1.05f };
                 default: return default;
             }
         }

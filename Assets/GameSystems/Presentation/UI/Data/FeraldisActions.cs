@@ -152,7 +152,7 @@ namespace TheWaningBorder.UI.Data
             string name = Loc.T(unit.name);
             var list = new List<ActionButton>();
             bool fallen = s.Fallen != 0;
-            int need = Rituals.Needed(d, s);
+            int need = Rituals.Needed(em, e, d, s);
 
             if (s.Stage != RitualStage.Idle)
                 list.Add(new ActionButton
@@ -189,10 +189,10 @@ namespace TheWaningBorder.UI.Data
                 {
                     Id = DrawId, Cost = cost,
                     Label = stands ? string.Format(Loc.T("{0} stands"), name)
-                        : string.Format(Loc.T("Draw {0}"), name) + "\n" + string.Format(Loc.T("Blood {0}"), d.slaves),
+                        : string.Format(Loc.T("Draw {0}"), name) + "\n" + string.Format(Loc.T("Blood {0}"), need),
                     Tooltip = name + "\n" + Loc.T(unit.description) + "\n"
                         + string.Format(Loc.T("Costs its price and {0} blood, then {1:0} seconds of ritual. Your Blood Pools hold {2}; what is missing is taken as the pools fill, or from slaves and Thralls sent here. One for each building; if the building falls, it falls too."),
-                            d.slaves, d.seconds, Rituals.BloodHeld(em, me))
+                            need, d.seconds, Rituals.BloodHeld(em, me))
                         + "\n" + string.Format(Loc.T("It takes {0} population, and keeps it while it lies dead."), pop)
                         + (stands ? "\n" + Loc.T("Its great unit still stands") : !room ? "\n" + Loc.T("Not enough room in the population for its great unit") : ""),
                     Enabled = !stands && room, CanAfford = FactionEconomy.CanAfford(em, me, cost),

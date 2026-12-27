@@ -72,14 +72,6 @@ namespace TheWaningBorder.Core.Localization
                 "Fervor — as mortes às mãos das tuas unidades concedem um bónus acumulável de dano e cadência de ataque.";
             t["All-Seeing — your Scout units gain extended vision."] =
                 "Omnividente — as tuas unidades Batedoras ganham visão alargada.";
-            t["Forged in Battle — your military units cost less and train faster."] =
-                "Forjados em Batalha — as tuas unidades militares custam menos e treinam mais depressa.";
-            t["Pyre's Promise — your units leave a burning patch on death."] =
-                "Promessa da Pira — as tuas unidades deixam uma mancha em chamas ao morrer.";
-            t["Profane Hands — your units deal bonus damage vs buildings and refund cost when one falls to them."] =
-                "Mãos Profanas — as tuas unidades causam dano adicional a edifícios e devolvem o custo quando um cai perante elas.";
-            t["Spite of the Forsaken — your wounded units deal more damage the lower their HP."] =
-                "Despeito dos Abandonados — as tuas unidades feridas causam mais dano quanto mais baixo estiver o seu HP.";
 
             // ── Legacy tier-1 active templates (SectInfo) ──────────────────
             t["Recall the Codex — enemy attack & ability cooldowns in a {0}m circle stop recovering for {1}s (Lv III also inflates their current cooldowns +50%)."] =
@@ -333,12 +325,6 @@ namespace TheWaningBorder.Core.Localization
                 "Salão do Coro — um salão ressonante. As unidades aliadas que o atravessam ganham um breve bónus de Fervor. Limite 5.";
             t["Glass Spire — a thin mirrored tower that sees further than any other building. Cannot be built inside another Spire's sight. Limit 5."] =
                 "Pináculo de Vidro — uma torre espelhada e esguia que vê mais longe do que qualquer outro edifício. Não pode ser construído no campo de visão de outro Pináculo. Limite 5.";
-            t["Ash Pyre — a permanently burning pyre. Enemies adjacent to it take burn damage. Limit 5."] =
-                "Pira de Cinza — uma pira que arde para sempre. Os inimigos adjacentes sofrem dano de queimadura. Limite 5.";
-            t["Ruinworks — a scaffold of breaking-tools. Siege units built while it stands deal extra damage to structures. Limit 5."] =
-                "Oficina da Ruína — um andaime de ferramentas de demolição. As unidades de cerco construídas enquanto está de pé causam dano extra a estruturas. Limite 5.";
-            t["Chain Altar — an altar strung with iron links. Enemies killed near it feed a faction-wide damage stack that decays. Limit 5."] =
-                "Altar das Correntes — um altar enfeitado com elos de ferro. Os inimigos mortos perto dele alimentam um acumulado de dano de toda a fação que se desvanece. Limite 5.";
 
             // Stat fragments the Unit-lever description composes.
             t["+{0}% damage"]  = "+{0}% de dano";

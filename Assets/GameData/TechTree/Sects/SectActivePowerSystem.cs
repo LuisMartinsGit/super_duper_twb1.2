@@ -917,12 +917,12 @@ namespace TheWaningBorder.Sects
         {
             var pyre = em.CreateEntity(
                 typeof(BurningGround), typeof(LocalTransform), typeof(FactionTag));
-            em.SetComponentData(pyre, new BurningGround
+            em.SetComponentData(pyre, FeraldisSects.Feed(faction, new BurningGround
             {
                 DPS = dps,
                 TimeRemaining = duration,
                 Radius = radius,
-            });
+            }));
             em.SetComponentData(pyre, LocalTransform.FromPositionRotationScale(
                 center, quaternion.identity, 1f));
             em.SetComponentData(pyre, new FactionTag { Value = faction });

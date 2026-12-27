@@ -54,14 +54,13 @@ namespace TheWaningBorder.Core.Commands.Types
                     {
                         string unitId = item.Id.ToString();
                         // The EXACT formula TrainCommandDirect charged: base
-                        // catalog cost through War's military discount, then
+                        // catalog cost, then
                         // the Call to Arms multiplier as RECORDED at queue
                         // time — not as it stands now. The boon is a 15-30 s
                         // window, so recomputing it here would refund full
                         // price for a half-price unit the moment the window
                         // lapsed: a resource printer, one cancel at a time.
-                        var cost = WarSectCostHelper.MilitaryDiscount(
-                            em, faction, unitId, TheWaningBorder.Data.UnitCosts.Get(unitId));
+                        var cost = TheWaningBorder.Data.UnitCosts.Get(unitId);
                         cost = WarSectCostHelper.ApplyPaidMultiplier(cost, item.PaidCostMultiplier);
                         if (!cost.IsZero) FactionEconomy.Add(em, faction, cost);
                         // A sect hero's first recruit also took its RP

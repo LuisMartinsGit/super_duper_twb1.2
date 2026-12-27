@@ -60,10 +60,10 @@ namespace TheWaningBorder.Economy
             SectConfig.Justice     => "Marked for Sentence — any unit that kills one of yours takes bonus damage from your army.",
             SectConfig.Veneration  => "Fervor — your unit kills grant a stacking damage and attack-rate buff.",
             SectConfig.Witness     => "All-Seeing — your Scout units gain extended vision.",
-            SectConfig.War         => "Forged in Battle — your military units cost 10% less and train 20% faster.",
-            SectConfig.Ash         => "Pyre's Promise — your units leave a burning patch on death.",
-            SectConfig.Ruin        => "Profane Hands — your units deal bonus damage vs buildings and refund cost when one falls to them.",
-            SectConfig.Wrath       => "Spite of the Forsaken — your wounded units deal more damage the lower their HP.",
+            SectConfig.War         => "While a Muster Yard stands, rituals and revivals cost a fifth fewer lives.",
+            SectConfig.Ash         => "While an Ash Pyre stands, fire does half damage to your units and your great units drink burning blood.",
+            SectConfig.Ruin        => "While a Ruinworks stands, your units do 20% more damage to buildings.",
+            SectConfig.Wrath       => "While a Chain Altar stands, each of your units an enemy kills raises your army's damage by 1%, up to 12%.",
             _                      => "—",
         });
 
@@ -271,10 +271,13 @@ namespace TheWaningBorder.Economy
                            "player. Trains the Bounty Hunter, recruits the Guildmaster, researches " +
                            "Charter of Works.");
                 case SectConfig.War:
-                    return Loc.T("Muster Yard — a stockade of training posts and armourers' " +
-                           "racks. While it stands your equipment upgrades cost 50% less. " +
-                           "One per player. " +
-                           "Trains the Warbreaker, researches Endless Muster.");
+                    return Loc.T("Muster Yard — an arena of dark stone and chains. While it stands, rituals and revivals cost a fifth fewer lives. One per player. Trains the Warbreaker, researches Endless Muster.");
+                case SectConfig.Ash:
+                    return Loc.T("Ash Pyre — a pyre that never goes out. While it stands, fire does half damage to your units and your great units drink burning blood as if it did not burn. Enemies close to it burn in its heat. One per player. Trains the Ashblade, researches Everburning.");
+                case SectConfig.Ruin:
+                    return Loc.T("Ruinworks — a broken arch and the tools that broke it. While it stands, your units do 20% more damage to buildings; walls still fall only to siege. One per player. Trains the Nullblade, researches Debris.");
+                case SectConfig.Wrath:
+                    return Loc.T("Chain Altar — an altar hung with chains. While it stands, each of your units an enemy kills raises your army's damage by 1%, up to 12%; all of it is lost 20 seconds after the last death. One per player. Trains the Chaincaster, researches Blood Debt.");
             }
 
             // There is no chapel aura (docs/Design/Sects.md section 1), so a
@@ -294,15 +297,6 @@ namespace TheWaningBorder.Economy
                 case SectConfig.Witness:
                     return Loc.T("Glass Spire — a thin mirrored tower that sees further than any " +
                            "other building. Cannot be built inside another Spire's sight. Limit 5.");
-                case SectConfig.Ash:
-                    return Loc.T("Ash Pyre — a permanently burning pyre. Enemies adjacent to it " +
-                           "take burn damage. Limit 5.");
-                case SectConfig.Ruin:
-                    return Loc.T("Ruinworks — a scaffold of breaking-tools. Siege units built " +
-                           "while it stands deal extra damage to structures. Limit 5.");
-                case SectConfig.Wrath:
-                    return Loc.T("Chain Altar — an altar strung with iron links. Enemies killed " +
-                           "near it feed a faction-wide damage stack that decays. Limit 5.");
                 default:
                     return "—";
             }
@@ -376,6 +370,10 @@ namespace TheWaningBorder.Economy
             SectConfig.Renewal    => Loc.T("Scar Guard — heavy melee shock. Borrowed Breath: more damage the lower its HP. Weak to ranged focus fire."),
             SectConfig.Fortitude  => Loc.T("Sallyguard — halberdier. Stored Strike: charges out of combat; the first blow after deals double. Weak to archers."),
             SectConfig.Prosperity => Loc.T("Bounty Hunter — fast melee. Every 30 seconds it casts Bounty on one nearby enemy unit weaker than itself: the target takes 60% of its health, and if it dies within 10s you are paid half its cost. Weak to heavy infantry."),
+            SectConfig.War        => Loc.T("Warbreaker — heavy infantry. Does 4% more damage for each ally close to it, up to 20%. Weak when it is alone."),
+            SectConfig.Ash        => Loc.T("Ashblade — fast swordsman. Whoever it strikes burns for 3 damage a second over 4 seconds. Weak to heavy infantry."),
+            SectConfig.Ruin       => Loc.T("Nullblade — takes buildings apart: their armour does not stop it and it does 15 more damage to them. Weak against an army."),
+            SectConfig.Wrath      => Loc.T("Chaincaster — roots an enemy for 3 seconds, never a hero or a great unit; 30% of its damage passes to the two enemies nearest its target. Weak to fast melee."),
             _ => null,
         };
 
@@ -407,6 +405,10 @@ namespace TheWaningBorder.Economy
             SectConfig.Renewal    => null,
             SectConfig.Fortitude  => Loc.T("Deep Foundations — walls, gates, towers and the Stonehold cost 20% less and build 30% faster."),
             SectConfig.Prosperity => Loc.T("Charter of Works — Gatherer's Huts, Mines and Veilstone Mines cost 20% less to build and to level up."),
+            SectConfig.War        => Loc.T("Endless Muster — each hall trains the first two Thralls in its queue at once."),
+            SectConfig.Ash        => Loc.T("Everburning — your fires burn 50% longer and hurt 25% more, your own units included."),
+            SectConfig.Ruin       => Loc.T("Debris — an enemy building that falls to you bursts: 60 damage to enemy units close to it and 15% of its full health to the enemy buildings beside it."),
+            SectConfig.Wrath      => Loc.T("Blood Debt — when an enemy kills one of your units, its full health is shared out among your wounded near it."),
             _ => null,
         };
 

@@ -104,18 +104,24 @@ namespace TheWaningBorder.Feraldis
             if (g.Hungry != 0)
             {
                 // Long Reach drinks from blood it does not stand on.
-                if (BloodMap.SampleWorld(at.x, at.z) >= c.minimumBlood
-                    || gu.DrinkReach > 0f && BloodMap.AnyWithin(at.x, at.z, c.drinkRadius + gu.DrinkReach, c.minimumBlood))
+                bool wet = BloodMap.SampleWorld(at.x, at.z) >= c.minimumBlood
+                    || gu.DrinkReach > 0f && BloodMap.AnyWithin(at.x, at.z, c.drinkRadius + gu.DrinkReach, c.minimumBlood);
+                // With an Ash Pyre standing, blood that burns feeds a giant all the same.
+                bool burning = !wet && great && em.HasComponent<FactionTag>(e) && Sects.FeraldisSects.BurningBloodNear(
+                    em, em.GetComponentData<FactionTag>(e).Value, at, gu.DrinkReach);
+                if (wet || burning)
                 {
                     g.Drinking = 1;
                     g.DrinkTimer -= dt;
                     if (g.DrinkTimer <= 0f)
                     {
                         g.DrinkTimer = c.drinkInterval;
-                        float blood = BloodMap.Consume(at.x, at.z, c.drinkRadius + gu.DrinkReach, c.drinkShare);
+                        float blood = burning
+                            ? Sects.FeraldisSects.DrinkBurningBlood(em, em.GetComponentData<FactionTag>(e).Value, at, gu.DrinkReach, c.drinkShare)
+                            : BloodMap.Consume(at.x, at.z, c.drinkRadius + gu.DrinkReach, c.drinkShare);
                         // Consume gives the mean of the circle: a wider one counts for its size,
                         // so reaching further never yields less than standing in it did.
-                        if (gu.DrinkReach > 0f)
+                        if (gu.DrinkReach > 0f && !burning)
                         {
                             float wider = 1f + gu.DrinkReach / c.drinkRadius;
                             blood = math.min(1f, blood * wider * wider);

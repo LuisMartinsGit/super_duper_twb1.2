@@ -443,12 +443,12 @@ namespace TheWaningBorder.UI.Data
             // Berserker trains at the War Hall again.
             "Feraldis_HallOfAxes", "Feraldis_Pasture", "Feraldis_SiegeYard",
             "Feraldis_WarTotem", "Feraldis_GreatForge", "Feraldis_BloodPool",
-            // Sect buildings — one per sect, each capped at 5 per faction and
+            // Sect buildings — one per sect, one of each per faction,
             // only offered once that sect is adopted. Both gates are enforced
             // in GetBuildingActions; CommandRouter.IssuePlaceBuilding is the
             // authoritative cap. docs/Design/Sects.md section 1.
             "Sect_Reliquary", "Sect_MendingHall", "Sect_Stonehold", "Sect_Treasury",
-            "Sect_MusterYard"
+            "Sect_MusterYard", "Sect_AshPyre", "Sect_Ruinworks", "Sect_ChainAltar"
         };
 
         /// <summary>
@@ -463,6 +463,9 @@ namespace TheWaningBorder.UI.Data
             { "Sect_Stonehold",   SectConfig.Fortitude },
             { "Sect_Treasury",   SectConfig.Prosperity },
             { "Sect_MusterYard",  SectConfig.War },
+            { "Sect_AshPyre",  SectConfig.Ash },
+            { "Sect_Ruinworks",  SectConfig.Ruin },
+            { "Sect_ChainAltar",  SectConfig.Wrath },
         };
 
         /// <summary>Current count of a faction's sect buildings, by id.</summary>
@@ -476,6 +479,9 @@ namespace TheWaningBorder.UI.Data
                 case "Sect_Stonehold":   return BuildingFactory.GetFactionBuildingCount<StoneholdTag>(em, faction);
                 case "Sect_Treasury":   return BuildingFactory.GetFactionBuildingCount<TreasuryTag>(em, faction);
                 case "Sect_MusterYard":  return BuildingFactory.GetFactionBuildingCount<MusterYardTag>(em, faction);
+                case "Sect_AshPyre":  return BuildingFactory.GetFactionBuildingCount<AshPyreTag>(em, faction);
+                case "Sect_Ruinworks":  return BuildingFactory.GetFactionBuildingCount<RuinworksTag>(em, faction);
+                case "Sect_ChainAltar":  return BuildingFactory.GetFactionBuildingCount<ChainAltarTag>(em, faction);
                 default: return 0;
             }
         }

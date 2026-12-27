@@ -67,16 +67,8 @@ namespace TheWaningBorder.Training
 
             bool batch = em.HasComponent<BatchTrainingTag>(building);
 
-            // Sect of War: military units train -15/-25/-35% faster
-            // (Lv I/II/III). (task-063 phase 2d / phase 4 scaling)
             var cls = UnitFactory.GetUnitClass(unitId);
             bool isMilitary = cls == UnitClass.Melee || cls == UnitClass.Ranged || cls == UnitClass.Siege;
-            if (isMilitary)
-            {
-                byte warLevel = SectQuery.LevelOf(em, faction, SectConfig.War, SectLeverKind.Passive);
-                if (warLevel > 0)
-                    trainingTime *= WarSectCostHelper.TrainTimeMultiplierFor(warLevel);
-            }
 
             // Call to Arms (War, Lv III): this building trains at double speed
             // while the boon stands. Applies to every unit it makes, not just

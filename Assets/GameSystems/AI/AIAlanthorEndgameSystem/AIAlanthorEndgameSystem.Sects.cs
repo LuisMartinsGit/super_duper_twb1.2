@@ -901,6 +901,9 @@ namespace TheWaningBorder.AI
             SectConfig.Fortitude   => "Sect_Stonehold",
             SectConfig.Prosperity => "Sect_Treasury",
             SectConfig.War         => "Sect_MusterYard",
+            SectConfig.Ash         => "Sect_AshPyre",
+            SectConfig.Ruin        => "Sect_Ruinworks",
+            SectConfig.Wrath       => "Sect_ChainAltar",
             _                      => null,
         };
 
@@ -912,6 +915,9 @@ namespace TheWaningBorder.AI
                 "Sect_Stonehold"   => CountFactionBuildingsByTag<StoneholdTag>(em, faction),
                 "Sect_Treasury"   => CountFactionBuildingsByTag<TreasuryTag>(em, faction),
                 "Sect_MusterYard"  => CountFactionBuildingsByTag<MusterYardTag>(em, faction),
+                "Sect_AshPyre"  => CountFactionBuildingsByTag<AshPyreTag>(em, faction),
+                "Sect_Ruinworks"  => CountFactionBuildingsByTag<RuinworksTag>(em, faction),
+                "Sect_ChainAltar"  => CountFactionBuildingsByTag<ChainAltarTag>(em, faction),
                 _                  => 0,
             };
 
@@ -923,6 +929,9 @@ namespace TheWaningBorder.AI
                 "Sect_Stonehold"   => AnyFactionBuildingUnderConstruction<StoneholdTag>(em, faction),
                 "Sect_Treasury"   => AnyFactionBuildingUnderConstruction<TreasuryTag>(em, faction),
                 "Sect_MusterYard"  => AnyFactionBuildingUnderConstruction<MusterYardTag>(em, faction),
+                "Sect_AshPyre"  => AnyFactionBuildingUnderConstruction<AshPyreTag>(em, faction),
+                "Sect_Ruinworks"  => AnyFactionBuildingUnderConstruction<RuinworksTag>(em, faction),
+                "Sect_ChainAltar"  => AnyFactionBuildingUnderConstruction<ChainAltarTag>(em, faction),
                 _                  => false,
             };
 
@@ -1012,6 +1021,9 @@ namespace TheWaningBorder.AI
                 case "Sect_Stonehold":   return FirstCompleted<StoneholdTag>(em, faction);
                 case "Sect_Treasury":   return FirstCompleted<TreasuryTag>(em, faction);
                 case "Sect_MusterYard":  return FirstCompleted<MusterYardTag>(em, faction);
+                case "Sect_AshPyre":  return FirstCompleted<AshPyreTag>(em, faction);
+                case "Sect_Ruinworks":  return FirstCompleted<RuinworksTag>(em, faction);
+                case "Sect_ChainAltar":  return FirstCompleted<ChainAltarTag>(em, faction);
                 default: return Entity.Null;
             }
         }

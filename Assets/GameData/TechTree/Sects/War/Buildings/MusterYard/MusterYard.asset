@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Sect_MusterYard
   displayName: Muster Yard
-  role: War sect building; trains the Warbreaker
-  description: While it stands your equipment upgrades cost 50% less. Trains the
-    Warbreaker and researches Endless Muster.
+  role: "War sect building; trains the Warbreaker"
+  description: "While it stands, rituals and revivals cost a fifth fewer lives. Trains the Warbreaker and researches Endless Muster."
   hp: 2200
   armorType: structure_human
   defense:
@@ -34,7 +33,7 @@ MonoBehaviour:
   slotIncomePerMinute: []
   vaultBarCapacity: 
   vaultSubBars: 0
-  maxPerFaction: 0
+  maxPerFaction: 1
   cropRingMeters: 0
   marketSuppliesLot: 0
   marketIronLot: 0

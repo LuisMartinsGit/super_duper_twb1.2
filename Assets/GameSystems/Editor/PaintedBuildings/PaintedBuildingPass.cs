@@ -208,9 +208,9 @@ namespace TheWaningBorder.EditorTools
             new State("staketower1", 0f, "Civs/Feraldis/Buildings/Palisade/Art/Feraldis_Wall_Tower_Painted", "Age0/Buildings/Wall/WallModuleArt@Feraldis/tower"),
             // Of the four sects' buildings only the Muster Yard can be built so far; the others wait for theirs.
             new State("musteryard1", 8f, "Sects/War/Buildings/MusterYard/Art/MusterYard_Painted", "Sects/War/Buildings/MusterYard/MusterYard"),
-            new State("ashpyre1", 8f, "Sects/Ash/Buildings/AshPyre/Art/AshPyre_Painted"),
-            new State("brokenarch1", 8f, "Sects/Ruin/Buildings/Ruinworks/Art/Ruinworks_Painted"),
-            new State("chainaltar1", 8f, "Sects/Wrath/Buildings/ChainAltar/Art/ChainAltar_Painted"),
+            new State("ashpyre1", 8f, "Sects/Ash/Buildings/AshPyre/Art/AshPyre_Painted", "Sects/Ash/Buildings/AshPyre/AshPyre"),
+            new State("brokenarch1", 8f, "Sects/Ruin/Buildings/Ruinworks/Art/Ruinworks_Painted", "Sects/Ruin/Buildings/Ruinworks/Ruinworks"),
+            new State("chainaltar1", 8f, "Sects/Wrath/Buildings/ChainAltar/Art/ChainAltar_Painted", "Sects/Wrath/Buildings/ChainAltar/ChainAltar"),
             new State("ru1", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv1_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl1", new Vector3(0.35f, 0.8f, 8.4f)),
             new State("ru2", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv2_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl2", new Vector3(0.35f, 0.8f, 8.8f)),
             new State("ru3", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv3_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl3", new Vector3(0.35f, 0.8f, 11.8f)),

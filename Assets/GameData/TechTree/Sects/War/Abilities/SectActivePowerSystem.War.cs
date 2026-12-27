@@ -63,14 +63,12 @@ namespace TheWaningBorder.Sects
             float3 center, float radius, float haste, float duration)
         {
             // 1. The local half - a pool of real blood on real ground.
-            var pool = em.CreateEntity(typeof(BloodPool), typeof(LocalTransform));
-            em.SetComponentData(pool, new BloodPool
-            {
-                Radius        = radius,
-                TimeRemaining = duration,
-            });
-            em.SetComponentData(pool, LocalTransform.FromPositionRotationScale(
-                center, quaternion.identity, 1f));
+            const float Step = 2f;
+            for (float x = -radius; x <= radius; x += Step)
+                for (float z = -radius; z <= radius; z += Step)
+                    if (x * x + z * z <= radius * radius)
+                        TheWaningBorder.Influence.BloodMap.AddBlood(
+                            new UnityEngine.Vector3(center.x + x, center.y, center.z + z), 1f);
 
             // 2. Map-wide haste. No radius test and no faction test - every
             //    unit that can swing a weapon swings faster.

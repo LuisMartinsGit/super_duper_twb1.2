@@ -131,3 +131,6 @@ Assets/GameData/TechTree/Age0/Buildings/Wall/WallModuleArt.asset@Feraldis/hub||
 Assets/GameData/TechTree/Age0/Buildings/Wall/WallModuleArt.asset@Feraldis/gate||
 Assets/GameData/TechTree/Age0/Buildings/Wall/WallModuleArt.asset@Feraldis/tower||
 Assets/GameData/TechTree/Sects/War/Buildings/MusterYard/MusterYard.asset|Assets/GameData/TechTree/Sects/War/Buildings/MusterYard/Art/Sect_MusterYard_Age_0.prefab|
+Assets/GameData/TechTree/Sects/Ash/Buildings/AshPyre/AshPyre.asset||
+Assets/GameData/TechTree/Sects/Ruin/Buildings/Ruinworks/Ruinworks.asset||
+Assets/GameData/TechTree/Sects/Wrath/Buildings/ChainAltar/ChainAltar.asset||

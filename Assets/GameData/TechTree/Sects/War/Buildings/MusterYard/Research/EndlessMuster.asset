@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Endless Muster
   role: Military
   effect: 
-  desc: "Each building trains the first two units in its queue at once. Queue length is unchanged."
+  desc: "Each hall trains the first two Thralls in its queue at once. Queue length is unchanged."
   researchAt: Sect_MusterYard
   minBuildingLevel: 0
   researchTime: 50

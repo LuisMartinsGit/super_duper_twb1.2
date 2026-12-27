@@ -539,6 +539,9 @@ namespace TheWaningBorder.AI
                 "Sect_Stonehold"       => FindResearchHost<StoneholdTag>(em, faction),
                 "Sect_Treasury"       => FindResearchHost<TreasuryTag>(em, faction),
                 "Sect_MusterYard"      => FindResearchHost<MusterYardTag>(em, faction),
+                "Sect_AshPyre"      => FindResearchHost<AshPyreTag>(em, faction),
+                "Sect_Ruinworks"      => FindResearchHost<RuinworksTag>(em, faction),
+                "Sect_ChainAltar"      => FindResearchHost<ChainAltarTag>(em, faction),
                 // The wall's own levels (Battlements, Shielded Ramparts) are
                 // bought AT A WALL HUB (docs/Design/Age_1_Alanthor.md § The
                 // four wall levels). Without this case the build orders'

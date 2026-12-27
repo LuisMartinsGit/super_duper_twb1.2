@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Sect_Ashblade
   displayName: Ashblade
   unitClass: melee
-  description: "Ash sect swordsman. Ignite: its next three blows deal extra fire damage."
+  description: "Ash sect swordsman, fast. Whoever it strikes burns for 3 damage a second over 4 seconds."
   hp: 350
   speed: 6.4
   trainingTime: 21
@@ -36,11 +36,11 @@ MonoBehaviour:
   trajectory: 
   projectileSpeed: 0
   cost:
-    Supplies: 0
-    Iron: 33
-    Veilstone: 86
+    Supplies: 65
+    Iron: 40
+    Veilstone: 80
   populationCost: 1
-  minBuildingLevel: 1
+  minBuildingLevel: 0
   buildSpeed: 0
   gatheringSpeed: 0
   healsPerSecond: 0

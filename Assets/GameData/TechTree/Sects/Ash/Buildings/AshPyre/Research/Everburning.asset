@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d382254392e37abdaa41be769b9c36c, type: 3}
+  m_Name: Everburning
+  m_EditorClassIdentifier: 
+  id: Everburning
+  displayName: Everburning
+  role: Military
+  effect: 
+  desc: "Your fires burn 50% longer and hurt 25% more. They hurt your own units more as well."
+  researchAt: Sect_AshPyre
+  minBuildingLevel: 0
+  researchTime: 45
+  prerequisites: []
+  culture: 
+  cost:
+    Supplies: 320
+    Iron: 120
+    Veilstone: 0
+  effects:
+    gatherSpeedMult: 0
+    meleeAttackSpeedMult: 0
+    meleeDefenseAdd: 0
+    meleeDamageAdd: 0
+    rangedDamageAdd: 0
+    archerRangeMult: 0
+  effectsList: []

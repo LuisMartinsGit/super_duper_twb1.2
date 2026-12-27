@@ -258,7 +258,7 @@ namespace TheWaningBorder.UI.Ingame
             }
             // Affordability CHECK only — TrainCommandDirect spends on every
             // peer with this same formula (docs/Multiplayer_LAN_Readiness.md).
-            var cost = WarSectCostHelper.MilitaryDiscount(em, faction, b.Id, b.Cost);
+            var cost = b.Cost;
             if (!FactionEconomy.CanAfford(em, faction, cost))
             {
                 PlayerNotificationSystem.NotifyError(TheWaningBorder.UI.Common.UIHelpers.CantAfford(em, faction, cost));

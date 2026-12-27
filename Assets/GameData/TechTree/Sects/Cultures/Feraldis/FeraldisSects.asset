@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 457f0dd4c273c16f5657554fb1f2f5f6, type: 3}
+  m_Name: FeraldisSects
+  m_EditorClassIdentifier: 
+  musterLivesShare: 0.8
+  pyreFireShare: 0.5
+  pyreHeatReach: 8
+  pyreHeatPerSecond: 6
+  ruinworksBuildingDamage: 1.2
+  altarDamagePerDeath: 0.01
+  altarMaxDamage: 0.12
+  altarMemorySeconds: 20
+  everburningTime: 1.5
+  everburningDamage: 1.25
+  debrisReach: 8
+  debrisUnitDamage: 60
+  debrisBuildingShare: 0.15
+  bloodDebtRadius: 25
+  warbreakerRadius: 8
+  warbreakerDamagePerAlly: 0.04
+  warbreakerMaxDamage: 0.2
+  ashbladeBurnPerSecond: 3
+  ashbladeBurnSeconds: 4
+  nullbladeBuildingDamage: 15
+  chaincasterRootSeconds: 3
+  chaincasterRootCooldown: 14
+  chaincasterShare: 0.3
+  chaincasterTargets: 2
+  chaincasterReach: 8

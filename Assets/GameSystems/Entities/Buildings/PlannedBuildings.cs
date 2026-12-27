@@ -220,6 +220,9 @@ namespace TheWaningBorder.Entities
             { typeof(StoneholdTag),      new[] { "Sect_Stonehold" } },
             { typeof(TreasuryTag),      new[] { "Sect_Treasury" } },
             { typeof(MusterYardTag),     new[] { "Sect_MusterYard" } },
+            { typeof(AshPyreTag),     new[] { "Sect_AshPyre" } },
+            { typeof(RuinworksTag),     new[] { "Sect_Ruinworks" } },
+            { typeof(ChainAltarTag),     new[] { "Sect_ChainAltar" } },
         };
 
         /// <summary>The faction's plan nearest <paramref name="position"/>

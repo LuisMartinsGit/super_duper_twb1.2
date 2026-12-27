@@ -123,6 +123,9 @@ namespace TheWaningBorder.Economy
             Fortitude  => "Sect_Stonehold",
             Prosperity => "Sect_Treasury",
             War        => "Sect_MusterYard",
+            Ash        => "Sect_AshPyre",
+            Ruin       => "Sect_Ruinworks",
+            Wrath      => "Sect_ChainAltar",
             _ => null,
         };
 
@@ -217,7 +220,7 @@ namespace TheWaningBorder.Economy
         {
             SectCluster.Alanthor => "House of Vaelith",
             SectCluster.Runaii   => "Runai",
-            _                    => "Feraldis",
+            _                    => "the Burning Hours",
         };
 
         /// <summary>The culture whose sects make up <paramref name="cluster"/>.</summary>

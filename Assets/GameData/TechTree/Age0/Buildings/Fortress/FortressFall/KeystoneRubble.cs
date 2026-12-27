@@ -57,7 +57,8 @@ namespace TheWaningBorder.Entities
             if (em.HasComponent<ChoiceBuildingTag>(e)
                 || em.HasComponent<ReliquaryTag>(e) || em.HasComponent<MendingHallTag>(e)
                 || em.HasComponent<StoneholdTag>(e) || em.HasComponent<TreasuryTag>(e)
-                || em.HasComponent<MusterYardTag>(e))
+                || em.HasComponent<MusterYardTag>(e) || em.HasComponent<AshPyreTag>(e)
+                || em.HasComponent<RuinworksTag>(e) || em.HasComponent<ChainAltarTag>(e))
             {
                 string id = BuildingIds.Of(e, em);
                 return IsKeystone(id) ? id : null;

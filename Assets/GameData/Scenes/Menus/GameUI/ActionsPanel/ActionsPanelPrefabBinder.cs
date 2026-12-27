@@ -194,7 +194,7 @@ namespace TheWaningBorder.UI.Ingame
             "TempleOfRidan", "FiendstoneKeep", "VaultOfAlmierra", "ThessarasCrossing",
             // Sect buildings are religion (Religion.md §3.2), not military.
             "Sect_Reliquary", "Sect_MendingHall", "Sect_Stonehold", "Sect_Treasury",
-            "Sect_MusterYard",
+            "Sect_MusterYard", "Sect_AshPyre", "Sect_Ruinworks", "Sect_ChainAltar",
         };
         // Everything else placeable (Barracks, ranges, siege yards, stables,
         // Longhouse = cultured Barracks, ...) falls through to Military.

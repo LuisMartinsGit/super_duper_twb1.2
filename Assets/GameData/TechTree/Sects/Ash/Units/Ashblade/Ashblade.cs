@@ -26,7 +26,7 @@ namespace TheWaningBorder.Entities
             var entity = UnitSpine.Body(creator, def, PresentationID, position, faction,
                 UnitClass.Melee, DamageType.Melee, ArmorType.InfantryLight);
             creator.AddComponent<SectUniqueUnitTag>(entity);
-            creator.AddComponent(entity, new UnitAbility { Id = AbilityId.Ignite, CooldownDuration = 12f, CooldownRemaining = 0f, Range = 0f });
+            creator.AddComponent<AshbladeTrait>(entity);
             return entity;
         }
     }

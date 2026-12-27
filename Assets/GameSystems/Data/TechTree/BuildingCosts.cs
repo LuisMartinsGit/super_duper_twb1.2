@@ -135,10 +135,6 @@ namespace TheWaningBorder.Data
             // pays for that in iron rather than being the cheapest wall available.
             { "Sect_Stonehold",          Cost.Of(supplies: 280, iron: 160, veilstone: 30) },
             { "Sect_Treasury",          Cost.Of(supplies: 300, iron: 110, veilstone: 60) },
-            // Muster Yard is a working yard rather than a hall: cheapest of
-            // the sect buildings in supplies, heaviest in iron, because what
-            // it sells is gear.
-            { "Sect_MusterYard",         Cost.Of(supplies: 250, iron: 150, veilstone: 30) },
 
             // task-063 phase 1: 12 old Sect_<UniqueBuilding> cost entries
             // removed alongside their creators. Phase 2 reintroduces sect-
@@ -286,7 +282,7 @@ namespace TheWaningBorder.Data
         /// null if no known tag is present (e.g. legacy or sect-unique entities).
         ///
         /// Centralized here so SelfDestructSystem (refund-on-self-destruct),
-        /// SectRuinRefundSystem (Ruin Lv I 12% refund), and future cost-aware
+        /// the raid income and future cost-aware
         /// readers all share one mapping. Wall-instance entities are mapped to
         /// the per-culture wall ID since BuildCosts keys them per culture.
         /// (task-063 phase 2d)
@@ -318,6 +314,9 @@ namespace TheWaningBorder.Data
             if (em.HasComponent<StoneholdTag>(entity)) return "Sect_Stonehold";
             if (em.HasComponent<TreasuryTag>(entity)) return "Sect_Treasury";
             if (em.HasComponent<MusterYardTag>(entity)) return "Sect_MusterYard";
+            if (em.HasComponent<AshPyreTag>(entity)) return "Sect_AshPyre";
+            if (em.HasComponent<RuinworksTag>(entity)) return "Sect_Ruinworks";
+            if (em.HasComponent<ChainAltarTag>(entity)) return "Sect_ChainAltar";
             if (em.HasComponent<EmplacementTag>(entity))
                 return em.HasComponent<EmplacementCrew>(entity)
                        && em.GetComponentData<EmplacementCrew>(entity).EngineId == TheWaningBorder.Entities.EmplacedTrebuchet.Id

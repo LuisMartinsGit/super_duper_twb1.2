@@ -645,184 +645,151 @@ buildings stay visible once seen.
 
 ---
 
-## 6. Feraldis cluster
+## 6. Feraldis cluster — the Burning Hours
+
+Rewritten 2026-12-27 ([decision 142](Unification_Decisions_2026-10-03.md)). One frame for all four,
+as for Alanthor: three powers (never damage first, the wildcard last), one building a player that
+needs a standing Temple, one research, one unit (20 at most), one ward and one hero. **What the
+building does while it stands is the sect's passive; there is no other.** Its numbers, the
+research's and the unit traits' are on `Sects/Cultures/Feraldis/FeraldisSects.asset`, prices and
+health on each SO. Rules in `FeraldisSects.cs` and `FeraldisSectSystem.cs`.
+
+| Sect | In one line | Weak at |
+|---|---|---|
+| **War** | Slaves and Thralls keep the great units on their feet | taking a base |
+| **Ash** | makes fire safe for you and nobody else | open ground without fuel or blood |
+| **Ruin** | takes bases, or takes them over | fighting an army in the field |
+| **Wrath** | gets stronger as your own fall | a fight you are already winning |
+
+**What is built:** buildings, their effects, research and units. **Still to build:** the powers marked
+*new*, the wards and the heroes; until then a *new* power's old one is cast in its place.
 
 ### Sect of War — *the muster*
-Identity: mass and momentum.
 
-**[ACTIVE] Blood Rain**
-- **I** — Blood falls over a **small** area, leaving a blood pool where it lands.
-  For 10 s **every unit on the map** — yours, your allies', your enemies' —
-  attacks **5 % faster**, and **no ability or sect power can be cast anywhere**.
-- **II** — **Medium** area, **10 %** attack speed, 20 s.
-- **III** — **Large** area, **15 %** attack speed, 30 s.
+| | Power | Level I / II / III | Cooldown |
+|---|---|---|---|
+| 1 | **Bloodfury**  | allies do 25 % more damage for 8 / 12 / 12 s in S / M / L; at III also +5 armour. *New:* giants under it burn no Glow | 60 s |
+| 2 | **Blood Levy** *new, for Call to Arms* | your units mend 20 / 30 / 40 % of their health in S / M / L. Each **giant** mended costs the life of one Slave or Thrall in the circle; with none there, it is not mended | 60 s |
+| 3 | **Blood Rain**  | leaves blood in S / M / L; every unit on the map attacks 5 / 10 / 15 % faster and nobody can cast, for 10 / 20 / 30 s | 150 s |
 
-> Blood Rain is a *global* power with a local deposit. The attack-speed gift and
-> the spell lockout are both map-wide and side-blind: casting it turns the whole
-> match into a pure weapons fight for the duration, which rewards the side that
-> is already winning the melee. The pool it leaves is the local half — real blood
-> on real ground, feeding Frenzy and legal ground for a **War Totem** planting
-> (see [Age_1_Feraldis.md](Age_1_Feraldis.md) § Blood, Frenzy & War Totems).
-> The lockout silences War itself: no second Blood Rain and no other sect power
-> lands, on either side, until it lapses.
+**[BUILDING] Muster Yard** — while it stands, rituals and revivals cost fewer lives, rounded up.
 
-**[ACTIVE] Call to Arms**
-- **I** — **Single target** military building trains units **50 % cheaper** for 15 s.
-- **II** — Military buildings in a **small** area train **50 % cheaper** for 30 s.
-- **III** — **Medium** area, 30 s, and those buildings also train at **double speed**.
+**[UNIT] Warbreaker** — heavy infantry that does more damage for each ally close to it, up to a limit.
 
-**[ACTIVE] Bloodfury**
-- **I** — Allies in a **small** area deal **+25 % attack damage** for 8 s.
-- **II** — **Medium** area, 12 s.
-- **III** — **Large** area, 12 s, +25 % damage **and +5 armor**.
-
-**[PASSIVE] Forged in Battle** — your military units cost 10 % less and train
-20 % faster.
-
-**[BUILDING] Muster Yard** — a stockade of training posts and armourers' racks.
-While one stands, every
-[per-battalion upgrade](Overview.md#per-battalion-military-upgrades-cross-faction-rule)
-applied anywhere in the faction costs **50 % less**. The discount does **not**
-stack — a second Muster Yard buys redundancy, not a deeper cut. **Limit 5.**
-
-**[UNIT] Warbreaker** — shock infantry gaining damage for each nearby ally.
-**Up to 5.**
-
-**[RESEARCH] Endless Muster** — military buildings train **two units at once**.
-Queue depth is unchanged.
+**[RESEARCH] Endless Muster** — each hall trains the first two Thralls in its queue at once. Queue
+length is unchanged.
 
 ### Sect of Ash — *the burning ground*
-Identity: area denial by fire.
 
-**[ACTIVE] Pyre**
-- **I** — Ignite a **small** area for 15 s, damaging enemies inside.
-- **II** — **Medium** area, 30 s; the zone is impassable to enemies.
-- **III** — **Large** area, 30 s, impassable, and any blood in it ignites.
+| | Power | Level I / II / III | Cooldown |
+|---|---|---|---|
+| 1 | **Ashen Veil**  | shots into the smoke miss 30 / 30 / 50 % of the time for 10 / 15 / 15 s in S / M / L | 60 s |
+| 2 | **Pyre**  | the ground burns for 15 / 30 / 30 s in S / M / L, 6 damage a second to everyone in it | 75 s |
+| 3 | **Walk the Pyre** *new, for Cinderfall* | your units in S / M / L cannot be hurt by fire for 10 / 15 / 20 s, and mend 6 health a second while they stand in it | 120 s |
 
-**[ACTIVE] Cinderfall**
-- **I** — **Single target** burns for heavy damage over 10 s.
-- **II** — **Small** area burns for 10 s.
-- **III** — **Medium** area burns for 15 s, spreading to units that flee it.
+Pyre II and III no longer block the way: burning ground that some may enter and others may
+not would need a path of its own for every player.
 
-**[ACTIVE] Ashen Veil**
-- **I** — A **small** area fills with smoke: ranged attacks into it miss 30 % of the time for 10 s.
-- **II** — **Medium** area, 15 s.
-- **III** — **Large** area, 15 s, 50 % miss chance.
+**[BUILDING] Ash Pyre** — while it stands, fire does less damage to its owner's units, and their
+giants **drink burning blood** as if it did not burn. Enemy units close to its walls lose health in
+its heat. Heat is not burning ground: it lights nothing and spares its owner.
 
-**[PASSIVE] Pyre's Promise** — your units leave a burning patch where they die.
+**[UNIT] Ashblade** — fast swordsman. Whoever it strikes burns for a few seconds. The victim burns,
+not the ground, so it lights no blood.
 
-> Every Ash fire — Pyre, Cinderfall, Pyre's Promise, the Ash Pyre — is
-> ordinary fire and so **ownerless** ([Fire.md §3](Fire.md#3-standing-in-fire)):
-> it burns your own and allied units standing in it too. "Damaging enemies"
-> above describes who the sect aims it at, not who it spares. No Ash lever
-> grants fire immunity today.
-
-**[BUILDING] Ash Pyre** — a permanently burning pyre. Enemies adjacent to it take
-burn damage; it is as much a weapon as a building. **Limit 5.**
-
-**[UNIT] Ashblade** — melee infantry that ignites whatever it strikes.
-**Up to 5.**
-
-**[RESEARCH] Everburning** — all of your fire effects last 50 % longer and deal
-25 % more damage.
+**[RESEARCH] Everburning** — its owner's fires (burning ground, burning blood, an Ashblade's burn) last
+longer and hurt more, their own units included ([Fire.md § 3](Fire.md#3-standing-in-fire)).
 
 ### Sect of Ruin — *the unmakers*
-Identity: structure breaking.
 
-**[ACTIVE] Unmake**
-- **I** — **One** enemy building — the single nearest to the cast point, within a **small** search radius — takes 40 % of its current HP as damage after a 3 s telegraph. Never more than one building, whatever else stands in range.
-- **II** — 60 % of current HP, still a single building.
-- **III** — 80 % of current HP; other buildings in a **small** area take 25 % splash.
+| | Power | Level I / II / III | Cooldown |
+|---|---|---|---|
+| 1 | **Sunder**  | enemy buildings lose all armour for 20 s: one / S / M; at III they also take half again as much from siege | 60 s |
+| 2 | **Unmake**  | one enemy building loses 40 / 60 / 80 % of the health it has left; at III others within S lose 25 % | 75 s |
+| 3 | **Seizure** *new, for Profane Strike* | one enemy building at or below 25 / 35 / 50 % health becomes yours | 120 s |
 
-**[ACTIVE] Profane Strike**
-- **I** — Burst damage across a **small** area.
-- **II** — **Medium** area.
-- **III** — **Large** area; buildings hit cannot be repaired for 20 s.
+**Seizure, in full:**
 
-**[ACTIVE] Sunder**
-- **I** — **Single target** building loses all armor for 20 s.
-- **II** — Buildings in a **small** area lose all armor for 20 s.
-- **III** — **Medium** area; they also take +50 % siege damage.
+- **Never** a capital, landmark, Temple, wall, gate, wall tower or building site.
+- It comes with the health it has. Orders in it are cancelled and refunded to the old owner;
+  whoever is inside is put out.
+- A tower shoots for you, a house gives you its population, an extractor pays you. **It
+  trains, researches and levels nothing**, unless you could build it yourself.
+- **It has to be held.** On ground that is not yours it stands for 60 s. If the territory is
+  yours by then it stays, otherwise it falls and pays you the usual raze bounty.
+- A seized Feraldis hall takes its giant down with it, as any lost hall does.
 
-**[PASSIVE] Profane Hands** — your units deal +25 % damage to buildings and
-refund their own cost when a building falls to them.
+**[BUILDING] Ruinworks** — while it stands, its owner's units do more damage to buildings, torches
+included. Walls still fall only to siege.
 
-**[BUILDING] Ruinworks** — a scaffold of breaking-tools. Siege units built while it
-stands carry extra damage against structures. **Limit 5.**
+**[UNIT] Nullblade** — ignores a building's armour, and does extra damage to buildings.
 
-**[UNIT] Nullblade** — siege-class infantry that ignores building armor.
-**Up to 5.**
-
-**[RESEARCH] Debris** — a building you destroy does not simply fall: it comes
-apart, and the wreck is a weapon. When a building dies to your faction it
-detonates, dealing **severe damage to everything hostile to you within a small
-radius — units and BUILDINGS alike**.
-
-Because the blast damages buildings, a detonation can kill a neighbouring
-structure, which detonates in turn: in a tightly packed base a single collapse
-can walk through the whole quarter. That chain is the point of the research,
-not a side effect.
-
-Rules that keep the chain honest:
-- Each building detonates **at most once**, so a chain can never feed back into
-  a wreck it already came from.
-- The blast respects alliance: it never harms you or your allies, only what is
-  hostile to the faction that owns the research (`Alliances.AreHostile` is the
-  only valid test — see [Teams.md](Teams.md)).
-- It fires wherever the building dies, including to the debris of another
-  building — that is what makes the domino possible.
+**[RESEARCH] Debris** — an enemy building that falls to you bursts: damage to the enemy units close to
+its walls, and a share of its full health to the enemy buildings beside it. A building bursts once, so a
+chain ends. Walls neither burst nor are hurt by it, sites do not burst, and the one Fortress takes of
+it what it takes of any siege.
 
 ### Sect of Wrath — *the forsaken*
-Identity: punishment at low HP.
 
-**[ACTIVE] Final Hour**
-- **I** — Allies in a **small** area cannot drop below 1 HP for 12 s; when it ends, low-HP units explode.
-- **II** — **Medium** area, 20 s.
-- **III** — **Large** area, 20 s; the explosions leave blood pools and apply Bleeding.
+| | Power | Level I / II / III | Cooldown |
+|---|---|---|---|
+| 1 | **Final Hour** *new times* | allies in S / M / L cannot fall below 1 health for **12 / 15 / 15 s**. Whoever is under 10 % when it ends dies and bursts for 60 damage within S; at III the bursts leave blood | 60 s |
+| 2 | **Spite**  | the damage a group has dealt this match is shared out among it, 120 a head at most, in S / M / L | 75 s |
+| 3 | **One Chain** *new, for Wrathfire* | enemies in S / M / L are chained for 8 / 10 / 12 s: 30 % of what one suffers, each of the others suffers too, 60 a head at most in all | 120 s |
 
-**[ACTIVE] Spite** — the sect's signature: a group is made to answer, together,
-for everything it has done.
+- **Final Hour was 12 / 20 / 20 s.** Twenty seconds in sixty breaks the ladder's own limit of
+  a quarter of the time for anything that stops death.
+- **Harm that came through a chain never runs on through a chain**, neither the power's nor
+  the Chaincaster's.
 
-Every enemy unit inside the area has its **damage dealt this match** added to a
-single pool. That pool is then **divided equally among them** and each takes
-that share. A lone veteran pays its whole account; a crowd splits one bill.
+> **Spite, worked example (canon):** five units stand inside, and between them they have dealt 200
+> damage this match. The pool is 200, split five ways: **each takes 40**, also when one veteran did
+> all of it. Levels scale the area only.
 
-- **I** — **Small** area.
-- **II** — **Medium** area.
-- **III** — **Large** area.
+**[BUILDING] Chain Altar** — while it stands, each of its owner's units an enemy kills raises the
+damage of their whole army, up to a limit. All of it is lost some seconds after the last death.
+Sacrifices and their own fire do not count, and the anger falls with the altar.
 
-> Worked example (canon): five units stand inside, and between them they have
-> dealt 200 damage this match. The pool is 200, split five ways — **each takes
-> 40**. The same five with one 200-damage veteran among four fresh recruits
-> still take 40 each; the veteran's account is what the recruits are paying.
+**[UNIT] Chaincaster** — roots an enemy now and then, never a hero or a giant, and part of its damage
+passes to the enemies nearest its target. What came through a chain never runs on.
 
-Levels scale the AREA only — the arithmetic is identical at every level, so a
-higher Spite catches more of the enemy army in one accounting rather than
-hitting harder per head. **The share is capped at 120 per head** (the ladder's
-conditional cap): a lone veteran pays its account up to that, not a
-thousand-damage bill in one cast.
+**[RESEARCH] Blood Debt** — when an enemy kills one of your units, its full health is **shared out**
+among your wounded near it, so a death never gives back more than was lost.
 
-**[ACTIVE] Wrathfire**
-- **I** — A burning pillar scorches a **small** area for 8 s.
-- **II** — **Medium** area, 12 s.
-- **III** — **Large** area, 16 s, and enemies inside bleed.
+### The wards and heroes of the four *(to build)*
 
-**[PASSIVE] Spite of the Forsaken** — your units deal up to +40 % damage as
-their HP falls.
+| Ward | What it does |
+|---|---|
+| **War Drum** (War) | allies in it attack 10 % faster |
+| **Ember Ward** (Ash) | enemy units in it take 3 damage a pulse. It is no fire and lights nothing |
+| **Rust Ward** (Ruin) | enemy buildings in it cannot be repaired, by Workers, wards or powers |
+| **Grudge Ward** (Wrath) | an enemy that kills one of your units in it takes 40 damage |
 
-**[BUILDING] Chain Altar** — an altar strung with iron links. Enemies killed near it
-feed a faction-wide damage stack that decays over time. **Limit 5.**
+They cost what every sect hero costs: religion points, 300 / 200 / 150 and 3 population.
+**Below level 10 every ability casts itself**, as all heroes' do. Their health, damage and armour wait in
+[Feraldis_Sects_Draft.md § 7](Feraldis_Sects_Draft.md) until their SOs exist.
 
-**[UNIT] Chaincaster** — caster that links enemies so damage dealt to one bleeds
-through to the others. **Up to 5.**
+| Hero | Level 1 | Level 3 | Level 6 |
+|---|---|---|---|
+| **Drovemaster** | **Whip Hand:** Thralls within M do 25 % more damage *(always on)* | **The Call:** Thralls in sight run to him, 40 % faster for 6 s. *With an enemy in sight; 45 s* | **Up Again:** the next giant to fall within M rises at once with 25 % health. *120 s* |
+| **Cinderwife** | **Coalbearer:** she cannot be hurt by fire, and fire within M of her does 50 % more to enemies *(always on)* | **Furrow:** a burning line, 15 m long, for 8 s. *At three or more enemies, never over your own units; 45 s* | **Kindle:** blood within S of her target catches, **and only there**. *With an enemy standing in blood; 60 s* |
+| **Wrecker** | **Loose Stones:** enemy buildings within M lose half their armour *(always on)* | **Stay Down:** a blow that stops a building for 20 s: no shots, no training. *At the nearest enemy building in reach; 45 s* | **Breach:** pulls down one wall section within S. *60 s* |
+| **Penitent** | **Open Wounds:** up to 40 % more damage as his health falls *(always on)* | **Take It On:** takes half of what a giant or hero within M suffers, for 8 s. *When one falls below half health; 45 s* | **Give Back:** one enemy takes all the damage he suffered in the last 10 s, 240 at most. *When he has suffered 120; 60 s* |
 
-**[RESEARCH] Blood Debt** — your units' deaths grant the faction resources, and
-every death **heals the rest of the army**: each unit you lose restores **5 HP
-to every other living unit in your faction**, anywhere on the map.
+Two of these need a word in other rules: **Kindle** is the one fire that does not light all
+blood on the map (Fire.md § 4), and **Coalbearer** and **Walk the Pyre** are the first to
+grant fire immunity (Fire.md § 3).
 
-A losing fight therefore knits the survivors back together — the more of your
-line falls, the more the rest of it recovers. Healing never exceeds a unit's
-maximum HP and never revives the dead.
+**Level 10, the game enders.**
+
+Cast by hand, anywhere on the map, with the same long cooldown as the others'.
+
+| Hero | Ability | Why it can end a game |
+|---|---|---|
+| **Drovemaster** | **The Last Levy:** up to 60 of your Slaves take up arms as Warbreakers for 60 s, wherever they work. **Those still alive at the end die.** | an army from nothing, paid for with your whole economy |
+| **Cinderwife** | **The World Alight:** every enemy unit on the map burns for 120 damage over 20 s, and all blood catches | kills most common soldiers and leaves the rest half dead |
+| **Wrecker** | **Let It Fall:** within L of a point, every enemy building crumbles to nothing over 6 s. Capital, landmark and Temple lose half the health they have left | takes the heart out of a base, walls included |
+| **Penitent** | **The Full Account:** all damage enemies did to you in the last 60 s is paid back to those who did it, each what it did, 400 at most | wipes out the army that is beating you, and does nothing against one that is not |
 
 ---
 
@@ -837,8 +804,7 @@ Religion.md §3.3 says when a set is complete. What each does:
 | All 4 Runai sects | **Foreknown** | Hostile sect powers aimed at your units or buildings take twice as long to wind up |
 | Two of each cluster | **Concord** | Every power of your six sects is cast one level higher, up to III |
 
-The Feraldis and Runai passives were drafted against those clusters' old
-kits and may move when they get their pass.
+Runai's was drafted against that cluster's old kits and may move when it gets its pass.
 
 ## 7. Implementation delta
 

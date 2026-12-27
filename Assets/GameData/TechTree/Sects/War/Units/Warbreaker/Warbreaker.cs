@@ -24,7 +24,9 @@ namespace TheWaningBorder.Entities
         private static Entity CreateInternal<TCreator>(TCreator creator, float3 position, Faction faction)
             where TCreator : struct, IEntityCreator
         {
-            return SectUnitSpine.Create(creator, "Sect_Warbreaker", PresentationID, position, faction);
+            var e = SectUnitSpine.Create(creator, "Sect_Warbreaker", PresentationID, position, faction);
+            creator.AddComponent<WarbreakerTrait>(e);
+            return e;
         }
     }
 }

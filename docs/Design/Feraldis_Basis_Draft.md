@@ -348,6 +348,8 @@ Retire with their units: Berserk, Altered Self-Perception, Barbed Coils, Overcha
 
 ## 7. Religion, sects and powers
 
+> **2026-12-27: worked out in full in [Feraldis_Sects_Draft.md](Feraldis_Sects_Draft.md),** which wins where the two disagree. § 7.4 (the units' numbers) stays here.
+
 **Religion points** come from drawing blood: every enemy unit killed pays by its price, every sacrifice pays too, curse kills pay points and veilstone. Points move the adopted sects up their ladder by themselves.
 
 ### 7.1 What is wrong with the four sects today
@@ -566,7 +568,7 @@ Alanthor's are crystal sculptures without animals or figures. Feraldis' should b
 | Thrall Hurler, Rider, Hauler | **built 2026-12-27**, on the old Axe Thrower, Raider and Siege Ram models |
 | Giants' population, the cap of 100 Slaves, Hut levels, full bleed, the drove's resource columns, the Forge without a circle | **built 2026-12-27** |
 | Keep's research | **built 2026-12-27** |
-| Ash, Ruin and Wrath buildings | a placeholder prefab each, no SO |
+| Ash, Ruin and Wrath buildings | built 2026-12-27 with their effects, research and units; rules in [Sects.md § 6](Sects.md) |
 | Sect heroes, sect wards | nothing |
 | The AI | does not pick Feraldis (`aiPicksFeraldis`), and cannot play the ritual rules |
 

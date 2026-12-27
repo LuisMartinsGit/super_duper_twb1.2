@@ -139,7 +139,7 @@ namespace TheWaningBorder.Feraldis
                 // Blood in store pays first: whole lives out of the faction's pools.
                 if (s.Stage == RitualStage.Gathering)
                 {
-                    int needed = Rituals.Needed(d, s);
+                    int needed = Rituals.Needed(em, b, d, s);
                     s.Given += TakeFromPools(em, em.GetComponentData<FactionTag>(b).Value, needed - s.Given);
                     if (s.Given >= needed) { s.Stage = RitualStage.Ritual; s.Left = d.seconds; }
                 }
@@ -171,7 +171,7 @@ namespace TheWaningBorder.Feraldis
                 }
                 else if (s.Stage == RitualStage.Gathering)
                 {
-                    int missing = Rituals.Needed(d, s) - s.Given - Rituals.Coming(em, b);
+                    int missing = Rituals.Needed(em, b, d, s) - s.Given - Rituals.Coming(em, b);
                     if (missing > 0) Rituals.CallSlaves(em, b, missing);
                 }
             }

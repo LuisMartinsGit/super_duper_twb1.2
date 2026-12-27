@@ -866,8 +866,6 @@ public static class TechCatalog
                          1800f, 12f, "Sect_Sallyguard", "DeepFoundations");
         SeedSectBuilding("Sect_Treasury",    "Treasury",     "Prosperity sect building. Trains the Collector.",
                          850f,  15f, "Sect_Collector", "CharterOfWorks");
-        SeedSectBuilding("Sect_MusterYard",  "Muster Yard",  "War sect building. Trains the Warbreaker.",
-                         1100f, 14f, "Sect_Warbreaker",  "EndlessMuster");
     }
 
     /// <summary>

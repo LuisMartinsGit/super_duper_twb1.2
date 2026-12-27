@@ -155,8 +155,16 @@ namespace TheWaningBorder.Economy
                 "Sect_Stonehold"   => Standing<StoneholdTag>.Any(em, faction),
                 "Sect_Treasury"    => Standing<TreasuryTag>.Any(em, faction),
                 "Sect_MusterYard"  => Standing<MusterYardTag>.Any(em, faction),
+                "Sect_AshPyre"  => Standing<AshPyreTag>.Any(em, faction),
+                "Sect_Ruinworks"  => Standing<RuinworksTag>.Any(em, faction),
+                "Sect_ChainAltar"  => Standing<ChainAltarTag>.Any(em, faction),
                 _ => false,
             };
+
+        /// <summary>The faction's finished, living sect building with tag
+        /// <typeparamref name="T"/>, or Null.</summary>
+        public static Entity StandingSectBuilding<T>(EntityManager em, Faction faction)
+            where T : unmanaged, IComponentData => Standing<T>.Find(em, faction);
 
         /// <summary>One cached query per sect-building tag (statics in a
         /// generic class are per constructed type — see AIQueryCache).</summary>
@@ -172,15 +180,17 @@ namespace TheWaningBorder.Economy
             static CachedEntityQuery QC;
             static readonly StandingSet Set = new StandingSet();
 
-            public static bool Any(EntityManager em, Faction faction)
+            public static bool Any(EntityManager em, Faction faction) => Find(em, faction) != Entity.Null;
+
+            public static Entity Find(EntityManager em, Faction faction)
             {
                 var q = QC.Get(em, QT);
                 Set.Refresh(em, q, em.GetComponentOrderVersion<T>());
                 var ents = Set.Entities;
                 for (int i = 0; i < ents.Count; i++)
                     if (em.GetComponentData<FactionTag>(ents[i]).Value == faction
-                        && em.GetComponentData<Health>(ents[i]).Value > 0) return true;
-                return false;
+                        && em.GetComponentData<Health>(ents[i]).Value > 0) return ents[i];
+                return Entity.Null;
             }
         }
 

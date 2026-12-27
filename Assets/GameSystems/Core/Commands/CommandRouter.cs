@@ -551,10 +551,6 @@ namespace TheWaningBorder.Core.Commands
             if ((byte)targetTier != (byte)current + 1) return false;
 
             var cost = TheWaningBorder.Core.Settings.EquipmentTierConfig.UpgradeCost(current, targetTier);
-            // Muster Yard (War): per-battalion upgrades cost 50% less while one
-            // stands. Non-stacking, and read from world state that is identical
-            // on every peer, so the debit stays deterministic under lockstep.
-            cost = TheWaningBorder.Economy.MusterYardDiscount.Apply(em, faction, cost);
             if (!TheWaningBorder.Economy.FactionEconomy.Spend(em, faction, cost, TheWaningBorder.Economy.SpendCategory.Research))
                 return false;
 
@@ -1813,9 +1809,7 @@ namespace TheWaningBorder.Core.Commands
                 // CancelProductionCommandHelper refunds exactly what was taken.
                 boonMult *= TheWaningBorder.Abilities.FactionHeroRecords
                     .PriceMultiplier(em, trainFaction, unitId);
-                var cost = TheWaningBorder.Economy.WarSectCostHelper.MilitaryDiscount(
-                    em, trainFaction, unitId,
-                    TheWaningBorder.Data.UnitCosts.Get(unitId));
+                var cost = TheWaningBorder.Data.UnitCosts.Get(unitId);
                 cost = TheWaningBorder.Economy.WarSectCostHelper.ApplyPaidMultiplier(cost, boonMult);
                 if (!TheWaningBorder.Economy.FactionEconomy.Spend(em, trainFaction, cost, TheWaningBorder.Economy.SpendCategory.Units))
                 {
@@ -1905,6 +1899,9 @@ namespace TheWaningBorder.Core.Commands
                 case "Sect_MendingHall": return CountFactionBuildings<MendingHallTag>(em, faction) >= cap;
                 case "Sect_Stonehold":   return CountFactionBuildings<StoneholdTag>(em, faction)   >= cap;
                 case "Sect_MusterYard":  return CountFactionBuildings<MusterYardTag>(em, faction)  >= cap;
+                case "Sect_AshPyre":  return CountFactionBuildings<AshPyreTag>(em, faction)  >= cap;
+                case "Sect_Ruinworks":  return CountFactionBuildings<RuinworksTag>(em, faction)  >= cap;
+                case "Sect_ChainAltar":  return CountFactionBuildings<ChainAltarTag>(em, faction)  >= cap;
                 case "Sect_Treasury":   return CountFactionBuildings<TreasuryTag>(em, faction)   >= cap;
                 default: return false;
             }

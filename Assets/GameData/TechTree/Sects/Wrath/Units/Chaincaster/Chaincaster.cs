@@ -28,7 +28,7 @@ namespace TheWaningBorder.Entities
                 UnitClass.Magic, DamageType.Magic, ArmorType.Ranged);
             UnitSpine.Ranged(creator, entity, def);   // the SO's projectile profile
             creator.AddComponent<SectUniqueUnitTag>(entity);
-            creator.AddComponent(entity, new UnitAbility { Id = AbilityId.ChainBind, CooldownDuration = 14f, CooldownRemaining = 0f, Range = 12f });
+            creator.AddComponent(entity, new ChaincasterTrait { Range = def.attackRange });
             return entity;
         }
     }

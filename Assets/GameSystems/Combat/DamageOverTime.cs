@@ -39,7 +39,9 @@ namespace TheWaningBorder.Combat
             if (victim == Entity.Null || !em.Exists(victim)) return 0f;
             if (TransientState.Active<Invulnerable>(em, victim)) return 0f;
             if (isFire && em.HasComponent<FireImmune>(victim)) return 0f;
-            return AbilityDamageHooks.IncomingMultiplier(em, victim);
+            // The Ash Pyre: fire hurts its owner's units less (Sects.md § 6).
+            return AbilityDamageHooks.IncomingMultiplier(em, victim)
+                   * (isFire ? TheWaningBorder.Sects.FeraldisSects.FireShare(em, victim) : 1f);
         }
 
         /// <summary>Accrue a fractional amount (rate x dt) into the carrier's

@@ -550,6 +550,9 @@ namespace TheWaningBorder.Combat
             // (docs/Design/Sects.md §4): Stasis Bolt, Borrowed Breath, Stored
             // Strike, Run Down.
             final = TheWaningBorder.Sects.AlanthorSectUnitTraits.OnHit(em, ecb, attacker, target, final);
+            // The Feraldis ones: the Chain Altar's anger, the Ruinworks, the
+            // Warbreaker, Ashblade and Chaincaster (Sects.md § 6).
+            final = TheWaningBorder.Sects.FeraldisSects.OnHit(em, ecb, attacker, target, final);
 
             // Condemned mark: target takes bonus damage
             if (TransientState.Active<Condemned>(em, target))
@@ -570,33 +573,6 @@ namespace TheWaningBorder.Combat
                     && mark.DamageBonus > 0f)
                 {
                     final = (int)(final * (1f + mark.DamageBonus));
-                }
-            }
-
-            // Ruin "Profane Hands": Ruin-adopted attackers deal +25/40/60%
-            // damage to enemy buildings. Refund-on-destroy half lives in
-            // SectRuinRefundSystem. Friendly fire is excluded. (task-063
-            // phase 2d / phase 4 scaling)
-            if (em.HasComponent<BuildingTag>(target)
-                && em.HasComponent<FactionTag>(attacker)
-                && em.HasComponent<FactionTag>(target))
-            {
-                var atkFac = em.GetComponentData<FactionTag>(attacker).Value;
-                var tgtFac = em.GetComponentData<FactionTag>(target).Value;
-                if (atkFac != tgtFac)
-                {
-                    byte ruinLevel = SectQuery.LevelOf(em, atkFac,
-                        SectConfig.Ruin, SectLeverKind.Passive);
-                    if (ruinLevel > 0)
-                    {
-                        float ruinMult = ruinLevel switch
-                        {
-                            2 => 1.40f,
-                            3 => 1.60f,
-                            _ => 1.25f,
-                        };
-                        final = (int)(final * ruinMult);
-                    }
                 }
             }
 
@@ -627,46 +603,6 @@ namespace TheWaningBorder.Combat
                             _ => 0.005f,
                         };
                         final = (int)(final * (1f + perKill * n));
-                    }
-                }
-            }
-
-            // Wrath "Spite of the Forsaken": +N% per 5% HP missing on the
-            // attacker. Lv I 0.5% per 5% (max +9.5%). Lv II 1% (max +19%).
-            // Lv III 1.5% (max +28.5%). Stacks multiplicatively with the
-            // blood-pool bonus when the attacker is standing in a Feraldis
-            // pool (phase 3): +10/+15/+20% by lever level.
-            // (task-063 phase 2c / phase 4 scaling / phase 3)
-            if (em.HasComponent<FactionTag>(attacker)
-                && em.HasComponent<Health>(attacker))
-            {
-                byte wrathLevel = SectQuery.LevelOf(em,
-                    em.GetComponentData<FactionTag>(attacker).Value,
-                    SectConfig.Wrath, SectLeverKind.Passive);
-                if (wrathLevel > 0)
-                {
-                    var hp = em.GetComponentData<Health>(attacker);
-                    if (hp.Max > 0 && hp.Value < hp.Max)
-                    {
-                        float fractionMissing = 1f - (float)hp.Value / hp.Max;
-                        float scalar = wrathLevel switch
-                        {
-                            2 => 0.20f,
-                            3 => 0.30f,
-                            _ => 0.10f,
-                        };
-                        final = (int)(final * (1f + fractionMissing * scalar));
-                    }
-
-                    if (em.HasComponent<InBloodPool>(attacker))
-                    {
-                        float poolMult = wrathLevel switch
-                        {
-                            2 => 1.15f,
-                            3 => 1.20f,
-                            _ => 1.10f,
-                        };
-                        final = (int)(final * poolMult);
                     }
                 }
             }
@@ -977,7 +913,8 @@ namespace TheWaningBorder.Combat
                 && em.HasComponent<TorchDamage>(attacker))
             {
                 int torch = em.GetComponentData<TorchDamage>(attacker).Value;
-                damage = math.max(0, torch - BaseDefense(em, target, DamageType.Melee));
+                damage = TheWaningBorder.Sects.FeraldisSects.Torch(em, attacker, target, torch,
+                    BaseDefense(em, target, DamageType.Melee));
                 if (damage <= 0) return 0;
             }
             // Siege with a considerable force behind it, or next to nothing —

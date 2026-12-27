@@ -117,6 +117,10 @@ zero — a reduced tick is never silently erased.
 
 ---
 
+**The Ash Pyre** (Sects.md § 6, 2026-12-27): while one stands, fire does less damage to its owner's
+units, and their giants drink the blood that is burning under them as if it did not burn. What an
+Ashblade sets alight is the victim, not the ground, so it lights nothing.
+
 ## 4. Blood catches all at once
 
 Blood pools (the Feraldis mechanic — pools left by deaths, drunk by War Totems)
