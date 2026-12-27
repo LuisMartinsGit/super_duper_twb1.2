@@ -136,7 +136,8 @@ Field Guide, and a short campaign could continue from the last entry.
 ## 5. Decisions (2026-11-07)
 
 1. **Canon:** the curse is the moment the Old Empire stopped
-   ([Curse_And_Shardroot.md](Curse_And_Shardroot.md)).
+   ([Curse_And_Shardroot.md](Curse_And_Shardroot.md)). Since 2026-12-27 that document also says
+   why it stopped: the emperor who was the source of magic.
 2. **Narrator:** not the Archivist of Hours. Still open.
 3. **Chapter order:** Culture comes before Territory.
 4. **Cards show automatically** when their step becomes the suggestion. They stay

@@ -1031,6 +1031,13 @@ The curse is **the moment the Old Empire stopped**: a frozen instant that is sti
 turning living ground to crystal. Veilstone is that frozen time. The Shardroot is where it
 began. No culture knows this at the start of a match.
 
+**Why it stopped (canon, 2026-12-27).** There was an emperor who was the source of magic. A
+religious organisation deceived him and tried to separate him from it. The magic tried to
+protect itself: it crystallised everything, and time stopped. The emperor was caught in it.
+He is still alive in there, outside time, and he has gone mad. **The curse's creatures are
+manifestations of his will to be set free.** The organisation has no name yet in this
+document; do not read one into it.
+
 ### 3.0 Superseded for carrying and the Hall road (2026-11-07)
 
 **[Heroes.md](Heroes.md) §4 is canon for who takes the Shardroot and what carrying it
