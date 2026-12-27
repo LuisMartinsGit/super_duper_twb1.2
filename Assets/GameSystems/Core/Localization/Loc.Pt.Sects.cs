@@ -287,24 +287,112 @@ namespace TheWaningBorder.Core.Localization
                 "Os aliados numa área média causam +20% de dano durante 15s.";
             t["Allies in a large area deal +50% damage for 15s."] =
                 "Os aliados numa área grande causam +50% de dano durante 15s.";
-            t["Ignite a small area for 15s: 6 damage per second to anyone standing in it."] =
-                "Incendeia uma área pequena durante 15s: 6 de dano por segundo a quem lá estiver.";
-            t["Ignite a medium area for 30s: 6 damage per second to anyone standing in it."] =
-                "Incendeia uma área média durante 30s: 6 de dano por segundo a quem lá estiver.";
-            t["Ignite a large area for 30s: 6 damage per second to anyone standing in it."] =
-                "Incendeia uma área grande durante 30s: 6 de dano por segundo a quem lá estiver.";
-            t["The nearest enemy building in a small area loses 40% of its current HP after a 3s telegraph."] =
-                "O edifício inimigo mais próximo numa área pequena perde 40% do HP atual após um aviso de 3s.";
-            t["The nearest enemy building in a small area loses 60% of its current HP after a 3s telegraph."] =
-                "O edifício inimigo mais próximo numa área pequena perde 60% do HP atual após um aviso de 3s.";
-            t["The nearest enemy building in a small area loses 80% of its current HP; other buildings in a small area around it lose 25%."] =
-                "O edifício inimigo mais próximo numa área pequena perde 80% do HP atual; os outros edifícios numa área pequena à volta perdem 25%.";
-            t["Enemies in a small area pool the damage they have dealt this match and split it back over themselves, at most 120 each."] =
-                "Os inimigos numa área pequena juntam o dano que causaram nesta partida e dividem-no entre si, até 120 cada.";
-            t["Enemies in a medium area pool the damage they have dealt and split it back, at most 120 each."] =
-                "Os inimigos numa área média juntam o dano que causaram e dividem-no entre si, até 120 cada.";
-            t["Enemies in a large area pool the damage they have dealt and split it back, at most 120 each."] =
-                "Os inimigos numa área grande juntam o dano que causaram e dividem-no entre si, até 120 cada.";
+
+            // ── The Burning Hours: SectLeverEffects.Feraldis.cs ───────────
+            t["Blood Levy"] =
+                "Tributo de Sangue";
+            t["Ashen Veil"] =
+                "Véu de Cinzas";
+            t["Walk the Pyre"] =
+                "Caminhar na Pira";
+            t["Sunder"] =
+                "Fender";
+            t["Seizure"] =
+                "Tomada";
+            t["One Chain"] =
+                "Uma Só Corrente";
+            t["Allies in a small area do 25% more damage for 8s, and giants among them burn no Glow."] =
+                "Os aliados numa área pequena causam mais 25% de dano durante 8s, e os gigantes entre eles não queimam Glow.";
+            t["Allies in a medium area do 25% more damage for 12s, and giants among them burn no Glow."] =
+                "Os aliados numa área média causam mais 25% de dano durante 12s, e os gigantes entre eles não queimam Glow.";
+            t["Allies in a large area do 25% more damage and gain 5 armour for 12s, and giants among them burn no Glow."] =
+                "Os aliados numa área grande causam mais 25% de dano e ganham 5 de armadura durante 12s, e os gigantes entre eles não queimam Glow.";
+            t["Your units in a small area mend 20% of their health. Each giant mended costs the life of one Slave or Thrall in the area; without one it is not mended."] =
+                "As tuas unidades numa área pequena recuperam 20% da vida. Cada gigante curado custa a vida de um Escravo ou Servo na área; sem nenhum, não é curado.";
+            t["Your units in a medium area mend 30% of their health. Each giant mended costs the life of one Slave or Thrall in the area; without one it is not mended."] =
+                "As tuas unidades numa área média recuperam 30% da vida. Cada gigante curado custa a vida de um Escravo ou Servo na área; sem nenhum, não é curado.";
+            t["Your units in a large area mend 40% of their health. Each giant mended costs the life of one Slave or Thrall in the area; without one it is not mended."] =
+                "As tuas unidades numa área grande recuperam 40% da vida. Cada gigante curado custa a vida de um Escravo ou Servo na área; sem nenhum, não é curado.";
+            t["Blood falls on a small area. For 10s every unit on the map attacks 5% faster and nobody can use an ability or a sect power."] =
+                "Cai sangue sobre uma área pequena. Durante 10s todas as unidades do mapa atacam 5% mais depressa e ninguém pode usar habilidades nem poderes de seita.";
+            t["Blood falls on a medium area. For 20s every unit on the map attacks 10% faster and nobody can use an ability or a sect power."] =
+                "Cai sangue sobre uma área média. Durante 20s todas as unidades do mapa atacam 10% mais depressa e ninguém pode usar habilidades nem poderes de seita.";
+            t["Blood falls on a large area. For 30s every unit on the map attacks 15% faster and nobody can use an ability or a sect power."] =
+                "Cai sangue sobre uma área grande. Durante 30s todas as unidades do mapa atacam 15% mais depressa e ninguém pode usar habilidades nem poderes de seita.";
+            t["Smoke covers a small area for 10s. Arrows and bolts at anyone in it miss 30% of the time, yours too."] =
+                "O fumo cobre uma área pequena durante 10s. Flechas e virotes contra quem lá estiver falham 30% das vezes, os teus também.";
+            t["Smoke covers a medium area for 15s. Arrows and bolts at anyone in it miss 30% of the time, yours too."] =
+                "O fumo cobre uma área média durante 15s. Flechas e virotes contra quem lá estiver falham 30% das vezes, os teus também.";
+            t["Smoke covers a large area for 15s. Arrows and bolts at anyone in it miss 50% of the time, yours too."] =
+                "O fumo cobre uma área grande durante 15s. Flechas e virotes contra quem lá estiver falham 50% das vezes, os teus também.";
+            t["The ground in a small area burns for 15s: 6 damage a second to everyone in it, your own units too."] =
+                "O chão numa área pequena arde durante 15s: 6 de dano por segundo a todos os que lá estiverem, incluindo as tuas unidades.";
+            t["The ground in a medium area burns for 30s: 6 damage a second to everyone in it, your own units too."] =
+                "O chão numa área média arde durante 30s: 6 de dano por segundo a todos os que lá estiverem, incluindo as tuas unidades.";
+            t["The ground in a large area burns for 30s: 6 damage a second to everyone in it, your own units too."] =
+                "O chão numa área grande arde durante 30s: 6 de dano por segundo a todos os que lá estiverem, incluindo as tuas unidades.";
+            t["For 10s fire cannot hurt your units in a small area, and they mend 6 health a second while they stand in fire."] =
+                "Durante 10s o fogo não fere as tuas unidades numa área pequena, e recuperam 6 de vida por segundo enquanto estiverem no fogo.";
+            t["For 15s fire cannot hurt your units in a medium area, and they mend 6 health a second while they stand in fire."] =
+                "Durante 15s o fogo não fere as tuas unidades numa área média, e recuperam 6 de vida por segundo enquanto estiverem no fogo.";
+            t["For 20s fire cannot hurt your units in a large area, and they mend 6 health a second while they stand in fire."] =
+                "Durante 20s o fogo não fere as tuas unidades numa área grande, e recuperam 6 de vida por segundo enquanto estiverem no fogo.";
+            t["One enemy building loses all armour for 20s."] =
+                "Um edifício inimigo perde toda a armadura durante 20s.";
+            t["Enemy buildings in a small area lose all armour for 20s."] =
+                "Os edifícios inimigos numa área pequena perdem toda a armadura durante 20s.";
+            t["Enemy buildings in a medium area lose all armour for 20s, and siege does half as much again to them."] =
+                "Os edifícios inimigos numa área média perdem toda a armadura durante 20s, e o cerco causa-lhes mais metade do dano.";
+            t["One enemy building loses 40% of the health it has left."] =
+                "Um edifício inimigo perde 40% da vida que lhe resta.";
+            t["One enemy building loses 60% of the health it has left."] =
+                "Um edifício inimigo perde 60% da vida que lhe resta.";
+            t["One enemy building loses 80% of the health it has left. Others in a small area around it lose 25%."] =
+                "Um edifício inimigo perde 80% da vida que lhe resta. Os outros numa área pequena à volta perdem 25%.";
+            t["One enemy building with 25% of its health or less becomes yours. On ground that is not yours it stands for 60s: claim the territory by then, or it falls and pays you its bounty. Never a capital, a landmark, a Temple, a sect building or a wall."] =
+                "Um edifício inimigo com 25% da vida ou menos passa a ser teu. Em terreno que não é teu aguenta 60s: reclama o território até lá, ou cai e paga-te o saque. Nunca uma capital, um monumento, um Templo, um edifício de seita ou uma muralha.";
+            t["One enemy building with 35% of its health or less becomes yours. On ground that is not yours it stands for 60s: claim the territory by then, or it falls and pays you its bounty. Never a capital, a landmark, a Temple, a sect building or a wall."] =
+                "Um edifício inimigo com 35% da vida ou menos passa a ser teu. Em terreno que não é teu aguenta 60s: reclama o território até lá, ou cai e paga-te o saque. Nunca uma capital, um monumento, um Templo, um edifício de seita ou uma muralha.";
+            t["One enemy building with 50% of its health or less becomes yours. On ground that is not yours it stands for 60s: claim the territory by then, or it falls and pays you its bounty. Never a capital, a landmark, a Temple, a sect building or a wall."] =
+                "Um edifício inimigo com 50% da vida ou menos passa a ser teu. Em terreno que não é teu aguenta 60s: reclama o território até lá, ou cai e paga-te o saque. Nunca uma capital, um monumento, um Templo, um edifício de seita ou uma muralha.";
+            t["For 12s allies in a small area cannot fall. Whoever has less than 10% of its health when it ends dies and bursts for 60 damage to the enemies around it."] =
+                "Durante 12s os aliados numa área pequena não podem cair. Quem tiver menos de 10% da vida quando acabar morre e rebenta, com 60 de dano aos inimigos à volta.";
+            t["For 15s allies in a medium area cannot fall. Whoever has less than 10% of its health when it ends dies and bursts for 60 damage to the enemies around it."] =
+                "Durante 15s os aliados numa área média não podem cair. Quem tiver menos de 10% da vida quando acabar morre e rebenta, com 60 de dano aos inimigos à volta.";
+            t["For 15s allies in a large area cannot fall. Whoever has less than 10% of its health when it ends dies and bursts for 60 damage to the enemies around it, and leaves blood."] =
+                "Durante 15s os aliados numa área grande não podem cair. Quem tiver menos de 10% da vida quando acabar morre e rebenta, com 60 de dano aos inimigos à volta, e deixa sangue.";
+            t["All the damage the enemies in a small area have done this match is shared out among them, at most 120 each."] =
+                "Todo o dano que os inimigos numa área pequena causaram nesta partida é repartido entre eles, no máximo 120 a cada um.";
+            t["All the damage the enemies in a medium area have done this match is shared out among them, at most 120 each."] =
+                "Todo o dano que os inimigos numa área média causaram nesta partida é repartido entre eles, no máximo 120 a cada um.";
+            t["All the damage the enemies in a large area have done this match is shared out among them, at most 120 each."] =
+                "Todo o dano que os inimigos numa área grande causaram nesta partida é repartido entre eles, no máximo 120 a cada um.";
+            t["Enemies in a small area are chained for 8s: 30% of what one suffers each of the others suffers too, at most 60 each in all."] =
+                "Os inimigos numa área pequena ficam acorrentados durante 8s: 30% do que um sofre, cada um dos outros sofre também, no máximo 60 a cada um ao todo.";
+            t["Enemies in a medium area are chained for 10s: 30% of what one suffers each of the others suffers too, at most 60 each in all."] =
+                "Os inimigos numa área média ficam acorrentados durante 10s: 30% do que um sofre, cada um dos outros sofre também, no máximo 60 a cada um ao todo.";
+            t["Enemies in a large area are chained for 12s: 30% of what one suffers each of the others suffers too, at most 60 each in all."] =
+                "Os inimigos numa área grande ficam acorrentados durante 12s: 30% do que um sofre, cada um dos outros sofre também, no máximo 60 a cada um ao todo.";
+            t["That building has too much health left"] =
+                "Esse edifício ainda tem vida a mais";
+            t["That building cannot be seized"] =
+                "Esse edifício não pode ser tomado";
+            t["{0} seized"] =
+                "{0}: tomado";
+            t["{0} seized. Claim its ground within {1} s or it falls"] =
+                "{0}: tomado. Reclama o terreno em {1} s ou cai";
+            t["The enemy has seized your {0}"] =
+                "O inimigo tomou-te: {0}";
+            t["A seized building could not be held"] =
+                "Um edifício tomado não pôde ser mantido";
+            t["Keeps the great units on their feet"] =
+                "Mantém de pé as grandes unidades";
+            t["Makes fire safe for you alone"] =
+                "Torna o fogo seguro só para ti";
+            t["Breaks buildings, or takes them"] =
+                "Destrói edifícios, ou toma-os";
+            t["Grows stronger as your own fall"] =
+                "Fica mais forte à medida que os teus caem";
 
             // ── Unique buildings (canon four) ──────────────────────────────
             t["Reliquary — a vaulted archive. Every one standing shortens your sect-power cooldowns a little. Limit 5. Trains the Lorekeeper, researches Royal Index."] =

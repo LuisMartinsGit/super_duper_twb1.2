@@ -163,6 +163,10 @@ public static class TransientState
         ComponentType.ReadWrite<BorderDebuff>(),
         ComponentType.ReadWrite<VeilDebuffTag>(),
         ComponentType.ReadWrite<HeroXpAwarded>(),
+        // Powers of the Feraldis sects that land on any unit (2026-12-27).
+        ComponentType.ReadWrite<PyreWalker>(),
+        ComponentType.ReadWrite<FinalHour>(),
+        ComponentType.ReadWrite<Chained>(),
     };
 
     // Third and fourth halves (2026-10-07). The 8-player headless matches
@@ -360,6 +364,9 @@ public static class TransientState
         em.SetComponentEnabled<UnitEngagement>(e, false);
         em.SetComponentEnabled<PlacedByOrder>(e, false);
         em.SetComponentEnabled<FogReveal>(e, false);
+        em.SetComponentEnabled<PyreWalker>(e, false);
+        em.SetComponentEnabled<FinalHour>(e, false);
+        em.SetComponentEnabled<Chained>(e, false);
     }
 
     /// <summary>Disable a Worker's pre-added work orders (BuildCommand,
@@ -462,5 +469,8 @@ public static class TransientState
         ecb.SetComponentEnabled<UnitEngagement>(e, false);
         ecb.SetComponentEnabled<PlacedByOrder>(e, false);
         ecb.SetComponentEnabled<FogReveal>(e, false);
+        ecb.SetComponentEnabled<PyreWalker>(e, false);
+        ecb.SetComponentEnabled<FinalHour>(e, false);
+        ecb.SetComponentEnabled<Chained>(e, false);
     }
 }

@@ -103,10 +103,10 @@ below says otherwise.
 | 4.17 | Justice · Marked (state) | loop | marked unit | — | |
 | 4.18 | Veneration · Litany / Crystal Communion / Ascend | landing | | art (AuraCastLight) | |
 | 4.19 | Witness · Spy Network / Blinding Glare / Nowhere to Hide | landing | | art (AuraCastArcane) | |
-| 4.20 | War · Blood Rain / Call to Arms / Bloodfury | landing | | art (NovaFire) | |
-| 4.21 | Ash · Pyre / Cinderfall / Ashen Veil | landing | | art (AreaDamageFire) | |
-| 4.22 | Ruin · Unmake / Profane Strike / Sunder | landing | | art (ShadowPillarBlast) | |
-| 4.23 | Wrath · Final Hour / Spite / Wrathfire | landing | | art (FirePillarBlast) | |
+| 4.20 | War · Bloodfury / Blood Levy / Blood Rain | landing | | art (NovaFire) | |
+| 4.21 | Ash · Ashen Veil / Pyre / Walk the Pyre | landing | | art (Smoke puff for the Veil, else AreaDamageFire) | |
+| 4.22 | Ruin · Sunder / Unmake / Seizure | landing | | art (ShadowPillarBlast) | |
+| 4.23 | Wrath · Final Hour / Spite / One Chain | landing | | art (FirePillarBlast) | |
 | 4.24 | Wrath · Spite link (state) | loop | linked units | — | |
 
 Rows 4.15–4.23 bundle a sect's three powers; split them if each should differ.

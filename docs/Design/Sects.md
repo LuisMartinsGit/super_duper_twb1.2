@@ -171,9 +171,13 @@ A is a heal:
 | Renewal | Heal | Lifeline | Revive |
 | Fortitude | Emergency Repairs | Ward Discharge | Fortify |
 | Prosperity | Overtime | Bounty | Plenty |
+| War | Bloodfury | Blood Levy | Blood Rain |
+| Ash | Ashen Veil | Pyre | Walk the Pyre |
+| Ruin | Sunder | Unmake | Seizure |
+| Wrath | Final Hour | Spite | One Chain |
 
 The **[A] / [B] / [★]** labels in the kits below name the counterpart PAIR (§3b), not the
-slot. The casting hotkeys follow the slot. Runai and Feraldis sects are not reordered yet.
+slot. The casting hotkeys follow the slot. Runai sects are not reordered yet.
 
 ## 3b. The three actives are not three of anything — counterparts + a wildcard
 
@@ -661,15 +665,17 @@ health on each SO. Rules in `FeraldisSects.cs` and `FeraldisSectSystem.cs`.
 | **Ruin** | takes bases, or takes them over | fighting an army in the field |
 | **Wrath** | gets stronger as your own fall | a fight you are already winning |
 
-**What is built:** buildings, their effects, research and units. **Still to build:** the powers marked
-*new*, the wards and the heroes; until then a *new* power's old one is cast in its place.
+**What is built:** buildings, their effects, research, units and powers. **Still to build:** the wards
+and the heroes. The powers' numbers are in `SectLeverEffects.Feraldis.cs`, what they do in
+`SectActivePowerSystem.Feraldis.cs`, `FeraldisSectSystem.cs` and `SeizureSystem.cs`; what they look
+like while they last, burning ground included, in `FeraldisSectsVfx.cs`.
 
 ### Sect of War — *the muster*
 
 | | Power | Level I / II / III | Cooldown |
 |---|---|---|---|
-| 1 | **Bloodfury**  | allies do 25 % more damage for 8 / 12 / 12 s in S / M / L; at III also +5 armour. *New:* giants under it burn no Glow | 60 s |
-| 2 | **Blood Levy** *new, for Call to Arms* | your units mend 20 / 30 / 40 % of their health in S / M / L. Each **giant** mended costs the life of one Slave or Thrall in the circle; with none there, it is not mended | 60 s |
+| 1 | **Bloodfury**  | allies do 25 % more damage for 8 / 12 / 12 s in S / M / L; at III also +5 armour. Giants under it burn no Glow | 60 s |
+| 2 | **Blood Levy** | your units mend 20 / 30 / 40 % of their health in S / M / L. Each **giant** mended costs the life of one Slave or Thrall in the circle; with none there, it is not mended | 60 s |
 | 3 | **Blood Rain**  | leaves blood in S / M / L; every unit on the map attacks 5 / 10 / 15 % faster and nobody can cast, for 10 / 20 / 30 s | 150 s |
 
 **[BUILDING] Muster Yard** — while it stands, rituals and revivals cost fewer lives, rounded up.
@@ -685,7 +691,10 @@ length is unchanged.
 |---|---|---|---|
 | 1 | **Ashen Veil**  | shots into the smoke miss 30 / 30 / 50 % of the time for 10 / 15 / 15 s in S / M / L | 60 s |
 | 2 | **Pyre**  | the ground burns for 15 / 30 / 30 s in S / M / L, 6 damage a second to everyone in it | 75 s |
-| 3 | **Walk the Pyre** *new, for Cinderfall* | your units in S / M / L cannot be hurt by fire for 10 / 15 / 20 s, and mend 6 health a second while they stand in it | 120 s |
+| 3 | **Walk the Pyre** | your units in S / M / L cannot be hurt by fire for 10 / 15 / 20 s, and mend 6 health a second while they stand in it | 120 s |
+
+Smoke hides units from arrows and bolts, whoever shoots them. It does not stop siege shots or blasts,
+and buildings are too large to miss.
 
 Pyre II and III no longer block the way: burning ground that some may enter and others may
 not would need a path of its own for every player.
@@ -706,12 +715,16 @@ longer and hurt more, their own units included ([Fire.md § 3](Fire.md#3-standin
 |---|---|---|---|
 | 1 | **Sunder**  | enemy buildings lose all armour for 20 s: one / S / M; at III they also take half again as much from siege | 60 s |
 | 2 | **Unmake**  | one enemy building loses 40 / 60 / 80 % of the health it has left; at III others within S lose 25 % | 75 s |
-| 3 | **Seizure** *new, for Profane Strike* | one enemy building at or below 25 / 35 / 50 % health becomes yours | 120 s |
+| 3 | **Seizure** | one enemy building at or below 25 / 35 / 50 % health becomes yours | 120 s |
+
+**Sunder opens a building to arrows.** Most buildings have armour against arrows alone, so archers
+are what gains by it; torches and siege do no more than before, except siege at III.
 
 **Seizure, in full:**
 
-- **Never** a capital, landmark, Temple, wall, gate, wall tower or building site.
-- It comes with the health it has. Orders in it are cancelled and refunded to the old owner;
+- **Never** a capital, landmark, Temple, sect building, wall, gate, wall tower, emplacement or
+  building site: what a player can have only once, and what is part of a wall.
+- It comes with the share of its health it has left. Orders in it are cancelled and refunded to the old owner;
   whoever is inside is put out.
 - A tower shoots for you, a house gives you its population, an extractor pays you. **It
   trains, researches and levels nothing**, unless you could build it yourself.
@@ -733,9 +746,9 @@ it what it takes of any siege.
 
 | | Power | Level I / II / III | Cooldown |
 |---|---|---|---|
-| 1 | **Final Hour** *new times* | allies in S / M / L cannot fall below 1 health for **12 / 15 / 15 s**. Whoever is under 10 % when it ends dies and bursts for 60 damage within S; at III the bursts leave blood | 60 s |
+| 1 | **Final Hour** | allies in S / M / L cannot fall below 1 health for **12 / 15 / 15 s**. Whoever is under 10 % when it ends dies and bursts for 60 damage within S; at III the bursts leave blood | 60 s |
 | 2 | **Spite**  | the damage a group has dealt this match is shared out among it, 120 a head at most, in S / M / L | 75 s |
-| 3 | **One Chain** *new, for Wrathfire* | enemies in S / M / L are chained for 8 / 10 / 12 s: 30 % of what one suffers, each of the others suffers too, 60 a head at most in all | 120 s |
+| 3 | **One Chain** | enemies in S / M / L are chained for 8 / 10 / 12 s: 30 % of what one suffers, each of the others suffers too, 60 a head at most in all | 120 s |
 
 - **Final Hour was 12 / 20 / 20 s.** Twenty seconds in sixty breaks the ladder's own limit of
   a quarter of the time for anything that stops death.

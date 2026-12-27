@@ -16,6 +16,7 @@ using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Economy;
 using Unity.Collections;
 using Unity.Entities;
+using TheWaningBorder.Core.Multiplayer;
 using Unity.Mathematics;
 using Unity.Transforms;
 
@@ -186,7 +187,8 @@ namespace TheWaningBorder.Sects
 
         private static void SetAlight(EntityManager em, EntityCommandBuffer ecb, Entity victim, Faction source)
         {
-            if (TransientState.Active<Invulnerable>(em, victim) || em.HasComponent<FireImmune>(victim)) return;
+            if (TransientState.Active<Invulnerable>(em, victim) || em.HasComponent<FireImmune>(victim)
+                || TransientState.Active<PyreWalker>(em, victim)) return;
             bool ever = SectResearchEffects.Has(source, SectResearchEffects.Everburning);
             var burn = em.HasComponent<AshBurn>(victim) ? em.GetComponentData<AshBurn>(victim) : default;
             burn.DamagePerSecond = Cfg.ashbladeBurnPerSecond * (ever ? Cfg.everburningDamage : 1f);
@@ -224,10 +226,63 @@ namespace TheWaningBorder.Sects
                 }
                 if (best < 0) return;
                 taken.Add(best);
-                SpellDamage.Apply(em, ents[best], share, DamageType.True, source);
+                NoteChainHarm(em, ents[best], SpellDamage.Apply(em, ents[best], share, DamageType.True, source));
                 CombatVfxSignals.Post(ents[best], HitSource.Bolt, false, source);
             }
         }
+
+        /// <summary>Harm that came through a chain: One Chain does not pass it on.</summary>
+        private static void NoteChainHarm(EntityManager em, Entity victim, int harm)
+        {
+            if (harm <= 0 || !TransientState.Active<Chained>(em, victim)) return;
+            var c = em.GetComponentData<Chained>(victim);
+            c.LastHealth = math.max(em.GetComponentData<Health>(victim).Value, c.LastHealth - harm);
+            em.SetComponentData(victim, c);
+        }
+
+        // ── what the powers do to a blow ──────────────────────────────────
+
+        /// <summary>Seconds Final Hour's death ward outlasts it.</summary>
+        internal const float WardMargin = 1f;
+
+        /// <summary>A seized building its owner could not have built: it trains,
+        /// researches and levels nothing.</summary>
+        public static bool IsForeign(EntityManager em, Entity building)
+            => em.HasComponent<SeizedBuilding>(building) && em.GetComponentData<SeizedBuilding>(building).Foreign != 0;
+
+        /// <summary>Sunder III: siege does more to the building it is on.</summary>
+        public static int SunderedSiege(EntityManager em, Entity target, int damage, DamageType type)
+            => type == DamageType.Siege && TransientState.Active<Sundered>(em, target)
+                ? (int)math.round(damage * em.GetComponentData<Sundered>(target).SiegeMultiplier) : damage;
+
+        static readonly ComponentType[] QT_Smoke = { ComponentType.ReadOnly<SmokeCloud>(), ComponentType.ReadOnly<LocalTransform>() };
+        static CachedEntityQuery QC_Smoke;
+
+        /// <summary>
+        /// Does this shot at a unit miss it in an Ashen Veil? Arrows and bolts only;
+        /// a siege engine's blast needs no aim. The die is cast from who shoots whom
+        /// and when, so every peer sees the same shot miss.
+        /// </summary>
+        public static bool LostInSmoke(EntityManager em, Entity target, Entity shooter, DamageType type, double time)
+        {
+            if (type == DamageType.Siege || !em.HasComponent<UnitTag>(target)) return false;
+            var q = QC_Smoke.Get(em, QT_Smoke);
+            if (q.IsEmptyIgnoreFilter) return false;
+            using var clouds = q.ToComponentDataArray<SmokeCloud>(Allocator.Temp);
+            using var xfs = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            var at = em.GetComponentData<LocalTransform>(target).Position.xz;
+            float miss = 0f;
+            for (int i = 0; i < clouds.Length; i++)
+                if (math.distancesq(xfs[i].Position.xz, at) <= clouds[i].Radius * clouds[i].Radius)
+                    miss = math.max(miss, clouds[i].MissShare);
+            if (miss <= 0f) return false;
+            uint die = math.hash(new uint3(NetId(em, target), NetId(em, shooter), (uint)math.round(time * 1000.0)));
+            return die % 1000u < (uint)math.round(miss * 1000f);
+        }
+
+        private static uint NetId(EntityManager em, Entity e)
+            => e != Entity.Null && em.Exists(e) && em.HasComponent<NetworkedEntity>(e)
+                ? (uint)em.GetComponentData<NetworkedEntity>(e).NetworkId : 0u;
 
         // ── what a death is worth ─────────────────────────────────────────
 
@@ -289,6 +344,18 @@ namespace TheWaningBorder.Sects
                     int damage = Combat.FortressFallSystem.ScaleHit(em, e, stone, DamageType.Siege, out _);
                     SpellDamage.Apply(em, e, damage, DamageType.True, killer);
                 }
+        }
+
+        /// <summary>Final Hour: one of the caster's side dies and takes enemies with it.</summary>
+        internal static void HourBurst(EntityManager em, Entity dying, in FinalHour hour)
+        {
+            float3 at = em.GetComponentData<LocalTransform>(dying).Position;
+            if (hour.Bleeds != 0) Influence.BloodMap.AddBlood(at, Cfg.finalHourBlood);
+            float r2 = Cfg.finalHourBurstRadius * Cfg.finalHourBurstRadius;
+            using var ents = QC_Bodies.Get(em, QT_Bodies).ToEntityArray(Allocator.Temp);
+            foreach (var e in ents)
+                if (math.distancesq(em.GetComponentData<LocalTransform>(e).Position.xz, at.xz) <= r2)
+                    SpellDamage.Apply(em, e, hour.BurstDamage, DamageType.Magic, hour.Source);
         }
 
         private static float2 Half(EntityManager em, Entity building)

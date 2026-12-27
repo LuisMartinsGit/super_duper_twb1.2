@@ -17,6 +17,7 @@ namespace TheWaningBorder.UI.Data
 
         public static List<ActionButton> GetResearchActions(Entity entity, EntityManager em)
         {
+            if (TheWaningBorder.Sects.FeraldisSects.IsForeign(em, entity)) return new List<ActionButton>();
             var actions = GetResearchActionsCore(entity, em);
             if (em.HasComponent<TempleOfRidanTag>(entity) && !em.HasComponent<UnderConstruction>(entity)
                 && em.HasComponent<FactionTag>(entity)

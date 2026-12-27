@@ -72,10 +72,16 @@ namespace TheWaningBorder.Sects
                     if (em.HasComponent<UnderConstruction>(target))
                     { why = CastTargetRefusal.Unfinished; return false; }
                     break;
-                case SectActivePowerKind.TrainingBoon:
-                    if (!em.HasComponent<ProductionState>(target))
-                    { why = CastTargetRefusal.NoProduction; return false; }
+                case SectActivePowerKind.Sunder:
+                    if (curse) { why = CastTargetRefusal.Curse; return false; }
                     break;
+                case SectActivePowerKind.Seizure:
+                {
+                    if (!CanBeSeized(em, target)) { why = CastTargetRefusal.NotSeizable; return false; }
+                    var hp = em.GetComponentData<Health>(target);
+                    if (hp.Value > hp.Max * SeizureThreshold(em, faction)) { why = CastTargetRefusal.TooStrong; return false; }
+                    break;
+                }
                 case SectActivePowerKind.SpyNetwork:
                     if (em.HasComponent<WitnessSpy>(target))
                     { why = CastTargetRefusal.AlreadyAffected; return false; }
@@ -222,18 +228,13 @@ namespace TheWaningBorder.Sects
                     PlantSpy(em, faction, target, duration > 0f ? duration : SectEffectDuration.Permanent, level);
                     return true;
 
-                case SectActivePowerKind.TrainingBoon:
-                {
-                    var boon = new SectTrainingBoon
-                    {
-                        TimeRemaining   = duration,
-                        CostMultiplier  = magnitude,
-                        SpeedMultiplier = level >= 3 ? SectLeverEffects.CallToArmsSpeedLv3 : 1f,
-                    };
-                    if (em.HasComponent<SectTrainingBoon>(target)) em.SetComponentData(target, boon);
-                    else em.AddComponentData(target, boon);
+                case SectActivePowerKind.Sunder:
+                    SunderOne(em, target, magnitude, duration);
                     return true;
-                }
+
+                case SectActivePowerKind.Seizure:
+                    OrderSeizure(em, faction, target, secondary);
+                    return true;
 
                 case SectActivePowerKind.UnmakeBuilding:
                     UnmakeOne(em, faction, target, magnitude, level, dmgType);

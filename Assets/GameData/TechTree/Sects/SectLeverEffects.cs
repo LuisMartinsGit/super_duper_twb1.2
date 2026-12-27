@@ -82,8 +82,8 @@ namespace TheWaningBorder.Economy
 
         // ── Feraldis / War canon kinds (docs/Design/Sects.md, 2026-08-18) ────
         BloodRain,          // War "Blood Rain": blood pool + MAP-WIDE haste + MAP-WIDE spell lockout
-        TrainingBoon,       // War "Call to Arms": military buildings train cheaper (and faster at Lv III)
-        DamageArmorCircle,  // War "Bloodfury" III: damage buff AND flat armor in one buff
+        TrainingBoon,       // RETIRED (War "Call to Arms", replaced by Blood Levy); keeps its number
+        DamageArmorCircle,  // RETIRED (Bloodfury III; see Bloodfury below); keeps its number
 
         // ── Antiquity / Witness canon kinds (docs/Design/Sects.md, 2026-09-08)
         // The pass that gave the two intel sects something that actually
@@ -114,6 +114,17 @@ namespace TheWaningBorder.Economy
                             // (Magnitude = multiplier, Duration = seconds)
         Plenty,             // Prosperity "Plenty": instantly gain Duration seconds
                             // of the faction's income (no target)
+
+        // ── Feraldis 2026-12-27 kinds (Sects.md § 6). What each number means
+        // is said at its slot in SectLeverEffects.Feraldis.cs. APPEND ONLY.
+        Bloodfury,          // War: damage, armour at III, giants burn no Glow
+        BloodLevy,          // War: own units mend; a giant costs a Slave's or Thrall's life
+        AshenVeil,          // Ash: smoke that shots miss in
+        WalkThePyre,        // Ash: fire mends the caster's units
+        Sunder,             // Ruin: enemy buildings lose their armour
+        Seizure,            // Ruin: a weakened enemy building changes hands
+        FinalHour,          // Wrath: allies cannot fall, then the nearly dead burst
+        OneChain,           // Wrath: what one enemy suffers the others suffer too
     }
 
     public struct SectActivePowerSpec
@@ -257,7 +268,8 @@ namespace TheWaningBorder.Economy
             switch (kind)
             {
                 case SectActivePowerKind.WardCharge:     return TheWaningBorder.Abilities.CastTargetKind.OwnBuilding;
-                case SectActivePowerKind.UnmakeBuilding: return TheWaningBorder.Abilities.CastTargetKind.EnemyBuilding;
+                case SectActivePowerKind.UnmakeBuilding:
+                case SectActivePowerKind.Seizure:        return TheWaningBorder.Abilities.CastTargetKind.EnemyBuilding;
                 case SectActivePowerKind.RaiseTower:
                 case SectActivePowerKind.Plenty:         return TheWaningBorder.Abilities.CastTargetKind.None;   // a ground point
             }
@@ -269,7 +281,7 @@ namespace TheWaningBorder.Economy
                 case SectActivePowerKind.Bounty:           return TheWaningBorder.Abilities.CastTargetKind.EnemyUnit;
                 case SectActivePowerKind.Overtime:         return TheWaningBorder.Abilities.CastTargetKind.OwnBuilding;
                 case SectActivePowerKind.SpyNetwork:       return TheWaningBorder.Abilities.CastTargetKind.EnemyUnit;
-                case SectActivePowerKind.TrainingBoon:     return TheWaningBorder.Abilities.CastTargetKind.OwnBuilding;
+                case SectActivePowerKind.Sunder:           return TheWaningBorder.Abilities.CastTargetKind.EnemyBuilding;
                 case SectActivePowerKind.SmiteCircle:      return TheWaningBorder.Abilities.CastTargetKind.EnemyUnitOrBuilding;
                 default:                                   return TheWaningBorder.Abilities.CastTargetKind.None;
             }
@@ -348,7 +360,7 @@ namespace TheWaningBorder.Economy
 
         /// <summary>
         /// One active by SLOT. Canon sects answer from their tables at level I;
-        /// the six sects still on the legacy table answer from LegacyActive.
+        /// the three sects still on the legacy table answer from LegacyActive.
         /// </summary>
         public static SectActivePowerSpec ActiveOf(string sectId, int tier)
         {
@@ -358,8 +370,8 @@ namespace TheWaningBorder.Economy
         }
 
         /// <summary>
-        /// The six sects not yet cut over to their canon kits (Silence,
-        /// Justice, Veneration, Ash, Ruin, Wrath) each have ONE implemented
+        /// The three sects not yet cut over to their canon kits (Silence,
+        /// Justice, Veneration) each have ONE implemented
         /// power, and a legacy sect unlocks its slots one Temple level at a
         /// time -- so slot 1 / 2 / 3 is that power at level I / II / III.
         /// Justice is the exception: Eye of the Law I, Sentence I, and
@@ -423,66 +435,6 @@ namespace TheWaningBorder.Economy
                         _ => Spec(SectActivePowerKind.DamageCircle, SectRadius.Large, "Litany",
                                   "Allies in a large area deal +50% damage for 15s.",
                                   magnitude: 1.50f, duration: 15f, cooldown: SpellLadder.SectTacticalCooldown),
-                    };
-
-                // Pyre: a damage zone. Magnitude is DPS, the zone rule (band
-                // over SpellLadder.ZoneSeconds), which holds at 6 as the reach
-                // grows. Fire is ownerless (docs/Design/Fire.md section 3).
-                case SectConfig.Ash:
-                    return lv switch
-                    {
-                        1 => Spec(SectActivePowerKind.BurningCircle, SectRadius.Small, "Pyre",
-                                  "Ignite a small area for 15s: 6 damage per second to anyone standing in it.",
-                                  magnitude: SpellLadder.ZoneDps(SectRadius.Small, 1), duration: 15f,
-                                  cooldown: SpellLadder.SectDamageCooldown),
-                        2 => Spec(SectActivePowerKind.BurningCircle, SectRadius.Medium, "Pyre",
-                                  "Ignite a medium area for 30s: 6 damage per second to anyone standing in it.",
-                                  magnitude: SpellLadder.ZoneDps(SectRadius.Medium, 2), duration: 30f,
-                                  cooldown: SpellLadder.SectDamageCooldown),
-                        _ => Spec(SectActivePowerKind.BurningCircle, SectRadius.Large, "Pyre",
-                                  "Ignite a large area for 30s: 6 damage per second to anyone standing in it.",
-                                  magnitude: SpellLadder.ZoneDps(SectRadius.Large, 3), duration: 30f,
-                                  cooldown: SpellLadder.SectDamageCooldown),
-                    };
-
-                // Unmake (docs/Design/Sects.md): ONE building, never an area.
-                // Magnitude is the FRACTION of that building's CURRENT hp it
-                // loses -- UnmakeFraction x the level multiplier. The small
-                // radius is only the search range for "the nearest enemy
-                // building to the cast point"; III adds the small-area splash
-                // (ApplyUnmake).
-                case SectConfig.Ruin:
-                    return lv switch
-                    {
-                        1 => AsTrue(Spec(SectActivePowerKind.UnmakeBuilding, SectRadius.Small, "Unmake",
-                                  "The nearest enemy building in a small area loses 40% of its current HP after a 3s telegraph.",
-                                  magnitude: UnmakeFraction * LevelScalar(1), cooldown: SpellLadder.SectDamageCooldown)),
-                        2 => AsTrue(Spec(SectActivePowerKind.UnmakeBuilding, SectRadius.Small, "Unmake",
-                                  "The nearest enemy building in a small area loses 60% of its current HP after a 3s telegraph.",
-                                  magnitude: UnmakeFraction * LevelScalar(2), cooldown: SpellLadder.SectDamageCooldown)),
-                        _ => AsTrue(Spec(SectActivePowerKind.UnmakeBuilding, SectRadius.Small, "Unmake",
-                                  "The nearest enemy building in a small area loses 80% of its current HP; other buildings in a small area around it lose 25%.",
-                                  magnitude: UnmakeFraction * LevelScalar(3), cooldown: SpellLadder.SectDamageCooldown)),
-                    };
-
-                // Spite: the level scales the AREA only. Magnitude is the
-                // per-head CAP -- the conditional cap, 2x the band -- so a
-                // lone veteran pays its account up to 120, not all at once.
-                case SectConfig.Wrath:
-                    return lv switch
-                    {
-                        1 => AsTrue(Spec(SectActivePowerKind.SpitePool, SectRadius.Small, "Spite",
-                                  "Enemies in a small area pool the damage they have dealt this match and split it back over themselves, at most 120 each.",
-                                  magnitude: SpellLadder.ConditionalCap(SectRadius.Small, 1),
-                                  cooldown: SpellLadder.SectDamageCooldown)),
-                        2 => AsTrue(Spec(SectActivePowerKind.SpitePool, SectRadius.Medium, "Spite",
-                                  "Enemies in a medium area pool the damage they have dealt and split it back, at most 120 each.",
-                                  magnitude: SpellLadder.ConditionalCap(SectRadius.Medium, 2),
-                                  cooldown: SpellLadder.SectDamageCooldown)),
-                        _ => AsTrue(Spec(SectActivePowerKind.SpitePool, SectRadius.Large, "Spite",
-                                  "Enemies in a large area pool the damage they have dealt and split it back, at most 120 each.",
-                                  magnitude: SpellLadder.ConditionalCap(SectRadius.Large, 3),
-                                  cooldown: SpellLadder.SectDamageCooldown)),
                     };
 
                 default:

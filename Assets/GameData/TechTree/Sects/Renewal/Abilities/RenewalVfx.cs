@@ -45,7 +45,7 @@ namespace TheWaningBorder.Rendering
             if (_queryOwner != em || _regen.Query == default)
             {
                 _regen.Query = new EntityQueryBuilder(Allocator.Temp).WithAll<SectRegenTail, UnitTag>().Build(em);
-                _ward.Query = new EntityQueryBuilder(Allocator.Temp).WithAll<SectDeathWard, UnitTag>().Build(em);
+                _ward.Query = new EntityQueryBuilder(Allocator.Temp).WithAll<SectDeathWard, UnitTag>().WithNone<FinalHour>().Build(em);
                 _queryOwner = em;
             }
 

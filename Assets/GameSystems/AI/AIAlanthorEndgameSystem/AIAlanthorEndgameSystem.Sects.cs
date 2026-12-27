@@ -364,6 +364,8 @@ namespace TheWaningBorder.AI
                 // the fighting enemy, same as the others here.
                 case SectActivePowerKind.TrespassStrike:
                 case SectActivePowerKind.Bounty:
+                case SectActivePowerKind.SpitePool:
+                case SectActivePowerKind.OneChain:
                     if (_powerSites.Count == 0) { target = default; why = "no fight in progress"; return false; }
                     if (TryPickEnemyClusterAtSites(em, faction, spec.Radius, aoeMin, out target, out caught))
                         return true;
@@ -384,6 +386,9 @@ namespace TheWaningBorder.AI
 
                 // Aim at an enemy BUILDING beside a fight.
                 case SectActivePowerKind.BuildingShutdown:
+                case SectActivePowerKind.UnmakeBuilding:
+                case SectActivePowerKind.Sunder:
+                case SectActivePowerKind.Seizure:
                     for (int s = 0; s < _powerSites.Count; s++)
                         if (TryPickEnemyBuildingNearBase(em, faction, _powerSites[s].Pos, out target)) return true;
                     target = default; why = "no enemy building at a fight";
@@ -392,6 +397,7 @@ namespace TheWaningBorder.AI
                 // Heals: only where enough of the allied pool is missing.
                 case SectActivePowerKind.HealCircle:
                 case SectActivePowerKind.HealCirclePercent:
+                case SectActivePowerKind.BloodLevy:
                     return TryPickFriendlyAtSites(em, faction, spec.Radius, FriendlyNeed.Heal, in skill,
                         out target, out why, out caught);
 
@@ -401,6 +407,9 @@ namespace TheWaningBorder.AI
                 case SectActivePowerKind.SpeedCircle:
                 case SectActivePowerKind.Veil:
                 case SectActivePowerKind.CurseWard:
+                case SectActivePowerKind.Bloodfury:
+                case SectActivePowerKind.AshenVeil:
+                case SectActivePowerKind.WalkThePyre:
                     return TryPickFriendlyAtSites(em, faction, spec.Radius, FriendlyNeed.Buff, in skill,
                         out target, out why, out caught);
 
@@ -409,6 +418,7 @@ namespace TheWaningBorder.AI
                 case SectActivePowerKind.DeathWard:
                 case SectActivePowerKind.Invulnerable:
                 case SectActivePowerKind.Revive:
+                case SectActivePowerKind.FinalHour:
                     return TryPickFriendlyAtSites(em, faction, spec.Radius, FriendlyNeed.Pivotal, in skill,
                         out target, out why, out caught);
 

@@ -27,25 +27,4 @@ namespace TheWaningBorder.Economy
         /// the AI read it; the effect itself does not care.</summary>
         public Faction Source;
     }
-
-    /// <summary>
-    /// Call to Arms, stamped on one military BUILDING. Training cost is scaled
-    /// by <see cref="CostMultiplier"/> and training time divided by
-    /// <see cref="SpeedMultiplier"/> while this stands.
-    ///
-    /// It rides the building rather than the faction on purpose: the power is
-    /// area-targeted, so two Barracks inside the circle get it and a third
-    /// outside does not.
-    /// </summary>
-    public struct SectTrainingBoon : IComponentData
-    {
-        public float TimeRemaining;
-
-        /// <summary>0.5 = half cost. Never 0 — that would make units free,
-        /// which is exactly the version this design replaced.</summary>
-        public float CostMultiplier;
-
-        /// <summary>2 = double training speed (Lv III). 1 = unchanged.</summary>
-        public float SpeedMultiplier;
-    }
 }

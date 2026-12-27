@@ -4,7 +4,7 @@
 what it does to blood.
 
 Fire is a **world** mechanic, not a Feraldis one — anything that ignites ground
-uses these rules (the Firethrower, the Ash sect's pyres, Wrathfire, a burning
+uses these rules (the Firethrower, the Ash sect's pyres, a burning
 building). Feraldis simply lives closer to it than anyone else, which is why
 "fire and blood" is their identity: the two halves of this document are the two
 halves of their culture.

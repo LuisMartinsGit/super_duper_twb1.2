@@ -31,3 +31,9 @@ MonoBehaviour:
     authoredRadius: 4
     minScale: 0.8
     maxScale: 4
+  - sectId: Sect_Ash
+    kind: 38
+    prefab: {fileID: 4809171458859421548, guid: 4e91ed1a8efe7044785b9bd97a47d87f, type: 3}
+    authoredRadius: 4
+    minScale: 1
+    maxScale: 5

@@ -54,5 +54,13 @@ namespace TheWaningBorder.Sects
         public int chaincasterTargets;
         /// <summary>Chaincaster: metres from its target in which others are chained.</summary>
         public float chaincasterReach;
+
+        // ── powers: what their spec has no room for ──────────────────────
+        /// <summary>Final Hour: whoever has less of its health than this when it ends dies.</summary>
+        public float finalHourMercy;
+        /// <summary>Final Hour: metres its bursts reach.</summary>
+        public float finalHourBurstRadius;
+        /// <summary>Final Hour III: blood a burst leaves (1 = a full splat).</summary>
+        public float finalHourBlood;
     }
 }

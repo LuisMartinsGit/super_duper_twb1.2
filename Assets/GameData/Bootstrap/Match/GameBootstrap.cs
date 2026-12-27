@@ -652,6 +652,7 @@ namespace TheWaningBorder.Bootstrap
             managersGO.AddComponent<TheWaningBorder.Rendering.UnitHealVfx>();
             managersGO.AddComponent<TheWaningBorder.Rendering.UnitCombatVfx>();   // hits, charge impacts, speed / attack buffs
             managersGO.AddComponent<TheWaningBorder.Rendering.RenewalVfx>();
+            managersGO.AddComponent<TheWaningBorder.Rendering.FeraldisSectsVfx>(); // burning ground, smoke, One Chain
             managersGO.AddComponent<TheWaningBorder.Rendering.WardPulseVfx>();    // the pulses of the Litharchs' wards, and Cleanse Pulses: seen and heard
             managersGO.AddComponent<TheWaningBorder.Rendering.WardDischargeVfx>(); // Ward Discharge: one wisp per charge round the warded building
             managersGO.AddComponent<TheWaningBorder.Rendering.ShardrootVfx>();

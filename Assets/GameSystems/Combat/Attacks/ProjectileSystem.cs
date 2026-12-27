@@ -536,6 +536,8 @@ namespace TheWaningBorder.Combat
 
             if (!targetIsAlive) return;
             if (!em.HasComponent<Health>(targetEntity)) return;
+            // Ashen Veil: an arrow or bolt into the smoke may find nobody (Sects.md § 6).
+            if (TheWaningBorder.Sects.FeraldisSects.LostInSmoke(em, targetEntity, shooter, proj.DmgType, elapsed)) return;
 
             // The Wall Rule, enforced where the damage LANDS: only siege hurts
             // a wall piece — no chip, no on-hit riders. Hall / tower / Keep
@@ -580,9 +582,7 @@ namespace TheWaningBorder.Combat
                 armorType = ArmorType.Structure;
 
             // Get target's defense for this damage type
-            int defenseValue = 0;
-            if (em.HasComponent<Defense>(targetEntity))
-                defenseValue = CombatModifiers.GetDefenseValue(em.GetComponentData<Defense>(targetEntity), dmgType);
+            int defenseValue = CombatDamageHelper.BaseDefense(em, targetEntity, dmgType);
             // A troop on a wall-walk carries more armour — judged where the
             // shot LANDS (docs/Design/Combat_Pacing.md § Fighting from a wall-walk).
             defenseValue += CombatDamageHelper.WallTopArmorBonus(em, targetEntity, defenseValue);
@@ -761,9 +761,7 @@ namespace TheWaningBorder.Combat
                 else if (em.HasComponent<BuildingTag>(entities[i]))
                     armorType = ArmorType.Structure;
 
-                int defenseValue = 0;
-                if (em.HasComponent<Defense>(entities[i]))
-                    defenseValue = CombatModifiers.GetDefenseValue(em.GetComponentData<Defense>(entities[i]), proj.DmgType);
+                int defenseValue = CombatDamageHelper.BaseDefense(em, entities[i], proj.DmgType);
                 defenseValue += CombatDamageHelper.WallTopArmorBonus(em, entities[i], defenseValue);
 
                 float borderMod = 1.0f;
@@ -776,6 +774,7 @@ namespace TheWaningBorder.Combat
                 int splashDmg = CombatModifiers.CalculateFinalDamage(
                     proj.Damage, proj.DmgType, armorType, defenseValue, 1.0f, borderMod, splashTagBonus);
 
+                splashDmg = TheWaningBorder.Sects.FeraldisSects.SunderedSiege(em, entities[i], splashDmg, proj.DmgType);
                 // Parity with the direct hit (:337): ranged splash only chips
                 // buildings, and incoming-damage scaling (Liquid Courage DR) must
                 // apply — splash was demolishing buildings and bypassing DR.

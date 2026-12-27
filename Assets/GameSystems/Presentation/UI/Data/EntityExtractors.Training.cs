@@ -18,6 +18,7 @@ namespace TheWaningBorder.UI.Data
         public static List<ActionButton> GetTrainingActions(Entity entity, EntityManager em)
         {
             var actions = new List<ActionButton>();
+            if (TheWaningBorder.Sects.FeraldisSects.IsForeign(em, entity)) return actions;
 
             // Get faction for affordability checks
             Faction faction = GameSettings.LocalPlayerFaction;

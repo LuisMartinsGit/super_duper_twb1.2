@@ -42,6 +42,8 @@ namespace TheWaningBorder.Abilities
         AlreadyAffected,
         NoProduction,
         OutOfRange,
+        TooStrong,       // Seizure: too much of its health left
+        NotSeizable,     // Seizure: capital, landmark, Temple, sect building, wall, site
         NotInSight,      // outside the caster's (and allies') line of sight — Spells.md §6.1
     }
 
@@ -164,6 +166,8 @@ namespace TheWaningBorder.Abilities
             CastTargetRefusal.Unfinished      => "That building is not finished",
             CastTargetRefusal.AlreadyAffected => "That target is already affected",
             CastTargetRefusal.NoProduction    => "That building trains nothing",
+            CastTargetRefusal.TooStrong       => "That building has too much health left",
+            CastTargetRefusal.NotSeizable     => "That building cannot be seized",
             CastTargetRefusal.OutOfRange      => "Out of range",
             CastTargetRefusal.NotInSight      => "You cannot see there",
             _                                 => Prompt(kind),

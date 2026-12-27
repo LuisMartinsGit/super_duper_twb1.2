@@ -32,6 +32,123 @@ namespace TheWaningBorder.Sects
             if (heat) Heat(em, cfg);
             Burn(em, dt);
             Root(em, cfg, dt);
+            RunDown(em, dt);
+            WalkFire(em, dt);
+            Chains(em, dt);
+            EndHours(em, cfg, dt);
+        }
+
+        // ── the powers that last ──────────────────────────────────────────
+
+        private EntityQuery _chained, _fires;
+
+        protected override void OnCreate()
+        {
+            _chained = GetEntityQuery(ComponentType.ReadWrite<Chained>(), ComponentType.ReadWrite<Health>());
+            _fires = GetEntityQuery(ComponentType.ReadOnly<BurningGround>(), ComponentType.ReadOnly<LocalTransform>());
+        }
+
+        /// <summary>Those that do nothing but run out.</summary>
+        private void RunDown(EntityManager em, float dt)
+        {
+            foreach (var (g, on) in SystemAPI.Query<RefRW<GlowSpared>, EnabledRefRW<GlowSpared>>())
+                if ((g.ValueRW.TimeRemaining -= dt) <= 0f) on.ValueRW = false;
+            foreach (var (s, on) in SystemAPI.Query<RefRW<Sundered>, EnabledRefRW<Sundered>>())
+                if ((s.ValueRW.TimeRemaining -= dt) <= 0f) on.ValueRW = false;
+            var gone = new NativeList<Entity>(Allocator.Temp);
+            foreach (var (s, cloud) in SystemAPI.Query<RefRW<SmokeCloud>>().WithEntityAccess())
+                if ((s.ValueRW.TimeRemaining -= dt) <= 0f) gone.Add(cloud);
+            for (int i = 0; i < gone.Length; i++) em.DestroyEntity(gone[i]);
+            gone.Dispose();
+        }
+
+        /// <summary>Walk the Pyre: whoever stands in burning ground mends.</summary>
+        private void WalkFire(EntityManager em, float dt)
+        {
+            using var fires = _fires.ToComponentDataArray<BurningGround>(Allocator.Temp);
+            using var at = _fires.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            foreach (var (walker, on, health, xf) in SystemAPI
+                         .Query<RefRW<PyreWalker>, EnabledRefRW<PyreWalker>, RefRW<Health>, RefRO<LocalTransform>>())
+            {
+                if ((walker.ValueRW.TimeRemaining -= dt) <= 0f) on.ValueRW = false;
+                var hp = health.ValueRO;
+                if (hp.Value <= 0 || hp.Value >= hp.Max) continue;
+                bool inFire = false;
+                for (int i = 0; i < fires.Length && !inFire; i++)
+                    inFire = fires[i].TimeRemaining > 0f
+                             && math.distancesq(at[i].Position.xz, xf.ValueRO.Position.xz) <= fires[i].Radius * fires[i].Radius;
+                if (!inFire) continue;
+                walker.ValueRW.Accumulator += walker.ValueRO.MendPerSecond * dt;
+                int whole = (int)walker.ValueRO.Accumulator;
+                walker.ValueRW.Accumulator -= whole;
+                health.ValueRW.Value = math.min(hp.Max, hp.Value + whole);
+            }
+        }
+
+        /// <summary>One Chain: what each of a group lost since the last look, in part to all the others.</summary>
+        private void Chains(EntityManager em, float dt)
+        {
+            if (_chained.IsEmpty) return;
+            using var ents = _chained.ToEntityArray(Allocator.Temp);
+            using var links = _chained.ToComponentDataArray<Chained>(Allocator.Temp);
+            using var healths = _chained.ToComponentDataArray<Health>(Allocator.Temp);
+            var suffered = new NativeHashMap<int, int>(8, Allocator.Temp);
+            for (int i = 0; i < ents.Length; i++)
+            {
+                suffered.TryGetValue(links[i].Group, out int sum);
+                suffered[links[i].Group] = sum + math.max(0, links[i].LastHealth - healths[i].Value);
+            }
+            for (int i = 0; i < ents.Length; i++)
+            {
+                var c = links[i];
+                var hp = healths[i];
+                if (hp.Value > 0)
+                {
+                    int others = suffered[c.Group] - math.max(0, c.LastHealth - hp.Value);
+                    c.Accumulator = math.min(c.Accumulator + others * c.Share, math.max(0, c.Cap - c.Taken) + 0.999f);
+                    int whole = math.min((int)c.Accumulator, c.Cap - c.Taken);
+                    if (whole > 0)
+                    {
+                        c.Accumulator -= whole;
+                        if (!TransientState.Active<Invulnerable>(em, ents[i]))
+                        {
+                            c.Taken += whole;
+                            DamageOverTime.Commit(em, ents[i], ref hp, whole, true, c.Source);
+                            em.SetComponentData(ents[i], hp);
+                        }
+                    }
+                }
+                c.LastHealth = hp.Value;
+                c.TimeRemaining -= dt;
+                em.SetComponentData(ents[i], c);
+                if (c.TimeRemaining <= 0f || hp.Value <= 0) em.SetComponentEnabled<Chained>(ents[i], false);
+            }
+            suffered.Dispose();
+        }
+
+        /// <summary>Final Hour runs out: whoever is nearly dead dies, and bursts.</summary>
+        private void EndHours(EntityManager em, FeraldisSectsConfig cfg, float dt)
+        {
+            var over = new NativeList<Entity>(Allocator.Temp);
+            foreach (var (hour, unit) in SystemAPI.Query<RefRW<FinalHour>>().WithEntityAccess())
+                if ((hour.ValueRW.TimeRemaining -= dt) <= 0f) over.Add(unit);
+            for (int i = 0; i < over.Length; i++)
+            {
+                var e = over[i];
+                em.SetComponentEnabled<FinalHour>(e, false);
+                // Another ward (Lifeline) that lasts longer still holds it up.
+                if (TransientState.Active<SectDeathWard>(em, e))
+                {
+                    if (em.GetComponentData<SectDeathWard>(e).TimeRemaining > FeraldisSects.WardMargin + 0.5f) continue;
+                    em.SetComponentEnabled<SectDeathWard>(e, false);
+                }
+                var hp = em.GetComponentData<Health>(e);
+                if (hp.Value >= hp.Max * cfg.finalHourMercy) continue;
+                hp.Value = 0;
+                em.SetComponentData(e, hp);
+                FeraldisSects.HourBurst(em, e, em.GetComponentData<FinalHour>(e));
+            }
+            over.Dispose();
         }
 
         private void Heat(EntityManager em, FeraldisSectsConfig cfg)

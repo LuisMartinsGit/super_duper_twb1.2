@@ -539,6 +539,9 @@ namespace TheWaningBorder.Sects
             SectActivePowerKind.Blind             => true,
             SectActivePowerKind.TrespassStrike    => true,
             SectActivePowerKind.Bounty            => true,
+            SectActivePowerKind.Sunder            => true,
+            SectActivePowerKind.Seizure           => true,
+            SectActivePowerKind.OneChain          => true,
             // RevealedStrike is NOT listed: it is map-wide, so there is no
             // aim point for the curse-well refusal to protect, and gating it
             // on where the player happened to click would refuse a cast that
@@ -679,11 +682,29 @@ namespace TheWaningBorder.Sects
                 case SectActivePowerKind.BloodRain:
                     ApplyBloodRain(em, faction, pos, radius, magnitude, duration);
                     break;
-                case SectActivePowerKind.TrainingBoon:
-                    ApplyCallToArms(em, faction, pos, radius, magnitude, duration, level);
+
+                // -- Feraldis 2026-12-27 kinds. Bodies in
+                //    Cultures/Feraldis/SectActivePowerSystem.Feraldis.cs --
+                case SectActivePowerKind.Bloodfury:
+                    ApplyBloodfury(em, faction, pos, radius, magnitude, duration, secondary);
                     break;
-                case SectActivePowerKind.DamageArmorCircle:
-                    ApplyDamageArmorCircle(em, faction, pos, radius, magnitude, duration);
+                case SectActivePowerKind.BloodLevy:
+                    ApplyBloodLevy(em, faction, pos, radius, magnitude);
+                    break;
+                case SectActivePowerKind.AshenVeil:
+                    ApplyAshenVeil(em, pos, radius, magnitude, duration);
+                    break;
+                case SectActivePowerKind.WalkThePyre:
+                    ApplyWalkThePyre(em, faction, pos, radius, magnitude, duration);
+                    break;
+                case SectActivePowerKind.Sunder:
+                    ApplySunder(em, faction, pos, radius, magnitude, duration);
+                    break;
+                case SectActivePowerKind.FinalHour:
+                    ApplyFinalHour(em, faction, pos, radius, (int)magnitude, duration, level);
+                    break;
+                case SectActivePowerKind.OneChain:
+                    ApplyOneChain(em, faction, pos, radius, magnitude, duration, (int)secondary);
                     break;
             }
         }

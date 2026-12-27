@@ -93,13 +93,13 @@ are unchanged. New:
   | Prosperity: Bounty | enemy unit |
   | Prosperity: Overtime | own building |
   | Witness: Spy Network | enemy unit not already a spy |
-  | War: Call to Arms I | own building that trains (has a production queue) |
   | Justice: Sentence (single) | enemy unit or building (no wall, no curse structure) |
-  | Ruin: Unmake (every level) | enemy building (no wall, no curse structure) |
+  | Ruin: Sunder I, Unmake (every level) | enemy building (no wall, no curse structure) |
+  | Ruin: Seizure (every level) | enemy building weak enough to take ([Sects.md § 6](Sects.md)) |
   | Fortitude: Fortify | **None**: a ground point (where the structure rises), placed like a building — [Build_Grid.md § Buildings raised by abilities](Build_Grid.md) |
   | Prosperity: Plenty | **None**: a ground point (where the Counting House rises), placed like a building — [Build_Grid.md § Buildings raised by abilities](Build_Grid.md) |
 
-  The higher levels of Emergency Repairs and Call to Arms are areas (Small /
+  The higher levels of Emergency Repairs and Sunder are areas (Small /
   Medium) and keep the ring.
 
 The damage type rides the `PendingSectStrike` (`DamageKind`) for the same
@@ -327,8 +327,7 @@ Still open:
 1. **Missing legacy sect powers.** These are named in Sects.md but have no
    implementation, because their slot falls back to a legacy stand-in:
    Silence *Hush* and *Entomb*; Justice *Writ of Blood*; Veneration *Crystal
-   Communion* and *Ascend*; Ash *Cinderfall* and *Ashen Veil*; Ruin *Profane
-   Strike* and *Sunder*; Wrath *Final Hour* and *Wrathfire*. The legacy
+   Communion* and *Ascend*. The legacy
    stand-ins escalate the sect's one implemented power across its three
    slots (the slot acts as the level), and they are on the ladder like
    everything else.
@@ -380,7 +379,7 @@ Shardroot sell, and a level that also shortened the cooldown sold it twice.
 | Hero active | **45 s** | Liquid Courage |
 | Unit tactical active | **60 s** | War Horn, Full Gallop, Choreographed Volleys, Ranging Shot (Use Celestar left the band when it became a passive, 2026-10-19) |
 | Sect tactical (buff, debuff, heal, ward, utility) | **60 s** | most sect powers |
-| Sect economy | **60 s** | Harvest the Veil, Call to Arms, Cleanse |
+| Sect economy | **60 s** | Harvest the Veil, Cleanse |
 | Sect damage | **75 s** | Writ of Attainder, Sentence, Unmake, Spite, Pyre |
 | Building active | **90 s** | the Reliquary's Scry, Lockout and Vision |
 | Hero ultimate | **120 s** | Honour thy Pledge, Shardbound Fury |
@@ -448,7 +447,7 @@ refreshing.
 |---|--:|
 | **Strong defense**: at least 50 % damage reduction (Liquid Courage, +8 armor against 13-18 damage hits), invulnerable, cannot die, +100 % building HP | **25 %** |
 | Every other combat buff or debuff | **35 %** |
-| Exempt: territory and economy (Cleanse, Harvest, Call to Arms, Automate Facility), curse immunity (Veil-Touched), vision (Spy Network, reveals), summons | none |
+| Exempt: territory and economy (Cleanse, Harvest, Automate Facility), curse immunity (Veil-Touched), vision (Spy Network, reveals), summons | none |
 
 ### 8.5 Radii
 
@@ -520,7 +519,7 @@ Reliquary building level III still cuts its three cooldowns by 30 %.
 | Witness: Blinding Glare | tactical | 60/55/50 -> **60** | blind 8 / 12 / 12 s; III locks abilities | S / M / L |
 | Witness: **Nowhere to Hide** | map-wide | 150/135/120 -> **150** | 60/110/200 -> **20/30/40** per revealed enemy (II+ buildings) | map-wide |
 | War: Blood Rain | map-wide | 120/110/100 -> **150** | map-wide haste +5/10/15 % and spell lockout, 10 / 20 / 30 s | pool S / M / L |
-| War: Call to Arms | economy | 75/67/60 -> **60** | half-cost training 15 / 30 / 30 s (III double speed) | Single / S / M |
+| War: Blood Levy | tactical (heal) | **60** | own units mend 20 / 30 / 40 % of full health; a giant costs a life | S / M / L |
 | War: Bloodfury | tactical | 60/55/50 -> **60** | +25 % damage 8 / 12 / 12 s; III +5 armor | S / M / L |
 
 Uptime check at the new numbers: Second Wind 10 / 20 / 20 %, Bulwark 25 %,

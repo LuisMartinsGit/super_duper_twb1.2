@@ -37,3 +37,6 @@ MonoBehaviour:
   chaincasterShare: 0.3
   chaincasterTargets: 2
   chaincasterReach: 8
+  finalHourMercy: 0.1
+  finalHourBurstRadius: 8
+  finalHourBlood: 1

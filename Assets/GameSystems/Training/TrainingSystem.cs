@@ -70,12 +70,6 @@ namespace TheWaningBorder.Training
             var cls = UnitFactory.GetUnitClass(unitId);
             bool isMilitary = cls == UnitClass.Melee || cls == UnitClass.Ranged || cls == UnitClass.Siege;
 
-            // Call to Arms (War, Lv III): this building trains at double speed
-            // while the boon stands. Applies to every unit it makes, not just
-            // military - the power buffs the BUILDING, not the unit class.
-            float boonSpeed = WarSectCostHelper.TrainingBoonSpeedMultiplier(em, building);
-            if (boonSpeed > 1f) trainingTime /= boonSpeed;
-
             // A building on cursed ground works slower (Territory_Claims.md §6.9.9).
             trainingTime /= TheWaningBorder.Border.CursedGroundDecay.WorkSpeed(em, building);
 

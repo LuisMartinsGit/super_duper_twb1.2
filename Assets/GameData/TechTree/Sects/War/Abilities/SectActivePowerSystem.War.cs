@@ -20,15 +20,6 @@ namespace TheWaningBorder.Sects
 {
     public static partial class SectActivePowerHelper
     {
-        static readonly ComponentType[] QT_BuildingTagProductionStateLocalTransformFactionTag =
-        {
-            ComponentType.ReadOnly<BuildingTag>(),
-            ComponentType.ReadOnly<ProductionState>(),
-            ComponentType.ReadOnly<LocalTransform>(),
-            ComponentType.ReadOnly<FactionTag>(),
-        };
-        static CachedEntityQuery QC_BuildingTagProductionStateLocalTransformFactionTag;
-
         #region Cached queries
 
         // CreateEntityQuery registers a NEW query with the world on every
@@ -148,63 +139,5 @@ namespace TheWaningBorder.Sects
             return false;
         }
 
-        /// <summary>
-        /// Call to Arms. Stamps SectTrainingBoon on the caster's own
-        /// buildings in the circle - anything with a ProductionState. That
-        /// now includes research-only buildings (the Vault), on which the
-        /// boon is inert: it only ever changes a unit's price and time.
-        /// </summary>
-        private static void ApplyCallToArms(EntityManager em, Faction faction,
-            float3 center, float radius, float costMultiplier, float duration, byte level)
-        {
-            bool single = IsSingleTarget(radius);
-            float r2 = radius * radius;
-            float speed = level >= 3 ? SectLeverEffects.CallToArmsSpeedLv3 : 1f;
-
-            var query = QC_BuildingTagProductionStateLocalTransformFactionTag.Get(em, QT_BuildingTagProductionStateLocalTransformFactionTag);
-            using var entities = query.ToEntityArray(Allocator.Temp);
-            var ecb = new EntityCommandBuffer(Allocator.Temp);
-
-            for (int i = 0; i < entities.Length; i++)
-            {
-                var e = entities[i];
-                // Own buildings only. Allies get their own Call to Arms - a
-                // shared cost cut would double-dip on team resources.
-                if (em.GetComponentData<FactionTag>(e).Value != faction) continue;
-
-                float3 p = em.GetComponentData<LocalTransform>(e).Position;
-                float dx = p.x - center.x, dz = p.z - center.z;
-                if (dx * dx + dz * dz > r2) continue;
-
-                var boon = new SectTrainingBoon
-                {
-                    TimeRemaining   = duration,
-                    CostMultiplier  = costMultiplier,
-                    SpeedMultiplier = speed,
-                };
-                if (em.HasComponent<SectTrainingBoon>(e)) em.SetComponentData(e, boon);
-                else ecb.AddComponent(e, boon);
-
-                if (single) break;
-            }
-
-            ecb.Playback(em);
-            ecb.Dispose();
-        }
-
-        /// <summary>
-        /// Bloodfury III - damage and flat armor in one buff. Slots I and II
-        /// use the plain DamageCircle path; only the level-III spec routes here.
-        /// </summary>
-        private static void ApplyDamageArmorCircle(EntityManager em, Faction faction,
-            float3 center, float radius, float damageMultiplier, float duration)
-        {
-            ApplyCircleBuff(em, faction, center, radius, new SpellBuff
-            {
-                DamageMultiplier = damageMultiplier,
-                ArmorBonus       = SectLeverEffects.BloodfuryArmorLv3,
-                TimeRemaining    = duration,
-            });
-        }
     }
 }

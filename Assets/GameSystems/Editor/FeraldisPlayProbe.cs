@@ -389,7 +389,7 @@ namespace TheWaningBorder.EditorTools
             return sb.ToString();
         }
 
-        static Entity Capital(EntityManager em)
+        internal static Entity Capital(EntityManager em)
         {
             foreach (var e in All(em, typeof(HallTag), typeof(FactionTag)))
                 if (em.GetComponentData<FactionTag>(e).Value == Me) return e;

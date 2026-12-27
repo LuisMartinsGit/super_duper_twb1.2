@@ -20,7 +20,9 @@ Standing rules (user):
      building taken by Seizure stays once the ground is yours; Blood Debt shares out the dead unit's
      health and pays no resources; the Slaves The Last Levy arms die at its end. Blood Rain now leaves
      blood that giants can drink; until now it left only a mark that nothing drank from. The buildings,
-     research and units are built; powers, wards and heroes follow. See [Sects.md](Sects.md) § 6.
+     research, units and powers are built; wards and heroes follow. Decided while building the powers:
+     Seizure also spares sect buildings and emplacements, and the building keeps the share of its
+     health; smoke stops neither siege shots nor blasts. See [Sects.md](Sects.md) § 6.
 141. **Alanthor's Veilstone Mines do not level (2026-12-27, developer).** Asked whether they
      should, as decision 48 (b) says: no. The game never allowed it, so nothing changes in play;
      the rule now says what the game does. Alanthor get more veilstone from more outcrops and from

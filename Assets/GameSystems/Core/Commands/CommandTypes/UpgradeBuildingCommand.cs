@@ -54,6 +54,7 @@ namespace TheWaningBorder.Core.Commands.Types
             if (!em.Exists(building)) return UpgradeBuildingResult.NotUpgradeable;
             if (!em.HasComponent<BuildingUpgradeable>(building)) return UpgradeBuildingResult.NotUpgradeable;
             if (em.HasComponent<UnderConstruction>(building)) return UpgradeBuildingResult.UnderConstruction;
+            if (TheWaningBorder.Sects.FeraldisSects.IsForeign(em, building)) return UpgradeBuildingResult.NotUpgradeable;
             // Queued OR running: both are "already upgrading" to the player.
             if (IsUpgradeQueued(em, building)) return UpgradeBuildingResult.AlreadyUpgrading;
             // Research and level-ups share the 16-slot production cap.
@@ -335,6 +336,7 @@ namespace TheWaningBorder.Core.Commands.Types
             cost = default;
             nextLevel = 0;
             if (!em.Exists(building) || !em.HasComponent<BuildingUpgradeable>(building)) return false;
+            if (TheWaningBorder.Sects.FeraldisSects.IsForeign(em, building)) return false;
 
             if (!em.HasComponent<FactionTag>(building)) return false;
             var faction = em.GetComponentData<FactionTag>(building).Value;

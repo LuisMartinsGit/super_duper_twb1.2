@@ -1127,6 +1127,7 @@ namespace TheWaningBorder.Core.Commands
             if (!em.Exists(building)) return;
             if (!em.HasBuffer<ProductionQueueItem>(building)) return;
             if (string.IsNullOrEmpty(techId)) return;
+            if (TheWaningBorder.Sects.FeraldisSects.IsForeign(em, building)) return;
 
             // The queue needs its clock. A host that carries the buffer but no
             // ProductionState (every Wall Hub raised before 2026-09-27) would
@@ -1635,6 +1636,8 @@ namespace TheWaningBorder.Core.Commands
                            $"building has no ProductionQueueItem buffer.");
                 return;
             }
+            // Seized from a people whose buildings its owner cannot raise (Sects.md § 6).
+            if (TheWaningBorder.Sects.FeraldisSects.IsForeign(em, building)) return;
 
             // A superseded unit trains as the culture's own variant (Feraldis:
             // Worker → Slave, Spearman → Feraldis_Spearman). Runs on every peer.
@@ -1794,12 +1797,9 @@ namespace TheWaningBorder.Core.Commands
             // (base catalog cost through War's military discount, which
             // reads replicated sect state) is deterministic on every peer.
             // CancelProductionCommandHelper refunds through the same formula.
-            // Call to Arms (War) cuts the price of everything this building
-            // trains while it stands. Deterministic on every peer - the boon is
-            // replicated sect state like the passive discount - and recorded on
-            // the queue item so the cancel refund matches what was charged.
-            float boonMult = TheWaningBorder.Economy.WarSectCostHelper
-                .TrainingBoonCostMultiplier(em, building);
+            // The multiplier charged is recorded on the queue item, so the cancel
+            // refund matches it.
+            float boonMult = 1f;
             if (em.HasComponent<FactionTag>(building))
             {
                 var trainFaction = em.GetComponentData<FactionTag>(building).Value;

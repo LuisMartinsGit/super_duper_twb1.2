@@ -74,6 +74,8 @@ namespace TheWaningBorder.Feraldis
                 g.Refill = rs.Starved > 0f ? 0f : g.Refill + GreatRunes.RestRefill(l, rs);
                 if (GreatRunes.FreeFight(l, rs)) g.Drain = 0f;
             }
+            // Bloodfury (Sects.md § 6).
+            if (great && TransientState.Active<GlowSpared>(em, e)) g.Drain = 0f;
             g.Value += (g.Refill - g.Drain) * dt;
 
             if (great) g.Max = c.baseGlow + BoundBindings.Sum(l, x => x.extraGlow) + gu.GlowStore;

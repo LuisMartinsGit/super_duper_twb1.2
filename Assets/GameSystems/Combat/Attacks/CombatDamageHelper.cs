@@ -197,6 +197,7 @@ namespace TheWaningBorder.Combat
         /// </summary>
         public static int GetSpellBuffArmorBonus(EntityManager em, Entity target, int baseDefense)
         {
+            if (TransientState.Active<Sundered>(em, target)) return 0;
             int bonus = 0;
             if (TransientState.Active<SpellBuff>(em, target))
             {
@@ -259,9 +260,9 @@ namespace TheWaningBorder.Combat
         }
 
         /// <summary>The target's own armor against <paramref name="dmgType"/>
-        /// (0 without a Defense component), before any buff.</summary>
+        /// (0 without a Defense component, or while Sundered), before any buff.</summary>
         public static int BaseDefense(EntityManager em, Entity target, DamageType dmgType)
-            => em.HasComponent<Defense>(target)
+            => em.HasComponent<Defense>(target) && !TransientState.Active<Sundered>(em, target)
                 ? CombatModifiers.GetDefenseValue(em.GetComponentData<Defense>(target), dmgType)
                 : 0;
 
@@ -917,6 +918,7 @@ namespace TheWaningBorder.Combat
                     BaseDefense(em, target, DamageType.Melee));
                 if (damage <= 0) return 0;
             }
+            damage = TheWaningBorder.Sects.FeraldisSects.SunderedSiege(em, target, damage, type);
             // Siege with a considerable force behind it, or next to nothing —
             // every damage type, the curse too.
             int fortress = FortressFallSystem.ScaleHit(em, target, damage, type, out bool isFortress);

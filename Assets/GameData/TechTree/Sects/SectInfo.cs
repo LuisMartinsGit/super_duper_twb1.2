@@ -104,10 +104,6 @@ namespace TheWaningBorder.Economy
                 SectConfig.Justice     => string.Format(Loc.T("Eye of the Law — reveals fog of war in a {0}m circle for {1}s."), radius, duration),
                 SectConfig.Veneration  => string.Format(Loc.T("Litany — allied units in {0}m gain x{1} damage for {2}s."), radius, magX, duration),
                 SectConfig.Witness     => string.Format(Loc.T("All-Seeing Gaze — reveals fog of war in a {0}m radius for {1}s."), radius, duration),
-                SectConfig.War         => string.Format(Loc.T("War March — allied units in {0}m gain x{1} move speed for {2}s."), radius, magX, duration),
-                SectConfig.Ash         => string.Format(Loc.T("Burning Ground — covers a {0}m circle in flame, dealing {1} dmg/s for {2}s."), radius, magnitude, duration),
-                SectConfig.Ruin        => string.Format(Loc.T("Unmake — the nearest enemy building within {0}m loses {1}% of its current HP. One building only."), radius, (spec.Magnitude * 100f).ToString("0")),
-                SectConfig.Wrath       => string.Format(Loc.T("Spite — enemies within {0}m pool the damage they have dealt this match, and the pool is split back over them."), radius),
                 _                      => "—",
             };
             return body + "  " + string.Format(Loc.T("Cooldown: {0}s."), BaseCooldown(spec.Cooldown));
@@ -351,10 +347,6 @@ namespace TheWaningBorder.Economy
                 SectConfig.Justice     => "Harsher verdict — sentence falls heavier, faster.",
                 SectConfig.Veneration  => "Higher fervor — kills bless your army with deeper rage.",
                 SectConfig.Witness     => "Farther sight — scouts see the whole map's edges.",
-                SectConfig.War         => "Hotter forges — barracks pay less and pour out faster.",
-                SectConfig.Ash         => "Brighter pyres — corpses burn longer and wider.",
-                SectConfig.Ruin        => "Sharper hands — siege strips faction walls to dust.",
-                SectConfig.Wrath       => "Deeper spite — the bleeding wound deals the killing blow.",
                 _                      => "Deeper devotion improves every lever this sect grants.",
             });
             return string.Format(Loc.T("This sect sells no research of its own.  {0}"), flavour);

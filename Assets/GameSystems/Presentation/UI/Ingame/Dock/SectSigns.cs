@@ -34,10 +34,10 @@ namespace TheWaningBorder.UI.Ingame
             ["Litany"] = "book_open", ["Crystal Communion"] = "globe", ["Ascend"] = "crown_1",
             ["Spy Network"] = "user", ["Blinding Glare"] = "blind", ["Nowhere to Hide"] = "target_3",
             // Feraldis
-            ["Blood Rain"] = "ArrowShower", ["Call to Arms"] = "flag", ["Bloodfury"] = "axe_1",
-            ["Pyre"] = "bomb_1", ["Cinderfall"] = "bomb_2", ["Ashen Veil"] = "smoke",
-            ["Unmake"] = "pickaxe", ["Profane Strike"] = "dagger_2", ["Sunder"] = "attack",
-            ["Final Hour"] = "skull_2", ["Spite"] = "target_1", ["Wrathfire"] = "fire",
+            ["Bloodfury"] = "axe_1", ["Blood Levy"] = "heart_1", ["Blood Rain"] = "ArrowShower",
+            ["Ashen Veil"] = "smoke", ["Pyre"] = "bomb_1", ["Walk the Pyre"] = "fire",
+            ["Sunder"] = "attack", ["Unmake"] = "pickaxe", ["Seizure"] = "flag",
+            ["Final Hour"] = "skull_2", ["Spite"] = "target_1", ["One Chain"] = "lock",
         };
 
         /// <summary>What a sect is good at, in one line (the choice of a sect).</summary>
@@ -47,8 +47,8 @@ namespace TheWaningBorder.UI.Ingame
             ["Fortitude"] = "Strengthens buildings and walls", ["Prosperity"] = "Works faster and earns more",
             ["Silence"] = "Stills enemy powers", ["Justice"] = "Marks those who kill, and punishes them",
             ["Veneration"] = "Makes every kill count for more", ["Witness"] = "Sees what others hide",
-            ["War"] = "More soldiers, sooner", ["Ash"] = "Burns the ground they stand on",
-            ["Ruin"] = "Breaks buildings", ["Wrath"] = "Hits harder the closer it is to death",
+            ["War"] = "Keeps the great units on their feet", ["Ash"] = "Makes fire safe for you alone",
+            ["Ruin"] = "Breaks buildings, or takes them", ["Wrath"] = "Grows stronger as your own fall",
         };
 
         public static string Role(string sectId)

@@ -214,10 +214,7 @@ namespace TheWaningBorder.Combat
                     ? ArmorType.Structure
                     : ArmorType.InfantryLight;
 
-            bool targetHasDefense = em.HasComponent<Defense>(tgt.Value);
-            int defenseValue = targetHasDefense
-                ? CombatModifiers.GetDefenseValue(em.GetComponentData<Defense>(tgt.Value), dmgType)
-                : 0;
+            int defenseValue = CombatDamageHelper.BaseDefense(em, tgt.Value, dmgType);
 
             // Fortified armor bonus on target
             if (TransientState.Active<Fortified>(em, tgt.Value))
@@ -276,6 +273,9 @@ namespace TheWaningBorder.Combat
 
             int finalDamage = CombatModifiers.CalculateFinalDamage(
                 baseDamage, dmgType, armorType, defenseValue, heightMod, borderMod, tagBonus);
+
+            // Crystallings that stand together hit harder.
+            finalDamage = TheWaningBorder.Border.CrystallingLink.Strengthen(em, entity, finalDamage);
 
             // task-063 phase 1: sect melee/AS/veilstone/panic/control multipliers
             // gone with the old multiplier bridge. Phase 2 reintroduces these

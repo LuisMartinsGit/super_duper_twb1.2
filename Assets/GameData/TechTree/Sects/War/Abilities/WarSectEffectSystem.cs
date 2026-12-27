@@ -3,8 +3,7 @@
 // One system for both, for the same reason AlanthorSectEffectSystem is one
 // system for ten: they share the whole of their behaviour - count down, then
 // remove yourself - and the per-effect logic that is NOT shared lives at the
-// consuming site (TrainingSystem reads the boon, the two cast gates read the
-// silence), gated on the component's presence.
+// consuming site (the two cast gates read the silence), gated on the component's presence.
 //
 // ISystem, not SystemBase: neither effect touches managed state.
 
@@ -32,16 +31,6 @@ namespace TheWaningBorder.Sects
             {
                 silence.ValueRW.TimeRemaining -= dt;
                 if (silence.ValueRO.TimeRemaining <= 0f) ecb.DestroyEntity(e);
-            }
-
-            // Call to Arms. Removing the component restores full price and
-            // normal training speed - nothing has to be handed back, because
-            // the boon never altered the building's stored stats.
-            foreach (var (boon, e) in SystemAPI
-                .Query<RefRW<SectTrainingBoon>>().WithEntityAccess())
-            {
-                boon.ValueRW.TimeRemaining -= dt;
-                if (boon.ValueRO.TimeRemaining <= 0f) ecb.RemoveComponent<SectTrainingBoon>(e);
             }
 
             // Blood Rain's haste. Its own clock, not SpellBuff's - see the

@@ -20,6 +20,11 @@ build always name the same number.
 - **Three new researches:** Everburning (longer, hotter fires), Debris (enemy buildings burst when they fall to you) and Blood Debt (your dead mend your wounded).
 - **The four sect units are new in what they do, and cost supplies, iron and veilstone.** Warbreakers hit harder in company, Ashblades set their victims alight, Nullblades ignore a building's armour, and Chaincasters root an enemy and hurt the ones beside it.
 - **Blood Rain leaves blood your great units can drink.**
+- **War: Bloodfury** also keeps your great units from burning Glow. **Blood Levy** mends your units; each great unit it mends costs the life of a Slave or Thrall beside it.
+- **Ash: Ashen Veil** covers an area in smoke that arrows and bolts miss in, yours too. **Walk the Pyre** makes your units safe in fire, and they mend while they stand in it.
+- **Ruin: Sunder** strips enemy buildings of their armour. **Seizure** takes over a badly damaged enemy building. On ground that is not yours, claim the territory within 60 seconds or the building falls.
+- **Wrath: Final Hour** keeps your units alive, then those almost dead burst among the enemy. **One Chain** makes enemies share what one of them suffers.
+- **You can see where the ground burns.** Flames cover it, whoever lit it.
 
 ### Feraldis buildings
 - **Dark stone and rusted metal.** The Fortress at all three levels and the Halls of Blood, Arrows, Wheels and Stones have black stone below and rusted iron girders and riveted plates above, with no timber left.
