@@ -37,6 +37,30 @@ namespace TheWaningBorder.EditorTools
         [MenuItem("Waning Border/Debug/Screenshot Probe: Launch (Highfold v2, alpine)")]
         public static void LaunchHighfold() => Launch("Highfold_v2");
 
+        [MenuItem("Waning Border/Debug/Screenshot Probe: Launch (Highfold, autumn)")]
+        public static void LaunchHighfoldAutumn() => Launch("Highfold");
+
+        /// <summary>The views a file asks for (Temp/shots.txt: name x z distance pitch yaw, a view a line), into Temp/shots.</summary>
+        [MenuItem("Waning Border/Debug/Screenshot Probe: Shoot List (Temp shots.txt)")]
+        public static void ShootList()
+        {
+            var cam = Camera.main != null ? Camera.main : Object.FindFirstObjectByType<Camera>();
+            if (!EditorApplication.isPlaying || cam == null || !File.Exists("Temp/shots.txt")) { Debug.LogWarning("[ScreenshotProbe] needs a match and Temp/shots.txt"); return; }
+            var shots = new List<(string name, Vector3 target, float dist, float pitch, float yaw)>();
+            foreach (var line in File.ReadAllLines("Temp/shots.txt"))
+            {
+                var v = line.Split(' ');
+                if (v.Length < 6) continue;
+                float N(int i) => float.Parse(v[i], System.Globalization.CultureInfo.InvariantCulture);
+                var at = new Vector3(N(1), 0f, N(2));
+                at.y = Ground(at);
+                shots.Add((v[0], at, N(3), N(4), N(5)));
+            }
+            Directory.CreateDirectory("Temp/shots");
+            RenderShots(cam, shots, "Temp/shots", 1600, 900, 45f);
+            Debug.Log($"[ScreenshotProbe] {shots.Count} shots -> Temp/shots");
+        }
+
         static void Launch(string map)
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[ScreenshotProbe] enter play mode first"); return; }
@@ -65,6 +89,7 @@ namespace TheWaningBorder.EditorTools
             GameSettings.PerFactionStartCulture = false;
             GameSettings.StartCulture = Cultures.Alanthor;
             LobbyConfig.ApplyColorSelections();
+            if (Object.FindFirstObjectByType<Core.Diagnostics.MapTrace>() == null) Core.Diagnostics.MapTrace.Install(1f);      // no match without its trace
             LoadingScreen.Show(GameSettings.SelectedMapScene);
         }
 

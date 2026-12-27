@@ -616,7 +616,8 @@ one weather, fixed:
 | Yiel Lymwérra, Broken Oath v2 | Savannah | clear |
 | Fiendstone Pass | Forest north of the river, Citadel south of it | snow, as much as the painted ground has at that spot |
 | Trine Hollow, Trine Hollow v2 | Volcano | clear |
-| Broken Oath, Highfold | Forest | deep snow |
+| Broken Oath | Forest | deep snow |
+| Highfold | Forest | snow where the ground has it |
 | Highfold v2 | Forest | the last of the snow, a quarter |
 | Every other map, scenario and tutorial | Forest | clear |
 

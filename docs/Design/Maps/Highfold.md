@@ -69,13 +69,41 @@ field seats start beside the rich centre and have to hold it in the open.
 
 See the end of this file once the headless runs are in.
 
-## The look (snowfield, 2026-11-14)
+## The look: autumn in the highlands (2026-12-27)
 
-The Yiel Lymwérra kit with its own biome: snow over tundra patches (which also ring the trees) with sheets of cracked ice, cold blue-grey rock, ice under the pond; no grass blades. The textures are the
-stylized pack on the five layers the builder paints, plus three detail layers
-(broad patches, sparse clumps, the bed under water too deep to wade), and a
-`TerrainLook` on the Terrain (anti-tiling, colour drift, cliff side-projection).
-Walkability is not touched: the NoWalk layer is never written. The look is
-DATA in `TerrainBiomeDress.cs` (one `Biome` entry per map, menu
-`Waning Border > Maps > Dress <map>`), and `MapBuilderFromLayout` runs it after
-every rebuild.
+Two kinds of ground, so that a glance says whose seat one is looking at:
+
+- **The open fields are harvest land**: golden turf, stubble in broken strips,
+  late meadow, trodden ways between the seats. Stubble never fills a neat round
+  field, which would read as a player's Farm.
+- **The massifs are grey crag** with olive turf, bilberry, gold larch and dark
+  fir. **Snow lies on the summits alone**, where nobody can walk.
+- **"Forest" (`forest.png`) is copses of golden broadleaf trees and firs**, on
+  fallen leaves. The gold stays in the crowns: orange on the ground means fire
+  ([Art_Direction.md](../Art_Direction.md) §6.3).
+- **What people left**: cairns on the outcrops in the fields, a steading's walls
+  in some copses, a fallen beacon on each massif.
+- **The Sanctum barrows are old flags**, broken by turf; the pond is painted water.
+- **Resource nodes wear snow only where the ground has it** (`asOnTheGround` in
+  `ResourceNodeVisual.asset`).
+
+It was a snowfield until then.
+
+### How it is dressed
+
+One editor pass, `TerrainHarvestPass` (`Waning Border > Maps > Highfold: Dress Terrain (autumn highlands)`,
+or `… + Bake Lobby`), which every rebuild of the map runs. Its design is data:
+
+| What | Where |
+|---|---|
+| The kit: textures, meshes, materials, tree prefabs, `Harvest Works.prefab`, `Harvest Ground.asset` | `Harvest/` in the map folder |
+| The plan: every tree, rock and ruin, the undergrowth per cell | `tools/maps/highfold/harvest/` |
+| What makes both from the layout, and checks them | `tools/maps/painted/` (its README) |
+| The shaders | `Assets/Shaders/Citadel/`, and `Savannah/` for the water |
+| The tools it shares with the other painted maps | `Assets/GameSystems/Editor/PaintedMapKit.cs` |
+
+- **It never writes the NoWalk layer** and refuses to save if a single NoWalk
+  texel would change. Nothing it places carries a collider, so everything solid
+  stands on ground that was blocked already (`tools/maps/painted/check.py`).
+- **Everything is placed for this layout.** After a change to the terrain in
+  `layout.py` the plan has to be made again.

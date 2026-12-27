@@ -7,14 +7,13 @@
 // thinned grass blades, optionally rocks for trees, and a TerrainLook on the
 // Terrain (anti-tiling, colour drift, cliff side-projection).
 //
-//   Moatwatch         green pasture: lush grass, clover, trodden earth
-//   Highfold          snowfield: snow, tundra, ice sheets, cold rock
 //   Trine Hollow      ash basin: cinder ground, ember cracks, basalt; its
 //                     forests stand as rock outcrops
 // Fiendstone Pass (highland forest until 2026-12-24), Trine Hollow v2 (mossy
-// boulder woods until then) and Broken Oath (autumn heath until 2026-12-25) have
-// looks of their own: TerrainCitadelPass.cs, TerrainVolcanoPass.cs and
-// TerrainWinterPass.cs, as Yiel Lymwerra has TerrainSavannahPass.cs.
+// boulder woods until then), Broken Oath (autumn heath until 2026-12-25),
+// Moatwatch (green pasture) and Highfold (snowfield, both until 2026-12-27) have
+// looks of their own: TerrainCitadelPass.cs, TerrainVolcanoPass.cs,
+// TerrainWinterPass.cs, TerrainFenPass.cs and TerrainHarvestPass.cs, as Yiel Lymwerra has TerrainSavannahPass.cs.
 //
 // THE V2 MAPS GET BIOMES OF THEIR OWN (2026-11-14, developer: "reskin the maps
 // using the textures from the same pack as Yiel Lymwerra's. Make different
@@ -90,34 +89,6 @@ namespace TheWaningBorder.Core.Maps.EditorTools
 
         static readonly Biome[] Biomes =
         {
-            new Biome
-            {
-                mapFolder = "Assets/GameData/Scenes/Maps/Moatwatch", sceneName = "Moatwatch", seed = 23,
-                grass = new Look("Grass", "Grass_37", 5.1f, 0.80f, 1.00f, 0.60f),
-                meadow = new Look("Meadow", "Grass_37", 3.6f, 1.00f, 1.00f, 0.56f),
-                rock = new Look("Rock", "Cliff_Rock_Surface_21", 6.9f, 1.00f, 0.97f, 0.90f),
-                dirt = new Look("Dirt", "Rocky_Dirt_2", 5.5f, 0.92f, 0.82f, 0.66f),
-                noWalk = new Look("NoWalk", "Cliff_Rock_Surface_21", 8.3f, 0.88f, 0.86f, 0.80f),
-                patches = new Look("Clover", "Forest_Ground_38", 4.9f, 0.70f, 1.00f, 0.56f), patchAmount = 0.6f, patchFrom = 0.46f, patchTo = 0.66f,
-                clumps = new Look("Trodden", "Rocky_Dirt_2", 3.7f, 0.96f, 0.86f, 0.68f), clumpAmount = 0.65f, clumpFrom = 0.56f, clumpTo = 0.72f,
-                bed = new Look("Moatbed", "Underwater_Rock_Surface_3", 6.4f, 0.86f, 1.00f, 0.90f),
-                blades = 0, bladeHealthy = new Color(0.42f, 0.72f, 0.24f), bladeDry = new Color(0.62f, 0.76f, 0.30f),
-                macroVariation = 0.16f,
-            },
-            new Biome
-            {
-                mapFolder = "Assets/GameData/Scenes/Maps/Highfold", sceneName = "Highfold", seed = 37,
-                grass = new Look("Grass", "Dirty_Snow_2", 6.3f, 1.00f, 1.00f, 1.00f),
-                meadow = new Look("Meadow", "Arctic_Forest_Ground_12", 5.2f, 1.00f, 1.00f, 1.00f),
-                rock = new Look("Rock", "Cliff_Rock_Surface_21", 7.1f, 0.84f, 0.90f, 1.00f),
-                dirt = new Look("Dirt", "Rocky_Dirt_2", 5.6f, 0.78f, 0.82f, 0.90f),
-                noWalk = new Look("NoWalk", "Cliff_Rock_Surface_21", 8.7f, 0.72f, 0.78f, 0.90f),
-                patches = new Look("Tundra", "Arctic_Forest_Ground_12", 4.4f, 0.94f, 0.98f, 1.00f), patchAmount = 0.7f, patchSkirt = true,
-                clumps = new Look("Ice", "Cracked_Ice_4", 5.0f, 0.92f, 0.98f, 1.00f), clumpAmount = 0.8f, clumpFrom = 0.54f, clumpTo = 0.70f,
-                bed = new Look("Icebed", "Cracked_Ice_4", 7.2f, 0.70f, 0.86f, 0.96f),
-                blades = 2, bladeHealthy = new Color(0.80f, 0.86f, 0.84f), bladeDry = new Color(0.88f, 0.90f, 0.88f),
-                macroVariation = 0.08f,
-            },
             new Biome
             {
                 mapFolder = "Assets/GameData/Scenes/Maps/Trine Hollow", sceneName = "TrineHollow", seed = 53,

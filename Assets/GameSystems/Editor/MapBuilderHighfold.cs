@@ -14,6 +14,7 @@
 // MapBuilderFromLayout builds the scene with the settings in
 // LayoutMapStandardSpec. Cliffs block by slope; mountains and forest carry
 // NoWalk paint; the WaterPlane's wadeDepth lets armies wade the fords.
+// The look is TerrainHarvestPass's.
 
 using UnityEditor;
 using UnityEngine;
@@ -23,7 +24,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
     public static class MapBuilderHighfold
     {
         private static readonly LayoutMapSpec Spec =
-            LayoutMapStandardSpec.Make("Highfold", "Highfold", "tools/maps/highfold", 0x4F08, 140000);
+            LayoutMapStandardSpec.Make("Highfold", "Highfold", "tools/maps/highfold", 0x4F08, 140000,
+                dress: TerrainHarvestPass.Run, bake: TerrainHarvestPass.BakeLobby);
 
         [MenuItem("Waning Border/Maps/Build Highfold (768x768m, 8 players)")]
         public static void Build()

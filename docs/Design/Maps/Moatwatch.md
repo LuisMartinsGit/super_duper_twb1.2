@@ -80,13 +80,39 @@ Lymwérra's bay).
 
 See the end of this file once the headless runs are in.
 
-## The look (green pasture, 2026-11-14)
+## The look: water-meadows (2026-12-27)
 
-The Yiel Lymwérra kit with its own biome: lush grass with clover patches and trodden earth, warm grey rock, a weedy bed under the moats; the trees stay. The textures are the
-stylized pack on the five layers the builder paints, plus three detail layers
-(broad patches, sparse clumps, the bed under water too deep to wade), and a
-`TerrainLook` on the Terrain (anti-tiling, colour drift, cliff side-projection).
-Walkability is not touched: the NoWalk layer is never written. The look is
-DATA in `TerrainBiomeDress.cs` (one `Biome` entry per map, menu
-`Waning Border > Maps > Dress <map>`), and `MapBuilderFromLayout` runs it after
-every rebuild.
+Green and wet, with two kinds of ground:
+
+- **Inside the moats** the garths are deep green turf with moss and willow litter:
+  quiet ground.
+- **The expanse** is brighter meadow with buttercups and sedge, and trodden ways
+  from ford to ford.
+- **The moats are painted water** with reeds, lily pads and muddy banks. **A ford
+  is pale and stony, deep water is dark blue**, so the crossings show from afar.
+- **"Forest" (`forest.png`) is willows near the water and alders away from it.**
+- **What people left**: a round watchtower or its stump on the outcrops, turned
+  to the moat it watched; the shell of a keep and its curtain wall on the central
+  tor; piers of the old bridges in the deep water beside the fords.
+- **The Sanctum barrows are old flags**, broken by turf.
+
+It was a plain green pasture until then.
+
+### How it is dressed
+
+One editor pass, `TerrainFenPass` (`Waning Border > Maps > Moatwatch: Dress Terrain (water meadows)`,
+or `… + Bake Lobby`), which every rebuild of the map runs. Its design is data:
+
+| What | Where |
+|---|---|
+| The kit: textures, meshes, materials, tree prefabs, `Fen Works.prefab`, `Fen Ground.asset` | `Fen/` in the map folder |
+| The plan: every tree, rock and ruin, the undergrowth per cell | `tools/maps/moatwatch/fen/` |
+| What makes both from the layout, and checks them | `tools/maps/painted/` (its README) |
+| The shaders | `Assets/Shaders/Citadel/`, and `Savannah/` for the water |
+| The tools it shares with the other painted maps | `Assets/GameSystems/Editor/PaintedMapKit.cs` |
+
+- **It never writes the NoWalk layer** and refuses to save if a single NoWalk
+  texel would change. Nothing it places carries a collider, so everything solid
+  stands on ground that was blocked already (`tools/maps/painted/check.py`).
+- **Everything is placed for this layout.** After a change to the terrain in
+  `layout.py` the plan has to be made again.

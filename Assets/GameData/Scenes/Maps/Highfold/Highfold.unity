@@ -4489,7 +4489,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0511c89917f029a4e8d606467e7164ac, type: 2}
+  - {fileID: 2100000, guid: 04a8963cbe78e8b48ba0a976c9d3df3f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4854,6 +4854,63 @@ MonoBehaviour:
   Resources: 1
   CurseStaysHere: 0
   BuildableShallows: 0
+--- !u!1001 &944851546
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2987655767748408394, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_Name
+      value: Harvest Works
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915513176324652537, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8f0c3929149e0a348a5e940758db2aab, type: 3}
 --- !u!1 &957587579
 GameObject:
   m_ObjectHideFlags: 0
@@ -6703,6 +6760,7 @@ GameObject:
   - component: {fileID: 1489502516}
   - component: {fileID: 1489502515}
   - component: {fileID: 1489502518}
+  - component: {fileID: 1489502519}
   m_Layer: 0
   m_Name: Terrain
   m_TagString: Untagged
@@ -6744,10 +6802,10 @@ Terrain:
   m_TreeBillboardDistance: 120
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 50
-  m_DetailObjectDistance: 110
-  m_DetailObjectDensity: 0.8
+  m_DetailObjectDistance: 130
+  m_DetailObjectDensity: 1
   m_HeightmapPixelError: 8
-  m_SplatMapDistance: 220
+  m_SplatMapDistance: 1500
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2
@@ -6797,11 +6855,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bcfc7b268461c414a8849f2c1589954f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  antiTile: 1
+  antiTile: 0
   antiTileCells: 0.45
-  macroVariation: 0.08
+  macroVariation: 0
   macroCells: {x: 25.6, y: 25.6}
   cliffProjection: 1
+  groundPaint: {fileID: 2800000, guid: 331b99f16b8f96e48a3282bf376c73cc, type: 3}
+  ground: {fileID: 11400000, guid: 011e431a4b8bfba41918ccc9f12656be, type: 2}
+  minimap: {fileID: 2800000, guid: 5674e222fd6bf664eb212ab9e1341ad6, type: 3}
+--- !u!114 &1489502519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1489502514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2767a27055f6fc84d849d24d1b31852f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1496241954
 GameObject:
   m_ObjectHideFlags: 0
@@ -8612,3 +8685,4 @@ SceneRoots:
   - {fileID: 857397167}
   - {fileID: 1912468731}
   - {fileID: 1328839499}
+  - {fileID: 944851546}

@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Harvest Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: e3965140f5d76d040a12af48b4f00f4e, type: 3}
+  relief: {fileID: 18700000, guid: 3b666a93094b2bd4ba80fc327aad322c, type: 3}
+  maskA: {fileID: 2800000, guid: d84e5eab296716042a4c5e2b1bcb355d, type: 3}
+  maskB: {fileID: 2800000, guid: 6e585fd1b28c0e84696415fb4da1f997, type: 3}
+  lavaLight: {fileID: 0}
+  cliff: {x: 0.8, y: 0.66}
+  first:
+    slice: 0
+    tile: 10
+    secondTile: 15.2
+    turned: 0.9
+    bounce: {x: 0.92, y: 0.78, z: 0.52}
+    covers:
+    - name: Stubble
+      slice: 1
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Late meadow
+      slice: 2
+      tile: 10.5
+      edge: 0.44
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Fallen leaves
+      slice: 3
+      tile: 7.5
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 4
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pond bed
+      slice: 6
+      tile: 8.2
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Crag face
+      slice: 12
+      tile: 8.5
+      edge: 0.18
+      brightness: 1.15
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0
+  second:
+    slice: 7
+    tile: 9
+    secondTile: 13.6
+    turned: 0.38
+    bounce: {x: 0.8, y: 0.76, z: 0.64}
+    covers:
+    - name: Larch litter
+      slice: 8
+      tile: 8
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Bilberry
+      slice: 9
+      tile: 8.4
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Trodden earth
+      slice: 10
+      tile: 8
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Crag
+      slice: 11
+      tile: 20
+      edge: 0.26
+      brightness: 1
+      steep: 1
+      within: 12
+      withinTile: 8.5
+      withinShare: 0.42
+    - name: Snow
+      slice: 13
+      tile: 12
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Scree
+      slice: 14
+      tile: 8
+      edge: 0.32
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Crag face
+      slice: 12
+      tile: 8.5
+      edge: 0.18
+      brightness: 1.15
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0

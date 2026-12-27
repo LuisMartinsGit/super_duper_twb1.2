@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Maple
+  m_Shader: {fileID: 4800000, guid: 56902cb33d878c44cb253ff08a6f60c0, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Atlas:
+        m_Texture: {fileID: 2800000, guid: 62ef2e50af4e9ed40b1c6c5aae81bc71, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Around: 0
+    - _Backlight: 0.3
+    - _Cutoff: 0.45
+    - _Flutter: 0.9
+    - _GustSize: 17
+    - _Smoothness: 0
+    - _SnowShare: 1
+    - _Sway: 1.5
+    - _WindSpeed: 7.5
+    m_Colors:
+    - _Bark: {r: 0.26699996, g: 0.22099996, b: 0.20999995, a: 1}
+    - _FitPower: {r: 0.961, g: 0.874, b: 0.917, a: 0}
+    - _FitScale: {r: 0.773, g: 0.675, b: 0.905, a: 0}
+    - _LeafTint: {r: 0.8, g: 0.9, b: 1, a: 0}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _WindDir: {r: 0.913, g: 0.408, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

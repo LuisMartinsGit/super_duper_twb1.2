@@ -54,7 +54,7 @@ MonoBehaviour:
     secondLand: 1
     weather: 2
     amount: 1
-    asOnTheGround: 0
+    asOnTheGround: 1
   - scene: Highfold_v2
     land: 1
     secondLand: 1

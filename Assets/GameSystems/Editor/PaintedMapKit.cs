@@ -3,7 +3,8 @@
 // is designed in Blender and arrives as data: a KIT beside the scene (textures
 // and FBX meshes) and a PLAN under tools/maps (CSV lists and images that say
 // where everything goes). A pass (TerrainCitadelPass for Fiendstone Pass,
-// TerrainVolcanoPass for Trine Hollow v2, TerrainWinterPass for Broken Oath)
+// TerrainVolcanoPass for Trine Hollow v2, TerrainWinterPass for Broken Oath,
+// TerrainHarvestPass for Highfold, TerrainFenPass for Moatwatch)
 // names its files and materials and tells the kit what to do with them:
 //
 //   import      the kit's textures and meshes, their settings set once
@@ -655,6 +656,40 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             var made = (GameObject)PrefabUtility.InstantiatePrefab(prefab, terrain.gameObject.scene);
             made.name = name;
             return made;
+        }
+
+        /// <summary>A prefab of what is built on the map: each row of the list names a mesh, its place and its turn in degrees.</summary>
+        public GameObject Works(string name, string prefabPath, string list, Dictionary<string, Mesh> meshes, Material mat, StringBuilder report)
+        {
+            var root = new GameObject(name);
+            int pieces = 0; long triangles = 0;
+            foreach (var row in Rows(list))
+            {
+                var mesh = meshes[row[0]];
+                var go = new GameObject(row[0]);
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = new Vector3(F(row[1]), F(row[2]), F(row[3]));
+                go.transform.localRotation = Quaternion.Euler(0f, F(row[4]), 0f);
+                Draw(go, mesh, mat);
+                pieces++;
+                triangles += mesh.GetIndexCount(0) / 3;
+            }
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            Object.DestroyImmediate(root);
+            report.AppendLine($"{name}: {pieces} pieces, {triangles:N0} triangles");
+            return prefab;
+        }
+
+        /// <summary>The scene's water wears the map's painted water, and the rocks know how high it stands.</summary>
+        public static bool BindWater(Material painted, Material rock)
+        {
+            var water = Object.FindFirstObjectByType<WaterPlane>();
+            var r = water != null ? water.GetComponent<MeshRenderer>() : null;
+            if (r == null) return false;
+            r.sharedMaterial = painted;
+            EditorUtility.SetDirty(r);
+            if (!Mathf.Approximately(rock.GetFloat("_WaterLevel"), water.waterLevel)) { rock.SetFloat("_WaterLevel", water.waterLevel); EditorUtility.SetDirty(rock); }
+            return true;
         }
 
         /// <summary>The terrain wears its painted ground, the undergrowth parts for what walks and stands in it.</summary>

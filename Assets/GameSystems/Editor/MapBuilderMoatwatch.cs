@@ -14,6 +14,7 @@
 // MapBuilderFromLayout builds the scene with the settings in
 // LayoutMapStandardSpec. Cliffs block by slope; mountains and forest carry
 // NoWalk paint; the WaterPlane's wadeDepth lets armies wade the fords.
+// The look is TerrainFenPass's.
 
 using UnityEditor;
 using UnityEngine;
@@ -23,7 +24,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
     public static class MapBuilderMoatwatch
     {
         private static readonly LayoutMapSpec Spec =
-            LayoutMapStandardSpec.Make("Moatwatch", "Moatwatch", "tools/maps/moatwatch", 0x4A01, 60000);
+            LayoutMapStandardSpec.Make("Moatwatch", "Moatwatch", "tools/maps/moatwatch", 0x4A01, 60000,
+                dress: TerrainFenPass.Run, bake: TerrainFenPass.BakeLobby);
 
         [MenuItem("Waning Border/Maps/Build Moatwatch (512x512m, 4 players)")]
         public static void Build()
