@@ -697,6 +697,75 @@ levels are all equally tall, see below.)
 | **Feraldis** | an industry that runs on blood: dark rough stone, dark timber, deep red glow and fire, a great wheel that works the bellows; not a chimney in every corner |
 | **Runai** | a place to trade and to rest from the sun: silk for shade, desert magic, and long balloons, never balls, that carry whole sections of the house |
 
+**Feraldis' Hall of Blood** (2026-12-26, levels 1 to 3, a plot of 8 m) follows the Feraldis
+Fortress and grows out of the Barracks: its three old stones, its yard and its gate stay.
+Developer, of the roof: *"darker"*: **charred shingles, near black; only the Fortress
+keeps the red-brown ones.** In the yard a dead champion's armour is filled with blood.
+Level 1 is a low hall with the armour in chains on a slab; level 2 adds a fighting storey,
+a blood wheel and a raised vat; level 3 a tower, and the armour stands. **The path its
+champion follows is shown on the ridge**: two crossed axes (Butcher) or a tower shield
+(Bulwark), and nothing before one is chosen. Both signs are in the model, numbered, and the
+shader leaves out all but one (`PaintedBuildingBody.Path`).
+
+**Feraldis' Hall of Arrows** (2026-12-27, levels 1 to 3, a plot of 8 m) stands on new ground
+and is told apart by its outline: it turns its gable to the yard, and before the gable **ten
+bows of horn spread like a tail from one iron hub**, a great arrow laid on each. A lane runs
+beside the hall to a butt of black stone with bloodied targets. Level 1 is a low hall with a
+hand winch; level 2 adds the fighting storey, the fan goes up with it, and Slaves walk in a
+treadwheel that winds it; level 3 a tower with a second fan of red-hot heads, and a trough of
+fire where they are dipped. **The path stands on the butt**: a great quiver (Rain), three hooked
+heads (Barbs) or a cauldron of pitch (Pitch). Roof, stone and flags as the Hall of Blood.
+
+**Feraldis' Hall of Wheels** (2026-12-27, levels 1 to 3, a plot of 8 m) is told apart by **two
+bladed wheels taller than a man on one axle**, hung in a cradle over the ramp before its gate and
+turning slowly. Level 1 is an open shed, half of its roof still bare rafters; level 2 adds the
+fighting storey, a forge chimney and a grindstone that the wheels drive; at level 3 the wheels
+hang high between horned posts and a finished hull waits under them. **The path stands on the
+block at the back on the left**: a war drum between banners (War Banner), an iron censer full of
+embers (Dread) or an iron ram's head (Juggernaut). A sign never has a fire of its own: fires
+belong to the building and would burn on every path's sign.
+
+**Feraldis' Hall of Stones** (2026-12-27, levels 1 to 3, a plot of 8 m) is told apart by **one
+throwing arm with an iron claw** on a bastion of black stone, held down by chains: an engine of
+war, not a crane. A small roofed hall stands beside it. At level 1 the arm lies low over a heap
+of cut stones, its claw open; at level 2 it stands half raised with a stone in its claw, a
+capstan pulls it and a sledge on rollers brings stones; at level 3 it stands upright between two
+horns and **the stone it holds burns**. **The path lies on the block in the front corner**: a
+great dressed stone bound in iron (Breaker) or a basket of red-hot shot (Harvester).
+
+**The skin of Feraldis' buildings: dark stone and rusted metal** (2026-12-27, asked for by the
+user). Every Feraldis building wears it, the Fortress at all three levels too (the user, the
+same day; its shape stayed as it was): black stone below, and above it
+girders, plates and wheels of dark iron eaten by rust. **There is no raw timber anywhere.** Rust
+lies in patches and never runs along a beam, or the beam would read as wood. Points, chains and
+wheel rims are bare iron; roofs are riveted plates with a band in the player's colour.
+
+**Feraldis' Hut, Labor Camp and Mine** (2026-12-27, levels 1 to 3, plots of 4 m). The camp and
+the mine stand round their resource node, fit every version of it at every turn, and leave it
+in sight.
+
+| Building | Level 1 | Level 2 adds | Level 3 adds |
+|---|---|---|---|
+| **Hut** | a squat lodge, and before it the grated pit the Slaves are hoisted out of | a storey leaning out over the pit, a treadwheel, shields | cages hung from the beams, a chimney that burns |
+| **Labor Camp** | an iron store on one stone pillar, the master's bell on its roof | a turning wheel of iron flails | another storey, a blood wheel and its tank |
+| **Mine** | one iron fang hung over the ore, hauled by a treadwheel | a second fang, a blood wheel, horned posts | a furnace and glowing bars |
+
+**The rest of Feraldis** (2026-12-27). Four of them show their state, so both sides can read it
+from the game camera (`PaintedSigns.cs`):
+
+| Building | Plot | What it looks like | What it shows |
+|---|---|---|---|
+| **Temple of Ridan** | 8 m | the people's stones, roofed in riveted iron, a basin of blood at the altar | |
+| **Fiendstone Keep** | 12 m | a stepped black tower ringed by upright swords, an empty throne on top; it looks so from Age 0 on | a red fire burns on the throne **while the Crowned is dead** |
+| **Blood Pool** | 8 m | a low basin of black stone, a chute from each corner, a skull-headed spout | **the blood stands as high as the pool is full**: the basin is a bowl, so a little blood is a small puddle at its bottom; full, it seethes and the marks on the rim light up |
+| **Great Forge**, levels 1 to 3 | 10 m | a square furnace with four mouths; then a blood wheel and a trip hammer, then a taller stack | a mouth is **walled up until its bay is bought** and **glows while the bay runs** |
+| **Veilstone Mine**, levels 1 to 3 | 4 m | legs round the outcrop and a chained hook, then two hooks, then iron jaws and a crate of shards | |
+| **The wall** (section, hub, gate, tower) | as the palisade | dark iron stakes in a foot of black stone; the gate has dragon heads | |
+| **Muster Yard, Ash Pyre, Ruinworks, Chain Altar** | 8 m | a drill yard under banners; a pyre; a broken arch among breaking tools; an altar held by chains | |
+
+Only the Muster Yard of the four sects' buildings can be built so far. A tower cannot be raised
+on a wall of Feraldis yet; its model is ready.
+
 **Alanthor's Garrison, Archery Range, Royal Stable and Siege Yard** (plots of 8 m) follow
 the Alanthor Fortress: dressed stone, black tile roofs with toothed gold eaves, thick red
 columns, clockwork, and aether light. Each is told apart by its outline and by what

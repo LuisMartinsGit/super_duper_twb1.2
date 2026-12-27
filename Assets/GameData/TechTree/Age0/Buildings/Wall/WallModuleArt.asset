@@ -20,4 +20,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ef5d06d40a684513861adaca7a5bdb46, type: 2}
   - {fileID: 11400000, guid: 433a76fba69c44c38a294aedbea3afbf, type: 2}
   - {fileID: 11400000, guid: 7b5b2cfcf6c6453896cd5d80d74f4fd5, type: 2}
-  cultureSets: []
+  cultureSets:
+  - culture: 3
+    curtain: {fileID: 2712339512290078956, guid: 76b34b6444d966349b768c6a613b981a, type: 3}
+    hub: {fileID: 4078673187993356626, guid: d8ddf1c1684b85d4ab6261067a9506d4, type: 3}
+    gate: {fileID: 4345868461409373273, guid: b7cd68f5031bbbd4e859a2e23cb34d1e, type: 3}
+    tower: {fileID: 4694900361170878069, guid: 8e5c8054003cff043b6c86d9ecaf9cae, type: 3}
+    ballistaMount: {fileID: 0}
+    trebuchetMount: {fileID: 0}

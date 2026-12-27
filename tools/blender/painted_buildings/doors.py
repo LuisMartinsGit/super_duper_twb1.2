@@ -13,7 +13,8 @@ def write(fn, C):
 def whole(c):
     _, k, d, r, w, by = c; s = SIZE[k]; a = np.frombuffer(by, "u1").reshape(s, w, r).astype("u4"); v = sum(a[i] << (8*i) for i in range(s)); v = np.cumsum(v, 1, dtype="u4") if d else v; return v.astype(dict(b="u1", c="i1", h="i2", H="u2", i="i4")[k]).T.astype("i8")
 HINGE, SWING = 1.76, np.radians(88.0)
-for fn, col, part, pre in (("palgate.twbbuilding", "y", 1, ("",)), ("palgate_fall.bytes", "z", 3, ("", "cloth.")), ("palgate_build.bytes", "y", 2, ("",))):
+G = sys.argv[1] if len(sys.argv) > 1 else "palgate"                       # or stakegate, Feraldis' gate
+for fn, col, part, pre in ((G + ".twbbuilding", "y", 1, ("",)), (G + "_fall.bytes", "z", 3, ("", "cloth.")), (G + "_build.bytes", "y", 2, ("",))):
     C = read(B + fn); at = {c[0]: c for c in C}; n = at["rows"][3]
     for q in pre:
         p = whole(at[q+"p"]) * F; id = whole(at[q+"id"]).ravel(); x = whole(at[q+"x"]).ravel() if q+"x" in at else None

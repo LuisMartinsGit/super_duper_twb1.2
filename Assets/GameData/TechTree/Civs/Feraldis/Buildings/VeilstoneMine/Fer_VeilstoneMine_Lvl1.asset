@@ -41,4 +41,4 @@ MonoBehaviour:
   firePoints: []
   lineOfSight: 0
   grantsTechs: []
-  prefab: {fileID: 2880549241958201029, guid: a02938865ab79e44982f2bb605629572, type: 3}
+  prefab: {fileID: 3490682634937741394, guid: 518c4aa269ff5884e94c340f48b5415f, type: 3}

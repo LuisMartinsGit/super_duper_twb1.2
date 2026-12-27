@@ -11,6 +11,12 @@ build always name the same number.
 
 ## [Unreleased]
 
+### Feraldis buildings
+- **Dark stone and rusted metal.** The Fortress at all three levels and the Halls of Blood, Arrows, Wheels and Stones have black stone below and rusted iron girders and riveted plates above, with no timber left.
+- **The Hut, Labor Camp and Mine are new,** three levels each. The camp and the mine stand round their resource, which stays in sight.
+- **The Temple, Fiendstone Keep, Blood Pool, Great Forge, Veilstone Mine and Muster Yard are new,** and Feraldis walls are dark iron stakes on black stone.
+- **You can read some of them from afar.** A red fire on the Keep's throne means the Crowned is dead, the blood in the pool stands as high as the pool is full, and each mouth of the Great Forge is walled up until its bay is bought and glows while it runs.
+
 ## [0.0.109] — 2026-12-27
 
 ### Arrows

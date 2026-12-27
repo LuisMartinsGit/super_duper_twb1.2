@@ -4,7 +4,7 @@
 // tools/blender/painted_buildings and lies in Assets/GameData/Art/PaintedBuildings:
 //
 //   Models/<id>.twbbuilding            a building as it stands (PaintedBuildingImporter)
-//   Textures/Painted Brushwork.png     brushwork and the lands' grounds, a sheet of 8 x 4
+//   Textures/Painted Brushwork.png     brushwork and the lands' grounds, a sheet of 8 x 5
 //   Textures/Painted Pictures.png      woven, carved and flowing things, a sheet of 4 x 4
 //   Textures/Painted Fire, Smoke, Burnt Earth
 //   Resources/PaintedBuildings/<id>_fall, <id>_build   how each comes apart and goes up
@@ -171,6 +171,46 @@ namespace TheWaningBorder.EditorTools
             new State("fe1", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv1_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl1", Towers(5.7f)),
             new State("fe2", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv2_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl2", Towers(5.7f)),
             new State("fe3", 10f, "Civs/Feraldis/Buildings/Fortress/Art/Feraldis_Fortress_lv3_Painted", "Civs/Feraldis/Buildings/Fortress/Fortress_Lvl3", Towers(5.7f)),
+            new State("bloodhall1", 8f, "Civs/Feraldis/Buildings/WarHall/Art/Feraldis_HallOfBlood_lv1_Painted", "Civs/Feraldis/Buildings/WarHall/WarHall_Lvl1"),
+            new State("bloodhall2", 8f, "Civs/Feraldis/Buildings/WarHall/Art/Feraldis_HallOfBlood_lv2_Painted", "Civs/Feraldis/Buildings/WarHall/WarHall_Lvl2"),
+            new State("bloodhall3", 8f, "Civs/Feraldis/Buildings/WarHall/Art/Feraldis_HallOfBlood_lv3_Painted", "Civs/Feraldis/Buildings/WarHall/WarHall_Lvl3"),
+            new State("arrowhall1", 8f, "Civs/Feraldis/Buildings/HallOfAxes/Art/Feraldis_HallOfArrows_lv1_Painted", "Civs/Feraldis/Buildings/HallOfAxes/HallOfAxes_Lvl1"),
+            new State("arrowhall2", 8f, "Civs/Feraldis/Buildings/HallOfAxes/Art/Feraldis_HallOfArrows_lv2_Painted", "Civs/Feraldis/Buildings/HallOfAxes/HallOfAxes_Lvl2"),
+            new State("arrowhall3", 8f, "Civs/Feraldis/Buildings/HallOfAxes/Art/Feraldis_HallOfArrows_lv3_Painted", "Civs/Feraldis/Buildings/HallOfAxes/HallOfAxes_Lvl3"),
+            new State("wheelhall1", 8f, "Civs/Feraldis/Buildings/Pasture/Art/Feraldis_HallOfWheels_lv1_Painted", "Civs/Feraldis/Buildings/Pasture/RigYard_Lvl1"),
+            new State("wheelhall2", 8f, "Civs/Feraldis/Buildings/Pasture/Art/Feraldis_HallOfWheels_lv2_Painted", "Civs/Feraldis/Buildings/Pasture/RigYard_Lvl2"),
+            new State("wheelhall3", 8f, "Civs/Feraldis/Buildings/Pasture/Art/Feraldis_HallOfWheels_lv3_Painted", "Civs/Feraldis/Buildings/Pasture/RigYard_Lvl3"),
+            new State("stonehall1", 8f, "Civs/Feraldis/Buildings/SiegeYard/Art/Feraldis_HallOfStones_lv1_Painted", "Civs/Feraldis/Buildings/SiegeYard/EngineWorks_Lvl1"),
+            new State("stonehall2", 8f, "Civs/Feraldis/Buildings/SiegeYard/Art/Feraldis_HallOfStones_lv2_Painted", "Civs/Feraldis/Buildings/SiegeYard/EngineWorks_Lvl2"),
+            new State("stonehall3", 8f, "Civs/Feraldis/Buildings/SiegeYard/Art/Feraldis_HallOfStones_lv3_Painted", "Civs/Feraldis/Buildings/SiegeYard/EngineWorks_Lvl3"),
+            new State("slavehut1", 4f, "Civs/Feraldis/Buildings/SlavePens/Art/Feraldis_Hut_lv1_Painted", "Civs/Feraldis/Buildings/SlavePens/SlavePens_Lvl1"),
+            new State("slavehut2", 4f, "Civs/Feraldis/Buildings/SlavePens/Art/Feraldis_Hut_lv2_Painted", "Civs/Feraldis/Buildings/SlavePens/SlavePens_Lvl2"),
+            new State("slavehut3", 4f, "Civs/Feraldis/Buildings/SlavePens/Art/Feraldis_Hut_lv3_Painted", "Civs/Feraldis/Buildings/SlavePens/SlavePens_Lvl3"),
+            new State("laborcamp1", 4f, "Civs/Feraldis/Buildings/WorkCamp/Art/Feraldis_LaborCamp_lv1_Painted", "Civs/Feraldis/Buildings/WorkCamp/WorkCamp_Lvl1"),
+            new State("laborcamp2", 4f, "Civs/Feraldis/Buildings/WorkCamp/Art/Feraldis_LaborCamp_lv2_Painted", "Civs/Feraldis/Buildings/WorkCamp/WorkCamp_Lvl2"),
+            new State("laborcamp3", 4f, "Civs/Feraldis/Buildings/WorkCamp/Art/Feraldis_LaborCamp_lv3_Painted", "Civs/Feraldis/Buildings/WorkCamp/WorkCamp_Lvl3"),
+            new State("bloodmine1", 4f, "Civs/Feraldis/Buildings/Mine/Art/Feraldis_Mine_lv1_Painted", "Civs/Feraldis/Buildings/Mine/Mine_Lvl1"),
+            new State("bloodmine2", 4f, "Civs/Feraldis/Buildings/Mine/Art/Feraldis_Mine_lv2_Painted", "Civs/Feraldis/Buildings/Mine/Mine_Lvl2"),
+            new State("bloodmine3", 4f, "Civs/Feraldis/Buildings/Mine/Art/Feraldis_Mine_lv3_Painted", "Civs/Feraldis/Buildings/Mine/Mine_Lvl3"),
+            new State("bloodtemple1", 8f, "Civs/Feraldis/Buildings/TempleOfRidan/Art/Feraldis_TempleOfRidan_Painted", "Age0/Buildings/TempleOfRidan/TempleOfRidan#Feraldis"),
+            new State("crownkeep1", 12f, "Age0/Buildings/FiendstoneKeep/Art/FiendstoneKeep_Painted", "Age0/Buildings/FiendstoneKeep/FiendstoneKeep"),
+            new State("bloodpool1", 8f, "Civs/Feraldis/Buildings/BloodPool/Art/Feraldis_BloodPool_Painted", "Civs/Feraldis/Buildings/BloodPool/BloodPool"),
+            new State("greatforge1", 10f, "Civs/Feraldis/Buildings/GreatForge/Art/Feraldis_GreatForge_lv1_Painted", "Civs/Feraldis/Buildings/GreatForge/GreatForge_Lvl1|Civs/Feraldis/Buildings/GreatForge/GreatForge"),
+            new State("greatforge2", 10f, "Civs/Feraldis/Buildings/GreatForge/Art/Feraldis_GreatForge_lv2_Painted", "Civs/Feraldis/Buildings/GreatForge/GreatForge_Lvl2"),
+            new State("greatforge3", 10f, "Civs/Feraldis/Buildings/GreatForge/Art/Feraldis_GreatForge_lv3_Painted", "Civs/Feraldis/Buildings/GreatForge/GreatForge_Lvl3"),
+            new State("shardmine1", 4f, "Civs/Feraldis/Buildings/VeilstoneMine/Art/Feraldis_VeilstoneMine_lv1_Painted", "Civs/Feraldis/Buildings/VeilstoneMine/Fer_VeilstoneMine_Lvl1"),
+            new State("shardmine2", 4f, "Civs/Feraldis/Buildings/VeilstoneMine/Art/Feraldis_VeilstoneMine_lv2_Painted", "Civs/Feraldis/Buildings/VeilstoneMine/Fer_VeilstoneMine_Lvl2"),
+            new State("shardmine3", 4f, "Civs/Feraldis/Buildings/VeilstoneMine/Art/Feraldis_VeilstoneMine_lv3_Painted", "Civs/Feraldis/Buildings/VeilstoneMine/Fer_VeilstoneMine_Lvl3"),
+            // Feraldis' own look of the wall: one level, from the age-up on. No tower can be raised on it yet; its slot is filled all the same.
+            new State("stakeseg1", 0f, "Civs/Feraldis/Buildings/Palisade/Art/Feraldis_Wall_Curtain_Painted", "Age0/Buildings/Wall/WallModuleArt@Feraldis/curtain"),
+            new State("stakehub1", 0f, "Civs/Feraldis/Buildings/Palisade/Art/Feraldis_Wall_Hub_Painted", "Age0/Buildings/Wall/WallModuleArt@Feraldis/hub"),
+            new State("stakegate1", 0f, "Civs/Feraldis/Buildings/Palisade/Art/Feraldis_Wall_Gate_Painted", "Age0/Buildings/Wall/WallModuleArt@Feraldis/gate"),
+            new State("staketower1", 0f, "Civs/Feraldis/Buildings/Palisade/Art/Feraldis_Wall_Tower_Painted", "Age0/Buildings/Wall/WallModuleArt@Feraldis/tower"),
+            // Of the four sects' buildings only the Muster Yard can be built so far; the others wait for theirs.
+            new State("musteryard1", 8f, "Sects/War/Buildings/MusterYard/Art/MusterYard_Painted", "Sects/War/Buildings/MusterYard/MusterYard"),
+            new State("ashpyre1", 8f, "Sects/Ash/Buildings/AshPyre/Art/AshPyre_Painted"),
+            new State("brokenarch1", 8f, "Sects/Ruin/Buildings/Ruinworks/Art/Ruinworks_Painted"),
+            new State("chainaltar1", 8f, "Sects/Wrath/Buildings/ChainAltar/Art/ChainAltar_Painted"),
             new State("ru1", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv1_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl1", new Vector3(0.35f, 0.8f, 8.4f)),
             new State("ru2", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv2_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl2", new Vector3(0.35f, 0.8f, 8.8f)),
             new State("ru3", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv3_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl3", new Vector3(0.35f, 0.8f, 11.8f)),
@@ -207,8 +247,9 @@ namespace TheWaningBorder.EditorTools
         /// <summary>How light each tile of the brushwork is on average: which way round the importer cut the sheet is found by looking.</summary>
         private static readonly float[] Means =
         {
-            0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.279f, 0.185f, 0.158f, 0.044f, 0.037f,
-            0.044f, 0.037f, 0.403f, 0.165f, 0.242f, 0.362f, 0.282f, 0.104f, 0.078f, 0.064f, 0.080f, 0.251f, 0.112f, 0.201f, 0.236f, 0.503f,
+            0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.300f, 0.279f, 0.185f, 0.158f,
+            0.044f, 0.037f, 0.044f, 0.037f, 0.403f, 0.165f, 0.242f, 0.362f, 0.282f, 0.104f, 0.078f, 0.064f, 0.080f, 0.251f, 0.112f, 0.201f,
+            0.236f, 0.503f, 0.503f, 0.503f, 0.503f, 0.503f, 0.503f, 0.503f,
         };
 
         private const string Menu = "Waning Border/Art/Painted Buildings/";
@@ -231,7 +272,7 @@ namespace TheWaningBorder.EditorTools
             report.AppendLine($"import settings: {changed} picture(s) set");
             var brush = AssetDatabase.LoadAssetAtPath<Texture2DArray>(Picture("Painted Brushwork.png"));
             var pictures = AssetDatabase.LoadAssetAtPath<Texture2DArray>(Picture("Painted Pictures.png"));
-            if (!Cut(brush, 32, report) || pictures == null || pictures.depth != 16) { report.AppendLine("FAILED: the sheets did not arrive as they were painted"); return false; }
+            if (!Cut(brush, Means.Length, report) || pictures == null || pictures.depth != 16) { report.AppendLine("FAILED: the sheets did not arrive as they were painted"); return false; }
 
             MapAssetFolders.Ensure(Home + "/Materials");
             var cfg = Settings(brush, pictures, report);
@@ -283,7 +324,7 @@ namespace TheWaningBorder.EditorTools
         private static int ImportPictures()
         {
             int changed = 0;
-            changed += PaintedMapKit.ImportTexture(Picture("Painted Brushwork.png"), i => Sheet(i, 8, 4));
+            changed += PaintedMapKit.ImportTexture(Picture("Painted Brushwork.png"), i => Sheet(i, 8, 5));
             changed += PaintedMapKit.ImportTexture(Picture("Painted Pictures.png"), i => Sheet(i, 4, 4));
             changed += PaintedMapKit.ImportTexture(Picture("Painted Fire.jpg"), i => Single(i, true, false));
             changed += PaintedMapKit.ImportTexture(Picture("Painted Smoke.jpg"), i => Single(i, false, false));
@@ -503,6 +544,11 @@ namespace TheWaningBorder.EditorTools
             finally { Object.DestroyImmediate(root); }
         }
 
+        /// <summary>How many signs of a path the model carries (feraldis/kit_fh.py, sign). A site, a ghost and the icon show none of them; the
+        /// game shows the one of the path the building follows (PaintedBuildingBody.Path).</summary>
+        private static int Signs(string id) => id.StartsWith("bloodhall") || id.StartsWith("stonehall") ? 2 : id.StartsWith("arrowhall") || id.StartsWith("wheelhall") ? 3
+            : id.StartsWith("crownkeep") ? 1 : id.StartsWith("bloodpool") ? 4 : id.StartsWith("greatforge") ? 8 : 0;      // which of them is seen when: PaintedSigns
+
         /// <summary>The model as it stands, in its own paint.</summary>
         private static MeshRenderer Stands(GameObject root, string id, PaintedBuildingModel model, Texture2DArray brush, Texture2DArray pictures)
             => Part(root, "Body", model.body, Body("Painted " + id, null, brush, pictures, m =>
@@ -510,6 +556,7 @@ namespace TheWaningBorder.EditorTools
                 m.SetTexture("_Pieces", model.pieces);
                 m.SetFloat("_Top", model.top);
                 m.SetFloat("_LampCount", Mathf.Min(model.lamps.Length, PaintedBuildingMesh.Lamps));
+                m.SetVector("_Gaps", new Vector4((1 << Signs(id)) - 1, 0f, 0f, 0f));
             }), ShadowCastingMode.On);
 
         private static void Save(GameObject root, string path, PaintedBuildingModel model, StringBuilder report)
@@ -610,7 +657,7 @@ namespace TheWaningBorder.EditorTools
 
         /// <summary>The model slot of a building's SO, a unit's, or one of a building's levels: all call it prefab. With #Culture behind
         /// the path it is the look that culture gives a building without levels (BuildingDefSO.culturePrefabs), with @slot the one of
-        /// that name (WallLevelDefSO has one for every piece of the wall).</summary>
+        /// that name (WallLevelDefSO has one for every piece of the wall), with @Culture/piece that culture's own wall (WallModuleArt).</summary>
         private static bool Slot(string path, out SerializedObject owner, out SerializedProperty slot, StringBuilder report)
         {
             owner = null;
@@ -620,7 +667,7 @@ namespace TheWaningBorder.EditorTools
             if (so != null)
             {
                 owner = new SerializedObject(so);
-                slot = at.Length == 1 ? owner.FindProperty("prefab") : path.Contains("@") ? owner.FindProperty(at[1]) : LookOf(owner.FindProperty("culturePrefabs"), at[1]);
+                slot = at.Length == 1 ? owner.FindProperty("prefab") : path.Contains("@") ? at[1].Contains("/") ? WallOf(owner.FindProperty("cultureSets"), at[1].Split('/')) : owner.FindProperty(at[1]) : LookOf(owner.FindProperty("culturePrefabs"), at[1]);
             }
             if (slot != null) return true;
             report.AppendLine($"FAILED: {path} has no slot for a model");
@@ -649,6 +696,21 @@ namespace TheWaningBorder.EditorTools
                 string path = $"Assets/Resources/UI/Icons/Units/{unit.id}_L0.png";
                 if (PaintedBuildingIcons.Draw(prefab, path, log)) yield return path;
             }
+        }
+
+        /// <summary>A piece of a culture's own wall; its set is made if there is none.</summary>
+        private static SerializedProperty WallOf(SerializedProperty sets, string[] piece)
+        {
+            byte culture = piece[0] == "Feraldis" ? Cultures.Feraldis : piece[0] == "Runai" ? Cultures.Runai : Cultures.Alanthor;
+            for (int i = 0; i < sets.arraySize; i++)
+                if (sets.GetArrayElementAtIndex(i).FindPropertyRelative("culture").intValue == culture)
+                    return sets.GetArrayElementAtIndex(i).FindPropertyRelative(piece[1]);
+            sets.arraySize++;
+            var set = sets.GetArrayElementAtIndex(sets.arraySize - 1);
+            foreach (string part in new[] { "curtain", "hub", "gate", "tower", "ballistaMount", "trebuchetMount" })
+                set.FindPropertyRelative(part).objectReferenceValue = null;
+            set.FindPropertyRelative("culture").intValue = culture;
+            return set.FindPropertyRelative(piece[1]);
         }
 
         private static SerializedProperty LookOf(SerializedProperty looks, string culture)

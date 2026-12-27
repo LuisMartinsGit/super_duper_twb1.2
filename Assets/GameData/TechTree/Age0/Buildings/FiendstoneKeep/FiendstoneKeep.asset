@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: FiendstoneKeep
   displayName: Fiendstone Keep
-  role: "Feraldis landmark: ages you up, draws the Crowned"
-  description: "The Feraldis age-up landmark, one per player and one of your keystones. It shoots volleys at attackers, researches upgrades for every great unit, and draws the Crowned for lives. The Crowned falls if the Keep does."
+  role: 'Feraldis landmark: ages you up, draws the Crowned'
+  description: The Feraldis age-up landmark, one per player and one of your keystones.
+    It shoots volleys at attackers, researches upgrades for every great unit, and
+    draws the Crowned for lives. The Crowned falls if the Keep does.
   hp: 3000
   armorType: structure_human
   defense:
@@ -31,10 +33,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -60,9 +76,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 3628977024912899552, guid: b68581a04f667d5459c6cf58173a0cdd, type: 3}
+  prefab: {fileID: 94489166917234189, guid: 4e9e85074ceeff64ea9c00f7384a752d, type: 3}
   culturePrefabs: []
   presentationId: 540
   prefabPath: 

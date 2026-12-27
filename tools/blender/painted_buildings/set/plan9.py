@@ -15,7 +15,7 @@ TIMES = dict(
     palsection={"Bank": (.01, .14), "Trunks": (.10, .62), "Rails": (.58, .80), "Props": (.72, .86), "Shields": (.84, .96)},
     palhub={"Bank": (.01, .12), "Trunks": (.08, .52), "Rails": (.48, .68), "Deck": (.62, .78), "Fire and flag": (.76, .94), "Shields": (.84, .95)},
     palgate={"Bank": (.01, .10), "Trunks": (.08, .24), "Rails": (.24, .34), "Left tower": (.08, .44), "Right tower": (.14, .50), "Left deck": (.44, .56), "Right deck": (.50, .62), "Gate frame": (.26, .60), "Door left": (.60, .72), "Door right": (.66, .78), "Banners": (.80, .95)},
-    houseal={}, templeal={}, vaultal={})[Q.B]                                                   # these of Alanthor have files of their own
+    houseal={}, templeal={}, vaultal={}).get(Q.B, {})                                                   # these of Alanthor have files of their own
 TIES = ("lashing", "rope", "roof rope", "straw tie", "bale rope", "rope loop", "knot tie", "sack tie", "sheaf tie", "neck rope", "drum cord", "chain link", "prayer rope", "straw knot")
 def plan(f):
     s = Site(f); s.T_ = Q.SECONDS; t, lo, hi, c = s.tab, s.lo, s.hi, s.c; n = len(c); R = np.random.default_rng(5); rnd = R.random(n); a01 = ((np.arctan2(c[:, 1], c[:, 0]) + .75*math.pi) % (2*math.pi))/(2*math.pi); d3 = hi-lo; kk = .62 + .38*Q.K; long_ = d3.max(1); T0 = np.full(n, .5); D0 = np.full(n, .02)
@@ -81,3 +81,4 @@ def plan(f):
     heavy = np.where((big | isn("wall log", "palisade trunk", "tower leg", "wall stone", "roof slab", "thatch", "corner trunk", "loft post", "sweep post", "derrick leg", "ridge log", "portal lintel", "door lintel", "lintel stone", "great stone", "rafter")) & (t.t0 > .01))[0]; len(heavy) and s.landing(heavy, max(12, round(70*Q.AREA**.6)), .30*kk + .06, .42); return s
 if Q.B == "houseal": from planal import plan
 if Q.TV: from plan_tv import plan
+if Q.LIKE == "fe": from plan_fh import plan

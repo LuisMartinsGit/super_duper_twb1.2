@@ -7,8 +7,8 @@ from kit5 import *
 from al5 import staple, drum_cols, tower_post
 from types import SimpleNamespace
 raw = SimpleNamespace(**{n: heavy5.O[n] for n in "box bar tube cyl lathe annulus torus frus cloth gear rack tiled_hip tiled_cone pipe lantern".split()})          # the same parts at the size that is asked for
-GREY.update(suncr=.7, suncrd=.5, suncrh=.9, suncre=.95, sunray=.9, veilc=.5, veilcd=.3, veilch=.7, veilce=.8, holy=.90, goldc=.6, goldd=.4, goldh=.8, veilm=.50, veild=.30, veilh=.7, vdoor=.15, verdig=.16, oldbr=.12, fdark=.02, crack=.03, water=.10, coinm=.40, trodm=.16)
-kits2.LAMP.update(veil=(.16, .85, 1.0), holy=(1.0, .70, .30)); HG = "<work>/data_heavy/geo/"
+GREY.update(char=.04, whitehot=.95, bonelit=.85, suncr=.7, suncrd=.5, suncrh=.9, suncre=.95, sunray=.9, veilc=.5, veilcd=.3, veilch=.7, veilce=.8, holy=.90, goldc=.6, goldd=.4, goldh=.8, veilm=.50, veild=.30, veilh=.7, vdoor=.15, verdig=.16, oldbr=.12, fdark=.02, crack=.03, water=.10, coinm=.40, trodm=.16)
+kits2.LAMP.update(veil=(.16, .85, 1.0), holy=(1.0, .70, .30), bone=(1.0, .90, .72)); HG = "<work>/data_heavy/geo/"
 
 def old(name, want, swap={}):
     """The old stones of an Age 0 building: want(group, piece) says which pieces, swap what they are made of now."""

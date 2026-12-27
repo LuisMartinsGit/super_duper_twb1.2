@@ -6,8 +6,8 @@ OUT = "<work>/sheets/"; S = 512; enc = lambda a, k: (G.l2s(np.clip(cv2.resize(a,
 for m in ("dry", "forest", "winter", "volcano", "savannah"):                                 # the same order as in the page's file
     M = MAPS[m]; [slice_of(M[k][0]) for k in ("ledge", "foot", "yard", "yard2")]; [slice_of(k) for k, t, c in LAND[m]]
 SH = json.load(open("<work>/out/view12/shared.json")); n = len(OWNP) + len(SLICES); assert n == SH["own"] + SH["slices"], n
-tiles = [enc(PT.get(k), .30) for k in OWNP] + [enc(PT.ground(*k), 1.) for k in SLICES]; tiles += [np.full((S, S, 3), 188, np.uint8)]*(32-n)
-page = cv2.imread("<work>/out/view12/paint.webp"); d = [float(np.abs(cv2.GaussianBlur(t, (0, 0), 6).astype(int) - cv2.GaussianBlur(page[i*S:i*S+S], (0, 0), 6)).mean()) for i, t in enumerate(tiles[:n])]; print("slices", n, "largest difference to the page's sheet", max(d))
+tiles = [enc(PT.get(k), .30) for k in OWNP] + [enc(PT.ground(*k), 1.) for k in SLICES]; tiles += [np.full((S, S, 3), 188, np.uint8)]*(40-n)
+page = cv2.imread("<work>/out/view12/paint.png"); d = [float(np.abs(cv2.GaussianBlur(t, (0, 0), 6).astype(int) - cv2.GaussianBlur(page[i*S:i*S+S], (0, 0), 6)).mean()) for i, t in enumerate(tiles[:n])]; print("slices", n, "largest difference to the page's sheet", max(d))
 sheet = lambda T, c: np.concatenate([np.concatenate(T[i:i+c], 1) for i in range(0, len(T), c)], 0)
 cv2.imwrite(OUT + "Textures/Painted Brushwork.png", sheet(tiles, 8), [cv2.IMWRITE_PNG_COMPRESSION, 7])
 st = [cv2.resize(cv2.imread(R5.texs3.TD + k + ".png"), (S, S), interpolation=cv2.INTER_AREA) for k in STUFF]; st += [np.zeros((S, S, 3), np.uint8)]*(16-len(st)); cv2.imwrite(OUT + "Textures/Painted Pictures.png", sheet(st, 4), [cv2.IMWRITE_PNG_COMPRESSION, 7])

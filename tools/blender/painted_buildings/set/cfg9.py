@@ -6,12 +6,12 @@ import cfg0
 LV, ONE, NAME, TV = cfg0.LV, cfg0.ONE, cfg0.NAME, cfg0.TV; c = dict(cfg0.c); HX, HY = c["h"]; H = max(HX, HY); K = H/5.0; AREA = HX*HY/25.0; SMALL = H < 3; FID = cfg0.FID; D1, D2, FIRES, NC = c["d1"], c["d2"], c["fires"], c["n"]
 START = (-HX*.72, -HY*.80); SK = K**.5
 # heap of fine rubble in the middle: half widths, height
-LIKE = dict(houseal="al").get(B)                                                              # whose dust, soot and splinters it leaves, if not Age 0's
+LIKE = "al" if B == "houseal" else "fe" if cfg0.FH else None                                                              # whose dust, soot and splinters it leaves, if not Age 0's
 NAMED, DROP, HEAP = {}, {}, "moa" if LIKE == "al" else "moo"                                 # chunks that give way by name; how a named one is pushed as it lets go (speed, turn); what the heap is made of
 MOUND = dict(house=(1.25, 1.25, .34), gatherer=(1.10, 1.10, .24), ironpit=(1.20, 1.20, .26), veilpit=(1.15, 1.15, .18), lookout=(.95, .95, .26), barracks=(2.5, 2.1, .50), temple=(1.6, 1.5, .24), vault=(1.7, 1.7, .55), palsection=(1.1, .32, .16), palhub=(1.2, 1.2, .40), palgate=(3.3, .70, .24), houseal=(1.25, 1.25, .34)).get(B)
 LEN, N3 = (96, 112, 104), {1: 60, 2: 72, 3: 76}
 SECONDS = dict(house=6.5, gatherer=6.5, ironpit=6.5, veilpit=6.5, lookout=6.5, barracks=9., temple=9., vault=9.5, palsection=4., palhub=6., palgate=7.5, houseal=5.5 + 1.5*int(LV)).get(B)
-HELD = B in ("gatherer", "ironpit", "veilpit")                                               # posts, a hung stone, a net: what nothing carries any more comes down with what carried it (env9)
+HELD = cfg0.FH or B in ("gatherer", "ironpit", "veilpit")                                               # posts, a hung stone, a net: what nothing carries any more comes down with what carried it (env9)
 FLAT = ("Underground base", "Yard ground", "Bank", "Path", "Ring stone", "Altar", "Earth on the roof")
 def stays(g, nm, b):
     """Stones that stand or lie so firmly that nothing brings them down, and the ground itself."""
@@ -91,3 +91,4 @@ BIT = max(.62, K**.42)                                                          
 SM = max(.50, K**.55)                                                                        # and make less smoke
 SPOTS = dict(house=("dry", 900, 560), gatherer=("dry", 900, 560), ironpit=("dry", 900, 560), veilpit=("dry", 900, 560), lookout=("forest", 800, 600), barracks=("savannah", 735, 690), temple=("dry", 860, 560), vault=("winter", 960, 560), palsection=("volcano", 1010, 700), palhub=("volcano", 1010, 700), palgate=("volcano", 1010, 770), houseal=("forest", 800, 600))
 if TV: from cfg_tv import MOUND, SECONDS, NAMED, DROP, HEAP, stays, whole, region; SPOTS[B] = ("dry", 860, 560)          # what is different for Alanthor's Temple and Vault
+if cfg0.FH: MOUND, SECONDS, NAMED, DROP, HEAP, stays, whole, region = (getattr(cfg0.FHC, k) for k in "MOUND SECONDS NAMED DROP HEAP stays whole region".split()); SPOTS[B] = ("dry", 860, 560)

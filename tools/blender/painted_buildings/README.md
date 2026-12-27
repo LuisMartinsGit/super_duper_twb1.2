@@ -26,6 +26,7 @@ python3 make.py walls              # Alanthor's stone wall: fifteen pieces and t
 python3 make.py towers             # the Battle Tower, levels 1 to 3 (battletower1 to battletower3)
 python3 homes.py                   # the Alanthor House, levels 1 to 3 (houseal1 to houseal3)
 python3 temple_and_vault.py        # the Alanthor Temple (templeal) and Vault, levels 1 to 3 (vaultal1 to vaultal3)
+python3 blood_hall.py              # Feraldis' Hut, Labor Camp and Mine (slavehut1 to 3, laborcamp1 to 3, bloodmine1 to 3) and its four Halls (bloodhall1 to 3, arrowhall1 to 3, wheelhall1 to 3, stonehall1 to 3; feraldis/), and the rest of it (bloodtemple1, crownkeep1, bloodpool1, greatforge1 to 3, shardmine1 to 3, stakeseg1, stakehub1, stakegate1, staketower1, musteryard1, ashpyre1, brokenarch1, chainaltar1); "shape" for a quick picture, "build" for only how it goes up
 python3 make.py sheets             # brushwork, grounds and pictures, and the table of the lands
 python3 make.py put al1 house      # copy what was made into the project (homes.py put houseal1)
 python3 check.py                   # plots, heights, depth of the base, the stones of the ruin, the resource nodes
@@ -102,6 +103,13 @@ the same sum once and puts it down on a picture of 4096 points, for Blender. Whe
 | All of these for Age 0 | `age0/cfg0.py`, `set/cfg9.py`, `set/plan9.py` |
 | All of these for the Alanthor Temple and Vault | `temple_vault/cfg_tv.py`; how they go up `plan_tv.py` |
 | All of these for the Alanthor House | the same two; how it goes up `set/planal.py` |
+| Feraldis' Hall of Blood | `feraldis/b_bloodhall.py`, parts in `kit_fh.py` (`sign`: a piece that shows a path, left out by the game until it is chosen); what breaks `cfg_fh.py`, how it goes up `plan_fh.py`; its dark shingles in `age0/mat0.py` |
+| Feraldis' Hall of Stones | `feraldis/b_stonehall.py` and `cfg_sh.py`; `engine()` is the arm, the Wallbreaker can be made of it |
+| **The skin of Feraldis' buildings**: dark stone and rusted metal | `age0/skin_fe.py`: which buildings wear it and what each material is painted as; the brushes are `rust` and `rplate` in `paint/paints.py`. After a change to a brush alone `make.py sheets` is enough. The sheet holds 8 x 5 tiles and Unity cuts it so (`Sheet(i, 8, 5)` and `Means` in `PaintedBuildingPass.cs`) |
+| The rest of Feraldis: Temple, Fiendstone Keep, Blood Pool, Great Forge, Veilstone Mine, wall, sects' buildings | `feraldis/b_bloodtemple.py`, `b_crownkeep.py`, `b_bloodpool.py`, `b_greatforge.py`, `b_shardmine.py`, `b_ironwall.py`, `b_sects.py`, parts in `kit_rest.py`; what breaks and when it goes up `cfg_rest.py`; **all of Feraldis' names, plots and which show signs: `age0/skin_fe.py`** |
+| Feraldis' Hut, Labor Camp and Mine | `feraldis/b_slavehut.py`, `b_laborcamp.py`, `b_bloodmine.py`, parts in `kit_eco.py`; what breaks and when it goes up `cfg_eco.py`; `check.py` tries them against every version of their node |
+| Feraldis' Hall of Wheels | `feraldis/b_wheelhall.py` and `cfg_wh.py`; `wheel()` and `hull()` are the parts the Trampler can be made of |
+| Feraldis' Hall of Arrows | `feraldis/b_arrowhall.py`, with the same parts; what breaks and when each part goes up `cfg_ah.py`. **A next hall** is a `b_`, a `cfg_` and its name in the lists where `arrowhall` stands |
 | The Battle Tower | `walls/al_tower.py`, where `EAVE RIDGE GUN HIGH` are the heights that all three levels share; its numbers are the row `alone` in `wcfg.py`, and what breaks off it is its own (`ALONE` in `region`, `whole` and `_harm`); all else is the wall's |
 | Alanthor's stone wall and its engines | `walls/al_walls.py`, parts in `wkit.py` and `wparts.py`; what breaks, burns and lies about `wcfg.py`, how it goes up `wplan.py`; `quick.py` makes a piece standing only, in ten seconds |
 
@@ -134,6 +142,7 @@ measured in the game):
 - A piece of the wall that may stand in the way of another wall has a number (`gap` in `wkit.py`)
   and the game leaves it out: `PaintedWallGaps.cs` knows the numbers.
 - What a chunk rests on goes no sooner than the chunk (`walls/wheld.py`): nothing hangs in the air.
+- A piece that shows a state (`PaintedSigns.cs`: the Blood Pool's four levels of blood, two for each of the Great Forge's four bays) may hide another one. What lies under a sign has to be named in `UNDER` (`age0/skin_fe.py`), or the export throws it away as never seen. A turned part (`lathe`) has lids: a ring that is looked into is an `annulus`.
 - The walk of a level 3 piece and the platform under an engine hold until the piece itself comes down, and so does
   what carries them (`holds` in `walls/wcfg.py`): men and machines stand on them. Nobody stands on the Battle Tower.
 - Nothing of Alanthor's looks like raw timber or a palisade: in the shade brass passes for

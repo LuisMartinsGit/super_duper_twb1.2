@@ -14,7 +14,7 @@ W6 = dict(
     ash=dict(cov=.82, gcov=.36, cc=(.210, .200, .195), csm=.03, lo=.40, hi=.78, lip=.055, thick=.028, film=.20, gr=.50, gh=.60, gc=(.060, .053, .050), plm=.92, pl=(.70, .58, .52), fade=.18, soft=.22, sun=(.92, .75, .63), amb=((1.25, 1.02, .82), (1.35, 1.10, .95), (1.7, 1.25, 1.05)), fog=.0080, fc=(.120, .090, .080), fogn=.7))
 MET = ("gold", "brass", "copper", "dkiron", "bplate", "black", "red", "redd", "player", "tilep", "lens", "firon", "fsteel", "rust", "bronze", "rsilver", "rmirror", "rmirrord", "rgilt", "rsteel", "rteal", "rpurp", "stile", "clayjar")
 GLOW = ("aether", "warm", "sandm", "screen", "sung", "sunline", "sunseam", "bloodm", "coalm", "rune", "slit", "hotiron", "dark", "fdark", "crack", "clayd", "emberm")
-DIM = ("aether", "warm", "lens", "sandm", "screen", "sung", "sunline", "sunseam", "rune", "slit", "hotiron", "bloodm", "suncr", "suncrd", "suncrh", "suncre", "sunray", "veilc", "veilcd", "veilch", "veilce")
+DIM = ("aether", "warm", "lens", "sandm", "screen", "sung", "sunline", "sunseam", "rune", "slit", "hotiron", "bloodm", "whitehot", "bonelit", "suncr", "suncrd", "suncrh", "suncre", "sunray", "veilc", "veilcd", "veilch", "veilce")
 LEAF = ("ivy1", "ivy2", "mossm", "ggrn", "leafm", "leafd"); CLOTH = ("pcloth", "pwar", "tealsilk", "purpsilk", "creamsilk", "psail", "pgore", "pgored", "pbanr", "rug1", "rug2", "acanvas", "pcl0", "pcl0d", "pcl0p", "pban0", "sack", "hidem", "hided", "ahide", "furm", "arag", "pdrape", "pdraped")
 OWN = ("player", "pcloth", "pshield", "pwar", "pshing", "pplank", "psail", "pgore", "pgored", "pbanr", "pcl0", "pcl0d", "pcl0p", "pban0", "pdrape", "pdraped")
 THIN = ("rope", "arope", "creamcord", "gdry", "man", "apole")

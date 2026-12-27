@@ -197,7 +197,7 @@ namespace TheWaningBorder.Rendering
             _nextLook = Time.time + LookEvery;
             if (Replaced()) return;
             if (_em.HasComponent<WallHubTag>(_entity)) _shown.Gaps(PaintedWallGaps.OfHub(_em, _entity, transform));
-            if (_em.HasComponent<RitualHall>(_entity)) _shown.Path(_em.GetComponentData<RitualHall>(_entity).Path);
+            if (PaintedSigns.Of(_em, _entity, out int signs)) _shown.Signs(signs);
             if (_shown.IsSite || !_em.HasComponent<Health>(_entity)) return;
             var health = _em.GetComponentData<Health>(_entity);
             if (health.Max > 0) _shown.Hurt((float)health.Value / health.Max, _unseen);

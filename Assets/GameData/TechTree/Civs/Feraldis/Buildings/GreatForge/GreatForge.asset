@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_GreatForge
   displayName: Great Forge
-  role: "Bays turn slaves into veilstone, and veilstone into iron"
-  description: "One per faction. Buy up to four bays, each running one recipe: Soulforge (slaves to veilstone) or Arms Export (veilstone to iron). It works only as hard as its crew of slaves is full."
+  role: Bays turn slaves into veilstone, and veilstone into iron
+  description: 'One per faction. Buy up to four bays, each running one recipe: Soulforge
+    (slaves to veilstone) or Arms Export (veilstone to iron). It works only as hard
+    as its crew of slaves is full.'
   hp: 1800
   armorType: structure_human
   defense:
@@ -31,10 +33,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 1
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -56,9 +72,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 8510349235396647836, guid: a79e04c268f86c34cb8337d152ee0fad, type: 3}
+  prefab: {fileID: 7788107329850250500, guid: 65abf16828fa4464f8ce1beaf8391c81, type: 3}
   culturePrefabs: []
   presentationId: 581
   prefabPath: 

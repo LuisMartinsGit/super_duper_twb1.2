@@ -200,13 +200,11 @@ namespace TheWaningBorder.Rendering
             if (_standing != null) PaintedBuildingArt.SetGaps(_standing.sharedMaterial, gaps);
         }
 
-        /// <summary>It follows this path, counted from 1; 0: none yet. Its model carries a sign for every path, numbered in their order,
-        /// and only the one of its own is seen. A building without signs shows no difference.</summary>
-        public void Path(int path)
+        /// <summary>Which of its signs are seen, a bit for each (PaintedSigns). A model without signs shows no difference.</summary>
+        public void Signs(int shown)
         {
             if (_signs == Vector4.zero) return;
-            int all = Mathf.RoundToInt(_signs.x);
-            Gaps(new Vector4(path > 0 ? all & ~(1 << (path - 1)) : all, _signs.y, _signs.z, _signs.w));
+            Gaps(new Vector4(Mathf.RoundToInt(_signs.x) & ~shown, _signs.y, _signs.z, _signs.w));
         }
 
         /// <summary>The rubble goes as the work on it goes on (PaintedBuildingFall.Sweep).</summary>

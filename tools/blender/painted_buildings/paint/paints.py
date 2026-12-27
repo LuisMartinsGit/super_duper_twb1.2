@@ -40,6 +40,20 @@ def slate():
     dir_ = math.pi/2 + .25*norm(noise(5, 91)); v = 1 + .10*norm(fbm(6, 63, 4)); g = tinted(v, norm(fbm(4, 65, 3)), .07); im = paint(g, dir_, [(1200, 80, 260, 20, 56, .32, .12, .06, .4, .25), (4200, 50, 190, 6, 18, .32, .16, .06, .3, .3)], 27); lines(im, dir_, 30, 13, 40, 160, 1., .4, .4, 1., .5); return im
 def hide():
     dir_ = .8 + 1.0*norm(noise(3, 95)); v = 1 + .12*norm(fbm(4, 73, 4)); g = tinted(v, norm(fbm(3, 75, 3)), .08); return paint(g, dir_, [(900, 80, 260, 26, 70, .32, .12, .06, .7, .25), (4200, 40, 150, 5, 14, .32, .18, .07, .5, .3)], 28)
+def rust():
+    """Iron eaten by rust: dark skin left in patches with ragged edges, orange where it flakes, pits. Nothing in it runs one way, or a beam would look like wood. A tile is 2 m."""
+    a = norm(fbm(6, 101, 5)); k = np.clip(.31 + .62*a, 0, 1)[..., None]; o = np.clip(norm(fbm(9, 113, 4)) - .7, 0, 1.2)[..., None]*k; rim = np.exp(-((a - .05)/.16)**2)[..., None]; pit = np.clip(norm(fbm(34, 127, 2)) - 1.15, 0, 1)[..., None]
+    g = f32((np.array([.43, .74, 1.02])*(1-k) + np.array([.80, .77, .74])*k)*(1 + o*np.array([.34, .10, -.05]))*(1 - .20*rim)*(1 - .55*pit)*(1 + .10*norm(fbm(6, 121, 3))[..., None])); dir_ = .8 + 1.3*norm(noise(6, 131))
+    return paint(g, dir_, [(1500, 26, 80, 18, 46, .30, .12, .05, .7, .25), (7000, 12, 46, 5, 15, .42, .20, .07, .7, .3), (5000, 5, 15, 3, 8, .45, .32, .10, .8, .4)], 31)
+def rplate():
+    """Rusted plates riveted over each other, rust running down from every rivet. A tile is 2.4 m: three plates across, four rows."""
+    im = rust().transpose(1, 0, 2).copy(); Y, X = np.mgrid[0:S, 0:S].astype(np.float32); R = np.random.default_rng(141); rows = 4; h = S/rows; m = np.ones((S, S), np.float32); warm = np.zeros((S, S), np.float32)
+    for j in range(rows):
+        n = 3 if j % 2 else 2; w = S/n; y = (Y - j*h); inn = (y >= 0) & (y < h); sh = R.uniform(0, w); x = (X - sh) % w; i = ((X - sh)//w).astype(int) % n; tone = R.uniform(.74, 1.24, n)[i]; wob = 2.5*np.sin(Y/23 + j) + 2*np.sin(X/31 + 2*j); ex = np.minimum(x, w-x) + wob*.4; q = tone*(1 - .72*np.exp(-(ex/5.)**2)); q *= 1 + .55*np.exp(-((x + wob*.4 - 13)/5.)**2); q *= 1 - .75*np.exp(-((h - y + wob*.5)/7.)**2); q *= 1 + .45*np.exp(-((y - 9 + wob*.4)/5.)**2); q *= .86 + .28*(1 - y/h)
+        for cx in [a for k in range(n) for a in (sh + k*w + 34, sh + k*w + w*.5, sh + k*w + w - 34)]:
+            for cy in (34, h - 36): dx = (X - cx + S/2) % S - S/2; dy = y - cy; r = np.hypot(dx, dy); q *= 1 - .60*np.exp(-((np.hypot(dx + 2, dy - 5) - 9)/5.)**2); q = np.where(r < 9.5, q*(1.45 - .05*(dy + dx)), q); warm = np.where(inn, np.maximum(warm, np.exp(-(dx/7.)**2)*np.exp(-np.clip(dy, 0, None)/60.)*(dy > 6)), warm)
+        m = np.where(inn, q, m)
+    return f32(im*m[..., None]*(1 + warm[..., None]*np.array([.62, .18, -.08])))
 M_ = "<project>/Assets/GameData/Scenes/Maps/"; ATL = dict(fsp=M_ + "Fiendstone Pass/Citadel/Textures/Grounds.jpg", thv=M_ + "Trine Hollow_v2/Volcano/Textures/Grounds.jpg", boh=M_ + "Broken Oath/Winter/Textures/Grounds.jpg"); _at = {}
 g2l = lambda x: np.where(x <= .04045, x/12.92, ((x+.055)/1.055)**2.4)
 def ground(m, i):
@@ -47,7 +61,7 @@ def ground(m, i):
     if m == "yiel": return f32(g2l(cv2.resize(cv2.imread(M_ + f"Yiel Lymwerra/Savannah/Textures/{i}.png"), (S, S), interpolation=cv2.INTER_AREA)[..., ::-1]/255.))
     if m not in _at: _at[m] = cv2.imread(ATL[m])[..., ::-1]
     a = _at[m]; return f32(g2l(a[(i//4)*S:(i//4+1)*S, (i%4)*S:(i%4+1)*S]/255.))
-OWN = dict(wood=wood, bark=bark, thatch=thatch, cloth=cloth, metal=metal, plaster=plaster, slate=slate, hide=hide); FROM = dict(stone=("fsp", 15), sand=("fsp", 11), block=("thv", 11))
+OWN = dict(wood=wood, bark=bark, thatch=thatch, cloth=cloth, metal=metal, plaster=plaster, slate=slate, hide=hide, rust=rust, rplate=rplate); FROM = dict(stone=("fsp", 15), sand=("fsp", 11), block=("thv", 11))
 def get(n):
     fn = D + n + ".npy"
     if os.path.exists(fn): return np.load(fn)

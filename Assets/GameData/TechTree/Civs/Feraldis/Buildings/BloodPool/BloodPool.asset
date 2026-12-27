@@ -15,7 +15,8 @@ MonoBehaviour:
   id: Feraldis_BloodPool
   displayName: Blood Pool
   role: Stores blood for your rituals
-  description: "Holds blood for your rituals: the lives thrown in and what is spilled around it. While it is full, every great unit regains Glow faster."
+  description: 'Holds blood for your rituals: the lives thrown in and what is spilled
+    around it. While it is full, every great unit regains Glow faster.'
   hp: 700
   armorType: structure_human
   defense:
@@ -73,7 +74,7 @@ MonoBehaviour:
   firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 4636577595447614388, guid: 06e1a9525b80d8f458923f62c6bdfe5d, type: 3}
+  prefab: {fileID: 5359817859143163743, guid: 4f9e25fa1676402478bea1463939305e, type: 3}
   culturePrefabs: []
   presentationId: 582
   prefabPath: 

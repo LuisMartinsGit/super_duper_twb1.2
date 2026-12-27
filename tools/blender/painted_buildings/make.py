@@ -64,6 +64,8 @@ def clean(f):
 
 
 def fortress(f):
+    os.environ.pop("SKIN", None)
+    if f[:2] == "fe": os.environ["SKIN"] = "fe"                                             # black stone and rusted metal (age0/skin_fe.py); its three levels have no B0 to go by
     clean(f); run("scene9.py", f)                                                          # the shape
     if f == "site1": ruin()
     else:
@@ -112,4 +114,4 @@ if __name__ == "__main__":
             for a, b in files(s): os.makedirs(os.path.dirname(os.path.join(PROJECT, b)), exist_ok=True); shutil.copyfile(a, os.path.join(PROJECT, b)); print(b)
         sys.exit()
     print("work in", WORK, "for the project", PROJECT, flush=True); ready()
-    for s in what: t = time.time(); print(s, flush=True); sheets() if s == "sheets" else fortress(s) if s in FORTRESS else wall(s) if s in WALLS + ENGINES + TOWERS else age0(s); compare(s); print(f"   {time.time()-t:.0f} s in all", flush=True)
+    for s in what: os.environ.pop("SKIN", None); t = time.time(); print(s, flush=True); sheets() if s == "sheets" else fortress(s) if s in FORTRESS else wall(s) if s in WALLS + ENGINES + TOWERS else age0(s); compare(s); print(f"   {time.time()-t:.0f} s in all", flush=True)

@@ -8,6 +8,7 @@
 //         rich                        speed <x>
 //         place <building id> [worker]  the real order, on the nearest legal spot
 //         order <building id>           the build menu's own orders: a plan, built by our workers
+//         force <building id> [x]     there it stands, without asking the rules
 //         minespot                    places a Veilstone Mine by the nearest legal outcrop
 //         finish                      completes every site of ours
 //         spawn <unit id> <n> [enemy] [x z]
@@ -17,6 +18,8 @@
 //         relic <unit>                glow <unit> <value>
 //         crew <building> <n>          shift <extractor> <1|0>      research <building> <tech>   level <building>
 //         outcrops                    map is read from Temp/feraldis-map.txt at launch (BrokenOath)
+//         wall <m> <half m> [arc]      a wall that far in front of home (its last hub is WallHub), gate   turns the middle of it into one
+//         pool <share>                how full our Blood Pools are       bays <bought> <running>   of our Forges
 //         select <id>                 buttons   cam <id> <zoom> [yaw]   state   where <id>
 
 using System.Collections.Generic;
@@ -56,6 +59,9 @@ namespace TheWaningBorder.EditorTools
 
         [MenuItem("Waning Border/Debug/Feraldis Play: Launch Age 1")]
         public static void LaunchAge1() => Launch(SkirmishStartAge.Age2);
+
+        [MenuItem("Waning Border/Debug/Feraldis Play: Launch Age 1, Level 1")]
+        public static void LaunchLevel1() => Launch(SkirmishStartAge.Age1);
 
         static void Launch(SkirmishStartAge age)
         {
@@ -117,8 +123,31 @@ namespace TheWaningBorder.EditorTools
                     return "ok";
                 case "speed": Time.timeScale = F(a[1]); return "ok";
                 case "place": return Place(em, a[1]);
+                case "force":   // finished, 34 m in front of home, whatever its rules say
+                {
+                    var at = Pos(em, Capital(em)) + new float3(a.Length > 2 ? F(a[2]) : 0f, 0, -34f);
+                    BuildingFactory.Create(em, a[1], TheWaningBorder.World.Terrain.TerrainUtility.SnapToTerrain(at), Me);
+                    return "at " + at;
+                }
                 case "minespot": return MineSpot(em);
                 case "order": _asPlayer = true; try { return a[1] == "VeilstoneMine" ? MineSpot(em) : Place(em, a[1]); } finally { _asPlayer = false; }
+                case "rebuild":   // a keystone on its own rubble
+                {
+                    if (!KeystoneRubbles.TryFind(em, Me, a[1], out var at, out _)) return "no rubble of " + a[1];
+                    var site = BuildingFactory.Create(em, a[1], at, Me);
+                    if (!em.HasComponent<UnderConstruction>(site)) em.AddComponentData(site, new UnderConstruction { Progress = 0.1f, Total = 60f });
+                    return "at " + at;
+                }
+                case "raise":   // every site of mine, as far up as this share
+                {
+                    int n = 0;
+                    foreach (var e in All(em, typeof(UnderConstruction), typeof(FactionTag)))
+                    {
+                        if (em.GetComponentData<FactionTag>(e).Value != Me) continue;
+                        var u = em.GetComponentData<UnderConstruction>(e); u.Progress = u.Total * F(a[1]); em.SetComponentData(e, u); n++;
+                    }
+                    return n + " sites";
+                }
                 case "finish":
                 {
                     int n = 0;
@@ -185,6 +214,38 @@ namespace TheWaningBorder.EditorTools
                     var g = em.GetComponentData<BoundGlow>(e); g.Value = F(a[2]); em.SetComponentData(e, g);
                     return "ok";
                 }
+                case "wall":
+                {
+                    var c = Pos(em, Capital(em)); float at = F(a[1]), half = F(a[2]); bool arc = a.Length > 3;
+                    var pts = new List<float3>(); var kinds = new List<CommandRouter.WallPathKind>();
+                    for (int i = 0; i <= 20; i++)
+                    {
+                        float x = half * (i / 10f - 1f), z = -at + (arc ? 6f * math.abs(i / 10f - 1f) : 0f);
+                        pts.Add(TheWaningBorder.World.Terrain.TerrainUtility.SnapToTerrain(new float3(c.x + x, 0, c.z + z)));
+                        kinds.Add(i % 10 == 0 ? CommandRouter.WallPathKind.NewHub : CommandRouter.WallPathKind.Point);
+                    }
+                    var made = new List<Entity>();
+                    CommandRouter.PlaceWallPathDirect(em, pts, kinds, Me, made, true);
+                    return made.Count + " hubs";
+                }
+                case "gate":
+                {
+                    var all = All(em, typeof(WallSegmentTag), typeof(FactionTag)).Where(x => em.GetComponentData<FactionTag>(x).Value == Me).ToArray();
+                    if (all.Length == 0) return "no wall";
+                    CommandRouter.IssueConvertSegmentToGate(em, all[0], Entity.Null);
+                    return "sent";
+                }
+                case "pool":
+                    foreach (var e in All(em, typeof(BloodPoolState)))
+                    { var b = em.GetComponentData<BloodPoolState>(e); b.Stored = F(a[1]) * Rituals.Cfg.poolCapacity; em.SetComponentData(e, b); }
+                    return "ok";
+                case "bays":
+                    foreach (var e in All(em, typeof(ForgeBay)))
+                    {
+                        var b = em.GetBuffer<ForgeBay>(e); b.Clear();
+                        for (int i = 0; i < int.Parse(a[1]); i++) b.Add(new ForgeBay { Recipe = i < int.Parse(a[2]) ? ForgeRecipe.ArmsExport : ForgeRecipe.Hold });
+                    }
+                    return "ok";
                 case "select":
                     SelectionSystem.ClearSelection();
                     SelectionSystem.AddToSelection(Find(em, a[1]));
@@ -350,7 +411,7 @@ namespace TheWaningBorder.EditorTools
 
         static string Id(EntityManager em, Entity b)
             => em.HasComponent<BloodPoolTag>(b) ? "Feraldis_BloodPool" : em.HasComponent<VeilstoneMineTag>(b) ? "VeilstoneMine"
-             : em.HasComponent<FiendstoneKeepTag>(b) ? "FiendstoneKeep" : em.HasComponent<TempleTag>(b) ? "TempleOfRidan"
+             : em.HasComponent<FiendstoneKeepTag>(b) ? "FiendstoneKeep" : em.HasComponent<TempleTag>(b) ? "TempleOfRidan" : em.HasComponent<MusterYardTag>(b) ? "Sect_MusterYard"
              : UpgradeBuildingCommandHelper.ResolveBuildingId(em, b);
 
         static Entity[] All(EntityManager em, params System.Type[] t)

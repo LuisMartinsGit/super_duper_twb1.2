@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Sect_MusterYard
   displayName: Muster Yard
-  role: "War sect building; trains the Warbreaker"
-  description: "While it stands your equipment upgrades cost 50% less. Trains the Warbreaker and researches Endless Muster."
+  role: War sect building; trains the Warbreaker
+  description: While it stands your equipment upgrades cost 50% less. Trains the
+    Warbreaker and researches Endless Muster.
   hp: 2200
   armorType: structure_human
   defense:
@@ -31,10 +32,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -58,9 +73,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 5681798287289344160, guid: 232bf8b54e97d174f9ccefe86dfa37ad, type: 3}
+  prefab: {fileID: 7431208167616546494, guid: 90460704fd4f6a5489e1030f89674dbe, type: 3}
   culturePrefabs: []
   presentationId: 565
   prefabPath: 

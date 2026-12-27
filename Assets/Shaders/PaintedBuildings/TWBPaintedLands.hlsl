@@ -13,11 +13,11 @@
 // x: the ground on the ledges, y: at the foot, z, w: trodden, two of them. Slices of the brushwork.
 static const int4 TWBPB_Slices[5] =
 {
-    int4(11, 11, 12, 11),
-    int4(14, 15, 16, 15),
-    int4(18, 18, 19, 20),
-    int4(23, 23, 24, 25),
-    int4(27, 28, 28, 27)
+    int4(13, 13, 14, 13),
+    int4(16, 17, 18, 17),
+    int4(20, 20, 21, 22),
+    int4(25, 25, 26, 27),
+    int4(29, 30, 30, 29)
 };
 
 // rgb: colour, a: metres of a tile

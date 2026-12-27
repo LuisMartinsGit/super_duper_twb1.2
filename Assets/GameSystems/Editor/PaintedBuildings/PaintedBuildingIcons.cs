@@ -32,9 +32,13 @@ namespace TheWaningBorder.EditorTools
             { "guild", (NodeLand.Citadel, NodeKind.Supplies, 0, 270f) }, { "mine", (NodeLand.Forest, NodeKind.Iron, 3, 155f) }, { "farm", null }, { "market", null },
             { "gatherer", (NodeLand.Forest, NodeKind.Supplies, 2, 0f) }, { "ironpit", (NodeLand.Forest, NodeKind.Iron, 3, 155f) },
             { "veilpit", (NodeLand.Forest, NodeKind.Veilstone, 0, 40f) }, { "veilmine", (NodeLand.Forest, NodeKind.Veilstone, 0, 40f) },
+            { "laborcamp", (NodeLand.Forest, NodeKind.Supplies, 2, 0f) }, { "bloodmine", (NodeLand.Forest, NodeKind.Iron, 3, 155f) }, { "shardmine", (NodeLand.Forest, NodeKind.Veilstone, 0, 40f) },
             { "stonehold", null }, { "reliquary", null }, { "mendinghall", null }, { "treasury", null },
             { "wardcleanse", null }, { "wardheal", null }, { "wardlookout", null }, { "wardbounty", null }, { "wardrepair", null },
         };
+
+        /// <summary>The signs left out of the picture of those that show their state (PaintedSigns): the pool is full, every bay runs.</summary>
+        private static readonly Dictionary<string, int> LeftOut = new Dictionary<string, int> { { "bloodpool", 7 }, { "greatforge", 0 } };
 
         /// <summary>Takes the picture of a painted prefab and writes it. False: there is none, and the log says why.</summary>
         public static bool Draw(GameObject prefab, string path, StringBuilder log)
@@ -62,6 +66,15 @@ namespace TheWaningBorder.EditorTools
                 bool open = Open.TryGetValue(model.id.TrimEnd('1', '2', '3'), out var node);
                 go.transform.SetPositionAndRotation(Stage, Quaternion.Euler(0f, open ? 90f : 180f, 0f));
                 float tall = model.height;
+                if (LeftOut.TryGetValue(model.id.TrimEnd('1', '2', '3'), out int gone))
+                    foreach (var part in go.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        if (part.sharedMaterial == null || !part.sharedMaterial.HasProperty("_Gaps")) continue;
+                        var worn = new Material(part.sharedMaterial) { hideFlags = HideFlags.HideAndDontSave };
+                        made.Add(worn);
+                        worn.SetVector("_Gaps", new Vector4(gone, 0f, 0f, 0f));
+                        part.sharedMaterial = worn;
+                    }
                 var mounted = PaintedBuildingPass.MachineOn(model.id, out float up);
                 if (mounted != null)
                 {
