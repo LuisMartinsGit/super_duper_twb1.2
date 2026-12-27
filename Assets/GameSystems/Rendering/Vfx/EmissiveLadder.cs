@@ -48,6 +48,12 @@ namespace TheWaningBorder.Rendering
         /// <summary>Curse crystals (well, pockets) — purple, the strongest static glow.</summary>
         public static readonly Color Curse = Hdr(0xB14BFF, 4.0f);
 
+        /// <summary>The heart over a taken resource node (Art_Direction.md § 6.12): the
+        /// curse's purple in one small stone that is light all over, where the old gems
+        /// glowed through a mask. So it is far down the ladder: any brighter and its
+        /// planes are gone in its own bloom.</summary>
+        public static readonly Color CurseHeart = Hdr(0xCF3CFA, 1.7f);
+
         /// <summary>Curse pool — sickly green, faint.</summary>
         public static readonly Color CursePool = Hdr(0x7FCB3A, 2.0f);
 

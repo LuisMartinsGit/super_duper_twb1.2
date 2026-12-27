@@ -21,6 +21,8 @@ Shader "TWB/ResourceNodes/Node"
         [NoScaleOffset] _ArrivalMap("When It Arrives (r) And The Light Left (g)", 2D) = "black" {}
         _Weather("How Far It Has Come", Range(0, 1)) = 0
         _Pile("How High It Lies On Top (m)", Range(0, 0.2)) = 0
+        [HideInInspector] _Took("How Much Of It The Curse Has Eaten", Range(0, 1)) = 0
+        [HideInInspector] _TookAt("From Where: x, z; Height y; How Tall w", Vector) = (0, 0, 0, 1)
     }
 
     HLSLINCLUDE
@@ -39,6 +41,8 @@ Shader "TWB/ResourceNodes/Node"
         half _Lava;
         half _Weather;
         float _Pile;
+        float _Took;
+        float4 _TookAt;
     CBUFFER_END
 
     struct Attributes
@@ -84,11 +88,23 @@ Shader "TWB/ResourceNodes/Node"
         Varyings o = (Varyings)0;
         UNITY_SETUP_INSTANCE_ID(v);
         UNITY_TRANSFER_INSTANCE_ID(v, o);
-        o.positionCS = TWBS_ShadowClip(TransformObjectToWorld(PiledUp(v)), TransformObjectToWorldNormal(v.normalOS));
+        float3 p = TransformObjectToWorld(PiledUp(v));
+        o.positionWS = float4(p, 0.0);
+        o.positionCS = TWBS_ShadowClip(p, TransformObjectToWorldNormal(v.normalOS));
         return o;
     }
 
-    void Cut(Varyings i) { }
+    // What the curse has eaten of it is gone, from the heart outward and just behind the crystal that
+    // grows in its place (CursedNodeVisual.cs; the same distances as nodes.py gives that crystal).
+    void Cut(Varyings i)
+    {
+        UNITY_BRANCH if (_Took > 0.0)
+        {
+            float3 p = TransformWorldToObject(i.positionWS.xyz);
+            float far = min(0.55, 0.6 * (length(p.xz - _TookAt.xz) / 2.6 + 0.25 * abs(p.y - _TookAt.y) / max(_TookAt.w, 1.0)));
+            if (_Took * 1.35 - far > 0.17) discard;
+        }
+    }
     #include "../Citadel/TWBCitadelPasses.hlsl"
     ENDHLSL
 
@@ -131,6 +147,7 @@ Shader "TWB/ResourceNodes/Node"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                Cut(i);
                 half3 n = normalize(i.normalWS);
                 float3 p = i.positionWS.xyz;
                 half3 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;

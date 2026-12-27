@@ -33,6 +33,7 @@ namespace TheWaningBorder.Rendering
         private static readonly int ShareId = Shader.PropertyToID("_TWBNodeWeatherShare");
 
         private static readonly Dictionary<NodeLand, ResourceNodeSet> _sets = new Dictionary<NodeLand, ResourceNodeSet>();
+        private static readonly Dictionary<NodeLand, CursedNodeSet> _cursed = new Dictionary<NodeLand, CursedNodeSet>();
         private static readonly Dictionary<(NodeLand, NodeWeather), ResourceNodeWeatherSet> _weathers = new Dictionary<(NodeLand, NodeWeather), ResourceNodeWeatherSet>();
         private static readonly Dictionary<(NodeLand, NodeWeather, int, int), Material> _dressed = new Dictionary<(NodeLand, NodeWeather, int, int), Material>();
         private static UnityEngine.Terrain _terrain;
@@ -64,6 +65,7 @@ namespace TheWaningBorder.Rendering
             foreach (var m in _dressed.Values) if (m != null) Object.Destroy(m);
             _dressed.Clear();
             _sets.Clear();
+            _cursed.Clear();
             _weathers.Clear();
             _mask = null;
             _terrain = null;
@@ -124,6 +126,12 @@ namespace TheWaningBorder.Rendering
                 }
                 var bed = BedOf(look);
                 if (bed != null) draw(null, bed);
+                // And as what the curse turns them into.
+                var cursed = Cursed(look.Land);
+                if (cursed == null) continue;
+                for (int kind = 0; kind < 3; kind++)
+                    foreach (var model in cursed.Of((NodeKind)kind)) if (model.mesh != null) draw(model.mesh, cursed.crystal);
+                draw(cursed.heart, cursed.light);
             }
         }
 
@@ -131,6 +139,13 @@ namespace TheWaningBorder.Rendering
         public static ResourceNodeSet Set(NodeLand land)
         {
             if (!_sets.TryGetValue(land, out var set)) _sets[land] = set = Resources.Load<ResourceNodeSet>(Folder + land);
+            return set;
+        }
+
+        /// <summary>What the curse turns the land's nodes into, or null when that is not in the project.</summary>
+        public static CursedNodeSet Cursed(NodeLand land)
+        {
+            if (!_cursed.TryGetValue(land, out var set)) _cursed[land] = set = Resources.Load<CursedNodeSet>(Folder + "Cursed " + land);
             return set;
         }
 

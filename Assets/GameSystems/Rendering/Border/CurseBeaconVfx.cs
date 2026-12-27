@@ -59,6 +59,8 @@ namespace TheWaningBorder.Rendering
 
         private float _nextPoll;
         private Material _mat;
+        private Mesh _beam;
+        private float _yaw;                            // of the camera, to which the beams are turned
         private readonly List<GameObject> _beacons = new();
         private readonly List<GameObject> _pulses = new();
         private int _beaconsUsed, _pulsesUsed;
@@ -80,11 +82,47 @@ namespace TheWaningBorder.Rendering
             return _mat;
         }
 
+        /// <summary>A beam of light: a strip, 2 high, that stands turned to the camera. Where it is half as bright as
+        /// in its middle it is 1 across, as Unity's cylinder is, and it has no edge anywhere: it fades to its
+        /// sides, comes out of nothing at its foot and goes into nothing at its top.</summary>
+        private Mesh Beam()
+        {
+            if (_beam != null) return _beam;
+            const int Across = 12;
+            float[] height = { -1f, -0.86f, 0.3f, 1f }, light = { 0f, 1f, 1f, 0f };
+            var at = new List<Vector3>();
+            var colours = new List<Color>();
+            var faces = new List<int>();
+            for (int row = 0; row < height.Length; row++)
+                for (int i = 0; i <= Across; i++)
+                {
+                    float x = i * 2f / Across - 1f;
+                    at.Add(new Vector3(x, height[row], 0f));
+                    colours.Add(new Color(1f, 1f, 1f, light[row] * (0.5f + 0.5f * Mathf.Cos(x * Mathf.PI))));
+                    if (row == 0 || i == Across) continue;
+                    int up = row * (Across + 1) + i, down = up - Across - 1;
+                    faces.AddRange(new[] { down, up, up + 1, down, up + 1, down + 1 });
+                }
+            _beam = new Mesh { name = "Curse Beacon", hideFlags = HideFlags.DontSave };
+            _beam.SetVertices(at);
+            _beam.SetColors(colours);
+            _beam.SetTriangles(faces, 0);
+            _beam.RecalculateBounds();
+            return _beam;
+        }
+
+        private void OnDestroy()
+        {
+            if (_beam != null) Destroy(_beam);
+            if (_mat != null) Destroy(_mat);
+        }
+
         private GameObject MakePrimitive(List<GameObject> pool, Color color)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             var col = go.GetComponent<Collider>();
             if (col != null) Destroy(col);
+            if (pool == _beacons) go.GetComponent<MeshFilter>().sharedMesh = Beam();
             var mr = go.GetComponent<MeshRenderer>();
             mr.sharedMaterial = Mat();
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -116,6 +154,13 @@ namespace TheWaningBorder.Rendering
                 t.localScale = new Vector3(PulseBaseRadius * pulse, s.y, PulseBaseRadius * pulse);
             }
 
+            var camera = PresentationState.GameplayCamera;
+            if (camera != null && camera.transform.eulerAngles.y != _yaw)
+            {
+                _yaw = camera.transform.eulerAngles.y;
+                for (int i = 0; i < _beaconsUsed && i < _beacons.Count; i++) _beacons[i].transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
+            }
+
             if (Time.time < _nextPoll) return;
             _nextPoll = Time.time + PollInterval;
             Rebuild();
@@ -132,6 +177,9 @@ namespace TheWaningBorder.Rendering
 
             // ── Beacons: curse nodes + wells ──
             PlaceBeacons<SmallNodeTag>(em, BeaconRadiusNode);
+            // One that fell out of sight still stands for the player as last seen, with its light.
+            foreach (var ghost in LastSeenBuildings.Ghosts)
+                if (ghost.View != null && ghost.View.TryGetComponent(out CursedNodeVisual seen) && !seen.Broken) PlaceBeacon(seen.TipAt, BeaconRadiusNode);
             PlaceBeacons<BorderMainNodeTag>(em, BeaconRadiusWell);
 
             // ── Emergence pulses: telegraphed corruptions ──
@@ -160,14 +208,28 @@ namespace TheWaningBorder.Rendering
         private void PlaceBeacons<T>(EntityManager em, float radius) where T : unmanaged, IComponentData
         {
             var q = TaggedAt<T>.Query.Get(em, TaggedAt<T>.Types);
+            using var ents = q.ToEntityArray(Allocator.Temp);
             using var xfs = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
             for (int i = 0; i < xfs.Length; i++)
             {
-                var go = Take(_beacons, ref _beaconsUsed, BeaconColor);
-                go.transform.position = new Vector3(
-                    xfs[i].Position.x, xfs[i].Position.y + BeaconHeight * 0.5f, xfs[i].Position.z);
-                go.transform.localScale = new Vector3(radius, BeaconHeight * 0.5f, radius);
+                // A curse node stands where its resource node did, a cell beside its own
+                // place, and shines from its heart until that breaks. In the fog there is
+                // no heart to be seen, and the light stands on the ground.
+                Vector3 from = xfs[i].Position;
+                if (CursedNodeVisual.TryGet(ents[i], out var node))
+                {
+                    if (node.Broken) continue;
+                    from = node.gameObject.activeInHierarchy ? node.TipAt : node.FootAt;
+                }
+                PlaceBeacon(from, radius);
             }
+        }
+
+        private void PlaceBeacon(Vector3 from, float radius)
+        {
+            var go = Take(_beacons, ref _beaconsUsed, BeaconColor);
+            go.transform.SetPositionAndRotation(from + Vector3.up * (BeaconHeight * 0.5f), Quaternion.Euler(0f, _yaw, 0f));
+            go.transform.localScale = new Vector3(radius, BeaconHeight * 0.5f, radius);
         }
 
         private void PlacePulse(Vector3 pos)

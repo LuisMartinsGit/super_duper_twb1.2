@@ -3,7 +3,7 @@
 // facets, tiles of it (Curse Layer.fbx) drawn side by side by
 // CurseLayer.cs. Each corner is set on the ground here, as high as the layer has
 // grown there: nothing at the edge, full a step behind it, lower round units'
-// feet. Every face is lit by the way it really lies.
+// feet and round resource nodes. Every face is lit by the way it really lies.
 //
 // It is glass over the ground, not paint on it: what lies inside was drawn first,
 // drained and bent by the terrain's and the water's own shaders, and shows
@@ -25,7 +25,7 @@ Shader "TWB/Curse/Layer"
     {
         _Height("Height (times the mesh's)", Range(0.2, 2.5)) = 1
         _OnWater("Height On Water (times that on land)", Range(0.2, 1)) = 0.45
-        _Trodden("Height Left Round Units' Feet", Range(0, 1)) = 0.3
+        _Trodden("Height Left Round Units' Feet And Nodes", Range(0, 1)) = 0.3
         _Grows("Metres From The Edge To Full Height", Range(0.3, 4)) = 0.95
         [HideInInspector] _LayerWet("Wet", Float) = 0
     }
@@ -36,10 +36,12 @@ Shader "TWB/Curse/Layer"
     #include "TWBCurseLit.hlsl"
     #include "../Span/TWBSpanMist.hlsl"
 
-    // Round units' feet (TallGrassMask).
+    // Round units' feet, and round resource nodes (TallGrassMask).
     TEXTURE2D(_TWBGrassPress);
+    TEXTURE2D(_TWBGrassCut);
     float4 _TWBGrassCutST;
     float _TWBGrassPressOn;
+    float _TWBGrassCutOn;
 
     CBUFFER_START(UnityPerMaterial)
         float _Height;
@@ -90,8 +92,10 @@ Shader "TWB/Curse/Layer"
         lies = lerp(lies, 1.0, step(0.0, deep));
         float grown = lerp(smoothstep(0.30, 0.65, f.y), smoothstep(-0.10, lerp(_Grows, 0.30, saturate(push.z)), f.x), smoothstep(0.30, 0.70, f.w)) * lies;
         float times = _Height * (1.0 + push.z) * TWBC_Drift(flatWS.xz) * lies * lerp(1.0, _OnWater, smoothstep(0.0, 0.3, deep));
-        if (_TWBGrassPressOn > 0.5)
-            times *= lerp(1.0, _Trodden, smoothstep(0.05, 0.75, SAMPLE_TEXTURE2D_LOD(_TWBGrassPress, sampler_LinearClamp, xz * _TWBGrassCutST.xy + _TWBGrassCutST.zw, 0).r));
+        float2 maskUv = xz * _TWBGrassCutST.xy + _TWBGrassCutST.zw;
+        float low = _TWBGrassPressOn > 0.5 ? smoothstep(0.05, 0.75, SAMPLE_TEXTURE2D_LOD(_TWBGrassPress, sampler_LinearClamp, maskUv, 0).r) : 0.0;
+        if (_TWBGrassCutOn > 0.5) low = max(low, SAMPLE_TEXTURE2D_LOD(_TWBGrassCut, sampler_LinearClamp, maskUv, 0).g);
+        times *= lerp(1.0, _Trodden, low);
         float up = lerp(-0.10, 0.035 + v.positionOS.y * times, grown);
 
         o.positionWS = float3(xz.x, max(ground, _TWBCurseHeightSpan.z) + up, xz.y);

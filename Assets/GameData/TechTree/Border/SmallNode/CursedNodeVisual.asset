@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6281398fd38224ba7aeeb3bafbec9d, type: 3}
+  m_Name: CursedNodeVisual
+  m_EditorClassIdentifier: 
+  nodeReach: 3
+  growSeconds: 2.2
+  fallSeconds: 3.8
+  bareSize: 0.62
+  shatter:
+  - {fileID: 8300000, guid: 2026b3f6b9d98de4f80b63f29ca1e94f, type: 3}
+  - {fileID: 8300000, guid: 520e8ef351cc38c4cb04858719cad9aa, type: 3}
+  shatterVolume: 0.7

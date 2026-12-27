@@ -9,6 +9,16 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+140. **A curse node is the resource node it grew on, taken (2026-12-27, developer).** "The nodes should
+     be crystalized corrupted versions of the resource nodes that originated them"; of the drafts:
+     "cursed nodes are approved". Each of the 48 painted resource nodes has a taken one of its own,
+     deep amethyst with a glowing heart held in claws over it, and it stands exactly where the node
+     stood. When the curse raises one, the crystal goes out over the node from the middle and eats it
+     away; when it is destroyed, it falls to pieces and the resource node stands there as it was. On
+     bare ground it is a small taken veilstone. In the fog the player sees what they last saw there:
+     the resource node, or the curse node. The beam over a curse node rises from its heart. Replaces
+     the purple gem that stood a cell beside the node. Looks and sound only. See
+     [Art_Direction.md](Art_Direction.md) § 6.12.
 139. **Arrows are seen from the farthest zoom (2026-12-26, developer).** "Arrows are barely visible
      when the game is zoomed out, I mostly see them because of their shadow - Which is too large!"
      The arrow and the crossbow's bolt are new models with a broad steel head and large pale

@@ -16,9 +16,8 @@ namespace TheWaningBorder.Entities
 {
     public static class SmallNode
     {
-        // Reuses the veilstone gem-cluster visual (the outcropping prefab)
-        // at anchor scale — the pocket's heart looks like the material it
-        // eventually pays out.
+        // Shares the veilstone outcropping's id. What is drawn for it is the
+        // resource node it stands on, taken (CursedNodeVisual.cs).
         private const int PresentationID = 301;
         // Build-grid rework: the anchor occupies one 2 m cell like every other
         // node, so it is scaled to fill exactly that cell on the shared gem

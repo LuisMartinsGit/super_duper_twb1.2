@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d02704bf4c799c2498f8b2b20c003fb1, type: 3}
+  m_Name: Cursed Volcano
+  m_EditorClassIdentifier: 
+  supplies:
+  - mesh: {fileID: -2845612325584107728, guid: d3fc521422bb49e47b7ba4add1df1d77, type: 3}
+    heart: {x: 0, y: 2.1, z: 0}
+    floor: 0
+    top: 1
+  - mesh: {fileID: 3988911971949699245, guid: d3fc521422bb49e47b7ba4add1df1d77, type: 3}
+    heart: {x: 0, y: 2.1, z: 0}
+    floor: 0
+    top: 1
+  - mesh: {fileID: 2005412341112040367, guid: d3fc521422bb49e47b7ba4add1df1d77, type: 3}
+    heart: {x: 0, y: 2.1, z: 0}
+    floor: 0
+    top: 1
+  - mesh: {fileID: 7017471154198111534, guid: d3fc521422bb49e47b7ba4add1df1d77, type: 3}
+    heart: {x: 0, y: 2.1, z: 0}
+    floor: 0
+    top: 1
+  iron:
+  - mesh: {fileID: -3184113427792801477, guid: d85d9a06f9e2bd8429f4425a7be30894, type: 3}
+    heart: {x: 0, y: 2.557, z: 0}
+    floor: 1.707
+    top: 1.707
+  - mesh: {fileID: 6822453634022242938, guid: d85d9a06f9e2bd8429f4425a7be30894, type: 3}
+    heart: {x: 0, y: 2.161, z: 0.17}
+    floor: 1.311
+    top: 1.498
+  - mesh: {fileID: 7314615300476381449, guid: d85d9a06f9e2bd8429f4425a7be30894, type: 3}
+    heart: {x: 0, y: 2.211, z: 0}
+    floor: 1.361
+    top: 1.827
+  - mesh: {fileID: -4692718111412882473, guid: d85d9a06f9e2bd8429f4425a7be30894, type: 3}
+    heart: {x: 0, y: 2.269, z: 0}
+    floor: 1.419
+    top: 1.419
+  veilstone:
+  - mesh: {fileID: 6887067877014292471, guid: 2b642ee0c629ee84881de6404fd5ee85, type: 3}
+    heart: {x: 0.589, y: 2.1, z: -0.34}
+    floor: 1.198
+    top: 2.956
+  - mesh: {fileID: -6171345039797226230, guid: 2b642ee0c629ee84881de6404fd5ee85, type: 3}
+    heart: {x: -0.442, y: 2.1, z: 0.255}
+    floor: 1.087
+    top: 3.378
+  - mesh: {fileID: -2685664770930006772, guid: 2b642ee0c629ee84881de6404fd5ee85, type: 3}
+    heart: {x: -0.85, y: 2.243, z: 0}
+    floor: 1.393
+    top: 2.703
+  - mesh: {fileID: -2575858604105707317, guid: 2b642ee0c629ee84881de6404fd5ee85, type: 3}
+    heart: {x: -0.442, y: 2.1, z: -0.255}
+    floor: 0.658
+    top: 3.251
+  heart: {fileID: 698102990775621491, guid: 3f4685290eaedfd448eff8e5705b1319, type: 3}
+  crystal: {fileID: 2100000, guid: a6d7056024aee88408ec7aa890bda79d, type: 2}
+  light: {fileID: 2100000, guid: a0d33307db80aad4882c1bbce6e45e52, type: 2}

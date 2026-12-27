@@ -85,6 +85,14 @@ namespace TheWaningBorder.UI.World
                 var pos = xf.Position;
                 Footprint(e, out float width, out float depth);
 
+                // A curse node has one cell of its own, beside the middle of the resource
+                // node it grew on, but stands there as that one did: the contour goes round it.
+                if (_em.HasComponent<SmallNodeTag>(e) && CursedNodeVisual.TryGet(e, out var cursed))
+                {
+                    pos = cursed.FootAt;
+                    width = depth = cursed.FootWide + Margin;
+                }
+
                 // Yaw with the entity. Most buildings stand at identity, but a
                 // wall cell is a 1 x 3 m footprint turned to its segment's
                 // bearing — an axis-aligned box under a diagonal wall outlined

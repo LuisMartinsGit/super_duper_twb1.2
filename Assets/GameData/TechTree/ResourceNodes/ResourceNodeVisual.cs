@@ -13,7 +13,8 @@
 //   the ground               a decal on the terrain alone (TWBResourceBed.shader)
 //
 // PresentationSpawnSystem builds the view (its partials beside the nodes) and hands
-// it over when the node is spent: Collapse.
+// it over when the node is spent: Collapse. While the curse has it, what it was turned
+// into stands in its place (Border/SmallNode/CursedNodeVisual.cs): Take, GiveBack.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -46,6 +47,19 @@ namespace TheWaningBorder.Rendering
         public static IReadOnlyList<ResourceNodeVisual> Shown => _shown;
         /// <summary>Changes whenever Shown does.</summary>
         public static int ShownVersion { get; private set; }
+
+        private static readonly List<ResourceNodeVisual> _all = new List<ResourceNodeVisual>();
+        /// <summary>Every node there is, in the fog or not.</summary>
+        public static IReadOnlyList<ResourceNodeVisual> All => _all;
+        /// <summary>Changes whenever All does.</summary>
+        public static int AllVersion { get; private set; }
+
+        public NodeKind Kind => _kind;
+        public int Version => _version;
+        /// <summary>The land whose set it wears.</summary>
+        public NodeLand Land { get; private set; }
+        /// <summary>Where and how the model stands: in true metres, on the slope of its ground.</summary>
+        public Transform Model => _model;
 
         private NodeKind _kind;
         private int _version;
@@ -105,6 +119,14 @@ namespace TheWaningBorder.Rendering
 
             Stand();
             Dress();
+            _all.Add(this);
+            AllVersion++;
+        }
+
+        private void OnDestroy()
+        {
+            if (_all.Remove(this)) AllVersion++;
+            if (_eaten != null) Destroy(_eaten);
         }
 
         private void OnEnable()
@@ -120,11 +142,10 @@ namespace TheWaningBorder.Rendering
             if (_shown.Remove(this)) ShownVersion++;
         }
 
-        /// <summary>On the slope of its ground: the plane through nine heights of the footprint.</summary>
-        private void Stand()
+        /// <summary>The slope of the ground at a place: the plane through nine heights of a footprint. middle: from the
+        /// ground right there to that plane.</summary>
+        public static Quaternion Slope(Vector3 at, out Vector3 middle)
         {
-            _terrainVersion = TerrainUtility.TerrainVersion;
-            Vector3 at = transform.position;
             float mean = 0f, east = 0f, north = 0f;
             for (int i = -1; i <= 1; i++)
                 for (int k = -1; k <= 1; k++)
@@ -134,9 +155,16 @@ namespace TheWaningBorder.Rendering
                     east += i * h / (6f * SlopeReach);
                     north += k * h / (6f * SlopeReach);
                 }
-            Vector3 up = new Vector3(-east, 1f, -north).normalized;
-            Vector3 middle = Vector3.up * (mean - TerrainUtility.GetHeight(at.x, at.z));
-            var slope = Quaternion.FromToRotation(Vector3.up, up);
+            middle = Vector3.up * (mean - TerrainUtility.GetHeight(at.x, at.z));
+            return Quaternion.FromToRotation(Vector3.up, new Vector3(-east, 1f, -north).normalized);
+        }
+
+        /// <summary>On the slope of its ground.</summary>
+        private void Stand()
+        {
+            _terrainVersion = TerrainUtility.TerrainVersion;
+            var slope = Slope(transform.position, out Vector3 middle);
+            Vector3 up = slope * Vector3.up;
             _model.localPosition = middle - up * Sunk;
             _model.localRotation = slope * Quaternion.Euler(0f, _yaw, 0f);
             _bed.transform.localPosition = middle;
@@ -150,6 +178,7 @@ namespace TheWaningBorder.Rendering
             var look = ResourceNodeArt.At(transform.position, cfg);
             var set = ResourceNodeArt.Set(look.Land);
             if (set == null) return;
+            Land = look.Land;
             _filter.sharedMesh = set.MeshOf(_kind, _version);
             _renderer.sharedMaterial = ResourceNodeArt.MaterialOf(look, _kind);
             _bed.material = ResourceNodeArt.BedOf(look);
@@ -167,6 +196,56 @@ namespace TheWaningBorder.Rendering
         {
             foreach (var node in FindObjectsByType<ResourceNodeVisual>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (node._model != null && !node._collapsing) node.Dress();
+            CursedNodeVisual.DressAll();
+        }
+
+        // ─── Taken by the curse ───────────────────────────────────────────
+
+        private static readonly int TookId = Shader.PropertyToID("_Took"), TookAtId = Shader.PropertyToID("_TookAt");
+
+        private CursedNodeVisual _taker;
+        private Material _eaten;                       // its own while it is being eaten: the others of its kind are whole
+
+        /// <summary>The curse has it: what stands there now is a CursedNodeVisual.</summary>
+        public bool Taken => _taker != null;
+        /// <summary>Changes whenever a node is taken or given back.</summary>
+        public static int TakenVersion { get; private set; }
+
+        /// <summary>The curse eats it, from a place of the model outward (its x and z, the height y, how tall it all is in w).
+        /// share: 0 it has just begun .. 1 there is nothing left to draw.</summary>
+        public void Take(CursedNodeVisual by, float share, Vector4 from)
+        {
+            if (_collapsing || _renderer == null) return;
+            if (_taker != by) { _taker = by; TakenVersion++; }
+            if (share >= 1f)
+            {
+                Mend();
+                _renderer.enabled = false;
+                return;
+            }
+            if (_eaten == null) _renderer.sharedMaterial = _eaten = new Material(_renderer.sharedMaterial);
+            _eaten.SetFloat(TookId, Mathf.Max(share, 0.0001f));
+            _eaten.SetVector(TookAtId, from);
+            _renderer.enabled = true;
+        }
+
+        /// <summary>It stands there again, as it was. Only who has it can give it back.</summary>
+        public void GiveBack(CursedNodeVisual by)
+        {
+            if (ReferenceEquals(_taker, null) || !ReferenceEquals(_taker, by)) return;
+            _taker = null;
+            TakenVersion++;
+            if (_renderer == null || _collapsing) return;
+            Mend();
+            _renderer.enabled = true;
+        }
+
+        private void Mend()
+        {
+            if (_eaten == null) return;
+            Destroy(_eaten);
+            _eaten = null;
+            Dress();
         }
 
         // ─── Spent ────────────────────────────────────────────────────────

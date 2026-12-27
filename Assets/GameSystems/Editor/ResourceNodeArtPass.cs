@@ -30,9 +30,9 @@ namespace TheWaningBorder.Core.Maps.EditorTools
     public static class ResourceNodeArtPass
     {
         const string Home = "Assets/GameData/TechTree/ResourceNodes";
-        const string Sets = "Assets/Resources/ResourceNodes";
+        internal const string Sets = "Assets/Resources/ResourceNodes";
         const string ConfigPath = Home + "/ResourceNodeVisual.asset";
-        const string CatalogPath = "Assets/Resources/ComponentConfigCatalog.asset";
+        internal const string CatalogPath = "Assets/Resources/ComponentConfigCatalog.asset";
 
         static readonly PaintedMapKit _kit = new PaintedMapKit(Home + "/Art", "tools/blender/resource_nodes");
         static readonly NodeKind[] Kinds = { NodeKind.Supplies, NodeKind.Iron, NodeKind.Veilstone };
@@ -124,7 +124,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
 
         // ─── Sets ─────────────────────────────────────────────────────────
 
-        static T Asset<T>(string path) where T : ScriptableObject
+        internal static T Asset<T>(string path) where T : ScriptableObject
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset != null) return asset;
@@ -246,7 +246,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
 
         /// <summary>What the models of before broke with: the same sounds go on. Read off their prefab by name:
         /// the asset pack's assembly is not one the editor's knows.</summary>
-        static AudioClip[] ClipsOf(string prefab)
+        internal static AudioClip[] ClipsOf(string prefab)
         {
             var clips = new List<AudioClip>();
             var old = Resources.Load<GameObject>(prefab);

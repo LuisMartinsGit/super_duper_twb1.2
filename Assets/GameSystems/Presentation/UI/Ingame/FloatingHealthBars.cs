@@ -304,9 +304,7 @@ namespace TheWaningBorder.UI.Ingame
                     if (!want) continue;
                     if (_drawn.Contains(e)) continue;
 
-                    var wp = xfs[i].Position;
-                    var anchor = new Vector3(wp.x,
-                        wp.y + (isBuilding ? buildingYOffset : yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value), wp.z);
+                    var anchor = Over(e, xfs[i].Position, isBuilding);
                     // Managed frustum pre-test (padded well past the pixel
                     // margin) before the native WorldToScreenPoint.
                     if (!TheWaningBorder.Rendering.ProceduralRigCulling.Visible(anchor, FrustumPrePad))
@@ -365,6 +363,14 @@ namespace TheWaningBorder.UI.Ingame
             return _em.HasComponent<Health>(e);
         }
 
+        /// <summary>Where the bar of a thing hangs. A curse node's over its heart: it stands a cell beside its own place.</summary>
+        private Vector3 Over(Entity e, Vector3 at, bool isBuilding)
+        {
+            if (!isBuilding) return at + Vector3.up * (yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value);
+            if (_em.HasComponent<SmallNodeTag>(e) && TheWaningBorder.Rendering.CursedNodeVisual.TryGet(e, out var cursed)) return cursed.BarAt;
+            return at + Vector3.up * buildingYOffset;
+        }
+
         private void DrawBarForEntity(Camera cam, Entity e, bool isSelected = false, bool isHovered = false)
         {
             if (!_em.HasComponent<LocalTransform>(e)) return;
@@ -374,10 +380,7 @@ namespace TheWaningBorder.UI.Ingame
 
             var pos = _em.GetComponentData<LocalTransform>(e).Position;
             bool isBuilding = _em.HasComponent<BuildingTag>(e);
-            float yOff = isBuilding ? buildingYOffset : yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value;
-
-            Vector3 worldPos = new Vector3(pos.x, pos.y + yOff, pos.z);
-            Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
+            Vector3 screenPos = cam.WorldToScreenPoint(Over(e, pos, isBuilding));
             if (screenPos.z < 0) return;  // behind camera
 
             float ratio = Mathf.Clamp01((float)hp.Value / hp.Max);

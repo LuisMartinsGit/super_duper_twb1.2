@@ -564,6 +564,9 @@ stand on it, sends **waves**, and hunts only the Shardroot's bearer
 ([Curse_And_Shardroot.md](docs/Design/Curse_And_Shardroot.md),
 [Territory_Claims.md](docs/Design/Territory_Claims.md)).
 
+- **A curse node is the resource node it grew on, turned to purple crystal**,
+  with a glowing heart over it and a beam of light above that. Destroy it and the
+  resource node stands there again.
 - **Cursed ground rots buildings** — a finished building on it loses HP every
   second, takes more damage from every hit and works more slowly (training,
   research, extraction). Wards are exempt.

@@ -2,7 +2,8 @@
 // Looks at the curse without anyone at the keyboard.
 //   Waning Border > Debug > Curse Look Probe: Launch   (play mode) a skirmish:
 //       human Blue Alanthor, one Easy AI, fog off, curse ON. The map is the scene
-//       named in Temp/curse-look/map.txt, else Yiel Lymwerra
+//       named in Temp/curse-look/map.txt, else Yiel Lymwerra ("<Scene> fog": with the
+//       fog of war on)
 //   Waning Border > Debug > Curse Look Probe: Run      does what
 //       Temp/curse-look/probe.txt says, one order a line:
 //         timescale <v>
@@ -17,9 +18,19 @@
 //         nodes                              the painted resource nodes: which, where, in the curse or not
 //         node <name> <Supplies|Iron|Veilstone> [nth] [distance] [yaw]     -> <name>.jpg, one of them as a player sees it
 //         spend <Supplies|Iron|Veilstone> [nth]      what is left in that one is gone: it collapses
+//         take <Supplies|Iron|Veilstone> [nth]       the curse raises a node on that one
+//         break <Supplies|Iron|Veilstone> [nth]      the curse node on that one is destroyed
+//         pocket <x> <z>                     a curse node on bare ground
+//         pick <Supplies|Iron|Veilstone> [nth] [health 0..1] [distance]     goes to the curse node on that one, selects
+//                                            it and leaves it that hurt; the camera stays there until the run ends
+//         screen <name> [times]              -> <name>.png, the game view with the interface, that many times as sharp
+//         click                              what a click finds on and around the curse node picked last
+//         hover <on|off>                     as if the mouse were on the curse node picked last
+//         step <seconds>                     game time runs for that long and then stands still
+//         cursed                             every curse node: what it wears, and whether it covers its node as it should
 //         dress <land> <weather> <amount>    all of them as in another land and weather, until the run ends
 //         drawn                              what the layer, the growth and the skin draw, in numbers
-//         turn <layer|growth|skin> <on|off>  what each costs, with perf
+//         turn <layer|growth|skin|nodes> <on|off>    what each costs, with perf (nodes: the curse's own)
 //         shot <name> <eye xyz> <target xyz> [fov]     -> <name>.jpg, 1920 x 1080
 //         perf <name> <eye xyz> <target xyz> <seconds> frame times and draw counts there
 //         check                              drawn edge against the cells that hurt
@@ -69,9 +80,10 @@ namespace TheWaningBorder.EditorTools
             LobbyConfig.Slots[1].AIDifficulty = LobbyAIDifficulty.Easy;
             LobbyConfig.Slots[1].TeamIndex = global::Alliances.NoTeam;
             LobbyConfig.Slots[1].StartIndex = 1;
-            GameSettings.SelectedMapScene = File.Exists(Dir + "/map.txt") ? File.ReadAllText(Dir + "/map.txt").Trim() : "YielLymwerra";
+            string[] map = (File.Exists(Dir + "/map.txt") ? File.ReadAllText(Dir + "/map.txt").Trim() : "YielLymwerra").Split(' ');
+            GameSettings.SelectedMapScene = map[0];
             GameSettings.SpawnSeed = 20261224;
-            GameSettings.FogOfWarEnabled = false;
+            GameSettings.FogOfWarEnabled = map.Length > 1 && map[1] == "fog";
             GameSettings.BorderEnabled = true;
             GameSettings.IsObserver = false;
             GameSettings.LocalPlayerFaction = Faction.Blue;
@@ -109,6 +121,8 @@ namespace TheWaningBorder.EditorTools
         {
             Application.logMessageReceived -= OnLog;
             _running = false;
+            foreach (var held in Object.FindObjectsByType<CameraController>(FindObjectsSortMode.None)) held.enabled = true;
+            foreach (var held in Object.FindObjectsByType<TheWaningBorder.Input.RTSInputManager>(FindObjectsSortMode.None)) held.enabled = true;
             if (_rows != null) { _table.maps = _rows; _table.otherMaps = _other; _rows = null; ResourceNodeVisual.DressAll(); }
             _log.AppendLine($"{_errors.Count} error(s) in the console").AppendLine(string.Join("\n", _errors));
             File.WriteAllText(Dir + "/done.txt", _log.ToString());
@@ -126,7 +140,8 @@ namespace TheWaningBorder.EditorTools
             {
                 var p = order.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
                 if (p.Length == 0 || p[0].StartsWith("#")) continue;
-                while (CurseField.Instance != null && CurseField.Instance.Busy) yield return null;
+                // While time stands still it may never be done.
+                for (float until = Time.realtimeSinceStartup + 8f; CurseField.Instance != null && CurseField.Instance.Busy && Time.realtimeSinceStartup < until;) yield return null;
                 if (p[0] == "timescale") Time.timeScale = F(p, 1);
                 else if (p[0] == "wait") yield return new WaitForSeconds(F(p, 1));
                 else if (p[0] == "spread") CurseGroundSystem.CurseDisk(new float3(F(p, 1), 0f, F(p, 2)), F(p, 3));
@@ -153,6 +168,15 @@ namespace TheWaningBorder.EditorTools
                     yield return Look(p[1], new Vector2(at.x, at.z), p.Length > 4 ? F(p, 4) : 37.5f, p.Length > 5 ? F(p, 5) : 45f);
                 }
                 else if (p[0] == "spend") Spend(p[1], p.Length > 2 ? (int)F(p, 2) : 0);
+                else if (p[0] == "take") TakeOrBreak(p[1], p.Length > 2 ? (int)F(p, 2) : 0, true);
+                else if (p[0] == "break") TakeOrBreak(p[1], p.Length > 2 ? (int)F(p, 2) : 0, false);
+                else if (p[0] == "pocket") TheWaningBorder.Entities.SmallNode.Create(Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager, Ground(F(p, 1), F(p, 2)));
+                else if (p[0] == "pick") Pick(p[1], p.Length > 2 ? (int)F(p, 2) : 0, p.Length > 3 ? F(p, 3) : 1f, p.Length > 4 ? F(p, 4) : 37.5f);
+                else if (p[0] == "screen") yield return Screenshot(p[1], p.Length > 2 ? (int)F(p, 2) : 3);
+                else if (p[0] == "click") Click();
+                else if (p[0] == "hover") Hover(p[1] == "on");
+                else if (p[0] == "step") { Time.timeScale = 1f; yield return new WaitForSeconds(F(p, 1)); Time.timeScale = 0f; }
+                else if (p[0] == "cursed") yield return CursedNodes();
                 else if (p[0] == "dress") Dress((NodeLand)System.Enum.Parse(typeof(NodeLand), p[1]), (NodeWeather)System.Enum.Parse(typeof(NodeWeather), p[2]), F(p, 3));
                 else if (p[0] == "drawn") Drawn();
                 else if (p[0] == "turn") Turn(p[1], p[2] == "on");
@@ -175,17 +199,24 @@ namespace TheWaningBorder.EditorTools
         /// <summary>A spot as the game's own camera shows it from that far (CameraController.asset).</summary>
         static IEnumerator Look(string name, Vector2 at, float distance, float yaw)
         {
-            float tilt = Mathf.Lerp(35f, 70f, Mathf.InverseLerp(15f, 80f, distance));
-            Vector3 target = Ground(at.x, at.y), eye = target - Quaternion.Euler(tilt, yaw, 0f) * Vector3.forward * distance;
             _log.AppendLine($"{name}: at ({at.x:F0}, {at.y:F0}), cursed {CurseGroundSystem.IsCursed(at.x, at.y)}");
             // The game itself has to look there for a moment: rings and trodden grass
             // are only kept up where its camera sees them.
             var rig = Object.FindFirstObjectByType<CameraController>();
-            rig.enabled = false;
-            GameCamera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
+            Hold(rig, at, distance, yaw, out Vector3 eye, out Vector3 target);
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Shoot(name, eye, target, 40f);
             rig.enabled = true;
+        }
+
+        /// <summary>The game's camera stands there, and the mouse at the edge of the window does not move it.</summary>
+        static void Hold(CameraController rig, Vector2 at, float distance, float yaw, out Vector3 eye, out Vector3 target)
+        {
+            float tilt = Mathf.Lerp(35f, 70f, Mathf.InverseLerp(15f, 80f, distance));
+            target = Ground(at.x, at.y);
+            eye = target - Quaternion.Euler(tilt, yaw, 0f) * Vector3.forward * distance;
+            rig.enabled = false;
+            GameCamera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
         }
 
         static void Near(Vector2 at, float radius)
@@ -238,6 +269,136 @@ namespace TheWaningBorder.EditorTools
                 em.SetComponentData(e, left);
                 _log.AppendLine($"spend: {of[nth % of.Count].name} at {at}");
             }
+        }
+
+        /// <summary>A curse node on the nth node of a kind, as the curse builds them, or the end of the one that is there.</summary>
+        static void TakeOrBreak(string kind, int nth, bool take)
+        {
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            var of = Nodes(kind);
+            if (of.Count == 0) { _log.AppendLine("take, break: no " + kind); return; }
+            Vector3 at = of[nth % of.Count].transform.position;
+            if (take)
+            {
+                TheWaningBorder.Entities.SmallNode.Create(em, at);
+                _log.AppendLine($"take: {of[nth % of.Count].name} at ({at.x:F1}, {at.z:F1})");
+                return;
+            }
+            if (Hurt(at, 0f) != Unity.Entities.Entity.Null) _log.AppendLine($"break: the curse node on {of[nth % of.Count].name} at ({at.x:F1}, {at.z:F1})");
+        }
+
+        /// <summary>The curse node by a place, left with that share of its health.</summary>
+        static Unity.Entities.Entity Hurt(Vector3 at, float share)
+        {
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            using var query = em.CreateEntityQuery(typeof(SmallNodeTag), typeof(Health), typeof(Unity.Transforms.LocalTransform));
+            foreach (var e in query.ToEntityArray(Unity.Collections.Allocator.Temp))
+            {
+                float3 p = em.GetComponentData<Unity.Transforms.LocalTransform>(e).Position;
+                if (Vector2.Distance(new Vector2(p.x, p.z), new Vector2(at.x, at.z)) > 3f) continue;
+                var health = em.GetComponentData<Health>(e);
+                health.Value = Mathf.RoundToInt(health.Max * share);
+                em.SetComponentData(e, health);
+                return e;
+            }
+            return Unity.Entities.Entity.Null;
+        }
+
+        static Unity.Entities.Entity _picked;
+
+        static void Pick(string kind, int nth, float share, float distance)
+        {
+            var of = Nodes(kind);
+            if (of.Count == 0) { _log.AppendLine("pick: no " + kind); return; }
+            Vector3 at = of[nth % of.Count].transform.position;
+            var e = Hurt(at, share);
+            if (e == Unity.Entities.Entity.Null) { _log.AppendLine("pick: no curse node there"); return; }
+            TheWaningBorder.Input.SelectionSystem.ClearSelection();
+            TheWaningBorder.Input.SelectionSystem.AddToSelection(e);
+            _picked = e;
+            Hold(Object.FindFirstObjectByType<CameraController>(), new Vector2(at.x, at.z), distance, 45f, out _, out _);
+            _log.AppendLine($"pick: the curse node on {of[nth % of.Count].name} at ({at.x:F1}, {at.z:F1}), {share:P0} of its health");
+        }
+
+        static IEnumerator Screenshot(string name, int times)
+        {
+            string file = Path.GetFullPath($"{Dir}/{name}.png");
+            File.Delete(file);
+            yield return new WaitForSecondsRealtime(0.6f);
+            ScreenCapture.CaptureScreenshot(file, times);
+            for (float until = Time.realtimeSinceStartup + 20f; !File.Exists(file) && Time.realtimeSinceStartup < until;) yield return null;
+            yield return new WaitForSecondsRealtime(0.5f);
+            _log.AppendLine($"screen {name}: game view {Screen.width} x {Screen.height}, there: {File.Exists(file)}");
+        }
+
+        /// <summary>The walk of ScreenPick.EntityUnderMouse, for points in the world instead of the mouse.</summary>
+        static void Click()
+        {
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            if (!CursedNodeVisual.TryGet(_picked, out var node)) { _log.AppendLine("click: nothing is picked"); return; }
+            Vector3 eye = GameCamera.transform.position;
+            string Found(Vector3 at)
+            {
+                Unity.Entities.Entity best = default, building = default;
+                float near = float.MaxValue, nearBuilding = float.MaxValue;
+                foreach (var hit in Physics.RaycastAll(new Ray(eye, at - eye), 2000f))
+                {
+                    var link = hit.collider.GetComponentInParent<TheWaningBorder.Core.EntityReference>();
+                    if (link == null || !em.Exists(link.Entity)) continue;
+                    if (hit.distance < near) { best = link.Entity; near = hit.distance; }
+                    if (hit.distance < nearBuilding && em.HasComponent<BuildingTag>(link.Entity)) { building = link.Entity; nearBuilding = hit.distance; }
+                }
+                float yields = TheWaningBorder.Core.Settings.ComponentConfig.Require<TheWaningBorder.Input.ScreenPickConfig>().resourceNodeYield;
+                if (best != building && building != default && global::ResourceNodeQuery.IsGatherable(em, best) && nearBuilding - near <= yields) best = building;
+                return best == _picked ? "it" : best == default ? "the ground" : global::ResourceNodeQuery.IsGatherable(em, best) ? "THE RESOURCE NODE" : "another";
+            }
+            _log.AppendLine($"click: on its heart {Found(node.HeartAt)}, its middle {Found(node.FootAt)}, a metre above that {Found(node.FootAt + Vector3.up)}");
+            Vector3 right = GameCamera.transform.right, back = Vector3.ProjectOnPlane(GameCamera.transform.forward, Vector3.up).normalized;
+            for (float away = 3f; away >= -3f; away -= 1f)
+            {
+                var row = new List<string>();
+                for (float side = -3f; side <= 3f; side += 1f) row.Add(Found(node.FootAt + right * side + back * away));
+                _log.AppendLine($"click: {away,2} m behind it, from 3 m left to 3 m right: {string.Join(", ", row)}");
+            }
+        }
+
+        static void Hover(bool on)
+        {
+            var input = Object.FindFirstObjectByType<TheWaningBorder.Input.RTSInputManager>();
+            input.enabled = !on;                         // it asks the mouse every frame
+            typeof(TheWaningBorder.Input.RTSInputManager).GetProperty("HoveredEntity").GetSetMethod(true).Invoke(null, new object[] { on ? _picked : Unity.Entities.Entity.Null });
+        }
+
+        /// <summary>Does each curse node stand exactly in the place of its node, and is that one hidden for just as long as this is shown?</summary>
+        static IEnumerator CursedNodes()
+        {
+            var all = Object.FindObjectsByType<CursedNodeVisual>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var c in all)
+            {
+                var on = (ResourceNodeVisual)Private(c, "_on");
+                var body = c.transform.Find("Body");
+                string told = $"cursed: {c.name} at ({c.transform.position.x:F1}, {c.transform.position.z:F1}) scale {c.transform.lossyScale.x:F3}, wears {body.GetComponent<MeshFilter>().sharedMesh.name} at {body.lossyScale.x:F3}, "
+                    + $"{(c.gameObject.activeInHierarchy ? "shown" : "in the fog")}, on {(on != null ? on.name : "bare ground")}";
+                if (on != null)
+                {
+                    bool Drawn() => on.Model.GetComponent<MeshRenderer>().enabled;
+                    told += $" which wears {on.Model.GetComponent<MeshFilter>().sharedMesh.name}, off by {Vector3.Distance(body.position, on.Model.position):F4} m and {Quaternion.Angle(body.rotation, on.Model.rotation):F3} degrees, heart {c.HeartAt.y - on.Model.position.y:F2} m up; it is drawn: {Drawn()}";
+                    if (c.gameObject.activeInHierarchy)
+                    {
+                        c.gameObject.SetActive(false);
+                        told += $", with the curse node in the fog: {Drawn()}";
+                        c.gameObject.SetActive(true);
+                        yield return null;
+                        yield return null;
+                        told += $", seen again: {Drawn()}";
+                        c.enabled = false;
+                        told += $", remembered: {Drawn()}";
+                        c.enabled = true;
+                    }
+                }
+                _log.AppendLine(told);
+            }
+            _log.AppendLine($"cursed: {all.Length} curse node(s)");
         }
 
         static ResourceNodeVisualConfig _table;
@@ -311,6 +472,13 @@ namespace TheWaningBorder.EditorTools
 
         static void Turn(string what, bool on)
         {
+            if (what == "nodes")
+            {
+                foreach (var c in Object.FindObjectsByType<CursedNodeVisual>(FindObjectsSortMode.None))
+                    foreach (var r in c.GetComponentsInChildren<MeshRenderer>(true)) r.enabled = on;
+                _log.AppendLine($"turn: nodes {(on ? "on" : "off")}");
+                return;
+            }
             var field = CurseField.Instance;
             if (field == null) { _log.AppendLine("turn: no curse field"); return; }
             Behaviour part = what == "layer" ? field.GetComponent<CurseLayer>() : what == "growth" ? field.GetComponent<CurseGrowth>() : field.GetComponent<CurseSkin>();
@@ -504,12 +672,14 @@ namespace TheWaningBorder.EditorTools
         static void ShaderErrors()
         {
             foreach (var name in new[] { "TWB/Terrain/Lit", "Hidden/TWB/Terrain/Lit (Add Pass)", "TWB/Terrain/Blood Look", "TWB/Terrain/Curse Look",
-                "TWB/Curse/Crystal", "TWB/Curse/Layer", "TWB/Curse/Skin", "Hidden/TWB/Terrain/Billboard Grass", "Custom/AnimatedWater", "TWB/Savannah/Rock", "TWB/Savannah/Shrub", "TWB/Savannah/Tall Grass", "TWB/Savannah/Water", "TWB/ResourceNodes/Node", "TWB/ResourceNodes/Bed" })
+                "TWB/Curse/Crystal", "TWB/Curse/Layer", "TWB/Curse/Skin", "Hidden/TWB/Terrain/Billboard Grass", "Custom/AnimatedWater", "TWB/Savannah/Rock", "TWB/Savannah/Shrub", "TWB/Savannah/Tall Grass", "TWB/Savannah/Water", "TWB/ResourceNodes/Node", "TWB/ResourceNodes/Bed", "TWB/Curse/Node" })
             {
                 var shader = Shader.Find(name);
                 if (shader == null) { _log.AppendLine($"shader {name}: NOT FOUND"); continue; }
                 var messages = ShaderUtil.GetShaderMessages(shader);
-                _log.AppendLine($"shader {name}: {messages.Length} message(s), supported {shader.isSupported}");
+                // 0: its materials go through the SRP Batcher.
+                var batcher = typeof(ShaderUtil).GetMethod("GetSRPBatcherCompatibilityCode", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+                _log.AppendLine($"shader {name}: {messages.Length} message(s), supported {shader.isSupported}, SRP Batcher {(batcher != null ? batcher.Invoke(null, new object[] { shader, 0 }) : "?")}");
                 foreach (var m in messages) _log.AppendLine($"    {m.severity} {m.file}:{m.line} {m.message}");
             }
         }

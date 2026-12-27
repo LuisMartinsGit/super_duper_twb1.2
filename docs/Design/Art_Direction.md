@@ -144,8 +144,10 @@ Shadows: soft, strength 0.8, distance 120 m, 2 cascades — unchanged.
 **Curse ground and everything it takes (2026-12-24, §6.6):** crystal where no
 light gets `#2D2540` (violet, `_CurseDeep`), crystal with light in it `#88A882`
 (sickly green, `_CurseBody`), tips and cut edges `#F0F6DC` (`_CurseTip`), on
-`Resources/Curse.mat`. **Curse nodes and creatures** stay purple `#8E5CF0`,
-their pool `#7FCB3A`.
+`Resources/Curse.mat`. **Curse nodes (2026-12-27, §6.12)** are amethyst: `#27163F`
+where no light gets, `#6D3C8E` in the body, `#80A477` where light comes through,
+`#DAE7CE` on cut edges, on `Cursed Crystal.mat`; their heart is `#CF3CFA`.
+**Creatures** stay purple `#8E5CF0`.
 **Veilstone (resource):** `#5FD8E8` cyan. The two never share a hue.
 
 **Fire (from [Fire.md](Fire.md)):** ember crack `#FF6A2A`, ash `#2A2A2C`.
@@ -172,7 +174,8 @@ ladder is the only thing that glows:
 | Sanctum crystals (the landmark, §6.3) | `#FFE6A8` white-gold | × 3.5 (rune inlay × 1.6) | yes, soft |
 | Fortress crystals (the six floating over Fortress 4, with blue fire; never player colour) | `#2F7BFF` shell, `#A6D2FF` core | × 1.4 shell, × 4.0 core | yes |
 | Unit skills, and the aether in the Siege Yard's engines and shots (§6.10, §6.11) | `#2889FF`, `#83C8FF` where it is hottest | × 1.35, × 2.0 | yes |
-| Curse crystals (well, pockets) | `#B14BFF` | × 4.0 | yes, strongest static glow |
+| Curse crystals (well) | `#B14BFF` | × 4.0 | yes, strongest static glow |
+| The heart of a curse node (§6.12) | `#CF3CFA` | × 1.7; its light in the crystal round it × 0.7 | the heart, so that its facets are still seen |
 | Curse pool | `#7FCB3A` | × 2.0 | faint |
 | Curse shell (§6.6): the edge line, cut edges and tips of its crystal | `#C4FF95` | × 1.4, the edge line at 0.7 of it, all else far below | the edge line, softly |
 | Veil seams (ground fissures near the curse) | `#3AD6FF` → `#8E5CF0` by proximity | × 3.0 | yes |
@@ -356,8 +359,8 @@ off, never by a mirror highlight.
 
 **Purple is the curse. Cyan is veilstone.** They are never mixed on one
 object. The well is a *purple* crystal cluster growing over a *cyan* seam;
-an outcropping is *cyan* only; a pocket is *purple* buds around a *green*
-pool. `Faction.Border` in `FactionColors` keeps its cyan for the minimap /
+an outcropping is *cyan* only; once the curse has taken it, that light is out and
+it is *purple* (§6.12). `Faction.Border` in `FactionColors` keeps its cyan for the minimap /
 UI (where it denotes veilstone territory), and the in-world curse reads
 purple from the terrain and crystals — "purple ground IS the scoreboard"
 ([Curse_And_Shardroot.md](Curse_And_Shardroot.md)). The ground and things it has
@@ -376,7 +379,7 @@ normal attack has no light at all.
 | Object | Now | Target | Assets on hand |
 |---|---|---|---|
 | Well (LargeNode) | authored gem-cluster prefab, procedural spire fallback | purple crystal cluster (3–5 spires, HDR × 4) on a crust disc, mist at the base, ring of bone / dead growth | `Assets/MISC/SineVFX/TranslucentCrystals`, `Assets/Shaders/Crystal.shader`, Hovl "Magic effects pack" for mist |
-| Pocket (SmallNode) | purple spheres | 2–3 crystal buds + a green pool decal (`GroundDecals`, `#7FCB3A` × 2) + a thin mist puff | same |
+| Curse node (SmallNode) | **since 2026-12-27 the resource node it grew on, taken: §6.12** | done; no pool and no mist | — |
 | Veilstone outcropping | cyan gem cluster | unchanged shape, cyan HDR × 3, cyan veil seam radiating from it (§5.2) | existing prefab cache in `ResourceNodes/VeilstoneOutcropping/`. **Since 2026-12-25 painted, one of sixteen: §6.7** |
 | Hold-radius ring (the "river") | — | see §8.2 | |
 | Bone piles | — | scattered inside crust at pockets and wells | Synty FK `SM_Deadbody_Pile_01/02`, `SM_Dead_Guard_*` |
@@ -390,8 +393,8 @@ each one must carry information, or it is noise at zoom:
 |---|---|---|
 | Crystal shell over the ground, ending in one bright cut line | cursed ground: **the line is where the damage starts** | `CurseGroundSystem`'s cells, Territory_Claims.md §6.9; §6.6 |
 | Grass standing as crystal blades; rocks, shrubs and water sealed | the curse has this too | §6.6 |
-| Purple crystals | a well or a pocket, and its held state | Curse_And_Shardroot.md |
-| Green pool | a pocket's centre | Curse_And_Shardroot.md |
+| Purple crystals | a well, and its held state | Curse_And_Shardroot.md |
+| A resource node in purple crystal, over it a glowing heart in claws and a beam of light | a **curse node**: the curse has this resource node and curses the ground round it; destroyed, it gives the node back | Territory_Claims.md §6.3; §6.12 |
 | Cyan crystals + cyan seams | veilstone, minable | ResourceNodes; §6.7 |
 | Snow, wet, dust or ash on a resource node | the map's weather, nothing more: the node holds what it holds | §6.7 |
 | White-gold crystal spires in a ring of standing stones, gold motes, a floating shard | a **Sanctum** — the territory whose holder earns Religion Points; the crystal marks the ground, not who holds it | Territory_Claims.md §11; §6.5 |
@@ -512,7 +515,7 @@ and bent by its facets; clear where it is thin, lost where it is thick.
 | Cliffs and outcrops | sealed from the foot up as far as the curse climbs (11 m from cursed ground), dark violet under pale cut edges, with druses breaking out of them |
 | Shrubs | still, dark, and burst open by shards |
 | Trees, bushes, boulders and cliffs of the maps that are not a savannah | turned to crystal themselves, face by face, as the curse climbs them, with clusters breaking out of the ground round the foot |
-| Buildings, resource nodes, the monument | yards and walls sealed from the foot up: a foot high at the edge, 2.5 m from 8 m inside on, with clusters round the foot. Roofs, banners and the player's colour stay clear, so one can always tell what it is and whose |
+| Buildings, resource nodes, the monument | yards and walls sealed from the foot up: a foot high at the edge, 2.5 m from 8 m inside on, with clusters round the foot. Roofs, banners and the player's colour stay clear, so one can always tell what it is and whose. A curse node has no skin: it is crystal itself (§6.12) |
 | Units | never: a pattern that belongs to the ground would crawl over them |
 
 **The edge is the rule everything else gives way to.**
@@ -546,7 +549,8 @@ Never acid, never slime, no neon: it is a mineral. The ground under units stays
 darker than they are (§3.5).
 
 **Crystal keeps out of the game's way.** Nothing stands on roads, plazas or under
-buildings, and the layer sinks where units stand, as tall grass does; the
+buildings, and the layer sinks where units stand, as tall grass does, and round
+every node, taken or not (2026-12-27: it buried what is low on them); the
 ground's decals (selection rings, spell marks) are drawn over the layer and the
 small crystal. Neither is inked (PencilOutline): it would be a scribble under
 every unit. Big clusters stand only where nobody can walk, and against things that
@@ -627,8 +631,9 @@ A weather that comes and goes needs one number: `ResourceNodeArt.WeatherShare`,
 **A spent node** sinks into the ground in under two seconds, with the sounds it had
 before, and the ground closes over it.
 
-**What stays as it was.** The curse's pockets and wells and the Sanctum crystal
-(§6.5) are not resources of this set. The rules have not changed either: where the
+**What stays as it was.** The curse's wells and the Sanctum crystal (§6.5) are not
+resources of this set. A curse node is one of these nodes, taken, and each of the 48 has
+its own (§6.12, 2026-12-27). The rules have not changed either: where the
 nodes stand, the 4 x 4 m they block and what they hold.
 
 **The buildings on them** are made for the nodes, and leave them in sight (§6.8): the
@@ -1168,6 +1173,78 @@ shaders in `Assets/Shaders/Skills/`; meshes, the arrow and the signs from
 `tools/blender/unit_skills/`. After a new export: `Waning Border > Art > Units >
 Author Skill Effects And Arrows`. The powers of heroes, sect units and Litharchs are
 not unit skills and keep their own effects.
+
+### 6.12 Cursed nodes (2026-12-27)
+
+Developer: *"The nodes should be crystalized corrupted versions of the resource nodes
+that originated them"*; of the drafts: *"cursed nodes are approved"*.
+
+**A curse node is the resource node it grew on, taken.** It has that node's land, version,
+place, turn and slope (§6.7), so one sees what the curse has got hold of. Its body is cut
+again into flat facets of amethyst that keep a trace of the colour each spot had, and
+crystal breaks out of it the way its kind breaks:
+
+| Kind | What the curse has done to it |
+|---|---|
+| **Iron** | the rock is split: a few great straight spires stand in the cracks they opened |
+| **Supplies** | what lived is run through by thorns that bend upward |
+| **Veilstone** | it was crystal before: its own blades, their cyan light gone out, and smaller ones crowding round their feet |
+
+**Over each hangs its heart**, held by claws that rise out of the middle. It is the only
+thing on it that gives light, and the same on all 48: the heart says *curse node*, what
+is under it says which.
+
+**It takes the node, and gives it back.** When the curse raises one, crystal goes out over
+the node from the middle and eats it away as it goes; the heart lights up last, after
+about two seconds. Destroyed, it falls to pieces, and the resource node stands there as
+it was.
+
+**On bare ground** (a blight pocket, a scenario) there is no node to be: there it is a
+taken veilstone of that land, smaller.
+
+**It is the dark thing on a pale ground**, deep amethyst on the sage of the crystal shell
+(§6.6), and stands out from it at the default zoom. The drafts were judged on a dark
+ground and in another light. To look the same in a match it needed this, and without it
+the look is lost again:
+
+- The sky lends the crystal its strength and hardly any of its hue (`TWBCH_Sky`): the
+  blue of the dusk made sapphire of amethyst.
+- The colours are a little less rich than in the drafts (`_Rich`), because the grade adds
+  to them, and the sun reaches round the facets (`_Through`), because here it stands
+  beside the camera and not behind it.
+- The heart is bright enough to bloom and no brighter (§3.4): any more, and claws and
+  facets drown in it.
+- The crystal layer lies low round it (`TallGrassMask`, the second channel of the cut
+  mask; how low is `_Trodden` on the layer's material). The node stands in a dark hollow
+  that sets it off from the pale ground, and one sees all of what was taken.
+
+**What the player may know decides what is seen**
+([Last_Seen_Buildings.md](Last_Seen_Buildings.md)). Where a curse node has not been seen
+yet, the fog shows the resource node one remembers. One that has been seen stays, even
+if it is destroyed out of sight, until the place is seen again.
+
+**The beam over it** (`CurseBeaconVfx`) rises from the tip of the heart and leaves the
+heart to be seen. It has no hard edge on any side, and is gone when the node breaks. Where
+the fog hides the node, it stands on the ground.
+
+How it is built (paths from `Assets/GameData/TechTree/Border/SmallNode/` where no other
+is given):
+
+| Part | Where |
+|---|---|
+| The view: finds the resource node's view, stands in its place, hides it while it is shown itself, grows, breaks. The two entities stand a cell apart, so outline, bar, click and beam ask the view where the node is seen | `CursedNodeVisual.cs`; times, sizes and sounds on `CursedNodeVisual.asset` |
+| The taken nodes of a land, and the heart | `CursedNodeSet`, in `Resources/ResourceNodes/Cursed <Land>.asset`; a map loads only its own lands |
+| The look | `TWBCurseHewn.hlsl` and `TWBCurseNode.shader` in `Assets/Shaders/Curse/`; the numbers on `Art/Materials/` |
+| How the node is eaten away before it | `_Took` in `TWBResourceNode.shader` |
+| Models | `Art/`, made by `tools/blender/curse/nodes.py`, brought in by `Waning Border > Art > Cursed Nodes: Import Art And Build Sets`, which checks each against `tools/blender/curse/cursed_nodes.csv` |
+| Checks | the `Curse Look Probe`'s orders `take`, `break`, `pocket`, `pick`, `click`, `hover` and `cursed` |
+
+**A new land or version of a resource node needs its taken one.** A land without a set is
+drawn with the purple gem of before.
+
+What it costs (Trine Hollow v2, in the Editor): about 13,000 triangles a node over all
+passes, seven or eight draw calls; no difference in frame time that could be measured with
+four in view.
 
 ## 7. Fog of war & the void
 

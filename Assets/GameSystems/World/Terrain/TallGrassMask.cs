@@ -1,10 +1,12 @@
 // TallGrassMask.cs
-// Where tall grass gives way. Two masks over the map, both read by the grass
-// shader (TWB/Savannah/Tall Grass):
-//   cut    nothing stands here: the PassabilityGrid cells a building is on,
+// Where tall grass and the crystal over cursed ground give way. Two masks over
+// the map, both read by the grass shader (TWB/Savannah/Tall Grass):
+//   cut    r: nothing stands here: the PassabilityGrid cells a building is on,
 //          copied twice a second, and the ground of every resource node in
 //          sight (the blades before it would hide it) and of every Farm's
 //          field in sight.
+//          g: the crystal layer lies low (TWB/Curse/Layer): round every node
+//          in sight, or what is low on it would drown.
 //   press  trodden down: round every unit on screen, letting go over a second
 //          and a half, so an army leaves a wake; and, for good, a lane along
 //          the territory borders. Border lines and selection rings are decals,
@@ -40,6 +42,8 @@ namespace TheWaningBorder.World.Terrain
         private const float PressInterval = 1f / 30f;
         private const float RiseSeconds = 1.6f;
         private const float NodeClearance = 3f;        // metres from a resource node's middle: its own 4 x 4 m and a step round it
+        private const float BareClearance = 1.6f;      // and from that of a curse node on bare ground, half as wide
+        private const float LowSlope = 1.2f;           // metres from where the crystal lies low to where it has its height, half of them outside the clearance
         private const int PressTexelsPerMetre = 2;
 
         // Metres from the middle: flat up to the first, standing again from the second.
@@ -61,9 +65,10 @@ namespace TheWaningBorder.World.Terrain
         private CachedEntityQuery _units;
 
         private Texture2D _cut, _press;
-        private byte[] _cells;
+        private byte[] _cells;                         // two a cell: cut, low
+        private byte[] _low;
         private bool[] _cleared;
-        private int _nodesSeen = -1, _fieldsSeen = -1;
+        private int _nodesSeen = -1, _curseSeen = -1, _fieldsSeen = -1;
         private NativeArray<byte> _lanes;
         private NativeList<float2> _feet;
         private bool _lanesDrawn;
@@ -115,22 +120,24 @@ namespace TheWaningBorder.World.Terrain
             if (changed)
             {
                 if (_cut != null) Destroy(_cut);
-                _cut = Mask("TallGrassCut", w, h);
-                _cells = new byte[w * h];
+                _cut = Mask("TallGrassCut", w, h, TextureFormat.RG16);
+                _cells = new byte[w * h * 2];
                 float sx = 1f / (w * grid.CellSize), sz = 1f / (h * grid.CellSize);
                 Shader.SetGlobalVector(MaskStId, new Vector4(sx, sz, -grid.Origin.x * sx, -grid.Origin.z * sz));
                 Shader.SetGlobalTexture(CutId, _cut);
                 Shader.SetGlobalFloat(CutOnId, 1f);
             }
 
-            if (changed || _nodesSeen != ResourceNodeVisual.ShownVersion || _fieldsSeen != FarmCropField.ShownGroundVersion) MarkCleared(grid, w, h);
+            if (changed || _nodesSeen != ResourceNodeVisual.ShownVersion || _curseSeen != CursedNodeVisual.ShownVersion || _fieldsSeen != FarmCropField.ShownGroundVersion)
+                MarkCleared(grid, w, h);
 
             var cells = grid.Cells;
-            for (int i = 0; i < _cells.Length; i++)
+            for (int i = 0; i < _low.Length; i++)
             {
                 byte v = cells[i] == PassabilityGrid.BuildingBlocked || _cleared[i] ? (byte)255 : (byte)0;
-                if (_cells[i] == v) continue;
-                _cells[i] = v;
+                if (_cells[2 * i] == v && _cells[2 * i + 1] == _low[i]) continue;
+                _cells[2 * i] = v;
+                _cells[2 * i + 1] = _low[i];
                 changed = true;
             }
             if (!changed) return;
@@ -138,24 +145,22 @@ namespace TheWaningBorder.World.Terrain
             _cut.Apply(false, false);
         }
 
-        /// <summary>The cells round every resource node the player sees, and under every field. What the fog hides cuts nothing: the gap would give it away.</summary>
+        /// <summary>The cells round every node the player sees, and under every field. What the fog hides cuts nothing: the gap would give it away.</summary>
         private void MarkCleared(PassabilityGrid grid, int w, int h)
         {
             _nodesSeen = ResourceNodeVisual.ShownVersion;
+            _curseSeen = CursedNodeVisual.ShownVersion;
             _fieldsSeen = FarmCropField.ShownGroundVersion;
-            if (_cleared == null || _cleared.Length != _cells.Length) _cleared = new bool[_cells.Length];
-            else System.Array.Clear(_cleared, 0, _cleared.Length);
-            float reach = NodeClearance / grid.CellSize;
-            foreach (var node in ResourceNodeVisual.Shown)
+            if (_cleared == null || _cleared.Length != w * h) { _cleared = new bool[w * h]; _low = new byte[w * h]; }
+            else
             {
-                Vector3 at = (node.transform.position - (Vector3)grid.Origin) / grid.CellSize;
-                for (int z = Mathf.Max(Mathf.FloorToInt(at.z - reach), 0); z <= Mathf.Min(Mathf.CeilToInt(at.z + reach), h - 1); z++)
-                    for (int x = Mathf.Max(Mathf.FloorToInt(at.x - reach), 0); x <= Mathf.Min(Mathf.CeilToInt(at.x + reach), w - 1); x++)
-                    {
-                        float dx = x + 0.5f - at.x, dz = z + 0.5f - at.z;
-                        if (dx * dx + dz * dz <= reach * reach) _cleared[z * w + x] = true;
-                    }
+                System.Array.Clear(_cleared, 0, _cleared.Length);
+                System.Array.Clear(_low, 0, _low.Length);
             }
+            foreach (var node in ResourceNodeVisual.Shown) ClearRound(node.transform.position, NodeClearance, grid, w, h);
+            // One that has taken a resource node stands where that does.
+            foreach (var node in CursedNodeVisual.All)
+                if (node.OnBareGround && node.gameObject.activeInHierarchy) ClearRound(node.FootAt, BareClearance, grid, w, h);
             foreach (var field in FarmCropField.ShownGround)
                 foreach (var metre in field)
                 {
@@ -166,7 +171,21 @@ namespace TheWaningBorder.World.Terrain
                 }
         }
 
-        private static Texture2D Mask(string name, int w, int h) => new Texture2D(w, h, TextureFormat.R8, false, true)
+        private void ClearRound(Vector3 middle, float metres, PassabilityGrid grid, int w, int h)
+        {
+            Vector3 at = (middle - (Vector3)grid.Origin) / grid.CellSize;
+            float reach = metres / grid.CellSize, slope = LowSlope / grid.CellSize, end = reach + slope * 0.5f;
+            for (int z = Mathf.Max(Mathf.FloorToInt(at.z - end), 0); z <= Mathf.Min(Mathf.CeilToInt(at.z + end), h - 1); z++)
+                for (int x = Mathf.Max(Mathf.FloorToInt(at.x - end), 0); x <= Mathf.Min(Mathf.CeilToInt(at.x + end), w - 1); x++)
+                {
+                    float dx = x + 0.5f - at.x, dz = z + 0.5f - at.z, away = Mathf.Sqrt(dx * dx + dz * dz);
+                    int i = z * w + x;
+                    if (away <= reach) _cleared[i] = true;
+                    _low[i] = (byte)Mathf.Max(_low[i], 255f * Mathf.Clamp01((end - away) / slope));
+                }
+        }
+
+        private static Texture2D Mask(string name, int w, int h, TextureFormat format = TextureFormat.R8) => new Texture2D(w, h, format, false, true)
         {
             name = name,
             wrapMode = TextureWrapMode.Clamp,

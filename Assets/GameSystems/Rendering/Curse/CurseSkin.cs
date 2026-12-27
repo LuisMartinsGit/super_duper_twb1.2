@@ -102,6 +102,7 @@ namespace TheWaningBorder.Rendering
         private bool _changed;
         private int _turn;
         private float _nextLook;
+        private int _taken;                            // ResourceNodeVisual.TakenVersion at the last look
 
         private void OnDestroy()
         {
@@ -127,9 +128,10 @@ namespace TheWaningBorder.Rendering
                 if (field.Busy) return;
                 FindTrees(field);
             }
-            if (Time.unscaledTime >= _nextLook && !field.Busy)
+            if ((Time.unscaledTime >= _nextLook || _taken != ResourceNodeVisual.TakenVersion) && !field.Busy)
             {
                 _nextLook = Time.unscaledTime + _cfg.lookEvery;
+                _taken = ResourceNodeVisual.TakenVersion;
                 LookAtBuildings();
             }
             FollowTrees(field);
@@ -412,6 +414,8 @@ namespace TheWaningBorder.Rendering
                 if (em.HasComponent<BorderMainNodeTag>(e) || em.HasComponent<SmallNodeTag>(e) || em.HasComponent<VeilstoneOutcroppingTag>(e)) continue;
                 if (em.HasComponent<BuildingTag>(e) && em.HasComponent<FactionTag>(e) && em.GetComponentData<FactionTag>(e).Value == Faction.Border) continue;
                 if (!views.TryGetView(e, out var view) || view == null) continue;
+                // Nor what it has taken: that is crystal through and through (CursedNodeVisual.cs).
+                if (view.TryGetComponent<ResourceNodeVisual>(out var node) && node.Taken) continue;
 
                 if (!_stands.TryGetValue(e, out var stand)) _stands[e] = stand = new Stand();
                 stand.Seen = true;

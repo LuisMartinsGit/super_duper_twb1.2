@@ -1,8 +1,9 @@
 // PresentationSpawnSystem.ResourceNodeVisual.cs
 // The painted resource nodes as views (ResourceNodeVisual.cs says how they look).
 // Supplies, iron and veilstone all come through here; each kind's own partial keeps
-// what it drew before, for a project without the art. The curse's pockets and wells
-// are not resource nodes: they keep the purple gem.
+// what it drew before, for a project without the art. The curse's nodes are not
+// resource nodes but what became of them (PresentationSpawnSystem.SmallNode.cs), and
+// its wells keep the purple gem.
 
 using UnityEngine;
 using Unity.Entities;

@@ -288,6 +288,7 @@ namespace TheWaningBorder.Rendering
                 if (!want) continue;
                 if (!EntityViewManager.Instance.TryGetView(e, out var bgo) || bgo == null) continue;
                 if (PaintedBuilding.Shows(e, bgo)) continue;
+                if (bgo.TryGetComponent<CursedNodeVisual>(out _)) continue;      // crystal does not burn
                 alive.Add(e);
                 if (LastSeenBuildings.IsFrozen(e)) continue;
 
@@ -429,6 +430,8 @@ namespace TheWaningBorder.Rendering
                 // Initialize collapse
                 if (!EntityViewManager.Instance.TryGetView(entity, out var go) || go == null) continue;
                 if (PaintedBuilding.Shows(entity, go)) continue;
+                // A node of the curse falls to pieces of its own, without dust.
+                if (go.TryGetComponent<CursedNodeVisual>(out var cursed)) { cursed.Break(); continue; }
 
                 var data = new CollapseData();
                 // Read original timer from the component (it's already been ticking in DeathSystem)

@@ -1,8 +1,9 @@
 // PresentationSpawnSystem.VeilstoneOutcropping.cs
 // Veilstone outcropping (mineable crystal crop) visual. Since 2026-12-25 the
-// painted crystals of ResourceNodeVisual.cs. The gem-cluster wrapper prefabs
-// stay for the curse's pockets, which share the presentation id, for the
-// Large-node well, which reads the prefab cache, and for a missing art.
+// painted crystals of ResourceNodeVisual.cs, and a curse node, which shares the
+// presentation id, is one of those taken (CursedNodeVisual.cs). The gem-cluster
+// wrapper prefabs stay for the Large-node well, which reads the prefab cache,
+// and for a missing art.
 // Co-located with the resource per the TechTree convention.
 
 using System.Collections.Generic;
@@ -42,8 +43,8 @@ public partial class PresentationSpawnSystem
     /// </summary>
     private GameObject CreateProceduralVeilstoneOutcroppingLoot(Vector3 center, Entity entity)
     {
-        // A curse pocket (SmallNode) is no resource: it keeps the purple gem below.
-        var painted = _em.HasComponent<SmallNodeTag>(entity) ? null : CreatePaintedNode(NodeKind.Veilstone, center, entity);
+        // A node of the curse (SmallNode) is no resource: it is what became of one.
+        var painted = _em.HasComponent<SmallNodeTag>(entity) ? CreateCursedNode(center, entity) : CreatePaintedNode(NodeKind.Veilstone, center, entity);
         if (painted != null) return painted;
 
         if (_outcroppingPrefabs == null)
