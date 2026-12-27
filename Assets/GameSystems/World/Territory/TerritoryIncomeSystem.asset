@@ -22,7 +22,7 @@ MonoBehaviour:
   ironYieldMultiplier: 1.15
   deepShaftsMultiplier: 1.2
   richSeamsMultiplier: 1.3
-  feraldisVeilstoneMultiplier: 1.5
+  feraldisVeilstoneMultiplier: 1
   fortressLevelIncomeMultipliers:
   - 1
   - 1.25

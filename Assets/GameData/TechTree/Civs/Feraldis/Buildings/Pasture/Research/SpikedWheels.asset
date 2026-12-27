@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Spiked Wheels
   role: Military
   effect: 
-  desc: "War Chariot wheels deal 75% more damage to the infantry they drive through."
+  desc: "The Trampler deals 75% more damage to what it drives over."
   researchAt: Feraldis_Pasture
   minBuildingLevel: 1
   researchTime: 40

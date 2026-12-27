@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Quick Hands
   role: Military
   effect: 
-  desc: "Archers, Axe Throwers and Firethrowers attack 15% faster."
+  desc: "Thrall Hurlers attack 15% faster."
   researchAt: Feraldis_HallOfAxes
   minBuildingLevel: 2
   researchTime: 45
@@ -34,15 +34,7 @@ MonoBehaviour:
     rangedDamageAdd: 0
     archerRangeMult: 0
   effectsList:
-  - Target: "unit:Feraldis_Archer"
-    Stat: AttackCooldown
-    Op: Pct
-    Value: -15
-  - Target: "unit:Feraldis_Hunter"
-    Stat: AttackCooldown
-    Op: Pct
-    Value: -15
-  - Target: "unit:Feraldis_Firethrower"
+  - Target: "unit:Feraldis_ThrallHurler"
     Stat: AttackCooldown
     Op: Pct
     Value: -15

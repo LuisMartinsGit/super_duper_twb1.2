@@ -83,6 +83,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ca82b6d69ed5d7a393b62c04205ba1fc, type: 2}
   - {fileID: 11400000, guid: f5b45ac44fc5fb62af16faa3c8cea4cf, type: 2}
   - {fileID: 11400000, guid: 3f4adff59078d2ce7cf8544f8cca5fad, type: 2}
+  - {fileID: 11400000, guid: 051968cc15f0519c86617dfee3f00a36, type: 2}
+  - {fileID: 11400000, guid: 0a22d997bcf555bf91b895cd21101065, type: 2}
+  - {fileID: 11400000, guid: 8a6f819a9cd05818908b50e284a6a019, type: 2}
   buildings:
   - {fileID: 11400000, guid: bca7b6b4ee91091d5a323412df8df0fb, type: 2}
   - {fileID: 11400000, guid: ca058611cdf7466bb35fabc6896b8d27, type: 2}
@@ -259,6 +262,44 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bc33616f50ee7fd18aa07efc690ea754, type: 2}
   - {fileID: 11400000, guid: afd5f0597ae2f0743583421ae2abb1a3, type: 2}
   - {fileID: 11400000, guid: e5866cdaab643217a2a1642b8c8346c3, type: 2}
+  - {fileID: 11400000, guid: 166df1b20a6a5048bcee1f1cb33bcca1, type: 2}
+  - {fileID: 11400000, guid: ce44a8c5a59f542593bad97836ed58b2, type: 2}
+  - {fileID: 11400000, guid: 0ea2dc2d21ed5529a5586d3898bfbe2b, type: 2}
+  - {fileID: 11400000, guid: 4cb302e9edfb525eaa30ea2486fe87b7, type: 2}
+  - {fileID: 11400000, guid: b780d87ac68b5b3c8a18edf08c3231b4, type: 2}
+  - {fileID: 11400000, guid: e085d104f66b57edb00ea9c0159bb311, type: 2}
+  - {fileID: 11400000, guid: c34fe6bd2522081dc88a9c3226ef3194, type: 2}
+  - {fileID: 11400000, guid: 8a3451b6d52b64333bd33b307b22bd3e, type: 2}
+  - {fileID: 11400000, guid: 023acbbc4713e52ed437174ac66958ec, type: 2}
+  - {fileID: 11400000, guid: 4f39ca011877d832218e9fbf6e16500f, type: 2}
+  - {fileID: 11400000, guid: b0b72878bbef1563478c43e7e0b820d0, type: 2}
+  - {fileID: 11400000, guid: 3992a5b5d960604c03a436489f5ae77f, type: 2}
+  - {fileID: 11400000, guid: 8548d403de98e9e6b6f6a26bc39a5ad0, type: 2}
+  - {fileID: 11400000, guid: 0464ae5adef17a55db973b5b886c88e0, type: 2}
+  - {fileID: 11400000, guid: 8aa07c8dd212283b916d9b5eb6edd3b0, type: 2}
+  - {fileID: 11400000, guid: ef45f21d348d831a4009dc6f11a2ccc4, type: 2}
+  - {fileID: 11400000, guid: a5ea93f6a692ed608b172977817f1634, type: 2}
+  - {fileID: 11400000, guid: 4b7d91aa8262556a51f140768a7d5185, type: 2}
+  - {fileID: 11400000, guid: 156528e38464ee1a639f2ceddc5a3f5d, type: 2}
+  - {fileID: 11400000, guid: cb2a74fe11461766198c0284cb8341d3, type: 2}
+  - {fileID: 11400000, guid: d0f707386726fc2aa6d487e6fe65e69f, type: 2}
+  - {fileID: 11400000, guid: 662924e002d98edecd94f920f49aff91, type: 2}
+  - {fileID: 11400000, guid: 9b5767d3418d1940cc996478b4899bbf, type: 2}
+  - {fileID: 11400000, guid: e0408193cc1a71ea7b9a9fa93d65d93e, type: 2}
+  - {fileID: 11400000, guid: dd276a189df52ef7e161d37d9cc78bcf, type: 2}
+  - {fileID: 11400000, guid: c92b8308c6861a63082449d62cd92688, type: 2}
+  - {fileID: 11400000, guid: d3146f8a5c37039b86464454cefce811, type: 2}
+  - {fileID: 11400000, guid: 93f0f16441d2e328ff410d2756b83f5c, type: 2}
+  - {fileID: 11400000, guid: 6a8b5c2c650ab7c4fc5bbb9c15e9fb31, type: 2}
+  - {fileID: 11400000, guid: cc93a99ac12589663ca5d4d6daadf664, type: 2}
+  - {fileID: 11400000, guid: 222143a3f3270c616742ccb438a0e956, type: 2}
+  - {fileID: 11400000, guid: 244f82eca209a520ab114993ae6477d0, type: 2}
+  - {fileID: 11400000, guid: b0dfde2ae628e650362a8fae0f81e27c, type: 2}
+  - {fileID: 11400000, guid: d39a540e06cbef9cad408c0b648a4c7a, type: 2}
+  - {fileID: 11400000, guid: 27922894f4c9cdd72306ce31c8a75492, type: 2}
+  - {fileID: 11400000, guid: 91af066799f6105de4af1b52d78c6179, type: 2}
+  - {fileID: 11400000, guid: e03fd849a854e5bb4135baee54682791, type: 2}
+  - {fileID: 11400000, guid: e8a4e7326e554b909d3d3fab0ce65bd4, type: 2}
   buildingLevels:
   - {fileID: 11400000, guid: 42affab44ff08aa95182bde194c6fd73, type: 2}
   - {fileID: 11400000, guid: 33d56a15a8cbd5b75b608d1856e5755c, type: 2}
@@ -327,6 +368,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1a30df000fa28edc3ca6a1f26c4e3dbb, type: 2}
   - {fileID: 11400000, guid: 1973879da78149153d8011b64dec0bba, type: 2}
   - {fileID: 11400000, guid: 0a42a42e488a4448844b772589a02b40, type: 2}
+  - {fileID: 11400000, guid: 8c36b60289b85cd7b61d5a9abf0d9b4f, type: 2}
+  - {fileID: 11400000, guid: 53026d3e3e255c4c9a1bebf12b2233e7, type: 2}
+  - {fileID: 11400000, guid: c3486cbeff74573e8685317e9f317547, type: 2}
   editionStripped:
   - Feraldis_WarboarRider
   - Runai_Acolyte
@@ -366,45 +410,6 @@ MonoBehaviour:
   - Runai_GrazingGrounds
   - Runai_Arrowyard
   - Runai_Sanctuary
-  - Feraldis_BloodritesRanged1
-  - Feraldis_BloodritesRanged2
-  - Feraldis_BloodritesRanged3
-  - Feraldis_BloodritesCavalry1
-  - Feraldis_BloodritesCavalry2
-  - Feraldis_BloodritesCavalry3
-  - Feraldis_Hamstring
-  - Feraldis_NoRetreat
-  - Feraldis_Berserk
-  - Feraldis_AlteredSelfPerception
-  - Feraldis_IronAxeheads
-  - Feraldis_VeilstoneAxeheads
-  - Feraldis_VeilsteelAxeheads
-  - Feraldis_BarbedHeads
-  - Feraldis_QuickHands
-  - Feraldis_PitchPots
-  - Feraldis_IronBlades
-  - Feraldis_VeilstoneBlades
-  - Feraldis_VeilsteelBlades
-  - Feraldis_SpikedWheels
-  - Feraldis_BloodBurners
-  - Feraldis_RideBy
-  - Feraldis_IronShot
-  - Feraldis_VeilstoneShot
-  - Feraldis_VeilsteelShot
-  - Feraldis_RunePlating1
-  - Feraldis_RunePlating2
-  - Feraldis_RunePlating3
-  - Feraldis_FireOnTheMove
-  - Feraldis_BarbedCoils
-  - Feraldis_BloodBoilers
-  - Feraldis_Overcharge
-  - Feraldis_PenExpansion
-  - Feraldis_Bellows1
-  - Feraldis_Bellows2
-  - Feraldis_Bellows3
-  - Feraldis_DraughtFurnaces
-  - Feraldis_WarSmithing1
-  - Feraldis_WarSmithing2
   - Runai_IronTools
   - Runai_VeilstoneTools
   - Runai_VeilsteelTools

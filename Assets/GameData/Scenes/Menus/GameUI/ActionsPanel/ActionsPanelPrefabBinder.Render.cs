@@ -299,16 +299,18 @@ namespace TheWaningBorder.UI.Ingame
             bool special = !hasLayout && IsSpecialType(info.Type);
             // The Market's trade buttons (ActionsPanelPrefabBinder.Market.cs).
             bool market = !special && em.HasComponent<MarketTag>(_entity);
+            // A Feraldis extractor: its crew and the whole drove (ActionsPanelPrefabBinder.Crews.cs).
+            bool crewed = !special && !market && IsCrewed(em, _entity);
             bool roster = hasLayout
                 || info.Type == ActionType.UnitTraining
                 || info.Type == ActionType.UnitTrainingAndResearch
                 || info.Type == ActionType.TempleTraining;
             // A building whose ONLY action is its level-up (the Watch Tower
             // trains and researches nothing) gets the grid with just that.
-            bool upgradeOnly = !special && !market && !roster
+            bool upgradeOnly = !special && !market && !crewed && !roster
                 && info.Type == ActionType.None
                 && BuildingUpgradeAction.Describe(em, _entity).Show;
-            if (!special && !market && !roster && !upgradeOnly)
+            if (!special && !market && !crewed && !roster && !upgradeOnly)
                 return -1;   // not a building this panel describes
 
             // A building's menu is the builder's grid (developer, 2026-11-13:
@@ -318,6 +320,7 @@ namespace TheWaningBorder.UI.Ingame
 
             if (special) return RenderSpecial(em, info);
             if (market) return RenderMarket(em, info);
+            if (crewed) return RenderCrews(em, info);
             if (upgradeOnly)
             {
                 int only = RenderUpgradeSlot(em);

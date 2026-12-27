@@ -43,7 +43,7 @@ namespace TheWaningBorder.UI.Data
             {
                 var bay = bays[i];
                 GreatForgeSystem.PerMinute(em, e, i, out var spend, out var earn);
-                var next = (ForgeRecipe)(((int)bay.Recipe + 1) % 4);
+                var next = GreatForge.Next(bay.Recipe);
                 list.Add(new ActionButton
                 {
                     Id = BayPrefix + i,
@@ -80,7 +80,29 @@ namespace TheWaningBorder.UI.Data
                     Enabled = true, CanAfford = FactionEconomy.CanAfford(em, me, up),
                 });
             }
+            AddCrew(em, e, list);
             return list;
+        }
+
+        private const string CrewLessId = "Crew_Less", CrewMoreId = "Crew_More";
+
+        /// <summary>The Forge's own crew: one more, one fewer.</summary>
+        private static void AddCrew(EntityManager em, Entity e, List<ActionButton> list)
+        {
+            if (!Drove.CanCrew(em, e)) return;
+            var c = em.GetComponentData<ExtractorCrew>(e);
+            string state = string.Format(Loc.T("{0} of {1} slaves at work, {2} wanted."), c.Count, c.Slots, c.Wanted)
+                           + "\n" + Loc.T("The Forge works only as hard as its crew is full.");
+            list.Add(new ActionButton
+            {
+                Id = CrewMoreId, Label = "+", Icon = ActionIcons.Plus(),
+                Tooltip = "<b>" + Loc.T("One more slave") + "</b>\n" + state, Enabled = c.Wanted < c.Slots, CanAfford = true,
+            });
+            list.Add(new ActionButton
+            {
+                Id = CrewLessId, Label = "-", Icon = ActionIcons.Minus(),
+                Tooltip = "<b>" + Loc.T("One slave fewer") + "</b>\n" + state, Enabled = c.Wanted > 0, CanAfford = true,
+            });
         }
 
         /// <summary>The totem's rite buttons, or null when <paramref name="e"/> is not an owned, finished War Totem.</summary>
@@ -160,6 +182,8 @@ namespace TheWaningBorder.UI.Data
             else
             {
                 bool stands = Rituals.UnitAlive(em, s);
+                int pop = Rituals.Population(d);
+                bool room = TheWaningBorder.Training.TrainingSystem.HasPopulationCapacity(em, me, pop, 0);
                 var cost = Rituals.DrawCost(d);
                 list.Add(new ActionButton
                 {
@@ -169,8 +193,9 @@ namespace TheWaningBorder.UI.Data
                     Tooltip = name + "\n" + Loc.T(unit.description) + "\n"
                         + string.Format(Loc.T("Costs its price and {0} blood, then {1:0} seconds of ritual. Your Blood Pools hold {2}; what is missing is taken as the pools fill, or from slaves and Thralls sent here. One for each building; if the building falls, it falls too."),
                             d.slaves, d.seconds, Rituals.BloodHeld(em, me))
-                        + (stands ? "\n" + Loc.T("Its great unit still stands") : ""),
-                    Enabled = !stands, CanAfford = FactionEconomy.CanAfford(em, me, cost),
+                        + "\n" + string.Format(Loc.T("It takes {0} population, and keeps it while it lies dead."), pop)
+                        + (stands ? "\n" + Loc.T("Its great unit still stands") : !room ? "\n" + Loc.T("Not enough room in the population for its great unit") : ""),
+                    Enabled = !stands && room, CanAfford = FactionEconomy.CanAfford(em, me, cost),
                 });
             }
 
@@ -279,6 +304,13 @@ namespace TheWaningBorder.UI.Data
                 CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, FeraldisOp.RitualPath, path);
                 return true;
             }
+            if (id == CrewLessId || id == CrewMoreId)
+            {
+                if (Drove.CanCrew(em, e))
+                    CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, FeraldisOp.CrewWanted,
+                        System.Math.Max(0, em.GetComponentData<ExtractorCrew>(e).Wanted + (id == CrewMoreId ? 1 : -1)));
+                return true;
+            }
             if (id == SanctuaryTradeId)
             {
                 CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, FeraldisOp.SanctuaryTrade);
@@ -290,7 +322,7 @@ namespace TheWaningBorder.UI.Data
                 if (!em.HasBuffer<ForgeBay>(e)) return true;
                 var bays = em.GetBuffer<ForgeBay>(e, true);
                 if (bay < 0 || bay >= bays.Length) return true;
-                int next = ((int)bays[bay].Recipe + 1) % 4;
+                int next = (int)GreatForge.Next(bays[bay].Recipe);
                 CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, FeraldisOp.ForgeSetRecipe, bay * 8 + next);
                 return true;
             }

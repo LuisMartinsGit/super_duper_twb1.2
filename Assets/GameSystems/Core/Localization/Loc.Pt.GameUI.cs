@@ -441,7 +441,6 @@ namespace TheWaningBorder.Core.Localization
             t["Shard-Tipped Javelins"] = "Dardos com Ponta de Estilhaço";
             t["Shard Lances"] = "Lanças de Estilhaço";
             t["Runai Foundry"] = "Fundição Runai";
-            t["Smelt"] = "Fundir";
             t["Trade for Veilstone"] = "Trocar por Veilstone";
             t["Spend {0} religion points for {1} veilstone. You have {2}."] = "Gasta {0} pontos de religião por {1} veilstone. Tens {2}.";
             t["Idle — its node is spent, cursed, or not in your ground."] = "Inativo — o seu nó está esgotado, amaldiçoado ou fora do teu território.";

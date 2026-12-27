@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_SiegeYard
   displayName: Hall of Stones
-  role: "Ritual building: draws the Siege Engine"
-  description: "Sacrifice slaves here to draw a Siege Engine, which throws one enormous stone very slowly. The building carries its path: walls or armies. If it falls, the engine falls with it."
-  hp: 900
+  role: "Draws the Wallbreaker and trains Thrall Haulers"
+  description: "Give it lives to draw the Wallbreaker, which throws one enormous stone very slowly. The building carries its path: walls or armies. If it falls, the Wallbreaker falls with it."
+  hp: 1200
   armorType: structure_human
   defense:
     melee: 1
@@ -39,7 +39,8 @@ MonoBehaviour:
   maxVeilstone: 0
   segmentHp: 0
   segmentLineOfSight: 0
-  trains: []
+  trains:
+  - Feraldis_ThrallHauler
   research: []
   minEra: 0
   cost:

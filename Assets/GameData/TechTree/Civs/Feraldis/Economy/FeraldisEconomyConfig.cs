@@ -40,12 +40,16 @@ namespace TheWaningBorder.Feraldis
         // ── population and slaves (amendment 2026-12-20) ─────────────────
         /// <summary>The population a Feraldis faction can never exceed, whatever it builds.</summary>
         public int populationCap;
+        /// <summary>Slaves a faction can own at once, standing and in training.</summary>
+        public int slaveCap;
         /// <summary>Seconds a finished Hut takes to produce one free slave.</summary>
         public float hutSlaveSeconds;
         /// <summary>Chance a minute that a slave crewing an extractor is worked to death (0..1).</summary>
         public float crewDeathChancePerMinute;
         /// <summary>Blood (0..1) a slave worked to death leaves.</summary>
         public float crewDeathBlood;
+        /// <summary>Blood (0..1) a Thrall leaves when it dies, whatever its health.</summary>
+        public float thrallDeathBlood;
 
         // ── raiding (§3.4-3.5) ───────────────────────────────────────────
         /// <summary>Share of a razed enemy building's price (incl. bought levels) paid to the razer. Seeded 0.25.</summary>

@@ -108,7 +108,7 @@ namespace TheWaningBorder.Entities
         {
             if (!em.HasBuffer<ForgeBay>(forge)) return;
             var bays = em.GetBuffer<ForgeBay>(forge);
-            if (bay < 0 || bay >= bays.Length || recipe > ForgeRecipe.ArmsExport) return;
+            if (bay < 0 || bay >= bays.Length || recipe > ForgeRecipe.ArmsExport || recipe == ForgeRecipe.Smelt) return;
             var b = bays[bay];
             if (b.Recipe == recipe) return;
             b.Recipe = recipe;
@@ -142,10 +142,17 @@ namespace TheWaningBorder.Entities
 
         private static int At(int[] a, int i) => a != null && i >= 0 && i < a.Length ? a[i] : 0;
 
+        /// <summary>The recipe a click on a bay turns to.</summary>
+        public static ForgeRecipe Next(ForgeRecipe r) => r switch
+        {
+            ForgeRecipe.Hold => ForgeRecipe.Soulforge,
+            ForgeRecipe.Soulforge => ForgeRecipe.ArmsExport,
+            _ => ForgeRecipe.Hold,
+        };
+
         public static string RecipeName(ForgeRecipe r) => r switch
         {
             ForgeRecipe.Soulforge => "Soulforge",
-            ForgeRecipe.Smelt => "Smelt",
             ForgeRecipe.ArmsExport => "Arms Export",
             _ => "Hold",
         };

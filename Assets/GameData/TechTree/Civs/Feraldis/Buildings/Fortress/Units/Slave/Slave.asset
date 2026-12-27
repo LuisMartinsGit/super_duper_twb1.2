@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Slave
   unitClass: human_support
   description: "Builds, repairs and works the Labor Camps and Mines, which earn nothing without slaves and sometimes kill them. Droves of them are sacrificed to raise a great unit."
-  hp: 80
-  speed: 6
+  hp: 70
+  speed: 3.6
   trainingTime: 20
   damage: 2
   damageType: melee

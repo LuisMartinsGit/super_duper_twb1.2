@@ -83,9 +83,10 @@ namespace TheWaningBorder.Feraldis
                 if (BoundBindings.Works(b, glow)) damage += b.trampleDamage;
             }
             if (damage <= 0) return;
+            var f = em.GetComponentData<FactionTag>(unit).Value;
+            if (FeraldisCombat.Researched(f, "Feraldis_SpikedWheels")) damage = (int)(damage * FeraldisCombat.Cfg.spikedWheelsMultiplier);
             damage = (int)(damage * glow.DamageMult);
 
-            var f = em.GetComponentData<FactionTag>(unit).Value;
             float reach = em.GetComponentData<Radius>(unit).Value + c.trampleReach;
             var side = math.normalize(new float2(-moved.y, moved.x));
             var q = QC_Units.Get(em, QT_Units);

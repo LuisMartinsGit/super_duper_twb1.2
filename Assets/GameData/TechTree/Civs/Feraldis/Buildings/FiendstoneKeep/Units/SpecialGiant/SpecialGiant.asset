@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: SpecialGiant
   m_EditorClassIdentifier: 
   id: Feraldis_SpecialGiant
-  displayName: Special Giant
+  displayName: The Crowned
   unitClass: human_melee
   description: The wildcard of the Fiendstone Keep. Carries the Rune of Rebuke, or
     a path built on any of your other ritual buildings.
-  hp: 3200
+  hp: 4500
   speed: 3.6
   trainingTime: 0
-  damage: 80
+  damage: 90
   damageType: melee
   armorType: infantry_heavy
   defense:
@@ -28,7 +28,7 @@ MonoBehaviour:
     ranged: 5
     siege: 2
     magic: 1
-  attackCooldown: 1.8
+  attackCooldown: 1.6
   attackRange: 2.5
   minAttackRange: 0
   lineOfSight: 26
@@ -37,10 +37,10 @@ MonoBehaviour:
   trajectory: 
   projectileSpeed: 0
   cost:
-    Supplies: 400
-    Iron: 500
-    Veilstone: 400
-  populationCost: 0
+    Supplies: 800
+    Iron: 900
+    Veilstone: 700
+  populationCost: 30
   minBuildingLevel: 1
   buildSpeed: 0
   repairSpeed: 0

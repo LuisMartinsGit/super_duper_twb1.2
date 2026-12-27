@@ -8,10 +8,14 @@ using Unity.Entities;
 /// A Feraldis slave: the Worker after age-up (converted in place by
 /// FeraldisCultureRetrofitSystem) or a Feraldis_Slave trained at the
 /// Fortress. Still a builder (keeps WorkerTag / CanBuild); counts against the
-/// slave cap, not the army population; may staff an extractor or the Great
+/// slave cap and the population; may staff an extractor or the Great
 /// Forge, feed the Soulforge, and be sacrificed in the field.
 /// </summary>
 public struct SlaveTag : IComponentData { }
+
+/// <summary>A cheap soldier of one of the four halls. It may be sacrificed, and it
+/// bleeds in full whatever its health (FeraldisEconomy.asset thrallDeathBlood).</summary>
+public struct ThrallTag : IComponentData { }
 
 /// <summary>The Overseer — slaves near it work faster (§3.3). One per faction.</summary>
 public struct OverseerTag : IComponentData { }
@@ -92,4 +96,6 @@ public enum FeraldisOp : byte
     Unravel = 18,        // actor: great unit, arg: 1 = may burn its own health
     RuneFit = 19,        // actor: great unit, arg: GreatRunes.Arg(rune slot, binding) — buys and fits
     RuneCast = 20,       // actor: great unit, arg: rune slot
+    CrewWanted = 21,     // actor: staffable building, arg: the crew it should have
+    DroveShift = 22,     // actor: any extractor of the resource, arg: 1 = send a crew to it, 0 = take one off
 }

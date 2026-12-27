@@ -33,6 +33,10 @@ namespace TheWaningBorder.Feraldis
                 case FeraldisOp.Staff:
                     return em.HasComponent<SlaveTag>(actor) && SameFaction(em, target, faction)
                         && FeraldisEconomy.CrewSlots(em, target) > 0;
+                case FeraldisOp.CrewWanted:
+                    return Drove.CanCrew(em, actor);
+                case FeraldisOp.DroveShift:
+                    return Drove.CanCrew(em, actor) && Drove.ResourceOf(em, actor) != DroveResource.None;
                 case FeraldisOp.MeltDown:
                     return CanMelt(em, actor) && SameFaction(em, target, faction)
                         && em.HasComponent<GreatForgeTag>(target);
@@ -76,6 +80,8 @@ namespace TheWaningBorder.Feraldis
             switch (op)
             {
                 case FeraldisOp.Staff:     StartErrand(em, actor, target, FeraldisErrandKind.Staff); break;
+                case FeraldisOp.CrewWanted: Drove.SetWanted(em, actor, arg); break;
+                case FeraldisOp.DroveShift: Drove.Shift(em, faction: em.GetComponentData<FactionTag>(actor).Value, Drove.ResourceOf(em, actor), arg != 0); break;
                 case FeraldisOp.MeltDown:  StartErrand(em, actor, target, FeraldisErrandKind.MeltDown); break;
                 case FeraldisOp.Offer:     StartErrand(em, actor, target, FeraldisErrandKind.Offer); break;
                 case FeraldisOp.RitualDraw:   Rituals.Draw(em, actor); break;
@@ -102,6 +108,7 @@ namespace TheWaningBorder.Feraldis
         internal static void StartErrand(EntityManager em, Entity unit, Entity building, FeraldisErrandKind kind)
         {
             var errand = new FeraldisErrand { Building = building, Kind = kind, StuckSeconds = 0f };
+            if (kind == FeraldisErrandKind.Staff) Drove.Leave(em, unit, building);
             if (em.HasComponent<FeraldisErrand>(unit)) em.SetComponentData(unit, errand);
             else em.AddComponentData(unit, errand);
             if (kind != FeraldisErrandKind.Staff && em.HasComponent<StaffAssignment>(unit))

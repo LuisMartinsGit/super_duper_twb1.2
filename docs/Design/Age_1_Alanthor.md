@@ -376,10 +376,9 @@ used to (the Cataphract), and **siege engines and heroes keep theirs**. The
 economy pays about five supplies per veilstone at every level of play, so a line army is
 always affordable; veilstone decides how much elite and siege a faction can field.
 
-**The Veilstone Mine levels up as a real investment**: its Alanthor level SOs
-(`VeilstoneMine_Lvl1..3`) carry a steep `slotIncomePerMinute` ladder, so holding outcrops
-and levelling their mines is how a player chooses a veilstone economy. Prices and rates on
-the SOs. **It has a look of its own since 2026-12-26** (it wore the one of Age 0 before):
+**The Veilstone Mine does not level** (decision 141, 2026-12-27): holding more outcrops, and
+buying at the Market, is how a player chooses a veilstone economy. Its rate is on the SO; the
+level SOs `VeilstoneMine_Lvl2..3` are out of use. **It has a look of its own since 2026-12-26** (it wore the one of Age 0 before):
 saws that run round the crystals on a great ring ([Art_Direction.md § 6.8](Art_Direction.md)).
 
 ### Vault of Almiérra — the Alanthor landmark

@@ -37,18 +37,13 @@ MonoBehaviour:
   - 2
   soulforgeSlavesPerMinute: 1
   soulforgeVeilstonePerSlave: 90
-  smeltInIron: 60
-  smeltOutVeilstone: 30
   exportInVeilstone: 100
-  exportOutIron: 300
-  crewSpeedAtFull: 0.5
+  exportOutIron: 150
   bellowsTechs:
   - Feraldis_Bellows1
   - Feraldis_Bellows2
   - Feraldis_Bellows3
-  bellowsDiscountPercent:
+  bellowsSpeedPercent:
+  - 10
   - 20
-  - 45
-  - 75
-  draughtTech: Feraldis_DraughtFurnaces
-  draughtSpeedPercent: 30
+  - 30

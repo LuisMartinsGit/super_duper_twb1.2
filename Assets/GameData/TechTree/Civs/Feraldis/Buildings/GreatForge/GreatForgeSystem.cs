@@ -3,12 +3,10 @@
 // docs/Design/Age_1_Feraldis.md §4 (2026-10-12):
 //
 //   Soulforge   consumes the slaves crewing the Forge, one at a time → veilstone
-//   Smelt       iron → veilstone
 //   Arms Export veilstone → iron (only iron: Feraldis supplies come from raiding)
 //
-// Speed = bay level rate × (1 + crew stoking bonus) × Draught Furnaces; inputs
-// are discounted by the best Bellows tier held. A cycle the faction cannot
-// afford is skipped whole and its progress kept.
+// Speed = bay level rate × how full the crew is × the best Bellows held. A
+// cycle the faction cannot afford is skipped whole and its progress kept.
 
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Settings;
@@ -62,8 +60,7 @@ namespace TheWaningBorder.Feraldis
                 var forge = forges[f];
                 if (em.HasComponent<UnderConstruction>(forge)) continue;
                 var faction = em.GetComponentData<FactionTag>(forge).Value;
-                float speedShared = CrewSpeed(em, forge) * DraughtSpeed(faction);
-                float keep = 1f - Discount(faction);
+                float speedShared = CrewSpeed(em, forge) * BellowsSpeed(faction);
 
                 int bayCount = em.GetBuffer<ForgeBay>(forge).Length;
                 for (int i = 0; i < bayCount; i++)
@@ -84,32 +81,14 @@ namespace TheWaningBorder.Feraldis
                             }
                             break;
 
-                        case ForgeRecipe.Smelt:
-                            // Progress counts veilstone made (iron -> veilstone).
-                            bay.Progress += c.smeltOutVeilstone * rate;
-                            if (bay.Progress >= 1f && c.smeltOutVeilstone > 0f)
-                            {
-                                int units = Mathf.FloorToInt(bay.Progress);
-                                var spend = Cost.Of(
-                                    iron: Mathf.CeilToInt(units * c.smeltInIron / c.smeltOutVeilstone * keep));
-                                if (FactionEconomy.Spend(em, faction, spend, SpendCategory.Trade))
-                                {
-                                    FactionEconomy.Add(em, faction, Cost.Of(veilstone: units), IncomeSource.Trade);
-                                    bay.Progress -= units;
-                                }
-                                else bay.Progress = Mathf.Min(bay.Progress, 1f);
-                            }
-                            break;
-
                         case ForgeRecipe.ArmsExport:
                             // Progress counts veilstone consumed.
                             bay.Progress += c.exportInVeilstone * rate;
                             if (bay.Progress >= 1f && c.exportInVeilstone > 0f)
                             {
                                 int steel = Mathf.FloorToInt(bay.Progress);
-                                int spendSteel = Mathf.Max(1, Mathf.CeilToInt(steel * keep));
                                 int iron = Mathf.FloorToInt(steel * c.exportOutIron / c.exportInVeilstone);
-                                if (iron > 0 && FactionEconomy.Spend(em, faction, Cost.Of(veilstone: spendSteel), SpendCategory.Trade))
+                                if (iron > 0 && FactionEconomy.Spend(em, faction, Cost.Of(veilstone: steel), SpendCategory.Trade))
                                 {
                                     FactionEconomy.Add(em, faction, Cost.Of(iron: iron), IncomeSource.Trade);
                                     bay.Progress -= steel;
@@ -131,33 +110,24 @@ namespace TheWaningBorder.Feraldis
             return r[Mathf.Clamp(level - 1, 0, r.Length - 1)];
         }
 
-        /// <summary>1 + the stoking crew's bonus (fill × work multiplier).</summary>
+        /// <summary>How full the crew is, 0..1: no crew, no work.</summary>
         public static float CrewSpeed(EntityManager em, Entity forge)
         {
-            if (!em.HasComponent<ExtractorCrew>(forge)) return 1f;
+            if (!em.HasComponent<ExtractorCrew>(forge)) return 0f;
             var crew = em.GetComponentData<ExtractorCrew>(forge);
-            float fill = crew.Slots > 0 ? Mathf.Clamp01(crew.Count / (float)crew.Slots) : 0f;
-            return 1f + Cfg.crewSpeedAtFull * fill * Mathf.Max(1f, crew.WorkMultiplier);
+            return crew.Slots > 0 ? Mathf.Clamp01(crew.Count / (float)crew.Slots) : 0f;
         }
 
-        public static float DraughtSpeed(Faction faction)
+        /// <summary>1 + the best Bellows held.</summary>
+        public static float BellowsSpeed(Faction faction)
         {
             var r = FactionResearchState.Instance;
             var c = Cfg;
-            return r != null && !string.IsNullOrEmpty(c.draughtTech) && r.HasResearched(faction, c.draughtTech)
-                ? 1f + c.draughtSpeedPercent / 100f : 1f;
-        }
-
-        /// <summary>The best Bellows discount held, 0..1.</summary>
-        public static float Discount(Faction faction)
-        {
-            var r = FactionResearchState.Instance;
-            var c = Cfg;
-            if (r == null || c.bellowsTechs == null) return 0f;
+            if (r == null || c.bellowsTechs == null) return 1f;
             float best = 0f;
-            for (int i = 0; i < c.bellowsTechs.Length && i < c.bellowsDiscountPercent.Length; i++)
-                if (r.HasResearched(faction, c.bellowsTechs[i])) best = Mathf.Max(best, c.bellowsDiscountPercent[i]);
-            return Mathf.Clamp01(best / 100f);
+            for (int i = 0; i < c.bellowsTechs.Length && i < c.bellowsSpeedPercent.Length; i++)
+                if (r.HasResearched(faction, c.bellowsTechs[i])) best = Mathf.Max(best, c.bellowsSpeedPercent[i]);
+            return 1f + best / 100f;
         }
 
         /// <summary>Feed one crewing slave to the Soulforge (deterministic pick: lowest entity index).</summary>
@@ -192,19 +162,14 @@ namespace TheWaningBorder.Feraldis
             var bay = bays[bayIndex];
             var c = Cfg;
             var faction = em.GetComponentData<FactionTag>(forge).Value;
-            float rate = LevelRate(bay.Level) * CrewSpeed(em, forge) * DraughtSpeed(faction);
-            float keep = 1f - Discount(faction);
+            float rate = LevelRate(bay.Level) * CrewSpeed(em, forge) * BellowsSpeed(faction);
             switch (bay.Recipe)
             {
                 case ForgeRecipe.Soulforge:
                     earn = Cost.Of(veilstone: Mathf.RoundToInt(c.soulforgeSlavesPerMinute * rate * c.soulforgeVeilstonePerSlave));
                     break;
-                case ForgeRecipe.Smelt:
-                    spend = Cost.Of(iron: Mathf.RoundToInt(c.smeltInIron * rate * keep));
-                    earn = Cost.Of(veilstone: Mathf.RoundToInt(c.smeltOutVeilstone * rate));
-                    break;
                 case ForgeRecipe.ArmsExport:
-                    spend = Cost.Of(veilstone: Mathf.RoundToInt(c.exportInVeilstone * rate * keep));
+                    spend = Cost.Of(veilstone: Mathf.RoundToInt(c.exportInVeilstone * rate));
                     earn = Cost.Of(iron: Mathf.RoundToInt(c.exportOutIron * rate));
                     break;
             }

@@ -60,11 +60,12 @@ namespace TheWaningBorder.Feraldis
 
             bool great = em.HasComponent<GreatUnit>(e);
             // The runes of a great unit: their clocks first, so what follows reads this frame's.
+            var gu = great ? em.GetComponentData<GreatUnit>(e) : default;
             bool runes = great && em.HasComponent<RuneState>(e);
             var rs = runes ? em.GetComponentData<RuneState>(e) : default;
             if (runes) GreatRunes.Clock(em, e, l, g, ref rs, ref hp, dt);
             var own = Base(em, e, l, ref g, ref hp);
-            g.Refill = great ? em.GetComponentData<GreatUnit>(e).Refill : c.baseRefill + c.refillPerForgeLevel * BoundBindings.TrialForgeLevel
+            g.Refill = great ? gu.Refill : c.baseRefill + c.refillPerForgeLevel * BoundBindings.TrialForgeLevel
                 + c.refillPerVeilstoneTerritory * math.min(c.veilstoneTerritoryCap, BoundBindings.TrialVeilstoneTerritories);
             // A stiff Bound's bindings are asleep and cost nothing.
             g.Drain = g.Fighting > 0f && g.Stiff == 0 ? own.Drain + BoundBindings.Sum(l, b => b.drain) : 0f;
@@ -75,9 +76,10 @@ namespace TheWaningBorder.Feraldis
             }
             g.Value += (g.Refill - g.Drain) * dt;
 
+            if (great) g.Max = c.baseGlow + BoundBindings.Sum(l, x => x.extraGlow) + gu.GlowStore;
             g.Drinking = 0;
             g.Burning = 0;
-            float limit = great ? Rituals.Cfg.burnHealthCap : hp.Max * c.burnLimitShare;
+            float limit = great ? math.max(Rituals.Cfg.burnHealthCap, gu.BurnCap) : hp.Max * c.burnLimitShare;
             bool spent = false;
             if (great)
             {
@@ -101,14 +103,24 @@ namespace TheWaningBorder.Feraldis
             }
             if (g.Hungry != 0)
             {
-                if (BloodMap.SampleWorld(at.x, at.z) >= c.minimumBlood)
+                // Long Reach drinks from blood it does not stand on.
+                if (BloodMap.SampleWorld(at.x, at.z) >= c.minimumBlood
+                    || gu.DrinkReach > 0f && BloodMap.AnyWithin(at.x, at.z, c.drinkRadius + gu.DrinkReach, c.minimumBlood))
                 {
                     g.Drinking = 1;
                     g.DrinkTimer -= dt;
                     if (g.DrinkTimer <= 0f)
                     {
                         g.DrinkTimer = c.drinkInterval;
-                        float blood = BloodMap.Consume(at.x, at.z, c.drinkRadius, c.drinkShare);
+                        float blood = BloodMap.Consume(at.x, at.z, c.drinkRadius + gu.DrinkReach, c.drinkShare);
+                        // Consume gives the mean of the circle: a wider one counts for its size,
+                        // so reaching further never yields less than standing in it did.
+                        if (gu.DrinkReach > 0f)
+                        {
+                            float wider = 1f + gu.DrinkReach / c.drinkRadius;
+                            blood = math.min(1f, blood * wider * wider);
+                        }
+                        if (great) blood *= math.max(1f, gu.BloodShare);
                         g.Value += blood * c.glowPerDrink * GreatRunes.Thirst(l, g, rs);
                     }
                 }
@@ -129,9 +141,9 @@ namespace TheWaningBorder.Feraldis
             // Burned health comes back only beside a Great Forge, or for a great
             // unit beside its own ritual building.
             if (g.Burned > 0f && g.Fighting <= 0f
-                && (great ? em.GetComponentData<GreatUnit>(e).AtHome != 0 : BoundBindings.AtForge(em, e)))
+                && (great ? gu.AtHome != 0 : BoundBindings.AtForge(em, e)))
             {
-                float back = math.min(g.Burned, (great ? Rituals.Cfg.homeRestorePerSecond : c.forgeRestorePerSecond) * dt);
+                float back = math.min(g.Burned, (great ? Rituals.Cfg.homeRestorePerSecond * RitualSystem.HomeMend(em.GetComponentData<FactionTag>(e).Value) : c.forgeRestorePerSecond) * dt);
                 g.Burned -= back;
                 g.HealthAccumulator += back;
             }

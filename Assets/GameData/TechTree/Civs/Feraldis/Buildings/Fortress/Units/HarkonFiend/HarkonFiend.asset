@@ -36,9 +36,9 @@ MonoBehaviour:
   trajectory: 
   projectileSpeed: 0
   cost:
-    Supplies: 0
-    Iron: 138
-    Veilstone: 350
+    Supplies: 300
+    Iron: 200
+    Veilstone: 150
   populationCost: 3
   minBuildingLevel: 3
   buildSpeed: 0

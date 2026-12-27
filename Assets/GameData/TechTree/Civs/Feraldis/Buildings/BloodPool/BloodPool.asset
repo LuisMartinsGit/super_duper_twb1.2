@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_BloodPool
   displayName: Blood Pool
-  role: Stores spilled blood and refuels great units
-  description: Draws in the blood spilled around it and gives it to the great units
-    beside it as Glow. Slaves thrown in fill it faster.
+  role: Stores blood for your rituals
+  description: "Holds blood for your rituals: the lives thrown in and what is spilled around it. While it is full, every great unit regains Glow faster."
   hp: 700
   armorType: structure_human
   defense:

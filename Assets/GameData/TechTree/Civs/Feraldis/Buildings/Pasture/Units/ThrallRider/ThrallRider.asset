@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6fc2bbfed21e12438424e2ff0b5dd06, type: 3}
+  m_Name: ThrallRider
+  m_EditorClassIdentifier: 
+  id: Feraldis_ThrallRider
+  displayName: Thrall Rider
+  unitClass: human_cavalry
+  description: "Cheap, weak rider that keeps pace with the Trampler. Better against ranged units."
+  hp: 80
+  speed: 6.2
+  trainingTime: 12
+  damage: 7
+  damageType: melee
+  armorType: cavalry
+  defense:
+    melee: 0
+    ranged: 0
+    siege: 0
+    magic: 0
+  attackCooldown: 1.7
+  attackRange: 1.6
+  minAttackRange: 0
+  lineOfSight: 16
+  aimTime: 0
+  radius: 0.5
+  trajectory: 
+  projectileSpeed: 0
+  cost:
+    Supplies: 55
+    Iron: 15
+    Veilstone: 0
+  populationCost: 1
+  minBuildingLevel: 1
+  buildSpeed: 0
+  gatheringSpeed: 0
+  healsPerSecond: 0
+  healRange: 0
+  siegeRange: 0
+  siegeCooldown: 0
+  aoeRadius: 0
+  tags:
+  - Cavalry
+  - Light
+  bonusVsTags:
+  - vsTag: Ranged
+    amount: 5
+  torchDamage: 10
+  preferTargets: []
+  abilities: []
+  prefab: {fileID: 3958872465679805044, guid: 0ac64b458f08ea041963b9e1136d4f25, type: 3}
+  presentationId: 436
+  animatorController: {fileID: 9100000, guid: 5105f202c362bb4488b894f908420206, type: 2}

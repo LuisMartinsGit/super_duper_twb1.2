@@ -95,3 +95,15 @@ Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/RenewalHealingWard.
 Assets/GameData/TechTree/Sects/Antiquity/Abilities/CelestarLookout/AntiquityCelestarLookout.asset|Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/Art/Renewal_HealingWard.prefab|0.00266064936 1.80360913 0.07942137
 Assets/GameData/TechTree/Sects/Prosperity/Abilities/BountyWard/ProsperityBountyWard.asset|Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/Art/Renewal_HealingWard.prefab|0.00266064936 1.80360913 0.07942137
 Assets/GameData/TechTree/Sects/Fortitude/Abilities/RepairWard/FortitudeRepairWard.asset|Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/Art/Renewal_HealingWard.prefab|0.00266064936 1.80360913 0.07942137
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/WarHall_Lvl1.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Art/feraldis_Longhouse_lv1.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/WarHall_Lvl2.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Art/feraldis_Longhouse_lv2.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/WarHall_Lvl3.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Art/feraldis_Longhouse_lv3.prefab|2.68422365 4.537013 0.7811634
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/HallOfAxes_Lvl1.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Art/feraldis_HallofAxes_lv1.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/HallOfAxes_Lvl2.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Art/feraldis_HallofAxes_lv2.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/HallOfAxes_Lvl3.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Art/feraldis_HallofAxes_lv3.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/RigYard_Lvl1.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Art/feraldis_RigYard_lv1.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/RigYard_Lvl2.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Art/feraldis_RigYard_lv2.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/RigYard_Lvl3.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Art/feraldis_RigYard_lv3.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/EngineWorks_Lvl1.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Art/feraldis_EngineWorks_lv1.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/EngineWorks_Lvl2.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Art/feraldis_EngineWorks_lv2.prefab|
+Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/EngineWorks_Lvl3.asset|Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Art/feraldis_EngineWorks_lv3.prefab|

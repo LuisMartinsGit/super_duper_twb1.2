@@ -251,7 +251,6 @@ namespace TheWaningBorder.Core.Commands.Types
             string buildingId, byte level, out Cost cost)
         {
             cost = default;
-            if (NeverLevels(em, faction, buildingId)) return false;
             if (!BuildingUpgradeConfig.TryGetCost(em, faction, buildingId, level, out cost)) return false;
             // Charter of Works (Prosperity): extractor levels cost less.
             float m = TheWaningBorder.Economy.SectResearchEffects.LevelCostMultiplier(faction, buildingId);
@@ -260,12 +259,6 @@ namespace TheWaningBorder.Core.Commands.Types
                                (int)(cost.Veilstone * m));
             return true;
         }
-
-        /// <summary>A Feraldis Hut never levels, and a ritual building grows by its
-        /// path instead (docs/Design/Age_1_Feraldis.md, amendment 2026-12-20).</summary>
-        private static bool NeverLevels(EntityManager em, Faction faction, string buildingId)
-            => (buildingId == "Hut" || TheWaningBorder.Feraldis.Rituals.IsRitualBuilding(buildingId))
-               && CultureConfig.GetCompletedCulture(em, faction) == Cultures.Feraldis;
 
         /// <summary>
         /// Map building entity -> upgrade-system-known id ("Fortress" / "Barracks"
@@ -280,8 +273,10 @@ namespace TheWaningBorder.Core.Commands.Types
             if (em.HasComponent<HutTag>(e))          return "Hut";
             if (em.HasComponent<GathererHutTag>(e))  return "GatherersHut";
             // The iron Mine levels L1-L3 for every culture (2026-10-19,
-            // Civs/<Culture>/Buildings/Mine/Mine_Lvl1..3). The Veilstone Mine
-            // has no ladder (it converts at age-up instead).
+            // Civs/<Culture>/Buildings/Mine/Mine_Lvl1..3). The
+            // Veilstone Mine levels for Feraldis (Age_1_Feraldis.md, 2026-12-27).
+            if (em.HasComponent<VeilstoneMineTag>(e))
+                return TheWaningBorder.Feraldis.FeraldisEconomy.IsFeraldisOwned(em, e) ? "VeilstoneMine" : null;
             if (em.HasComponent<MineTag>(e))         return "Mine";
             // Choice-building simple upgrades (design 2026-07-04). The Keep is
             // NOT here — it levels via wings (KeepWingSystem), not this ladder.

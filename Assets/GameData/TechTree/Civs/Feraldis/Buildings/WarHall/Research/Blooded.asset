@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Blooded
   role: Military
   effect: 
-  desc: "Thralls gain +10% HP."
+  desc: "Every kind of Thrall gains +10% HP."
   researchAt: Barracks
   minBuildingLevel: 1
   researchTime: 40
@@ -38,15 +38,15 @@ MonoBehaviour:
     Stat: Hp
     Op: Pct
     Value: 10
-  - Target: "unit:Feraldis_Bloodletter"
+  - Target: "unit:Feraldis_ThrallHurler"
     Stat: Hp
     Op: Pct
     Value: 10
-  - Target: "unit:Feraldis_Suicidal"
+  - Target: "unit:Feraldis_ThrallRider"
     Stat: Hp
     Op: Pct
     Value: 10
-  - Target: "unit:Feraldis_Berserker"
+  - Target: "unit:Feraldis_ThrallHauler"
     Stat: Hp
     Op: Pct
     Value: 10

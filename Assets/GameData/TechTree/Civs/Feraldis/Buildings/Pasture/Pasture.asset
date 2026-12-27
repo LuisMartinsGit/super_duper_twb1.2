@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_Pasture
   displayName: Hall of Wheels
-  role: "Ritual building: draws the Mechanical Chariot"
-  description: "Sacrifice slaves here to draw a Mechanical Chariot, which tramples what it drives over. The building carries its path: war banner, dread or juggernaut. If it falls, the chariot falls with it."
-  hp: 900
+  role: "Draws the Trampler and trains Thrall Riders"
+  description: "Give it lives to draw the Trampler, which crushes what it drives over. The building carries its path: war banner, dread or juggernaut. If it falls, the Trampler falls with it."
+  hp: 1200
   armorType: structure_human
   defense:
     melee: 1
@@ -39,7 +39,8 @@ MonoBehaviour:
   maxVeilstone: 0
   segmentHp: 0
   segmentLineOfSight: 0
-  trains: []
+  trains:
+  - Feraldis_ThrallRider
   research: []
   minEra: 2
   cost:

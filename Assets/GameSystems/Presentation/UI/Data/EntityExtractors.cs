@@ -776,9 +776,8 @@ namespace TheWaningBorder.UI.Data
             // top row (docs/Design/Age_1_Feraldis.md §4, §6.2).
             var feraldisButtons = FeraldisActions.ForgeButtons(em, entity) ?? FeraldisActions.TotemButtons(em, entity)
                                   ?? FeraldisActions.SanctuaryButtons(em, entity) ?? FeraldisActions.PoolButtons(em, entity);
-            // Ritual buildings; the Barracks also trains Thralls, so its ritual joins the roster below.
+            // A ritual building trains its Thralls and researches too: its ritual joins the roster below.
             var ritual = FeraldisActions.RitualButtons(em, entity);
-            if (!em.HasComponent<BarracksTag>(entity)) feraldisButtons ??= ritual;
             if (feraldisButtons != null)
             {
                 info.Type = ActionType.UnitTrainingAndResearch;

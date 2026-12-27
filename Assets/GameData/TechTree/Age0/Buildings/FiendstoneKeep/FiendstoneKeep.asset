@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: FiendstoneKeep
   displayName: Fiendstone Keep
-  role: "Feraldis landmark: ages you up, draws the Special Giant"
-  description: "The Feraldis age-up landmark, one per player and one of your keystones. It shoots volleys at attackers, and slaves sacrificed here draw the Special Giant, which falls if the Keep does."
+  role: "Feraldis landmark: ages you up, draws the Crowned"
+  description: "The Feraldis age-up landmark, one per player and one of your keystones. It shoots volleys at attackers, researches upgrades for every great unit, and draws the Crowned for lives. The Crowned falls if the Keep does."
   hp: 3000
   armorType: structure_human
   defense:

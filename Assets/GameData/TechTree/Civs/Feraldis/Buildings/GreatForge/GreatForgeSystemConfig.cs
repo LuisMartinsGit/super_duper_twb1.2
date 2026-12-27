@@ -6,7 +6,7 @@ namespace TheWaningBorder.Feraldis
     /// <summary>
     /// Every number of the Great Forge (docs/Design/Age_1_Feraldis.md §4). The
     /// asset is GreatForgeSystem.asset, beside <see cref="GreatForgeSystem"/>.
-    /// Rates are per minute at bay level 1 with no crew and no research.
+    /// Rates are per minute at bay level 1 with a full crew and no research.
     /// </summary>
     [CreateAssetMenu(menuName = "Waning Border/Component Config/Feraldis/GreatForgeSystem",
                      fileName = "GreatForgeSystem")]
@@ -36,22 +36,12 @@ namespace TheWaningBorder.Feraldis
         public float soulforgeSlavesPerMinute;
         public int soulforgeVeilstonePerSlave;
 
-        /// <summary>Smelt per minute (2026-11-09): iron in, veilstone out.</summary>
-        public float smeltInIron;
-        public float smeltOutVeilstone;
-
         /// <summary>Arms Export per minute: veilstone in, iron out.</summary>
         public float exportInVeilstone;
         public float exportOutIron;
 
-        /// <summary>Extra speed from a FULL stoking crew (0.5 = +50 %), scaled by fill and work multiplier.</summary>
-        public float crewSpeedAtFull;
-
-        /// <summary>Bellows I-III ids and the input discount each gives (percent, cumulative = the highest held).</summary>
+        /// <summary>Bellows I-III ids and how much faster each makes the bays (percent, the highest held counts).</summary>
         public string[] bellowsTechs;
-        public float[] bellowsDiscountPercent;
-        /// <summary>Draught Furnaces id and its speed-up (percent).</summary>
-        public string draughtTech;
-        public float draughtSpeedPercent;
+        public float[] bellowsSpeedPercent;
     }
 }

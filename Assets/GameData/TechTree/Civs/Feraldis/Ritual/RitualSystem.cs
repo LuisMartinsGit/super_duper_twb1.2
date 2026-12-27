@@ -151,6 +151,7 @@ namespace TheWaningBorder.Feraldis
                     s.Fallen = 0;
                     s.Unit = TrainingSystem.SpawnUnit(em, b, d.unit);
                 }
+                s.Reserved = Rituals.Reserve(em, d, s);
                 em.SetComponentData(b, s);
 
                 if (risen)
@@ -230,7 +231,11 @@ namespace TheWaningBorder.Feraldis
                 }
 
                 var ritual = Rituals.DefOfUnit(em.GetComponentData<UnitTypeId>(u).Value.ToString());
-                g.Refill = (ritual?.glowRegen ?? 0f) + FullPoolGlow(em, f);
+                g.Refill = (ritual?.glowRegen ?? 0f) + FullPoolGlow(em, f) + Held(f, "Feraldis_SlowBurn", "GlowRegen");
+                g.GlowStore = Held(f, "Feraldis_DeepVeins", "GlowStore");
+                g.BloodShare = 1f + Held(f, "Feraldis_OldThirst", "GlowFromBlood") / 100f;
+                g.DrinkReach = Held(f, "Feraldis_LongReach", "DrinkReach");
+                g.BurnCap = math.max(c.burnHealthCap, Held(f, "Feraldis_StubbornDead", "BurnHealth"));
                 g.AtHome = (byte)(TargetGeometry.SurfaceDistXZ(em, em.GetComponentData<LocalTransform>(u).Position, g.Home)
                                   <= c.homeRadius ? 1 : 0);
                 em.SetComponentData(u, g);
@@ -246,10 +251,17 @@ namespace TheWaningBorder.Feraldis
                 if (!want.Equals(wears)) em.SetComponentData(u, want);
                 int cap = math.max(1, hp.Max - (int)glow.Burned);
                 if (hp.Value >= cap) continue;
-                hp.Value = math.min(cap, hp.Value + (int)math.ceil(c.homeHealPerSecond * Interval));
+                hp.Value = math.min(cap, hp.Value + (int)math.ceil(c.homeHealPerSecond * HomeMend(f) * Interval));
                 em.SetComponentData(u, hp);
             }
         }
+
+        /// <summary>A number of one of the Keep's techs once the faction holds it, else 0.</summary>
+        private static float Held(Faction f, string tech, string stat)
+            => FeraldisCombat.Researched(f, tech) ? TechCatalog.TechEffect(tech, stat) : 0f;
+
+        /// <summary>How much faster great units mend at home (Bonesetters).</summary>
+        internal static float HomeMend(Faction f) => 1f + Held(f, "Feraldis_Bonesetters", "HomeMend") / 100f;
 
         private void TickHuts(EntityManager em)
         {
@@ -258,6 +270,8 @@ namespace TheWaningBorder.Feraldis
             int pop = TechCatalog.Unit(FeraldisEconomy.SlaveId).populationCost;
             using var born = new NativeHashMap<int, int>(8, Allocator.Temp);
             var counts = born;
+            using var owned = new NativeHashMap<int, int>(8, Allocator.Temp);
+            var slaves = owned;
             using var ents = _huts.ToEntityArray(Allocator.Temp);
             foreach (var hut in ents)
             {
@@ -265,12 +279,15 @@ namespace TheWaningBorder.Feraldis
                 if (em.GetComponentData<Health>(hut).Value <= 0 || !FeraldisEconomy.IsFeraldis(em, f)) continue;
                 if (!em.HasComponent<HutSlaveClock>(hut)) em.AddComponentData(hut, default(HutSlaveClock));
                 var clock = em.GetComponentData<HutSlaveClock>(hut);
-                // At full population the clock waits at the mark.
+                // At full population, or with all the slaves it may own, the clock waits at the mark.
                 clock.Seconds = math.min(need, clock.Seconds + Interval);
                 counts.TryGetValue((int)f, out int already);
-                if (clock.Seconds >= need && TrainingSystem.HasPopulationCapacity(em, f, pop, already))
+                if (clock.Seconds >= need && !slaves.ContainsKey((int)f))
+                    slaves[(int)f] = FeraldisEconomy.CountLiveOrQueued(em, f, FeraldisEconomy.SlaveId);
+                if (clock.Seconds >= need && slaves[(int)f] < FeraldisEconomy.Cfg.slaveCap && TrainingSystem.HasPopulationCapacity(em, f, pop, already))
                 {
                     counts[(int)f] = already + pop;
+                    slaves[(int)f]++;
                     clock.Seconds = 0f;
                     TrainingSystem.SpawnUnit(em, hut, FeraldisEconomy.SlaveId);
                 }

@@ -9,6 +9,11 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+141. **Alanthor's Veilstone Mines do not level (2026-12-27, developer).** Asked whether they
+     should, as decision 48 (b) says: no. The game never allowed it, so nothing changes in play;
+     the rule now says what the game does. Alanthor get more veilstone from more outcrops and from
+     the Market. Only Feraldis level theirs ([Age_1_Feraldis.md](Age_1_Feraldis.md)). Their Rune
+     Plating keeps its three steps, one per Siege Yard level.
 140. **A curse node is the resource node it grew on, taken (2026-12-27, developer).** "The nodes should
      be crystalized corrupted versions of the resource nodes that originated them"; of the drafts:
      "cursed nodes are approved". Each of the 48 painted resource nodes has a taken one of its own,
@@ -1336,7 +1341,7 @@ Standing rules (user):
     choice. (a) **Line units cost no veilstone** (Swordsman, Crossbowman, Longbowman, Outrider);
     **elite units keep about a third** of it (Sentinel, Nobleman, Cataphract); siege engines and
     heroes keep theirs. Each moved unit of veilstone became supplies and iron of equal score
-    value. Prices on the unit SOs. (b) **Veilstone Mine levels are a real income ladder** (the
+    value. Prices on the unit SOs. (b) *(replaced by decision 141: Alanthor's do not level)* **Veilstone Mine levels are a real income ladder** (the
     level SOs' `slotIncomePerMinute`), and the AI levels them like Mines and Guilds. Veilstone
     scarcity is now a decision: an elite- or siege-heavy army needs outcrops held and mines
     levelled. (c) The AI's veilstone-starved army plan holds back only units that cost veilstone.

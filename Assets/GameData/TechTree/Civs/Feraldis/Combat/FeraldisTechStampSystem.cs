@@ -3,7 +3,7 @@
 // stamped on every matching unit — standing and newly trained — once a second
 // (docs/Design/Age_1_Feraldis.md §7.6):
 //   Fire on the Move  Corpse Engines and Harpoon Rigs fire while driving
-//   Ride-By           Raiders strike without stopping
+//   Ride-By           Thrall Riders (and Raiders) strike without stopping
 //   Blood-Burners     every Feraldis cavalry unit gets the Blood-Burners active
 
 using TheWaningBorder.Abilities;

@@ -15,7 +15,7 @@ MonoBehaviour:
   buildingId: Hut
   culture: Feraldis
   level: 2
-  displayName: Slave Pens
+  displayName: Hut
   upgradeCost:
     Supplies: 700
     Iron: 0
@@ -25,7 +25,7 @@ MonoBehaviour:
   trainTimeMultiplier: 0.8
   attackCooldownMultiplier: 0.86956525
   maxTargets: 0
-  populationProvided: 6
+  populationProvided: 10
   slotIncomePerMinute: 0
   tradeRateMultiplier: 0
   attack:

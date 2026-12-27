@@ -16,9 +16,9 @@ MonoBehaviour:
   displayName: Chosen
   role: Military
   effect: 
-  desc: "Thralls gain a further +10% HP."
+  desc: "Every kind of Thrall gains a further +10% HP."
   researchAt: Barracks
-  minBuildingLevel: 1
+  minBuildingLevel: 3
   researchTime: 40
   prerequisites:
   - Feraldis_Reaver
@@ -39,15 +39,15 @@ MonoBehaviour:
     Stat: Hp
     Op: Pct
     Value: 10
-  - Target: "unit:Feraldis_Bloodletter"
+  - Target: "unit:Feraldis_ThrallHurler"
     Stat: Hp
     Op: Pct
     Value: 10
-  - Target: "unit:Feraldis_Suicidal"
+  - Target: "unit:Feraldis_ThrallRider"
     Stat: Hp
     Op: Pct
     Value: 10
-  - Target: "unit:Feraldis_Berserker"
+  - Target: "unit:Feraldis_ThrallHauler"
     Stat: Hp
     Op: Pct
     Value: 10

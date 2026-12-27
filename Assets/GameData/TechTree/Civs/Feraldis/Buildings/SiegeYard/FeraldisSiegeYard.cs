@@ -39,6 +39,7 @@ namespace TheWaningBorder.Entities
             EntityBuild.Add(em, entity, new BuildingSize { Width = gridSize.x, Height = gridSize.y });
             EntityBuild.Add(em, entity, new ProductionState { Busy = 0, Remaining = 0 });
             EntityBuild.Add(em, entity, default(FerSiegeYardTag));
+            EntityBuild.Add(em, entity, default(BuildingUpgradeable));
             EntityBuild.AddBuffer<ProductionQueueItem>(em, entity);
             EntityBuild.Add(em, entity, new RallyPoint { Position = position + new float3(3f, 0, 3f), Has = 1 });
             EntityBuild.Add(em, entity, new ArmorTypeData { Value = ArmorType.StructureHuman });
@@ -64,6 +65,7 @@ namespace TheWaningBorder.Entities
             EntityBuild.Add(ecb, entity, new BuildingSize { Width = gridSize.x, Height = gridSize.y });
             EntityBuild.Add(ecb, entity, new ProductionState { Busy = 0, Remaining = 0 });
             EntityBuild.Add(ecb, entity, default(FerSiegeYardTag));
+            EntityBuild.Add(ecb, entity, default(BuildingUpgradeable));
             EntityBuild.AddBuffer<ProductionQueueItem>(ecb, entity);
             EntityBuild.Add(ecb, entity, new RallyPoint { Position = position + new float3(3f, 0, 3f), Has = 1 });
             EntityBuild.Add(ecb, entity, new ArmorTypeData { Value = ArmorType.StructureHuman });

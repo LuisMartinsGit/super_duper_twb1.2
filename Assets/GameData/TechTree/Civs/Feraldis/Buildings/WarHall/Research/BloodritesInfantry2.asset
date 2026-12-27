@@ -18,7 +18,7 @@ MonoBehaviour:
   effect: 
   desc: "Frenzied infantry deal +10% damage, and their frenzy lingers 1 s longer after they leave blood."
   researchAt: Barracks
-  minBuildingLevel: 1
+  minBuildingLevel: 2
   researchTime: 55
   prerequisites:
   - Feraldis_BloodritesInfantry1

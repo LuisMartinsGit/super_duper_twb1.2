@@ -1684,7 +1684,7 @@ namespace TheWaningBorder.Core.Commands
                 return;
             }
             // FERALDIS (docs/Design/Age_1_Feraldis.md §3.2, §3.3, §8): the
-            // slave cap (Slave Pens), and one Overseer / one Harkon Fiend.
+            // slave cap, and one Overseer / one Harkon Fiend.
             if (em.HasComponent<FactionTag>(building))
             {
                 var trainer = em.GetComponentData<FactionTag>(building).Value;

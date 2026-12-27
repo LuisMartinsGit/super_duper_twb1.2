@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Feraldis_HallOfAxes
   displayName: Hall of Arrows
-  role: "Ritual building: draws the Arrow Engine"
-  description: "Sacrifice slaves here to draw an Arrow Engine, which shoots ten enemies at once. The building carries its path: rate of fire, bleed or fire. If it falls, the engine falls with it."
-  hp: 900
+  role: "Draws the Hailbringer and trains Thrall Hurlers"
+  description: "Give it lives to draw the Hailbringer, which shoots ten enemies at once. The building carries its path: rate of fire, bleed or fire. If it falls, the Hailbringer falls with it."
+  hp: 1200
   armorType: structure_human
   defense:
     melee: 1
@@ -39,7 +39,8 @@ MonoBehaviour:
   maxVeilstone: 0
   segmentHp: 0
   segmentLineOfSight: 0
-  trains: []
+  trains:
+  - Feraldis_ThrallHurler
   research: []
   minEra: 2
   cost:

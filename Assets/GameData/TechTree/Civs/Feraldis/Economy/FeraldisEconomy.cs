@@ -95,6 +95,8 @@ namespace TheWaningBorder.Feraldis
         {
             if (unitId == OverseerId && CountLiveOrQueued(em, faction, OverseerId) > 0)
                 return "You already have an Overseer";
+            if (unitId == SlaveId && CountLiveOrQueued(em, faction, SlaveId) >= Cfg.slaveCap)
+                return "You own as many slaves as you can hold";
             if (unitId == HarkonId && CountLiveOrQueued(em, faction, HarkonId) > 0)
                 return "Harkon Fiend already leads your warband";
             return null;

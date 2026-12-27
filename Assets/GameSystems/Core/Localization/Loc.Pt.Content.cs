@@ -94,7 +94,6 @@ namespace TheWaningBorder.Core.Localization
             t["Archer skill, cast by itself: a circle marks the area round his target for 1 s, then 10 arrows fall on it over 5 s, each past armour. 50 s cooldown."] = "Perícia do Arqueiro, lançada sozinha: um círculo marca durante 1 s a área à volta do seu alvo e depois caem lá 10 flechas em 5 s, cada uma ignorando a armadura. Recarga de 50 s.";
             t["Archer skill: every fifth shot looses a second arrow at another enemy in range. With only one enemy in range the count waits."] = "Perícia do Arqueiro: a cada quinto tiro dispara uma segunda flecha contra outro inimigo ao alcance. Com só um inimigo ao alcance, a contagem espera.";
             t["Archers and Longbowmen shoot fire arrows: their arrows hit buildings as siege damage, past the building's arrow armour. Walls are not affected."] = "Arqueiros e Arqueiros de Arco Longo disparam flechas de fogo: as suas flechas atingem edifícios como dano de cerco, ignorando a armadura contra flechas do edifício. As muralhas não são afetadas.";
-            t["Archers, Axe Throwers and Firethrowers attack 15% faster."] = "Os Arqueiros, Lançadores de Machados e Lançadores de Fogo atacam 15% mais depressa.";
             t["Archery Range Level 2"] = "Campo de Tiro com Arco Nível 2";
             t["Archery Range Level 3"] = "Campo de Tiro com Arco Nível 3";
             t["Archivist of Hours"] = "Arquivista das Horas";
@@ -116,7 +115,6 @@ namespace TheWaningBorder.Core.Localization
             t["Artificer — long-range marksman. Stasis Bolt: every hit slows its target's movement and attacks for 3s. Weak to cavalry and fast melee."] = "Artífice — atirador de longo alcance. Raio de Estase: cada disparo abranda o movimento e os ataques do alvo durante 3s. Fraco contra cavalaria e infantaria rápida.";
             t["Ash sect swordsman. Ignite: its next three blows deal extra fire damage."] = "Espadachim da seita das Cinzas. Incendiar: os três golpes seguintes causam dano de fogo extra.";
             t["Ask the Petriarchy to support your cause: 1 Religion Point for {0} {1}."] = "Pede à Patriarquia que apoie a tua causa: 1 Ponto de Religião por {0} de {1}.";
-            t["At 1 HP a Berserker becomes invulnerable for 10 s, then dies unless healed above a tenth of its health."] = "Com 1 HP, um Berserker fica invulnerável durante 10 s e depois morre, a não ser que seja curado acima de um décimo da vida.";
             t["Bar the gate. It stays shut to your own units too — nothing routes through it while it is sealed."] = "Tranca o portão. Fica fechado também para as tuas unidades — nada passa por ele enquanto estiver selado.";
             t["Bar {0} holds another resource, or is full"] = "A barra {0} guarda outro recurso, ou está cheia";
             t["Bar {0} holds {1}: {2} / {3} stored.\nIt pays {4} {1} a minute when full{5}."] = "A barra {0} guarda {1}: {2} / {3} guardados.\nRende {4} de {1} por minuto quando cheia{5}.";
@@ -129,19 +127,16 @@ namespace TheWaningBorder.Core.Localization
             t["Battlements"] = "Ameias";
             t["Bay {0}, level {1}"] = "Baia {0}, nível {1}";
             t["Bay {0}: {1}"] = "Baia {0}: {1}";
-            t["Bays turn slaves and iron into veilstone, and veilstone into iron"] = "Os fornos transformam escravos e ferro em veilstone, e veilstone em ferro";
             t["Bellows I"] = "Foles I";
             t["Bellows II"] = "Foles II";
             t["Bellows III"] = "Foles III";
             t["Berserk"] = "Berserk";
             t["Berserker"] = "Berserker";
-            t["Berserkers below a quarter of their health deal 50% more damage and move 20% faster."] = "Os Berserkers abaixo de um quarto da vida causam mais 50% de dano e movem-se 20% mais depressa.";
             t["Blinding Glare"] = "Clarão Cegante";
             t["Blood Altar"] = "Altar de Sangue";
             t["Blood Boilers"] = "Caldeiras de Sangue";
             t["Blood Rain"] = "Chuva de Sangue";
             t["Blood falls, leaving a small pool. For 10s every unit on the map attacks 5% faster and no ability or sect power can be cast anywhere."] = "Cai sangue, deixando uma pequena poça. Durante 10s todas as unidades no mapa atacam 5% mais depressa e nenhuma habilidade ou poder de seita pode ser lançado em lado nenhum.";
-            t["Blood fires lit by Firethrowers burn 40% longer and spread 40% wider."] = "Os fogos de sangue acesos pelos Lançadores de Fogo ardem mais 40% de tempo e alastram 40% mais.";
             t["Blood-Burners"] = "Queimadores de Sangue";
             t["Blooded"] = "Ensanguentados";
             t["Bloodrites I (Cavalry)"] = "Ritos de Sangue I (Cavalaria)";
@@ -223,7 +218,6 @@ namespace TheWaningBorder.Core.Localization
             t["Converted from a wall section. Its Emplaced Ballista shoots far and hits hard but slowly, and cannot hit what stands right below the wall."] = "Convertida a partir de uma secção de muralha. A sua Balista Montada dispara longe e bate forte mas devagar, e não acerta no que está mesmo junto à muralha.";
             t["Converted from a wall section. Its Emplaced Cannon hits an area very far away, but cannot hit what is close."] = "Convertida a partir de uma secção de muralha. O seu Canhão Montado atinge uma área muito longe, mas não acerta no que está perto.";
             t["Corpse Engine"] = "Engenho de Cadáveres";
-            t["Corpse Engines and Harpoon Rigs fire while driving."] = "Os Engenhos de Cadáveres e os Engenhos-Arpão disparam em andamento.";
             t["Corruptor"] = "Corruptor";
             t["Costs {0:0} stored blood."] = "Custa {0:0} de sangue guardado.";
             t["Costs {0} Religion Point — earned by drawing blood: kills and sacrifices"] = "Custa {0} Ponto de Religião — ganho a derramar sangue: mortes e sacrifícios";
@@ -252,7 +246,6 @@ namespace TheWaningBorder.Core.Localization
             t["Drawn hub to hub; you pay per hub and per 3 m section. Sections can become gates. Only siege engines can break it."] = "Traça-se de pilar a pilar; pagas por pilar e por cada secção de 3 m. As secções podem tornar-se portões. Só os engenhos de cerco a conseguem derrubar.";
             t["Dune Guard"] = "Guarda das Dunas";
             t["Dune Riders"] = "Cavaleiros das Dunas";
-            t["Each Slave Pens building holds 2 more slaves."] = "Cada edifício de Currais de Escravos aloja mais 2 escravos.";
             t["Each building trains the first two units in its queue at once. Queue length is unchanged."] = "Cada edifício treina ao mesmo tempo as duas primeiras unidades da sua fila. O tamanho da fila não muda.";
             t["Each caravan's escort grows to 1 melee guard and 2 archers."] = "A escolta de cada caravana passa a 1 guarda corpo a corpo e 2 arqueiros.";
             t["Each caravan's escort grows to 3 melee guards, 3 archers and 2 riders."] = "A escolta de cada caravana passa a 3 guardas corpo a corpo, 3 arqueiros e 2 cavaleiros.";
@@ -287,7 +280,6 @@ namespace TheWaningBorder.Core.Localization
             t["Escort Rider"] = "Cavaleiro de Escolta";
             t["Escorts gain 30% health and deal 20% more damage."] = "As escoltas ganham 30% de vida e causam mais 20% de dano.";
             t["Escorts gain another 30% health and +1 armour."] = "As escoltas ganham mais 30% de vida e +1 de armadura.";
-            t["Every Forge bay works 30% faster."] = "Todos os fornos da Forja trabalham 30% mais depressa.";
             t["Every Scout gains the Celestar: while idle, it now and then reveals a random patch of the map."] = "Todos os Batedores ganham o Celestar: quando parados, revelam de vez em quando uma zona aleatória do mapa.";
             t["Every Spearman and Swordsman: +10 health, +2 bonus damage. Comes with the Garrison's level 2."] = "Todos os Lanceiros e Espadachins: +10 de vida, +2 de dano bónus. Vem com o nível 2 da Guarnição.";
             t["Every Spearman and Swordsman: +15 health, +3 bonus damage. Comes with the Garrison's level 3."] = "Todos os Lanceiros e Espadachins: +15 de vida, +3 de dano bónus. Vem com o nível 3 da Guarnição.";
@@ -517,8 +509,6 @@ namespace TheWaningBorder.Core.Localization
             t["One gatehouse, three modules wide. The sections beside this one are replaced by it; units path through the middle."] = "Uma casa da guarda com três módulos de largura. Substitui as secções ao lado desta; as unidades passam pelo meio.";
             t["One lot a click (Shift: {0}, Ctrl: {1})."] = "Um lote por clique (Shift: {0}, Ctrl: {1}).";
             t["One military building trains units 50% cheaper for 15s."] = "Um edifício militar treina unidades 50% mais barato durante 15s.";
-            t["One per faction. Buy up to four bays, each running one recipe: Soulforge (slaves to veilstone), Smelt (iron to veilstone) or Arms Export (veilstone to iron). Slaves crewing it speed every bay."] = "Uma por fação. Compra até quatro fornos, cada um com uma receita: Forja de Almas (escravos em veilstone), Fundir (ferro em veilstone) ou Exportar Armas (veilstone em ferro). Os escravos que a servem aceleram todos os fornos.";
-            t["One per faction. Slaves working near him earn more from their extractor and stoke the Great Forge faster."] = "Um por fação. Os Escravos que trabalham perto dele rendem mais no seu extrator e alimentam a Grande Forja mais depressa.";
             t["One per player and one of your keystones. Trains Litharchs, slowly heals allied units around it, and researches the Litharch upgrades as your sects grow."] = "Um por jogador e uma das tuas pedras angulares. Treina Litharchs, cura lentamente as unidades aliadas à sua volta e investiga as melhorias dos Litharchs à medida que as tuas seitas crescem.";
             t["One per player. Buy or sell supplies and iron by the lot, for veilstone. Buying raises a price and selling lowers it, and every player trades at the same prices. Prices drift back to where they started."] = "Um por jogador. Compra ou vende mantimentos e ferro aos lotes, por veilstone. Comprar faz subir um preço e vender fá-lo descer, e todos os jogadores negoceiam aos mesmos preços. Os preços voltam aos poucos ao ponto de partida.";
             t["One per player. Caravans near him move faster and carry more. Scatter sends nearby caravans running to the nearest market."] = "Um por jogador. As caravanas perto dele andam mais depressa e levam mais. Dispersar manda as caravanas próximas fugir para o mercado mais próximo.";
@@ -566,7 +556,6 @@ namespace TheWaningBorder.Core.Localization
             t["Quick Hands"] = "Mãos Rápidas";
             t["REPLAY"] = "REPETIÇÃO";
             t["RP"] = "PR";
-            t["Raiders attack while riding, without stopping."] = "Os Salteadores atacam a cavalgar, sem parar.";
             t["Raise a Counting House that slowly pays its holder supplies and iron. Anyone can capture it, like a monument."] = "Ergue uma Casa de Contas que paga lentamente mantimentos e ferro a quem a detiver. Qualquer um a pode capturar, como um monumento.";
             t["Raise a Counting House that slowly pays its holder supplies, iron and veilstone. Anyone can capture it, like a monument."] = "Ergue uma Casa de Contas que paga lentamente mantimentos, ferro e veilstone a quem a detiver. Qualquer um a pode capturar, como um monumento.";
             t["Raise a Counting House that slowly pays its holder supplies, iron, veilstone and religion points. Anyone can capture it, like a monument."] = "Ergue uma Casa de Contas que paga lentamente mantimentos, ferro, veilstone e pontos de religião a quem a detiver. Qualquer um a pode capturar, como um monumento.";
@@ -590,7 +579,7 @@ namespace TheWaningBorder.Core.Localization
             t["Rapid Deployment"] = "Instalação Rápida";
             t["Reach"] = "Alcance";
             t["Ready in {0:0} s."] = "Pronto em {0:0} s.";
-            t["Reaver"] = "Devastadores";
+            t["Reaver"] = "Devastador";
             t["Rebuild"] = "Reconstruir";
             t["Rebuild it on its rubble."] = "Reconstrói-o sobre os seus escombros.";
             t["Rebuild the Temple to cast sect powers"] = "Reconstrói o Templo para lançar poderes de seita";
@@ -701,7 +690,6 @@ namespace TheWaningBorder.Core.Localization
             t["Skipping ahead…"] = "A avançar…";
             t["Sky Barge"] = "Barcaça Celeste";
             t["Slave"] = "Escravo";
-            t["Slave Pens"] = "Currais de Escravos";
             t["Slaves work 10% harder: crewed extractors earn more and the Great Forge runs faster."] = "Os Escravos trabalham 10% mais: os extratores com equipa rendem mais e a Grande Forja trabalha mais depressa.";
             t["Slaves work a further 10% harder: crewed extractors earn more and the Great Forge runs faster."] = "Os Escravos trabalham mais 10%: os extratores com equipa rendem mais e a Grande Forja trabalha mais depressa.";
             t["Slaves work a further 15% harder: crewed extractors earn more and the Great Forge runs faster."] = "Os Escravos trabalham mais 15%: os extratores com equipa rendem mais e a Grande Forja trabalha mais depressa.";
@@ -709,15 +697,10 @@ namespace TheWaningBorder.Core.Localization
             t["Slow long-range engine that tears down buildings. Needs an escort."] = "Máquina lenta de longo alcance que derruba edifícios. Precisa de escolta.";
             t["Slow, heavy bolts that punch through armour: the answer to heavy troops. Skills: Charged Shot, Pavise."] = "Virotes lentos e pesados que atravessam armaduras: a resposta às tropas pesadas. Perícias: Tiro Carregado, Pavês.";
             t["Smashes buildings and gates up close. Slow and helpless on its own: keep it escorted."] = "Destrói edifícios e portões de perto. Lento e indefeso sozinho: mantém-no escoltado.";
-            t["Smelt and Arms Export bays use 20% less input for the same output."] = "Os fornos de Fundir e Exportar Armas gastam menos 20% de matéria-prima para o mesmo produto.";
-            t["Smelt and Arms Export bays use 45% less input for the same output."] = "Os fornos de Fundir e Exportar Armas gastam menos 45% de matéria-prima para o mesmo produto.";
-            t["Smelt and Arms Export bays use 75% less input for the same output."] = "Os fornos de Fundir e Exportar Armas gastam menos 75% de matéria-prima para o mesmo produto.";
             t["Sovereign Hour"] = "Hora Soberana";
             t["Spearman skill: after 5 s out of combat he closes at +50% speed for 2 s, and his first blow in that window deals +30%. Miss the window and it resets."] = "Perícia do Lanceiro: após 5 s fora de combate avança a +50% de velocidade durante 2 s, e o primeiro golpe nesse intervalo causa +30%. Se falhar o intervalo, recomeça.";
             t["Spearman skill: cavalry that charges a Spearman standing his ground takes his bonus damage twice. Not active in this build."] = "Perícia do Lanceiro: a cavalaria que carrega contra um Lanceiro firme no seu lugar sofre o dano bónus dele a dobrar. Ainda não está ativa nesta versão.";
             t["Spearman skill: the first blow he takes while standing still is cut by 30%. It rearms after a moment standing still."] = "Perícia do Lanceiro: o primeiro golpe que recebe parado é reduzido em 30%. Rearma após um momento parado.";
-            t["Spearmen, Bloodletters, Suicidals and Berserkers gain +10% HP."] = "Os Lanceiros, Sangradores, Suicidas e Berserkers ganham +10% de HP.";
-            t["Spearmen, Bloodletters, Suicidals and Berserkers gain a further +10% HP."] = "Os Lanceiros, Sangradores, Suicidas e Berserkers ganham mais +10% de HP.";
             t["Spent on sect units, sect heroes and the Temple's trades."] = "Gastos em unidades de seita, heróis de seita e nas trocas do Templo.";
             t["Spiked Wheels"] = "Rodas Cravejadas";
             t["Spy Network"] = "Rede de Espiões";
@@ -750,10 +733,8 @@ namespace TheWaningBorder.Core.Localization
             t["The <b>religion menu</b> on the right (<b>R</b>) shows the sects. Adopting one is free, and the choice is final.\nEvery religion point you earn makes it grow: its powers and its levels come by themselves, and you can raise its building."] = "O <b>menu de religião</b> à direita (<b>R</b>) mostra as seitas. Adotar uma é grátis, e a escolha é definitiva.\nCada ponto de religião que ganhas fá-la crescer: os seus poderes e os seus níveis chegam sozinhos, e podes erguer o seu edifício.";
             t["The Alanthor age-up landmark, one per player and one of your keystones. Pay resources into its bars; each full bar pays its own income every minute. The Coffers open more bars."] = "O marco de Alanthor de subida de era, um por jogador e uma das tuas pedras angulares. Deposita recursos nas suas barras; cada barra cheia rende o seu próprio rendimento por minuto. Os Cofres abrem mais barras.";
             t["The Breaking Hour"] = "A Hora da Rutura";
-            t["The Feraldis age-up landmark, one per player and one of your keystones. A fortified keep that shoots volleys at attackers; its research adds targets, a ballista bolt and a trebuchet shot."] = "O marco Feraldis de subida de era, um por jogador e uma das tuas pedras angulares. Uma fortaleza que dispara salvas contra os atacantes; a sua investigação junta alvos, um virote de balista e um tiro de trabuco.";
             t["The Feraldis ranged hall. Trains long-range Archers, hard-hitting Axe Throwers and blood-igniting Firethrowers, and researches their weapon, bleed and fire upgrades."] = "O salão de tropas à distância dos Feraldis. Treina Arqueiros de longo alcance, Lançadores de Machados devastadores e Lançadores de Fogo que incendeiam o sangue, e investiga melhorias de armas, sangramento e fogo.";
             t["The Guild: workshops and counting rooms where veilstone engines make time run faster."] = "A Guilda: oficinas e casas de contas onde engenhos de veilstone fazem o tempo correr mais depressa.";
-            t["The Harpoon Rig's barbed wire stands 60% longer."] = "O arame farpado do Engenho-Arpão dura mais 60%.";
             t["The Hospices: healers of the poor, whose mending returns a body to the moment before the wound."] = "Os Hospícios: curandeiros dos pobres, cujo tratamento devolve um corpo ao momento antes da ferida.";
             t["The Petriarchy's Army: {0} Religion Points call {1} sect units to the Temple."] = "O Exército da Patriarquia: {0} Pontos de Religião chamam {1} unidades de seita ao Templo.";
             t["The Registry: surveyors, engineers and keepers of the Old Empire's seals, lenses and engines."] = "O Registo: agrimensores, engenheiros e guardiões dos selos, lentes e engenhos do Antigo Império.";
@@ -818,8 +799,6 @@ namespace TheWaningBorder.Core.Localization
             t["Units"] = "Unidades";
             t["Units  ·  Buildings"] = "Unidades  ·  Edifícios";
             t["Units score"] = "Pontuação das unidades";
-            t["Unlocks the Shard weapon upgrades at the Longhouse, Hall of Axes, Rig Yard and Engine Works."] = "Desbloqueia as melhorias de armas de Estilhaço na Casa Comunal, no Salão dos Machados, no Pátio dos Carros e na Oficina de Engenhos.";
-            t["Unlocks the Veilstone weapon upgrades at the Longhouse, Hall of Axes, Rig Yard and Engine Works."] = "Desbloqueia as melhorias de armas de Veilstone na Casa Comunal, no Salão dos Machados, no Pátio dos Carros e na Oficina de Engenhos.";
             t["Unworked nodes"] = "Nós por explorar";
             t["Up to six per player, on your own ground. Workers inside pay supplies every minute - more when the field around it is clear. A Farm that is not full grows a free Worker now and then."] = "Até seis por jogador, no teu próprio terreno. Os Trabalhadores lá dentro rendem mantimentos por minuto - mais quando o campo à volta está livre. Uma Quinta que não está cheia ganha de vez em quando um Trabalhador gratuito.";
             t["Upgrade Bay {0}"] = "Melhorar Baia {0}";
@@ -845,9 +824,7 @@ namespace TheWaningBorder.Core.Localization
             t["Wall-mounted bolt thrower - needs a Battlemented wall"] = "Lança-virotes montado na muralha - precisa de uma Muralha Ameada";
             t["Wall-mounted cannon - needs a Shielded wall"] = "Canhão montado na muralha - precisa de uma Muralha Blindada";
             t["Walls, gates, towers and the Stonehold cost 20% less and build 30% faster."] = "Muralhas, portões, torres e o Bastião de Pedra custam menos 20% e constroem-se 30% mais depressa.";
-            t["War Chariot wheels deal 75% more damage to the infantry they drive through."] = "As rodas dos Carros de Guerra causam mais 75% de dano à infantaria que atravessam.";
             t["War Rig"] = "Engenho de Guerra";
-            t["War Rigs gain Overcharge: double cannon damage for 6 s, at the cost of a tenth of the rig's health."] = "Os Engenhos de Guerra ganham Sobrecarga: dano do canhão a dobrar durante 6 s, à custa de um décimo da vida do engenho.";
             t["War Smithing I"] = "Forja de Guerra I";
             t["War Smithing II"] = "Forja de Guerra II";
             t["War Wagon"] = "Carroça de Guerra";

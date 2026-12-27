@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: War Smithing II
   role: Military
   effect: 
-  desc: "Unlocks the Shard weapon upgrades at the Longhouse, Hall of Axes, Rig Yard and Engine Works."
+  desc: "Unlocks the Shard weapon upgrades at the Halls of Arrows, Wheels and Stones."
   researchAt: Feraldis_GreatForge
   minBuildingLevel: 3
   researchTime: 60

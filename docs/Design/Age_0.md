@@ -184,7 +184,7 @@ research (Deep Shafts, Rich Seams). Alanthor keep their Veilstone Mines at
 age-up (decision 42; the Trading Outpost they once became is retired, [decision 55](Unification_Decisions_2026-10-03.md)). **The iron Mine levels L1-L3 after age-up** (2026-10-19), every
 culture, faction-wide ([Age_1_Alanthor.md § Mine](Age_1_Alanthor.md),
 [Overview.md § Building levels](Overview.md#building-levels-faction-wide));
-the Veilstone Mine has no levels.
+the Veilstone Mine levels for Feraldis only (decision 141).
 
 **Look:** painted since 2026-12-26, and built round the node, which stays in sight
 ([Art_Direction.md § 6.8](Art_Direction.md)).

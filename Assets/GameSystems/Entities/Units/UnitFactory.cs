@@ -58,6 +58,12 @@ namespace TheWaningBorder.Entities
                 r[id] = new UnitRecipe((em, p, f) => GreatUnits.Create(em, id, p, f), (ecb, p, f) => GreatUnits.Create(ecb, id, p, f),
                     GreatUnits.ClassOf(id), GreatUnits.PresentationId(id));
             }
+            foreach (string thrall in FeraldisThralls.Ids)
+            {
+                string id = thrall;
+                r[id] = new UnitRecipe((em, p, f) => FeraldisThralls.Create(em, id, p, f), (ecb, p, f) => FeraldisThralls.Create(ecb, id, p, f),
+                    FeraldisThralls.ClassOf(id), FeraldisThralls.PresentationId(id));
+            }
 
             r["Worker"] = new UnitRecipe(Worker.Create, Worker.Create, UnitClass.Economy, 200);
 

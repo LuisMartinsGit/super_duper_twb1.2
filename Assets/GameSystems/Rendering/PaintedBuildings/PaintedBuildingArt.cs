@@ -113,6 +113,8 @@ namespace TheWaningBorder.Rendering
         public static void SetBend(Material worn, Vector4 bend) => worn.SetVector(BendId, bend);
         public static void SetDoors(Material worn, float open) => worn.SetFloat(OpenId, open);
         public static void SetGaps(Material worn, Vector4 gaps) => worn.SetVector(GapsId, gaps);
+        /// <summary>What its prefab leaves out from the start: the signs of the paths a ritual building may follow.</summary>
+        public static Vector4 GapsOf(Material worn) => worn != null && worn.HasProperty(GapsId) ? worn.GetVector(GapsId) : Vector4.zero;
         public static void SetBeat(Material worn, Vector4 beat) => worn.SetVector(BeatId, beat);
 
         /// <summary>A material of a painted building: its owner's colour is only where it is painted so (WallModuleArt).</summary>

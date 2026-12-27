@@ -11,7 +11,7 @@ public enum ForgeRecipe : byte
 {
     Hold = 0,
     Soulforge = 1,   // slaves → veilstone
-    Smelt = 2,       // iron → veilstone (the Veilsteel bay until 2026-11-09, decision 42)
+    Smelt = 2,       // retired 2026-12-27: nothing in the Forge runs in a circle
     ArmsExport = 3,  // veilstone → iron
 }
 

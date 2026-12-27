@@ -185,10 +185,10 @@ clock and the value gate for the Mine, Veilstone Mine and Trading Outpost on tho
 The 0.0.81 Moatwatch game (1 human, 3 Normal AIs) and its traced rerun: every AI sat on
 20-45k supplies with veilstone near 0 and an army frozen at 40-70, because the line units were
 priced in veilstone and the basics cap held the rest. The fix is in the economy (decision 48:
-line units cost no veilstone, Veilstone Mine levels are a real ladder); on the AI side the
+line units cost no veilstone); on the AI side the
 army plan's veilstone ladder scale (`EconScale`) now holds back only units whose SO price
-includes veilstone (`CostsVeilstone`), and `AIBuildingUpgradeSystem` levels the Veilstone Mine
-in its economy rotation (Guild, Trading Outpost, Mine, Veilstone Mine).
+includes veilstone (`CostsVeilstone`). Alanthor's Veilstone Mines do not level (decision 141), so
+`AIBuildingUpgradeSystem` passes over them in its economy rotation.
 
 ### 2e. The 0.0.80 stall pass (2026-11-10)
 

@@ -155,11 +155,11 @@ namespace TheWaningBorder.AI
         /// bays are bought while the bank is rich.
         /// </summary>
         private static readonly ForgeRecipe[] BayPlan =
-            { ForgeRecipe.Soulforge, ForgeRecipe.ArmsExport, ForgeRecipe.Soulforge, ForgeRecipe.Smelt };
+            { ForgeRecipe.Soulforge, ForgeRecipe.ArmsExport, ForgeRecipe.Soulforge, ForgeRecipe.ArmsExport };
 
         /// <summary>Banked veilstone / iron below which Arms Export / Smelt
         /// would eat what the army needs; the bay forges slaves instead.</summary>
-        private const int ExportVeilstoneFloor = 300, SmeltIronFloor = 400;
+        private const int ExportVeilstoneFloor = 300;
 
         private static void ManageForge(EntityManager em, Faction faction)
         {
@@ -174,7 +174,6 @@ namespace TheWaningBorder.AI
                 var want = BayPlan[math.min(i, BayPlan.Length - 1)];
                 // Export / smelt only with stock to spare.
                 if (want == ForgeRecipe.ArmsExport && bank.Veilstone < ExportVeilstoneFloor) want = ForgeRecipe.Soulforge;
-                if (want == ForgeRecipe.Smelt && bank.Iron < SmeltIronFloor) want = ForgeRecipe.Soulforge;
                 if (bays[i].Recipe != want)
                 {
                     CommandRouter.IssueFeraldisOrder(em, forge, Entity.Null, FeraldisOp.ForgeSetRecipe, i * 8 + (int)want, default, CommandSource.AI);

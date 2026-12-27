@@ -245,7 +245,7 @@ Who pays, and where the number lives — the doc does not restate the rates
 | **Empty slot** (supply / iron / uncursed veilstone node in held ground) | a small trickle of its resource | `TerritoryIncomeSystem` |
 | **Gatherer's Hut** on a supply slot | its **slot-income ladder**, one rate per level — and nothing else: the construction safety-net income is gone (decision 9) | `GatherersHut.asset` `slotIncomePerMinute` |
 | **Mine** on an iron slot | its slot-income ladder, raised by the Mine research (§6) and, after age-up, by its **level** (L1-L3, faction-wide like every building level, every culture — 2026-10-19) — not by the surveys or the Fortress level | `Mine.asset` `slotIncomePerMinute` (Age 0); after age-up `Civs/<Culture>/Buildings/Mine/Mine_Lvl1..3` |
-| **Veilstone Mine** on a veilstone slot | its slot-income ladder (Feraldis scaled up, drains the outcrop) | `VeilstoneMine.asset` |
+| **Veilstone Mine** on a veilstone slot | its slot-income ladder (Feraldis have level SOs of their own since 2026-12-27, in place of a multiplier) | `VeilstoneMine.asset` |
 | **After age-up** (every culture): the cultured Gatherer's Hut (Guild / Work Camp / Trading Post) and the Mine | the culture's level SOs' own slot income | `Civs/<Culture>/Buildings/<Guild\|WorkCamp\|TradingPost>/…_Lvl1..3`, `Mine/Mine_Lvl1..3` |
 | **Alanthor Trading Outpost** (up to four beside one outcrop) | not a slot: each post runs its own trade every cycle, scaled by the faction's research and the post's level (§3.1) | `TradingOutpostSystem.asset` (rates), `Civs/Alanthor/Buildings/TradingOutpost/TradingOutpost_Lvl1..3` (`tradeRateMultiplier`) |
 

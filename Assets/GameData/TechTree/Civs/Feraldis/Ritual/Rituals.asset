@@ -27,7 +27,7 @@ MonoBehaviour:
   poolDrawRadius: 14
   poolDrawShare: 0.06
   poolLivesPerBlood: 0.4
-  poolFullGlow: 2
+  poolFullGlow: 0.5
   curseMineRange: 14
   curseSparesSlaves: 1
   rituals:

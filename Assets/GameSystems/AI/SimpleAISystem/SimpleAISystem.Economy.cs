@@ -501,21 +501,15 @@ namespace TheWaningBorder.AI
             "Feraldis_IronChains",               // Fortress — crews earn more
             "ArmedScouts",                       // Fortress — arms scouts (attack gate)
             "StoneWeapons",                      // War Hall — weapon T1
-            "Feraldis_Berserk",                  // War Hall — the Berserker's low-HP rage
-            "Feraldis_PenExpansion",             // Fortress — more slaves
-            "Feraldis_Bellows1",                 // Great Forge — cheaper bays
+            "Feraldis_Bellows1",                 // Great Forge — faster bays
             "Feraldis_IronWeapons",              // War Hall — weapon T2
-            "Feraldis_DraughtFurnaces",          // Great Forge — faster bays
             "Feraldis_VeilstoneChains",          // Fortress — crews earn more II
             "Feraldis_WarSmithing1",             // Great Forge — unlock veilstone tier
             "Feraldis_Hamstring",                // War Hall — melee slows
             "Feraldis_Bellows2",                 // Great Forge
             "Feraldis_VeilstoneWeapons",         // War Hall — weapon T3
-            "Feraldis_FireOnTheMove",            // Engine Works
             "Feraldis_VeilsteelChains",          // Fortress — crews earn more III
             "Feraldis_WarSmithing2",             // Great Forge — unlock Shard tier
-            "Feraldis_AlteredSelfPerception",    // War Hall
-            "Feraldis_Overcharge",               // Engine Works
             "Feraldis_Bellows3",
             // No Fortress tool ladder (IronTools, ScoutingCelestarii,
             // VeilstoneTools): those techs are Alanthor-gated on their SOs, so

@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: ArrowEngine
   m_EditorClassIdentifier: 
   id: Feraldis_ArrowEngine
-  displayName: Arrow Engine
+  displayName: Hailbringer
   unitClass: human_ranged
   description: A carriage of self-drawing bows that shoots at ten enemies at once.
     Weak up close.
-  hp: 900
+  hp: 1300
   speed: 3.4
   trainingTime: 0
-  damage: 12
+  damage: 14
   damageType: ranged
   armorType: infantry_heavy
   defense:
@@ -37,10 +37,10 @@ MonoBehaviour:
   trajectory: low
   projectileSpeed: 32
   cost:
-    Supplies: 200
-    Iron: 300
-    Veilstone: 120
-  populationCost: 0
+    Supplies: 350
+    Iron: 400
+    Veilstone: 200
+  populationCost: 10
   minBuildingLevel: 1
   buildSpeed: 0
   repairSpeed: 0

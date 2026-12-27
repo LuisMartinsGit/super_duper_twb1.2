@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6fc2bbfed21e12438424e2ff0b5dd06, type: 3}
+  m_Name: ThrallHauler
+  m_EditorClassIdentifier: 
+  id: Feraldis_ThrallHauler
+  displayName: Thrall Hauler
+  unitClass: machinery_siege
+  description: "A ram carried by hand. Slow, and good only against buildings."
+  hp: 140
+  speed: 2.8
+  trainingTime: 16
+  damage: 24
+  damageType: siege
+  armorType: infantry_heavy
+  defense:
+    melee: 0
+    ranged: 6
+    siege: 0
+    magic: 0
+  attackCooldown: 3
+  attackRange: 1
+  minAttackRange: 0
+  lineOfSight: 16
+  aimTime: 0
+  radius: 1
+  trajectory: 
+  projectileSpeed: 0
+  cost:
+    Supplies: 50
+    Iron: 60
+    Veilstone: 0
+  populationCost: 1
+  minBuildingLevel: 1
+  buildSpeed: 0
+  gatheringSpeed: 0
+  healsPerSecond: 0
+  healRange: 0
+  siegeRange: 0
+  siegeCooldown: 0
+  aoeRadius: 0
+  tags:
+  - Siege
+  bonusVsTags: []
+  torchDamage: 0
+  preferTargets: []
+  abilities: []
+  prefab: {fileID: 7339081087134374998, guid: 014d023d258f1c247b1f8384797bd14c, type: 3}
+  presentationId: 437
+  animatorController: {fileID: 0}

@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a363b6dd890aae3429d1c58c18c74f81, type: 3}
   m_Name: FeraldisEconomy
   m_EditorClassIdentifier: 
-  crewSlotsWorkCamp: 3
-  crewSlotsMine: 3
+  crewSlotsWorkCamp: 4
+  crewSlotsMine: 4
   crewSlotsVeilstoneMine: 4
   crewSlotsForge: 4
   crewRadius: 7
   crewIncomeAtZero: 0
-  crewIncomeAtFull: 1.25
+  crewIncomeAtFull: 1
   overseerRadius: 16
   overseerWorkMultiplier: 1.25
   chainsWorkMultipliers:
@@ -26,10 +26,12 @@ MonoBehaviour:
   - 1.1
   - 1.15
   errandReach: 3
-  populationCap: 100
+  populationCap: 300
+  slaveCap: 100
   hutSlaveSeconds: 60
   crewDeathChancePerMinute: 0.1
   crewDeathBlood: 0.5
+  thrallDeathBlood: 1
   razeBountyShare: 0.25
   pillageShare: 0.15
   siphonPerSecond: 3

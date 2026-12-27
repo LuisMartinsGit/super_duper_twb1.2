@@ -33,6 +33,7 @@ namespace TheWaningBorder.Entities
             creator.AddComponent<SpearmanTag>(e);
             creator.AddComponent<FeraldisSpearmanTag>(e);
             creator.AddComponent<FeraldisUnitTag>(e);
+            creator.AddComponent<ThrallTag>(e);
             return e;
         }
     }

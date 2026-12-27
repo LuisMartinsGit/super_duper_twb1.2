@@ -35,7 +35,7 @@ namespace TheWaningBorder.Rendering
         private Color _owner = Color.white;
         private float _faded = 1f, _groundLeft = 1f;
         private bool _wasAlive = true;
-        private Vector4 _bend, _gaps, _beat;
+        private Vector4 _bend, _gaps, _beat, _signs;
         private float _doors;
 
         private int _state;                                     // PaintedBuildingFall: 0 whole .. 3 rubble
@@ -52,6 +52,7 @@ namespace TheWaningBorder.Rendering
             _onWall = onWall;
             _look = PaintedBuildingArt.At(home.position);
             foreach (var l in model.lamps) _lamps.Add(new PaintedFooting.Lamp { Place = PaintedBuildingMesh.ToOwn(l.place), Light = l.light, Reach = l.reach });
+            if (_standing != null) _signs = _gaps = PaintedBuildingArt.GapsOf(_standing.sharedMaterial);
             if (_standing != null) PaintedBuildingArt.Dress(_standing.material, _look);     // a copy of its own, from now on
         }
 
@@ -197,6 +198,15 @@ namespace TheWaningBorder.Rendering
             _gaps = gaps;
             _anew = true;
             if (_standing != null) PaintedBuildingArt.SetGaps(_standing.sharedMaterial, gaps);
+        }
+
+        /// <summary>It follows this path, counted from 1; 0: none yet. Its model carries a sign for every path, numbered in their order,
+        /// and only the one of its own is seen. A building without signs shows no difference.</summary>
+        public void Path(int path)
+        {
+            if (_signs == Vector4.zero) return;
+            int all = Mathf.RoundToInt(_signs.x);
+            Gaps(new Vector4(path > 0 ? all & ~(1 << (path - 1)) : all, _signs.y, _signs.z, _signs.w));
         }
 
         /// <summary>The rubble goes as the work on it goes on (PaintedBuildingFall.Sweep).</summary>

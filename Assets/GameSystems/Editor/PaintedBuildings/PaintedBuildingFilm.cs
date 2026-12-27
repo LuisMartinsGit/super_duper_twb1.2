@@ -20,6 +20,7 @@
 //                                         comes of it: a landmark ages its side up
 //   "3 hurt 1 0.4"                        actor 1 has that share of its health
 //   "9 fall 1", "12 remove 1"
+//   "4 path 1 2"                          actor 1, a ritual building of Feraldis, follows its second path (0: none)
 //   "0 own Fortress Red"                  the first building of that id that side has: it is on the map already
 //   "5 level Fortress 2 Red"              every building of that ladder that side has is of this level now
 //   "0 units Swordsman 30 5 6 Red"        six of them, in a row
@@ -404,6 +405,9 @@ namespace TheWaningBorder.EditorTools
                     if (Who().Painted != null) em.AddComponentData(Who().Entity, new BuildingCollapseState { Timer = 2f });
                     break;
                 case "remove": Remove(em, Who()); break;
+                case "path":
+                    em.AddComponentData(Who().Entity, new RitualHall { Path = byte.Parse(a[3]), Rank = 1 });
+                    break;
                 case "own": _actors.Add(new Actor { Entity = Own(em, a[2], Side(a[3])) }); break;
                 case "level": TheWaningBorder.Buildings.FactionBuildingLevels.ApplyToAll(em, Side(a[4]), a[2], byte.Parse(a[3])); break;
                 case "units":

@@ -64,6 +64,16 @@ namespace TheWaningBorder.Training
                 curPop[fac] = existing + popCost.ValueRO.Amount;
             }
 
+            // A Feraldis great unit keeps its place while it is drawn and while it
+            // lies dead (RitualSystem writes it).
+            foreach (var (hall, factionTag) in SystemAPI.Query<RefRO<RitualHall>, RefRO<FactionTag>>())
+            {
+                if (hall.ValueRO.Reserved == 0) continue;
+                int fac = (int)factionTag.ValueRO.Value;
+                curPop.TryGetValue(fac, out int existing);
+                curPop[fac] = existing + hall.ValueRO.Reserved;
+            }
+
             // Write results to FactionPopulation bank entities
             foreach (var (pop, factionTag, entity) in SystemAPI
                 .Query<RefRW<FactionPopulation>, RefRO<FactionTag>>()

@@ -295,7 +295,9 @@ namespace TheWaningBorder.Combat
                             int maxHp = state.EntityManager.HasComponent<Health>(dead)
                                 ? state.EntityManager.GetComponentData<Health>(dead).Max
                                 : 50;
-                            float amount = math.saturate(maxHp / 200f);
+                            float amount = state.EntityManager.HasComponent<ThrallTag>(dead)
+                                ? TheWaningBorder.Feraldis.FeraldisEconomy.Cfg.thrallDeathBlood
+                                : math.saturate(maxHp / 200f);
 
                             TheWaningBorder.Influence.BloodMap.AddBlood(
                                 new UnityEngine.Vector3(pos.x, pos.y, pos.z),

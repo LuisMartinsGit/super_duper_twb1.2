@@ -15,19 +15,19 @@ MonoBehaviour:
   id: Feraldis_Spearman
   displayName: Thrall
   unitClass: human_melee
-  description: "Cheap, quick infantry to fill the line around your great units. Strong against cavalry."
-  hp: 100
-  speed: 5.5
-  trainingTime: 4.9
-  damage: 13
+  description: "Cheap, weak infantry that fills the line around your great units and bleeds for them. Better against cavalry."
+  hp: 60
+  speed: 4.4
+  trainingTime: 10
+  damage: 6
   damageType: melee
   armorType: infantry_heavy
   defense:
-    melee: 1
+    melee: 0
     ranged: 0
     siege: 0
     magic: 0
-  attackCooldown: 1.5
+  attackCooldown: 1.8
   attackRange: 1.5
   minAttackRange: 0
   lineOfSight: 16
@@ -37,7 +37,7 @@ MonoBehaviour:
   projectileSpeed: 0
   cost:
     Supplies: 30
-    Iron: 15
+    Iron: 10
     Veilstone: 0
   populationCost: 1
   minBuildingLevel: 1
@@ -53,7 +53,7 @@ MonoBehaviour:
   - Light
   bonusVsTags:
   - vsTag: Cavalry
-    amount: 15
+    amount: 8
   torchDamage: 10
   preferTargets: []
   abilities: []

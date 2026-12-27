@@ -253,6 +253,23 @@ namespace TheWaningBorder.Influence
             return false;
         }
 
+        /// <summary>True when blood of at least this strength (0..1) lies within a world radius.</summary>
+        public static bool AnyWithin(float worldX, float worldZ, float radius, float level)
+        {
+            if (!Ready || radius <= 0f) return false;
+            float cellW = _worldSize.x / Resolution, cellH = _worldSize.y / Resolution;
+            float u = (worldX - _worldMin.x) / cellW, v = (worldZ - _worldMin.y) / cellH;
+            int rx = Mathf.CeilToInt(radius / cellW), ry = Mathf.CeilToInt(radius / cellH);
+            int cx = Mathf.FloorToInt(u), cy = Mathf.FloorToInt(v);
+            for (int y = Mathf.Max(0, cy - ry); y <= Mathf.Min(Resolution - 1, cy + ry); y++)
+                for (int x = Mathf.Max(0, cx - rx); x <= Mathf.Min(Resolution - 1, cx + rx); x++)
+                {
+                    float dx = (x + 0.5f - u) * cellW, dz = (y + 0.5f - v) * cellH;
+                    if (dx * dx + dz * dz <= radius * radius && _values[y * Resolution + x] >= level * MaxValue) return true;
+                }
+            return false;
+        }
+
         /// <summary>Bilinear blood strength (0..1) at a world position.</summary>
         public static float SampleWorld(float worldX, float worldZ)
         {

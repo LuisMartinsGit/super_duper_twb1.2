@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: UndeadBerserker
   m_EditorClassIdentifier: 
   id: Feraldis_UndeadBerserker
-  displayName: Undead Berserker
+  displayName: Reaver
   unitClass: human_melee
   description: A dead champion raised in iron and runes. Fights on foot in the front
     line; its hall makes it a butcher or a wall.
-  hp: 2000
+  hp: 1500
   speed: 4.2
   trainingTime: 0
   damage: 55
@@ -37,10 +37,10 @@ MonoBehaviour:
   trajectory: 
   projectileSpeed: 0
   cost:
-    Supplies: 200
-    Iron: 250
-    Veilstone: 100
-  populationCost: 0
+    Supplies: 400
+    Iron: 450
+    Veilstone: 250
+  populationCost: 10
   minBuildingLevel: 1
   buildSpeed: 0
   repairSpeed: 0

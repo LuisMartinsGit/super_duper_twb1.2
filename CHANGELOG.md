@@ -38,6 +38,17 @@ build always name the same number.
 - **Siege engines:** a Ranging Shot shows where it will land, and Siege Screens spread a sail of light over the engine.
 - **An army at rest does not glow.** You see a shield when it goes up, and after that only while its unit is in a fight.
 
+### Maps
+- **Highfold is autumn in the highlands.** Harvest fields and golden woods cover the open ground. The mountain seats lie among grey crags with larch and fir, and snow stays on the summits. The ground and every route are unchanged.
+- **Moatwatch is green water-meadows.** Reeds and lily pads grow in the moats, willows stand beside them, ruined watchtowers look over the water, and the shell of a keep crowns the rock in the middle. The ground and every route are unchanged.
+- **Moatwatch's fords are easy to find:** they are pale and stony, and deep water is dark blue.
+- **Both maps have a new painted minimap** and new lobby pictures.
+- **Resource nodes on Highfold carry snow only where the ground does.**
+
+### Curse nodes
+- **A curse node is the resource node it grew on, turned to crystal.** You can still see whether supplies, iron or veilstone lies under it.
+- **It takes the place of that node.** The two no longer stand side by side, and the node comes back when you destroy the curse on it.
+
 ### Interface
 - **Fixed blue squares over units and glowing minimap buttons** after an age-up.
 

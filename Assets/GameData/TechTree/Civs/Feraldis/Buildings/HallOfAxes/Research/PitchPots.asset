@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pitch Pots
   role: Military
   effect: 
-  desc: "Blood fires lit by Firethrowers burn 40% longer and spread 40% wider."
+  desc: "Blood your army sets alight burns 40% longer and spreads 40% wider."
   researchAt: Feraldis_HallOfAxes
   minBuildingLevel: 3
   researchTime: 50

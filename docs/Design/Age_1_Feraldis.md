@@ -1,5 +1,65 @@
 # Age 1 — Feraldis
 
+> **2026-12-27: THE BASIS, BUILT ([draft](Feraldis_Basis_Draft.md), confirmed by the
+> developer).** This block wins over every block below it. Numbers are on the
+> SOs, `Economy/FeraldisEconomy.asset`, `Ritual/Rituals.asset` and
+> `Buildings/GreatForge/GreatForgeSystem.asset`; none has been playtested.
+>
+> **Population.** Feraldis fill the same cap as everyone (`populationCap`). A
+> great unit takes population like any soldier: about ten for the Reaver and the
+> Hailbringer, more for the Trampler, the Wallbreaker and the Crowned (its SO). Its
+> place is **held from the moment it is paid for until it stands, and again while
+> it lies dead**, as long as its building stands: new Thralls cannot fill it
+> (`RitualHall.Reserved`). A drawing is refused when there is no room.
+>
+> **Slaves** are capped at `slaveCap`, standing and in training. Every Hut makes
+> one free Slave a minute whatever its level, and waits at the cap.
+>
+> **Crews.** The Labor Camp, Mine, Veilstone Mine and Great Forge each take four
+> Slaves, and each Slave brings in a quarter. No crew, no income; a full crew
+> earns more than Alanthor's building of the same level.
+>
+> - *One building:* a wanted crew from none to full, plus and minus. Idle Slaves
+>   walk in until it is met and replace the dead.
+> - *The whole drove:* selecting any extractor also shows one column for each
+>   resource (plus, its Slaves, minus). Plus sends one crew to the nearest building with
+>   room: the nearest idle Slaves, or with none idle the nearest from the
+>   resource with the most. Minus frees the smallest crew.
+> - They walk, and earn nothing on the way. A Slave sent to other work is no longer
+>   wanted where it was.
+> - Orders `FeraldisOp.CrewWanted` / `DroveShift`, rules in `Economy/Drove.cs`.
+>
+> **Levels.** The Hut, the Veilstone Mine and the four halls level 1 to 3 like the
+> Hall of Masters, Labor Camp, Mine and Great Forge. The Hut houses more at each
+> level; a hall's level opens its research. The Keep has no levels.
+>
+> **The Great Forge runs in no circle:** lives become veilstone (Soulforge),
+> veilstone becomes iron (Arms Export), and there is no way back. Smelt and the
+> Draught Furnaces are gone. It works in proportion to its crew; the Bellows make
+> it faster and change no price.
+>
+> **Thralls.** Each hall trains its own: the **Thrall** (Hall of Blood), **Thrall Hurler**
+> (Arrows), **Thrall Rider** (Wheels) and **Thrall Hauler** (Stones). All are weak,
+> cheap, take one population, may be sacrificed, and **bleed in full whatever
+> their health** (`thrallDeathBlood`): they are fuel first and soldiers second.
+> The Hurler, Rider and Hauler wear the models of the old Axe Thrower, Raider and Siege Ram until
+> theirs are made.
+>
+> **Names.** Reaver, Hailbringer, Trampler, Wallbreaker, the Crowned (the ids are
+> unchanged). The Hall of Blood's second health tech is Scarred.
+>
+> **Research.** Each hall keeps its ladder, gated by the hall's level: weapons and
+> Bloodrites for the giant and its Thrall, and one line for the Thralls. Berserk,
+> Altered Self-Perception, Barbed Coils, Overcharge, Fire on the Move, Pen
+> Expansion and Draught Furnaces are deleted with the units they served. **The
+> Fiendstone Keep researches for every giant:** Deep Veins (a larger store), Old
+> Thirst (more Glow from blood), Long Reach (drinks from further away), Slow Burn
+> (more Glow by itself; needs Deep Veins), Stubborn Dead (more health to spend when
+> dry; needs Old Thirst), Bonesetters (mends faster at home).
+>
+> **Still to come:** the art of the other halls, the economy buildings and the
+> Thralls, moving great units, the sects, and an AI that can play this.
+
 > **2026-12-20, second direction: BLOOD POOLS, RITUAL SITES, THRALL LINES AND
 > RUNES (developer direction).** This block wins over the one below it where
 > they disagree. Rules marked * are defaults the developer has not confirmed.
@@ -145,6 +205,8 @@
 > - **Paths.** A building takes one path, three ranks. To change it, demolish the
 >   building and raise another. The unit puts a new rank on only at its own
 >   building and out of a fight. The Keep's choice is fixed while a giant stands.
+>   The Hall of Blood shows its path on its ridge from the first rank on: two
+>   crossed axes for the Butcher, a tower shield for the Bulwark (2026-12-26).
 > - **The bond.** Destroying the building kills its unit.
 > - **Revival.** If only the unit dies, its building takes sacrifices to bring it
 >   back: lives alone (`reviveShare` of the number that drew it*), no resources,

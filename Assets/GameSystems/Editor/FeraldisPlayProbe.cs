@@ -15,6 +15,7 @@
 //         staff|offer <building> <n>  sends n idle slaves
 //         kill <building or unit>     attackmove <unit> <x> <z>
 //         relic <unit>                glow <unit> <value>
+//         crew <building> <n>          shift <extractor> <1|0>      research <building> <tech>   level <building>
 //         outcrops                    map is read from Temp/feraldis-map.txt at launch (BrokenOath)
 //         select <id>                 buttons   cam <id> <zoom> [yaw]   state   where <id>
 
@@ -105,6 +106,8 @@ namespace TheWaningBorder.EditorTools
             }
         }
 
+        static string Learn(string tech) { FactionResearchState.Instance.CompleteResearch(Me, tech); return "learned"; }
+
         static string Do(EntityManager em, string[] a)
         {
             switch (a[0])
@@ -145,7 +148,12 @@ namespace TheWaningBorder.EditorTools
                 case "draw": return Order(em, a[1], FeraldisOp.RitualDraw, 0);
                 case "cancel": return Order(em, a[1], FeraldisOp.RitualCancel, 0);
                 case "path": return Order(em, a[1], FeraldisOp.RitualPath, int.Parse(a[2]));
+                case "crew": return Order(em, a[1], FeraldisOp.CrewWanted, int.Parse(a[2]));
+                case "shift": return Order(em, a[1], FeraldisOp.DroveShift, int.Parse(a[2]));
+                case "level": return UpgradeBuildingCommandHelper.Execute(em, Find(em, a[1])).ToString();
+                case "research": return FactionResearchState.Instance.HasResearched(Me, a[2]) ? "held" : Learn(a[2]);
                 case "relic": return Order(em, a[1], FeraldisOp.CastRelic, 0);
+                case "op": return Order(em, a[1], (FeraldisOp)int.Parse(a[2]), int.Parse(a[3]));
                 case "staff":
                 case "offer":
                 case "thrall":

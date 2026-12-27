@@ -81,6 +81,14 @@ namespace TheWaningBorder.Feraldis
 
         public static Cost RankCost(RitualRank r) => Cost.Of(iron: r.iron, veilstone: r.veilstone);
 
+        /// <summary>The population a great unit takes.</summary>
+        public static int Population(RitualDef d) => TechCatalog.Unit(d.unit).populationCost;
+
+        /// <summary>What the building must hold open now: its unit's place from the
+        /// moment it is paid for until it stands, and while it lies dead.</summary>
+        public static int Reserve(EntityManager em, RitualDef d, in RitualHall s)
+            => (s.Stage != RitualStage.Idle || s.Fallen != 0) && !UnitAlive(em, s) ? Population(d) : 0;
+
         public static bool UnitAlive(EntityManager em, in RitualHall s)
             => s.Unit != Entity.Null && em.Exists(s.Unit) && em.HasComponent<Health>(s.Unit)
                && em.GetComponentData<Health>(s.Unit).Value > 0;
@@ -93,7 +101,7 @@ namespace TheWaningBorder.Feraldis
         /// <summary>Slaves and Thralls may be sacrificed.</summary>
         public static bool CanBeOffered(EntityManager em, Entity e)
             => em.HasComponent<SlaveTag>(e)
-               || em.HasComponent<UnitTypeId>(e) && em.GetComponentData<UnitTypeId>(e).Value == FeraldisEconomy.ThrallId;
+               || em.HasComponent<ThrallTag>(e);
 
         private static Faction Owner(EntityManager em, Entity e) => em.GetComponentData<FactionTag>(e).Value;
 
@@ -194,6 +202,8 @@ namespace TheWaningBorder.Feraldis
             if (s.Stage != RitualStage.Idle) return "The ritual has begun";
             if (UnitAlive(em, s)) return "Its great unit still stands";
             if (s.Fallen != 0) return null;   // reviving is paid in lives alone
+            if (!TheWaningBorder.Training.TrainingSystem.HasPopulationCapacity(em, Owner(em, building), Population(d), 0))
+                return "Not enough room in the population for its great unit";
             return FactionEconomy.CanAfford(em, Owner(em, building), DrawCost(d)) ? null : "Not enough resources";
         }
 
@@ -208,7 +218,19 @@ namespace TheWaningBorder.Feraldis
             }
             s.Stage = RitualStage.Gathering;
             s.Unit = Entity.Null;
+            int held = s.Reserved;
+            s.Reserved = Population(DefOf(em, building));
             em.SetComponentData(building, s);
+            // Counted at once, so that a second order of the same tick sees it.
+            Hold(em, Owner(em, building), s.Reserved - held);
+        }
+
+        private static void Hold(EntityManager em, Faction f, int more)
+        {
+            if (more == 0 || !FactionEconomy.TryGetBank(em, f, out var bank) || !em.HasComponent<FactionPopulation>(bank)) return;
+            var pop = em.GetComponentData<FactionPopulation>(bank);
+            pop.Current += more;
+            em.SetComponentData(bank, pop);
         }
 
         /// <summary>Calls it off: the price comes back, the dead do not. A revival
@@ -224,6 +246,8 @@ namespace TheWaningBorder.Feraldis
             {
                 FactionEconomy.Add(em, Owner(em, building), DrawCost(d), IncomeSource.Refund);
                 s.Given = 0;
+                Hold(em, Owner(em, building), -s.Reserved);
+                s.Reserved = 0;
             }
             em.SetComponentData(building, s);
         }
@@ -317,7 +341,7 @@ namespace TheWaningBorder.Feraldis
             }
         }
 
-        private static bool Idle(EntityManager em, Entity e)
+        internal static bool Idle(EntityManager em, Entity e)
             => !em.HasComponent<FeraldisErrand>(e) && !em.HasComponent<StaffAssignment>(e)
                && !TransientState.Active<BuildCommand>(em, e) && !TransientState.Active<BuildOrder>(em, e)
                && !TransientState.Active<RepairOrder>(em, e)

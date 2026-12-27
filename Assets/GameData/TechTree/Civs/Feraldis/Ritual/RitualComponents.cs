@@ -35,6 +35,9 @@ public struct RitualHall : IComponentData
     /// <summary>1 while its great unit lies dead: the building takes sacrifices
     /// to bring it back (Rituals.Needed).</summary>
     public byte Fallen;
+    /// <summary>Population held for its great unit while it is being drawn or lies
+    /// dead (PopulationSyncSystem adds it to the faction's count).</summary>
+    public int Reserved;
     /// <summary>Rune of the Second Life: seconds of the free ritual owed to a
     /// unit that fell wearing it, the runes it wore, and seconds until the
     /// rune may work again.</summary>
@@ -88,9 +91,18 @@ public struct GreatUnit : IComponentData
     /// <summary>Glow a second, its share of the faction's income.</summary>
     public float Refill;
     public float3 LastPosition;
-    /// <summary>What it counts for on a territory meter; it costs no population.</summary>
+    /// <summary>What it counts for on a territory meter; apart from its population.</summary>
     public byte ClaimWeight;
     public byte AtHome;
+    // What the Keep's research gives it (RitualSystem writes them).
+    /// <summary>Glow it can hold beyond its own store.</summary>
+    public float GlowStore;
+    /// <summary>Glow it draws from blood, times this.</summary>
+    public float BloodShare;
+    /// <summary>Metres further it drinks from.</summary>
+    public float DrinkReach;
+    /// <summary>Health it may spend on fighting without Glow.</summary>
+    public float BurnCap;
 }
 
 /// <summary>A Bound's own numbers, before its bindings.</summary>
