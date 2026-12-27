@@ -11,6 +11,36 @@ build always name the same number.
 
 ## [Unreleased]
 
+## [0.0.109] — 2026-12-27
+
+### Arrows
+- **You can see arrows from any height.** They have a broad steel head and pale feathers now, and the farther away the camera is, the thicker they are drawn. A dark line round them keeps them visible on snow.
+- **The dark blots under them are gone.** A thin streak runs along the ground below each arrow instead.
+- **An arrow that shines comes from a skill.** Ordinary shots have no light and no trail.
+- **What a building shoots is an arrow now,** not a crossbow bolt. Ballistas keep their large bolts, which are as easy to see.
+
+### Siege engines
+- **The Battering Ram and the Catapult are new, and the Trebuchet has become a Cannon.** They run on aether, a blue light in glass: the beam of the ram, the stone on the catapult and the heart of the cannon hang in the air.
+- **The Cannon has the price, damage, range and reload of the Trebuchet, but it shoots straight,** so its shot lands much sooner. Counterweight Tuning is called Focusing Rings now and does the same.
+- **The light shows the reload.** It is low after a shot, grows as the engine reloads and flares when it shoots.
+- **Where a shot lands, a bright disc shows how far it hits.**
+- **You can see what an engine has:** Siege Yard levels, kind of shot, plating and its own upgrade all show on it. All three have new pictures.
+
+### Unit skills
+- **Every unit skill has its own effect, in neon blue.** You can tell from a distance who uses what.
+- **An Arrow Shower gives a second of warning.** A circle fills on the ground, then the arrows fall. Whoever leaves the circle in time is not hit.
+- **Archers:** both arrows of a Double Shot shine and leave a trail.
+- **Crossbowmen:** a Charged Shot gathers light at the crossbow and leaves it as a lance. A Pavise is a tall shield of light.
+- **Longbowmen:** every arrow of Choreographed Volleys shines and leaves a trail, and each stake is set in a circle of signs.
+- **Spearmen:** a wall of light runs ahead of a Charge and bursts when they hit. Shield Wall raises a shield in front of each of them.
+- **Swordsmen:** a Parry closes a ball of hexagons round them, which shatters in the blow it stops. Reckless Attack draws the whole circle it hits.
+- **Riders:** a gallop pushes a wave of light before the horse, and a War Horn sends out rings.
+- **Siege engines:** a Ranging Shot shows where it will land, and Siege Screens spread a sail of light over the engine.
+- **An army at rest does not glow.** You see a shield when it goes up, and after that only while its unit is in a fight.
+
+### Interface
+- **Fixed blue squares over units and glowing minimap buttons** after an age-up.
+
 ## [0.0.108] — 2026-12-26
 
 ### Interface
