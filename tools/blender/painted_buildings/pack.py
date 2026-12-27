@@ -3,7 +3,7 @@ usage: pack.py stand|fall|build <state>...   states: site1 age01 al1..3 fe1..3 r
 import sys, json, gzip, base64, zlib, struct, ctypes, math, os, time
 import numpy as np, cv2
 W = ctypes.CDLL("<work>/unity/wear.so"); SC = 16.0; F16 = SC/32767
-AGE0 = ("house", "gatherer", "ironpit", "veilpit", "barracks", "lookout", "temple", "vault", "palsection", "palhub", "palgate"); HOMES = ("houseal1", "houseal2", "houseal3"); TEMPLE_VAULT = ("templeal", "vaultal1", "vaultal2", "vaultal3"); sys.path.append("<work>/age0"); import skin_fe; BLOOD = tuple(skin_fe.ALL)
+AGE0 = ("house", "gatherer", "ironpit", "veilpit", "barracks", "lookout", "temple", "vault", "palsection", "palhub", "palgate"); HOMES = ("houseal1", "houseal2", "houseal3"); TEMPLE_VAULT = ("templeal", "vaultal1", "vaultal2", "vaultal3"); sys.path.append("<work>/age0"); import skin_fe, skin_ru; BLOOD = tuple(skin_fe.ALL + skin_ru.ALL)
 V12, SET, STAND, OUT = "<work>/out/view12/", "<work>/out/viewset/", "<work>/files/stand/", "<work>/files/bin/"
 def source(kind, s):
     if s in AGE0 + HOMES + TEMPLE_VAULT + BLOOD or s.startswith(("wall", "battletower")): n = "altemple1" if s == "templeal" else "alvault" + s[-1] if s in TEMPLE_VAULT else "ag" + (s if s in HOMES + BLOOD else s + "1"); return SET + {"stand": f"set_{s}.json", "fall": f"story_{n}.json", "build": f"build_{n}.json"}[kind]

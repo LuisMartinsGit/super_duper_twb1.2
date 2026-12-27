@@ -1,6 +1,7 @@
 """Runai's fortress, the lifted caravanserai. Sandstone walls and drum towers stand on the old stones, whose cracks are healed with glowing sand; inside, dark silk shades the court.
-Over a well of sand that runs upwards floats the upper house, on a piece of the old building torn out of the ground. Three long silk envelopes carry it, each by a whole side.
-A level shows in how much of the house flies and how high: 1 = one storey under a silver dome; 2 = an open loggia on top, a ring of light, a cargo lift; 3 = the dome itself leaves its tower and floats on a sun-stone, a hanging pavilion joins."""
+Over a well of sand that runs upwards floats the upper house, on a piece of the old building torn out of the ground. No balloon carries it (the developer, 2026-12-27: awnings, drapes and floating sections are the core): great awnings
+run from the walls up to its rim, silk hangs from its corners, and pieces of the same old building float beside it, a tent on one, a room with its dome on another.
+A level shows in how much of the house flies and how high: 1 = one storey under a silver dome, a tent and a room beside it; 2 = an open loggia on top, a ring of light, a cargo lift, a minaret on a stone of its own, the gate turrets' domes let go; 3 = the dome itself leaves its tower and floats on a sun-stone, a hanging pavilion joins."""
 from kit_ru import *
 import states
 C0 = (0, .45); Z0, ZW, ZK = 3.40, 5.00, 4.94                                  # keep middle; top of the old tower stones, wall walk
@@ -56,6 +57,13 @@ def stall(s, L):
     awning5(q(0, -.24, 3.02), rz, 1.40, .42, .30, "tealsilk", "creamsilk", 7, True, .13, F-.02, "cedar"); lantern5(q(.42, -.42, 2.76), .9, 0, .14); lantern5(q(-.42, -.42, 2.76), .9, 0, .20)
     jar5(q(-.40, -.36, zc), .34, "rteal"); jar5(q(-.18, -.30, zc), .24); roll5(q(.02, -.33, zc+.07), q(.40, -.28, zc+.07), .062, "rug2"); roll5(q(.06, -.30, zc+.18), q(.42, -.26, zc+.18), .055, "rug1"); sack5(q(.52, -.36, zc), .7, 40)
     jar5(q(-.66, -.47, .0), .48); jar5(q(-.40, -.53, .0), .34, "rteal"); sack5(q(.62, -.49, 0), .90, 20); sack5(q(.40, -.53, 0), .75, 80); crate5(q(.02, -.53, 0), .25, math.degrees(0)+rz)
+def turrethead(c, z, lift, g, tall=1.05):
+    """Balcony, sun-stone and dome of a slim tower. lift > 0: the dome has let go of its posts and floats over the stone, as group g."""
+    corbel_ring(c, .325, z, .24, .17, 12, .075); round5(c, [(.33, z+.24), (.52, z+.24), (.52, z+.52), (.45, z+.52), (.45, z+.30), (.02, z+.30)], "rpale", "turret balcony", 16); crystal(.34 + .3*lift, .085 + .05*lift, (*c, z+.36), "sung", 6, name="sun-stone"); d = z + .84 + lift
+    if lift: gr = ctx["grp"]; group(g); mover(g.lower(), [g], "bob", (*c, d), bob=.035, beat=5.0 + .9*(c[0] > 0))
+    else: [pole((c[0]+.37*C(a), c[1]+.37*Sn(a), z+.30), (c[0]+.37*C(a), c[1]+.37*Sn(a), z+.86), .035, None, 6, "rpale", "turret post") for a in range(22, 382, 60)]
+    round5(c, [(.30, d), (.47, d+.02), (.49, d+.08), (.36, d+.13)], "rpale", "turret ring", 16); dome5(c, d+.11, .355, tall, 8, fin=.52, rib=.014)
+    if lift: group(gr)
 # ── the gate ──
 def gateseal(c, r, T, m="sunline", w=.030):
     """The caravan's seal: two rings, drawn in light. No star in it: eight points are a sign of a real faith."""
@@ -74,7 +82,7 @@ def gate(L):
     corbels5((-1.62, yf), (1.62, yf), z1-.02, .24, .15, .25, .10); box(3.46, .24, .28, (0, yf-.03, z1+.28), "rblock", 0, "parapet"); box(3.52, .30, .055, (0, yf-.03, z1+.56), "rpale", 0, "coping"); merlons5((-1.62, yf-.03), (1.62, yf-.03), z1+.61, .47, w=.35, h=.44, t=.18); box(3.42, .24, .34, (0, yf+1.20, z1-.02), "rblock", 0, "parapet"); merlons5((1.62, yf+1.20), (-1.62, yf+1.20), z1+.31, .47, w=.35, h=.40, t=.18); box(3.4, 1.2, .06, (0, yf+.60, z1-.02), "rpave", 0, "portal roof")
     for g in (-1, 1):
         c = (g*2.02, yf+.42); octo(c, [(.42, z0-.02), (.42, z0+.18), (.36, z0+.28)], "rpave", "turret foot"); round5(c, [(.375, z0+.26), (.335, 8.62)], "rblock", "turret", 16); [round5(c, [(.372, z), (.386, z), (.386, z+.09), (.372, z+.09)], "rdark", "dark course", 16) for z in (6.52, 6.92)]; round5(c, [(.352, 8.14), (.366, 8.14), (.366, 8.34), (.352, 8.34)], "stile", "tile band", 16)
-        corbel_ring(c, .325, 8.50, .24, .17, 12, .075); round5(c, [(.33, 8.74), (.52, 8.74), (.52, 9.02), (.45, 9.02), (.45, 8.80), (.02, 8.80)], "rpale", "turret balcony", 16); [pole((c[0]+.37*C(a), c[1]+.37*Sn(a), 8.80), (c[0]+.37*C(a), c[1]+.37*Sn(a), 9.36), .035, None, 6, "rpale", "turret post") for a in range(22, 382, 60)]; round5(c, [(.30, 9.34), (.47, 9.36), (.49, 9.42), (.36, 9.47)], "rpale", "turret ring", 16); dome5(c, 9.45, .355, 1.05, 8, fin=.52, rib=.014); crystal(.34, .085, (*c, 8.86), "sung", 6, name="sun-stone")
+        turrethead(c, 8.50, (0, .34, .52)[L-1], "Portal head " + "LR"[g > 0])
         group("Banners"); banner5((c[0], c[1]-.42, 7.92), (1, 0, 0), .54, 1.52, 9+g); group("Portal")
 
 # ── inside: lower keep, well, masts, sails ──
@@ -87,12 +95,19 @@ def lowerkeep(L):
         for i in range(n+1): a = 360*i/n + (1.44-r)*62; v.append(pc(C0, a, r, z+zz)); uv.append((i/n*4, r/1.3*.8))
     uvobj("well sand", v, [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(4) for i in range(n)], uv, "sandm", None, 80); lamp((*C0, z+.95), "sun", (85, 105, 130)[L-1], .8)
     group("Masts"); M_ = [(C0[0]+x*1.98, C0[1]+y*1.98) for x, y in CORN]
-    for i, (x, y) in enumerate(M_): pole((x, y, z-.1), (x, y, 6.22), .052, .040, 7, "cedar", "sail mast"); lathe([(.05, 0), (.075, .05), (.05, .11), (.02, .20), (0, .32)], 8, (x, y, 6.20), "rsilver", name="mast tip", smooth=30)
+    for i, (x, y) in enumerate(M_[:2]): pole((x, y, z-.1), (x, y, 6.22), .052, .040, 7, "cedar", "sail mast"); lathe([(.05, 0), (.075, .05), (.05, .11), (.02, .20), (0, .32)], 8, (x, y, 6.20), "rsilver", name="mast tip", smooth=30)
     group("Court silk"); t = 6.12; w = 5.06; i_ = 3.58; sag = .36; K_ = dict(bands=True)
-    sail5((*M_[3], t), (*M_[0], t), (-i_, -2.40, w), (-i_, 2.40, w), sag, .42, 5, .085, 4, .20, ph=.4, **K_); sail5((*M_[1], t), (*M_[2], t), (i_, 2.40, w), (i_, -2.40, w), sag, .42, 5, .085, 4, .20, ph=1.7, **K_); sail5((*M_[2], t), (*M_[3], t), (-2.40, i_, w), (2.40, i_, w), .20, .42, 5, .080, 4, .16, ph=2.6, **K_); sail5((*M_[0], t), (*M_[1], t), (2.30, -3.02, 5.62), (-2.30, -3.02, 5.62), .22, .42, 5, .080, 3, .16, ph=3.9, **K_)
+    sail5((*M_[0], t), (*M_[1], t), (2.30, -3.02, 5.62), (-2.30, -3.02, 5.62), .22, .42, 5, .080, 3, .16, ph=3.9, **K_)
+
+def greatawnings(L):
+    """Three great awnings, from posts on the wall walk up to the rim of the floating house: the whole fortress is a tent, and the house is its top."""
+    zt, w, x, h = ZBS[L-1]+.05, 5.98, 4.14, 2.02; K_ = dict(m="psail", hem="creamsilk", hemw=.085, scallop=3, bite=.20, tassels=False, bands=True, name="great awning")
+    for i, (A, B, C_, D_) in enumerate((((-2.12, 1.34), (-2.12, -.44), (-x, -h), (-x, h)), ((2.12, -.44), (2.12, 1.34), (x, h), (x, -h)), ((.89, 2.57), (-.89, 2.57), (-h, x), (h, x)))):
+        group(f"Great awning {i}"); f = sail5((*A, zt), (*B, zt), (*C_, w), (*D_, w), .34, .10, 5, .075, ph=.4 + 1.3*i, **K_)
+        for k in range(4): e = f(k/3, 1); pole((e.x, e.y, ZW-.05), e + V((0, 0, .06)), .050, .042, 7, "cedar", "awning post"); lathe([(.05, 0), (.075, .05), (.05, .11), (0, .26)], 8, tuple(e + V((0, 0, .04))), "rsilver", name="mast tip", smooth=30)
 
 # ── the floating house ──
-FLY = ["Upper house", "Hanging stones", "Upper silk", "Upper garden", "Balloons", "Balloon beams", "L2 Loggia", "L2 Upper house", "L3 Pavilion", "L3 Upper house"]
+FLY = ["Upper house", "Hanging stones", "Upper silk", "Upper garden", "House drapes", "Isle A", "Isle B", "L2 Loggia", "L2 Upper house", "L3 Pavilion", "L3 Upper house"]
 def merlon8(P, z, t, h, m="rblock", nb=(3, 2), cap=None, par=.26):
     for i, (a, b) in enumerate(edges(P)):
         slab_wall(tuple(a.to_2d()), tuple(b.to_2d()), z, z+par, t, m, "parapet", bevel=0); slab_wall(tuple(a.to_2d()), tuple(b.to_2d()), z+par, z+par+.045, t, "rpale", "coping", bevel=0); d = (b-a).normalized(); o = V((d.y, -d.x, 0)); L_ = (b-a).length; n = max(2, round(L_/.46)); [smerlon((p.x - o.x*t/2, p.y - o.y*t/2, z+par+.04), rz, .31, h, t*.85, "rpale", cap) for p, rz in along(tuple(a.to_2d()), tuple(b.to_2d()), n)]
@@ -128,7 +143,7 @@ def upper(L):
     group("Upper house" if L < 2 else "L2 Upper house"); hN, hO = ((.92, .66), (1.50, 1.10), (1.94, 1.46))[L-1]; zn = squaretower(N, 1.10, zf, hN, L, mer=.30, par=.16); zo = squaretower(O, 1.10, zf, hO, L, mer=.30, par=.16)
     if L >= 2: [drumdome(p, z, .40, L, "rteal", .16, .46, 1.05, 8, 0) for p, z in ((N, zn), (O, zo))]
     if L >= 3: floating_dome(M, zt)
-    garden(L, zf, M); balloons(L, zb); 
+    garden(L, zf, M); housedrapes(c, zb, w, ch); isles(L, zb)
     if L >= 2: group("L2 Ring of light"); mover("ring of light", ["L2 Ring of light"], "spin", (*c, zb-.90), turn=-44.0, bob=BOB, beat=BEAT); sunring(c, zb-.90, 2.36, L, (196, 318, 76) if L == 2 else (196, 256, 318, 16, 76, 136)); lamp((c[0]-1.1, c[1]-1.1, zb-1.2), "sun", 30, .6)
     group(("Rising sand", "L2 Rising sand", "L3 Rising sand")[L-1]); mover("rising sand", ["Rising sand", "L2 Rising sand", "L3 Rising sand"], "spin", (*c, 5.2), turn=13.0); dp = (1.00, 1.18, 1.32)[L-1]; vortex(c, ZK+.30, zb-.56*dp, 1.26, 1.16, 1.72, zb-1.0*dp, .90, 3); grains(c, ZK+.45, zb-.56*dp, 1.24, 1.80, (30, 44, 60)[L-1], L)
 def floating_dome(M, zt):
@@ -145,30 +160,60 @@ def garden(L, zf, M):
     group("Upper garden"); carpet5(tuple(Q3(-.50, -1.02, zf+.02)), (.707, .707, 0), (.707, -.707, 0), .62, 1.0, "rug1", .004); [cushion5(tuple(Q3(r, d, zf+.03)), .17, m) for r, d, m in ((-.52, -.78, "purpsilk"), (.50, -.76, "tealsilk"), (.10, -1.36, "purpsilk"), (-.34, -1.34, "tealsilk"))]; lathe([(.05, 0), (.05, .14), (.20, .16), (.20, .19), (0, .19)], 10, tuple(Q3(0, -1.04, zf)), "rsilver", name="tea table", smooth=0); jar5(tuple(Q3(.04, -1.03, zf+.19)), .15, "rteal"); lantern5(tuple(Q3(0, -1.18, zf+1.13)), .85, 9, .16)
     pot5(tuple(Q3(-1.60, -.94, zf)), 1.0, 3); pot5(tuple(Q3(1.62, -.92, zf)), 1.05, 4); jar5(tuple(Q3(1.32, -1.18, zf)), .40); jar5(tuple(Q3(1.50, -1.32, zf)), .28, "rteal"); palm5(tuple(Q3(-1.42, -1.34, zf+.18)), 1.30, (-.16, -.06), 11, .62, 10); lathe([(.15, 0), (.21, .12), (.24, .27), (.27, .30), (.27, .34), (.20, .34), (.18, .28)], 10, tuple(Q3(-1.42, -1.34, zf)), "rteal", name="glazed pot", smooth=0)
     group("Banners up") if False else None
-def balloons(L, zb):
-    """Three long envelopes. Each hangs outside one side of the upper house and holds a beam that carries that side."""
-    zc = zb + (2.62, 2.86, 3.10)[L-1]; Ls, W, Hu, Hd = ((3.55, .92, .80, .72), (3.80, 1.0, .87, .78), (4.05, 1.08, .94, .84))[L-1]; rb = 3.50; zs = zb+.02
-    sk, ck = Sn(34), C(34)
-    for i, (ctr, ax, ed, span, off) in enumerate((((-rb, .06), (sk, ck), (0, 1), (-1.30, 1.24), (-1, 0)), ((rb, .06), (-sk, ck), (0, 1), (-1.30, 1.24), (1, 0)), ((.72, 3.42), (1, 0), (1, 0), (-1.30, 1.36), (0, 1)))):
-        group("Balloon beams"); a3 = V((*RD(*ax), 0)); e3 = V((*RD(*ed), 0)); o3 = V((*RD(*off), 0)); base = V((*C0, 0)) + o3*(3.38 if i < 2 else 3.26) + (V((*RD(.62, 0), 0)) if i == 2 else V((0, 0, 0))); A, B = base + a3*span[0] + V((0, 0, zs)), base + a3*span[1] + V((0, 0, zs)); beam(A - a3*.16, B + a3*.16, .085, .11, "palmw", "yoke beam"); [tube([e - a3*.05, e + a3*.05], .078, "rope", 7, "cord lashing", smooth=0) for e in (A, B, A.lerp(B, .5))]
-        for u in (-.52, .52): e = V((*C0, zs-.10)) + o3*1.60 + e3*u; f_ = V((base.x, base.y, zs-.10)) + a3*(u*1.65 if i < 2 else u*1.6); d_ = (f_-e).normalized(); beam(e, f_ + d_*.10, .10, .13, "cedar", "carrying beam"); d = (f_-e).normalized(); beam(e + d*.55 - V((0, 0, .34)), f_ - d*.35 - V((0, 0, .08)), .085, .085, "cedar", "beam strut"); box(.17, .10, .20, tuple(e + d*.42 - V((0, 0, .10))), "rsilver", 0, "beam shoe", rz=math.degrees(math.atan2(d.y, d.x))+90)
-        group("Balloons"); skyboat((*Q(*ctr), zc + (0, 0, .18)[i]), a3, Ls*(1 if i < 2 else 1.06), W, Hu, Hd, .34, 6, 10, 3+i, (A, B), stern=.55)
-    if L >= 2: lift((V((*C0, 0)) + V((*RD(-3.38, .06), 0)) + V((0, 0, zs))), L)
-    if L >= 3: pavilion(V((*C0, 0)) + V((*RD(3.38 + sk*.62, -ck*.62), 0)) + V((0, 0, zs)))
+def drape(p, a, w, z0, z1, m, ph=0., tie=.60, pleats=3):
+    """A curtain that hangs free, gathered at its tie, blown out a little below it. p = where its rod is, a = the way it faces."""
+    o, s = V((C(a), Sn(a), 0)), V((-Sn(a), C(a), 0)); q = V((*p, 0))
+    def f(u, v): pin = math.exp(-((v-tie)/.13)**2); return q + s*(u-.5)*w*(1 - .08*v - .45*pin) + o*(.045*math.sin(6.283*pleats*u + ph + 1.1*v)*(.5 + .6*v) + .16*max(0, v-tie) - .03*pin) + V((0, 0, z1 + (z0-z1)*v))
+    silk5(f, pleats*4, 10, m, "hanging drape", solid=.014, v1=.91); silk5(f, pleats*4, 1, "creamsilk", "hanging hem", solid=.014, v0=.91, Lv=.2)
+def swags(P, z, depth, m, name="swag", step=.75):
+    """A hem of swags along the corners P, open at the end."""
+    for a, b in zip(P, P[1:]):
+        n = max(1, round((b-a).length/step))
+        for i in range(n): p, q = a.lerp(b, i/n), a.lerp(b, (i+1)/n); f = lambda u, v, p=p, q=q: p.lerp(q, u) + V((0, 0, z - (.10 + depth*math.sin(math.pi*u)**.8)*v)); silk5(f, 6, 3, m, name, solid=.014, v1=.78); silk5(f, 6, 1, "creamsilk", name + " hem", solid=.014, v0=.78, Lv=.2)
+def housedrapes(c, zb, w, ch):
+    """Silk under the rim of the floating house: a curtain at each corner, drawn aside from the light, and swags where no awning is tied."""
+    group("House drapes"); P = chs(c, w+.22, ch, 0); n = len(P)
+    for i in range(n): d = P[i] - V((*c, 0)); a = math.degrees(math.atan2(d.y, d.x)); drape(P[i].to_2d(), a, .62, zb-1.42, zb+.08, "purpsilk" if i % 2 else "psail", i*1.4)
+    for i in (0, 1, 3, 5, 7): swags([P[i], P[(i+1) % n]], zb+.09, .24, "psail", "house swag")
+def isle(p, z, r, seed):
+    """A piece of the old building that floats by itself: a round floor on the stones it was torn out with, light burning between them."""
+    round5(p, [(0, z-.16), (r*.86, z-.16), (r, z-.06), (r, z+.08), (.02, z+.08)], "rpale", "isle floor", 16, smooth=0); rim5(p, [(r, z-.05), (r+.022, z-.05), (r+.022, z+.05), (r, z+.05)], "stile", "tile band", 16); lathe([(.06, -.50), (r*.36, -.40), (r*.60, -.12)], 10, (*p, z), "sandm", name="burning heart", smooth=40); R = random.Random(seed)
+    for n, q, h, w in ((6, .66, .36, .56), (3, .26, .56, .44)): [fit(w*r*R.uniform(.9, 1.12), w*r*.82, hh, tuple(pc(p, 360*i/n + 17*n + R.uniform(-8, 8), r*q, z-.10-hh)), seed*50 + i + 10*n, "mega", "hanging stone", 360*i/n + 17*n + 90, chips=2, worn=.12, wear=.035, rough=.02, taper=1.4) for i, hh in enumerate([h*r*R.uniform(.75, 1.2) for _ in range(n)])]
+def tent(p, z, r):
+    """A tent of rest: six posts, a roof of the player's silk with a hem of swags, curtains on the sides the wind comes from."""
+    P = [pc(p, a, r*.84, 0) for a in range(0, 360, 60)]; [lathe([(.042, 0), (.032, .04), (.028, .88), (.044, .93)], 6, (e.x, e.y, z+.06), "cedar", name="tent post", smooth=0) for e in P]; zr = z+1.22
+    def roof(u, v): q = 6*u % 1; s_ = math.sin(math.pi*q); return pc(p, 360*u, .05 + (r*1.12 - .05)*v*(1 - .07*s_*v), zr + 1.05*(1-v)**1.7 - .06*s_*v)
+    silk5(roof, 36, 7, "psail", "tent roof", solid=.016, v1=.88); silk5(roof, 36, 1, "creamsilk", "tent hem", solid=.016, v0=.88, Lv=.2)
+    for i in range(6): f = lambda u, v, i=i: roof((i+u)/6, 1) - V((0, 0, (.05 + .20*math.sin(math.pi*u)**.7)*v)); silk5(f, 6, 2, "purpsilk", "tent swag", solid=.014)
+    lathe([(.10, 0), (.12, .06), (.05, .12), (.08, .22), (.03, .30), (0, .56)], 8, (*p, zr+1.0), "rsilver", name="tent finial", smooth=30); [drape(pc(p, a, r*.86, 0).to_2d(), a, .62, z+.10, zr, m, a) for a, m in ((30, "purpsilk"), (90, "creamsilk"), (150, "purpsilk"), (270, "creamsilk"))]
+    cushion5((p[0]-.1, p[1]-.25, z+.09), .22, "tealsilk"); cushion5((p[0]-.32, p[1]+.08, z+.09), .20, "purpsilk"); lantern5((*p, zr+.40), 1.0, 12, .20)
+def isles(L, zb):
+    """What floats beside the house: the tent on its left, a room with its own dome on its right, from level 2 a minaret behind it."""
+    z = zb+.70; A, B, D_ = Q(-3.42, .04), Q(3.42, .04), Q(1.35, 3.05); r = (.98, 1.02, 1.06)[L-1]
+    group("Isle A"); isle(A, z, r, 3); tent(A, z, r)
+    group("Isle B"); isle(B, z, r, 5); h = (1.12, 1.34, 1.56)[L-1]; w = 1.14; zt = squaretower(B, w, z+.07, h, L, nic=(.50, .78, .10), mer=.28, par=.15); drumdome(B, zt, .44, L, "rsilver", .18, .52, 1.05, 8, 0)
+    for (dx, dy), rz in (((0, -1), 0), ((-1, 0), -90)): awning5((B[0]+dx*(w/2-.02), B[1]+dy*(w/2-.02), z+1.10), rz, .98, .50, .26, "psail", "creamsilk", 5, False, .12)
+    group("Isle ropes")
+    for k, (P, s) in enumerate(((A, -1), (B, 1))):                          # two ropes each, so that they do not drift off
+        for d in (-.62, .62): a = Q3(s*1.98, d, zb+.40); b = V((*P, z-.02)) + (Q3(s*2.4, d, 0) - V((*P, 0)) - V((0, 0, 0))).normalized()*r*.98; b.z = z-.02; tube([a.lerp(b, i/5) - V((0, 0, .10*4*(i/5)*(1-i/5))) for i in range(6)], .030, "creamcord", 5, "mooring rope")
+    if L >= 2:
+        g = "L2 Isle C"; group(g); zc = zb + (0, .95, 1.25)[L-1]; mover(g.lower(), [g], "bob", (*D_, zc), bob=.07, beat=8.5); isle(D_, zc, .74, 8); h = (0, 1.75, 2.05)[L-1]; round5(D_, [(.46, zc+.07), (.46, zc+.22), (.40, zc+.30)], "rpave", "minaret foot", 16); round5(D_, [(.385, zc+.28), (.335, zc+h+.1)], "rblock", "minaret", 16); round5(D_, [(.352, zc+h-.42), (.372, zc+h-.42), (.372, zc+h-.20), (.352, zc+h-.20)], "stile", "tile band", 16); [loop5(tuple(pc(D_, a, .368, zc+.75)), a+90, .06, .42) for a in (225, 315)]; turrethead(D_, zc+h, 0, "")
+        banner5(pc(D_, 235, .42, zc+h-.10), (-Sn(235), C(235), 0), .46, 1.10, 21); lift(V((*A, zb+.52)), L)
+    if L >= 3: pavilion(V((*Q(3.38 + Sn(34)*.62, -C(34)*.62), zb+.02)), zb+.50)
 def lift(o, L):
-    """Cargo lift on the left beam: a plank deck on four ropes, crates and sacks, swaying a little."""
-    z = -1.30; g = "L2 Cargo deck"; group(g); mover(g.lower(), [g], "rock", tuple(o), (*RD(.9, .43), 0), tilt=.045, beat=BEAT, bob=BOB); D_ = o + V((0, 0, z)); box(.86, .66, .06, tuple(D_), "fplank", 0, "cargo deck", rz=45); T = at(tuple(D_ + V((0, 0, .06))), rz=45); [bar(T @ V((x, y, 0)), T @ V((x*.10, y*.10, .80)), .016, None, "rope", "cargo rope") for x in (-.39, .39) for y in (-.29, .29)]; torus(None, .055, .014, T @ at((0, 0, .84), rx=90), "rsilver", 10, 4, name="cargo ring"); pole(T @ V((0, 0, .86)), o + V((0, 0, .02)), .016, None, 4, "rope", "cargo rope"); q = lambda x, y, z: tuple(T @ V((x, y, z)))
+    """Cargo lift under the tent's stone: a plank deck on four ropes, crates and sacks, swaying a little."""
+    z = -1.80; g = "L2 Cargo deck"; group(g); mover(g.lower(), [g], "rock", tuple(o), (*RD(.9, .43), 0), tilt=.045, beat=BEAT, bob=BOB); D_ = o + V((0, 0, z)); box(.86, .66, .06, tuple(D_), "fplank", 0, "cargo deck", rz=45); T = at(tuple(D_ + V((0, 0, .06))), rz=45); [bar(T @ V((x, y, 0)), T @ V((x*.10, y*.10, .80)), .016, None, "rope", "cargo rope") for x in (-.39, .39) for y in (-.29, .29)]; torus(None, .055, .014, T @ at((0, 0, .84), rx=90), "rsilver", 10, 4, name="cargo ring"); pole(T @ V((0, 0, .86)), o + V((0, 0, .02)), .016, None, 4, "rope", "cargo rope"); q = lambda x, y, z: tuple(T @ V((x, y, z)))
     crate5(q(-.20, .10, 0), .30, 50); crate5(q(-.17, .09, .27), .22, 70); sack5(q(.12, -.12, 0), .9, 10); sack5(q(.26, .08, 0), .8, 60); jar5(q(-.20, -.18, 0), .30)
-def pavilion(o):
-    """Tea pavilion under the right beam: a small round deck, six posts, a peaked roof of silk."""
+def pavilion(o, zr):
+    """Tea pavilion on ropes under the room's stone (zr = its underside): a small round deck, six posts, a peaked roof of silk."""
     group("L3 Pavilion"); c = (o.x, o.y); z = o.z - 1.44; round5(c, [(.10, z-.30), (.34, z-.20), (.60, z-.07), (.68, z-.04), (.68, z+.05), (.02, z+.05)], "rpale", "pavilion deck", 18, smooth=0); round5(c, [(.69, z-.03), (.69, z+.04)], "stile", "tile band", 18); P = [pc(c, a, .58, 0) for a in range(0, 360, 60)]; [pole((p.x, p.y, z+.04), (p.x, p.y, z+.74), .022, None, 6, "cedar", "pavilion post") for p in P]; [torus((*c, z+zz), .58, .014, None, m, 24, 4, name="pavilion rail") for zz, m in ((.24, "cedar"), (.74, "rsilver"))]
     for i in range(6):
         a0, a1 = 60*i, 60*(i+1); f = lambda u, v, a0=a0, a1=a1: (lambda p, q: p.lerp(q, u) + V((0, 0, -.05*math.sin(math.pi*u)*v - .10*math.sin(math.pi*v)*(1-.3*math.sin(math.pi*u)))))(pc(c, a0, .05 + .73*v, z+1.20 - .53*v), pc(c, a1, .05 + .73*v, z+1.20 - .53*v)); silk5(f, 4, 6, "purpsilk" if i % 2 else "tealsilk", "pavilion silk", solid=.012); p, q = f(0, 1), f(1, 1); obj("awning edge", [p, q, q - V((0, 0, .06)), p.lerp(q, .5) - V((0, 0, .15)), p - V((0, 0, .06))], [(0, 1, 2, 3, 4)], "creamsilk", 0, solid=.010)
-    finialS((*c, z+1.18), .28); [pole((p.x, p.y, z+.74), o + V((0, 0, .0)), .010, None, 3, "rope", "pavilion rope", cap=False) for p in P]; cushion5((c[0]-.24, c[1]-.10, z+.05), .15); cushion5((c[0]+.10, c[1]-.28, z+.05), .15, "tealsilk"); lantern5((*c, z+1.0), .75, 0, .12)
+    finialS((*c, z+1.18), .28); [pole((p.x, p.y, z+.74), V((o.x + (p.x-o.x)*.5, o.y + (p.y-o.y)*.5, zr)), .010, None, 3, "rope", "pavilion rope", cap=False) for p in P]; cushion5((c[0]-.24, c[1]-.10, z+.05), .15); cushion5((c[0]+.10, c[1]-.28, z+.05), .15, "tealsilk"); lantern5((*c, z+1.0), .75, 0, .12)
 
 def A_ru5(L):
     group("Old stones: towers"); [old_tower(*CORN[k], (1.16, 1.05, .95), 11+k, k0=k) for k in range(4)]; [frus(2.36, 2.36, 2.08, 2.08, 3.0, (sx*TC, sy*TC, .30), "megadark", 0, "tower heart") for sx, sy in CORN]; footing(); threshold()
-    [tower(k, L) for k in range(4)]; [curtain(s, L) for s in ("left", "right", "back")]; gate(L); lowerkeep(L); seams(L); upper(L)
+    [tower(k, L) for k in range(4)]; [curtain(s, L) for s in ("left", "right", "back")]; gate(L); lowerkeep(L); greatawnings(L); seams(L); upper(L)
     group("Court palms"); palm5((-2.62, -2.36, 3.9), 2.55, (-.02, .10), 5, .84);
     if L < 3: palm5((2.62, -2.42, 3.9), 2.6, (-.06, .10), 6, .84)                     # at level 3 the hanging pavilion takes this corner
     if L < 2: palm5((-2.40, 2.62, 3.9), 2.5, (.12, -.06), 8, .82)                      # and at level 2 the cargo lift that one

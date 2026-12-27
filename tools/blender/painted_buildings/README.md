@@ -27,6 +27,7 @@ python3 make.py towers             # the Battle Tower, levels 1 to 3 (battletowe
 python3 homes.py                   # the Alanthor House, levels 1 to 3 (houseal1 to houseal3)
 python3 temple_and_vault.py        # the Alanthor Temple (templeal) and Vault, levels 1 to 3 (vaultal1 to vaultal3)
 python3 blood_hall.py              # Feraldis' Hut, Labor Camp and Mine (slavehut1 to 3, laborcamp1 to 3, bloodmine1 to 3) and its four Halls (bloodhall1 to 3, arrowhall1 to 3, wheelhall1 to 3, stonehall1 to 3; feraldis/), and the rest of it (bloodtemple1, crownkeep1, bloodpool1, greatforge1 to 3, shardmine1 to 3, stakeseg1, stakehub1, stakegate1, staketower1, musteryard1, ashpyre1, brokenarch1, chainaltar1); "shape" for a quick picture, "build" for only how it goes up
+python3 runai_temple.py            # Runai's Temple of Ridan (templeru1; runai/); "shape" and "build" as above
 python3 make.py sheets             # brushwork, grounds and pictures, and the table of the lands
 python3 make.py put al1 house      # copy what was made into the project (homes.py put houseal1)
 python3 check.py                   # plots, heights, depth of the base, the stones of the ruin, the resource nodes
@@ -107,6 +108,7 @@ the same sum once and puts it down on a picture of 4096 points, for Blender. Whe
 | Feraldis' Hall of Stones | `feraldis/b_stonehall.py` and `cfg_sh.py`; `engine()` is the arm, the Wallbreaker can be made of it |
 | **The skin of Feraldis' buildings**: dark stone and rusted metal | `age0/skin_fe.py`: which buildings wear it and what each material is painted as; the brushes are `rust` and `rplate` in `paint/paints.py`. After a change to a brush alone `make.py sheets` is enough. The sheet holds 8 x 5 tiles and Unity cuts it so (`Sheet(i, 8, 5)` and `Means` in `PaintedBuildingPass.cs`) |
 | The rest of Feraldis: Temple, Fiendstone Keep, Blood Pool, Great Forge, Veilstone Mine, wall, sects' buildings | `feraldis/b_bloodtemple.py`, `b_crownkeep.py`, `b_bloodpool.py`, `b_greatforge.py`, `b_shardmine.py`, `b_ironwall.py`, `b_sects.py`, parts in `kit_rest.py`; what breaks and when it goes up `cfg_rest.py`; **all of Feraldis' names, plots and which show signs: `age0/skin_fe.py`** |
+| Runai's Temple of Ridan | `runai/b_templeru.py`, of the parts in `shapes/kit_ru.py`; what breaks `runai/cfg_ru.py`, how it goes up `runai/plan_ru.py`; **the names and plots of Runai's smaller buildings: `age0/skin_ru.py`** (no name may begin with `ru`: the game would look for the ruin under it) |
 | Feraldis' Hut, Labor Camp and Mine | `feraldis/b_slavehut.py`, `b_laborcamp.py`, `b_bloodmine.py`, parts in `kit_eco.py`; what breaks and when it goes up `cfg_eco.py`; `check.py` tries them against every version of their node |
 | Feraldis' Hall of Wheels | `feraldis/b_wheelhall.py` and `cfg_wh.py`; `wheel()` and `hull()` are the parts the Trampler can be made of |
 | Feraldis' Hall of Arrows | `feraldis/b_arrowhall.py`, with the same parts; what breaks and when each part goes up `cfg_ah.py`. **A next hall** is a `b_`, a `cfg_` and its name in the lists where `arrowhall` stands |
@@ -149,8 +151,8 @@ measured in the game):
   wood, so pipes are iron and rods are gold.
 - The base goes as deep as the steepest slope needs: 4 m for a Fortress, 3.3 m on a
   plot of 8 m, 1.75 m on one of 4 m.
-- Alanthor's red columns are thick and stand on the ground. Runai's balloons are long,
-  never balls. Feraldis has wheels and bellows, not a chimney in every corner.
+- Alanthor's red columns are thick and stand on the ground. Runai is awnings, drapes and
+  pieces of the building that float; a balloon is a rare extra, long and never a ball. Feraldis has wheels and bellows, not a chimney in every corner.
 - The player's colour is on cloth, shields, bands and a few painted panels.
 - **The flags hang, and they are plain** (2026-12-26): cloth in the player's colour, on walls and on poles, without a
   civilisation's sign. It is the four cloths that are drawn without one (`banner` in `shapes/texs3.py`, `banner0`,

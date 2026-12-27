@@ -51,9 +51,14 @@
 ### 1.1 Look (art direction)
 
 **Monumental sandstone** — Arabian / Egyptian temples: domes, open
-colonnades, colourful **silk awnings flowing in the wind**; at the higher
-levels part of the architecture is **suspended from air balloons**.
+colonnades. **The core of the look is awnings, drapes and floating sections of the
+building** (2026-12-27): silk flowing in the wind, and domes, tower heads and pavilions
+that hang in the air on magic. Air balloons are a rare extra, not on every building.
 **Palette: sandstone, silver, teal (drapery), purple (decoration).**
+
+**Painted so far:** the Fortress (three levels) and the Temple of Ridan
+(Art_Direction.md § 6.8). The rest are the kit models below, which still carry a balloon
+each from L3; the rule above applies when they are painted.
 
 **Buildings (2026-10-14)** are composed from the Synty Fantasy Kingdom kit by
 `GameSystems/Editor/PrefabAuthoring/RunaiKitAuthor.cs` (`Waning Border > Art >
@@ -102,7 +107,7 @@ the wall-ring reservation (the Runai never wall it).
 | Gatherer's Hut | **Trading Post** | supply depot (§3.1) |
 | Mine | Mine | iron depot (§3.1) |
 | Veilstone Mine | **Sanctuary** | converted in place (§5) |
-| Temple of Ridan | Temple of Ridan | unchanged |
+| Temple of Ridan | Temple of Ridan | the same building with a look of its own: awnings, drapes, a floating dome and floating tower heads (Art_Direction.md § 6.8) |
 | Palisade | stays timber; no new palisade | as for Alanthor |
 
 **Population:** the full game cap from age-up (`RunaiPopOverride`). **Every

@@ -695,7 +695,32 @@ levels are all equally tall, see below.)
 |---|---|
 | **Alanthor** | tinkerers first, Roman and Japanese second: clockwork, lenses, a coil, an aether light at the very top; thick red columns that reach the ground |
 | **Feraldis** | an industry that runs on blood: dark rough stone, dark timber, deep red glow and fire, a great wheel that works the bellows; not a chimney in every corner |
-| **Runai** | a place to trade and to rest from the sun: silk for shade, desert magic, and long balloons, never balls, that carry whole sections of the house |
+| **Runai** | a place to trade and to rest from the sun: **awnings, drapes and floating pieces of the building are its core** (2026-12-27); desert magic holds the pieces up. A balloon is a rare extra, long and never a ball, and most buildings have none |
+
+Developer, of Runai: *"Dial down on the hot air balloons and zeppelins. They don't have
+to be everywhere. The core should be awnings, drapes and floating building sections."*
+
+**Runai's Fortress** (redone 2026-12-27 by that rule; it hung from three balloons before)
+is a tent whose top is a floating house. The upper house stands on a piece of the old
+building, torn out of the ground, over a well of sand that runs upwards. Three **great
+awnings** in the player's colour run from posts on the wall walk up to its rim; **drapes**
+hang from its corners, drawn aside from the light; and **pieces of the same building float
+beside it**, each on its own stones: a tent of rest and a room with its own dome. Level 2
+adds a loggia, a ring of light, a minaret on a stone of its own, a cargo lift under the tent,
+and the domes of the two gate turrets let go of their posts; at level 3 the great dome leaves
+its tower and a tea pavilion hangs under the room. Heavily damaged it loses the room, an
+awning and the domes; the tent, the minaret and the rest of the house hold to the end.
+
+**Runai's Temple of Ridan** (2026-12-27, a plot of 8 m) keeps the people's circle, great
+stone, ring stone and altar where they stand; the cracks in the old stones are healed
+with gold. The golden crystal stands over the altar in a climb of glowing sand. Round the
+back half runs a sandstone arcade, closed by two towers. **Awnings** in the player's colour
+stretch from the old stones up to the dome; **drapes** hang in the arches and in a canopy
+under the dome; **and pieces of the temple float with nothing under them but rising sand**:
+the great dome, the heads of both towers, a tent of rest over the west wing. No balloon.
+When the temple is nearly lost the light fails and all that floated comes down, the dome on
+the altar. It goes up without scaffold: the blocks climb out of the sand, the floating
+pieces are put together low, and once the light wakes they rise to their places.
 
 **Feraldis' Hall of Blood** (2026-12-26, levels 1 to 3, a plot of 8 m) follows the Feraldis
 Fortress and grows out of the Barracks: its three old stones, its yard and its gate stay.

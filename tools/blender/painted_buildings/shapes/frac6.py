@@ -26,7 +26,10 @@ def whole(g, nm, c):
     if g.startswith("Clockwork"): return "clockwork"
     if g == "Crane": return "crane"
     if g in ("L3 Flying dome", "L3 Sun-stone"): return "flying dome"
-    if g == "Balloons": k = min(range(len(BALL)), key=lambda i: (BALL[i][0]-c.x)**2 + (BALL[i][1]-c.y)**2); return f"balloon {k}" if nm != "lifting rope" else f"ropes {k}"
+    if g in ("Isle A", "Isle B", "L2 Isle C"): return "isle " + g[-1]                       # Runai: what floats beside the house, its light and silk with it
+    if g == "Isle ropes": return "ropes " + ("A" if c.x < 0 else "B")
+    if g.startswith("Great awning"): return "great awning " + g[-1] if nm not in ("awning post", "mast tip") else None
+    if g.startswith("Portal head"): return g.lower()
     if nm in ("burning heart", "ring of light", "sand thread"): return "magic"
     if g == "Hanging stones": return f"hanging {round(math.degrees(math.atan2(c.y, c.x))/30)}"
     if nm == "riding stone": return f"hanging r{round(math.degrees(math.atan2(c.y, c.x))/20)}"
@@ -38,11 +41,9 @@ def whole(g, nm, c):
     if g in ("Gate lock",): return "lock"
     if g == "Hearth": return "hearth"
     return None
-BALL = []                                                                          # middles of the balloons of the state being broken
 def region(c, g):
     """Which part of the fortress a piece belongs to, so that a chunk never ties a wall to the keep behind it."""
     if g in ("Court silk", "Canopy"): return "silk"
-    if g in ("Balloon beams",): return "beams"
     if abs(abs(c.x)-3.62) < 1.62 and abs(abs(c.y)-3.62) < 1.62 and abs(c.x) > 2.3 and abs(c.y) > 2.3: return f"tower {'n' if c.x < 0 else 'p'}{'n' if c.y < 0 else 'p'}"
     if c.y < -2.75: return "gate"
     if c.x < -3.05: return "wall l"
@@ -102,7 +103,7 @@ def cut_beam(bm, L, R, fill):
     return out, lambda p: (0, sum((p - V(c)).dot(ax) > x for x in cuts), 0)
 def gather(k, st, L):
     """The state's pieces with their texture places and shading normals, as dump5 makes them, but whole and still as polygons."""
-    fort.FX.clear(); BALL.clear(); bpy.ops.wm.read_factory_settings(use_empty=True); col = scene(k, st, L); obs = [o for o in col.all_objects if o.type == "MESH"]; lamps = [(*o.matrix_world.translation, o["glow"], o.data.energy) for o in col.all_objects if o.type == "LIGHT"]
+    fort.FX.clear(); bpy.ops.wm.read_factory_settings(use_empty=True); col = scene(k, st, L); obs = [o for o in col.all_objects if o.type == "MESH"]; lamps = [(*o.matrix_world.translation, o["glow"], o.data.energy) for o in col.all_objects if o.type == "LIGHT"]
     for o in obs:
         for m in o.modifiers:
             if m.type == "BEVEL": m.show_viewport = False
@@ -157,8 +158,6 @@ def kmeans(P, W, k, seed=0, it=14):
 def crack(f, target=170, seed=1):
     """f such as al3. Writes data/wreck/f.npz: triangles, normals, texture places, piece, chunk; and f.json."""
     t0 = time.time(); pcs, lamps, fx, mv = gather("A", f[:-1], int(f[-1])); R = random.Random(seed*100 + sum(map(ord, f))); parts = []; stay = []
-    silk = [np.array([v.co for v in p["bm"].verts]).mean(0) for p in pcs if p["nm"] == "balloon silk"]
-    if silk: a = kmeans(np.array(silk), np.ones(len(silk)), 3); BALL.extend([tuple(np.array(silk)[a == j].mean(0)) for j in range(3)])
     for i, p in enumerate(pcs):
         P = np.array([v.co for v in p["bm"].verts]); lo, hi = P.min(0), P.max(0); d = hi-lo; s = np.sort(d); c = V((lo+hi)/2); p["b"] = [round(float(x), 3) for x in (*lo, *hi)]; g, mt, nm = p["gp"], p["mt"], p["nm"]
         if STAY(g): stay.append(i); continue

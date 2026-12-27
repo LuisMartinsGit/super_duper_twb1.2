@@ -1,7 +1,7 @@
 // PaintedRiseData.cs
 // How a painted building is built, as its file tells it (docs/Design/
 // Art_Direction.md § 6.8): when every piece comes, by the progress of the work,
-// and from where; the frames that carry whole sections (a crane, balloons); the
+// and from where; the frames that carry whole sections (a crane, a floating house); the
 // fires, lights, sparks and dust of the work. Read by PaintedBuildingRise.
 //
 // Places are in the building's own space (PaintedBuildingMesh).

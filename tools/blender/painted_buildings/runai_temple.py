@@ -1,0 +1,35 @@
+"""The smaller buildings of Runai (their Temple of Ridan), by the steps make.py takes for the buildings of Age 0.
+
+    python3 runai_temple.py                    all of them
+    python3 runai_temple.py shape templeru1    only the shape, and a picture of it with its paint, to try things out
+    python3 runai_temple.py build templeru1    only how it goes up, after runai/plan_ru.py changed
+    python3 runai_temple.py put templeru1      copy what was made into the project (also: put, for all)"""
+import os, shutil, sys, time
+import make
+
+sys.path.insert(0, os.path.join(make.HERE, "age0")); import skin_ru; ALL = skin_ru.ALL
+make.CODE.update({d: d for d in ("temple_vault", "feraldis", "runai")})
+
+TUMBLE = {}                                                              # the fall that keeps the great pieces on the plot, if not number 3
+
+
+def one(s, only=None):
+    it = dict(B0=s[:-1], L0=s[-1])
+    if only != "build": make.clean("ag" + s); make.run("scene9.py", s)                     # the shape
+    if only != "build": [make.run("../set/run9.py", *step, **it) for step in (["frac"], ["sim", TUMBLE.get(s, 3)], ["geo"])]      # cut, dropped, and in the order it goes up
+    make.run("../set/export_set.py", *(["build"] if only == "build" else []), **it); make.pack(s, ("build",) if only == "build" else ("stand", "fall", "build"))
+
+
+if __name__ == "__main__":
+    what = sys.argv[1:]; how = what.pop(0) if what[:1] and what[0] in ("put", "shape", "build") else None; what = what or ALL; wrong = [s for s in what if s not in ALL]
+    if wrong: sys.exit(__doc__ + f"\n\nnot known: {' '.join(wrong)}")
+    if how == "put":
+        for s in what:
+            for a, b in make.files(s): shutil.copyfile(a, os.path.join(make.PROJECT, b)); print(b)
+        sys.exit()
+    make.ready()
+    for s in what:
+        t = time.time(); print(s, flush=True)
+        if how == "shape": make.run("scene9.py", s); make.run("../feraldis/view.py", s, B0=s[:-1], L0=s[-1])
+        else: one(s, how); make.compare(s)
+        print(f"   {time.time()-t:.0f} s in all", flush=True)

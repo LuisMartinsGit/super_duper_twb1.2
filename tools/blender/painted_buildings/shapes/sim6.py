@@ -10,7 +10,7 @@ FPS = 24; LEN = (150, 174, 132)                                                 
 ZN = dict(nn=(-3.62, -3.62), pn=(3.62, -3.62), pp=(3.62, 3.62), np=(-3.62, 3.62))
 def plan(w):
     """What gives way when. 1 = first damage, 2 = heavy damage, 3 = stands until the end. The match camera looks from the front left, so that is where it shows."""
-    top = max(x["hi"][2] for x in w.ch if x["kind"] != "gone" and "balloon" not in x["name"]); c = w.c; k3 = w.f[:2]; st = np.full(len(w.ch), 3); nm = [x["name"] for x in w.ch]
+    top = max(x["hi"][2] for x in w.ch if x["kind"] != "gone"); c = w.c; k3 = w.f[:2]; st = np.full(len(w.ch), 3); nm = [x["name"] for x in w.ch]
     ball = lambda p, r: np.linalg.norm(c - np.array(p), axis=1) < r; named = lambda *q: np.array([any(n.startswith(k) for k in q) for n in nm])
     tw = lambda q, z0, z1=99: np.array([(x["name"].startswith("tower " + q) or x["name"].endswith("top " + q) or (abs(m[0]-ZN[q][0]) < 1.45 and abs(m[1]-ZN[q][1]) < 1.45)) and z0 < m[2] < z1 for x, m in zip(w.ch, c)])
     if k3 == "ag":
@@ -19,7 +19,8 @@ def plan(w):
         kz = dict(al=7.0, fe=8.2, ru=8.6)[k3]; d1 = tw("pn", 5.2 if k3 == "fe" else 5.5) | ball((-4.2, .7, 4.9), 1.6) | ball((-1.9, -3.9, 7.4), 1.1) | ball((-1.75, -1.5, kz), 1.35); d2 = d1 | tw("pn", 3.35) | tw("nn", 3.9) | tw("np", 5.6) | ball((-4.2, -.5, 4.3), 2.0) | ball((1.5, -3.9, 7.0), 1.9) | ball((-.9, -1.1, top-1.0), 2.5) | ball((-1.4, -1.6, kz), 1.9)
         if k3 == "al": d2 |= named("L3 outer ring", "L3 planet", "L3 middle ring")
         if k3 == "fe": d2 |= named("horn r", "upper wheel")
-        if k3 == "ru": i = min((k for k, n in enumerate(nm) if n.startswith("balloon")), key=lambda k: c[k][0]*.8 + c[k][1]*.2); q = nm[i][-1]; d2 |= named(f"balloon {q}", f"ropes {q}", "flying dome"); keep_ = named(*[f"{a} {j}" for a in ("balloon", "ropes") for j in range(3) if str(j) != q]); d2 &= ~keep_; d1 &= ~named("balloon", "ropes")
+        if k3 == "ru":                                                                      # first the left gate turret's dome, over the shaft that falls (the right one follows with its own); then the room on its stone, the awning on the left and the dome; tent, minaret and the rest of the house hold to the end. Balcony, posts and dome of a gate turret go when its shaft goes, whatever part they were cut from
+            one, two, end = named("portal head l"), named("isle B", "ropes B", "pavilion", "great awning 0", "portal head r", "flying dome"), named("isle A", "isle C", "ropes A", "cargo", "great awning 1", "great awning 2"); head = lambda g: (np.hypot(c[:, 0]-g*2.02, c[:, 1]+3.94) < .62) & (c[:, 2] > 8.3); one |= head(-1); two |= head(1); d1 = (d1 | one) & ~two & ~end; d2 = (d2 | d1 | two) & ~end
     st[d2] = 2; st[d1] = 1; return st, top
 def hull_mesh(P, name):
     """A small convex hull round the points, a little smaller than the chunk so that neighbours do not start inside each other."""

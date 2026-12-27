@@ -211,6 +211,7 @@ namespace TheWaningBorder.EditorTools
             new State("ashpyre1", 8f, "Sects/Ash/Buildings/AshPyre/Art/AshPyre_Painted", "Sects/Ash/Buildings/AshPyre/AshPyre"),
             new State("brokenarch1", 8f, "Sects/Ruin/Buildings/Ruinworks/Art/Ruinworks_Painted", "Sects/Ruin/Buildings/Ruinworks/Ruinworks"),
             new State("chainaltar1", 8f, "Sects/Wrath/Buildings/ChainAltar/Art/ChainAltar_Painted", "Sects/Wrath/Buildings/ChainAltar/ChainAltar"),
+            new State("templeru1", 8f, "Civs/Runai/Buildings/TempleOfRidan/Art/Runai_TempleOfRidan_Painted", "Age0/Buildings/TempleOfRidan/TempleOfRidan#Runai"),
             new State("ru1", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv1_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl1", new Vector3(0.35f, 0.8f, 8.4f)),
             new State("ru2", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv2_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl2", new Vector3(0.35f, 0.8f, 8.8f)),
             new State("ru3", 10f, "Civs/Runai/Buildings/Fortress/Art/Runai_Fortress_lv3_Painted", "Civs/Runai/Buildings/Fortress/Fortress_Lvl3", new Vector3(0.35f, 0.8f, 11.8f)),
