@@ -35,8 +35,8 @@ PALETTES = {
 
 def write_palette():
     """The material palettes, for FeraldisArtAuthor.cs — the generator is the
-    one source of every colour. Feraldis materials go under Civs/Feraldis/
-    (edition-stripped), the culture-neutral Age 0 ones beside the Shelter."""
+    one source of every colour. Feraldis materials go under Civs/Feraldis/,
+    the culture-neutral Age 0 ones beside the Shelter."""
     import json
     for prefix, rel in PALETTES.items():
         rows = []

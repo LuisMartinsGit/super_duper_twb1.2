@@ -41,7 +41,7 @@
 //   -twbFactionCulture F=C[,F=C...]
 //                             per colour, C = Alanthor|Feraldis|Runai: the AI
 //                             of that colour builds that culture's landmark
-//                             (AICultureChoice.Forced). Still edition-gated.
+//                             (AICultureChoice.Forced).
 //   -twbLabel "text"          free-text run label. Written with the resolved
 //                             per-faction "AI" roster into the match header
 //                             (Console.log) and Summary.txt; the Muster Rolls

@@ -16,13 +16,7 @@ internal static class Program
 
         // Two launchers racing each other would fight over the folder swap and
         // could leave a half-installed build behind.
-        // One mutex per edition: each owns its own install root, so a demo and
-        // a developer launcher open together share no folder to fight over.
-        // The demo keeps the original name so it still excludes old launchers.
-        var mutexName = Edition.IsDemo
-            ? "Global\\TheWaningBorder.Launcher"
-            : $"Global\\TheWaningBorder.Launcher.{Edition.Id}";
-        using var singleton = new Mutex(initiallyOwned: true, mutexName, out var owned);
+        using var singleton = new Mutex(initiallyOwned: true, "Global\\TheWaningBorder.Launcher", out var owned);
 
         // A launcher handing over to the one in the install folder is about to exit.
         if (!owned && args.Contains(InstallLocation.HandoverArg))
@@ -35,7 +29,7 @@ internal static class Program
         {
             MessageBox.Show(
                 "The launcher is already running.",
-                Edition.DisplayName,
+                AppPaths.Product,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
             return;

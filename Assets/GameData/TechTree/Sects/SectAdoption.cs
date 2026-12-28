@@ -82,8 +82,6 @@ namespace TheWaningBorder.Economy
             // Rollout gate — unimplemented sects can't be adopted by anyone
             // (players or AI); every adoption path funnels through here.
             if (!SectConfig.IsImplemented(sectId)) return SectAdoptionResult.NotYetImplemented;
-            // Not in this edition (Alpha_Build.md §4): treated as not implemented.
-            if (!SectConfig.IsInEdition(sectId)) return SectAdoptionResult.NotYetImplemented;
 
             if (!FactionEconomy.TryGetBank(em, faction, out var bank)) return SectAdoptionResult.BankMissing;
             if (!em.HasComponent<SectAdoptionState>(bank)) return SectAdoptionResult.BankMissing;

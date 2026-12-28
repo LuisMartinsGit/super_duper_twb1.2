@@ -30,7 +30,7 @@ namespace TheWaningBorder.Feraldis
 
         /// <summary>True when this faction's Veilstone Mines follow the curse rule.</summary>
         public static bool Applies(EntityManager em, Faction f, string buildingId)
-            => buildingId == MineId && GameEdition.Allows(Cultures.Feraldis) && FeraldisEconomy.IsFeraldis(em, f);
+            => buildingId == MineId && FeraldisEconomy.IsFeraldis(em, f);
 
         private static bool Cursed(EntityManager em, Entity outcrop, float3 at)
             => VeilstoneNodeStateSystem.KindOf(em, outcrop) == VeilstoneNodeKind.Cursed

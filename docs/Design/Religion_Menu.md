@@ -55,12 +55,11 @@ From top to bottom:
 - The balance the player can spend is on the dock and on the menu's tab. Spending
   takes nothing from a sect; the bar's hint says so.
 - Hovering any part shows the shared hint: a power's radius, target, cast time,
-  recharge and duration; a unit's or hero's abilities; every set of the edition.
+  recharge and duration; a unit's or hero's abilities; every set.
 
 ## 2. The choice of a sect
 
-One card a sect, in a column a culture (an edition with one culture shows its four
-two by two): its sign, what it is good at, and **its three powers in the order it
+One card a sect, in a column a culture: its sign, what it is good at, and **its three powers in the order it
 brings them**. The player's own culture is marked. A card whose sect would
 complete a set is gold and says which. An adopted sect is dimmed.
 

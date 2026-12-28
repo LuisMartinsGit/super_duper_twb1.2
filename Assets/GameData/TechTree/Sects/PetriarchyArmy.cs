@@ -1,7 +1,7 @@
 // PetriarchyArmy.cs
 // The Petriarchy's Army (docs/Design/Monuments_And_Petriarchy.md §6): religion
-// points summon sect units around the Temple, drawn evenly from every sect's unit
-// the edition carries. Spacing comes from the index alone, with no RNG draw, so
+// points summon sect units around the Temple, drawn evenly from every sect's unit.
+// Spacing comes from the index alone, with no RNG draw, so
 // every lockstep peer forms the same army in the same order.
 
 using System.Collections.Generic;
@@ -39,7 +39,6 @@ namespace TheWaningBorder.Sects
                 string id = SectConfig.UnitIdFor(sect);
                 if (string.IsNullOrEmpty(id) || !UnitFactory.HasRecipe(id)) continue;
                 if (!TechCatalog.TryGetUnit(id, out _)) continue;
-                if (!SectConfig.IsInEdition(sect)) continue;
                 roster.Add(id);
             }
             return roster;

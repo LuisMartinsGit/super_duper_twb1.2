@@ -5,7 +5,7 @@
 //
 // Feraldis shares no art with Alanthor: no Synty / ExplosiveLLC meshes, no
 // Alanthor prefab, branch or FBX is referenced anywhere below. Everything
-// this pass produces lives under Civs/Feraldis/ (the edition strip's unit).
+// this pass produces lives under Civs/Feraldis/.
 //
 // What it does, per building:
 //   * Fortress                   Age0/Buildings/Fortress/Fortress.prefab is
@@ -84,7 +84,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             Report.Clear(); Mats.Clear(); _failures = 0;
             try
             {
-                EnsureMaterials(PalettePath, MatDir);       // Feraldis (edition-stripped with Civs/Feraldis/)
+                EnsureMaterials(PalettePath, MatDir);
                 EnsureMaterials(Age0PalettePath, Age0MatDir); // the culture-neutral Shelter, beside the Age 0 Fortress
 
                 // Age 0 buildings: the prefab is whatever the building's SO references

@@ -36,22 +36,14 @@ internal static class AppPaths
     public const string Product = "The Waning Border";
     public const string LauncherFileName = "TWBLauncher.exe";
 
-    /// <summary>
-    /// The install's folder and shortcut name: the product for the demo,
-    /// "The Waning Border B" / "C" for the developer editions, so all three
-    /// install side by side (Edition.cs). <see cref="Product"/> stays the bare
-    /// name because it is also the GAME EXE's name, which no edition changes.
-    /// </summary>
-    public static string InstallName => Product + Edition.Suffix;
-
     /// <summary>Where the game installs, like any other game on the machine.</summary>
     public static string DefaultRoot { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Company, InstallName);
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Company, Product);
 
     /// <summary>Where every install before 2026-11-06 lived, unless its tester chose a folder.</summary>
     public static string LegacyDefaultRoot { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Programs", Company, InstallName);
+        "Programs", Company, Product);
 
     /// <summary>
     /// The player's own files: settings, saves, replays and logs. The game writes the
@@ -90,17 +82,18 @@ internal static class AppPaths
 
     /// <summary>Start Menu > Programs > Shardroot Entertainment > The Waning Border.</summary>
     public static string StartMenuShortcut => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.Programs), Company, InstallName + ".lnk");
+        Environment.GetFolderPath(Environment.SpecialFolder.Programs), Company, Product + ".lnk");
 
     /// <summary>
     /// Settings live in the user folder, not the install root, so wiping and
     /// re-copying the folder does not make a tester re-enter their key.
-    /// One file per edition: the demo keeps the original name, so existing
-    /// testers keep their key; a developer edition must not inherit a demo
-    /// key it would only be refused with.
     /// </summary>
-    public static string SettingsFile { get; } = Path.Combine(
-        UserData, Edition.IsDemo ? "launcher.json" : $"launcher-{Edition.Id}.json");
+    public static string SettingsFile { get; } = Path.Combine(UserData, "launcher.json");
+
+    /// <summary>The settings of the launchers for the former editions B and C, read
+    /// once so a tester who had only one of those keeps their key.</summary>
+    public static string[] FormerEditionSettings { get; } =
+        { Path.Combine(UserData, "launcher-B.json"), Path.Combine(UserData, "launcher-C.json") };
 
     /// <summary>The same files before 2026-11-06, read once so a tester keeps their key.</summary>
     public static string OldSettingsFolder { get; } = Path.Combine(

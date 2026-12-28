@@ -3,7 +3,7 @@
 // look at the authored construction sequence of Garrison_2
 // (BuildingConstructionSequence). From play mode:
 //
-//   Launch — Broken Oath, edition A, a HUMAN Blue seat already Alanthor in
+//   Launch — Broken Oath, a HUMAN Blue seat already Alanthor in
 //            Age 1, one Easy AI far away, fog off. Once the capital stands it
 //            places a Barracks (the Alanthor Garrison) through the game's own
 //            placement on the flattest free ground near the capital, orders
@@ -68,7 +68,6 @@ namespace TheWaningBorder.EditorTools
         static void Launch()
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[ConstructionVideo] enter play mode first"); return; }
-            GameEdition.SetEditorPick("A");
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;

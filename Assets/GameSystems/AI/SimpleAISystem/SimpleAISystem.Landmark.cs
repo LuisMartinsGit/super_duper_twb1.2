@@ -24,8 +24,7 @@ namespace TheWaningBorder.AI
         /// <summary>
         /// The landmark this AI builds to age up: the culture AICultureChoice
         /// picks (personality + scouted intel + seed), turned into the
-        /// building that ages into it. The ship gate is applied by the pick
-        /// (CultureConfig.Playable), so the demo always lands on the Vault.
+        /// building that ages into it.
         /// </summary>
         private string AgeUpLandmark(EntityManager em, Faction faction)
         {
@@ -37,7 +36,7 @@ namespace TheWaningBorder.AI
             }
             if (_landmarkPick.TryGetValue(faction, out var id)) return id;
 
-            byte culture = CultureConfig.Playable(Cultures.Alanthor);
+            byte culture = Cultures.Alanthor;
             var brainEntity = FindBrainEntity(em, faction);
             if (brainEntity != Entity.Null)
             {

@@ -33,7 +33,7 @@ namespace TheWaningBorder.Economy
 
         /// <summary>The cap for this faction: higher for a Cheating AI (Game_AI.md § 2b).</summary>
         public static int AbsoluteMaxFor(Faction faction) // managed callers only: not for Burst
-            => FactionColors.GetFactionCulture(faction) == Cultures.Feraldis && GameEdition.Allows(Cultures.Feraldis)
+            => FactionColors.GetFactionCulture(faction) == Cultures.Feraldis
                 ? TheWaningBorder.Feraldis.FeraldisEconomy.Cfg.populationCap
                 : TheWaningBorder.AI.AICheat.ScalePopulation(faction, AbsoluteMax);
         

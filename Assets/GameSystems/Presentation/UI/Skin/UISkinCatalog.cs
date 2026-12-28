@@ -1,6 +1,5 @@
 // UISkinCatalog.cs
-// The looks this build has, in Resources so that UISkins finds them. An edition
-// without a culture ships without its look (Editor/EditionContent.cs).
+// The looks the game has, in Resources so that UISkins finds them.
 
 using System.Collections.Generic;
 using UnityEngine;

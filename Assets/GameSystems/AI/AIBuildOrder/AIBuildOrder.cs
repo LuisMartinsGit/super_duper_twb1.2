@@ -21,9 +21,8 @@ namespace TheWaningBorder.AI
         /// <see cref="AICultureChoice"/>, which then bends it with scouted
         /// intel.
         ///
-        /// Runai is deliberately absent: it is still an incomplete culture
-        /// (CultureConfig.IsComingSoon locks it for the player too), so the
-        /// AI must never pick it. Restore it here when Runai ships.
+        /// Runai has no pole of its own: a lean near zero is Runai's
+        /// (AICultureChoiceConfig.runaiBand).
         ///
         /// Returns a signed lean: negative = Alanthor, positive = Feraldis.
         /// </summary>

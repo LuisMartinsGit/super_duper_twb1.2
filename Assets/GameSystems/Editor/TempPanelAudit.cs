@@ -26,7 +26,6 @@ namespace TheWaningBorder.EditorTools
         public static void Launch()
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[PanelAudit] enter play mode first"); return; }
-            GameEdition.SetEditorPick("A");
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;

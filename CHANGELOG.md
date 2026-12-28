@@ -11,6 +11,11 @@ build always name the same number.
 
 ## [0.0.110] — 2026-12-28
 
+### One game with everything in it
+- **There are no editions any more.** Feraldis, Runai and all twelve sects are in the game for everybody. The landmark you build decides your culture, or pick one in the lobby.
+- **Runai is the least finished.** Its numbers are not balanced yet, most of its buildings still have their old look, and its four sects have no buildings.
+- **Computer players do not choose Feraldis by themselves yet.** You can give it to them in the lobby.
+
 ### The curse's creatures
 - **The Crystalling, the Veilstinger and the Godsplinter are new.** They are crystal that shimmers as it turns, the two small ones pale, the great one dark, each with a shape you can tell apart from above: two scythes, one long lance, a great beetle with a horn.
 - **They break out of the ground.** Wherever the curse makes one, crystals shoot up around it. Until it is out it cannot strike, and you can hit it.
@@ -35,7 +40,7 @@ build always name the same number.
 - **A computer player's wounded scout goes out again.** It used to run to and fro at the edge of its base for the rest of the match.
 - **Computer players no longer send a wave against a bare piece of wall.** They took it for an unguarded building of your economy, and their soldiers, who cannot damage walls, stood before it for minutes.
 
-### Feraldis sects: the Burning Hours (developer editions)
+### Feraldis sects: the Burning Hours
 - **War, Ash, Ruin and Wrath each have a building of their own.** Build one of each once you have adopted the sect. What it does lasts as long as it stands.
 - **The Muster Yard** makes rituals and revivals cost a fifth fewer lives.
 - **The Ash Pyre** halves what fire does to your units, lets your great units drink burning blood, and burns enemies who come close.
@@ -56,7 +61,7 @@ build always name the same number.
   - **The Penitent** (Wrath) hits harder the worse he is hurt, takes half the pain of a badly hurt great unit or hero, and gives it back. At level 10 enemies suffer all the damage they did to you in the last minute.
 - **You can see where the ground burns.** Flames cover it, whoever lit it.
 
-### Feraldis and Runai buildings (developer editions)
+### Feraldis and Runai buildings
 - **Dark stone and rusted metal.** The Fortress at all three levels and the Halls of Blood, Arrows, Wheels and Stones have black stone below and rusted iron girders and riveted plates above, with no timber left.
 - **The Hut, Labor Camp and Mine are new,** three levels each. The camp and the mine stand round their resource, which stays in sight.
 - **The Temple, Fiendstone Keep, Blood Pool, Great Forge, Veilstone Mine and Muster Yard are new,** and Feraldis walls are dark iron stakes on black stone.

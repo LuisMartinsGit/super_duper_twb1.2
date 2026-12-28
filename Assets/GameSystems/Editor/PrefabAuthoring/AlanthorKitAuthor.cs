@@ -21,7 +21,7 @@
 // Rules the pieces obey: every model fills its footprint edge to edge and is
 // placed by MEASURED bounds (PutAt); no node is named "roof" (the
 // faction-colour pass paints such nodes slate); Age 0 art uses no culture's
-// material (edition A strips the other cultures).
+// material.
 using System;
 using System.Collections.Generic;
 using System.IO;

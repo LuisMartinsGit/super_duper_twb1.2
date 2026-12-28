@@ -36,7 +36,6 @@ namespace TheWaningBorder.EditorTools
                 Debug.LogWarning("[SanctumProbe] enter play mode (any scene) first");
                 return;
             }
-            GameEdition.SetEditorPick("A");
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;

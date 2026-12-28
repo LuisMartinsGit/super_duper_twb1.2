@@ -79,7 +79,7 @@ namespace TheWaningBorder.UI.Menus.Panels
 
         /// <summary>
         /// Age entries as the player sees them. The culture suffix is DERIVED
-        /// from the gated culture, never written by hand — see the file header.
+        /// from the culture, never written by hand — see the file header.
         /// Declared after the arrays it reads: static field initialisers run in
         /// declaration order.
         /// </summary>
@@ -91,7 +91,7 @@ namespace TheWaningBorder.UI.Menus.Panels
             for (int i = 0; i < names.Length; i++)
             {
                 byte culture = i < AgeCultures.Length
-                    ? CultureConfig.Playable(AgeCultures[i])
+                    ? AgeCultures[i]
                     : Cultures.None;
                 string suffix = CultureSuffix(culture);
                 names[i] = suffix.Length == 0 ? AgeBaseNames[i] : $"{AgeBaseNames[i]} ({suffix})";
@@ -108,9 +108,8 @@ namespace TheWaningBorder.UI.Menus.Panels
         };
 
         /// <summary>
-        /// Culture for a start age, read straight from AgeCultures and put
-        /// through the ship gate — so what the dropdown promises is what the
-        /// match actually starts in.
+        /// Culture for a start age, read straight from AgeCultures — so what
+        /// the dropdown promises is what the match actually starts in.
         ///
         /// DERIVED, never stored. An earlier version of the skirmish panel kept
         /// a _startCulture field updated from the dropdown's onValueChanged;
@@ -123,8 +122,7 @@ namespace TheWaningBorder.UI.Menus.Panels
         public static byte CultureForAge(SkirmishStartAge age)
         {
             int i = (int)age;
-            byte culture = i >= 0 && i < AgeCultures.Length ? AgeCultures[i] : Cultures.Alanthor;
-            return CultureConfig.Playable(culture);
+            return i >= 0 && i < AgeCultures.Length ? AgeCultures[i] : Cultures.Alanthor;
         }
     }
 }

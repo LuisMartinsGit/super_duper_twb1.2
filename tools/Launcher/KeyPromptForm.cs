@@ -11,7 +11,7 @@ internal sealed class KeyPromptForm : Form
 
     public KeyPromptForm(string? problem = null)
     {
-        Text = Edition.DisplayName;
+        Text = AppPaths.Product;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;

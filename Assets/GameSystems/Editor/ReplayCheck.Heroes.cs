@@ -45,7 +45,6 @@ namespace TheWaningBorder.EditorTools
         static void Heroes(float at)
         {
             _heroesAt = at;
-            GameEdition.SetEditorPick("B");
             LockstepManager.Hashed += HeroesTick;
             _back.Add(() => { LockstepManager.Hashed -= HeroesTick; _heroesAt = 0f; });
         }

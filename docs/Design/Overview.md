@@ -16,7 +16,7 @@ beneath this one.
 | [Tech_Tree.md](Tech_Tree.md) | At-a-glance Mermaid charts — buildings, units, techs across Age 0 and all three cultures |
 | [Age_0.md](Age_0.md) | Pre-culture starting age — buildings, units, tech |
 | [Age_1_Alanthor.md](Age_1_Alanthor.md) | Alanthor cultured tree (defense focus) |
-| [Age_1_Runai.md](Age_1_Runai.md) | Runai — **full redesign 2026-10-13**: stock and haul (depots, caravans, markets, the road graph), escort squads and The Call, Waystation towers and the veilstone road tax, RP-only Sanctuaries and the curse ladder, Arrowyard / flying Sky Barge / Scaling Hooks; edition C |
+| [Age_1_Runai.md](Age_1_Runai.md) | Runai — **full redesign 2026-10-13**: stock and haul (depots, caravans, markets, the road graph), escort squads and The Call, Waystation towers and the veilstone road tax, RP-only Sanctuaries and the curse ladder, Arrowyard / flying Sky Barge / Scaling Hooks |
 | [Age_1_Feraldis.md](Age_1_Feraldis.md) | Feraldis cultured tree (military focus) — *first-pass; many spec gaps* |
 | [Combat_Pacing.md](Combat_Pacing.md) | The five meta beats, the counter table (`bonusVsTags` truth source), the siege-only wall rule |
 | [Sect_Units.md](Sect_Units.md) | Sect chapel units — the rule, the live roster (Scar Guard / Judicator / Warbreaker), caps |
@@ -447,7 +447,7 @@ The developer's Age 1 Alanthor layout:
 - **Alanthor keep the Palisade after the age-up** (the developer's row 3;
   [Age_0.md § Palisade](Age_0.md)). Runai still lose it.
 - Age 0 uses the same rows: House; Barracks; Palisade and Watch Tower.
-- Feraldis and Runai (editions B / C) have no layout from the developer yet:
+- Feraldis and Runai have no layout from the developer yet:
   their buildings sit in the same category rows (row 4 holds the Feraldis War
   Totem until they get one).
 - The Fortress is never placed from the palette (decision 69), and the
@@ -455,14 +455,14 @@ The developer's Age 1 Alanthor layout:
 
 **Panel 2 — the religion panel, 3 columns x 4 rows, beside the palette.**
 - **Age 0**: the three age-up landmarks on the top row, each under its
-  culture's column (Vault of Almiérra, Fiendstone Keep, Thessara's Crossing; a
-  landmark the edition does not ship is greyed), and the Temple of Ridan in the
+  culture's column (Vault of Almiérra, Fiendstone Keep, Thessara's Crossing), and
+  the Temple of Ridan in the
   middle of the second row.
 - **Age 1**: one column per culture's sect cluster — **Alanthor** (blue / silver
   frame), **Feraldis** (black / red), **Runai** (dark green / golden) — one row
   per sect, in the sect roster's order. A sect building the faction cannot build
   yet is shown locked with its reason (adopt the sect, a standing Temple, the
-  per-faction cap); a sect with no building yet, or one the edition strips, is
+  per-faction cap); a sect with no building yet is
   a greyed placeholder, so the 3 x 4 always reads whole. **Until religion is
   unlocked** (a standing Temple or an adopted sect — the Religion menu's rule)
   **panel 2 shows only the Temple**, in its Age 0 cell (developer, 2026-11-18:

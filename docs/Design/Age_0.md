@@ -382,17 +382,14 @@ heal aura (`TempleHealSystem`). The Shrine of Ridan is gone (2026-10-02).
 **The age-up IS the construction of a landmark.** There is no age-up research
 and no culture-choice dialog: the landmark you build decides the culture.
 
-| Landmark | Culture | Demo |
-|---|---|---|
-| **Vault of Almiérra** | Alanthor | available |
-| **Fiendstone Keep** | Feraldis | shown, disabled ("Unavailable in the demo") |
-| **Thessara's Crossing** ([Age_1_Runai.md §2](Age_1_Runai.md)) | Runai | edition C only; shown, disabled in A and B |
-
-**The demo is 100 % Alanthor** — every player, AI included.
+| Landmark | Culture |
+|---|---|
+| **Vault of Almiérra** | Alanthor |
+| **Fiendstone Keep** | Feraldis |
+| **Thessara's Crossing** ([Age_1_Runai.md §2](Age_1_Runai.md)) | Runai |
 
 - **Where they are placed.** All three show, in this order, on the fourth row of
-  the Worker's build palette in Age 0 (2026-11-17), one the edition does not
-  ship greyed with the reason; they leave the palette once one is placed. The
+  the Worker's build palette in Age 0 (2026-11-17); they leave it once one is placed. The
   palette is the only place: the top-of-screen landmark buttons and age-up pill
   were removed the same day.
 

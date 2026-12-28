@@ -103,7 +103,7 @@ the Petriarchy to support their cause.
 
 A standing Temple sells **three armies, for 5, 10 or 20 RP** (prices and unit
 counts in `FactionReligionPoints.asset`). The units appear around the Temple,
-drawn evenly from **every sect's unit available in the edition, adopted or not**.
+drawn evenly from **every sect's unit, adopted or not**.
 They are permanent, ignore the sect-unit train limit and may take a faction past
 its population cap. Heroes are not included.
 

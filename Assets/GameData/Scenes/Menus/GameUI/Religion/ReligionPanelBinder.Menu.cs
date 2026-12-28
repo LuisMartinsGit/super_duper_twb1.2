@@ -453,7 +453,7 @@ namespace TheWaningBorder.UI.Ingame
             for (int i = 1; i <= 4 && active == SectSet.None; i++)
             {
                 var set = (SectSet)i;
-                if (!SetPassives.InEdition(set) || !SetPassives.StillReachable(counts, set)) continue;
+                if (!SetPassives.StillReachable(counts, set)) continue;
                 float near = SetCount(counts, set) / (float)SetSize(set) + (set == own ? 0.01f : 0f);
                 if (near > best) { best = near; _setShown = set; }
             }
@@ -491,7 +491,6 @@ namespace TheWaningBorder.UI.Ingame
             for (int i = 1; i <= 4; i++)
             {
                 var set = (SectSet)i;
-                if (!SetPassives.InEdition(set)) continue;
                 if (sb.Length > 0) sb.Append("\n\n");
                 sb.Append("<b>").Append(Loc.T(SetPassives.Name(set))).Append("</b>  ").Append(Dim)
                   .Append(set == SectSet.Concord ? Loc.T("two sects of each culture") : Loc.T("four sects of one culture"))

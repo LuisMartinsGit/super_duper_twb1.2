@@ -6,7 +6,7 @@ using System.Security.Principal;
 namespace TheWaningBorder.Launcher;
 
 /// <summary>
-/// Decides where this edition is installed, before anything reads
+/// Decides where the game is installed, before anything reads
 /// <see cref="AppPaths.Root"/>.
 ///
 /// THE GAME INSTALLS IN PROGRAM FILES (2026-11-06), under Shardroot Entertainment\The
@@ -58,7 +58,7 @@ internal static class InstallLocation
             owner,
             $"The game installs in {target}, and Windows needs your permission to create that folder once. " +
             "Start the launcher again and choose Yes to install.",
-            Edition.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            AppPaths.Product, MessageBoxButtons.OK, MessageBoxIcon.Information);
         return false;
     }
 

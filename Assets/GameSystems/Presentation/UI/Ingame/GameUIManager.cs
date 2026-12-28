@@ -108,7 +108,7 @@ namespace TheWaningBorder.UI.Ingame
             // garrisoned unit has no body on the map (Age_1_Alanthor.md § Watch Tower).
             gameObject.AddComponent<TheWaningBorder.UI.World.GarrisonBadges>();
             // Glow of the Feraldis great units (Age_1_Feraldis.md, 2026-12-20).
-            if (GameEdition.Allows(Cultures.Feraldis)) gameObject.AddComponent<GreatUnitPanel>();
+            gameObject.AddComponent<GreatUnitPanel>();
 
             SpawnCodeBuilt<ReligionPanelBinder>("GameUI_ReligionPanel");
             SpawnCodeBuilt<PlayerNotificationSystem>("GameUI_Notifications");

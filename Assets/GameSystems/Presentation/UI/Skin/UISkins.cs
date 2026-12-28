@@ -94,8 +94,8 @@ namespace TheWaningBorder.UI.Skin
                 if (s != null) into[s.name] = s;
         }
 
-        /// <summary>Puts on the look of a culture. An unknown one (another
-        /// edition's) leaves Age 0 on.</summary>
+        /// <summary>Puts on the look of a culture. An unknown one leaves
+        /// Age 0 on.</summary>
         public static void Use(byte culture)
         {
             Load();

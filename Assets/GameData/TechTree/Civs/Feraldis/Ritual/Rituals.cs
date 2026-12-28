@@ -58,7 +58,7 @@ namespace TheWaningBorder.Feraldis
         }
 
         public static bool IsRitualBuilding(string buildingId)
-            => GameEdition.Allows(Cultures.Feraldis) && Def(buildingId) != null;
+            => Def(buildingId) != null;
 
         private static string BuildingIdOf(EntityManager em, Entity e)
             => em.HasComponent<BarracksTag>(e) ? "Barracks"
@@ -70,7 +70,6 @@ namespace TheWaningBorder.Feraldis
         /// <summary>The ritual of a finished Feraldis building; null when it has none.</summary>
         public static RitualDef DefOf(EntityManager em, Entity e)
         {
-            if (!GameEdition.Allows(Cultures.Feraldis)) return null;
             if (e == Entity.Null || !em.Exists(e) || !em.HasComponent<BuildingTag>(e)
                 || em.HasComponent<UnderConstruction>(e)) return null;
             string id = BuildingIdOf(em, e);

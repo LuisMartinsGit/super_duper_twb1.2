@@ -3,7 +3,7 @@
 // grade but with no UI (the game camera renders into a texture, so overlay
 // canvases are not in the frame).
 //
-//   Launch    - Moatwatch, edition A, four Hard Alanthor AI in Age 1, fog off,
+//   Launch    - Moatwatch, four Hard Alanthor AI in Age 1, fog off,
 //               the editor observing.
 //   Speed x4  - Time.timeScale 4 so towns grow and armies meet sooner.
 //   Shoot Set - towns (each faction's base), battles (the densest clashes of
@@ -64,7 +64,6 @@ namespace TheWaningBorder.EditorTools
         static void Launch(string map)
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[ScreenshotProbe] enter play mode first"); return; }
-            GameEdition.SetEditorPick("A");
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;

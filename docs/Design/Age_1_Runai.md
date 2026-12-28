@@ -29,8 +29,6 @@
 > `RunaiSanctuarySystem.asset`, `RunaiCombat.asset`); on a conflict the SO
 > wins. **Every Runai number is a placeholder** until the first balance pass.
 >
-> **Edition:** Runai ships in edition **C only** ([Alpha_Build.md §4](Alpha_Build.md)).
->
 > **See also:** [Overview.md § Movement axis](Overview.md), [Age_0.md](Age_0.md),
 > [Age_1_Alanthor.md](Age_1_Alanthor.md), [Age_1_Feraldis.md](Age_1_Feraldis.md),
 > [Veilstone_Economy.md](Veilstone_Economy.md) §3.3, [Territory_Claims.md](Territory_Claims.md),

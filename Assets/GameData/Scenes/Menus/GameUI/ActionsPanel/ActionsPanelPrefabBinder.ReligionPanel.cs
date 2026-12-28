@@ -6,16 +6,15 @@
 // the palette's own cells:
 //
 //   Age 0      row 0: the three age-up landmarks, each in its culture's
-//              column (Vault - Alanthor, Keep - Feraldis, Crossing - Runai),
-//              greyed where the edition does not ship it; row 1, centre:
-//              the Temple of Ridan. No column frames.
+//              column (Vault - Alanthor, Keep - Feraldis, Crossing - Runai);
+//              row 1, centre: the Temple of Ridan. No column frames.
 //   Age 1      one column per culture's sect cluster - Alanthor, Feraldis,
 //              Runai - each framed in its culture's colours
 //              (ActionsPanelPrefabBinder.asset), one row per sect in
 //              SectConfig.AllSectIds order. A sect building the faction
 //              cannot build yet is shown locked with its reason; a sect with
-//              no building yet, or one the edition strips, is a greyed
-//              placeholder - the 3 x 4 always reads whole. UNTIL religion
+//              no building yet is a greyed placeholder - the 3 x 4 always
+//              reads whole. UNTIL religion
 //              is unlocked (a standing Temple, or a sect adopted - the
 //              Religion menu's rule) the panel shows ONLY the Temple, in the
 //              Age 0 Temple cell (developer, 2026-11-18: "panel 2 shows only
@@ -179,16 +178,13 @@ namespace TheWaningBorder.UI.Ingame
         }
 
         /// <summary>A greyed cell for a sect whose building the faction is
-        /// not offered: the edition strips its cluster, or the sect has no
-        /// building yet.</summary>
+        /// not offered: the sect has no building yet.</summary>
         private static ActionButton SectPlaceholder(string sectId, string buildingId)
         {
             string name = string.Format(Loc.T("Sect of {0}"), SectInfo.ShortName(sectId));
-            string reason = !SectConfig.IsInEdition(sectId)
-                ? Loc.T("Unavailable in this edition.")
-                : buildingId == null
-                    ? Loc.T("This sect has no building yet.")
-                    : Loc.T("Not available.");
+            string reason = buildingId == null
+                ? Loc.T("This sect has no building yet.")
+                : Loc.T("Not available.");
             return new ActionButton
             {
                 Id = "SectPlaceholder_" + sectId,

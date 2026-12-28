@@ -77,8 +77,7 @@ namespace TheWaningBorder.Navigation
             [ReadOnly] internal NativeArray<byte> Research;
 
             // FeraldisCombat.Cfg, copied in Update — only while a Feraldis unit
-            // exists, which is exactly when the old path touched the config,
-            // so an edition stripped of the Feraldis data never asks for it.
+            // exists, which is exactly when the old path touched the config.
             internal float BerserkSpeed;
             internal float SprintSeconds;
             internal float SprintSpeed;

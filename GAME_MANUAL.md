@@ -36,10 +36,9 @@ Building a culture's **landmark** ages you up into that culture: the Shelter
 becomes the **Fortress**, every Age 0 unit turns into the culture's own unit
 with the same numbers, and every building gets its first level free.
 
-- **Alanthor** (landmark: the Vault of Almiérra) — every edition. The demo is
-  Alanthor only, AI included.
-- **Feraldis** (Fiendstone Keep) — edition B and C; shown greyed elsewhere.
-- **Runai** (Thessara's Crossing) — edition C only; shown greyed elsewhere.
+- **Alanthor** (landmark: the Vault of Almiérra)
+- **Feraldis** (Fiendstone Keep)
+- **Runai** (Thessara's Crossing)
 
 **Nobody gathers.** Your income is the ground you hold: each territory's
 resource nodes pay you, and more with an extractor built on them. Ground is

@@ -69,7 +69,7 @@ namespace TheWaningBorder.Core.Maps
         };
 
         /// <summary>Tutorial mission scenes (docs/Design/Tutorial_Missions.md):
-        /// gameplay scenes that ship in every edition and are never lobby maps.
+        /// gameplay scenes that ship and are never lobby maps.
         /// The ship gate does not touch them.</summary>
         public const string TutorialRoot = "Assets/GameData/Scenes/Tutorial/";
 
@@ -111,7 +111,7 @@ namespace TheWaningBorder.Core.Maps
         {
             // The canon maps only (2026-10-22): Sundered Crown, Hollow
             // Table, Twin Spans, Sundered Reach, Veilmarch and Mirror
-            // Marches are deleted from the project, every edition.
+            // Marches are deleted from the project.
             "FiendstonePass",  // 6P, 1024 m, cliff shelves over a river with
                                // three fords; ramps are the chokes, 14 rich
                                // pockets (2026-10-16)
@@ -139,16 +139,6 @@ namespace TheWaningBorder.Core.Maps
             "TrineHollow_v2",    // 3P, 320 m
             "FiendstonePass_v2", // 6P, 512 m
         };
-
-        /// <summary>
-        /// The maps an edition's player build may carry, or null for the
-        /// whole <see cref="ShippingMapScenes"/> list. Every edition ships
-        /// every canon map (developer, 2026-10-22: "the demo should have all
-        /// six maps"); from 2026-10-21 to 0.0.52 the demo carried only
-        /// Fiendstone Pass and Yiel Lymwérra. The hook stays so an edition
-        /// can be narrowed again without touching MapSceneSync.
-        /// </summary>
-        public static string[] MapScenesForEdition(string edition) => null;
 
         /// <summary>
         /// True if a scene belongs in Build Settings under the current ship

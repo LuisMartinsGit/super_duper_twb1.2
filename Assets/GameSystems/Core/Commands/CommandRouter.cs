@@ -1042,19 +1042,6 @@ namespace TheWaningBorder.Core.Commands
             if (!em.Exists(hall)) return;
             if (em.HasComponent<AgeUpState>(hall)) return;
 
-            // A culture this edition does not ship has had its data stripped
-            // from the build, so ageing into it would field units with no
-            // defs. The UI and the AI never ask for one; this is the backstop
-            // for anything that does (a command off the wire, a stale save).
-            // Deterministic: every peer of a lobby runs the same edition (the
-            // edition rides in the version string the handshake compares).
-            if (CultureConfig.IsComingSoon(culture))
-            {
-                UnityEngine.Debug.LogWarning(
-                    $"[AgeUp] REFUSED - culture {culture} is not in edition {GameEdition.Id}.");
-                return;
-            }
-
             if (em.HasComponent<FactionTag>(hall))
             {
                 var faction = em.GetComponentData<FactionTag>(hall).Value;
@@ -2215,16 +2202,14 @@ namespace TheWaningBorder.Core.Commands
         /// <summary>
         /// True when <paramref name="faction"/> may not place this landmark:
         /// it already has one (built or under construction), it already has a
-        /// culture, or the landmark's culture is not in this build (the demo
-        /// ships Alanthor only). Replicated state only — same verdict on
-        /// every lockstep peer.
+        /// culture, or the building is no landmark. Replicated state only —
+        /// same verdict on every lockstep peer.
         /// </summary>
         public static bool LandmarkRefused(EntityManager em, string buildingId, Faction faction)
         {
             if (TheWaningBorder.Entities.BuildingFactory.GetFactionChoiceBuilding(em, faction) != null) return true;
             if (CultureConfig.GetCompletedCulture(em, faction) != Cultures.None) return true;
-            byte culture = TheWaningBorder.Work.LandmarkAgeUp.CultureOf(buildingId);
-            return culture == Cultures.None || CultureConfig.IsComingSoon(culture);
+            return TheWaningBorder.Work.LandmarkAgeUp.CultureOf(buildingId) == Cultures.None;
         }
 
         /// <summary>The placement yaw on the wire: tenths of a degree,

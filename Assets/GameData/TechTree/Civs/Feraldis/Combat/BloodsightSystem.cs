@@ -40,7 +40,6 @@ namespace TheWaningBorder.Feraldis
 
         protected override void OnUpdate()
         {
-            if (!GameEdition.Allows(Cultures.Feraldis)) return;
             if (!_cadence.Due(SystemAPI.Time.DeltaTime, Interval)) return;
             var em = EntityManager;
 

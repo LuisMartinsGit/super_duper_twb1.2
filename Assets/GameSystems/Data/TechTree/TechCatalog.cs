@@ -86,17 +86,12 @@ public static class TechCatalog
     // fields Build() owns.
     private static readonly Dictionary<string, int> _eraOverrides = new();
     private static readonly Dictionary<string, string[]> _derivedResearch = new();
-    // The edition prune's rosters: the live refresh re-copied the SO's trains[]
-    // (which still lists the stripped Feraldis/Runai units) over the pruned
-    // def, so the demo offered and validated stripped units.
-    private static readonly Dictionary<string, string[]> _derivedTrains = new();
 
     private static void ReapplyDerived(string id, BuildingDef def)
     {
         if (def == null) return;
         if (_eraOverrides.TryGetValue(id, out int era)) def.minEra = era;
         if (_derivedResearch.TryGetValue(id, out var research)) def.research = research;
-        if (_derivedTrains.TryGetValue(id, out var trains)) def.trains = trains;
     }
 
     private static void Build()
@@ -105,7 +100,7 @@ public static class TechCatalog
         _unitSOsById.Clear(); _buildingSOsById.Clear(); _techSOsById.Clear(); _buildingLevels.Clear();
         _grantedTechs.Clear(); _grantingLevels.Clear();
         _prefabByPid.Clear(); _controllerByPid.Clear(); _unitIdByPid.Clear();
-        _eraOverrides.Clear(); _derivedResearch.Clear(); _derivedTrains.Clear();
+        _eraOverrides.Clear(); _derivedResearch.Clear();
 
         var catalog = UnityEngine.Resources.Load<TechTreeCatalog>(CatalogResourceName);
 
@@ -154,12 +149,6 @@ public static class TechCatalog
         // 5. Cross-reference audit (2026-08-11, "make the tech tree fool
         //    proof") — every dangling reference surfaces LOUDLY at load
         //    instead of as a silent runtime stall.
-        // 4c. The edition prune runs LAST, after every default and derived
-        //     list: the defaults step above rebuilt the Fortress / Barracks
-        //     rosters after an earlier prune, so the demo still offered (and
-        //     the validator still flagged) every stripped Feraldis/Runai unit.
-        if (catalog != null) PruneEditionStripped(catalog.editionStripped);
-
         ValidateCrossReferences();
     }
 
@@ -184,44 +173,6 @@ public static class TechCatalog
     {
         EnsureLoaded();
         return _techSOsById.TryGetValue(id ?? "", out so);
-    }
-
-    /// <summary>
-    /// Drops the ids this build's edition stripped (TechTreeCatalog.editionStripped)
-    /// from every list that names them. The defs are runtime copies (ToDef), so
-    /// the SOs are untouched. In the project the list is empty and this is a no-op.
-    /// </summary>
-    private static void PruneEditionStripped(List<string> stripped)
-    {
-        if (stripped == null || stripped.Count == 0) return;
-        var gone = new HashSet<string>(stripped);
-
-        string[] Keep(string[] ids)
-        {
-            if (ids == null || ids.Length == 0) return ids;
-            int kept = 0;
-            for (int i = 0; i < ids.Length; i++) if (!gone.Contains(ids[i] ?? "")) kept++;
-            if (kept == ids.Length) return ids;
-            var result = new string[kept];
-            for (int i = 0, k = 0; i < ids.Length; i++) if (!gone.Contains(ids[i] ?? "")) result[k++] = ids[i];
-            return result;
-        }
-
-        foreach (var b in _buildingsById.Values)
-        {
-            if (b == null) continue;
-            b.trains = Keep(b.trains);
-            b.research = Keep(b.research);
-            if (!string.IsNullOrEmpty(b.id))
-            {
-                _derivedTrains[b.id] = b.trains;
-                if (_derivedResearch.ContainsKey(b.id)) _derivedResearch[b.id] = b.research;
-            }
-        }
-        foreach (var t in _technologiesById.Values)
-            if (t != null) t.prerequisites = Keep(t.prerequisites);
-
-        Debug.Log($"[TechCatalog] Edition {GameEdition.Id}: {gone.Count} stripped id(s) pruned from the tree.");
     }
 
     private static void RebuildResearchLists()

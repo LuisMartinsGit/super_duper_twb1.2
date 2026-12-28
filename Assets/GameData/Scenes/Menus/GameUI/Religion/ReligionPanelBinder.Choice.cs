@@ -47,11 +47,7 @@ namespace TheWaningBorder.UI.Ingame
 
         private void BuildChoice()
         {
-            // The cultures of this edition: with one, its four sects stand two by two.
-            var clusters = new List<int>(3);
-            for (int c = 0; c < 3; c++) if (SectConfig.ClusterInEdition((SectCluster)c)) clusters.Add(c);
-            bool single = clusters.Count == 1;
-            int columns = single ? 2 : Mathf.Max(1, clusters.Count), lines = single ? 2 : 4;
+            const int columns = 3, lines = 4;     // a column a culture, a line a sect
             float w = 56f + columns * CardW + (columns - 1) * CardGapX;
             float h = 178f + lines * CardH + (lines - 1) * CardGapY;
 
@@ -73,20 +69,17 @@ namespace TheWaningBorder.UI.Ingame
             Kit.Rule(win, 24f, w - 24f, h - 93f);
 
             float top = h - 128f;                 // upper edge of the first card
-            for (int k = 0; k < clusters.Count; k++)
+            for (int c = 0; c < columns; c++)
             {
-                int c = clusters[k];
-                float x = 28f + k * (CardW + CardGapX);
+                float x = 28f + c * (CardW + CardGapX);
                 Kit.Text(win, "Culture" + c, x + 4f, top + 17f, Loc.T(SectConfig.ClusterDisplayName((SectCluster)c)), 18.5f, Ink.Text, Face.Bold);
-                _choiceOwn[c] = Kit.Text(win, "Own" + c, x + (single ? w - 60f : CardW - 4f), top + 17f, "", 15.5f, Ink.Accent, Face.Bold, Side.Right, 160f);
+                _choiceOwn[c] = Kit.Text(win, "Own" + c, x + CardW - 4f, top + 17f, "", 15.5f, Ink.Accent, Face.Bold, Side.Right, 160f);
                 int n = 0;
                 for (int i = 0; i < SectConfig.SectCount; i++)
                 {
                     string sect = SectConfig.IdAt(i);
                     if ((int)SectConfig.ClusterOf(sect) != c) continue;
-                    float cx = single ? 28f + (n % 2) * (CardW + CardGapX) : x;
-                    float cy = top - (single ? n / 2 : n) * (CardH + CardGapY) - CardH;
-                    _cards.Add(MakeCard(win, sect, cx, cy));
+                    _cards.Add(MakeCard(win, sect, x, top - n * (CardH + CardGapY) - CardH));
                     n++;
                 }
             }

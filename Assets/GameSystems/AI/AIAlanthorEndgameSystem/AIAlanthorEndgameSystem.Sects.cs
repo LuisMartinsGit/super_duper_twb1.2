@@ -78,7 +78,7 @@ namespace TheWaningBorder.AI
         {
             // THE HOME CLUSTER FIRST (2026-11-14): Alanthor's four sects -
             // Renewal, Fortitude, Antiquity, Prosperity - are the ones with a
-            // building, a line unit and a hero, and the only ones in the demo.
+            // building, a line unit and a hero for a defensive economy.
             // Justice and Veneration used to sit third and sixth and took two
             // of an AI's chapel slots for no building at all. (War is not an
             // Alanthor sect - developer, 2026-11-14.)

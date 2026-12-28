@@ -21,9 +21,6 @@ namespace TheWaningBorder.Feraldis
 
         protected override void OnUpdate()
         {
-            // Feraldis is not in every edition (docs/Design/Alpha_Build.md §4);
-            // without it this system has nothing to do and no config to read.
-            if (!GameEdition.Allows(Cultures.Feraldis)) return;
             if (!_cadence.Due(SystemAPI.Time.DeltaTime, 1f)) return;
             var em = EntityManager;
             var add = new NativeList<Entity>(Allocator.Temp);

@@ -143,8 +143,6 @@ namespace TheWaningBorder.EditorTools
                 // synchronously; the reply lands when the build ends, which
                 // for this project is several minutes. Builds from DISK: an
                 // unsaved scene in the editor does not reach the player.
-                // `build <outDir>` is the demo (edition A); `build-edition
-                // <A|B|C> <outDir>` builds a developer edition.
                 case "build":
                 {
                     if (EditorApplication.isPlaying) return "ERROR in play mode; stop first";
@@ -154,24 +152,12 @@ namespace TheWaningBorder.EditorTools
                     return error == null ? "OK built to " + arg : "ERROR " + error;
                 }
 
-                // `build-dev <A|B|C> <outDir>`: a development (profiling) player,
+                // `build-dev <outDir>`: a development (profiling) player,
                 // so EcsSystemProfiler can time every system. Never shipped.
                 case "build-dev":
                     TheWaningBorder.EditorTools.PlayerBuild.DevelopmentOnce = true;
-                    try { return Execute("build-edition " + arg); }
+                    try { return Execute("build " + arg); }
                     finally { TheWaningBorder.EditorTools.PlayerBuild.DevelopmentOnce = false; }
-
-                case "build-edition":
-                {
-                    if (EditorApplication.isPlaying) return "ERROR in play mode; stop first";
-                    int space = arg == null ? -1 : arg.IndexOf(' ');
-                    if (space <= 0) return "ERROR build-edition needs <A|B|C> <outDir>";
-                    string edition = arg.Substring(0, space).Trim().ToUpperInvariant();
-                    string outDir = arg.Substring(space + 1).Trim();
-                    DiscardSpuriousDirt();
-                    string error = TheWaningBorder.EditorTools.PlayerBuild.BuildTo(outDir, edition);
-                    return error == null ? $"OK built edition {edition} to {outDir}" : "ERROR " + error;
-                }
 
                 case "play":
                     if (EditorApplication.isPlaying) return "OK already playing";
@@ -182,18 +168,6 @@ namespace TheWaningBorder.EditorTools
                     if (!EditorApplication.isPlaying) return "OK not playing";
                     EditorApplication.ExitPlaymode();
                     return "OK exiting play mode";
-
-                // `edition-dryrun A`: strip, list what still leaks and who
-                // references it, restore. Report in Temp/edition-dryrun.txt.
-                case "edition-dryrun":
-                {
-                    if (EditorApplication.isPlaying) return "ERROR in play mode; stop first";
-                    var scenes = TheWaningBorder.Core.Maps.EditorTools.MapSceneSync.ScenesForPlayerBuild(
-                        EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray());
-                    string report = EditionContent.DryRun(string.IsNullOrEmpty(arg) ? "A" : arg.Trim().ToUpperInvariant(), scenes);
-                    File.WriteAllText(Path.Combine(Dir, "..", "edition-dryrun.txt"), report);
-                    return "OK " + report.Split('\n')[0];
-                }
 
                 // `save-copy <path>`: write the active scene AS IT IS IN
                 // MEMORY to <path> without touching the scene file, to diff

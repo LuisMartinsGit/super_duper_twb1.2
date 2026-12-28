@@ -948,7 +948,7 @@ namespace TheWaningBorder.UI.Menus.Panels
                     && byte.TryParse(parts[1], out byte cult)
                     && slotIndex > 0 && slotIndex < LobbyConfig.ActiveSlotCount)
                 {
-                    LobbyConfig.Slots[slotIndex].StartCulture = StartCultureOption.Gated(cult);
+                    LobbyConfig.Slots[slotIndex].StartCulture = cult;
                     SyncLobbyState();
                 }
             }

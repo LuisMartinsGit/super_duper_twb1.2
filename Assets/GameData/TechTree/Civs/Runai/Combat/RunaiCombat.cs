@@ -51,10 +51,6 @@ namespace TheWaningBorder.Runai
         protected override void OnCreate()
         {
             base.OnCreate();
-            // Runai ships only in edition C (docs/Design/Alpha_Build.md §4). Off
-            // elsewhere: its configs are stripped from A/B builds, and running
-            // it there threw every tick, in the menu and in every match.
-            if (!GameEdition.Allows(Cultures.Runai)) { Enabled = false; return; }
             _lkHealth = GetComponentLookup<Health>();
             _lkClock = GetComponentLookup<RunaiUnitClock>();
             _lkXf = GetComponentLookup<LocalTransform>(true);

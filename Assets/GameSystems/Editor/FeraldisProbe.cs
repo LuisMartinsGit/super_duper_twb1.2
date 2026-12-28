@@ -3,7 +3,7 @@
 //
 //   Launch Feraldis Probe — from inside play mode, a 1-v-1 skirmish on
 //   YielLymwerra that STARTS in Age 1 with every faction already Feraldis
-//   (StartAgePromoter), edition B, fog off, curse on — both sides AI, the
+//   (StartAgePromoter), fog off, curse on — both sides AI, the
 //   editor watching as an observer. Then, every ten seconds,
 //   one line per faction to the Console: resources, slaves / slave cap, slaves
 //   crewing, the Forge's bays, totems and their tiers, and the Feraldis units
@@ -36,8 +36,6 @@ namespace TheWaningBorder.EditorTools
                 Debug.LogWarning("[FeraldisProbe] enter play mode (any scene) first");
                 return;
             }
-            GameEdition.SetEditorPick("B");
-
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;
@@ -65,7 +63,7 @@ namespace TheWaningBorder.EditorTools
             GameSettings.StartCulture = Cultures.Feraldis;
             LobbyConfig.ApplyColorSelections();
 
-            Debug.Log("[FeraldisProbe] launching Feraldis probe on YielLymwerra (edition B, Age 1 Feraldis start)");
+            Debug.Log("[FeraldisProbe] launching Feraldis probe on YielLymwerra (Age 1 Feraldis start)");
             LoadingScreen.Show(GameSettings.SelectedMapScene);
 
             if (!_running)

@@ -117,7 +117,7 @@ religion, heroes and victory, tech tree.
 - **Whatever the game knows, the page reads from it when it opens**: the keys as the
   player has set them, who is trained where and which level opens it, the sects and
   their powers, the heroes' last abilities, the pictures of buildings and units, the
-  cultures of the edition. Only the rules themselves are written by hand
+  cultures. Only the rules themselves are written by hand
   (`FieldGuidePages.cs`); when a rule changes here, its page changes with it.
 - **No balance numbers**, as in GAME_MANUAL.md. The dock shows the live ones.
 - It replaced the infographic cards ([Tutorial_Cards_And_Story.md](Tutorial_Cards_And_Story.md)).
@@ -179,6 +179,3 @@ The pictures are generated, never edited by hand: `tools/ui_skins/` draws every
 piece as an outline with height, lights it, cuts the sheets and writes the assets
 ([README](../../tools/ui_skins/README.md)). To change a look, change its class in
 `look.py` and run it again; ids stay the same, so nothing loses its picture.
-
-**Editions** ([Alpha_Build.md](Alpha_Build.md) § 4): a build without a culture
-ships without its look (`Editor/EditionContent.cs`).

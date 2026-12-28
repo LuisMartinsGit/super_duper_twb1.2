@@ -142,17 +142,6 @@ namespace TheWaningBorder.Economy
             return false;
         }
 
-        /// <summary>True when this edition offers every sect the set needs.</summary>
-        public static bool InEdition(SectSet set) => set switch
-        {
-            SectSet.Alanthor => SectConfig.ClusterInEdition(SectCluster.Alanthor),
-            SectSet.Runai    => SectConfig.ClusterInEdition(SectCluster.Runaii),
-            SectSet.Feraldis => SectConfig.ClusterInEdition(SectCluster.Feraldis),
-            SectSet.Concord  => SectConfig.ClusterInEdition(SectCluster.Runaii)
-                                && SectConfig.ClusterInEdition(SectCluster.Feraldis),
-            _                => false,
-        };
-
         public static string Name(SectSet set) => set switch
         {
             SectSet.Alanthor => "Sovereign Hour",

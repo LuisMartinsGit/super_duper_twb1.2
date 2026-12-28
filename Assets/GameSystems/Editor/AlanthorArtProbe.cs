@@ -2,7 +2,7 @@
 // Test bed for the one-SO-one-model building art (docs/Design/Art_Direction.md
 // § 13, 2026-10-20), from inside play mode:
 //
-//   Launch      — Broken Oath, edition A, four AI seats already Alanthor in
+//   Launch      — Broken Oath, four AI seats already Alanthor in
 //                 Age 1 (fog off, the editor observing): every starting
 //                 building spawns through the SO path. Seats 1-3 (the west,
 //                 homes close together) are ONE TEAM and show the three
@@ -14,7 +14,7 @@
 //   Arrange     — re-run the level / tower layout above by hand.
 //   Raise Lv2/3 — Blue's buildings of every Alanthor ladder to that faction
 //                 level (FactionBuildingLevels.ApplyToAll): the swap path.
-//   Showcase    — every Alanthor model (and the edition A base forms) laid out
+//   Showcase    — every Alanthor model (and the Age 0 base forms) laid out
 //                 in a grid south of Blue's capital, fitted to its footprint,
 //                 as plain GameObjects — the art review in the game's light.
 //   Draw Wall   — a curved stone wall through the real executor
@@ -60,7 +60,6 @@ namespace TheWaningBorder.EditorTools
         public static void Launch()
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[AlanthorArtProbe] enter play mode first"); return; }
-            GameEdition.SetEditorPick("A");
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;
@@ -85,7 +84,7 @@ namespace TheWaningBorder.EditorTools
             GameSettings.PerFactionStartCulture = false;
             GameSettings.StartCulture = Cultures.Alanthor;
             LobbyConfig.ApplyColorSelections();
-            Debug.Log("[AlanthorArtProbe] launching " + MapScene + ", edition A, Age 1 Alanthor: Blue/Red/Green one team (L1/L2/L3), Yellow the far enemy");
+            Debug.Log("[AlanthorArtProbe] launching " + MapScene + ", Age 1 Alanthor: Blue/Red/Green one team (L1/L2/L3), Yellow the far enemy");
             LoadingScreen.Show(GameSettings.SelectedMapScene);
             _arrangeDeadline = Time.realtimeSinceStartup + 240f;
             _arrangeSettle = 0;

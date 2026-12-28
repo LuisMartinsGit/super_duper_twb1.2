@@ -39,7 +39,7 @@ namespace TheWaningBorder.Sects
             if (!em.Exists(unit) || !em.HasComponent<LitharchTag>(unit) || !em.HasComponent<FactionTag>(unit))
                 return "Only a Litharch can serve a sect";
             if (ServedSect(em, unit) != null) return "This Litharch already serves a sect";
-            if (!SectWards.TryKindOf(sectId, out _) || !SectConfig.IsInEdition(sectId))
+            if (!SectWards.TryKindOf(sectId, out _))
                 return "That sect has no ward";
             if (!SectQuery.IsAdopted(em, em.GetComponentData<FactionTag>(unit).Value, sectId))
                 return "Adopt that sect at the Temple first";

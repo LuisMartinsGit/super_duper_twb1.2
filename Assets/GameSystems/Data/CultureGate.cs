@@ -167,8 +167,7 @@ namespace TheWaningBorder.Data
             if (buildingId == "ArcheryRange") return Cultures.Alanthor;
             if (buildingId == "ThessarasBazaar") return Cultures.Runai;
             // Thessara's Crossing is the Runai LANDMARK: placed in Age 0 by a
-            // faction with no culture yet, so it gates on no culture (the
-            // edition gate, CultureConfig.IsComingSoon, keeps it out of A / B).
+            // faction with no culture yet, so it gates on no culture.
             return Cultures.None;
         }
 

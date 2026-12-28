@@ -300,7 +300,6 @@ namespace TheWaningBorder.UI.Ingame
             => new GuideItem
             {
                 Icon = icon, Head = Loc.T(CultureConfig.Names[culture]), Text = Loc.T(text),
-                Sub = GameEdition.Allows(culture) ? null : Loc.T("in a later edition"),
             };
 
         // ── Territory ─────────────────────────────────────────────────────

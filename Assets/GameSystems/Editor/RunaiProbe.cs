@@ -1,6 +1,6 @@
 // RunaiProbe.cs
 // Play-mode probe for the Runai art (docs/Design/Age_1_Runai.md §1.1): an
-// AI-vs-AI skirmish in edition C with both factions starting as Runai, so
+// AI-vs-AI skirmish with both factions starting as Runai, so
 // the in-game look of every Runai building can be checked (and captured
 // through the editor bridge) without clicking through the menus.
 //
@@ -32,7 +32,6 @@ namespace TheWaningBorder.EditorTools
                 Debug.LogWarning("[RunaiProbe] enter play mode (any scene) first");
                 return;
             }
-            GameEdition.SetEditorPick("C");
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;
@@ -59,7 +58,7 @@ namespace TheWaningBorder.EditorTools
             GameSettings.PerFactionStartCulture = false;
             GameSettings.StartCulture = Cultures.Runai;
             LobbyConfig.ApplyColorSelections();
-            Debug.Log("[RunaiProbe] launching on YielLymwerra (edition C, Age 2 Runai start, max resources)");
+            Debug.Log("[RunaiProbe] launching on YielLymwerra (Age 2 Runai start, max resources)");
             LoadingScreen.Show(GameSettings.SelectedMapScene);
         }
 

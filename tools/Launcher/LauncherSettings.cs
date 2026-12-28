@@ -73,6 +73,22 @@ internal sealed class LauncherSettings
             Directory.CreateDirectory(AppPaths.UserData);
             File.Copy(old, now);
         }
+        if (File.Exists(AppPaths.SettingsFile)) return;
+        ImportFormerEdition();
+    }
+
+    /// <summary>One game since 0.0.110: takes over the key of a launcher for edition B
+    /// or C. Only the key: those installs were somewhere else.</summary>
+    private static void ImportFormerEdition()
+    {
+        foreach (var file in AppPaths.FormerEditionSettings)
+        {
+            if (!File.Exists(file)) continue;
+            var former = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(file), Options);
+            if (string.IsNullOrWhiteSpace(former?.Key)) continue;
+            new LauncherSettings { Key = former.Key, ApiBase = former.ApiBase }.Save();
+            return;
+        }
     }
 
     public void Save()

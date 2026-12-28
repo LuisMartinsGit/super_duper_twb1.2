@@ -235,15 +235,6 @@ namespace TheWaningBorder.Economy
             _                    => Cultures.Alanthor,
         };
 
-        /// <summary>True when this build's edition offers the cluster's
-        /// sects (Alpha_Build.md §4: A = the House of Vaelith only, B adds
-        /// Feraldis, C everything). GameEdition.Allows is the only gate.</summary>
-        public static bool ClusterInEdition(SectCluster cluster)
-            => GameEdition.Allows(CultureOfCluster(cluster));
-
-        public static bool IsInEdition(string sectId)
-            => IsKnownSect(sectId) && ClusterInEdition(ClusterOf(sectId));
-
         public static SectCluster ClusterOf(string sectId)
         {
             int idx = IndexOf(sectId);

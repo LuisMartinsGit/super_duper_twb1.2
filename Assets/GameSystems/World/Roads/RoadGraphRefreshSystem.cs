@@ -2,7 +2,7 @@
 // Rebuilds the simulation road graph (docs/Design/Roads.md §0) on the
 // lockstep tick when its sites change. A system of its own, not a step of
 // the Runai trade, because the graph is the one map network every culture's
-// roads are drawn from — and editions A/B strip the Runai trade's config.
+// roads are drawn from.
 
 using TheWaningBorder.Core;
 using Unity.Entities;

@@ -66,7 +66,6 @@ namespace TheWaningBorder.EditorTools
         static void Launch(SkirmishStartAge age)
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[FeraldisPlay] enter play mode first"); return; }
-            GameEdition.SetEditorPick("B");
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;

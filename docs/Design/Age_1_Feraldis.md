@@ -285,9 +285,6 @@
 > on a conflict the SO wins. Values the developer set in conversation are
 > recorded here only as the seed each config field was authored with.
 >
-> **Edition:** Feraldis ships in editions **B and C only**, never in the demo
-> ([Alpha_Build.md §4](Alpha_Build.md)).
->
 > **See also:** [Age_1_Alanthor.md](Age_1_Alanthor.md) (the balance yardstick),
 > [Veilstone_Economy.md](Veilstone_Economy.md) §3.2 and §5,
 > [Religion.md](Religion.md) §7, [Territory_Claims.md](Territory_Claims.md)

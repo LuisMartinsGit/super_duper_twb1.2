@@ -351,7 +351,6 @@ namespace TheWaningBorder.Core.Localization
             t["Sect of {0}"] = "Seita de {0}";
             t["This sect has no building yet."] = "Esta seita ainda não tem edifício.";
             t["Not available."] = "Indisponível.";
-            t["Unavailable in this edition."] = "Indisponível nesta edição.";
 
             // ── WorkerPanelBinder ─────────────────────────────────────────
             t["Build Structure"] = "Construir Estrutura";

@@ -1140,9 +1140,6 @@ Cleanse Pulses, cursed ground, dying soldiers, a match that runs faster or slowe
 the list of moments at which a ward is heard (for the sound of a video) are in
 `PaintedBuildingFilm.Wards.cs`.
 
-**Editions:** `EditionContent` empties a stripped culture's clips for the length of a
-build, since a Resources folder ships whole.
-
 ### 6.9 Arrows (2026-12-26)
 
 Developer: *"Arrows are barely visible when the game is zoomed out, I mostly see

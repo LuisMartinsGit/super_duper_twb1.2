@@ -9,6 +9,10 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+145. **One game, no more editions (2026-12-28, developer).** "Terminate edition A and B. There should
+     only be one edition with all content." Every build holds Age 0, the three cultures and the twelve
+     sects, under the bare version number and for every key. The letters B and C, the strip, the edition
+     menu and a launcher per edition are gone. See [Alpha_Build.md](Alpha_Build.md) § 4.
 144. **A wounded Godsplinter flies, once (2026-12-28, developer).** "When at 15m from a building, the
      godsplinter can fly forward at great speed and smash against a building for huge damage. The
      godsplinter dies in the process. Units that stand in the way take heavy damage and are knocked

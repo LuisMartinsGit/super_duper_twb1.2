@@ -58,8 +58,6 @@ namespace TheWaningBorder.Feraldis
 
         protected override void OnUpdate()
         {
-            // Feraldis is not in every edition (docs/Design/Alpha_Build.md §4).
-            if (!GameEdition.Allows(Cultures.Feraldis)) return;
             if (!_cadence.Due(SystemAPI.Time.DeltaTime, ScanInterval)) return;
             var em = EntityManager;
             var q = QC_Pieces.Get(em, QT_Pieces);

@@ -53,11 +53,6 @@ namespace TheWaningBorder.Runai
         protected override void OnCreate()
         {
             base.OnCreate();
-            // Runai ships only in edition C (docs/Design/Alpha_Build.md §4). Off
-            // elsewhere: its configs are stripped from A/B builds, and running
-            // it there threw every tick, in the menu and in every match.
-            if (!GameEdition.Allows(Cultures.Runai)) { Enabled = false; return; }
-
             // TagDepots: an extractor (hut or mine) of any faction, finished,
             // not yet a depot. Same rows as QT_DepotCandidates' that
             // DepotKind != 0 accepts, in the same archetype order.

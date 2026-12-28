@@ -2,7 +2,7 @@
 // The proportion-test buildings (ProportionTestAuthor: Garrison_PT / Fortress_PT)
 // in a real match, beside real units, on video (2026-11-11). From play mode:
 //
-//   Launch  — Broken Oath, edition A, a HUMAN Blue seat already Alanthor in
+//   Launch  — Broken Oath, a HUMAN Blue seat already Alanthor in
 //             Age 1 (so nothing orders Blue's units about) and one Easy AI on
 //             the far plateau; fog off. Before the map loads, the Alanthor
 //             Garrison and Fortress level SOs are pointed at the PT prefabs IN
@@ -126,7 +126,6 @@ namespace TheWaningBorder.EditorTools
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[ProportionVideo] enter play mode first"); return; }
             Override();
-            GameEdition.SetEditorPick("A");
             GameSettings.IsMultiplayer = false;
             GameSettings.NetworkRole = NetworkRole.None;
             GameSettings.Mode = GameMode.FreeForAll;

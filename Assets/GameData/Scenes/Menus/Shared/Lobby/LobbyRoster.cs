@@ -265,7 +265,7 @@ namespace TheWaningBorder.UI.Menus.Panels
             r.Strategy.Usable = s.Usable;
             if (s.Seat && s.Levels != null) r.Level.Options(s.Levels).Show(s.Level);
             r.Level.Usable = s.Usable;
-            r.Culture.Show(Mathf.Max(0, _cultures.IndexOf(StartCultureOption.Gated(s.Culture))));
+            r.Culture.Show(Mathf.Max(0, _cultures.IndexOf(s.Culture)));
             r.Culture.Usable = s.CultureUsable;
         }
 

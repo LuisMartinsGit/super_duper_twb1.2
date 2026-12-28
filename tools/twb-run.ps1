@@ -104,7 +104,7 @@ param(
     # TechBoom|Rush|Turtle|Defensive); omitted colours keep their default.
     [string]$FactionPersonality = "",
     # Per-colour culture, "Blue=Alanthor,Red=Alanthor": that AI builds that
-    # culture's landmark (still edition-gated). Test batches are all-Alanthor.
+    # culture's landmark. Test batches are all-Alanthor.
     [string]$FactionCulture = "",
     # Colours that build and defend but never attack: "Blue,Red" (a new-player stand-in).
     [string]$FactionPassive = "",

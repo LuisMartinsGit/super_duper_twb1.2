@@ -281,7 +281,7 @@ namespace TheWaningBorder.Entities
     public static class RunaiDuneGuard
     {
         public const string Id = "Runai_DuneGuard";
-        public const int PresentationID = 450;   // on its SO
+        public const int PresentationID = 480;   // on its SO
         public static Entity Create(EntityManager em, float3 p, Faction f) => EntityBuild.Done(Make(new EmCreator(em), p, f));
         public static Entity Create(EntityCommandBuffer ecb, float3 p, Faction f) => EntityBuild.Done(Make(new EcbCreator(ecb), p, f));
         private static Entity Make<T>(T c, float3 p, Faction f) where T : struct, IEntityCreator
@@ -294,7 +294,7 @@ namespace TheWaningBorder.Entities
     public static class RunaiSlinger
     {
         public const string Id = "Runai_Slinger";
-        public const int PresentationID = 451;   // on its SO
+        public const int PresentationID = 481;   // on its SO
         public static Entity Create(EntityManager em, float3 p, Faction f) => EntityBuild.Done(Make(new EmCreator(em), p, f));
         public static Entity Create(EntityCommandBuffer ecb, float3 p, Faction f) => EntityBuild.Done(Make(new EcbCreator(ecb), p, f));
         private static Entity Make<T>(T c, float3 p, Faction f) where T : struct, IEntityCreator
@@ -309,7 +309,7 @@ namespace TheWaningBorder.Entities
     public static class RunaiSunArcher
     {
         public const string Id = "Runai_SunArcher";
-        public const int PresentationID = 452;   // on its SO
+        public const int PresentationID = 482;   // on its SO
         public static Entity Create(EntityManager em, float3 p, Faction f) => EntityBuild.Done(Make(new EmCreator(em), p, f));
         public static Entity Create(EntityCommandBuffer ecb, float3 p, Faction f) => EntityBuild.Done(Make(new EcbCreator(ecb), p, f));
         private static Entity Make<T>(T c, float3 p, Faction f) where T : struct, IEntityCreator
@@ -325,7 +325,7 @@ namespace TheWaningBorder.Entities
     public static class RunaiSkyBarge
     {
         public const string Id = "Runai_SkyBarge";
-        public const int PresentationID = 453;   // on its SO
+        public const int PresentationID = 483;   // on its SO
         public static Entity Create(EntityManager em, float3 p, Faction f) => EntityBuild.Done(Make(new EmCreator(em), p, f));
         public static Entity Create(EntityCommandBuffer ecb, float3 p, Faction f) => EntityBuild.Done(Make(new EcbCreator(ecb), p, f));
         private static Entity Make<T>(T c, float3 p, Faction f) where T : struct, IEntityCreator

@@ -67,9 +67,7 @@ namespace TheWaningBorder.AI
         /// </summary>
         /// <summary>
         /// A culture forced per faction from outside (the headless runner's
-        /// -twbFactionCulture). Still run through CultureConfig.Playable, so a
-        /// build never ages into a culture its edition does not ship. The AI
-        /// never PICKS Runai on its own (docs/Design/Age_1_Runai.md §10).
+        /// -twbFactionCulture).
         /// </summary>
         public static readonly System.Collections.Generic.Dictionary<Faction, byte> Forced =
             new System.Collections.Generic.Dictionary<Faction, byte>();
@@ -77,7 +75,7 @@ namespace TheWaningBorder.AI
         public static byte Pick(EntityManager em, Faction faction, Entity brainEntity,
             AIPersonality strategy, AIDifficulty difficulty, uint randomSeed)
         {
-            if (Forced.TryGetValue(faction, out byte forced)) return CultureConfig.Playable(forced);
+            if (Forced.TryGetValue(faction, out byte forced)) return forced;
 
             // Layer 1 — personality.
             float score = AIBuildOrder.CultureLeanFor(strategy);
@@ -91,14 +89,11 @@ namespace TheWaningBorder.AI
             float jitter = ((randomSeed % 1000) / 1000f - 0.5f) * 2f * Cfg.seedJitter;
             score += jitter;
 
-            // Ship gate: a culture the build does not ship is never adopted,
-            // however the score came out. See CultureConfig.Playable.
             // Three cultures (2026-10-13): no strong pull either way picks the
-            // economy culture, Runai, where the edition ships it.
-            if (!CultureConfig.IsComingSoon(Cultures.Runai) && (score < 0f ? -score : score) <= Cfg.runaiBand)
+            // economy culture, Runai.
+            if (Cfg.aiPicksRunai && (score < 0f ? -score : score) <= Cfg.runaiBand)
                 return Cultures.Runai;
-            return CultureConfig.Playable(
-                Cfg.aiPicksFeraldis && score > 0f ? Cultures.Feraldis : Cultures.Alanthor);
+            return Cfg.aiPicksFeraldis && score > 0f ? Cultures.Feraldis : Cultures.Alanthor;
         }
 
         /// <summary>

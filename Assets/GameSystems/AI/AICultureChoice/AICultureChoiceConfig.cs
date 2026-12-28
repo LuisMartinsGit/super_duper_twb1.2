@@ -43,9 +43,12 @@ namespace TheWaningBorder.AI
 
         /// <summary>The Runai band (2026-10-13): a final score within ±this of
         /// zero — no strong pull to raiding or to fortifying — picks the
-        /// economy culture, Runai, when the edition ships it. The economy
-        /// personalities sit inside it. docs/Design/Age_1_Runai.md §10.</summary>
+        /// economy culture, Runai. The economy personalities sit inside it.
+        /// docs/Design/Age_1_Runai.md §9.</summary>
         public float runaiBand;
+
+        /// <summary>Whether the AI may choose Runai at all.</summary>
+        public bool aiPicksRunai;
 
         /// <summary>Off while the AI cannot play the great-unit Feraldis
         /// (docs/Design/Age_1_Feraldis.md, amendment 2026-12-20).</summary>

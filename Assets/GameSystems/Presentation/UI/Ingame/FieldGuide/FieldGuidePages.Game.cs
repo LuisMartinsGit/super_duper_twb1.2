@@ -71,8 +71,8 @@ namespace TheWaningBorder.UI.Ingame
             foreach (var id in FirstBuildings)
                 if (TechCatalog.TryGetBuilding(id, out var b)) rest.Lines.Add(new GuideLine { Text = Loc.T(b.name) });
             rest.Lines.Add(new GuideLine { Head = true, Text = Loc.T("The way to Age 1") });
-            foreach (var (id, culture) in Landmarks)
-                if (GameEdition.Allows(culture) && TechCatalog.TryGetBuilding(id, out var b))
+            foreach (var (id, _) in Landmarks)
+                if (TechCatalog.TryGetBuilding(id, out var b))
                     rest.Lines.Add(new GuideLine { Text = Loc.T(b.name) });
             first.Add(rest);
             Page(c, "T1", Loc.T("Age 0"), "Everyone begins with these.", first);
@@ -177,12 +177,12 @@ namespace TheWaningBorder.UI.Ingame
             return n;
         }
 
-        /// <summary>The landmarks this edition has, and whose they are.</summary>
+        /// <summary>The landmarks, and whose they are.</summary>
         private static GuideItem[] LandmarkItems()
         {
             var items = new List<GuideItem>();
             foreach (var (id, culture) in Landmarks)
-                if (GameEdition.Allows(culture) && TechCatalog.TryGetBuilding(id, out var b))
+                if (TechCatalog.TryGetBuilding(id, out var b))
                     items.Add(new GuideItem { Picture = BuildingPicture(id, Cultures.None, 0), Icon = "pillar", Head = Loc.T(b.name), Sub = Loc.T(CultureConfig.Names[culture]) });
             return items.ToArray();
         }
@@ -194,7 +194,6 @@ namespace TheWaningBorder.UI.Ingame
             for (int k = 0; k < 3; k++)
             {
                 var cluster = (SectCluster)k;
-                if (!SectConfig.ClusterInEdition(cluster)) continue;
                 string culture = Loc.T(CultureConfig.Names[SectConfig.CultureOfCluster(cluster)]);
                 string house = Loc.T(SectConfig.ClusterDisplayName(cluster));
                 var items = new List<GuideItem>();
@@ -276,15 +275,13 @@ namespace TheWaningBorder.UI.Ingame
         {
             var items = new List<GuideItem>();
             var seen = new HashSet<string>();
-            // Whoever a building of this edition trains: a hero nobody trains is not in the game.
+            // Whoever a building trains: a hero nobody trains is not in the game.
             foreach (var b in TechCatalog.GetAllBuildings())
             {
                 if (b?.trains == null) continue;
-                string sect = SectConfig.SectIdForBuilding(b.id);
-                if (sect != null && !SectConfig.IsInEdition(sect)) continue;
                 foreach (var id in b.trains)
                 {
-                    if (!GameEdition.Allows(CultureGate.RequiredCultureForUnit(id)) || !TechCatalog.TryGetUnit(id, out var u) || u.abilities == null) continue;
+                    if (!TechCatalog.TryGetUnit(id, out var u) || u.abilities == null) continue;
                     foreach (var name in u.abilities)
                     {
                         if (AbilityCatalog.IndexOf(name) < 0 || !AbilityCatalog.Get(name).IsUltimate || !seen.Add(id)) continue;

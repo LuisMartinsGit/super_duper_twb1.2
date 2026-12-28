@@ -122,9 +122,6 @@ namespace TheWaningBorder.Feraldis
 
         protected override void OnUpdate()
         {
-            // Feraldis is not in every edition (docs/Design/Alpha_Build.md §4);
-            // without it this system has nothing to do and no config to read.
-            if (!GameEdition.Allows(Cultures.Feraldis)) return;
             if (!_cadence.Due(SystemAPI.Time.DeltaTime, Tick)) return;
             var em = EntityManager;
             var c = WarTotemRites.Cfg;
@@ -218,9 +215,6 @@ namespace TheWaningBorder.Feraldis
     {
         protected override void OnUpdate()
         {
-            // Feraldis is not in every edition (docs/Design/Alpha_Build.md §4);
-            // without it this system has nothing to do and no config to read.
-            if (!GameEdition.Allows(Cultures.Feraldis)) return;
             var em = EntityManager;
             var c = WarTotemRites.Cfg;
             float r2 = c.radius * c.radius;

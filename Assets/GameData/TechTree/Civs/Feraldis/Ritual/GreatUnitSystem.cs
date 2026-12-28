@@ -155,7 +155,6 @@ namespace TheWaningBorder.Feraldis
 
         protected override void OnUpdate()
         {
-            if (!GameEdition.Allows(Cultures.Feraldis)) return;
             float dt = SystemAPI.Time.DeltaTime;
             bool trample = _trample.Due(dt, Rituals.Cfg.trampleInterval), aura = _aura.Due(dt, Rituals.Cfg.auraInterval);
             if (_great.IsEmptyIgnoreFilter || (!trample && !aura)) return;

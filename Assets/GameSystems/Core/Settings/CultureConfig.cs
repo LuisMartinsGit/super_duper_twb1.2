@@ -292,47 +292,6 @@ public static class CultureConfig
     }
 
     /// <summary>
-    /// True if the culture is currently locked behind a "Coming Soon"
-    /// gate and cannot be adopted by the player. Single source of truth
-    /// for the IMGUI popup, the web HUD overlay, and the age-up guards.
-    ///
-    /// Ship gate (2026-08-09): the first build shipped ONE culture, so Runai
-    /// and Feraldis were both locked and Alanthor was the only choice.
-    ///
-    /// FERALDIS RE-ENABLED (2026-08-18) after its mechanic audit: the culture
-    /// is wired end to end — frenzy-on-blood, the BloodMap, bleeding, warpath,
-    /// raider camps and the plunder ladder, batch training, the pop override,
-    /// the Mine and the Corruptor ritual all run (see
-    /// docs/Design/Age_1_Feraldis.md). Both the player's age-up choice and the
-    /// AI's pick read this test, so dropping it here opens the culture on both
-    /// sides at once. Runai stays locked — its trade-lane core is still stubbed.
-    ///
-    /// EDITIONS (2026-10-12): what ships is no longer edited here. The demo
-    /// (edition A) ships Alanthor only, edition B adds Feraldis, edition C adds
-    /// Runai — <see cref="GameEdition"/> decides, from the build's define (or
-    /// the Editor's Waning Border > Edition pick).
-    /// </summary>
-    public static bool IsComingSoon(byte culture) => !GameEdition.Allows(culture);
-
-    /// <summary>
-    /// Coerces a desired culture to one this build actually ships.
-    ///
-    /// Anything that PICKS a culture rather than reading one — the AI's
-    /// culture choice in particular — must run its pick through here. The
-    /// player is blocked by <see cref="IsComingSoon"/> at the UI, so without
-    /// this an AI would happily age up into a culture the build does not
-    /// ship and field content the player can never see or counter.
-    /// </summary>
-    public static byte Playable(byte culture)
-    {
-        if (!IsComingSoon(culture)) return culture;
-        if (!IsComingSoon(Cultures.Alanthor)) return Cultures.Alanthor;
-        if (!IsComingSoon(Cultures.Feraldis)) return Cultures.Feraldis;
-        if (!IsComingSoon(Cultures.Runai)) return Cultures.Runai;
-        return Cultures.Alanthor; // every culture gated — keep the game running.
-    }
-
-    /// <summary>
     /// Get description for a culture.
     /// </summary>
     public static string GetDescription(byte culture)

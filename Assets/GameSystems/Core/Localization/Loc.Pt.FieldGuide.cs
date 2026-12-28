@@ -205,7 +205,6 @@ namespace TheWaningBorder.Core.Localization
             t["Walls, towers and long bows. It holds what it has, trades, and grows stronger with time."] = "Muralhas, torres e arcos longos. Segura o que tem, negoceia e fica mais forte com o tempo.";
             t["Raiders with dark rites. Slaves do the work, and blood raises giants."] = "Saqueadores de ritos negros. Os escravos fazem o trabalho, e o sangue ergue gigantes.";
             t["Caravans on long roads. It lives from trade, moves fast, and can make peace with the curse."] = "Caravanas em longas estradas. Vive do comércio, move-se depressa e pode fazer as pazes com a maldição.";
-            t["in a later edition"] = "numa edição futura";
 
             // ── Territory ─────────────────────────────────────────────────
             t["Ground belongs to whoever stands on it"] = "O terreno é de quem está nele";

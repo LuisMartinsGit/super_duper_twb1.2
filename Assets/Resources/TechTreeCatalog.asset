@@ -519,8 +519,3 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c5c843d263fbd639f78db316f6a099cd, type: 2}
   - {fileID: 11400000, guid: 0d9f26f75a0635a026294b5c9ef16d96, type: 2}
   - {fileID: 11400000, guid: 75faebdfbf767b6d2db9af96e51166a1, type: 2}
-  editionStripped:
-  - Feraldis_WarboarRider
-  - Feraldis_Plunderer
-  - Feraldis_Foundry
-  - Feraldis_Tower
