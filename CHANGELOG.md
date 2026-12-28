@@ -9,7 +9,7 @@ build always name the same number.
 
 ---
 
-## [Unreleased]
+## [0.0.110] — 2026-12-28
 
 ### The curse's creatures
 - **The Crystalling, the Veilstinger and the Godsplinter are new.** They are crystal that shimmers as it turns, the two small ones pale, the great one dark, each with a shape you can tell apart from above: two scythes, one long lance, a great beetle with a horn.
@@ -22,7 +22,20 @@ build always name the same number.
 - **Waves bring fewer creatures.** Linked ones are worth more, and a wave is still measured against the size of your army.
 - **Fixed: Veilstingers and Godsplinters walked up to their target and hit it by hand as well as shooting it.** They now keep their distance and only shoot.
 
-### Feraldis sects: the Burning Hours
+### Fixed
+- **Armies of the curse stood beside their node and never marched.** An army that got its order while it stood all round a node or a building, or that was sent where no way leads, could wait for a path for good. It now walks straight for its goal, as far as it gets, and breaks up there.
+- **The replay of a match in which you had saved could go out of sync** some time after the save. It is the match you played now.
+- **What you played before no longer changes the next match.** After a match with level 3 stone walls, the next replay or match began a little differently until you restarted the game: the replay went out of sync, and two players could have drifted apart from the start.
+- **Units and armies no longer walk on the spot.** If walls shut every way to the place you send them to, they go to the gate or the wall on the shortest way in and stand before it. They used to press against whatever cliff lay in a straight line. Computer players' armies now reach the wall they have to break.
+- **A unit finds its way round the last house or node** before the place you sent it to.
+- **Units no longer walk into a building that went up on their way.** Some followed a path from before it stood, for as long as anybody used that path.
+- **Soldiers whose post was built over** stand beside the new building. They used to come back to one corner of it again and again. A unit that cannot get somewhere stops after two tries.
+- **You can walk through your allies' gates.** They opened, but your units were turned back.
+- **All of an army or a wave fights at its goal.** When a third of it had begun on the building it came for, the rest stood in rank some 14 m away and watched until it fell. Now they close up and join. Expect the curse's waves to bring buildings down faster.
+- **A computer player's wounded scout goes out again.** It used to run to and fro at the edge of its base for the rest of the match.
+- **Computer players no longer send a wave against a bare piece of wall.** They took it for an unguarded building of your economy, and their soldiers, who cannot damage walls, stood before it for minutes.
+
+### Feraldis sects: the Burning Hours (developer editions)
 - **War, Ash, Ruin and Wrath each have a building of their own.** Build one of each once you have adopted the sect. What it does lasts as long as it stands.
 - **The Muster Yard** makes rituals and revivals cost a fifth fewer lives.
 - **The Ash Pyre** halves what fire does to your units, lets your great units drink burning blood, and burns enemies who come close.
@@ -43,24 +56,12 @@ build always name the same number.
   - **The Penitent** (Wrath) hits harder the worse he is hurt, takes half the pain of a badly hurt great unit or hero, and gives it back. At level 10 enemies suffer all the damage they did to you in the last minute.
 - **You can see where the ground burns.** Flames cover it, whoever lit it.
 
-### Feraldis buildings
+### Feraldis and Runai buildings (developer editions)
 - **Dark stone and rusted metal.** The Fortress at all three levels and the Halls of Blood, Arrows, Wheels and Stones have black stone below and rusted iron girders and riveted plates above, with no timber left.
 - **The Hut, Labor Camp and Mine are new,** three levels each. The camp and the mine stand round their resource, which stays in sight.
 - **The Temple, Fiendstone Keep, Blood Pool, Great Forge, Veilstone Mine and Muster Yard are new,** and Feraldis walls are dark iron stakes on black stone.
 - **You can read some of them from afar.** A red fire on the Keep's throne means the Crowned is dead, the blood in the pool stands as high as the pool is full, and each mouth of the Great Forge is walled up until its bay is bought and glows while it runs.
-
-### Fixed
-- **Armies of the curse stood beside their node and never marched.** An army that got its order while it stood all round a node or a building, or that was sent where no way leads, could wait for a path for good. It now walks straight for its goal, as far as it gets, and breaks up there.
-- **The replay of a match in which you had saved could go out of sync** some time after the save. It is the match you played now.
-- **What you played before no longer changes the next match.** After a match with level 3 stone walls, the next replay or match began a little differently until you restarted the game: the replay went out of sync, and two players could have drifted apart from the start.
-- **Units and armies no longer walk on the spot.** If walls shut every way to the place you send them to, they go to the gate or the wall on the shortest way in and stand before it. They used to press against whatever cliff lay in a straight line. Computer players' armies now reach the wall they have to break.
-- **A unit finds its way round the last house or node** before the place you sent it to.
-- **Units no longer walk into a building that went up on their way.** Some followed a path from before it stood, for as long as anybody used that path.
-- **Soldiers whose post was built over** stand beside the new building. They used to come back to one corner of it again and again. A unit that cannot get somewhere stops after two tries.
-- **You can walk through your allies' gates.** They opened, but your units were turned back.
-- **All of an army or a wave fights at its goal.** When a third of it had begun on the building it came for, the rest stood in rank some 14 m away and watched until it fell. Now they close up and join. Expect the curse's waves to bring buildings down faster.
-- **A computer player's wounded scout goes out again.** It used to run to and fro at the edge of its base for the rest of the match.
-- **Computer players no longer send a wave against a bare piece of wall.** They took it for an unguarded building of your economy, and their soldiers, who cannot damage walls, stood before it for minutes.
+- **The Runai Fortress and Temple of Ridan are new.** Three great awnings rise to the Fortress's floating house, drapes hang from it, and a tent and a domed room float beside it. The balloons are gone.
 
 ## [0.0.109] — 2026-12-27
 
