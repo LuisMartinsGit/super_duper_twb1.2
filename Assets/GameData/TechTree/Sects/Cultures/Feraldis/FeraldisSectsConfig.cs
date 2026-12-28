@@ -62,5 +62,22 @@ namespace TheWaningBorder.Sects
         public float finalHourBurstRadius;
         /// <summary>Final Hour III: blood a burst leaves (1 = a full splat).</summary>
         public float finalHourBlood;
+
+        // ── heroes: what their cards have no room for ────────────────────
+        /// <summary>Come to Heel: Thralls closer to him than this stay where they are.</summary>
+        public float callFrom;
+        /// <summary>Come to Heel: metres round him in which the first ten gather.</summary>
+        public float callGather;
+        /// <summary>The Last Levy: a computer player calls it with this many Slaves or more.</summary>
+        public int levyWorthSlaves;
+        /// <summary>Take It On: share of its health below which a giant or hero is helped.</summary>
+        public float takeOnBelow;
+        /// <summary>Give Back: seconds of damage it gives back, and how much of it he waits for.</summary>
+        public float giveBackSeconds;
+        public int giveBackAfter;
+        /// <summary>The Full Account: seconds of damage it goes back.</summary>
+        public float accountSeconds;
+        /// <summary>The Full Account: a computer player presents it when this much is owed.</summary>
+        public int accountWorthDamage;
     }
 }

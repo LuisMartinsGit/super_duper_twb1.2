@@ -114,6 +114,7 @@ namespace TheWaningBorder.Combat
                 ecb.DestroyEntity(pendingEntity);
                 if (!em.Exists(shot.Shooter) || !em.HasComponent<LocalTransform>(shot.Shooter)) continue;
                 if (em.HasComponent<Health>(shot.Shooter) && em.GetComponentData<Health>(shot.Shooter).Value <= 0) continue;
+                if (TransientState.Active<StoodDown>(em, shot.Shooter)) continue;
                 float3 aim = em.Exists(shot.Target) && em.HasComponent<LocalTransform>(shot.Target)
                     ? em.GetComponentData<LocalTransform>(shot.Target).Position
                     : shot.LastTargetPos;
@@ -1027,7 +1028,7 @@ namespace TheWaningBorder.Combat
     // BuildingCollapseState is the buildings' DeathAnimationState: a tower
     // that has already fallen kept firing for the whole collapse.
     [WithNone(typeof(UnderConstruction), typeof(BuildingUpgrading), typeof(NodeDormant),
-        typeof(BuildingCollapseState))]
+        typeof(BuildingCollapseState), typeof(StoodDown))]
     internal partial struct TickTowerCooldownJob : IJobEntity
     {
         public float Dt;

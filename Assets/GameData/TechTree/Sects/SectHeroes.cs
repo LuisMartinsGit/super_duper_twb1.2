@@ -74,6 +74,7 @@ namespace TheWaningBorder.Sects
         {
             int n = 0;
             var q = QC_Units.Get(em, QT_Units);
+            using (var ents = q.ToEntityArray(Allocator.Temp))
             using (var ids = q.ToComponentDataArray<UnitTypeId>(Allocator.Temp))
             using (var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp))
             using (var hps = q.ToComponentDataArray<Health>(Allocator.Temp))
@@ -81,6 +82,7 @@ namespace TheWaningBorder.Sects
                 var id = new FixedString64Bytes(unitId);
                 for (int i = 0; i < ids.Length; i++)
                     if (facs[i].Value == faction && hps[i].Value > 0 && ids[i].Value == id
+                        && !em.HasComponent<TemporarySummon>(ents[i])   // The Last Levy's are nobody's place
                         && ++n >= stopAt) return n;
             }
 

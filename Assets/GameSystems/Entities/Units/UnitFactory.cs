@@ -200,6 +200,11 @@ namespace TheWaningBorder.Entities
             r["Sect_Surgeon"]           = new UnitRecipe(Surgeon.Create, Surgeon.Create, UnitClass.Melee, Surgeon.PresentationID);
             r["Sect_Warden"]            = new UnitRecipe(Warden.Create, Warden.Create, UnitClass.Melee, Warden.PresentationID);
             r["Sect_Guildmaster"]       = new UnitRecipe(Guildmaster.Create, Guildmaster.Create, UnitClass.Melee, Guildmaster.PresentationID);
+            // The heroes of the Feraldis sects - Sects.md § 6.
+            r["Sect_Drovemaster"]  = new UnitRecipe(Drovemaster.Create, Drovemaster.Create, UnitClass.Melee, Drovemaster.PresentationID);
+            r["Sect_Cinderwife"]   = new UnitRecipe(Cinderwife.Create, Cinderwife.Create, UnitClass.Ranged, Cinderwife.PresentationID);
+            r["Sect_Wrecker"]      = new UnitRecipe(Wrecker.Create, Wrecker.Create, UnitClass.Melee, Wrecker.PresentationID);
+            r["Sect_Penitent"]     = new UnitRecipe(Penitent.Create, Penitent.Create, UnitClass.Melee, Penitent.PresentationID);
             r["Sect_ArchivistAdept"]    = new UnitRecipe(ArchivistAdept.Create, ArchivistAdept.Create, UnitClass.Magic, 373);
             r["Sect_FlameWarden"]       = new UnitRecipe(FlameWarden.Create, FlameWarden.Create, UnitClass.Melee, 374);
             r["Sect_VaultKeeper"]       = new UnitRecipe(VaultKeeper.Create, VaultKeeper.Create, UnitClass.Melee, 375);

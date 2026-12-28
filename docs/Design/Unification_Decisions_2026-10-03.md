@@ -49,7 +49,9 @@ Standing rules (user):
      building taken by Seizure stays once the ground is yours; Blood Debt shares out the dead unit's
      health and pays no resources; the Slaves The Last Levy arms die at its end. Blood Rain now leaves
      blood that giants can drink; until now it left only a mark that nothing drank from. The buildings,
-     research, units, powers and wards are built; the heroes follow. Decided while building the wards:
+     research, units, powers, wards and heroes are built. While building the heroes: Up Again undoes a
+     giant's fall before anyone is paid for it, the levied Slaves take no place in the Warbreakers'
+     limit, and The Full Account counts blows and shots, not powers or fire. Decided while building the wards:
      circles of one kind do not add up, a Rust Ward holds every building whose walls reach into its
      circle, and only a unit that kills by its own hand answers to a Grudge Ward. While building the powers:
      Seizure also spares sect buildings and emplacements, and the building keeps the share of its

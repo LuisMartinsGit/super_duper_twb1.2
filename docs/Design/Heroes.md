@@ -28,6 +28,10 @@ and ordered like any soldier, one of each per faction.
 | Surgeon | Mending Hall | Fights on cursed ground and through attrition |
 | Warden | Stonehold | Holds home ground, kills siege |
 | Guildmaster | Treasury | Fast raider who makes fights pay |
+| Drovemaster | Muster Yard | Leads Thralls and puts fallen giants back on their feet |
+| Cinderwife | Ash Pyre | Ranged magic; every fire is worse near her |
+| Wrecker | Ruinworks | Silences and breaks buildings |
+| Penitent | Chain Altar | Hits harder the worse he is hurt; suffers for giants |
 | Harkon Fiend | Feraldis Fortress | Frontline breaker of heavy troops and buildings |
 | Wayfinder | Runai Fortress | Fast leader who moves armies |
 
@@ -41,7 +45,7 @@ The Ledger is a hero under this rule: it fights, takes orders and levels from ki
 [Vault_And_Ledger.md](Vault_And_Ledger.md)'s non-fighting Ledger does not stand.
 
 A sect's **line unit is not a hero** ([Religion.md](Religion.md) §4). The sects
-without an authored hero (the Runai and Feraldis clusters) have only their line unit.
+without an authored hero (the Runai cluster) have only their line unit.
 
 ## 2. Levels
 
@@ -81,6 +85,10 @@ same system.
 | Surgeon | Cauterize | Bloodletting | L6 Lancet | **The Great Rewind:** your whole army healed and the recently fallen return |
 | Warden | Drillmaster | Sally Forth | L6 Challenge | **The Realm Holds:** hostile units on your ground lose most of their HP; your buildings cannot be hurt for a time |
 | Guildmaster | Bounty (area grows with level) | Stake (+5 % until damaged) | L6 Liquidate | **Windfall:** for 40 s every death near him, his own included, pays 10 % of its cost (2026-11-10, decision 47) |
+| Drovemaster | Whip Hand | Come to Heel | L6 Up Again | **The Last Levy:** up to 60 Slaves fight as Warbreakers for a minute, then die |
+| Cinderwife | Coalbearer | Furrow | L6 Kindle | **The World Alight:** every enemy unit on the map burns, and all blood catches |
+| Wrecker | Loose Stones | Stay Down | L6 Breach | **Let It Fall:** every enemy building within L of a point crumbles; keystones lose half |
+| Penitent | Open Wounds | Take It On | L6 Give Back | **The Full Account:** what enemies did to you in the last minute goes back to them |
 | Harkon | Warcry | Leap | L5 Raze | **Blood Oath:** your whole army cannot die and frenzies for a time |
 | Wayfinder | Wayfinding | Mirage | L5 Caravan of Swords | **Exodus:** your whole army crosses the map to an aimed point |
 
@@ -104,6 +112,10 @@ When they cast themselves:
   no enemy in sight, and only extractors qualify.
 - **Liquidate:** an own building in sight about to fall (never the capital), which
   denies the attacker the kill and pays the refund.
+- **The Feraldis sect heroes** ([Sects.md](Sects.md) § 6): Come to Heel with Thralls to bring and an enemy in
+  sight; Furrow at three enemies and never over own units; Kindle at an enemy in blood; Stay Down and
+  Breach with a building in reach; Take It On when a giant or hero near him is below half health; Give
+  Back once he has suffered enough. Up Again answers a giant's death by itself.
 
 **Anything that moves a unit lands it on walkable ground** (Recall, Exodus, Leap, the
 Banners), or that unit stays put.
@@ -148,4 +160,4 @@ the faction bank).
 
 - All hero and sect-unit numbers are first-pass values from the 1v1 check, not played.
 - A level-10 ability's strength and cooldown need playing in real matches.
-- The eight sects outside the Alanthor cluster still have no authored hero.
+- The four Runai sects still have no authored hero.

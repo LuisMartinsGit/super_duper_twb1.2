@@ -226,6 +226,8 @@ namespace TheWaningBorder.Production
         /// </summary>
         private static bool HeadMayRun(EntityManager em, Entity e, ProductionKind kind)
         {
+            // Stay Down (the Wrecker, Sects.md § 6): nothing goes on in there.
+            if (TransientState.Active<StoodDown>(em, e)) return false;
             switch (kind)
             {
                 case ProductionKind.Research:

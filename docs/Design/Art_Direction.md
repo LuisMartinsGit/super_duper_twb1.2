@@ -972,6 +972,7 @@ its ward.
 | **Renewal**, green | **Mending Hall**: blades that grow back in a spiral round a crystal mended with gold, over a round hall with beds for the hurt | **Healing Ward**: the blades and the mended crystal |
 | **Prosperity**, gold | **Treasury**: cubes grown out of one another, over a strongroom with a round door | **Bounty Ward**: the cubes, the last one hanging free |
 | none, clear | | **Cleansing Ward**: a drop over a bowl of clear water, between four points |
+| **War**, **Ash**, **Ruin**, **Wrath** | Muster Yard, Ash Pyre, Ruinworks, Chain Altar (Feraldis buildings, above) | **War Drum**, **Ember Ward**, **Rust Ward**, **Grudge Ward**: each its sect's crystal on black stone, held in rusted iron |
 
 - **No animals and no figures**: crystal and plain shapes only. A ward is known by its outline
   before its colour.
@@ -981,7 +982,6 @@ its ward.
 - **A ward fills its cell and stands square to the build grid.** Its slab is the whole cell, and
   nothing of it is wider ([Build_Grid.md § Buildings raised by abilities](Build_Grid.md)).
 - The owner's colour is on the plates of a ward's plinth and on a building's shields, bands,
-| **War**, **Ash**, **Ruin**, **Wrath** | Muster Yard, Ash Pyre, Ruinworks, Chain Altar (Feraldis buildings, above) | **War Drum**, **Ember Ward**, **Rust Ward**, **Grudge Ward**: each its sect's crystal on black stone, held in rusted iron |
   banners and roof panels. The crystal never takes it.
 - **A sect's ward breaks at one blow, and looks it**: it has no damaged states and shatters where
   it stands. The Cleansing Ward stands more, and breaks in stages like a building.
@@ -1068,6 +1068,7 @@ light, without the eight-pointed star it had (§9).
 | Rubble | it fell here. A keystone's stays until it is rebuilt on it; any other sinks into the ground after a while |
 | A wave from a ward to the edge of its circle | what the ward does has just been done to everything inside |
 | Gold cubes that leap out of a Bounty Ward | it has paid |
+| Dark splinters that fly out of a Grudge Ward | an enemy has just been hurt for a kill |
 
 There is no cut anywhere in this. From whole to rubble is one story, which runs
 backwards for a repair; a site goes up piece by piece at any level, and on its own
@@ -1077,7 +1078,6 @@ as it was last seen. The limits are on `PaintedBuildingArt.asset`.
 **The palisade follows its line.** Every cell of the fence has a section of its own,
 which bends with the line, reaches half way to its neighbours, goes up and down with
 the ground, and is built, breaks and falls by itself. When a gate is put into a
-| Dark splinters that fly out of a Grudge Ward | an enemy has just been hurt for a kill |
 standing fence, it goes up right there while the sections it replaces sink away.
 **So does the stone wall**, and its towers, hubs and emplacements go up in place too. Where the
 line turns, its sections reach into each other, and they run into the gatehouse, whose foot is

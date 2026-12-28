@@ -35,6 +35,12 @@ build always name the same number.
 - **Ash: Ashen Veil** covers an area in smoke that arrows and bolts miss in, yours too. **Walk the Pyre** makes your units safe in fire, and they mend while they stand in it.
 - **Ruin: Sunder** strips enemy buildings of their armour. **Seizure** takes over a badly damaged enemy building. On ground that is not yours, claim the territory within 60 seconds or the building falls.
 - **Wrath: Final Hour** keeps your units alive, then those almost dead burst among the enemy. **One Chain** makes enemies share what one of them suffers.
+- **Each of the four sects has a ward.** A Litharch who serves War plants a War Drum (allies near it attack 10% faster), Ash an Ember Ward (enemy units near it lose health), Ruin a Rust Ward (enemy buildings near it cannot be repaired) and Wrath a Grudge Ward (an enemy unit that kills one of yours near it takes 40 damage).
+- **Each of the four sects has a hero.**
+  - **The Drovemaster** (War) drives Thralls: they hit harder near him and run to him when he calls. A great unit that falls near him gets up again. At level 10 up to 60 of your Slaves become Warbreakers for a minute, and then die.
+  - **The Cinderwife** (Ash) cannot be burned, and every fire near her hurts enemies more. She draws burning lines and lights the blood they stand in. At level 10 every enemy unit on the map burns.
+  - **The Wrecker** (Ruin) halves the armour of enemy buildings near him, silences towers and halls, and pulls down walls. At level 10 every enemy building in a wide circle crumbles; a capital, a landmark or a Temple loses half its health.
+  - **The Penitent** (Wrath) hits harder the worse he is hurt, takes half the pain of a badly hurt great unit or hero, and gives it back. At level 10 enemies suffer all the damage they did to you in the last minute.
 - **You can see where the ground burns.** Flames cover it, whoever lit it.
 
 ### Feraldis buildings
@@ -42,8 +48,6 @@ build always name the same number.
 - **The Hut, Labor Camp and Mine are new,** three levels each. The camp and the mine stand round their resource, which stays in sight.
 - **The Temple, Fiendstone Keep, Blood Pool, Great Forge, Veilstone Mine and Muster Yard are new,** and Feraldis walls are dark iron stakes on black stone.
 - **You can read some of them from afar.** A red fire on the Keep's throne means the Crowned is dead, the blood in the pool stands as high as the pool is full, and each mouth of the Great Forge is walled up until its bay is bought and glows while it runs.
-
-- **Each of the four sects has a ward.** A Litharch who serves War plants a War Drum (allies near it attack 10% faster), Ash an Ember Ward (enemy units near it lose health), Ruin a Rust Ward (enemy buildings near it cannot be repaired) and Wrath a Grudge Ward (an enemy unit that kills one of yours near it takes 40 damage).
 
 ### Fixed
 - **Armies of the curse stood beside their node and never marched.** An army that got its order while it stood all round a node or a building, or that was sent where no way leads, could wait for a path for good. It now walks straight for its goal, as far as it gets, and breaks up there.

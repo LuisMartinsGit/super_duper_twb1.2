@@ -267,13 +267,13 @@ namespace TheWaningBorder.Economy
                            "player. Trains the Bounty Hunter, recruits the Guildmaster, researches " +
                            "Charter of Works.");
                 case SectConfig.War:
-                    return Loc.T("Muster Yard — an arena of dark stone and chains. While it stands, rituals and revivals cost a fifth fewer lives. One per player. Trains the Warbreaker, researches Endless Muster.");
+                    return Loc.T("Muster Yard — an arena of dark stone and chains. While it stands, rituals and revivals cost a fifth fewer lives. One per player. Trains the Warbreaker, recruits the Drovemaster, researches Endless Muster.");
                 case SectConfig.Ash:
-                    return Loc.T("Ash Pyre — a pyre that never goes out. While it stands, fire does half damage to your units and your great units drink burning blood as if it did not burn. Enemies close to it burn in its heat. One per player. Trains the Ashblade, researches Everburning.");
+                    return Loc.T("Ash Pyre — a pyre that never goes out. While it stands, fire does half damage to your units and your great units drink burning blood as if it did not burn. Enemies close to it burn in its heat. One per player. Trains the Ashblade, recruits the Cinderwife, researches Everburning.");
                 case SectConfig.Ruin:
-                    return Loc.T("Ruinworks — a broken arch and the tools that broke it. While it stands, your units do 20% more damage to buildings; walls still fall only to siege. One per player. Trains the Nullblade, researches Debris.");
+                    return Loc.T("Ruinworks — a broken arch and the tools that broke it. While it stands, your units do 20% more damage to buildings; walls still fall only to siege. One per player. Trains the Nullblade, recruits the Wrecker, researches Debris.");
                 case SectConfig.Wrath:
-                    return Loc.T("Chain Altar — an altar hung with chains. While it stands, each of your units an enemy kills raises your army's damage by 1%, up to 12%; all of it is lost 20 seconds after the last death. One per player. Trains the Chaincaster, researches Blood Debt.");
+                    return Loc.T("Chain Altar — an altar hung with chains. While it stands, each of your units an enemy kills raises your army's damage by 1%, up to 12%; all of it is lost 20 seconds after the last death. One per player. Trains the Chaincaster, recruits the Penitent, researches Blood Debt.");
             }
 
             // There is no chapel aura (docs/Design/Sects.md section 1), so a
@@ -375,6 +375,10 @@ namespace TheWaningBorder.Economy
             SectConfig.Renewal    => Loc.T("Surgeon — L1 Cauterize: allies nearby are immune to damage over time. L3 Bloodletting: your units nearby attack faster but take more damage for a time. L6 Lancet: one enemy bleeds and cannot be healed for 10s. L10 The Great Rewind: your whole army is healed and the recently fallen return."),
             SectConfig.Fortitude  => Loc.T("Warden — L1 Drillmaster: Sallyguards nearby charge twice as fast. L3 Sally Forth: allies gain speed and Sallyguards are fully charged. L6 Challenge: enemies nearby, siege included, must attack the Warden for 6s. L10 The Realm Holds: hostile units on your ground lose most of their health and your buildings cannot be hurt for a time."),
             SectConfig.Prosperity => Loc.T("Guildmaster — L1 Bounty: enemy units in a small aimed circle take 40% of their health, and each that dies within 10s pays you half its cost; the circle grows with his level. L3 Stake: the extractor under him pays 5% more until it takes damage. L6 Liquidate: demolish one of your buildings for half of everything put into it. L10 Windfall: for 40s everything that dies near him, his own side included, pays you 10% of its cost."),
+            SectConfig.War        => Loc.T("Drovemaster — L1 Whip Hand: your Thralls near him do 25% more damage. L3 Come to Heel: Thralls in his sight run to him. L6 Up Again: the next great unit to fall near him rises at once with a quarter of its health. L10 The Last Levy: up to 60 Slaves become Warbreakers for a minute, then die."),
+            SectConfig.Ash        => Loc.T("Cinderwife — L1 Coalbearer: no fire hurts her, and fire near her does 50% more to enemies. L3 Furrow: draws a burning line through three enemies or more. L6 Kindle: the blood round an enemy who stands in it catches fire. L10 The World Alight: every enemy unit on the map burns and all blood catches fire."),
+            SectConfig.Ruin       => Loc.T("Wrecker — L1 Loose Stones: enemy buildings near him lose half their armour. L3 Stay Down: the nearest enemy building neither shoots nor trains for 20s. L6 Breach: pulls down a wall section. L10 Let It Fall: every enemy building in a wide circle crumbles; a capital, a landmark or a Temple loses half of what it has left."),
+            SectConfig.Wrath      => Loc.T("Penitent — L1 Open Wounds: the lower his health, the harder he hits, up to 40% more. L3 Take It On: takes half of what a badly hurt great unit or hero near him suffers. L6 Give Back: one enemy takes all the damage he suffered in the last 10s. L10 The Full Account: all the damage enemies did to you in the last minute goes back to those who did it."),
             _ => null,
         };
 

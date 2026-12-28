@@ -52,6 +52,8 @@ namespace TheWaningBorder.Abilities
             m *= TheWaningBorder.Border.CursedGroundDecay.IncomingMultiplier(em, target);
             // A galloping Alanthor rider takes less (Age_1_Alanthor.md § Galloping).
             m *= AlanthorGallop.IncomingMultiplier(em, target);
+            // A Penitent takes part of it on himself (Sects.md § 6).
+            m *= TheWaningBorder.Sects.FeraldisHeroes.IncomingMultiplier(em, target);
             return m;
         }
 
@@ -80,6 +82,7 @@ namespace TheWaningBorder.Abilities
             int scaled = m == 1f ? damage : math.max(1, (int)(damage * m));
             int dealt = TheWaningBorder.Entities.AscendedHeroRules.CapIncoming(em, target, scaled);
             TheWaningBorder.Sects.SectDamageReligion.Note(em, attacker, dealt);
+            TheWaningBorder.Sects.FeraldisHeroes.Note(em, attacker, target, dealt);
             return dealt;
         }
     }

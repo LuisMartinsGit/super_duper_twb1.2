@@ -260,10 +260,12 @@ namespace TheWaningBorder.Combat
         }
 
         /// <summary>The target's own armor against <paramref name="dmgType"/>
-        /// (0 without a Defense component, or while Sundered), before any buff.</summary>
+        /// (0 without a Defense component, or while Sundered; less near a Wrecker),
+        /// before any buff.</summary>
         public static int BaseDefense(EntityManager em, Entity target, DamageType dmgType)
             => em.HasComponent<Defense>(target) && !TransientState.Active<Sundered>(em, target)
-                ? CombatModifiers.GetDefenseValue(em.GetComponentData<Defense>(target), dmgType)
+                ? TheWaningBorder.Sects.FeraldisHeroes.Armour(em, target,
+                    CombatModifiers.GetDefenseValue(em.GetComponentData<Defense>(target), dmgType))
                 : 0;
 
         /// <summary>

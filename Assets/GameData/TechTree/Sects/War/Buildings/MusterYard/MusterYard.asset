@@ -55,6 +55,7 @@ MonoBehaviour:
   segmentLineOfSight: 0
   trains:
   - Sect_Warbreaker
+  - Sect_Drovemaster
   research:
   - EndlessMuster
   minEra: 1

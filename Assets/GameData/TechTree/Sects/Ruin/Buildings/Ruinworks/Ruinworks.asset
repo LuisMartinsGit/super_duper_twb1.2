@@ -56,6 +56,7 @@ MonoBehaviour:
   segmentLineOfSight: 0
   trains:
   - Sect_Nullblade
+  - Sect_Wrecker
   research:
   - Debris
   minEra: 1

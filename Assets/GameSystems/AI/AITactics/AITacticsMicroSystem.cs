@@ -741,6 +741,7 @@ namespace TheWaningBorder.AI
         {
             float3 pos = em.GetComponentData<LocalTransform>(e).Position;
             float3? aim = null;
+            if (!TheWaningBorder.Sects.FeraldisHeroes.WorthCasting(em, e, card)) return false;
             if (card.IsAimed)
             {
                 if (!AIShardroot.TryNearestHostileCapital(em, faction, pos, out float3 capital)) return false;

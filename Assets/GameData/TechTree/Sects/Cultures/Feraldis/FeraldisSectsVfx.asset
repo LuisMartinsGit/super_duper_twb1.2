@@ -29,4 +29,7 @@ MonoBehaviour:
   chainColour: {r: 0.75, g: 0.16, b: 0.05, a: 1}
   chainWidth: 0.14
   chainSag: 0.35
+  dustColour: {r: 0.52, g: 0.47, b: 0.42, a: 0.45}
+  dustSize: 3.5
+  burstSeconds: 1.1
   fadeSeconds: 1.2

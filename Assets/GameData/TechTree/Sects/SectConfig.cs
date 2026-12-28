@@ -111,6 +111,10 @@ namespace TheWaningBorder.Economy
             Renewal    => "Sect_Surgeon",
             Fortitude  => "Sect_Warden",
             Prosperity => "Sect_Guildmaster",
+            War        => "Sect_Drovemaster",
+            Ash        => "Sect_Cinderwife",
+            Ruin       => "Sect_Wrecker",
+            Wrath      => "Sect_Penitent",
             _ => null,
         };
 

@@ -63,11 +63,12 @@ namespace TheWaningBorder.Sects
 
         // ── Ash ───────────────────────────────────────────────────────────
 
-        /// <summary>Share of fire damage a unit takes.</summary>
+        /// <summary>Share of fire damage a unit or building takes: less with an Ash Pyre, more near a hostile Cinderwife.</summary>
         public static float FireShare(EntityManager em, Entity victim)
-            => em.HasComponent<UnitTag>(victim) && em.HasComponent<FactionTag>(victim)
-               && SectQuery.HasStandingSectBuilding(em, em.GetComponentData<FactionTag>(victim).Value, Entities.AshPyre.BuildingId)
-                ? Cfg.pyreFireShare : 1f;
+            => FeraldisHeroes.FireShare(em, victim)
+               * (em.HasComponent<UnitTag>(victim) && em.HasComponent<FactionTag>(victim)
+                  && SectQuery.HasStandingSectBuilding(em, em.GetComponentData<FactionTag>(victim).Value, Entities.AshPyre.BuildingId)
+                    ? Cfg.pyreFireShare : 1f);
 
         /// <summary>Everburning: a fire this faction lights burns longer and hotter.</summary>
         public static BurningGround Feed(Faction faction, BurningGround fire)
@@ -133,6 +134,7 @@ namespace TheWaningBorder.Sects
                 && SectQuery.HasStandingSectBuilding(em, faction, Entities.Ruinworks.BuildingId))
                 mult *= Cfg.ruinworksBuildingDamage;
 
+            mult *= FeraldisHeroes.Strength(em, attacker, faction);
             if (em.HasComponent<WarbreakerTrait>(attacker))
                 mult *= 1f + math.min(Cfg.warbreakerMaxDamage, AlliesNear(em, attacker, faction) * Cfg.warbreakerDamagePerAlly);
             return mult;
@@ -191,11 +193,27 @@ namespace TheWaningBorder.Sects
                 || TransientState.Active<PyreWalker>(em, victim)) return;
             bool ever = SectResearchEffects.Has(source, SectResearchEffects.Everburning);
             var burn = em.HasComponent<AshBurn>(victim) ? em.GetComponentData<AshBurn>(victim) : default;
-            burn.DamagePerSecond = Cfg.ashbladeBurnPerSecond * (ever ? Cfg.everburningDamage : 1f);
+            float dps = Cfg.ashbladeBurnPerSecond * (ever ? Cfg.everburningDamage : 1f);
+            if (burn.Remaining > 0f && burn.DamagePerSecond > dps) return;   // it burns worse already
+            burn.DamagePerSecond = dps;
             burn.Remaining = Cfg.ashbladeBurnSeconds * (ever ? Cfg.everburningTime : 1f);
             burn.Source = source;
             if (em.HasComponent<AshBurn>(victim)) em.SetComponentData(victim, burn);
             else ecb.AddComponent(victim, burn);
+        }
+
+        /// <summary>Sets a unit alight outside a blow. A worse fire on it already stays.</summary>
+        internal static void Alight(EntityManager em, Entity victim, float dps, float seconds, Faction source)
+        {
+            if (TransientState.Active<Invulnerable>(em, victim) || em.HasComponent<FireImmune>(victim)
+                || TransientState.Active<PyreWalker>(em, victim)) return;
+            var burn = em.HasComponent<AshBurn>(victim) ? em.GetComponentData<AshBurn>(victim) : default;
+            if (burn.Remaining * burn.DamagePerSecond > dps * seconds) return;
+            burn.DamagePerSecond = dps;
+            burn.Remaining = seconds;
+            burn.Source = source;
+            if (em.HasComponent<AshBurn>(victim)) em.SetComponentData(victim, burn);
+            else em.AddComponentData(victim, burn);
         }
 
         /// <summary>The Chaincaster's damage runs on to the enemies nearest its

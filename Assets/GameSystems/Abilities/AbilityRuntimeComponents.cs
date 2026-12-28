@@ -219,6 +219,11 @@ namespace TheWaningBorder.Abilities
         public const int Surgeon = 11;
         public const int Warden = 12;
         public const int Guildmaster = 13;
+        /// <summary>The Feraldis sect heroes (docs/Design/Sects.md § 6).</summary>
+        public const int Drovemaster = 14;
+        public const int Cinderwife = 15;
+        public const int Wrecker = 16;
+        public const int Penitent = 17;
     }
 
     /// <summary>Marks the Ledger automaton (the one-per-player train gate).</summary>

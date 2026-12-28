@@ -102,7 +102,8 @@ spell grants it, permanent when a trait or tech does). Every fire damage path
 — burning ground and a burning building (the Raider's mark) — honours it, and
 nothing else is fire.
 
-Nothing grants `FireImmune` today. A spell, trait or tech that should must
+Two things grant it: the Ash sect's **Walk the Pyre** (timed) and the
+**Cinderwife's Coalbearer** (for herself, always). Sects.md § 6. A spell, trait or tech that should must
 say so in its own section of the Design folder first, and then add the
 marker — never a faction check in the fire system.
 
@@ -119,7 +120,8 @@ zero — a reduced tick is never silently erased.
 
 **The Ash Pyre** (Sects.md § 6, 2026-12-27): while one stands, fire does less damage to its owner's
 units, and their giants drink the blood that is burning under them as if it did not burn. What an
-Ashblade sets alight is the victim, not the ground, so it lights nothing.
+Ashblade sets alight is the victim, not the ground, so it lights nothing. **Near a Cinderwife** every
+fire does more to her enemies, units and buildings alike, whoever lit it.
 
 ## 4. Blood catches all at once
 
@@ -134,6 +136,9 @@ This is the sharpest event in the system and it is meant to be: a Feraldis army
 that has been feeding a battlefield with blood is standing in a bomb, and one
 torch sets the whole thing off at once. Blood ignited this way **burns
 longer** than ordinary fuel.
+
+**One exception: the Cinderwife's Kindle** (Sects.md § 6) lights the blood in its
+own small circle and nothing beyond it.
 
 The chain fires **once per ignition event** — igniting blood does not re-trigger
 itself from the fires it just created, or the map would flash forever.

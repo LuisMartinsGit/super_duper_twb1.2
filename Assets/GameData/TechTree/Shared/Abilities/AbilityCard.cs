@@ -132,6 +132,23 @@ namespace TheWaningBorder.Abilities
         CleansePulse = 50,         // one burst: the aimed Radius circle is cleared and a CleanseFalloff band thinned; no ward is left (2026-11-06)
         // The Guildmaster's 2026-11-10 kit (docs/Design/Sects.md § Sect of Prosperity, decision 47).
         SectBounty = 57,           // every hostile non-hero unit in the aimed circle takes 40% of its max HP and is marked (its death within 10 s pays the caster half its cost, decision 59); circle = Radius + Value m per hero level above 1 (Guildmaster L1)
+        // The Feraldis sect heroes (docs/Design/Sects.md § 6, 2026-12-27) — FeraldisHeroes.
+        WhipHand = 60,             // always: Thralls in Radius do Value% more damage (Drovemaster L1)
+        TheCall = 61,              // Thralls in sight run to the caster, Value% faster: Come to Heel (Drovemaster L3)
+        UpAgain = 62,              // the next giant to fall in Radius rises at once with Value% health; answers the death by itself (Drovemaster L6)
+        TheLastLevy = 63,          // up to Value Slaves become Warbreakers for the duration, then die (Drovemaster L10)
+        Coalbearer = 64,           // always: immune to fire, and fire in Radius does Value% more to enemies (Cinderwife L1)
+        Furrow = 65,               // a burning line, Range long and Radius to each side, Damage a second; at Value enemies or more (Cinderwife L3)
+        Kindle = 66,               // blood in Radius of the target catches, Damage a second (Cinderwife L6)
+        TheWorldAlight = 67,       // every enemy unit burns for Value over the duration; all blood catches (Cinderwife L10)
+        LooseStones = 68,          // always: enemy buildings in Radius lose Value% of their armour (Wrecker L1)
+        StayDown = 69,             // one enemy building within Range neither shoots nor trains (Wrecker L3)
+        Breach = 70,               // the nearest enemy wall section in Radius falls (Wrecker L6)
+        LetItFall = 71,            // enemy buildings in the aimed Radius crumble; keystones lose Value% of what they have left (Wrecker L10)
+        OpenWounds = 72,           // always: up to Value% more damage as the caster's health falls (Penitent L1)
+        TakeItOn = 73,             // Value% of what one giant or hero in Radius suffers goes to the caster (Penitent L3)
+        GiveBack = 74,             // one enemy takes what the caster suffered lately, Value at most (Penitent L6)
+        TheFullAccount = 75,       // what enemies did to the caster's player lately is paid back to each, Value at most (Penitent L10)
         HeroWindfall = 58,         // for the duration, every death within Radius of the caster pays his player Value% of its cost (Guildmaster L10)
     }
 

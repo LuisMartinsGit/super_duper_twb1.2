@@ -19,7 +19,7 @@ namespace TheWaningBorder.EditorTools
     /// </summary>
     public static class UnitGearIcons
     {
-        const string UnitsDir = "Assets/Resources/UI/Icons/Units/";
+        internal const string UnitsDir = "Assets/Resources/UI/Icons/Units/";
         const string TechDir = "Assets/Resources/UI/Icons/Tech/";
         // Cloth that is the player's colour in a match is drawn neutral here.
         static readonly Color Neutral = new Color(0.78f, 0.74f, 0.66f);

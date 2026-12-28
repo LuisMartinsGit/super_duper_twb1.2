@@ -183,6 +183,32 @@ namespace TheWaningBorder.Influence
             if (changed) DataVersion++;
         }
 
+        /// <summary>Takes away the blood of every cell within reach that holds at least
+        /// <paramref name="level"/> (0..1), and lists each such cell: its middle, with
+        /// the blood it held (0..1) in y. Returns the radius that covers one cell.
+        /// Row by row, so the list is the same on every peer.</summary>
+        public static float TakeWithin(float worldX, float worldZ, float radius, float level,
+            System.Collections.Generic.List<Vector3> taken)
+        {
+            if (!Ready) return 0f;
+            float cellW = _worldSize.x / Resolution, cellH = _worldSize.y / Resolution;
+            bool changed = false;
+            for (int y = 0; y < Resolution; y++)
+                for (int x = 0; x < Resolution; x++)
+                {
+                    int idx = y * Resolution + x;
+                    if (_values[idx] < level * MaxValue) continue;
+                    float cx = _worldMin.x + (x + 0.5f) * cellW, cz = _worldMin.y + (y + 0.5f) * cellH;
+                    float dx = cx - worldX, dz = cz - worldZ;
+                    if (dx * dx + dz * dz > radius * radius) continue;
+                    taken.Add(new Vector3(cx, _values[idx] / MaxValue, cz));
+                    _values[idx] = 0f;
+                    changed = true;
+                }
+            if (changed) DataVersion++;
+            return Mathf.Sqrt(cellW * cellW + cellH * cellH) * 0.5f;
+        }
+
         /// <summary>Scale down all blood within a world radius by
         /// <paramref name="fraction"/> (0..1) and return the MEAN normalized
         /// blood (0..1) that was there before the cut.

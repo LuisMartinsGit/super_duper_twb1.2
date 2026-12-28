@@ -40,3 +40,11 @@ MonoBehaviour:
   finalHourMercy: 0.1
   finalHourBurstRadius: 8
   finalHourBlood: 1
+  callFrom: 8
+  callGather: 6
+  levyWorthSlaves: 20
+  takeOnBelow: 0.5
+  giveBackSeconds: 10
+  giveBackAfter: 120
+  accountSeconds: 60
+  accountWorthDamage: 1500

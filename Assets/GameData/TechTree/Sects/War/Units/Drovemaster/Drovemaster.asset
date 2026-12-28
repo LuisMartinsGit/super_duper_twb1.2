@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6fc2bbfed21e12438424e2ff0b5dd06, type: 3}
+  m_Name: Drovemaster
+  m_EditorClassIdentifier: 
+  id: Sect_Drovemaster
+  displayName: Drovemaster
+  unitClass: melee
+  description: War's hero, an overseer with a whip and an iron yoke. Thralls near
+    him hit harder and come when he calls, he puts a fallen giant back on its feet,
+    and at level 10 he arms every Slave for a last fight.
+  hp: 740
+  speed: 6
+  trainingTime: 45
+  damage: 44
+  damageType: melee
+  armorType: infantry_heavy
+  defense:
+    melee: 5
+    ranged: 4
+    siege: 0
+    magic: 2
+  attackCooldown: 1.4
+  attackRange: 1.6
+  minAttackRange: 0
+  lineOfSight: 26
+  aimTime: 0
+  radius: 0.6
+  trajectory: 
+  projectileSpeed: 0
+  cost:
+    Supplies: 300
+    Iron: 200
+    Veilstone: 150
+  populationCost: 3
+  minBuildingLevel: 0
+  buildSpeed: 0
+  repairSpeed: 0
+  gatheringSpeed: 0
+  healsPerSecond: 0
+  healRange: 0
+  siegeRange: 0
+  siegeCooldown: 0
+  aoeRadius: 0
+  multishotTargets: 0
+  multishotCooldown: 0
+  multishotOf: 
+  tags:
+  - Infantry
+  - Heavy
+  - Hero
+  bonusVsTags: []
+  torchDamage: 25
+  preferTargets: []
+  abilities:
+  - Whip Hand
+  - Come to Heel
+  - Up Again
+  - The Last Levy
+  prefab: {fileID: 8797033628634389477, guid: 7dd79a6cc443cf84d8dc992fec10607e, type: 3}
+  presentationId: 470
+  animatorController: {fileID: 9100000, guid: fb9764d923bebb74c9ab8b1e5f6b6ce3, type: 2}

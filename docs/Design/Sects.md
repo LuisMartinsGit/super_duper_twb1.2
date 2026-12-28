@@ -797,16 +797,15 @@ They are planted, capped and broken like every other ward (§ 1b), and the numbe
 
 Rules: `FeraldisWards.cs`.
 
-### The heroes of the four *(to build)*
-
+### The heroes of the four
 
 They cost what every sect hero costs: religion points, 300 / 200 / 150 and 3 population.
-**Below level 10 every ability casts itself**, as all heroes' do. Their health, damage and armour wait in
-[Feraldis_Sects_Draft.md § 7](Feraldis_Sects_Draft.md) until their SOs exist.
+**Below level 10 every ability casts itself**, as all heroes' do. Their health, damage and armour are on
+their unit SOs, what each ability does on its card (`Sects/<Sect>/Units/<Hero>/`).
 
 | Hero | Level 1 | Level 3 | Level 6 |
 |---|---|---|---|
-| **Drovemaster** | **Whip Hand:** Thralls within M do 25 % more damage *(always on)* | **The Call:** Thralls in sight run to him, 40 % faster for 6 s. *With an enemy in sight; 45 s* | **Up Again:** the next giant to fall within M rises at once with 25 % health. *120 s* |
+| **Drovemaster** | **Whip Hand:** Thralls within M do 25 % more damage *(always on)* | **Come to Heel:** Thralls in sight run to him, 40 % faster for 6 s. *With an enemy in sight; 45 s* | **Up Again:** the next giant to fall within M rises at once with 25 % health. *120 s* |
 | **Cinderwife** | **Coalbearer:** she cannot be hurt by fire, and fire within M of her does 50 % more to enemies *(always on)* | **Furrow:** a burning line, 15 m long, for 8 s. *At three or more enemies, never over your own units; 45 s* | **Kindle:** blood within S of her target catches, **and only there**. *With an enemy standing in blood; 60 s* |
 | **Wrecker** | **Loose Stones:** enemy buildings within M lose half their armour *(always on)* | **Stay Down:** a blow that stops a building for 20 s: no shots, no training. *At the nearest enemy building in reach; 45 s* | **Breach:** pulls down one wall section within S. *60 s* |
 | **Penitent** | **Open Wounds:** up to 40 % more damage as his health falls *(always on)* | **Take It On:** takes half of what a giant or hero within M suffers, for 8 s. *When one falls below half health; 45 s* | **Give Back:** one enemy takes all the damage he suffered in the last 10 s, 240 at most. *When he has suffered 120; 60 s* |
@@ -825,6 +824,27 @@ Cast by hand, anywhere on the map, with the same long cooldown as the others'.
 | **Cinderwife** | **The World Alight:** every enemy unit on the map burns for 120 damage over 20 s, and all blood catches | kills most common soldiers and leaves the rest half dead |
 | **Wrecker** | **Let It Fall:** within L of a point, every enemy building crumbles to nothing over 6 s. Capital, landmark and Temple lose half the health they have left | takes the heart out of a base, walls included |
 | **Penitent** | **The Full Account:** all damage enemies did to you in the last 60 s is paid back to those who did it, each what it did, 400 at most | wipes out the army that is beating you, and does nothing against one that is not |
+
+Settled while building them:
+
+- **Come to Heel** (drafted as The Call, a name the Runai already use) **brings only Thralls that are not already with him**, and they fight whoever they meet on
+  the way.
+- **Up Again answers the death itself.** The giant never counts as fallen: nobody is paid for it and its
+  building does not call for a revival. One that falls because its building fell stays down.
+- **The Last Levy takes the nearest 60 Slaves.** They leave their work, count as temporary soldiers
+  (no experience for whoever kills them, no ground claimed) and do not take a Warbreaker's place in the
+  limit. A computer player calls it with 20 Slaves or more.
+- **Coalbearer** counts for burning ground, units alight and buildings on fire, whoever lit them.
+- **Kindle waits until more enemies than own soldiers would burn.** The World Alight lights the blood
+  with Kindle's fire, and it burns your own units as well; the 120 damage strikes only enemies.
+- **Stay Down** also halts research. Income goes on. It passes over walls, sites and whatever is stopped already.
+- **Let It Fall** pays the Wrecker's player for what falls. A keystone's half is of the health it has when he casts.
+- **Take It On** also carries what fire and poison do. Health a giant burned for Glow is no wound.
+- **Give Back** goes to whoever struck him last if he still sees it, else to the nearest enemy.
+- **The Full Account** counts blows and shots against units and buildings, not powers or fire, and only
+  while he lives. Towers pay too. Its damage goes through armour. A computer player waits for 1,500 owed.
+
+Rules: `FeraldisHeroes.cs`, `FeraldisHeroSystem.cs`; the waits and limits above on `FeraldisSects.asset`.
 
 ---
 

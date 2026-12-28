@@ -375,7 +375,9 @@ namespace TheWaningBorder.Abilities
                     case AbilityEffectKind.ChargeBonusFlat:
                     case AbilityEffectKind.LosRampWhileStill:
                     case AbilityEffectKind.None:
+                        break;
                     default:
+                        TheWaningBorder.Sects.FeraldisHeroes.Cast(em, caster, card, e, target, dur);
                         break;
                 }
             }

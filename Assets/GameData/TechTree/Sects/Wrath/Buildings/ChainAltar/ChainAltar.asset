@@ -57,6 +57,7 @@ MonoBehaviour:
   segmentLineOfSight: 0
   trains:
   - Sect_Chaincaster
+  - Sect_Penitent
   research:
   - BloodDebt
   minEra: 1

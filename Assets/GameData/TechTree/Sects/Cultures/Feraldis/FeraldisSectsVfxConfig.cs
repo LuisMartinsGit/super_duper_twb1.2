@@ -36,6 +36,11 @@ namespace TheWaningBorder.Rendering
         public Color chainColour;
         public float chainWidth;
         public float chainSag;
+        /// <summary>Dust from walls a Wrecker works on. Alpha: how thick.</summary>
+        public Color dustColour;
+        public float dustSize;
+        /// <summary>Seconds the burst lasts that marks a hero's deed.</summary>
+        public float burstSeconds;
         /// <summary>Seconds a fire or a cloud takes to come and to go.</summary>
         public float fadeSeconds;
     }

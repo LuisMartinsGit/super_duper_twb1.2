@@ -180,7 +180,7 @@ namespace TheWaningBorder.EditorTools
             "Alanthor_Longbowman", "Alanthor_Outrider", "Alanthor_Cataphract", "Alanthor_BatteringRam",
             "Alanthor_Catapult", "Alanthor_Trebuchet", "Litharch", "King Lexor", "Ledger",
             "Sect_Artificer", "Sect_ArchivistOfHours", "Sect_ScarGuard", "Sect_Surgeon",
-            "Sect_Sallyguard", "Sect_Warden", "Sect_Collector", "Sect_Guildmaster" };
+            "Sect_Sallyguard", "Sect_Warden", "Sect_Collector", "Sect_Guildmaster", "Sect_Drovemaster", "Sect_Cinderwife", "Sect_Wrecker", "Sect_Penitent" };
         static readonly List<(string id, Entity e)> _portraits = new List<(string, Entity)>();
         static double _portraitAt;
 

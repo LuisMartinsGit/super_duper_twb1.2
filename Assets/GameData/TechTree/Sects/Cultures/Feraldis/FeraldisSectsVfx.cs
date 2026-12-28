@@ -2,7 +2,7 @@
 // What lasts of the Feraldis sects' powers (docs/Design/Sects.md § 6), shown where
 // it is: flames on burning ground (whoever lit it), the smoke of an Ashen Veil,
 // marks on units alight, under Final Hour or walking the Pyre, and the chains of
-// One Chain. Fire and smoke are PaintedAir's, as those
+// One Chain; the heroes' part is in FeraldisSectsVfx.Heroes.cs. Fire and smoke are PaintedAir's, as those
 // of a burning building. The landing of each power is SectPowerVfx's. Presentation only.
 
 using System.Collections.Generic;
@@ -18,7 +18,7 @@ using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.Rendering
 {
-    public sealed class FeraldisSectsVfx : MonoBehaviour
+    public sealed partial class FeraldisSectsVfx : MonoBehaviour
     {
         private static FeraldisSectsVfxConfig _cfg;
         private static FeraldisSectsVfxConfig Cfg
@@ -52,6 +52,7 @@ namespace TheWaningBorder.Rendering
                 _hour = new EntityQueryBuilder(Allocator.Temp).WithAll<FinalHour, UnitTag>().Build(em);
                 _walk = new EntityQueryBuilder(Allocator.Temp).WithAll<PyreWalker, UnitTag>().Build(em);
                 _chained = new EntityQueryBuilder(Allocator.Temp).WithAll<Chained, UnitTag>().Build(em);
+                HeroQueries(em);
                 _queryOwner = em;
             }
             Fires(em, cfg);
@@ -61,6 +62,7 @@ namespace TheWaningBorder.Rendering
             Burning(_walk, cfg, 4);
             Hours(cfg);
             Chains(em, cfg);
+            Heroes(em, cfg);
         }
 
         private static bool Seen(Vector3 at)
@@ -217,7 +219,7 @@ namespace TheWaningBorder.Rendering
         /// <summary>Every group drawn as one ring, from each unit to the next round its middle.</summary>
         private void Chains(EntityManager em, FeraldisSectsVfxConfig cfg)
         {
-            int used = 0;
+            int used = HeroLinks(em, cfg);
             if (!_chained.IsEmpty)
             {
                 _ring.Clear(); _middles.Clear();
@@ -245,17 +247,22 @@ namespace TheWaningBorder.Rendering
                     int size = _middles[_ring[i].group].n;
                     if (size < 2 || (last && size == 2)) continue;
                     var to = last ? _ring[first].at : _ring[i + 1].at;
-                    if (used == _links.Count) _links.Add(NewLink(cfg));
-                    var line = _links[used++];
-                    line.enabled = true;
-                    for (int k = 0; k < line.positionCount; k++)
-                    {
-                        float t = k / (line.positionCount - 1f);
-                        line.SetPosition(k, Vector3.Lerp(_ring[i].at, to, t) + Vector3.down * (cfg.chainSag * 4f * t * (1f - t)));
-                    }
+                    Link(cfg, used++, _ring[i].at, to, cfg.chainSag);
                 }
             }
             for (int i = used; i < _links.Count; i++) if (_links[i].enabled) _links[i].enabled = false;
+        }
+
+        private void Link(FeraldisSectsVfxConfig cfg, int i, Vector3 from, Vector3 to, float sag)
+        {
+            if (i == _links.Count) _links.Add(NewLink(cfg));
+            var line = _links[i];
+            line.enabled = true;
+            for (int k = 0; k < line.positionCount; k++)
+            {
+                float t = k / (line.positionCount - 1f);
+                line.SetPosition(k, Vector3.Lerp(from, to, t) + Vector3.down * (sag * 4f * t * (1f - t)));
+            }
         }
 
         private LineRenderer NewLink(FeraldisSectsVfxConfig cfg)

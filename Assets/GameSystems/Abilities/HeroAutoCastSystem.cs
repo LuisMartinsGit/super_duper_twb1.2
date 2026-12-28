@@ -125,6 +125,10 @@ namespace TheWaningBorder.Abilities
         {
             target = Entity.Null; aim = null;
 
+            // The heroes of the four Feraldis sects have rules of their own.
+            if (TheWaningBorder.Sects.FeraldisHeroes.Decide(em, hero, card, _enemies.Count > 0, out bool now, out target, out aim))
+                return now;
+
             if (card.HasEffect(AbilityEffectKind.RunaiTheCall))
                 return _enemies.Count > 0 && TheWaningBorder.Runai.RunaiTradeSystem.CallableEscorts(em, fac) > 0;
             if (card.HasEffect(AbilityEffectKind.SectStampOfRecord)) return PickEnemy(em, pos, requireAbilities: true, out target);

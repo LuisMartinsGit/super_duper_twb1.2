@@ -274,6 +274,7 @@ namespace TheWaningBorder.EditorTools
                         .Select(x => $"{math.distance(Pos(em, x), c):0} m {VeilstoneNodeStateSystem.KindOf(em, x)}"));
                 }
                 case "adopt": return SectAdoption.ApplyAdoption(em, Me, a[1]).ToString();
+                case "heroes": return FeraldisHeroesCheck.Run(em, a[1], Me);
                 case "sects": return FeraldisSectsCheck.Run(em, a[1], Me);
                 case "state": return State(em);
             }

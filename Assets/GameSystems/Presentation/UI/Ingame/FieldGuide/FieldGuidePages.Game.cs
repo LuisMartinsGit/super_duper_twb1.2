@@ -265,6 +265,10 @@ namespace TheWaningBorder.UI.Ingame
             ["The Realm Holds"] = "Enemies on your ground lose most of their health, and nothing can hurt your buildings for a time.",
             ["Windfall"] = "For a time every death near him pays you a part of its price, his own side's too.",
             ["Blood Oath"] = "For a time your whole army fights in a frenzy and cannot die.",
+            ["The Last Levy"] = "Every Slave takes up arms where it stands and fights for a minute; those who live to the end of it die.",
+            ["The World Alight"] = "Every enemy unit on the map burns, and all spilt blood catches fire.",
+            ["Let It Fall"] = "Every enemy building in a wide circle crumbles; a capital, a landmark or a Temple loses half of what it has left.",
+            ["The Full Account"] = "All the damage your enemies did to you in the last minute goes back to those who did it.",
             ["Exodus"] = "Your whole army crosses the map to the place you choose.",
         };
 

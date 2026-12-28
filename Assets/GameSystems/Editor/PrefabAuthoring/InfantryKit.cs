@@ -40,7 +40,7 @@ namespace TheWaningBorder.EditorTools
         const string RMat = "Assets/Synty/PolygonAncientEmpire/Materials/Alts/PolygonAncientEmpire_01_A.mat";
         const string ArtDir = "Assets/GameData/TechTree/Age0/Buildings/Barracks/Units/Art/";
 
-        internal enum Role { Matte, Cloth, Gold, Brass, Steel, Veil, Shard, Holy, Lamp }
+        internal enum Role { Matte, Cloth, Gold, Brass, Steel, Veil, Shard, Holy, Lamp, Ember }
 
         /// <summary>Body zones, by the bone a triangle mostly hangs on.</summary>
         [Flags]
@@ -74,6 +74,8 @@ namespace TheWaningBorder.EditorTools
         // ── Palette ────────────────────────────────────────────────────
 
         const int Cell = 8, Grid = 32, Size = 512, PatchPx = 128;   // cells bottom left, painted patches above
+        /// <summary>Which palette is being filled: the soldiers' shared one, or one of its own.</summary>
+        static string _set = "Infantry";
         static readonly Dictionary<(Role, Color32), int> _cells = new();
         static readonly List<(Role role, Color32 colour)> _order = new();
 
@@ -127,7 +129,7 @@ namespace TheWaningBorder.EditorTools
         internal static Material Material()
         {
             Directory.CreateDirectory(ArtDir);
-            string path = ArtDir + "Infantry.mat";
+            string path = ArtDir + _set + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null)
             {
@@ -157,6 +159,7 @@ namespace TheWaningBorder.EditorTools
                     case Role.Shard: e = new Color(0.16f, 0.75f, 1f) * 3.2f; smooth = 0.6f; break;
                     case Role.Holy: e = new Color(1f, 0.8f, 0.39f) * 1.9f; smooth = 0.6f; break;    // EmissiveLadder.Sanctum's gold
                     case Role.Lamp: e = new Color(1f, 0.43f, 0.1f) * 2.1f; break;                   // EmissiveLadder.Window
+                    case Role.Ember: e = new Color(1f, 0.15f, 0.015f) * 1.7f; break;                  // coals: redder than any lamp
                     case Role.Cloth: smooth = 0.22f; break;
                 }
                 Color g = new Color(e.r / EmissionScale, e.g / EmissionScale, e.b / EmissionScale, 1f).gamma;
@@ -178,9 +181,9 @@ namespace TheWaningBorder.EditorTools
                         Paint((Grid * Cell + i / 4 * PatchPx + y) * Size + i % 4 * PatchPx + x, role, c);
                     }
             var mat = Material();
-            mat.SetTexture("_BaseMap", Save("Infantry_Albedo.png", albedo, true));
-            mat.SetTexture("_EmissionMap", Save("Infantry_Glow.png", glow, true));
-            mat.SetTexture("_MetallicGlossMap", Save("Infantry_Metal.png", metal, false));
+            mat.SetTexture("_BaseMap", Save(_set + "_Albedo.png", albedo, true));
+            mat.SetTexture("_EmissionMap", Save(_set + "_Glow.png", glow, true));
+            mat.SetTexture("_MetallicGlossMap", Save(_set + "_Metal.png", metal, false));
             mat.SetColor("_BaseColor", Color.white);
             mat.SetColor("_EmissionColor", new Color(EmissionScale, EmissionScale, EmissionScale, 1f));
             mat.SetFloat("_Smoothness", 1f);
