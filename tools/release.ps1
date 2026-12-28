@@ -315,8 +315,8 @@ $release = Invoke-RestMethod -Method Post -Headers $headers `
 
 $uploadBase = ($release.upload_url -split '\{')[0]
 
-# curl.exe rather than Invoke-RestMethod: it streams the upload instead of
-# buffering the whole build in memory, which matters at these sizes.
+# curl.exe -T streams the file. --data-binary reads all of it into memory
+# first and ran out at 1.6 GB (0.0.110).
 foreach ($asset in @($zipPath, $manifestPath)) {
     $name = Split-Path $asset -Leaf
     $type = if ($name -like '*.json') { 'application/json' } else { 'application/zip' }
@@ -328,7 +328,7 @@ foreach ($asset in @($zipPath, $manifestPath)) {
         -H "Authorization: Bearer $token" `
         -H "Content-Type: $type" `
         -H 'X-GitHub-Api-Version: 2022-11-28' `
-        --data-binary "@$asset" -o NUL
+        -T $asset -o NUL
 
     if ($LASTEXITCODE -ne 0) { throw "Upload of $name failed (curl exit $LASTEXITCODE)." }
 }
