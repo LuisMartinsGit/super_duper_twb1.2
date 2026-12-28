@@ -47,6 +47,14 @@ namespace TheWaningBorder.Core.Diagnostics
         private static int KeepLimit =>
             UnityEngine.Application.isBatchMode ? KeepMatchFoldersBatch : KeepMatchFolders;
 
+        /// <summary>A folder of its own among the logs for the matches of a tool that plays
+        /// one after another (Editor/ReplayCheck.cs, CurseLookProbe.cs). Only so many are kept in
+        /// a folder, and on 2026-12-28 an evening of checks pushed every other match's logs out.</summary>
+        public static string Under { get; set; }
+
+        private static string Root =>
+            string.IsNullOrEmpty(Under) ? LogPaths.Directory : Path.Combine(LogPaths.Directory, Under);
+
         private const string ConsoleFileName = "Console.log";
         private const string SummaryFileName = "Summary.txt";
 
@@ -214,7 +222,7 @@ namespace TheWaningBorder.Core.Diagnostics
                 role = LogPaths.InstanceSuffix;
             }
 
-            string folder = Path.Combine(LogPaths.Directory,
+            string folder = Path.Combine(Root,
                                          $"{LogPaths.TimestampNow()}_{safeMap}{role}");
             try
             {
@@ -353,7 +361,7 @@ namespace TheWaningBorder.Core.Diagnostics
         {
             try
             {
-                var root = new DirectoryInfo(LogPaths.Directory);
+                var root = new DirectoryInfo(Root);
                 if (!root.Exists) return;
 
                 var all = root.GetDirectories();

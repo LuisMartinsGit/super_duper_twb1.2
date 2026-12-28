@@ -1854,16 +1854,19 @@ garrison was back at full strength once the fight started. Every path that
 attacks a curse node uses one estimate: the first-RP hunt, the reclaim squad,
 the curse-clearing sortie and the claim's curse assault. The estimate is the
 **maximum** of three readings:
-- **visible** — curse power in the band now, with the Crystalling pack's
-  damage bonus for the count standing there (the strength scale cannot see
-  it);
+- **visible** — curse power in the band now, with what the creatures' links
+  are worth at the count standing there (the strength scale cannot see
+  it; Curse_And_Shardroot.md § "Links between the curse's creatures"). What a full
+  group is worth was measured in fights and is one number for each
+  (`crystallingLinkWorth`, `veilstingerLinkWorth` on `BorderSettings.asset`), the same that
+  sizes the curse's waves; a smaller group counts for less;
 - **last seen** — the highest reading this faction took while the node was
   in sight. It decays with half-life `curseIntelLastSeenHalfLifeSeconds`, and
   a lower reading never replaces it;
 - **baseline** — the garrison the curse's own rules give a node by now
   (`garrisonCap` x `armyGrowth`^n, n = spawns so far, capped by
   the curse's territory-scaled cap (`CurseUnitCap.Max`) shared among the live nodes, at the match minute's army
-  tier, pack included), x `curseIntelBaselineFraction`.
+  tier, links included), x `curseIntelBaselineFraction`.
 
 A node no one has had in sight for `curseIntelLookSeconds` is multiplied by
 `curseIntelStaleFactor`, and every estimate by `curseIntelGroundFactor` for

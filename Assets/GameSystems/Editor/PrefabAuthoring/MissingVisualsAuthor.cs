@@ -90,8 +90,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             BazaarWagon();
 
             // ───────────── UNITS: re-points only ─────────────
-            WireSo(TT + "Border/Units/Crystalling/Crystalling.asset", Load<GameObject>("Assets/Resources/Prefabs/Border/Units/Crystallings.prefab"), 0, null, "Crystalling");
-            WireSo(TT + "Border/Units/Veilstinger/Veilstinger.asset", Load<GameObject>("Assets/Resources/Prefabs/Border/Units/Veilstingers.prefab"), 0, null, "Veilstinger");
+            // The curse's creatures are CurseCreatureArtPass's.
             // The Alanthor Catapult already has real art; it only needed a pid of
             // its own (it was spawning on 350 = Runai_Outpost → cube/capsule).
             WireSo(TT + "Civs/Alanthor/Buildings/SiegeYard/Units/Catapult/Catapult.asset", Load<GameObject>(TT + "Civs/Alanthor/Buildings/SiegeYard/Units/Catapult/AlanthorCatapult.prefab"), 420, null, "Alanthor_Catapult");

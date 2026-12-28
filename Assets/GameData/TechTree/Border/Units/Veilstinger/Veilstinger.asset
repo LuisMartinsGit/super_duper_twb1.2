@@ -15,7 +15,8 @@ MonoBehaviour:
   id: Veilstinger
   displayName: Veilstinger
   unitClass: ranged
-  description: "A curse archer that shoots from range and hurts buildings."
+  description: Shoots from very far, but breaks easily. Together, Veilstingers gather
+    one shot that leaps from enemy to enemy.
   hp: 35
   speed: 4
   trainingTime: 35
@@ -31,10 +32,10 @@ MonoBehaviour:
   attackRange: 15
   minAttackRange: 0
   lineOfSight: 20
-  aimTime: 0.2
+  aimTime: 0.44
   radius: 0.5
   trajectory: 
-  projectileSpeed: 0
+  projectileSpeed: 21
   cost:
     Supplies: 0
     Iron: 0
@@ -42,20 +43,25 @@ MonoBehaviour:
   populationCost: 0
   minBuildingLevel: 0
   buildSpeed: 0
+  repairSpeed: 0
   gatheringSpeed: 0
   healsPerSecond: 0
   healRange: 0
   siegeRange: 0
   siegeCooldown: 0
   aoeRadius: 0
+  multishotTargets: 2
+  multishotCooldown: 0
+  multishotOf: 
   tags:
   - ranged
   bonusVsTags:
   - vsTag: Building
     amount: 17
+  torchDamage: 0
   preferTargets: []
   abilities:
   - Veil Offering
-  prefab: {fileID: 2341322965248673975, guid: c7914fddcc96a3e4184f60413085de9e, type: 3}
+  prefab: {fileID: 120070216760098, guid: fab91a3a40f9181ba342da31dc320422, type: 3}
   presentationId: 321
   animatorController: {fileID: 0}

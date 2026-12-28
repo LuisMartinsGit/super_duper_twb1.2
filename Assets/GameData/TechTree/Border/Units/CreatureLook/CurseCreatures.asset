@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c14253682d2017a468a15f1413384958, type: 3}
+  m_Name: CurseCreatures
+  m_EditorClassIdentifier: 
+  kinds:
+  - mesh: {fileID: 6790174697876142482, guid: fefb2bb2721da1e42a64f21cf1c7c633, type: 3}
+    material: {fileID: 2100000, guid: ccf7dfc2a8992144bb3962e7d4d99607, type: 2}
+    moves: {fileID: 4900000, guid: 3ec73b6f855432f4cbea300aa2323a2d, type: 3}
+    stepsTurning: 0.35
+    big: 0.5
+    breaksAt: 0.55
+    click: {x: 0.62, y: 1, z: 0.62}
+  - mesh: {fileID: -8807299318761236861, guid: 74825df8a67b76a4b85bb3a098beabbe, type: 3}
+    material: {fileID: 2100000, guid: 6428529a60d005346943214061af78bd, type: 2}
+    moves: {fileID: 4900000, guid: 526f3ee99dae8174aa4b9e68855dc7d2, type: 3}
+    stepsTurning: 0.35
+    big: 0.75
+    breaksAt: 0.72
+    click: {x: 0.6, y: 1, z: 0.6}
+  - mesh: {fileID: -6716992583245865366, guid: ece4ee1d85206c041917df45c81db81f, type: 3}
+    material: {fileID: 2100000, guid: c30648fba4aa13142865e6ff56d93f4b, type: 2}
+    moves: {fileID: 4900000, guid: 4a2d3a930f0ec694a838d3fe85f0228f, type: 3}
+    stepsTurning: 1.1
+    big: 2
+    breaksAt: 1.12
+    click: {x: 0.42, y: 0.75, z: 0.45}
+  dart: {fileID: -332109342675432758, guid: 9db8821e861982546a51bfc7b531865d, type: 3}
+  orb: {fileID: 5954701602515823156, guid: 99ad469fae5c7384395396d063f5fd0e, type: 3}
+  ring: {fileID: -8264766115119967290, guid: 99ad469fae5c7384395396d063f5fd0e, type: 3}
+  burst: {fileID: -6324958727402730426, guid: 8c1675fb24a54b64aad411314daca650, type: 3}
+  chip: {fileID: -2359605460251376175, guid: efabc1416ab9212409ca6403aa7150ee, type: 3}
+  dartPaint: {fileID: 2100000, guid: 764cb47c65727e8408ae31b897e8ffe5, type: 2}
+  greatPaint: {fileID: 2100000, guid: 405e85c225fe149498b6befc27fec857, type: 2}
+  burstPaint: {fileID: 2100000, guid: 2f610fddb2489f94088436d83f27136a, type: 2}
+  chipPaint: {fileID: 2100000, guid: 2f336d9f297a68347ab8245dc243af80, type: 2}
+  light: {fileID: 2100000, guid: a8a97830e458b58449287bc492ad2bcf, type: 2}
+  ground: {fileID: 2100000, guid: 0e1d19816febeba4fb0fc7fb9e29f4f4, type: 2}
+  ice: {r: 0.4, g: 0.9, b: 1, a: 1}
+  violet: {r: 0.6, g: 0.34, b: 1, a: 1}
+  pale: {r: 0.8, g: 0.92, b: 1, a: 1}
+  dust: {r: 0.3, g: 0.3, b: 0.36, a: 1}
+  threads: 1
+  beams: 1
+  dusty: 1
+  detailWithin: 70
+  shake: 0.35
+  shakeWithin: 70

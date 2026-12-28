@@ -161,6 +161,32 @@ MonoBehaviour:
   crystallingTrainTime: 8
   veilstingerTrainTime: 15
   godsplinterTrainTime: 30
+  crystallingLinkRadius: 5
+  crystallingLinkMax: 5
+  crystallingLinkDamage: 0.03
+  crystallingLinkShare: 0.5
+  veilstingerLinkRadius: 5
+  veilstingerLinkMax: 5
+  veilstingerLinkDamage: 0.1
+  veilstingerLinkDamageMax: 0.5
+  veilstingerPointHeight: 7
+  veilstingerPointSeconds: 3
+  veilstingerPointIdle: 0.5
+  veilstingerPointShotSpeed: 32
+  veilstingerChainTargets: 10
+  veilstingerChainReach: 6
+  veilstingerChainKeep: 1
+  veilstingerChainToBuildings: 0
+  crystallingLinkWorth: 1.1
+  veilstingerLinkWorth: 3
+  godsplinterFlightRange: 15
+  godsplinterFlightBelow: 0.5
+  godsplinterFlightSpeed: 24
+  godsplinterFlightDamage: 1500
+  godsplinterFlightWidth: 2.2
+  godsplinterFlightUnitDamage: 60
+  godsplinterFlightStun: 1
+  godsplinterFlightThrow: 3
   baseIncomePerSecond: 6
   incomePerResourceNode: 4
   startingCrystal: 250

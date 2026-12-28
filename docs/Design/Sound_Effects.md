@@ -6,8 +6,9 @@ sound player picks a clip and decides whether it is heard. The simulation only w
 queue and reads nothing back, so sounds cannot affect lockstep.
 
 The clips are the Alanthor set in `GameData/Audio/Alanthor/WAV/` (its `Catalogo.csv` says
-what each one is for), and the Litharchs' wards in `GameData/Audio/Wards/` (2026-12-26), which
-`tools/audio/gen_ward_sounds.py` synthesises.
+what each one is for), and two sets that are synthesised: the Litharchs' wards in
+`GameData/Audio/Wards/` (2026-12-26, `tools/audio/gen_ward_sounds.py`) and the curse's
+creatures in `GameData/Audio/Creatures/` (2026-12-27, `tools/audio/gen_creature_sounds.py`).
 
 ## Two ways a sound is heard
 
@@ -44,9 +45,11 @@ dragged order from becoming noise.
 | Ward raised | A Litharch's ward grows out of the ground: its sect's voice comes in with its first pulse |
 | Ward pulse | At every pulse, a breath and not a bell, for it comes as long as the ward stands. Cleansing: water in a bowl. Healing: a warm chord that is drawn in. Lookout: glass and a counting wheel. Bounty: small gold. Repair: stone and an iron clamp. War Drum: a skin struck softly three times. Ember: coals that breathe and crackle. Rust: iron that groans. Grudge: a breath drawn in, with chains. Wards of one kind pulse together, and only the one nearest to the camera is heard |
 | Bounty paid | A unit has died in the circle of a Bounty Ward, and the ward pays |
-| Cleanse Pulse | Where it lands |
 | Grudge answered | An enemy killed in the circle of a Grudge Ward, and is hurt for it: a blow and breaking glass |
+| Cleanse Pulse | Where it lands |
 | Curse pushed back | The wall of light of a Cleansing Ward or a Cleanse Pulse sets out against the curse: a low swell that leans into it, and crystal that grinds as it slides. Heard once a pulse, where the curse in its reach is nearest to the camera |
+| Curse creature | One breaks out of the ground: it cracks, faster and higher. A Crystalling's two cuts; a Veilstinger's dart, a string of glass let go; the Godsplinter gathers, lobs, and the ball lands; its horn, then its weight; its wings, how it goes, and how it breaks on a wall. Each falls to pieces. They have no throat: nothing of it is a cry |
+| Linked Veilstingers | The point over a group shoots, and a short crackle wherever the shot leaps to |
 | Building work | Hammering from a building site near the point the camera looks at |
 | Hooves, boots | Riders on the move near that point; men on foot when enough move together |
 | Village | Animals and a distant forge while the camera is on a base and no battle is on |
@@ -75,6 +78,6 @@ or swapping one is an edit to the asset. The button click is
 
 The callers: `SelectionSystem` (selection), `SelectionOrders.Confirm` (orders),
 `PlayerNotificationSystem` (notices), `UnitCombatVfx` (hits), `ProjectileVisualSystem`
-(shots), `AbilityVfxPlayer` (abilities), `WardPulseVfx` (wards and Cleanse Pulses); and from the simulation, `SimSignals.Sound` in
+(shots), `AbilityVfxPlayer` (abilities), `WardPulseVfx` (wards and Cleanse Pulses), `CurseCreatures` (the curse's creatures; made by `tools/audio/gen_creature_sounds.py`); and from the simulation, `SimSignals.Sound` in
 `BuildingConstructionSystem`, `TrainingSystem`, `FactionResearchState`, `DeathSystem`,
 `NodeCollapse`, `TerritoryClaimSystem` and `CommandRouter.MarketTradeDirect`.

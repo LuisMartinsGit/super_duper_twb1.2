@@ -36,5 +36,8 @@ the body of another. The lists to extend are in `nodes.py` (its head) and
 With `web` behind the land it writes for a page in the browser instead (`web.py`): the look
 was approved there, and `TWBCurseHewn.hlsl` holds that page's numbers.
 
+The curse's three creatures and what they shoot are made by the other scripts here:
+[CREATURES.md](CREATURES.md).
+
 `build_layer.py` and `build_crystals.py` make cursed ground:
 [Art_Direction.md § 6.6](../../../docs/Design/Art_Direction.md).

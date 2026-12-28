@@ -18,12 +18,12 @@
 //     is topped up first at the next garrison spawn;
 //   * the garrison GROWS on a timer (garrisonCap x armyGrowth^n per node,
 //     BorderSettingsSO), whether anyone looked or not;
-//   * a Crystalling pack hits harder the bigger it is (crystallingPack*), and
+//   * the curse's creatures are stronger together (crystallingLink*, veilstinger*), and
 //     cursed ground slows and burns the attacker — the strength scale
 //     (damage x2 + hp/10) sees neither.
 //
 // So a curse node is judged by the MAX of three readings: what stands there
-// now (pack-adjusted), the highest reading this faction has SEEN there
+// now (its links counted), the highest reading this faction has SEEN there
 // (decaying slowly), and the garrison the curse's own config says the node
 // has by now. Unlooked-at ground counts as reinforced. Logged as INTEL.
 // ─────────────────────────────────────────────────────────────────────────
@@ -41,7 +41,7 @@ namespace TheWaningBorder.AI
     public partial class SimpleAISystem : SystemBase
     {
         /// <summary>(faction, 10 m cell of a curse node) -> the highest power
-        /// seen there (pack-adjusted), when it was seen, and when the faction
+        /// seen there (links counted), when it was seen, and when the faction
         /// last had the node in sight. Host-only; reset per match.</summary>
         private readonly Dictionary<(int, int, int), (float Power, float At, float LookAt)> _curseNodeSeen
             = new Dictionary<(int, int, int), (float, float, float)>();
@@ -65,10 +65,10 @@ namespace TheWaningBorder.AI
         {
             var s = BorderSettings.Get();
 
-            // VISIBLE, with the pack bonus the strength scale cannot see.
+            // VISIBLE, with what links are worth, which the strength scale cannot see.
             int count = AIStrengthMap.UnitsOfFactionInRadius(em, node, radius, Faction.Border, out int cursePower);
-            float pack = CursePackMultiplier(s, now, count);
-            float visible = math.max(0, visibleMobile - cursePower) + cursePower * pack;
+            float links = CurseLinkMultiplier(s, now, count);
+            float visible = math.max(0, visibleMobile - cursePower) + cursePower * links;
 
             // LAST SEEN, decaying (half-life), refreshed only while in sight.
             var fog = TheWaningBorder.World.FogOfWar.FogOfWarManager.Instance;
@@ -100,7 +100,7 @@ namespace TheWaningBorder.AI
                 _nextCurseIntelLog[key] = now + math.max(1f, Cfg.curseIntelLogInterval);
                 AILogger.Log(faction, "INTEL",
                     $"curse node ({node.x:0},{node.z:0}) power est {result} (visible {visible:0} " +
-                    $"[{count} curse unit(s), pack x{pack:0.00}], last-seen {seen:0}, baseline {baseline:0}" +
+                    $"[{count} curse unit(s), links x{links:0.00}], last-seen {seen:0}, baseline {baseline:0}" +
                     (stale ? $", not looked at for {now - mem.LookAt:0}s" : "") + ")");
             }
             return result;
@@ -129,7 +129,7 @@ namespace TheWaningBorder.AI
         /// <paramref name="now"/>: garrisonCap x armyGrowth^n (n = garrison
         /// spawns so far, one per armySpawnSeconds), capped by the curse unit cap
         /// shared among the live nodes, at the army tier the match minute has
-        /// reached (minutesPerTier), pack bonus included. Every number is
+        /// reached (minutesPerTier), links included. Every number is
         /// BorderSettingsSO's or the curse units' SOs.
         /// </summary>
         private static float CurseGarrisonBaseline(EntityManager em, BorderSettingsSO s, float now)
@@ -151,47 +151,28 @@ namespace TheWaningBorder.AI
         }
 
         /// <summary>Average strength of one curse unit of the tier at
-        /// <paramref name="now"/>, in a pack of <paramref name="packSize"/>
-        /// (the Crystallings' share of it gets the pack damage bonus).</summary>
-        private static float CurseUnitPower(BorderSettingsSO s, float now, float packSize)
+        /// <paramref name="now"/>, in a group of <paramref name="groupSize"/>
+        /// that stands together: linked creatures are worth more than the
+        /// same number apart (Curse_And_Shardroot.md § "Links between the curse's
+        /// creatures").</summary>
+        private static float CurseUnitPower(BorderSettingsSO s, float now, float groupSize)
         {
             var tier = CurseTierAt(s, now);
-            float pc = UnitStrengthOf("Crystalling", 1f);
+            float pc = UnitStrengthOf("Crystalling");
             if (tier == null || tier.TotalUnits <= 0) return pc;
             float total = tier.TotalUnits;
-            float crystallings = packSize * tier.crystallings / total;
-            float bonus = CursePackBonus(s, crystallings);
-            return (tier.crystallings * UnitStrengthOf("Crystalling", 1f + bonus)
-                    + tier.veilstingers * UnitStrengthOf("Veilstinger", 1f)
-                    + tier.godsplinters * UnitStrengthOf("Godsplinter", 1f)) / total;
+            return (tier.crystallings * pc * s.CrystallingsTogether(groupSize * tier.crystallings / total)
+                    + tier.veilstingers * UnitStrengthOf("Veilstinger") * s.VeilstingersTogether(groupSize * tier.veilstingers / total)
+                    + tier.godsplinters * UnitStrengthOf("Godsplinter")) / total;
         }
 
-        /// <summary>How much harder a curse group of <paramref name="count"/>
-        /// hits than the strength scale says, from its pack bonus.</summary>
-        private static float CursePackMultiplier(BorderSettingsSO s, float now, int count)
+        /// <summary>How much stronger a curse group of <paramref name="count"/>
+        /// is than the strength scale says, from its links.</summary>
+        private static float CurseLinkMultiplier(BorderSettingsSO s, float now, int count)
         {
             if (count <= 1) return 1f;
-            float plain = CurseUnitPowerNoPack(s, now);
+            float plain = CurseUnitPower(s, now, 0f);
             return plain > 0f ? math.max(1f, CurseUnitPower(s, now, count) / plain) : 1f;
-        }
-
-        private static float CurseUnitPowerNoPack(BorderSettingsSO s, float now)
-        {
-            var tier = CurseTierAt(s, now);
-            if (tier == null || tier.TotalUnits <= 0) return UnitStrengthOf("Crystalling", 1f);
-            return (tier.crystallings * UnitStrengthOf("Crystalling", 1f)
-                    + tier.veilstingers * UnitStrengthOf("Veilstinger", 1f)
-                    + tier.godsplinters * UnitStrengthOf("Godsplinter", 1f)) / tier.TotalUnits;
-        }
-
-        /// <summary>Crystalling pack damage bonus for a pack of n (each OTHER
-        /// member within crystallingPackRadius adds the per-member bonus, up to
-        /// the max) — the defenders stand together at their node.</summary>
-        private static float CursePackBonus(BorderSettingsSO s, float crystallings)
-        {
-            if (s.crystallingPackRadius <= 0f || s.crystallingPackBonusPerMember <= 0f) return 0f;
-            return math.min(math.max(0f, s.crystallingPackMaxBonus),
-                s.crystallingPackBonusPerMember * math.max(0f, crystallings - 1f));
         }
 
         private static BorderSettingsSO.ArmyTier CurseTierAt(BorderSettingsSO s, float now)
@@ -202,12 +183,12 @@ namespace TheWaningBorder.AI
         }
 
         /// <summary>A unit's strength on the TacticalQuery scale (damage x2 +
-        /// hp/10), from its SO, damage scaled by <paramref name="damageMult"/>.
+        /// hp/10), from its SO.
         /// 0 when the SO is missing (the catalog audit reports that).</summary>
-        private static float UnitStrengthOf(string unitId, float damageMult)
+        private static float UnitStrengthOf(string unitId)
         {
             if (!TechCatalog.TryGetUnit(unitId, out var def) || def == null) return 0f;
-            return def.damage * damageMult * 2f + def.hp / 10f;
+            return def.damage * 2f + def.hp / 10f;
         }
     }
 }

@@ -328,13 +328,9 @@ Siege projectiles (Ballista / Catapult) still render at 2.5x arrow scale.
 | Warboar Rider | 200 | 5.8 | 20 | 1.0 | 10 | 210S+80I+40C | 1 | 1.0s | Cavalry | Melee +1 |
 | Siege Ram | 300 | 3.0 | 34 | 1.0 | 10 | 280S+140I+70C | 2 | 3.0s | Infantry Heavy | Melee +4, Ranged +2, Siege +6 |
 
-### The Border Units (Faction White, no population cost)
+### The Border Units (no population cost)
 
-| Unit | HP | Speed | Damage | Range | LoS | Veilstone Cost | Armor | Def (M/R/S/Mag) | Special |
-|------|----|-------|--------|-------|-----|-------------|-------|------------------|---------|
-| Crystalling | 60 | 5.5 | 8 | 1.0 | 10 | 50C | Infantry Light | +2/+1/0/+1 | Fast melee swarm. 0.8s cooldown |
-| Veilstinger | 65 | 4.0 | 18 | 8-24 | 28 | 150C | Ranged | +3/+2/+1/+2 | Dual-laser (2 targets). 1.5s cooldown. Retreats at min range |
-| Godsplinter | 1200 | 1.8 | 40 | 4 (siege) / 22 (laser) | 20 | 500C | Infantry Heavy | +10/+8/+5/+5 | Siege mode (melee, 3s cd) + Laser barrage (4 targets, 2s cd) |
+Crystalling, Veilstinger and Godsplinter: the numbers are on their SOs (`Border/Units/*/`), what they do is under "The curse's three creatures" below.
 
 ### Sect Units (12 total, one per sect, trained individually — never as battalions)
 
@@ -509,9 +505,11 @@ Flow: Validate target -> Check range -> In range: stop, apply damage on cooldown
 
 **Arrows**: Quadratic Bezier curve, FlightDuration 0.8s, arc proportional to distance (`DefaultArcFraction`; `HighArcProjectile` overrides it per shot), HitRadius 0.8. Guaranteed hit if target alive. Siege projectiles (Ballista/Catapult) render at 2.5x scale for visual distinction.
 
-**Lasers**: Straight line at constant velocity. Terrain collision check. Used by Veilstone buildings and Veilstingers.
+**Lasers**: Straight line at constant velocity. Terrain collision check. Used by Veilstone buildings.
 
 **AOE**: Splash damage within radius at impact point (Catapults, Godsplinters).
+
+**The curse's darts** (`VeilstingerShot`, 2026-12-27): ordinary projectiles with a flat path. A dart can carry its own tag bonus (`ShotBonus`, read by `TagBonus.OfShot`) and can leap on from whom it hits (`ChainShot`, `ProjectileSystem.Chain.cs`).
 
 ### Building Combat System
 
@@ -1872,26 +1870,21 @@ When all BorderMainNodes destroyed: sets IsExtinct=1, starts timer. On timer exp
 
 **Phase 2**: Each frame decrements TimeRemaining. On expiry: unpaint border ground visual, destroy tile entity. Creates gradual dissolve effect over 60-second window.
 
-### Godsplinter Dual-Mode Combat
+### The curse's three creatures (rewritten 2026-12-27)
 
-| Mode | Range | Cooldown | Targets | Behavior |
-|------|-------|----------|---------|----------|
-| Siege | <= SiegeRange (4u) | 3.0s | 1 | Direct melee damage with veilstone buff/debuff |
-| Laser | <= LaserRange (22u) | 2.0s | up to 4 | Spawns laser projectiles at nearest enemies |
-| Chase | > LaserRange | - | - | Move toward target (unless HoldPosition) |
+Rules: Design/Curse_And_Shardroot.md § "Links between the curse's creatures" and § "The Godsplinter". Numbers: the unit SOs and `BorderSettings.asset`.
 
-Laser spawn height: entity.Radius + 0.5 (default 1.5).
+| System | What it does |
+|--------|--------------|
+| `CrystallingLinkSystem` | Every half second links each Crystalling to its nearest others (`CrystallingLinks`); every tick, after all blows and shots and before `DeathSystem`, takes what the linked ones owe for each other. `CrystallingLink.Strengthen` is called by the melee swing, `CrystallingLink.Divide` by `ShieldDamage.Absorb` |
+| `VeilstingerLinkSystem` | Keeps, merges and fills groups by network id, moves and fills each group's point, picks its target and fires the combined shot. What is true of a group stands on each member (`VeilstingerLink`) |
+| `VeilstingerCombatSystem` | One Veilstinger: stops and faces its target, two darts from the lance; walks into reach, steps back when somebody is too near. Linked, it only stands and faces |
+| `GodsplinterCombatSystem` | One act at a time (`GodsplinterAct.Bombard` / `Ram`), on the clock of its motion; the volley of five darts beside it on a clock of its own. An act holds it in place through `Fortified`. `GodsplinterAct.Fly` is its last: `TakeWing` decides, `AimFlight` turns it, `Fly` moves it by itself (no steering), throws whoever is in the way (`Launched`) and ends it at the first hostile building with one siege hit |
+| `CurseRisingSystem` | Holds a new one in place and lets it strike nobody until it is out of the ground (`CurseRising.Left`) |
 
-### Veilstinger Dual-Target Combat
+Both long-range creatures report their reach to `TargetingSystem` (`AttackReach`), so in a formation attack-move they open fire at that distance. **Neither has an `AttackCooldown`**, and `TargetingSystem` gives them none: whoever has one and a target is fought with by `MeleeCombatSystem` as well.
 
-| Parameter | Value |
-|-----------|-------|
-| LaserSpeed | 60 u/s |
-| FireCooldown | 1.5s |
-| GunSideOffset | 0.5 units |
-| GunForwardOffset | 0.3 units |
-
-**Dual gun system**: Left gun fires at primary target, right gun fires at nearest secondary target (or primary if no secondary). Gun positions computed from facing direction + offsets. Retreats when below MinRange. Aims before firing (AimTimeRequired).
+A wave's size counts the links: `CurseTerritorySystem.DraftFromGarrisons` adds up `CombatPowerOf`, times `BorderSettingsSO.CrystallingsTogether` / `VeilstingersTogether` for as many of a kind as march; `SimpleAISystem.CurseUnitPower` uses the same two for what the computer players expect at a curse node.
 
 ### Caravan Death System
 

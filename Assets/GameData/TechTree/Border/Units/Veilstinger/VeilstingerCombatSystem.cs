@@ -1,516 +1,220 @@
+// VeilstingerCombatSystem.cs
+// How a Veilstinger fights (docs/Design/Curse_And_Shardroot.md § "Links between the
+// curse's creatures"). From very far, with two darts out of its lance: one at the enemy it
+// is after (TargetingSystem's Target), one at the nearest other one, or both at the one
+// there is. It stands still to shoot.
+//
+// Linked to others it does not shoot at anybody itself: the point over the group does it
+// for all of them (VeilstingerLinkSystem). It only walks until one of them reaches
+// somebody.
+//
+// The darts are ordinary projectiles (VeilstingerShot, ProjectileSystem). Every number
+// about them is on the unit's SO.
+
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using static TheWaningBorder.Core.MathUtil;
 using Unity.Transforms;
 using TheWaningBorder.Combat;
+using TheWaningBorder.Core;
+using static TheWaningBorder.Core.MathUtil;
 
 namespace TheWaningBorder.Border
 {
-    /// <summary>
-    /// Dual-target ranged combat system for Veilstinger veilstone units.
-    ///
-    /// Veilstingers fire lasers at up to two targets simultaneously:
-    /// - Primary target is provided by TargetingSystem (Target component)
-    /// - Secondary target is the nearest other enemy within range
-    ///
-    /// Behavior:
-    /// - Too close (below MinRange): retreat away from target
-    /// - In range (MinRange..MaxRange): aim, then fire dual lasers
-    /// - Too far (above MaxRange): chase target (unless HoldPositionTag)
-    ///
-    /// Uses Projectile + ArrowProjectile entities for laser visuals,
-    /// processed by the existing ProjectileSystem.
-    /// </summary>
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(TargetingSystem))]
     public partial struct VeilstingerCombatSystem : ISystem
     {
-        // Veilstinger fires SINGLE alternating shots from left/right guns
-        // instead of dual lasers per cycle. Cooldown is 0.375 s — twice the
-        // earlier 0.75 s cadence so the gun-alternation pulse reads as
-        // continuous fire rather than discrete shots.
-        private const float FireCooldown = 0.375f;
+        /// <summary>The end of the lance when a dart leaves it (right, up, ahead), as the motion has it.</summary>
+        private static readonly float3 Tip = new(0f, 3.8f, 0.6f);
+        // The two darts leave together. The second flies higher and arrives a little later, so that
+        // one sees two of them even when both go to the same enemy.
+        private const float FirstArc = 0.04f, SecondArc = 0.22f, SecondSpeed = 0.85f;
+        /// <summary>How far inside its reach it stops, so that a step back of the other does not
+        /// set it walking again.</summary>
+        private const float ComeNearer = 2f;
 
-        // Bezier arc parameters. The arrow path in ProjectileSystem uses
-        // proj.FlightTime as the Bezier traversal time; ~0.7s reads as a
-        // clearly-arched lob at typical Veilstinger range (8–24 m).
-        private const float ArcFlightTime = 1f;
+        // The patrol of the Patrol Defense scenario looks for its enemies here: its movement is
+        // driven from outside, which TargetingSystem takes for a unit that is on its way.
+        private const float ScenarioPatrolRange = 30f;
 
-        // Gun offset constants relative to the unit's center
-        // These approximate the leftgun/rightgun child positions on the Veilstinger prefab
-        private const float GunSideOffset = 0.5f;   // Left/right distance from center
-        private const float GunForwardOffset = 0.3f; // Slightly in front of center
-        private const float DefaultSpawnYOffset = 1.5f; // Fallback if no Radius component
-
-        // Cached query — created once in OnCreate, reused every frame
-        private EntityQuery _targetQuery;
-        private EntityQuery _stingerQuery;
-
-        // PatrolDefense-scenario targeting range. We pick up nearest enemy
-        // within this radius for Veilstingers carrying PatrolTag+HoldPositionTag
-        // so scenario patrol Veilstingers acquire targets without depending on
-        // TargetingSystem (whose DesiredDestination-aware skip conditions
-        // interact poorly with externally-driven patrol movement) and without
-        // depending on cross-frame Target writes from a MonoBehaviour driver
-        // (those were being zeroed out before this system's next read).
-        private const float ScenarioPatrolEngageRange = 30f;
+        private EntityQuery _enemies;
 
         public void OnCreate(ref SystemState state)
         {
+            state.RequireForUpdate<VeilstingerState>();
             state.RequireForUpdate<EndSimulationEntityCommandBufferSystem.Singleton>();
-
-            _targetQuery = new EntityQueryBuilder(Allocator.Temp)
+            _enemies = new EntityQueryBuilder(Allocator.Temp)
                 .WithAll<LocalTransform, FactionTag, Health>()
                 .WithAny<UnitTag, BuildingTag>()
-                .Build(ref state);
-            // The main loop's own query, for the no-Veilstinger early-out.
-            _stingerQuery = new EntityQueryBuilder(Allocator.Temp)
-                .WithAll<LocalTransform, Target, VeilstingerState, Damage, FactionTag, Health>()
-                .WithAll<BorderUnitTag>()
                 .Build(ref state);
         }
 
         public void OnUpdate(ref SystemState state)
         {
-            var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
-            var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged);
+            var ecb = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>()
+                .CreateCommandBuffer(state.WorldUnmanaged);
             float dt = SystemAPI.Time.DeltaTime;
             float time = (float)SimCadence.MatchTimeOr(SystemAPI.Time.ElapsedTime);
             var em = state.EntityManager;
+            var others = new Others();
 
-            // PERF (2026-10-16): the candidate snapshot (every unit AND
-            // building, four columns) was copied on every tick even with no
-            // Veilstinger alive, and each shot then scanned all of it for the
-            // secondary target. The snapshot is now taken on first need, and
-            // the secondary search walks a spatial grid of the candidates.
-            // The grid only narrows WHICH rows are tested: the winner is the
-            // smallest distance with ties to the lowest snapshot row - exactly
-            // what the old in-order strict-less scan picked. Result-identical.
-            if (_stingerQuery.IsEmpty) return;
-            var targets = new TargetSnapshot();
-
-            foreach (var (transform, target, veilState, damage, faction, health, entity) in SystemAPI
-                .Query<RefRO<LocalTransform>, RefRW<Target>, RefRW<VeilstingerState>, RefRO<Damage>, RefRO<FactionTag>, RefRO<Health>>()
+            foreach (var (transform, target, veilState, link, damage, faction, health, entity) in SystemAPI
+                .Query<RefRO<LocalTransform>, RefRW<Target>, RefRW<VeilstingerState>, RefRO<VeilstingerLink>, RefRO<Damage>, RefRO<FactionTag>, RefRO<Health>>()
                 .WithAll<BorderUnitTag>()
                 .WithEntityAccess())
             {
-                // Skip dead veilstingers — they may be destroyed before ECB playback
                 if (health.ValueRO.Value <= 0) continue;
-
                 ref var tgt = ref target.ValueRW;
                 ref var vs = ref veilState.ValueRW;
+                float3 pos = transform.ValueRO.Position;
+                var side = faction.ValueRO.Value;
+                if (vs.CooldownTimer > 0f) vs.CooldownTimer -= dt;
 
-                // Update cooldown timer
-                if (vs.CooldownTimer > 0)
-                {
-                    vs.CooldownTimer -= dt;
-                }
+                bool holds = TransientState.Active<HoldPositionTag>(em, entity) || TargetingSystem.IsFixedMount(em, entity);
+                bool patrols = holds && em.HasComponent<PatrolTag>(entity);
+                if (patrols) tgt.Value = others.Nearest(em, _enemies, pos, side, Entity.Null, ScenarioPatrolRange, out _);
 
-                // PatrolDefense scenario: if this Veilstinger carries both
-                // PatrolTag and HoldPositionTag, do the targeting *here* —
-                // inline, immediately before we use it — so nothing can clear
-                // the write between us setting it and us reading it. Empirical
-                // observation: external Target writes from MonoBehaviour or a
-                // sibling ISystem were being zeroed before this system's read.
-                bool isScenarioPatrol =
-                    em.HasComponent<PatrolTag>(entity) && TransientState.Active<HoldPositionTag>(em, entity);
-                if (isScenarioPatrol)
-                {
-                    targets.Ensure(_targetQuery);
-                    var tgtEntities = targets.Entities;
-                    var tgtTransforms = targets.Transforms;
-                    var tgtFactions = targets.Factions;
-                    var tgtHealth = targets.Health;
-                    var selfPos = transform.ValueRO.Position;
-                    var selfFaction = faction.ValueRO.Value;
-                    float bestDistSq = ScenarioPatrolEngageRange * ScenarioPatrolEngageRange;
-                    Entity bestEnemy = Entity.Null;
-
-                    for (int i = 0; i < tgtEntities.Length; i++)
-                    {
-                        // docs/Design/Teams.md — Border is allied only with
-                        // itself, so this stays a self-only skip in practice.
-                        if (!Alliances.AreHostile(selfFaction, tgtFactions[i].Value)) continue;
-                        if (tgtHealth[i].Value <= 0) continue;
-                        var ep = tgtTransforms[i].Position;
-                        float dx = ep.x - selfPos.x;
-                        float dz = ep.z - selfPos.z;
-                        float dsq = dx * dx + dz * dz;
-                        if (dsq < bestDistSq)
-                        {
-                            bestDistSq = dsq;
-                            bestEnemy = tgtEntities[i];
-                        }
-                    }
-
-                    tgt.Value = bestEnemy;
-                }
-
-                // Validate primary target exists and is alive
-                if (tgt.Value == Entity.Null || !em.Exists(tgt.Value))
-                {
+                if (tgt.Value != Entity.Null && (!em.Exists(tgt.Value) || em.GetComponentData<Health>(tgt.Value).Value <= 0))
                     tgt.Value = Entity.Null;
-                    vs.Target1 = Entity.Null;
+
+                // The point shoots for it. Whoever it is after, one of the group has reached
+                // somebody: it stays where it is.
+                if (link.ValueRO.Linked && link.ValueRO.Aim != Entity.Null)
+                {
+                    vs.Target1 = link.ValueRO.Aim;
                     vs.Target2 = Entity.Null;
-                    vs.AimTimer = 0;
+                    vs.AimTimer = 0f;
+                    if (!patrols && em.Exists(vs.Target1))
+                        TargetGeometry.StopAndFace(ecb, em, entity, em.GetComponentData<LocalTransform>(vs.Target1).Position, dt);
                     continue;
                 }
-
-                var targetHealth = em.GetComponentData<Health>(tgt.Value);
-                if (targetHealth.Value <= 0)
+                if (tgt.Value == Entity.Null)
                 {
-                    tgt.Value = Entity.Null;
-                    vs.Target1 = Entity.Null;
-                    vs.Target2 = Entity.Null;
-                    vs.AimTimer = 0;
+                    vs.Target1 = vs.Target2 = Entity.Null;
+                    vs.AimTimer = 0f;
                     continue;
                 }
 
                 vs.Target1 = tgt.Value;
-                var myPos = transform.ValueRO.Position;
-                var targetPos = em.GetComponentData<LocalTransform>(tgt.Value).Position;
-                var dist = DistXZ(myPos, targetPos);
+                var body = TargetGeometry.Extent(em, tgt.Value);
+                float d = body.SurfaceDistXZ(pos);
+                // Shooting down reaches farther, shooting up less far (HeightAdvantage), as for every shooter.
+                float reach = vs.MaxRange * HeightAdvantage.Multiplier(pos.y, body.Center.y);
 
-                float minRange = vs.MinRange;
-                float maxRange = vs.MaxRange;
-
-                // High-ground rule (HeightAdvantage): effective range scales
-                // per shot with the height difference to the primary target —
-                // same rule the player's ranged units get in RangedCombatSystem.
-                maxRange *= HeightAdvantage.Multiplier(myPos.y, targetPos.y);
-
-                // =============================================================================
-                // BEHAVIOR: Too close - RETREAT
-                // =============================================================================
-                if (dist < minRange)
+                if (d < vs.MinRange)
                 {
-                    // Don't zero AimTimer on a brief range excursion — the
-                    // turret has already tracked the target, it just can't
-                    // shoot at point blank. Aim stays primed so when the
-                    // target steps back into range fire is instant.
-                    vs.IsFiring = 0;
-
-                    var retreatDir = math.normalize(myPos - targetPos);
-                    var retreatTarget = myPos + retreatDir * (minRange - dist + 3f);
-
-                    if (!em.HasComponent<DesiredDestination>(entity))
-                    {
-                        ecb.AddComponent(entity, new DesiredDestination
-                        {
-                            Position = retreatTarget,
-                            Has = 1
-                        });
-                    }
-                    else
-                    {
-                        ecb.SetComponent(entity, new DesiredDestination
-                        {
-                            Position = retreatTarget,
-                            Has = 1
-                        });
-                    }
+                    if (!holds) GoTo(em, ref ecb, entity, pos + math.normalizesafe(pos - body.Center) * (vs.MinRange - d + 3f));
+                    continue;
                 }
-                // =============================================================================
-                // BEHAVIOR: In range - AIM AND FIRE dual lasers
-                // =============================================================================
-                else if (dist <= maxRange)
+                if (d > reach)
                 {
-                    // Attack while moving: the Veilstinger does NOT zero its
-                    // own DesiredDestination on engagement. Any external
-                    // movement command (patrol, manual order, formation)
-                    // continues to drive the unit; only the chase branch
-                    // below writes a destination, and even that respects
-                    // HoldPositionTag.
-
-                    // Accumulate aim time
-                    vs.AimTimer += dt;
-
-                    // Fire when aim is ready and cooldown is complete
-                    if (vs.AimTimer >= vs.AimTimeRequired && vs.CooldownTimer <= 0)
-                    {
-                        vs.IsFiring = 1;
-                        int dmg = damage.ValueRO.Value;
-                        Faction myFaction = faction.ValueRO.Value;
-
-                        // Veilstone buff on attacker (bonus damage)
-                        if (em.HasComponent<BorderBuff>(entity))
-                        {
-                            var buff = em.GetComponentData<BorderBuff>(entity);
-                            dmg = (int)math.round(dmg * (1f + buff.AttBonus));
-                            dmg = math.max(1, dmg);
-                        }
-
-                        // Get shooter's damage type (default Magic for Veilstinger)
-                        DamageType dmgType = DamageType.Magic;
-                        if (em.HasComponent<DamageTypeData>(entity))
-                            dmgType = em.GetComponentData<DamageTypeData>(entity).Value;
-
-                        // Spawn height: use entity's Radius + 0.5f (taller units shoot higher)
-                        float gunHeight = em.HasComponent<Radius>(entity)
-                            ? em.GetComponentData<Radius>(entity).Value + 0.5f
-                            : DefaultSpawnYOffset;
-
-                        // Compute gun world positions based on facing direction
-                        var facingDir = math.normalizesafe(
-                            new float3(targetPos.x - myPos.x, 0, targetPos.z - myPos.z),
-                            new float3(0, 0, 1));
-                        var rightDir = math.cross(new float3(0, 1, 0), facingDir);
-
-                        float3 leftGunPos = myPos
-                            + facingDir * GunForwardOffset
-                            - rightDir * GunSideOffset
-                            + new float3(0, gunHeight, 0);
-
-                        float3 rightGunPos = myPos
-                            + facingDir * GunForwardOffset
-                            + rightDir * GunSideOffset
-                            + new float3(0, gunHeight, 0);
-
-                        // Find the secondary target — nearest enemy in range
-                        // that isn't the primary. Used for the right gun.
-                        Entity secondTarget = Entity.Null;
-                        float3 secondPos = float3.zero;
-                        float bestDist = float.MaxValue;
-                        targets.Ensure(_targetQuery);
-                        targets.EnsureGrid();
-                        {
-                            var tgtEntities = targets.Entities;
-                            var tgtTransforms = targets.Transforms;
-                            var tgtFactions = targets.Factions;
-                            var tgtHealth = targets.Health;
-                            int bestRow = int.MaxValue;
-                            float inv = TargetSnapshot.InvCell;
-                            int x0 = (int)math.floor((myPos.x - maxRange) * inv) - 1;   // +-1 cell: float slack
-                            int x1 = (int)math.floor((myPos.x + maxRange) * inv) + 1;
-                            int z0 = (int)math.floor((myPos.z - maxRange) * inv) - 1;
-                            int z1 = (int)math.floor((myPos.z + maxRange) * inv) + 1;
-                            // An absurd range (not a real SO value) would walk
-                            // millions of empty cells: scan the rows instead.
-                            if ((long)(x1 - x0 + 1) * (z1 - z0 + 1) > 4096)
-                            {
-                                for (int i = 0; i < tgtEntities.Length; i++)
-                                {
-                                    if (!Alliances.AreHostile(myFaction, tgtFactions[i].Value)) continue;
-                                    if (tgtHealth[i].Value <= 0) continue;
-                                    if (tgtEntities[i] == tgt.Value) continue;
-                                    float d = DistXZ(myPos, tgtTransforms[i].Position);
-                                    if (d > maxRange) continue;
-                                    if (d < bestDist)
-                                    {
-                                        bestDist = d;
-                                        secondTarget = tgtEntities[i];
-                                        secondPos = tgtTransforms[i].Position;
-                                    }
-                                }
-                                z1 = z0 - 1;   // skip the grid walk below
-                            }
-                            for (int cz = z0; cz <= z1; cz++)
-                            for (int cx = x0; cx <= x1; cx++)
-                            {
-                                if (!targets.Grid.TryGetFirstValue(TargetSnapshot.Key(cx, cz), out int i, out var it))
-                                    continue;
-                                do
-                                {
-                                    // docs/Design/Teams.md
-                                    if (!Alliances.AreHostile(myFaction, tgtFactions[i].Value)) continue;
-                                    if (tgtHealth[i].Value <= 0) continue;
-                                    if (tgtEntities[i] == tgt.Value) continue;
-                                    float d = DistXZ(myPos, tgtTransforms[i].Position);
-                                    if (d > maxRange) continue;
-                                    if (d < bestDist || (d == bestDist && i < bestRow))
-                                    {
-                                        bestDist = d;
-                                        bestRow = i;
-                                        secondTarget = tgtEntities[i];
-                                        secondPos = tgtTransforms[i].Position;
-                                    }
-                                } while (targets.Grid.TryGetNextValue(out i, ref it));
-                            }
-                        }
-
-                        // Left gun → primary target. Right gun → secondary
-                        // if any, else also primary (so a single-target shot
-                        // doubles up). The two arced missiles spawn in the
-                        // same fire cycle. High-ground rule: each shot's
-                        // damage is scaled by the height difference to ITS
-                        // target (the two guns can hit different elevations).
-                        // From a wall-walk the wall bonus replaces it
-                        // (docs/Design/Combat_Pacing.md § Fighting from a wall-walk).
-                        int primaryDmg = math.max(1, (int)math.round(dmg * CombatDamageHelper.AttackerHeightOrWallMult(em, entity, HeightAdvantage.Multiplier(myPos.y, targetPos.y))));
-                        CreateArcedShotFromGun(ref ecb, leftGunPos, targetPos,
-                            dist, entity, myFaction, primaryDmg, time, tgt.Value, dmgType);
-
-                        if (secondTarget != Entity.Null)
-                        {
-                            vs.Target2 = secondTarget;
-                            int secondDmg = math.max(1, (int)math.round(dmg * CombatDamageHelper.AttackerHeightOrWallMult(em, entity, HeightAdvantage.Multiplier(myPos.y, secondPos.y))));
-                            CreateArcedShotFromGun(ref ecb, rightGunPos, secondPos,
-                                bestDist, entity, myFaction, secondDmg, time, secondTarget, dmgType);
-                        }
-                        else
-                        {
-                            vs.Target2 = Entity.Null;
-                            CreateArcedShotFromGun(ref ecb, rightGunPos, targetPos,
-                                dist, entity, myFaction, primaryDmg, time, tgt.Value, dmgType);
-                        }
-
-                        // Reset cooldown and aim. Per-unit cadence comes from the
-                        // unit's SO (attackCooldown); 0 = legacy constant.
-                        vs.CooldownTimer = vs.FireCooldown > 0f ? vs.FireCooldown : FireCooldown;
-                        vs.AimTimer = 0;
-                        vs.IsFiring = 0;
-                    }
+                    // Holding its place it keeps its aim, so that whoever steps back into reach is shot at once.
+                    if (holds) continue;
+                    vs.AimTimer = 0f;
+                    GoTo(em, ref ecb, entity, body.ApproachPoint(pos, math.max(1f, reach - ComeNearer)));
+                    continue;
                 }
-                // =============================================================================
-                // BEHAVIOR: Too far - CHASE (unless holding position)
-                // =============================================================================
-                // Earlier this was a bare `{` block with no `else if (dist > maxRange)`
-                // guard, so it ran after EVERY successful in-range shot — immediately
-                // overwriting DesiredDestination to walk into the target, exiting range
-                // (RETREAT branch fired next frame), and oscillating. HoldPosition was
-                // also clobbered (Target was zeroed every shot). (task-058 F-1)
-                else if (dist > maxRange)
-                {
-                    // Hold position units do NOT chase — but they DO keep
-                    // tracking the target so the moment it walks back into
-                    // range, fire is instant. Previously this branch zeroed
-                    // both Target and AimTimer every frame the target was
-                    // out of range, which combined with an inbound target
-                    // meant the Veilstinger never finished an aim cycle.
-                    if (TransientState.Active<HoldPositionTag>(em, entity))
-                    {
-                        vs.IsFiring = 0;
-                        continue;
-                    }
 
-                    vs.AimTimer = 0;
-                    vs.IsFiring = 0;
+                if (!patrols) TargetGeometry.StopAndFace(ecb, em, entity, body.Center, dt);
+                vs.AimTimer += dt;
+                if (link.ValueRO.Linked || vs.AimTimer < vs.AimTimeRequired || vs.CooldownTimer > 0f) continue;
 
-                    if (!em.HasComponent<DesiredDestination>(entity))
-                    {
-                        ecb.AddComponent(entity, new DesiredDestination
-                        {
-                            Position = targetPos,
-                            Has = 1
-                        });
-                    }
-                    else
-                    {
-                        ecb.SetComponent(entity, new DesiredDestination
-                        {
-                            Position = targetPos,
-                            Has = 1
-                        });
-                    }
-                }
+                vs.Target2 = others.Nearest(em, _enemies, pos, side, tgt.Value, reach, out _);
+                Shoot(em, ref ecb, entity, side, pos, damage.ValueRO.Value, tgt.Value, FirstArc, 1f, time);
+                Shoot(em, ref ecb, entity, side, pos, damage.ValueRO.Value,
+                    vs.Target2 != Entity.Null ? vs.Target2 : tgt.Value, SecondArc, SecondSpeed, time);
+                vs.CooldownTimer = vs.FireCooldown;
+                vs.AimTimer = 0f;
             }
-
-            targets.Dispose();
+            others.Dispose();
         }
 
-        /// <summary>The candidate-target columns, copied on first need, plus
-        /// a lazily built XZ grid of row indices for range searches.</summary>
-        private struct TargetSnapshot
+        private static void Shoot(EntityManager em, ref EntityCommandBuffer ecb, Entity self, Faction side, float3 pos, int damage,
+            Entity at, float arc, float slower, float time)
         {
-            public const float CellSize = 16f;
-            public const float InvCell = 1f / CellSize;
+            float3 there = em.GetComponentData<LocalTransform>(at).Position;
+            // From a wall-walk the wall bonus replaces the height (docs/Design/Combat_Pacing.md
+            // § Fighting from a wall-walk). Each dart by the height of its own target.
+            float high = CombatDamageHelper.AttackerHeightOrWallMult(em, self, HeightAdvantage.Multiplier(pos.y, there.y));
+            var kind = em.HasComponent<DamageTypeData>(self) ? em.GetComponentData<DamageTypeData>(self).Value : DamageType.Ranged;
+            float speed = TechCatalog.Unit("Veilstinger").projectileSpeed * slower;
+            VeilstingerShot.Fire(em, ref ecb, VeilstingerShot.Muzzle(pos, there, Tip), at, self, side,
+                math.max(1, (int)math.round(damage * high)), kind, speed, arc, time);
+        }
 
-            public bool Loaded;
-            public NativeArray<Entity> Entities;
-            public NativeArray<LocalTransform> Transforms;
-            public NativeArray<FactionTag> Factions;
-            public NativeArray<Health> Health;
-            public bool HasGrid;
-            public NativeParallelMultiHashMap<int, int> Grid;
+        private static void GoTo(EntityManager em, ref EntityCommandBuffer ecb, Entity self, float3 there)
+        {
+            var dest = new DesiredDestination { Position = there, Has = 1 };
+            if (em.HasComponent<DesiredDestination>(self)) ecb.SetComponent(self, dest);
+            else ecb.AddComponent(self, dest);
+        }
 
-            public static int Key(int x, int z) => (x * 73856093) ^ (z * 19349663);
+        /// <summary>
+        /// Everybody who could be shot at, copied on first need and once a tick, with a grid over
+        /// them: a shot asks for the nearest and must not look at the whole map (2026-10-16).
+        /// The grid only narrows who is looked at.
+        /// </summary>
+        private struct Others
+        {
+            private const float Cell = 16f;
+            private bool _taken;
+            private NativeArray<Entity> _e;
+            private NativeArray<LocalTransform> _at;
+            private NativeArray<FactionTag> _side;
+            private NativeArray<Health> _hp;
+            private NativeParallelMultiHashMap<int, int> _grid;
 
-            public void Ensure(EntityQuery q)
+            private static int Key(int x, int z) => (x * 73856093) ^ (z * 19349663);
+
+            private void Take(EntityQuery q)
             {
-                if (Loaded) return;
-                Entities = q.ToEntityArray(Allocator.Temp);
-                Transforms = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
-                Factions = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
-                Health = q.ToComponentDataArray<Health>(Allocator.Temp);
-                Loaded = true;
+                if (_taken) return;
+                _e = q.ToEntityArray(Allocator.Temp);
+                _at = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+                _side = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
+                _hp = q.ToComponentDataArray<Health>(Allocator.Temp);
+                _grid = new NativeParallelMultiHashMap<int, int>(math.max(1, _e.Length), Allocator.Temp);
+                for (int i = 0; i < _e.Length; i++)
+                    _grid.Add(Key((int)math.floor(_at[i].Position.x / Cell), (int)math.floor(_at[i].Position.z / Cell)), i);
+                _taken = true;
             }
 
-            public void EnsureGrid()
+            public Entity Nearest(EntityManager em, EntityQuery q, float3 pos, Faction side, Entity not, float range, out float dist)
             {
-                if (HasGrid) return;
-                Grid = new NativeParallelMultiHashMap<int, int>(math.max(1, Transforms.Length), Allocator.Temp);
-                for (int i = 0; i < Transforms.Length; i++)
+                Take(q);
+                int best = -1;
+                float bestD = float.MaxValue;
+                int x0 = (int)math.floor((pos.x - range) / Cell) - 1, x1 = (int)math.floor((pos.x + range) / Cell) + 1;
+                int z0 = (int)math.floor((pos.z - range) / Cell) - 1, z1 = (int)math.floor((pos.z + range) / Cell) + 1;
+                for (int cz = z0; cz <= z1; cz++)
+                for (int cx = x0; cx <= x1; cx++)
                 {
-                    var p = Transforms[i].Position;
-                    Grid.Add(Key((int)math.floor(p.x * InvCell), (int)math.floor(p.z * InvCell)), i);
+                    if (!_grid.TryGetFirstValue(Key(cx, cz), out int i, out var it)) continue;
+                    do
+                    {
+                        if (_hp[i].Value <= 0 || _e[i] == not || !Alliances.AreHostile(side, _side[i].Value)) continue;
+                        float d = DistXZ(pos, _at[i].Position);
+                        if (d > range || !StableOrder.Nearer(em, d, _e[i], bestD, best < 0 ? Entity.Null : _e[best])) continue;
+                        // Whom the curse leaves alone (Age_1_Feraldis.md) it does not shoot in passing either.
+                        if (em.HasComponent<CurseSpared>(_e[i])) continue;
+                        best = i;
+                        bestD = d;
+                    } while (_grid.TryGetNextValue(out i, ref it));
                 }
-                HasGrid = true;
+                dist = bestD;
+                return best < 0 ? Entity.Null : _e[best];
             }
 
             public void Dispose()
             {
-                if (Loaded)
-                {
-                    Entities.Dispose(); Transforms.Dispose(); Factions.Dispose(); Health.Dispose();
-                }
-                if (HasGrid) Grid.Dispose();
+                if (!_taken) return;
+                _e.Dispose();
+                _at.Dispose();
+                _side.Dispose();
+                _hp.Dispose();
+                _grid.Dispose();
             }
         }
-
-        /// <summary>
-        /// Create an arced Veilstinger missile from a specific gun position.
-        /// No <see cref="LaserProjectileTag"/> — projectile follows the arrow
-        /// Bezier path in <c>ProjectileSystem</c> (auto-hit, arches naturally).
-        /// The <see cref="VeilstingerProjectileTag"/> drives both the visual
-        /// (small arcane missile) and the impact-explosion VFX.
-        /// </summary>
-        private static void CreateArcedShotFromGun(ref EntityCommandBuffer ecb, float3 gunPos, float3 targetPos,
-            float distance, Entity shooter, Faction faction, int damage, float time, Entity targetEntity,
-            DamageType dmgType = DamageType.Magic)
-        {
-            // Initial velocity along the line of sight — ProjectileSystem
-            // re-computes the actual Bezier velocity each frame, but we set
-            // an initial direction so the rotation at spawn faces the arc's
-            // launch axis.
-            float3 dir = targetPos - gunPos;
-            var direction = math.normalizesafe(dir, new float3(0, 0, 1));
-
-            var missile = ecb.CreateEntity();
-
-            ecb.AddComponent(missile, new LocalTransform
-            {
-                Position = gunPos,
-                Rotation = quaternion.LookRotation(direction, new float3(0, 1, 0)),
-                Scale = 1f
-            });
-
-            ecb.AddComponent(missile, new ArrowProjectile
-            {
-                Velocity = direction, // overwritten each frame by Bezier tangent
-                Gravity = 0f,
-                Shooter = shooter,
-                IsParabolic = true
-            });
-
-            ecb.AddComponent(missile, new Projectile
-            {
-                Start = gunPos,
-                End = targetPos,
-                StartTime = time,
-                FlightTime = ArcFlightTime,
-                Damage = damage,
-                Target = targetEntity,
-                Faction = faction,
-                DmgType = dmgType
-            });
-
-            // No LaserProjectileTag → ProjectileSystem routes through the
-            // arrow/Bezier path which auto-hits on arrival and ends in
-            // ApplyDamage (the impact VFX is then spawned by the visual
-            // system when the entity is destroyed).
-            ecb.AddComponent<VeilstingerProjectileTag>(missile);
-        }
-
     }
 }

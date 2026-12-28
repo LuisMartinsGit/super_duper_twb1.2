@@ -60,6 +60,11 @@ namespace TheWaningBorder.Data
         public float siegeCooldown;
         public float aoeRadius;
 
+        /// <summary>Several targets at once: see UnitDef.</summary>
+        public int multishotTargets;
+        public float multishotCooldown;
+        public string multishotOf;
+
         public string[] tags;
         public List<DamageBonus> bonusVsTags = new List<DamageBonus>();
 
@@ -128,6 +133,9 @@ namespace TheWaningBorder.Data
             def.siegeRange     = siegeRange;
             def.siegeCooldown  = siegeCooldown;
             def.aoeRadius      = aoeRadius;
+            def.multishotTargets  = multishotTargets;
+            def.multishotCooldown = multishotCooldown;
+            def.multishotOf       = multishotOf ?? "";
         }
 
         /// <summary>Populate this asset's fields from a runtime UnitDef (used by the generator).</summary>
@@ -168,6 +176,9 @@ namespace TheWaningBorder.Data
             siegeRange     = def.siegeRange;
             siegeCooldown  = def.siegeCooldown;
             aoeRadius      = def.aoeRadius;
+            multishotTargets  = def.multishotTargets;
+            multishotCooldown = def.multishotCooldown;
+            multishotOf       = def.multishotOf ?? "";
         }
 
         internal static DefenseBlock CloneDefense(DefenseBlock d) => d == null

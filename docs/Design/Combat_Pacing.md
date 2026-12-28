@@ -87,7 +87,7 @@ rule applies to everyone alike: players, the AI and the curse's own units.
   this doc does not restate them.
 - **Melee only.** Only a contact swing resolved by `MeleeCombatSystem` can
   flank. Arrows, bolts and every projectile, splash, spell, ability, bleed,
-  burn, damage over time and the Godsplinter's siege slam never do. Riders
+  burn, damage over time and the Godsplinter's ram never do. Riders
   that are computed FROM the swing (the Shardbound cleave share, the
   Bloodletter whirl) carry the swing's flanked number with them; they do not
   test an arc of their own.
@@ -328,10 +328,12 @@ A unit carrying `preferTargets` on its SO takes a preferred candidate
 **inside its own attack reach** over the nearest one (TargetingSystem's
 auto-acquire; `TargetPreference` component). It was authored for the two
 anti-army engines, the Ballista and the Catapult, which left the rosters in
-decision 52; the mechanism stays for any unit that carries the field.
+decision 52; the mechanism stays for any unit that carries the field. The
+Godsplinter does (`Building`, 2026-12-27).
 
 Rules: an entry is tags joined by `+` (the candidate must carry all of them),
-`Hero`, or `Massed`; units only, never buildings; only inside reach, so a
+`Hero`, `Massed`, or `Building` (any building; without that word never one; a
+Cleansing Ward before the others); only inside reach, so a
 preference never drags an engine off its post or out of its formation; an
 ORDERED target is never overridden. Every other unit keeps the nearest /
 value pick. The Battering Ram and the Cannon need no preference — the Ram

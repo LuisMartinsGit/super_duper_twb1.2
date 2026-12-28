@@ -9,6 +9,35 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+144. **A wounded Godsplinter flies, once (2026-12-28, developer).** "When at 15m from a building, the
+     godsplinter can fly forward at great speed and smash against a building for huge damage. The
+     godsplinter dies in the process. Units that stand in the way take heavy damage and are knocked
+     out of the way (1s stun)." Read so: "can" is once it is down to half its health
+     (`godsplinterFlightBelow`; at 1 it always does), or the ram and the bombardment would hardly be
+     seen again; it hangs in the air for a second first, so that one can answer; the first enemy
+     building in its way takes the hit. The stun is the game's one hard stun (`Launched`). See
+     [Curse_And_Shardroot.md](Curse_And_Shardroot.md) § "The Godsplinter".
+143. **The curse's creatures link up, and the Godsplinter is there for buildings (2026-12-27,
+     developer).** "Crystallings get 3% more attack damage for each crystallings within 5m range. They
+     also divide received damage between themselves. This has a maximum of 5 crystallings connected
+     for a 3% bonus. And damage reduction caps at 50%. Veilstingers - these can also link up. Linked
+     veilstingers constantly shoot at a single point in space above them. This point then shoots the
+     combined strength of all veilstingers at a target for an increased damage (up to 50% more). This
+     damage also chains to up to 10 targets." And of the Godsplinter: "one long range AOE attack, and
+     another brutal close range attack. both for buildings. it can still attack 5 different targets
+     with the same projectile as the veilstinger". Replaces the Crystallings' packs of 2026-09-07. Read
+     so: a Crystalling with all five links does five times the bonus; the one that is struck keeps at
+     least half of the hit and the linked ones take the rest, so the swarm as a whole takes all of it;
+     each of a Veilstinger group's others adds a fifth of the 50 %; everybody the shot leaps to takes
+     the full hit. Decided while building: the point gathers for a few seconds
+     (`veilstingerPointSeconds`) and then sends out all that was shot at it meanwhile, so linking
+     never costs them damage; only a full group reaches all ten, a smaller one fewer; after its first
+     target the shot leaps to soldiers and workers only, never on to buildings; in a wave the
+     Veilstinger and the Godsplinter open fire at their real reach (until now they had to be stood
+     beside, like a swordsman). Measured 2026-12-28: five or six linked Veilstingers are worth three to
+     four times as much as apart, so waves count the links and come with fewer creatures
+     (`crystallingLinkWorth`, `veilstingerLinkWorth`). See [Curse_And_Shardroot.md](Curse_And_Shardroot.md) § "Links between
+     the curse's creatures" and § "The Godsplinter".
 142. **The four Feraldis sects are the Burning Hours (2026-12-27, developer: "Ok to all").** War, Ash,
      Ruin and Wrath get Alanthor's frame: one building a player whose standing effect **is** the
      passive, one research, one unit, one ward, one hero. The old passives (Forged in Battle, Pyre's

@@ -100,6 +100,17 @@ namespace TheWaningBorder.Data
         /// <summary>Splash radius of the unit's AoE shots.</summary>
         public float aoeRadius;
 
+        // ==================== Several Targets At Once ====================
+        /// <summary>How many targets one attack goes at, one shot each: the Veilstinger's two
+        /// darts, the Godsplinter's five. 0 = one, like everybody else.</summary>
+        public int multishotTargets;
+        /// <summary>Seconds between two such volleys, where the volley is not the unit's main
+        /// attack (the Godsplinter's).</summary>
+        public float multishotCooldown;
+        /// <summary>Id of the unit whose shot the volley consists of, where it is not its own:
+        /// damage, kind, speed, reach and bonus are read from that unit's SO.</summary>
+        public string multishotOf;
+
         // ==================== Helpers ====================
         
         /// <summary>

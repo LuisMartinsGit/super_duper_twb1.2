@@ -342,9 +342,10 @@ namespace TheWaningBorder.AI
         /// <summary>
         /// Units of exactly <paramref name="faction"/> inside the radius, and
         /// their summed strength (same scale as <see cref="StrengthInRadius"/>).
-        /// The curse-node estimate needs the COUNT, because a Crystalling
-        /// pack's damage grows with its size (BorderSettingsSO
-        /// crystallingPack*) and the per-unit strength cannot show that.
+        /// The curse-node estimate needs the COUNT, because the
+        /// curse's creatures are stronger together (BorderSettingsSO
+        /// crystallingLink*, veilstinger*) and the per-unit strength cannot
+        /// show that.
         /// </summary>
         public static int UnitsOfFactionInRadius(EntityManager em, float3 pos, float radius,
             Faction faction, out int strength)

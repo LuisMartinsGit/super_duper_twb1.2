@@ -59,6 +59,7 @@ namespace TheWaningBorder.Rendering
             }
 
             WardPulseVfx.WarmUp(meshed, projected);
+            CurseCreatures.WarmUp(meshed);
             projected.Add(GroundDecals.WarmUpSource());
         }
 

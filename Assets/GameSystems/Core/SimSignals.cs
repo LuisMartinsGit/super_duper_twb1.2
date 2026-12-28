@@ -113,6 +113,14 @@ namespace TheWaningBorder.Core
         public SimWard(Unity.Entities.Entity ward, SimWardEvent what) { Ward = ward; What = what; }
     }
 
+    /// <summary>Something heavy came down there.</summary>
+    public readonly struct SimShake
+    {
+        public readonly float3 Position;
+        public readonly float How, Within;
+        public SimShake(float3 position, float how, float within) { Position = position; How = how; Within = within; }
+    }
+
     /// <summary>A hostile hit on something of the local player's: where, and
     /// whether it was a building (the base) or a unit (the troops).</summary>
     public readonly struct SimAttack
@@ -270,6 +278,24 @@ namespace TheWaningBorder.Core
             return true;
         }
 
+        private static readonly Queue<SimShake> _shakes = new Queue<SimShake>();
+
+        /// <summary>Something heavy came down: whoever looks near there feels it (0 to 1; <paramref name="within"/> metres).
+        /// For the views of the runtime as well (CurseCreatures): the camera is the interface's.</summary>
+        public static void Shake(float3 position, float how, float within)
+        {
+            if (_shakes.Count >= MaxQueued) _shakes.Dequeue();
+            _shakes.Enqueue(new SimShake(position, how, within));
+        }
+
+        /// <summary>Presentation only: see TryDrainNotice.</summary>
+        public static bool TryDrainShake(out SimShake shake)
+        {
+            if (_shakes.Count == 0) { shake = default; return false; }
+            shake = _shakes.Dequeue();
+            return true;
+        }
+
         private static int _fights;
 
         /// <summary>A hostile weapon hit was given or taken by the local player:
@@ -403,6 +429,7 @@ namespace TheWaningBorder.Core
             _fights = 0;
             _sounds.Clear();
             _wards.Clear();
+            _shakes.Clear();
         }
     }
 }

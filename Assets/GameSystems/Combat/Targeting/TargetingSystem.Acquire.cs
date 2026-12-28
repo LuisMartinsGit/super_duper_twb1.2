@@ -54,7 +54,8 @@ namespace TheWaningBorder.Combat
         }
 
         /// <summary>A unit's own attack reach, to the target's surface:
-        /// melee MeleeCombatSystem.Reach, ranged its ArcherState.MaxRange.</summary>
+        /// melee MeleeCombatSystem.Reach, ranged its ArcherState.MaxRange, and
+        /// the two curse creatures that shoot what their own states say.</summary>
         private static float AttackReach(EntityManager em, Entity e)
         {
             if (em.HasComponent<ArcherState>(e))
@@ -62,6 +63,8 @@ namespace TheWaningBorder.Combat
                 var a = em.GetComponentData<ArcherState>(e);
                 return a.MaxRange > 0f ? a.MaxRange : RangedFallbackReach;
             }
+            if (em.HasComponent<VeilstingerState>(e)) return em.GetComponentData<VeilstingerState>(e).MaxRange;
+            if (em.HasComponent<GodsplinterState>(e)) return em.GetComponentData<GodsplinterState>(e).BombardRange;
             bool solid = em.HasComponent<SolidBodyTag>(e);
             return MeleeCombatSystem.Reach(solid, solid ? em.GetComponentData<Radius>(e).Value : 0f);
         }
@@ -546,16 +549,15 @@ namespace TheWaningBorder.Combat
                                 continue;
 
                             // TARGET PREFERENCE (Combat_Pacing.md § Target
-                            // preference): units only, inside the unit's own
-                            // reach. "Massed" ranks by how many of that
-                            // faction stand in the candidate's targeting cell
-                            // (the splash pick); otherwise nearest wins.
+                            // preference), inside the unit's own reach.
+                            // "Massed" ranks by how many of that faction
+                            // stand in the candidate's targeting cell (the
+                            // splash pick); otherwise nearest wins.
                             if (rules.HasPref != 0 && dist <= rules.PreferReach
-                                && (flags & FlagBuilding) == 0
-                                && (!rules.Pref.HasRules
-                                    || rules.Pref.Matches(ec.Tags, (flags & FlagHero) != 0)))
+                                && rules.Pref.Wants(ec.Tags, (flags & FlagHero) != 0, (flags & FlagBuilding) != 0))
                             {
-                                int density = 0;
+                                // A Cleansing Ward goes before every other building.
+                                int density = (flags & FlagWard) != 0 ? int.MaxValue : 0;
                                 if (rules.Pref.Massed != 0)
                                     density = scan.Grid.Count(new int3(
                                         (int)math.floor(enemyPos.x / TargetingCellSize),

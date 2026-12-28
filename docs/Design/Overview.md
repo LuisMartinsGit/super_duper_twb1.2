@@ -531,8 +531,8 @@ target, **calculated per shot**:
 
 Applies to every ranged unit — the whole ArcherState family (Archer,
 Crossbowman, Alanthor Crossbowman, Longbowman, Ballista) **and** the
-Border's Veilstinger (each of its two guns scales against its own
-target's elevation). Melee is unaffected. Implementation:
+Border's Veilstinger and Godsplinter (each dart scales against its own
+target's elevation, a linked group's shot against its first one's). Melee is unaffected. Implementation:
 `Systems/Combat/Attacks/HeightAdvantage.cs`.
 
 ---

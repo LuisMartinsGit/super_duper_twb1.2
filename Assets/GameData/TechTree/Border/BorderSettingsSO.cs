@@ -359,13 +359,74 @@ namespace TheWaningBorder.Data.Border
         [Min(0.1f)] public float veilstingerTrainTime = 15f;
         [Min(0.1f)] public float godsplinterTrainTime = 30f;
 
-        // Crystalling packs (2026-09-07). Each other Crystalling within the
-        // radius adds crystallingPackBonusPerMember to the unit's damage,
-        // up to crystallingPackMaxBonus. Radius 0 or bonus 0 turns it off.
-        // At the defaults a pack of 11 hits for double.
-        [Min(0f)] public float crystallingPackRadius = 7f;
-        [Min(0f)] public float crystallingPackBonusPerMember = 0.10f;
-        [Min(0f)] public float crystallingPackMaxBonus = 1.0f;
+        // ── Links between the curse's creatures (Curse_And_Shardroot.md, 2026-12-27) ──
+        /// <summary>How near (m) another Crystalling stands to be linked. 0 = no links.</summary>
+        [Min(0f)] public float crystallingLinkRadius = 5f;
+        /// <summary>How many others one Crystalling is linked to, the nearest first.</summary>
+        [Range(0, CrystallingLinks.Most)] public int crystallingLinkMax = 5;
+        /// <summary>How much harder it hits for each one it is linked to (0.03 = 3 %).</summary>
+        [Min(0f)] public float crystallingLinkDamage = 0.03f;
+        /// <summary>The most of a hit the linked ones take over (0.5 = half).</summary>
+        [Range(0f, 1f)] public float crystallingLinkShare = 0.5f;
+
+        /// <summary>How near (m) to the first of a group a Veilstinger stands to be linked. 0 = no links.</summary>
+        [Min(0f)] public float veilstingerLinkRadius = 5f;
+        /// <summary>How many others one Veilstinger can be linked to: a group is one more.</summary>
+        [Min(0)] public int veilstingerLinkMax = 5;
+        /// <summary>How much more the group's shot does for each linked one (0.1 = 10 %) ...</summary>
+        [Min(0f)] public float veilstingerLinkDamage = 0.10f;
+        /// <summary>... and the most that can come to.</summary>
+        [Min(0f)] public float veilstingerLinkDamageMax = 0.5f;
+        /// <summary>How high (m) over the group the point hangs that they shoot at.</summary>
+        [Min(0f)] public float veilstingerPointHeight = 7f;
+        /// <summary>Seconds from one shot of the point to the next. It sends out all they have shot at it in
+        /// that time: more seconds are fewer and harder blows, not more damage.</summary>
+        [Min(0.1f)] public float veilstingerPointSeconds = 3f;
+        /// <summary>How full the point gets while nobody is in reach (0.5 = half): what is left is the warning.</summary>
+        [Range(0f, 1f)] public float veilstingerPointIdle = 0.5f;
+        /// <summary>How fast (m/s) its shot flies.</summary>
+        [Min(1f)] public float veilstingerPointShotSpeed = 32f;
+        /// <summary>How many targets the shot of a full group hits in all: the first, and those it leaps to. That
+        /// of a smaller group hits fewer, by as much as it is smaller.</summary>
+        [Min(1)] public int veilstingerChainTargets = 10;
+        /// <summary>How far (m) it leaps from one target to the next.</summary>
+        [Min(0f)] public float veilstingerChainReach = 6f;
+        /// <summary>What is left of its damage after each leap (1 = all of it).</summary>
+        [Range(0f, 1f)] public float veilstingerChainKeep = 1f;
+        /// <summary>May it leap to buildings as well? Off: they are hit only by a shot aimed at them.</summary>
+        public bool veilstingerChainToBuildings;
+
+        /// <summary>How many times as strong each Crystalling is with all its links as one by itself, as fights
+        /// have shown. A wave is sized by it (§6.8), and the computer players judge a garrison by it.</summary>
+        [Min(1f)] public float crystallingLinkWorth = 1.1f;
+        /// <summary>The same for a Veilstinger in a full group.</summary>
+        [Min(1f)] public float veilstingerLinkWorth = 3f;
+
+        /// <summary>What each of <paramref name="n"/> Crystallings that keep together counts for, against one by itself.</summary>
+        public float CrystallingsTogether(float n) => Together(n, crystallingLinkRadius > 0f ? crystallingLinkMax : 0, crystallingLinkWorth);
+        /// <summary>What each of <paramref name="n"/> Veilstingers that keep together counts for, against one by itself.</summary>
+        public float VeilstingersTogether(float n) => Together(n, veilstingerLinkRadius > 0f ? veilstingerLinkMax : 0, veilstingerLinkWorth);
+
+        private static float Together(float n, int most, float worth)
+            => most <= 0 || n <= 1f ? 1f : 1f + (worth - 1f) * Mathf.Min(n - 1f, most) / most;
+
+        // ── The Godsplinter's one flight (Curse_And_Shardroot.md, 2026-12-28) ──
+        /// <summary>How near (m) a building has to be for a Godsplinter to throw itself at it. 0 = it never does.</summary>
+        [Min(0f)] public float godsplinterFlightRange = 15f;
+        /// <summary>It does so once this much of its health is left, or less (0.5 = half). 1 = always.</summary>
+        [Range(0f, 1f)] public float godsplinterFlightBelow = 0.5f;
+        /// <summary>How fast (m/s) it goes.</summary>
+        [Min(1f)] public float godsplinterFlightSpeed = 24f;
+        /// <summary>How hard it hits the building, before armour and what it does more to buildings.</summary>
+        [Min(0)] public int godsplinterFlightDamage = 1500;
+        /// <summary>How far (m) to either side of it one is still in its way.</summary>
+        [Min(0f)] public float godsplinterFlightWidth = 2.2f;
+        /// <summary>What it does to whoever is in its way, before armour.</summary>
+        [Min(0)] public int godsplinterFlightUnitDamage = 60;
+        /// <summary>How long (s) those are out of the fight: they are in the air for as long.</summary>
+        [Min(0.1f)] public float godsplinterFlightStun = 1f;
+        /// <summary>How far (m) it throws them.</summary>
+        [Min(0f)] public float godsplinterFlightThrow = 3f;
 
         /// <summary>
         /// Seconds to train one unit of the given type (1=C,2=V,3=G).
@@ -514,9 +575,32 @@ namespace TheWaningBorder.Data.Border
             crystallingTrainTime = 8f;
             veilstingerTrainTime = 15f;
             godsplinterTrainTime = 30f;
-            crystallingPackRadius = 7f;
-            crystallingPackBonusPerMember = 0.10f;
-            crystallingPackMaxBonus = 1.0f;
+            crystallingLinkRadius = 5f;
+            crystallingLinkMax = 5;
+            crystallingLinkDamage = 0.03f;
+            crystallingLinkShare = 0.5f;
+            veilstingerLinkRadius = 5f;
+            veilstingerLinkMax = 5;
+            veilstingerLinkDamage = 0.10f;
+            veilstingerLinkDamageMax = 0.5f;
+            veilstingerPointHeight = 7f;
+            veilstingerPointSeconds = 3f;
+            veilstingerPointIdle = 0.5f;
+            veilstingerPointShotSpeed = 32f;
+            veilstingerChainTargets = 10;
+            veilstingerChainReach = 6f;
+            veilstingerChainKeep = 1f;
+            veilstingerChainToBuildings = false;
+            crystallingLinkWorth = 1.1f;
+            veilstingerLinkWorth = 3f;
+            godsplinterFlightRange = 15f;
+            godsplinterFlightBelow = 0.5f;
+            godsplinterFlightSpeed = 24f;
+            godsplinterFlightDamage = 1500;
+            godsplinterFlightWidth = 2.2f;
+            godsplinterFlightUnitDamage = 60;
+            godsplinterFlightStun = 1f;
+            godsplinterFlightThrow = 3f;
             baseIncomePerSecond = 6f;
             incomePerResourceNode = 4f;
             startingCrystal = 250;

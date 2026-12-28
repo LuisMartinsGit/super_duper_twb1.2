@@ -363,10 +363,16 @@ namespace TheWaningBorder.UI.Ingame
             return _em.HasComponent<Health>(e);
         }
 
-        /// <summary>Where the bar of a thing hangs. A curse node's over its heart: it stands a cell beside its own place.</summary>
+        /// <summary>Where the bar of a thing hangs. A curse node's over its heart: it stands a cell beside its own place.
+        /// A creature's of the curse over its back: they are as low as a dog and as high as a house.</summary>
         private Vector3 Over(Entity e, Vector3 at, bool isBuilding)
         {
-            if (!isBuilding) return at + Vector3.up * (yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value);
+            if (!isBuilding)
+            {
+                float high = TheWaningBorder.Rendering.CurseCreatureView.TryTop(e, out float top)
+                    ? top + 0.35f : yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value;
+                return at + Vector3.up * high;
+            }
             if (_em.HasComponent<SmallNodeTag>(e) && TheWaningBorder.Rendering.CursedNodeVisual.TryGet(e, out var cursed)) return cursed.BarAt;
             return at + Vector3.up * buildingYOffset;
         }

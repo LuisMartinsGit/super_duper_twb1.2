@@ -121,50 +121,6 @@ public struct VeilstoneOutcroppingState : IComponentData
     public byte Depleted;
 }
 
-// ==================== Veilstone Unit States ====================
-
-/// <summary>
-/// State for the Veilstinger veilstone unit - dual-target ranged attacker.
-/// </summary>
-public struct VeilstingerState : IComponentData
-{
-    public Entity Target1;
-    public Entity Target2;
-    public float AimTimer;
-    public float AimTimeRequired;
-    public float CooldownTimer;
-    public float MinRange;
-    public float MaxRange;
-    /// <summary>Seconds between shots, fed from the unit's SO (attackCooldown).
-    /// 0 = fall back to VeilstingerCombatSystem's built-in constant.</summary>
-    public float FireCooldown;
-    public byte IsFiring;
-    /// <summary>0 = next shot from left gun, 1 = next shot from right gun. Toggles on each fire.</summary>
-    public byte NextGun;
-}
-
-/// <summary>
-/// State for the Godsplinter veilstone unit - siege unit with laser and siege modes.
-/// </summary>
-public struct GodsplinterState : IComponentData
-{
-    public float LaserCooldownTimer;
-    public float SiegeCooldownTimer;
-    public float SiegeRange;
-    public float LaserRange;
-    /// <summary>Seconds between laser volleys, fed from the unit's SO (attackCooldown).
-    /// 0 = fall back to BorderConstants.GodsplinterFireCooldown.</summary>
-    public float LaserCooldown;
-    /// <summary>Seconds between close-range siege attacks, fed from the unit's SO
-    /// (siegeCooldown). 0 = the system's built-in constant.</summary>
-    public float SiegeCooldown;
-    /// <summary>Splash radius of the AoE bombard, fed from the unit's SO (aoeRadius).
-    /// 0 = BorderConstants.GodsplinterAoeRadius.</summary>
-    public float AoeRadius;
-    public int LaserMaxTargets;
-    public byte IsSieging;
-}
-
 // ==================== Veilstone Sub-Node Auras ====================
 
 // ==================== Border Ground Recession ====================
@@ -177,21 +133,6 @@ public struct GodsplinterState : IComponentData
 /// (glowing beam) instead of the default arrow model.
 /// </summary>
 public struct LaserProjectileTag : IComponentData { }
-
-/// <summary>
-/// Marks a projectile as a Veilstinger missile — picks the small arcane
-/// missile visual and triggers the impact-explosion VFX on destruction.
-/// Veilstinger projectiles use the Bezier arrow path (arched, auto-hit),
-/// not the laser straight-line path.
-/// </summary>
-public struct VeilstingerProjectileTag : IComponentData { }
-
-/// <summary>
-/// Marks a projectile as a Godsplinter laser — picks the mega arcane
-/// missile visual. Coexists with LaserProjectileTag (Godsplinter uses
-/// the straight-line laser path; this tag just swaps the visual).
-/// </summary>
-public struct GodsplinterProjectileTag : IComponentData { }
 
 // ==================== Veilstone Buff / Debuff ====================
 

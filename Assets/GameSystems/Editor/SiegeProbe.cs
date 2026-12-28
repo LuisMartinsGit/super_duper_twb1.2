@@ -1326,26 +1326,19 @@ namespace TheWaningBorder.EditorTools
                   .Append(" groups=").Append(Count<FormationGroup>(em));
             }
 
-            // Crystalling packs.
+            // Linked Crystallings.
             {
-                var q = em.CreateEntityQuery(ComponentType.ReadOnly<CrystallingPack>());
-                using var ents = q.ToEntityArray(Allocator.Temp);
+                var q = em.CreateEntityQuery(ComponentType.ReadOnly<CrystallingLinks>());
+                using var links = q.ToComponentDataArray<CrystallingLinks>(Allocator.Temp);
                 q.Dispose();
-                int maxPack = 0, buffed = 0;
-                float maxBonus = 0f;
-                for (int i = 0; i < ents.Length; i++)
+                int most = 0, linked = 0;
+                for (int i = 0; i < links.Length; i++)
                 {
-                    var e = ents[i];
-                    maxPack = math.max(maxPack, em.GetComponentData<CrystallingPack>(e).Size);
-                    if (em.HasComponent<BorderBuff>(e))
-                    {
-                        float b = em.GetComponentData<BorderBuff>(e).AttBonus;
-                        if (b > 0f) buffed++;
-                        maxBonus = math.max(maxBonus, b);
-                    }
+                    most = math.max(most, links[i].Count);
+                    if (links[i].Count > 0) linked++;
                 }
-                sb.Append("\n  packs: crystallings=").Append(ents.Length).Append(" maxPack=").Append(maxPack)
-                  .Append(" buffed=").Append(buffed).Append(" maxBonus=+").Append((maxBonus * 100f).ToString("0")).Append('%');
+                sb.Append("\n  links: crystallings=").Append(links.Length).Append(" linked=").Append(linked)
+                  .Append(" most=").Append(most);
             }
 
             Debug.Log(sb.ToString());

@@ -5,10 +5,10 @@ using static TheWaningBorder.Core.Config.BorderConstants;
 namespace TheWaningBorder.Entities
 {
     /// <summary>
-    /// Godsplinter unit - massive veilstone siege monster.
-    /// Hybrid siege/ranged combat: melee siege damage to buildings (2x),
-    /// multi-target laser barrage at range. Slow but extremely durable.
-    /// No population cost - veilstone faction uses veilstone resource economy.
+    /// The Godsplinter: huge, slow, hard to bring down, and there for buildings.
+    /// It throws a ball of light at them from afar and rams them from near, and
+    /// its five prisms shoot the Veilstinger's darts at five targets meanwhile
+    /// (GodsplinterCombatSystem). The curse pays no population.
     ///
     /// Fix #219: the two Create overloads share one generic CreateInternal via IEntityCreator.
     /// </summary>
@@ -25,6 +25,7 @@ namespace TheWaningBorder.Entities
             // player on the first order this unit receives (TransientState).
             var e = EntityBuild.Done(CreateInternal(new EmCreator(em), position, faction));
             TransientState.PreAddUnitSet(em, e);
+            TheWaningBorder.Border.CurseRisingSystem.Hold(em, e, TheWaningBorder.Border.CurseRisingSystem.Godsplinter);
             // NETWORKED (2026-09-04, MP harness catch #12): curse wave units
             // carried no NetworkedEntity, so the whole curse army was
             // invisible to the desync checksum AND the diagnostic traces — a
@@ -49,6 +50,7 @@ namespace TheWaningBorder.Entities
         {
             var e = EntityBuild.Done(CreateInternal(new EcbCreator(ecb), position, faction));
             TransientState.PreAddUnitSet(ecb, e);
+            TheWaningBorder.Border.CurseRisingSystem.Hold(ecb, e, TheWaningBorder.Border.CurseRisingSystem.Godsplinter);
             // Same networking as the EntityManager overload above.
             ecb.AddComponent(e, new TheWaningBorder.Core.Multiplayer.NetworkedEntity
             {
@@ -72,19 +74,28 @@ namespace TheWaningBorder.Entities
             creator.AddComponent(entity, new Target { Value = Entity.Null });
             creator.AddComponent(entity, new VeilstoneWorth { BuildCost = def.cost != null ? def.cost.Veilstone : 0 });
 
-            // Godsplinter-specific siege/laser state. A zero cooldown / radius
-            // falls back to GodsplinterCombatSystem's built-in constant.
+            // The two big attacks are its own; the darts of its volley are the
+            // Veilstinger's (multishotOf), whatever that one's SO says of them.
+            var dart = TechCatalog.Unit(def.multishotOf);
             creator.AddComponent(entity, new GodsplinterState
             {
-                LaserCooldownTimer = 0,
-                SiegeCooldownTimer = 0,
-                SiegeRange = def.siegeRange,
-                LaserRange = def.attackRange,
-                LaserCooldown = def.attackCooldown,
-                SiegeCooldown = def.siegeCooldown,
-                AoeRadius = def.aoeRadius,
-                LaserMaxTargets = GodsplinterLaserMaxTargets,
-                IsSieging = 0
+                // Nothing before it is out of the ground.
+                BombardTimer = TheWaningBorder.Border.CurseRisingSystem.Godsplinter,
+                RamTimer = TheWaningBorder.Border.CurseRisingSystem.Godsplinter,
+                VolleyTimer = TheWaningBorder.Border.CurseRisingSystem.Godsplinter,
+                BombardRange = def.attackRange,
+                BombardCooldown = def.attackCooldown,
+                BlastRadius = def.aoeRadius,
+                ShellSpeed = def.projectileSpeed,
+                RamRange = def.siegeRange,
+                RamCooldown = def.siegeCooldown,
+                VolleyTargets = (byte)def.multishotTargets,
+                VolleyCooldown = def.multishotCooldown,
+                VolleyRange = dart.attackRange,
+                DartDamage = (int)dart.damage,
+                DartSpeed = dart.projectileSpeed,
+                DartType = CombatTypeParse.Damage(dart.damageType, DamageType.Ranged),
+                DartBonus = UnitTagParse.Bonus(dart.bonusVsTags),
             });
 
             UnitSpine.CombatTypes(creator, entity, def, DamageType.Siege, ArmorType.InfantryHeavy);
@@ -92,6 +103,10 @@ namespace TheWaningBorder.Entities
             creator.AddComponent(entity, new UnitTagsData { Mask = UnitTagParse.Mask(def.tags) });
             var bonusVs = UnitTagParse.Bonus(def.bonusVsTags);
             if (!bonusVs.IsEmpty) creator.AddComponent(entity, bonusVs);
+            // Buildings first: a wave's spawner does not come through UnitFactory, which
+            // stamps this on everybody else.
+            var pref = UnitTagParse.Preference(def.preferTargets);
+            if (!pref.IsEmpty) creator.AddComponent(entity, pref);
 
             // Pre-allocate DesiredDestination — same race-fix as Crystalling.
             creator.AddComponent(entity, new DesiredDestination { Position = float3.zero, Has = 0 });

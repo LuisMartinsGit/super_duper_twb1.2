@@ -511,7 +511,11 @@ attack waves below are **drafted out of the garrison pool**:
   objective, entity order breaking ties — the same on every peer, never
   below `garrisonMinPerNode` a node), **only until its own power reaches
   `waveSizeVsPower` × the target's army power × the target's difficulty
-  multiplier** (below), and never smaller than `waveMinSize`. A player with
+  multiplier** (below), and never smaller than `waveMinSize`. **Its power counts its links
+  (2026-12-28):** the more Crystallings and Veilstingers march together, the more each of them
+  counts ([Curse_And_Shardroot.md](Curse_And_Shardroot.md) § "Links between the curse's
+  creatures", `crystallingLinkWorth`, `veilstingerLinkWorth`), so a wave of them is
+  smaller, not stronger, than the same wave was before they linked up. A player with
   no army is met by `waveMinSize` units, not by a third of the curse. If
   the ceiling itself comes to fewer than `waveMinSize`, the slot is
   **skipped**, not banked.

@@ -11,6 +11,17 @@ build always name the same number.
 
 ## [Unreleased]
 
+### The curse's creatures
+- **The Crystalling, the Veilstinger and the Godsplinter are new.** They are crystal that shimmers as it turns, the two small ones pale, the great one dark, each with a shape you can tell apart from above: two scythes, one long lance, a great beetle with a horn.
+- **They break out of the ground.** Wherever the curse makes one, crystals shoot up around it. Until it is out it cannot strike, and you can hit it.
+- **Crystallings that stand together are linked.** Each hits 3% harder for every other one within 5 m, up to five of them, and a blow on one is shared among them. The one you hit still takes at least half. Blasts that catch many at once, or catching one alone, are what beats them.
+- **Veilstingers that stand together shoot as one.** They all shoot at a point above their heads. Every three seconds it sends everything they put into it, and up to 50% more, at one target, and the shot leaps on: a pair reaches three targets, six of them reach ten. The star above them shows how close they are to shooting. Spread out, or kill a few: with every one that falls the shot is weaker and reaches fewer.
+- **The Godsplinter goes for buildings.** From afar it lobs a ball of light that hurts everything where it lands; at the wall it rams with its horn and then with its whole weight. The five prisms on its back shoot at five different targets while it walks.
+- **A wounded Godsplinter throws itself at a building.** Below half its health, with a building within 15 m, it opens its wings, hangs in the air for a second and flies into it for huge damage, enough to bring down a House. It dies doing so. Whoever stands in its way is badly hurt, thrown aside and stunned for a second. A lane of light on the ground shows where it will pass. Kill it while it hangs there and nothing flies.
+- **Veilstingers and Godsplinters in a wave now open fire from as far as they can reach.** Until now they walked up close first.
+- **Waves bring fewer creatures.** Linked ones are worth more, and a wave is still measured against the size of your army.
+- **Fixed: Veilstingers and Godsplinters walked up to their target and hit it by hand as well as shooting it.** They now keep their distance and only shoot.
+
 ### Feraldis sects: the Burning Hours
 - **War, Ash, Ruin and Wrath each have a building of their own.** Build one of each once you have adopted the sect. What it does lasts as long as it stands.
 - **The Muster Yard** makes rituals and revivals cost a fifth fewer lives.

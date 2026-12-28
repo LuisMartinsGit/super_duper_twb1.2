@@ -475,6 +475,88 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 2af83b63ef7649f57581e6a0b68bc17a, type: 3}
     volume: 0.38
     minGapSeconds: 0.5
+  - id: CreatureRises
+    clips:
+    - {fileID: 8300000, guid: eef6e6b13be3d90fb7a6344789127f9f, type: 3}
+    - {fileID: 8300000, guid: 4d80527ea2eab1407eb32732f78d14d9, type: 3}
+    - {fileID: 8300000, guid: 1cabff71e797752dae5f68bf7930bb18, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.35
+  - id: CreatureSlash
+    clips:
+    - {fileID: 8300000, guid: bc19750568050b3638f5bdf82d235794, type: 3}
+    - {fileID: 8300000, guid: bb6e38cd216e7b20f4d51f30701b1ab5, type: 3}
+    - {fileID: 8300000, guid: 7d354eee17b1ee9e6b9dfb9e1e82de17, type: 3}
+    volume: 0.6
+    minGapSeconds: 0.18
+  - id: CreatureShatters
+    clips:
+    - {fileID: 8300000, guid: c010ed15f2f32355722c00c06144dd4d, type: 3}
+    - {fileID: 8300000, guid: 295d10bfbff7b1c53c30f15d446d99da, type: 3}
+    - {fileID: 8300000, guid: 7c23718f06ae2c3321bee81fcdb0355e, type: 3}
+    volume: 0.65
+    minGapSeconds: 0.14
+  - id: CreatureDart
+    clips:
+    - {fileID: 8300000, guid: c15849824d5a00e05058dae1e5253aa5, type: 3}
+    - {fileID: 8300000, guid: a2cfb9e2a3e4a4e35098fa49031a570a, type: 3}
+    - {fileID: 8300000, guid: 45b84dd6cfd9f3a7e763d40be8bc3c30, type: 3}
+    volume: 0.6
+    minGapSeconds: 0.16
+  - id: CreaturePoint
+    clips:
+    - {fileID: 8300000, guid: 8306853b90be18d1b9d5ce7f13503250, type: 3}
+    - {fileID: 8300000, guid: 41ad1b27f6beaae67a9490a093abeae3, type: 3}
+    volume: 0.85
+    minGapSeconds: 0.2
+  - id: CreatureLeap
+    clips:
+    - {fileID: 8300000, guid: ef192ab08a833eeda4133bf9e55dd9b1, type: 3}
+    - {fileID: 8300000, guid: 6cad4a8e8ed4d87f9ff91926c79421ad, type: 3}
+    - {fileID: 8300000, guid: 60bbbc0f6c79c7fd280835c959883fbc, type: 3}
+    - {fileID: 8300000, guid: 4fcd8a553ff2c7d0ceda2aa9b73a6a4b, type: 3}
+    volume: 0.6
+    minGapSeconds: 0.09
+  - id: CreatureGathers
+    clips:
+    - {fileID: 8300000, guid: 39463365dae3b7b24ab20f636f0f4cc0, type: 3}
+    volume: 0.7
+    minGapSeconds: 0.6
+  - id: CreatureGreat
+    clips:
+    - {fileID: 8300000, guid: 6e18a87128a65314907311c87e29d991, type: 3}
+    volume: 0.85
+    minGapSeconds: 0.4
+  - id: CreatureGreatLands
+    clips:
+    - {fileID: 8300000, guid: 9c6656b9409c24b66f927fc70941cfc9, type: 3}
+    volume: 0.95
+    minGapSeconds: 0.35
+  - id: CreatureHorn
+    clips:
+    - {fileID: 8300000, guid: 7e97d5c14603418f9556f3bf66e3eb2d, type: 3}
+    volume: 0.85
+    minGapSeconds: 0.3
+  - id: CreatureWeight
+    clips:
+    - {fileID: 8300000, guid: d10b16275ec218afea7d8d01e939904c, type: 3}
+    volume: 0.95
+    minGapSeconds: 0.3
+  - id: CreatureWings
+    clips:
+    - {fileID: 8300000, guid: a67f9721883963128b026cef4d0009e2, type: 3}
+    volume: 0.9
+    minGapSeconds: 0.3
+  - id: CreatureFlies
+    clips:
+    - {fileID: 8300000, guid: 8606a6ba8c0a6588f4b9b58ca8206902, type: 3}
+    volume: 0.9
+    minGapSeconds: 0.2
+  - id: CreatureSmash
+    clips:
+    - {fileID: 8300000, guid: b1f72815cf286f8b1cf397331bcb3601, type: 3}
+    volume: 1
+    minGapSeconds: 0.15
   interfaceVolume: 0.8
   worldVolume: 0.9
   worldVoices: 14

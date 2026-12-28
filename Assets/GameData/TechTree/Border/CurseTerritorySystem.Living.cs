@@ -1046,6 +1046,12 @@ namespace TheWaningBorder.Border
                 : a.d2 != b.d2 ? a.d2.CompareTo(b.d2)
                 : a.entIndex.CompareTo(b.entIndex));
 
+            // Those that link up are worth more together than their numbers
+            // say (Curse_And_Shardroot.md § "Links between the curse's creatures"): the
+            // more of a kind march, the more each of them counts.
+            float others = 0f, crystallings = 0f, stingers = 0f;
+            int manyCrystallings = 0, manyStingers = 0;
+
             int keep = math.max(0, s.garrisonMinPerNode);
             for (int k = 0; k < _draftCandidates.Count && into.Count < want; k++)
             {
@@ -1055,7 +1061,12 @@ namespace TheWaningBorder.Border
                 if (c <= keep) continue;
                 _draftGuardCounts[g] = c - 1;
                 into.Add(ents[i]);
-                _lastDraftPower += CombatPowerOf(em, ents[i]);
+                float power = CombatPowerOf(em, ents[i]);
+                if (em.HasComponent<CrystallingTag>(ents[i])) { crystallings += power; manyCrystallings++; }
+                else if (em.HasComponent<VeilstingerState>(ents[i])) { stingers += power; manyStingers++; }
+                else others += power;
+                _lastDraftPower = others + crystallings * s.CrystallingsTogether(manyCrystallings)
+                                + stingers * s.VeilstingersTogether(manyStingers);
                 // Sized to the target (§6.8, 2026-10-05): stop once the
                 // draft's power meets the budget, but never below minCount.
                 if (powerBudget > 0f && into.Count >= minCount && _lastDraftPower >= powerBudget) break;
@@ -1063,7 +1074,7 @@ namespace TheWaningBorder.Border
             return into.Count;
         }
 
-        /// <summary>Summed CombatPowerOf of the last DraftFromGarrisons.</summary>
+        /// <summary>Summed CombatPowerOf of the last DraftFromGarrisons, its links counted.</summary>
         private float _lastDraftPower;
 
         /// <summary>Re-role drafted units as one party. <paramref name="home"/>

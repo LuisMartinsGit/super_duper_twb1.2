@@ -74,6 +74,9 @@ namespace TheWaningBorder.UI.Common
                     TheWaningBorder.CameraRig.CameraController.ShakeAt(p.Position, BigPingTrauma);
             }
 
+            while (SimSignals.TryDrainShake(out var shake))
+                TheWaningBorder.CameraRig.CameraController.ShakeAt(shake.Position, shake.How, shake.Within);
+
             // A replay seek re-runs the match in an instant: drop its sounds. The horn
             // is the player's own, so a spectator never hears it.
             bool silent = ReplaySession.FastForwarding;

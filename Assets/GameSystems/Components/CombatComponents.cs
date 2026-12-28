@@ -277,8 +277,9 @@ public static class UnitTagParse
     /// preferTargets list (docs/Design/Combat_Pacing.md § Target preference).
     /// Each entry is one rule: tags joined by '+' (the candidate must carry
     /// ALL of them, e.g. "Cavalry+Heavy"), or the word "Hero" (any hero), or
-    /// "Massed" (the candidate standing among the most enemies). Up to four
-    /// tag rules; unknown words are ignored like unknown tags.
+    /// "Massed" (the candidate standing among the most enemies), or "Building"
+    /// (the nearest building, before any unit). Up to four tag rules; unknown
+    /// words are ignored like unknown tags.
     /// </summary>
     public static TargetPreference Preference(string[] entries)
     {
@@ -292,6 +293,7 @@ public static class UnitTagParse
             string lower = e.Trim().ToLowerInvariant();
             if (lower == "hero" || lower == "heroes") { result.Heroes = 1; continue; }
             if (lower == "massed") { result.Massed = 1; continue; }
+            if (lower == "building" || lower == "buildings") { result.Buildings = 1; continue; }
             if (slot >= 4) continue;
             uint mask = 0;
             bool bad = false;
@@ -334,9 +336,15 @@ public struct TargetPreference : IComponentData
     /// unit when there are no rules), the one standing among the most
     /// enemies wins — the splash engine's pick.</summary>
     public byte Massed;
+    /// <summary>1 = a building in reach is taken before any unit: the Godsplinter's pick.</summary>
+    public byte Buildings;
 
-    public bool IsEmpty => Mask0 == 0 && Mask1 == 0 && Mask2 == 0 && Mask3 == 0 && Heroes == 0 && Massed == 0;
+    public bool IsEmpty => Mask0 == 0 && Mask1 == 0 && Mask2 == 0 && Mask3 == 0 && Heroes == 0 && Massed == 0 && Buildings == 0;
     public bool HasRules => Mask0 != 0 || Mask1 != 0 || Mask2 != 0 || Mask3 != 0 || Heroes != 0;
+
+    /// <summary>Is this one it would rather shoot? Without tag rules "Massed" speaks for any unit.</summary>
+    public bool Wants(uint tags, bool hero, bool building)
+        => building ? Buildings != 0 : HasRules ? Matches(tags, hero) : Massed != 0;
 
     /// <summary>Does a candidate with these tags match a rule?</summary>
     public bool Matches(uint tags, bool hero)
@@ -370,6 +378,19 @@ public static class TagBonus
         if (mask == 0) return 0;
 
         return em.GetComponentData<BonusVsTags>(attacker).AmountAgainst(mask);
+    }
+
+    /// <summary>The bonus of a shot in flight: its own if it carries one (<see cref="ShotBonus"/>),
+    /// else that of whoever shot it, as long as they live.</summary>
+    public static int OfShot(Unity.Entities.EntityManager em, Unity.Entities.Entity shot, Unity.Entities.Entity shooter, Unity.Entities.Entity target)
+    {
+        if (shot == Unity.Entities.Entity.Null || !em.Exists(shot) || !em.HasComponent<ShotBonus>(shot))
+            return Compute(em, shooter, target);
+        uint mask = em.HasComponent<UnitTagsData>(target) ? em.GetComponentData<UnitTagsData>(target).Mask : 0;
+        if (em.HasComponent<BuildingTag>(target)) mask |= (uint)UnitTagBits.Building;
+        if (mask == 0) return 0;
+        var own = em.GetComponentData<ShotBonus>(shot);
+        return (int)Unity.Mathematics.math.round(own.Of.AmountAgainst(mask) * own.Times);
     }
 }
 

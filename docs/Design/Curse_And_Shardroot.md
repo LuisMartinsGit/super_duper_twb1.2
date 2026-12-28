@@ -594,13 +594,11 @@ the veil edge too long is taken by it.
 - **Behaviour.** Eruptions rely on the standard combat targeting (they lurk and
   strike anything non-`Border` within guard range) — a local menace near the
   wall, not a coordinated army. No curse brain is revived.
-- **Packs (2026-09-07).** A Crystalling's damage scales with how many
-  Crystallings stand within `crystallingPackRadius` (7 m) of it: each other
-  member adds `crystallingPackBonusPerMember` (+10%), capped at
-  `crystallingPackMaxBonus` (+100%, i.e. a pack of eleven hits for double).
-  A lone straggler is the same weak thing it always was; the threat is the
-  swarm staying together — which is why waves now march in formation (below)
-  instead of spilling out one at a time to be picked off.
+- **Creatures of a kind link up (2026-12-27).** A lone straggler is a weak
+  thing; the threat is that they stay together — which is why waves march in
+  formation (below) instead of spilling out one at a time to be picked off.
+  See "Links between the curse's creatures" below. (Replaces the Crystallings'
+  packs of 2026-09-07.)
 - **Waves march in formation (2026-09-07).** A territory wave is issued as one
   formation attack-move — Crystallings in the front rank, Veilstingers behind,
   Godsplinters last, the standard rank layering — and is re-formed toward the
@@ -625,6 +623,132 @@ gated by `CurseFieldsArmies` — it is always on.
   **immediately** and erupts as a hostile curse creature — same
   Crystalling → Veilstinger → Godsplinter match-clock ladder as infection.
   Getting caught by a burst doesn't just kill you; it recruits you.
+
+#### Links between the curse's creatures (2026-12-27)
+
+Developer: *"Crystallings get 3% more attack damage for each crystallings within 5m
+range. They also divide received damage between themselves. This has a maximum of 5
+crystallings connected for a 3% bonus. And damage reduction caps at 50%. Veilstingers -
+these can also link up. Linked veilstingers constantly shoot at a single point in space
+above them. This point then shoots the combined strength of all veilstingers at a target
+for an increased damage (up to 50% more). This damage also chains to up to 10 targets."*
+
+They are one will in many bodies; where the bodies stand close, it runs between them, and
+one sees it: threads of light between Crystallings, beams from the Veilstingers' lances to
+one point over their heads. Every number is on `BorderSettings.asset`
+(`crystallingLink*`, `veilstinger*`).
+
+**Crystallings.** Each is linked to the nearest others within `crystallingLinkRadius`, at
+most `crystallingLinkMax` of them.
+
+- Each link adds `crystallingLinkDamage` to what its blows do.
+- **A hit is divided.** The linked ones take even parts of it and the one that was struck
+  keeps the rest, never less than what `crystallingLinkShare` leaves it. Nothing is lost on
+  the way: the swarm as a whole takes the full damage. What changes is that picking off
+  one at a time no longer thins it out. A blast that catches many of them at once does,
+  and so does catching one that has strayed.
+- What was passed on is not passed on again. It can kill, and whoever struck has the kill.
+
+**Veilstingers.** One and the others within `veilstingerLinkRadius` of it form a group, at
+most `veilstingerLinkMax` others.
+
+- **While linked they do not shoot at anybody themselves.** All of them shoot at one point
+  above the middle of the group without a break. The point fills, and when it is full it
+  shoots at one target, and starts again.
+- **The shot has the strength of all of them**: everything they have shot at the point since
+  it shot last, that is, what all their own darts would have done in that time, and
+  `veilstingerLinkDamage` more for every other one in the group, at most
+  `veilstingerLinkDamageMax`. So linking never costs them anything, not even against a
+  single target.
+- **Then it leaps** from whom it hit to the nearest enemy within `veilstingerChainReach` that
+  it has not hit yet. A full group's shot hits `veilstingerChainTargets` in all, a smaller
+  one's fewer by as much as it is smaller (a pair's three, where six reach ten). Each takes
+  the full hit. It leaps to units only; the first target may be a building
+  (`veilstingerChainToBuildings` would let it go on to others, but then a group takes a
+  village apart, and that is the Godsplinter's work).
+- **How often**: every `veilstingerPointSeconds`, whatever the size of the group. More seconds
+  make fewer and harder blows, not more damage. With nobody in reach the point stays at
+  `veilstingerPointIdle`: whoever comes near sees it fill first.
+- **Why it gathers so long**: a point that shot as often as one of them alone was tried. A hit
+  like that kills a soldier, so ten fell with every shot, and an army was gone before anybody
+  could answer. While it gathers one can do something about it, and what a hit does beyond a
+  soldier's health is lost.
+- It shoots at what one of them can reach. If the first of the group dies, the next one
+  takes its place and the point keeps what it has.
+- **What to do about it**: the point can be seen from far off, and it says how long there is
+  left. They are frail, and with every one that falls the shot is weaker and reaches fewer.
+  The leaps are short: men who stand apart end it.
+
+A Veilstinger that stands alone shoots two darts, at two targets, or both at one. It
+stops to shoot, like every shooter.
+
+**What it is worth** (measured 2026-12-28 on open ground, the same fights with and without
+links, against Militia and Archers). Crystallings are worth about a tenth more. Veilstingers
+are another matter: five or six in a group hold their own against three to four times as many
+soldiers as apart, a pair against half as many again. Six of them killed 32 Militia who ran at
+them and lost nobody. So the game reckons with it, by one number for each of the two
+(`crystallingLinkWorth`, `veilstingerLinkWorth`: how many times as strong one is in a full
+group, fewer count for less): an attack wave is only as large as makes it as strong as it is
+meant to be ([Territory_Claims.md](Territory_Claims.md) §6.8), and the computer players bring
+an army that is large enough ([Game_AI.md](Game_AI.md)). Whoever changes the links' numbers
+measures again (`duel` of the Curse Look Probe) and sets these two.
+
+#### The Godsplinter (2026-12-27)
+
+Developer: *"Godsplinter - one long range AOE attack, and another brutal close range
+attack. both for buildings. it can still attack 5 different targets with the same
+projectile as the veilstinger."*
+
+It is the curse's answer to a base (Combat_Pacing.md: siege class, the only thing it has
+that hurts a wall), and it is slow, so there is time to answer it. Its numbers are on
+`Godsplinter.asset`; its darts are the Veilstinger's, down to the numbers
+(`multishotOf`).
+
+- **The bombardment.** From afar it gathers a ball of light on its back and lobs it at a
+  building. It is a lobbed stone (Combat_Pacing.md): it comes down where it was aimed and
+  hurts everything there, whoever that is by then.
+- **The ram.** At the wall it drives its horn in, and then comes down with its whole weight:
+  two blows, on that one building.
+- **Both are for buildings only.** It goes for a building in its reach before anything else,
+  for a Cleansing Ward before any other, and walks up to it. If it is busy with soldiers it
+  still throws and rams at whatever building it can reach.
+- **It stands still for both**, turns slowly, and does not strike at what it does not face.
+- **The five prisms** on its back shoot meanwhile, while it walks as well, at five different
+  targets: soldiers before buildings, the nearest first. With fewer targets the darts go
+  round again.
+- Against a Fortress it is siege, but no engine (decision 69): the Fortress falls to it as
+  slowly as to anything that is not one.
+
+**Its one flight (2026-12-28).** Developer: *"When at 15m from a building, the godsplinter
+can fly forward at great speed and smash against a building for huge damage. The godsplinter
+dies in the process. Units that stand in the way take heavy damage and are knocked out of the
+way (1s stun)."* The numbers are on `BorderSettings.asset` (`godsplinterFlight*`).
+
+- **When.** Once it is wounded, down to `godsplinterFlightBelow` of its health, and a building
+  is within `godsplinterFlightRange`. A whole one goes on bombarding and ramming, which costs it
+  nothing; one that is going to be brought down anyway spends what is left of it. (At 1 it would
+  fly as soon as it is near enough, whole or not.) It goes for the building it is after, or for
+  the nearest if that one is too far.
+- **How.** It throws its wing cases open, unfolds its wings and hangs in the air for about a
+  second, its horn on the building, and a lane of light on the ground shows where it will pass.
+  Then it goes, straight and faster than anything else on the field. It is siege, one hit, on one
+  building: the first of its enemies' that it meets, so a wall takes it for what stands behind.
+  It breaks to pieces there, and that is the end of it.
+- **Whoever stands in the way** (`godsplinterFlightWidth` to either side of it) takes
+  `godsplinterFlightUnitDamage`, is thrown aside and can do nothing for `godsplinterFlightStun`
+  seconds. Each only once. Its own side it lets through; an emplaced engine and an Ascended hero
+  take the hit where they stand.
+- **What to do about it.** Kill it while it hangs there: it can be struck until the moment it
+  goes, and then nothing flies. Or step out of the lane. And do not wound one and leave it
+  standing beside a house.
+- The kill belongs to whoever hurt it last.
+
+#### They break out of the ground (2026-12-27)
+
+Wherever one of them is made, crystal shoots up and it climbs out from between: a Crystalling
+in about a second, a Veilstinger in two, a Godsplinter in almost three (`CurseRisingSystem`,
+as long as the motion of it). Until it is out it stays where it is, strikes nobody and feeds
+no point. It can be struck. So one sees what is coming, and has that long to answer.
 
 ### 2.8 The Waking — well dormancy and the three-phase match (2026-08-07, CURRENT)
 

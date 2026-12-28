@@ -567,6 +567,19 @@ stand on it, sends **waves**, and hunts only the Shardroot's bearer
 - **A curse node is the resource node it grew on, turned to purple crystal**,
   with a glowing heart over it and a beam of light above that. Destroy it and the
   resource node stands there again.
+- **Its creatures are crystal, and stronger together.** They break out of the
+  ground and cannot strike until they are out. What to know of each:
+  - **Crystallings** (small and fast, two scythes) are linked by threads of light
+    when they stand close: each hits harder, and a blow on one is shared. Hit many
+    at once, or catch one that has strayed.
+  - **Veilstingers** (one long lance on thin legs) outrange every archer and break
+    easily. Several close together fill a star above their heads, and its shot leaps
+    through up to ten of your units. Send your men in apart from each other, or
+    bring engines, which reach farther. With every one you kill the shot is weaker.
+  - **The Godsplinter** (a great beetle with a horn) goes for buildings, from afar
+    and by ramming. Once badly wounded, with a building near, it opens its wings,
+    hangs in the air for a second and flies into it: that is enough for a House.
+    Kill it while it hangs there, or get out of the lane of light on the ground.
 - **Cursed ground rots buildings** — a finished building on it loses HP every
   second, takes more damage from every hit and works more slowly (training,
   research, extraction). Wards are exempt.

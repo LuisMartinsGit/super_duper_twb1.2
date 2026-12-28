@@ -5,10 +5,10 @@ using static TheWaningBorder.Core.Config.BorderConstants;
 namespace TheWaningBorder.Entities
 {
     /// <summary>
-    /// Veilstinger unit - dual-laser ranged glass cannon for the Border faction.
-    /// Fires at up to two targets simultaneously. Very fragile but high damage.
-    /// Uses VeilstingerState instead of ArcherState for dual-target tracking.
-    /// No population cost - veilstone faction uses veilstone resource economy.
+    /// The Veilstinger: shoots from very far and breaks easily. Two darts by
+    /// itself (VeilstingerCombatSystem); linked to others, one shot with the
+    /// strength of all of them (VeilstingerLinkSystem). It has a state of its own
+    /// instead of ArcherState. The curse pays no population.
     ///
     /// Fix #219: the two Create overloads share one generic CreateInternal via IEntityCreator.
     /// </summary>
@@ -25,6 +25,7 @@ namespace TheWaningBorder.Entities
             // player on the first order this unit receives (TransientState).
             var e = EntityBuild.Done(CreateInternal(new EmCreator(em), position, faction));
             TransientState.PreAddUnitSet(em, e);
+            TheWaningBorder.Border.CurseRisingSystem.Hold(em, e, TheWaningBorder.Border.CurseRisingSystem.Veilstinger);
             // NETWORKED (2026-09-04, MP harness catch #12): curse wave units
             // carried no NetworkedEntity, so the whole curse army was
             // invisible to the desync checksum AND the diagnostic traces — a
@@ -49,6 +50,7 @@ namespace TheWaningBorder.Entities
         {
             var e = EntityBuild.Done(CreateInternal(new EcbCreator(ecb), position, faction));
             TransientState.PreAddUnitSet(ecb, e);
+            TheWaningBorder.Border.CurseRisingSystem.Hold(ecb, e, TheWaningBorder.Border.CurseRisingSystem.Veilstinger);
             // Same networking as the EntityManager overload above.
             ecb.AddComponent(e, new TheWaningBorder.Core.Multiplayer.NetworkedEntity
             {
@@ -72,21 +74,15 @@ namespace TheWaningBorder.Entities
             creator.AddComponent(entity, new Target { Value = Entity.Null });
             creator.AddComponent(entity, new VeilstoneWorth { BuildCost = def.cost != null ? def.cost.Veilstone : 0 });
 
-            // Veilstinger-specific dual-target state. A zero fire cooldown falls
-            // back to VeilstingerCombatSystem's built-in constant.
             creator.AddComponent(entity, new VeilstingerState
             {
-                Target1 = Entity.Null,
-                Target2 = Entity.Null,
-                AimTimer = 0,
                 AimTimeRequired = def.aimTime,
-                CooldownTimer = 0,
                 MinRange = def.minAttackRange,
                 MaxRange = def.attackRange,
                 FireCooldown = def.attackCooldown,
-                IsFiring = 0,
-                NextGun = 0
+                CooldownTimer = TheWaningBorder.Border.CurseRisingSystem.Veilstinger,   // not before it is out of the ground
             });
+            creator.AddComponent(entity, default(VeilstingerLink));   // VeilstingerLinkSystem
 
             UnitSpine.CombatTypes(creator, entity, def, DamageType.Magic, ArmorType.Ranged);
             creator.AddComponent(entity, UnitSpine.DefenseFrom(def));

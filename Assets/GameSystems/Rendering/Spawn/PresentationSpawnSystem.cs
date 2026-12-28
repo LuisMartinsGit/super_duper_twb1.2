@@ -71,10 +71,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         // Veilstone Nodes (procedurally generated)
         { 310, "Procedural/BorderMainNode" },                // BorderMainNode (generated at runtime)
 
-        // Veilstone Units (prefabs in Resources/Prefabs/Border/Units/)
-        { 320, "Prefabs/Border/Units/Crystallings" },            // Crystalling unit prefab
-        { 321, "Prefabs/Border/Units/Veilstingers" },            // Veilstinger unit prefab
-        { 322, "Prefabs/Border/Units/Godsplinters" },            // Godsplinter unit prefab
+        // 320-322, the curse's creatures: the prefabs on their SOs (CurseCreatures).
 
     };
 
@@ -388,7 +385,13 @@ public partial class PresentationSpawnSystem : MonoBehaviour
                     var disassembly = go.GetComponent<TheWaningBorder.Rendering.LedgerDisassembly>();
                     var corpse = go.GetComponent<CorpseDissolver>();
                     var dismantle = go.GetComponent<TheWaningBorder.Rendering.SiegeDismantle>();
-                    if (dismantle != null)
+                    var creature = go.GetComponent<TheWaningBorder.Rendering.CurseCreatureView>();
+                    if (creature != null)
+                    {
+                        // One of the curse's: it falls to pieces, and is gone when the last of them is.
+                        creature.BeginDeath();
+                    }
+                    else if (dismantle != null)
                     {
                         // Siege engine: it is already falling apart (it began
                         // when the engine died); it owns the wreckage from here.
@@ -889,14 +892,6 @@ public partial class PresentationSpawnSystem : MonoBehaviour
             entityRef = goInst.AddComponent<EntityReference>();
         entityRef.Entity = entity;
 
-        // Attach VeilstingerGunTracker for Veilstinger units (PresentationId 321)
-        // This rotates leftgun/rightgun children to LookAt their respective targets
-        if (presentationId == 321)
-        {
-            var gunTracker = goInst.AddComponent<VeilstingerGunTracker>();
-            gunTracker.Entity = entity;
-        }
-
         // Attach UnitAnimationSync for units that have an Animator
         // (units have MoveSpeed, buildings don't)
         if (_em.HasComponent<MoveSpeed>(entity))
@@ -1175,13 +1170,6 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         if (entityRef == null) entityRef = go.AddComponent<EntityReference>();
         entityRef.Entity = entity;
 
-        // Attach VeilstingerGunTracker for Veilstinger units
-        if (presentationId == 321)
-        {
-            var gunTracker = go.AddComponent<VeilstingerGunTracker>();
-            gunTracker.Entity = entity;
-        }
-
         // Apply faction coloring (overwrites white/neutral parts with faction color)
         ApplyFactionColor(go, entity);
 
@@ -1365,6 +1353,17 @@ public partial class PresentationSpawnSystem : MonoBehaviour
     /// tolerance, not tuning: well over the millimetre gap between the sim's
     /// and the renderer's height samples, well under the wall's deck height.</summary>
     private const float WallWalkLiftThreshold = 0.75f;
+    private const float ThrownLift = 0.03f;
+
+    /// <summary>Whoever is thrown goes over backwards, away from what threw it: a man all but flat, a horse or an engine less.</summary>
+    private Quaternion Tumbling(Entity entity, float up)
+    {
+        var l = _em.GetComponentData<TheWaningBorder.Entities.Launched>(entity);
+        var way = new Vector3(l.To.x - l.From.x, 0f, l.To.z - l.From.z);
+        if (l.Height < 0.1f || way.sqrMagnitude < 0.01f) return Quaternion.identity;
+        float size = _em.HasComponent<Radius>(entity) ? _em.GetComponentData<Radius>(entity).Value : 0.5f;
+        return Quaternion.AngleAxis(Mathf.Lerp(82f, 28f, Mathf.InverseLerp(0.5f, 1.5f, size)) * Mathf.Sqrt(Mathf.Clamp01(up / l.Height)), Vector3.Cross(Vector3.up, way.normalized));
+    }
 
     /// <summary>On the rampart nav layer, or mid-climb to / from it.</summary>
     private bool IsOnWallLayer(Entity entity)
@@ -1473,6 +1472,7 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         }
 
         var pos = (Vector3)sync.RenderPos;
+        var turned = sync.RenderRot;
         // Nearest walking surface to the SIMULATED Y — keeps visuals
         // on the bridge deck when the entity is on a bridge, and on
         // the ground when it walks under one. Sampled at the RENDERED
@@ -1493,6 +1493,12 @@ public partial class PresentationSpawnSystem : MonoBehaviour
             else if (TheWaningBorder.Navigation.WallWalks.Any && Mathf.Abs(sync.RenderPos.y - surfaceY) > 0.02f
                      && _em.HasComponent<LayerTraversalState>(entity))
                 surfaceY = sync.RenderPos.y;
+            // Thrown into the air it is up there, not on the ground under it.
+            else if (sync.RenderPos.y - surfaceY > ThrownLift && _em.HasComponent<TheWaningBorder.Entities.Launched>(entity))
+            {
+                turned = Tumbling(entity, sync.RenderPos.y - surfaceY) * turned;
+                surfaceY = sync.RenderPos.y;
+            }
             pos.y = surfaceY;
             // A building with corner markers stands on the highest ground
             // under them, so no corner is buried on an incline.
@@ -1555,11 +1561,11 @@ public partial class PresentationSpawnSystem : MonoBehaviour
         // Write only what changed (exact compares). A unit standing still
         // under lockstep, or a building mid-rise, computes the same root
         // pose frame after frame.
-        if (!sync.Primed || !pos.Equals(sync.WrittenPos) || !sync.RenderRot.Equals(sync.WrittenRot))
+        if (!sync.Primed || !pos.Equals(sync.WrittenPos) || !turned.Equals(sync.WrittenRot))
         {
-            go.transform.SetPositionAndRotation(pos, sync.RenderRot);
+            go.transform.SetPositionAndRotation(pos, turned);
             sync.WrittenPos = pos;
-            sync.WrittenRot = sync.RenderRot;
+            sync.WrittenRot = turned;
         }
         if (!sync.Primed || !finalScale.Equals(sync.WrittenScale))
         {

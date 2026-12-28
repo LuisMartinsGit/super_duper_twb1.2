@@ -48,8 +48,19 @@ namespace TheWaningBorder.Combat
         /// the damage unchanged. Any hit (absorbed or not) resets the regen
         /// gate. The overflow is recorded as already-observed, so the backstop
         /// never mistakes it for a stray write.
+        /// Linked Crystallings divide what strikes one of them first
+        /// (docs/Design/Curse_And_Shardroot.md § "Links between the curse's creatures").
         /// </summary>
         public static int Absorb(EntityManager em, Entity victim, int damage)
+        {
+            if (damage > 0 && em.HasComponent<CrystallingLinks>(victim))
+                damage = TheWaningBorder.Border.CrystallingLink.Divide(em, victim, damage);
+            return AbsorbAlone(em, victim, damage);
+        }
+
+        /// <summary><see cref="Absorb"/> without dividing: for the share of a hit one linked
+        /// Crystalling has taken over from another.</summary>
+        internal static int AbsorbAlone(EntityManager em, Entity victim, int damage)
         {
             if (damage <= 0 || !em.HasComponent<ShieldBar>(victim)) return damage;
 

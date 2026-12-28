@@ -137,6 +137,7 @@ namespace TheWaningBorder.Combat
                 Aoe = SystemAPI.GetComponentLookup<AOEProjectile>(true),
                 CatapultShot = SystemAPI.GetComponentLookup<CatapultShotTag>(true),
                 TrebuchetStone = SystemAPI.GetComponentLookup<TrebuchetStoneTag>(true),
+                GodsplinterBall = SystemAPI.GetComponentLookup<GodsplinterProjectileTag>(true),
                 Health = SystemAPI.GetComponentLookup<Health>(true),
                 Transforms = SystemAPI.GetComponentLookup<LocalTransform>(true),
                 Storage = SystemAPI.GetEntityStorageInfoLookup(),
@@ -317,17 +318,20 @@ namespace TheWaningBorder.Combat
                     // (docs/Design/Age_1_Feraldis.md §7.5).
                     TheWaningBorder.Feraldis.FeraldisSiegeImpacts.OnImpact(em, ecb, entity, trans.Position, proj.Faction);
 
+                    // The shot of linked Veilstingers leaps on from whom it hit
+                    // (ProjectileSystem.Chain.cs).
+                    if (em.HasComponent<ChainShot>(entity))
+                    {
+                        aoeSnap.Take(_aoeTargetQuery);
+                        LeapOn(em, ecb, in proj, em.GetComponentData<ChainShot>(entity), trans.Position,
+                            arrow.ValueRO.Shooter, time, entity, in aoeSnap);
+                    }
+
                     // AOE splash damage on impact. A lobbed stone has no primary
                     // target: it only blasts, and only if it actually landed.
                     if (plan.IsAoe != 0 && (plan.IsGround == 0 || groundBlast))
                     {
-                        if (!aoeSnap.Taken)
-                        {
-                            aoeSnap.Entities = _aoeTargetQuery.ToEntityArray(Allocator.Temp);
-                            aoeSnap.Transforms = _aoeTargetQuery.ToComponentDataArray<LocalTransform>(Allocator.Temp);
-                            aoeSnap.Factions = _aoeTargetQuery.ToComponentDataArray<FactionTag>(Allocator.Temp);
-                            aoeSnap.Taken = true;
-                        }
+                        aoeSnap.Take(_aoeTargetQuery);
                         if (groundBlast)
                             ApplyGroundBlast(em, ecb, proj, em.GetComponentData<AOEProjectile>(entity).Radius,
                                 trans.Position, arrow.ValueRO.Shooter, time, entity,
@@ -405,8 +409,8 @@ namespace TheWaningBorder.Combat
             public byte IsLaser;
             public byte IsPiercing;
             public byte IsAoe;
-            /// <summary>A lobbed siege stone (catapult / trebuchet, AOE): flies
-            /// to the point aimed at launch and only blasts (decision 118).</summary>
+            /// <summary>A lobbed siege stone (catapult / trebuchet / Godsplinter, AOE):
+            /// flies to the point aimed at launch and only blasts (decision 118).</summary>
             public byte IsGround;
             public byte HasHighArc;
             public float ArcFraction;
@@ -427,6 +431,7 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<AOEProjectile> Aoe;
             [ReadOnly] public ComponentLookup<CatapultShotTag> CatapultShot;
             [ReadOnly] public ComponentLookup<TrebuchetStoneTag> TrebuchetStone;
+            [ReadOnly] public ComponentLookup<GodsplinterProjectileTag> GodsplinterBall;
             [ReadOnly] public ComponentLookup<Health> Health;
             [ReadOnly] public ComponentLookup<LocalTransform> Transforms;
             [ReadOnly] public EntityStorageInfoLookup Storage;
@@ -444,7 +449,7 @@ namespace TheWaningBorder.Combat
                     TargetPos = proj.End,
                 };
                 p.IsGround = (byte)(p.IsAoe != 0 && p.IsLaser == 0
-                    && (CatapultShot.HasComponent(e) || TrebuchetStone.HasComponent(e)) ? 1 : 0);
+                    && (CatapultShot.HasComponent(e) || TrebuchetStone.HasComponent(e) || GodsplinterBall.HasComponent(e)) ? 1 : 0);
                 if (HighArc.TryGetComponent(e, out var ha))
                 {
                     p.HasHighArc = 1;
@@ -473,7 +478,7 @@ namespace TheWaningBorder.Combat
                 TargetPos = proj.End,
             };
             p.IsGround = (byte)(p.IsAoe != 0 && p.IsLaser == 0
-                && (em.HasComponent<CatapultShotTag>(e) || em.HasComponent<TrebuchetStoneTag>(e)) ? 1 : 0);
+                && (em.HasComponent<CatapultShotTag>(e) || em.HasComponent<TrebuchetStoneTag>(e) || em.HasComponent<GodsplinterProjectileTag>(e)) ? 1 : 0);
             if (em.HasComponent<HighArcProjectile>(e))
             {
                 p.HasHighArc = 1;
@@ -601,8 +606,8 @@ namespace TheWaningBorder.Combat
 
             // Tag bonus (AoE4-style): shooter's BonusVsTags vs the victim's
             // tags — flat, armor-ignoring, from the unit SO. No bonus when the
-            // shooter died mid-flight.
-            int tagBonus = TagBonus.Compute(em, shooter, targetEntity);
+            // shooter died mid-flight, unless the shot carries its own.
+            int tagBonus = TagBonus.OfShot(em, projectileEntity, shooter, targetEntity);
 
             // Height modifier is already baked into proj.Damage for arrows,
             // so pass 1.0 here to avoid double-applying.
@@ -703,6 +708,15 @@ namespace TheWaningBorder.Combat
             public NativeArray<Entity> Entities;
             public NativeArray<LocalTransform> Transforms;
             public NativeArray<FactionTag> Factions;
+
+            public void Take(EntityQuery q)
+            {
+                if (Taken) return;
+                Entities = q.ToEntityArray(Allocator.Temp);
+                Transforms = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+                Factions = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
+                Taken = true;
+            }
 
             public void Dispose()
             {

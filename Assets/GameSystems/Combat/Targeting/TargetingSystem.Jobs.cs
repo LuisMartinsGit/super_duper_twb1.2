@@ -109,6 +109,8 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<BuildingsOnlyAttacker> BuildingsOnly;
             [ReadOnly] public ComponentLookup<DamageTypeData> DmgType;
             [ReadOnly] public ComponentLookup<ArcherState> ArcherState;
+            [ReadOnly] public ComponentLookup<VeilstingerState> Stinger;
+            [ReadOnly] public ComponentLookup<GodsplinterState> Splinter;
             [ReadOnly] public ComponentLookup<TargetPreference> Pref;
             [ReadOnly] public ComponentLookup<EmplacedEngineTag> Emplaced;
             [ReadOnly] public ComponentLookup<StationaryAutoFire> StationaryFire;
@@ -163,6 +165,8 @@ namespace TheWaningBorder.Combat
             {
                 if (ArcherState.TryGetComponent(e, out var a))
                     return a.MaxRange > 0f ? a.MaxRange : RangedFallbackReach;
+                if (Stinger.TryGetComponent(e, out var stinger)) return stinger.MaxRange;
+                if (Splinter.TryGetComponent(e, out var splinter)) return splinter.BombardRange;
                 bool solid = Solid.HasComponent(e);
                 return MeleeCombatSystem.Reach(solid, solid ? Radius[e].Value : 0f);
             }
@@ -254,6 +258,8 @@ namespace TheWaningBorder.Combat
             BuildingsOnly = SystemAPI.GetComponentLookup<BuildingsOnlyAttacker>(true),
             DmgType = SystemAPI.GetComponentLookup<DamageTypeData>(true),
             ArcherState = SystemAPI.GetComponentLookup<ArcherState>(true),
+            Stinger = SystemAPI.GetComponentLookup<VeilstingerState>(true),
+            Splinter = SystemAPI.GetComponentLookup<GodsplinterState>(true),
             Pref = SystemAPI.GetComponentLookup<TargetPreference>(true),
             Emplaced = SystemAPI.GetComponentLookup<EmplacedEngineTag>(true),
             StationaryFire = SystemAPI.GetComponentLookup<StationaryAutoFire>(true),
@@ -384,11 +390,10 @@ namespace TheWaningBorder.Combat
                                 continue;
 
                             if (rules.HasPref != 0 && dist <= rules.PreferReach
-                                && (flags & FlagBuilding) == 0
-                                && (!rules.Pref.HasRules
-                                    || rules.Pref.Matches(ec.Tags, (flags & FlagHero) != 0)))
+                                && rules.Pref.Wants(ec.Tags, (flags & FlagHero) != 0, (flags & FlagBuilding) != 0))
                             {
-                                int density = 0;
+                                // A Cleansing Ward goes before every other building.
+                                int density = (flags & FlagWard) != 0 ? int.MaxValue : 0;
                                 if (rules.Pref.Massed != 0)
                                     density = scan.Grid.Count(new int3(
                                         (int)math.floor(enemyPos.x / TargetingCellSize),

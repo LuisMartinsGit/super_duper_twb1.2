@@ -147,7 +147,12 @@ light gets `#2D2540` (violet, `_CurseDeep`), crystal with light in it `#88A882`
 `Resources/Curse.mat`. **Curse nodes (2026-12-27, §6.12)** are amethyst: `#27163F`
 where no light gets, `#6D3C8E` in the body, `#80A477` where light comes through,
 `#DAE7CE` on cut edges, on `Cursed Crystal.mat`; their heart is `#CF3CFA`.
-**Creatures** stay purple `#8E5CF0`.
+**Its creatures (2026-12-27, §6.13)** are labradorite: stone almost black where no light
+gets (`#0A0D16`), slate in the body (`#4D5573`, the Godsplinter's `#42535C`), cut edges
+`#E0F2F4`, and the colour in it, blue to teal with a little violet, comes and goes as they
+turn. That is the paint; in the light of a match the two small ones read as pale opal and
+only the Godsplinter as dark. Their light is `#66E6FF`, the Godsplinter's and the depth of the others' `#9957FF`,
+on `CurseCreatures.asset`. (Until then they were purple, `#8E5CF0`.)
 **Veilstone (resource):** `#5FD8E8` cyan. The two never share a hue.
 
 **Fire (from [Fire.md](Fire.md)):** ember crack `#FF6A2A`, ash `#2A2A2C`.
@@ -358,7 +363,8 @@ off, never by a mirror highlight.
 ### 6.1 Colour language
 
 **Purple is the curse. Cyan is veilstone.** They are never mixed on one
-object. The well is a *purple* crystal cluster growing over a *cyan* seam;
+object, but for the curse's creatures: they are its will in crystal of every colour, dark
+and opal (§6.13), and what tells them from a vein of veilstone is that they move. The well is a *purple* crystal cluster growing over a *cyan* seam;
 an outcropping is *cyan* only; once the curse has taken it, that light is out and
 it is *purple* (§6.12). `Faction.Border` in `FactionColors` keeps its cyan for the minimap /
 UI (where it denotes veilstone territory), and the in-world curse reads
@@ -395,6 +401,11 @@ each one must carry information, or it is noise at zoom:
 | Grass standing as crystal blades; rocks, shrubs and water sealed | the curse has this too | §6.6 |
 | Purple crystals | a well, and its held state | Curse_And_Shardroot.md |
 | A resource node in purple crystal, over it a glowing heart in claws and a beam of light | a **curse node**: the curse has this resource node and curses the ground round it; destroyed, it gives the node back | Territory_Claims.md §6.3; §6.12 |
+| Threads of light between Crystallings | they are linked: each hits harder, and a blow on one is shared. A thread flashes when it carries one | Curse_And_Shardroot.md § Links; §6.13 |
+| Beams from Veilstingers' lances to a star over their heads | a linked group fills its point. The larger and brighter the star, the sooner it shoots | Curse_And_Shardroot.md § Links; §6.13 |
+| A bright shot with forks of light leaping on from where it lands | that point's shot: everybody a fork ends on was hit | Curse_And_Shardroot.md § Links; §6.13 |
+| Crystals shooting up in a ring | one of the curse's creatures climbs out there: it strikes nobody until it is out | Curse_And_Shardroot.md § They break out of the ground |
+| A violet lane from a Godsplinter with open wings to a building | it is about to fly along it into that building. Out of the lane one is safe; killed before it goes, it does not fly | Curse_And_Shardroot.md § Its one flight; §6.13 |
 | Cyan crystals + cyan seams | veilstone, minable | ResourceNodes; §6.7 |
 | Snow, wet, dust or ash on a resource node | the map's weather, nothing more: the node holds what it holds | §6.7 |
 | White-gold crystal spires in a ring of standing stones, gold motes, a floating shard | a **Sanctum** — the territory whose holder earns Religion Points; the crystal marks the ground, not who holds it | Territory_Claims.md §11; §6.5 |
@@ -1341,6 +1352,68 @@ drawn with the purple gem of before.
 What it costs (Trine Hollow v2, in the Editor): about 13,000 triangles a node over all
 passes, seven or eight draw calls; no difference in frame time that could be measured with
 four in view.
+
+### 6.13 The curse's creatures (2026-12-27)
+
+After the developer's own concept sheet
+(`tools/blender/curse/concept/creatures_2026-12-27.png`): *"Use this as the basis to
+create the crystalling creatures. like all other assets: follow the DOTA 2 character design
+guide"*; of the drafts: *"The looks - approved."* **Do not retune them, and do not make
+them animals or people again**: earlier drafts of both kinds were turned down.
+
+They are the will of the man inside the curse to get out
+([Curse_And_Shardroot.md](Curse_And_Shardroot.md)), in what the curse is made of. Nothing
+on them is flesh, and no part of them is a human one. They are painted as **labradorite**,
+whose colours come and go as it turns. In a match the two small ones read as pale opal on
+dark legs, the Godsplinter as a dark shell full of green and blue. They hold their own on
+grass, on snow and on ash.
+
+| Creature | How one tells it from above | What its light says |
+|---|---|---|
+| **Crystalling** | small and low, two scythes ahead of it, a cone behind | streaks where a scythe has just cut; threads to the ones it is linked to |
+| **Veilstinger** | one long lance over thin legs | the tip gathers light, then the dart leaves; linked, a beam goes up to the point |
+| **Godsplinter** | a great dome with a horn, five prisms and an open ball of light on its back | the ball grows before it is thrown; a prism flares before its dart; its horn draws light through the air when it rams; with its wings open, a lane on the ground shows where it will fly |
+
+**The light always comes before the blow.** Each motion was made for the attack it belongs
+to and is played by the simulation's clock, so what one sees gathering is really about to
+come, and as soon as one sees it.
+
+**They come out of the ground and end as splinters.** Crystals shoot up in a ring, and it
+climbs out from between; at its end it breaks, and the pieces lie for a moment. A
+Godsplinter that has flown into a building breaks there, and its shell goes far.
+
+**The Godsplinter's body burns violet between its plates** while it gathers and while it
+flies. That light has a ramp of its own in the shader: drawn like the rest it turned pink
+in a match, because the game lays no film curve over the picture as the review page does.
+
+How it is built (paths from `Assets/GameData/TechTree/Border/Units/`):
+
+| Part | Where |
+|---|---|
+| What each is doing, by the clock of the system that fights for it, and the light about it | `CreatureLook/CurseCreatureView.cs`, `.Acts.cs` |
+| The driver, what they throw, what links them | `CreatureLook/CurseCreatures.cs`, `.Shots.cs`, `.Links.cs`; every number on `CurseCreatures.asset` |
+| Motions: thirty poses a second, mixed on the worker threads, written into one small picture the shader reads | `CurseCreatureMoves.cs`, `CurseCreaturePoses.cs` |
+| Splinters, bursts of crystal, streaks, dust, glows, the lane | `CurseAir.cs`, `CurseLights.cs` |
+| The looks | `TWBCurseCreature.shader`, `TWBCurseLight.shader` in `Assets/Shaders/Curse/`; numbers on the materials in each `Art/Materials/` |
+| Models, paint, motions | each creature's `Art/`, from `tools/blender/curse/` ([CREATURES.md](../../tools/blender/curse/CREATURES.md)), brought in by `Waning Border > Art > Curse Creatures: Import Art`; portraits by `Render Icons` beside it |
+| Looking at them without anyone at the keyboard | the `Curse Look Probe`: `CurseLookProbe.Fights.cs` (fights and proofs of the rules in numbers), `.Film.cs` (films with sound) |
+
+- **A creature is one renderer and one mesh.** There are no bones and no Animator: a corner
+  knows its part, and a table says where each part is. All of a kind share one material.
+- **What flies and shines is no object.** Darts, balls, splinters and light are written down
+  anew each frame and drawn instanced. Each dart is the projectile the simulation flies; it
+  leaves the tip one sees.
+- **What hangs over them asks them how high they are** (`CurseCreatureView.TryTop`): health
+  bars and the numbers of a hit. One is as low as a dog, one as high as a house.
+- **What one clicks on is their body**, not the box round the mesh, which holds limbs and
+  folded wings (`click` on `CurseCreatures.asset`).
+- In the fog a creature is not drawn, and neither is anything that links it to another.
+- It is presentation: it reads the simulation and writes nothing.
+
+What it costs (Trine Hollow v2, in the Editor, 2756 x 1329): a hundred Crystallings add 3.9 ms
+to a frame, a hundred Swordsmen 4.4; twenty Godsplinters no more than the measurement
+wavers. A horde of 190 of all three kinds adds 11 ms, of which the view's own work on the main
+thread is under 3.
 
 ## 7. Fog of war & the void
 

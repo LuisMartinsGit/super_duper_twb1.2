@@ -274,6 +274,9 @@ namespace TheWaningBorder.Combat
             int finalDamage = CombatModifiers.CalculateFinalDamage(
                 baseDamage, dmgType, armorType, defenseValue, heightMod, borderMod, tagBonus);
 
+            // Crystallings that stand together hit harder.
+            finalDamage = TheWaningBorder.Border.CrystallingLink.Strengthen(em, entity, finalDamage);
+
             // task-063 phase 1: sect melee/AS/veilstone/panic/control multipliers
             // gone with the old multiplier bridge. Phase 2 reintroduces these
             // per-sect, per-lever — for now use baseline (1.0× damage / no debuffs).

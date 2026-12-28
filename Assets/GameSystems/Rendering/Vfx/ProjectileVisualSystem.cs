@@ -85,9 +85,6 @@ namespace TheWaningBorder.Rendering
         // The ballista's large procedural bolt (2026-09-29).
         private GameObject _ballistaBoltTemplate;
         private GameObject _laserTemplate;        // generic laser (e.g. tower beams)
-        private GameObject _veilstingerTemplate;  // arcane-purple SMALL missile, arcs in
-        private GameObject _godsplinterTemplate;  // arcane-purple MEGA missile, straight beam
-        private GameObject _impactTemplate;       // tiny arcane explosion, spawned on Veilstinger hit
         private GameObject _fireballTemplate;     // Synty catapult fire FX, scaled way down (Feraldis Firethrower)
         // A lobbed siege stone and its burst (SiegeStoneFx, decision 118).
         private GameObject _stoneTemplate;
@@ -116,13 +113,6 @@ namespace TheWaningBorder.Rendering
         /// boulder; the Firethrower hurls something a man can throw.</summary>
         private const float FirethrowerFxScale = 0.22f;
 
-        // Tracks which projectile visuals should spawn an impact VFX when they
-        // die, and at what visual scale. Set at spawn time so we don't have to
-        // ask the ECS world after the entity is already destroyed. Scale 1
-        // matches the authored Veilstinger impact size; siege shots (Godsplinter)
-        // scale up so the blast visually reads as a wide-radius AOE.
-        private readonly Dictionary<Entity, float> _impactScales = new();
-
 
         void Awake()
         {
@@ -130,9 +120,6 @@ namespace TheWaningBorder.Rendering
             _boltTemplate        = CreateArrowTemplate("BoltTemplate", Cfg.bolt, Cfg.boltPaint);
             _ballistaBolt = BallistaBoltVisual.BuildMesh();
             _ballistaBoltTemplate = CreateArrowTemplate("BallistaBoltTemplate", _ballistaBolt, Cfg.ballistaPaint);
-            _veilstingerTemplate = LoadAuthoredTemplate("Prefabs/Border/Effects/VeilstingerLaser", "VeilstingerTemplate");
-            _godsplinterTemplate = LoadAuthoredTemplate("Prefabs/Border/Effects/GodsplinterLaser", "GodsplinterTemplate");
-            _impactTemplate      = LoadAuthoredTemplate("Prefabs/Border/Effects/VeilstingerImpact", "VeilstingerImpactTemplate");
             // Feraldis Firethrower reuses the Synty catapult fire effect.
             _fireballTemplate    = LoadAuthoredTemplate("Prefabs/Effects/FX_CatapultShot", "FirethrowerFxTemplate");
             SiegeStoneFx.Build(out _stoneTemplate, out _stoneImpactTemplate);
@@ -142,13 +129,10 @@ namespace TheWaningBorder.Rendering
             AddTrail(_ballTemplate);
             AddTrail(_cannonTemplate);
             AddTrail(_loadTemplate);
-            // Generic laser falls back to the Veilstinger missile if present,
-            // else to the procedural cylinder. Anything that still tags itself
-            // LaserProjectileTag without a more-specific tag (e.g. building
-            // turrets) gets a sensible arcane look rather than the old cylinder.
-            _laserTemplate = _veilstingerTemplate != null
-                ? _veilstingerTemplate
-                : CreateLaserTemplate();
+            // Whatever tags itself LaserProjectileTag (e.g. building turrets): an arcane
+            // missile, the procedural cylinder where that is missing.
+            _laserTemplate = LoadAuthoredTemplate("Prefabs/Border/Effects/VeilstingerLaser", "LaserTemplate");
+            if (_laserTemplate == null) _laserTemplate = CreateLaserTemplate();
         }
 
         /// <summary>
@@ -234,24 +218,6 @@ namespace TheWaningBorder.Rendering
                     var go = pv?.Go;
                     bool shone = pv != null && pv.Kind != 0;
                     if (go != null) Lands(pv);
-                    // Spawn impact VFX at projectile death — Veilstinger gets a
-                    // tiny arcane pop at scale 1; Godsplinter shells reuse the
-                    // same prefab scaled up so the explosion visually covers
-                    // the full AOE radius (see _impactScales). The prefab plays
-                    // its own particle/audio one-shot and self-destroys via its
-                    // ParticleSystem lifetimes.
-                    if (_impactScales.TryGetValue(entity, out var impactScale)
-                        && _impactTemplate != null && go != null)
-                    {
-                        var impact = Rent(_impactTemplate);
-                        impact.Go.transform.SetPositionAndRotation(go.transform.position, Quaternion.identity);
-                        if (impactScale > 0f && !Mathf.Approximately(impactScale, 1f))
-                            impact.Go.transform.localScale = Vector3.one * impactScale;
-                        impact.Go.SetActive(true);
-                        // Hand the impact ~3 s to play out then recycle it.
-                        _liveImpacts.Add(new PendingImpact { Visual = impact, ReturnAt = Time.time + ImpactLifetime });
-                    }
-
                     // A SIEGE STONE BURSTS WHERE IT WAS LAST SEEN, the frame its
                     // projectile died — the same frame the blast's damage landed.
                     // One that shone has burst in light (Lands).
@@ -270,7 +236,6 @@ namespace TheWaningBorder.Rendering
                         TheWaningBorder.Audio.GameSounds.PlayAt(TheWaningBorder.Audio.Sfx.StoneImpact, go.transform.position);
                         _liveImpacts.Add(new PendingImpact { Visual = pv, ReturnAt = Time.time + StoneSmokeSeconds });
                         _visuals.Remove(entity);
-                        _impactScales.Remove(entity);
                         continue;
                     }
 
@@ -286,7 +251,6 @@ namespace TheWaningBorder.Rendering
                         Return(pv);
                 }
                 _visuals.Remove(entity);
-                _impactScales.Remove(entity);
             }
         }
 
@@ -299,12 +263,14 @@ namespace TheWaningBorder.Rendering
                 var entity = entities[i];
                 if (_visuals.ContainsKey(entity)) continue;
 
-                // Template priority: specific (Godsplinter / Veilstinger) wins
-                // over generic LaserProjectileTag, which wins over the default
-                // arrow. Specific tags also opt the visual in for the impact-VFX
-                // spawn on death, with a per-projectile scale.
+                // The curse's darts and balls: CurseCreatures draws them.
+                if (_em.HasComponent<VeilstingerProjectileTag>(entity) || _em.HasComponent<GodsplinterProjectileTag>(entity))
+                {
+                    _visuals[entity] = null;
+                    continue;
+                }
+
                 GameObject template;
-                float impactScale = 0f; // 0 = no impact
 
                 bool bolt = _em.HasComponent<BallistaBoltTag>(entity) && _ballistaBoltTemplate != null;
                 // LOBBED SIEGE STONES (catapult, trebuchet, Keep emplacement)
@@ -328,24 +294,6 @@ namespace TheWaningBorder.Rendering
                     // Feraldis Firethrower: the Synty catapult fire effect, way
                     // down in scale — a hurled fireball, not a boulder.
                     template = _fireballTemplate;
-                }
-                else if (_em.HasComponent<GodsplinterProjectileTag>(entity) && _godsplinterTemplate != null)
-                {
-                    template = _godsplinterTemplate;
-                    // Scale the impact VFX to match the AOEProjectile.Radius so
-                    // the blast visually covers the full splash zone. The base
-                    // Veilstinger-impact prefab reads as roughly a 1.5 m pop,
-                    // so AOE-radius / 1.5 gives a visual that fills the radius.
-                    const float VeilstingerImpactBaseSize = 1.5f;
-                    float aoeR = _em.HasComponent<AOEProjectile>(entity)
-                        ? _em.GetComponentData<AOEProjectile>(entity).Radius
-                        : 6f;
-                    impactScale = Mathf.Max(1f, aoeR / VeilstingerImpactBaseSize);
-                }
-                else if (_em.HasComponent<VeilstingerProjectileTag>(entity) && _veilstingerTemplate != null)
-                {
-                    template = _veilstingerTemplate;
-                    impactScale = 1f;
                 }
                 else if (_em.HasComponent<LaserProjectileTag>(entity))
                 {
@@ -403,14 +351,6 @@ namespace TheWaningBorder.Rendering
                     && _em.GetComponentData<Projectile>(entity).DmgType == DamageType.Siege)
                     go.transform.localScale = Vector3.one * Cfg.siegeScale;
 
-                // Godsplinter shells are massive siege ordnance — scale 2× over
-                // the base Veilstinger-derived missile template so they read as
-                // distinct, threatening artillery rounds in flight.
-                if (template == _godsplinterTemplate)
-                {
-                    go.transform.localScale = Vector3.one * 2.0f;
-                }
-
                 // Firethrower fireballs are the catapult FX at a fraction of
                 // its authored size.
                 if (template == _fireballTemplate)
@@ -420,7 +360,6 @@ namespace TheWaningBorder.Rendering
 
 
                 _visuals[entity] = pooled;
-                if (impactScale > 0f) _impactScales[entity] = impactScale;
             }
         }
 
@@ -575,8 +514,7 @@ namespace TheWaningBorder.Rendering
             _pools.Clear();
 
             // The templates live outside the scene: nobody else takes them away.
-            foreach (var template in new[] { _arrowTemplate, _boltTemplate, _ballistaBoltTemplate, _laserTemplate, _veilstingerTemplate, _godsplinterTemplate,
-                         _impactTemplate, _fireballTemplate, _stoneTemplate, _stoneImpactTemplate, _ballTemplate, _cannonTemplate, _loadTemplate })
+            foreach (var template in new[] { _arrowTemplate, _boltTemplate, _ballistaBoltTemplate, _laserTemplate, _fireballTemplate, _stoneTemplate, _stoneImpactTemplate, _ballTemplate, _cannonTemplate, _loadTemplate })
                 if (template != null) Destroy(template);
             if (_ballistaBolt != null) Destroy(_ballistaBolt);
         }

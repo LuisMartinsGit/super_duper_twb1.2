@@ -48,6 +48,11 @@ namespace TheWaningBorder.Audio
         // The wards of Feraldis' sects, and a Grudge Ward that has answered a kill
         WardDrum, WardEmber, WardRust, WardGrudge,
         WardDrumRaised, WardEmberRaised, WardRustRaised, WardGrudgeRaised, WardAnswers,
+        // The curse's creatures (CurseCreatures): one breaks out of the ground, cuts, falls to pieces; a dart, the shot of
+        // a linked group and its leaps; the Godsplinter gathers, lobs, the ball lands; its horn and then its weight
+        CreatureRises, CreatureSlash, CreatureShatters, CreatureDart, CreaturePoint, CreatureLeap,
+        CreatureGathers, CreatureGreat, CreatureGreatLands, CreatureHorn, CreatureWeight,
+        CreatureWings, CreatureFlies, CreatureSmash,
     }
 
     public partial class GameSounds : MonoBehaviour

@@ -34,9 +34,14 @@ namespace TheWaningBorder.Combat
                 });
             }
 
-            // Initialize AttackCooldown for units that don't have one
+            // Initialize AttackCooldown for units that don't have one. Not for the two
+            // creatures of the curse that fight by a system and a clock of their own: with
+            // one, MeleeCombatSystem took them for melee fighters, walked them up to their
+            // target and struck with them on top of what they shot (2026-12-28).
             foreach (var (tag, entity) in SystemAPI.Query<RefRO<UnitTag>>()
                 .WithNone<AttackCooldown>()
+                .WithNone<VeilstingerState>()
+                .WithNone<GodsplinterState>()
                 .WithEntityAccess())
             {
                 ecb.AddComponent(entity, new AttackCooldown
@@ -133,12 +138,8 @@ namespace TheWaningBorder.Combat
                 // Set target component (Target always present on combat units)
                 ecb.SetComponent(entity, new Target { Value = target });
 
-                // Clear destination when attacking — but NOT for Veilstingers
-                // (they fire while moving — handled inside VeilstingerCombatSystem,
-                // which keeps their movement intact and only writes a destination
-                // on retreat/chase branches).
-                if (em.HasComponent<DesiredDestination>(entity)
-                    && !em.HasComponent<VeilstingerState>(entity))
+                // Clear destination when attacking
+                if (em.HasComponent<DesiredDestination>(entity))
                 {
                     ecb.SetComponent(entity, new DesiredDestination { Has = 0 });
                 }

@@ -687,6 +687,7 @@ namespace TheWaningBorder.Bootstrap
             managersGO.AddComponent<FloatingIncomeDisplay>();   // BFME2-style floating income text
             managersGO.AddComponent<ResourceGainPopups>();      // "+N [icon]" where resources are gained
             managersGO.AddComponent<ProjectileVisualSystem>();   // Arrow projectile visuals
+            managersGO.AddComponent<TheWaningBorder.Rendering.CurseCreatures>(); // the curse's creatures, what they throw and what links them
             managersGO.AddComponent<TheWaningBorder.Rendering.TorchThrowVisual>(); // thrown torches at buildings (decision 82)
             managersGO.AddComponent<BuildingEffectSystem>();    // Construction dust + collapse effects
             managersGO.AddComponent<RitualBeamSystem>();         // Ritual broadcast beams (spec §5.1)
