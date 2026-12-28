@@ -314,6 +314,10 @@ namespace TheWaningBorder.Training
                 slotTarget += new float3(
                     math.cos(angle) * radius, 0f, math.sin(angle) * radius);
             }
+            // A place on the spiral may lie inside a house or a node, and nobody
+            // gets there (docs/Design/Navigation_And_Formations.md §2.12).
+            if (TheWaningBorder.Navigation.NavGridQuery.IsBuiltOver(slotTarget, out float3 openGround))
+                slotTarget = openGround;
 
             if (viaDoor)
             {

@@ -58,6 +58,7 @@ namespace TheWaningBorder.Navigation
     {
         private Entity _dirtyEntity;
         private Entity _genEntity;
+        private EntityQuery _counters;
         private byte _initialised;
         /// <summary>Mirror of NavDirtyTiles' set, disposable after a wipe.</summary>
         private NativeHashSet<int> _dirtySet;
@@ -74,6 +75,7 @@ namespace TheWaningBorder.Navigation
         public void OnCreate(ref SystemState state)
         {
             _initialised = 0;
+            _counters = state.GetEntityQuery(ComponentType.ReadWrite<NavGenerationCounter>());
             state.RequireForUpdate<NavCostField>();
             state.RequireForUpdate<NavGridSingleton>();
         }
@@ -127,6 +129,10 @@ namespace TheWaningBorder.Navigation
                     TopologyDirty = 0,
                 });
 
+                // A loaded game brings its own counter along (it holds no native
+                // memory, so the snapshot keeps it) although the graph it counted
+                // is built anew. Two of them, and every HasSingleton throws.
+                em.DestroyEntity(_counters);
                 _genEntity = em.CreateEntity(typeof(NavGenerationCounter));
                 em.SetComponentData(_genEntity, new NavGenerationCounter
                 {

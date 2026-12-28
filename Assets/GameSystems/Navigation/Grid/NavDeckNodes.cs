@@ -692,8 +692,13 @@ namespace TheWaningBorder.Navigation
             if (!s_noLifts.IsCreated) s_noLifts = new NativeArray<NavLift>(1, Allocator.Persistent);
         }
 
+        /// <summary>The paths in the making (GoalFlowFieldSystem): the only jobs that
+        /// read these arrays past their tick, and when the game is quit.</summary>
+        internal static JobHandle Readers;
+
         private static void Release()
         {
+            Readers.Complete();
             if (s_kind.IsCreated) s_kind.Dispose();
             if (s_weight.IsCreated) s_weight.Dispose();
             if (s_near.IsCreated) s_near.Dispose();

@@ -44,6 +44,19 @@ build always name the same number.
 - **You can read some of them from afar.** A red fire on the Keep's throne means the Crowned is dead, the blood in the pool stands as high as the pool is full, and each mouth of the Great Forge is walled up until its bay is bought and glows while it runs.
 
 - **Each of the four sects has a ward.** A Litharch who serves War plants a War Drum (allies near it attack 10% faster), Ash an Ember Ward (enemy units near it lose health), Ruin a Rust Ward (enemy buildings near it cannot be repaired) and Wrath a Grudge Ward (an enemy unit that kills one of yours near it takes 40 damage).
+
+### Fixed
+- **Armies of the curse stood beside their node and never marched.** An army that got its order while it stood all round a node or a building, or that was sent where no way leads, could wait for a path for good. It now walks straight for its goal, as far as it gets, and breaks up there.
+- **The replay of a match in which you had saved could go out of sync** some time after the save. It is the match you played now.
+- **Units and armies no longer walk on the spot.** If walls shut every way to the place you send them to, they go to the gate or the wall on the shortest way in and stand before it. They used to press against whatever cliff lay in a straight line. Computer players' armies now reach the wall they have to break.
+- **A unit finds its way round the last house or node** before the place you sent it to.
+- **Units no longer walk into a building that went up on their way.** Some followed a path from before it stood, for as long as anybody used that path.
+- **Soldiers whose post was built over** stand beside the new building. They used to come back to one corner of it again and again. A unit that cannot get somewhere stops after two tries.
+- **You can walk through your allies' gates.** They opened, but your units were turned back.
+- **All of an army or a wave fights at its goal.** When a third of it had begun on the building it came for, the rest stood in rank some 14 m away and watched until it fell. Now they close up and join. Expect the curse's waves to bring buildings down faster.
+- **A computer player's wounded scout goes out again.** It used to run to and fro at the edge of its base for the rest of the match.
+- **Computer players no longer send a wave against a bare piece of wall.** They took it for an unguarded building of your economy, and their soldiers, who cannot damage walls, stood before it for minutes.
+
 ## [0.0.109] — 2026-12-27
 
 ### Arrows

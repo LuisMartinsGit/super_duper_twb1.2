@@ -16,6 +16,8 @@
 //   begin
 //   c         <tick> <player> <LockstepCommand.Serialize()>
 //   h         <tick> <SimStateHash.Total>
+//   saved     <tick>                                  (the match was saved before that tick)
+//   snap      <tick> <the saved game, base64>         (the match was loaded from it there)
 //   end       <tick> <outcome>
 //   save      <tick> <match seconds> <label>          (saved games only)
 //
@@ -278,6 +280,13 @@ namespace TheWaningBorder.Core.Replay
         /// </summary>
         public readonly List<(int Tick, string Data)> Snapshots = new List<(int, string)>();
 
+        /// <summary>
+        /// "saved" lines: how many times the match was saved before this tick ran.
+        /// Playback does to the world what a save does to it (WorldSnapshot.CopyAndForget),
+        /// or it would walk over the units in another order than the match did.
+        /// </summary>
+        public readonly Dictionary<int, int> Saves = new Dictionary<int, int>();
+
         /// <summary>The latest snapshot at or before <paramref name="tick"/>, or -1.</summary>
         public int SnapshotAtOrBefore(int tick)
         {
@@ -373,8 +382,17 @@ namespace TheWaningBorder.Core.Replay
                     Outcome = ReplayHeader.Str(p, 2);
                     if (EndTick > LastTick) LastTick = EndTick;
                     return;
+                case "saved":
+                {
+                    int tick = ReplayHeader.Int(p, 1);
+                    Saves.TryGetValue(tick, out int times);
+                    Saves[tick] = times + 1;
+                    return;
+                }
                 case "snap":
                     if (p.Length > 2) Snapshots.Add((ReplayHeader.Int(p, 1), p[2]));
+                    // Saves of the same moment before this one was loaded are behind it.
+                    Saves.Remove(ReplayHeader.Int(p, 1));
                     return;
                 case "save":
                     SaveTick = ReplayHeader.Int(p, 1);

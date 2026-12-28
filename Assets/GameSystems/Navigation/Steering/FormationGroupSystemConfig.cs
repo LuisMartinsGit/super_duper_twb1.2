@@ -42,6 +42,13 @@ namespace TheWaningBorder.Navigation
         public float engagedHoldFraction;
 
         /// <summary>
+        /// A fight this many metres or less from where the formation is going to
+        /// stand is a fight at its goal: it does not hold the leader, and the
+        /// rear ranks close up and join it (§2.10).
+        /// </summary>
+        public float goalFightMetres;
+
+        /// <summary>
         /// Heading error (radians) above which a BLOCKED leader pivots in place
         /// toward the flow instead of counting the tick as a stall. Below it
         /// the leader steps along the flow direction, and only if that is

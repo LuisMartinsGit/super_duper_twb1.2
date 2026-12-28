@@ -20,8 +20,8 @@
 //      for good). Arrival settles members into their slots one by one; the
 //      group lives until the last has settled or the settle timeout runs out,
 //      which is frozen while anyone is fighting; while more than
-//      engagedHoldFraction of the roster fights, the leader holds for them
-//      (docs/Design/Navigation_And_Formations.md §2.9-2.10).
+//      engagedHoldFraction of the roster fights on the way, the leader holds
+//      for them (docs/Design/Navigation_And_Formations.md §2.9-2.10).
 //   6. A blocked leader pivots in place or steps along the flow; only a
 //      genuine stall releases the group, and it releases members to their
 //      own final slots rather than faking arrival.
@@ -172,10 +172,12 @@ namespace TheWaningBorder.Navigation
             _exists.Update(ref state);
             _speedMods.Update(ref state);
 
+            var decks = NavDeckField.View(in grid);
             var groups = _groupQuery.ToEntityArray(Allocator.TempJob);
             var destroyGroups = new NativeList<Entity>(4, Allocator.TempJob);
             var addOverride = new NativeList<Entity>(4, Allocator.TempJob);
             var addOverrideValue = new NativeList<float>(4, Allocator.TempJob);
+            var standDown = new NativeList<Entity>(4, Allocator.TempJob);
 
             new FormationGroupJob
             {
@@ -183,6 +185,7 @@ namespace TheWaningBorder.Navigation
                 Dt = dt,
                 SettleTimeout = cfg != null ? cfg.settleTimeoutSeconds : 0f,
                 HoldFraction = cfg != null ? cfg.engagedHoldFraction : 1f,
+                GoalFight = cfg != null ? cfg.goalFightMetres : 0f,
                 ProgressEps = cfg != null ? cfg.tetherProgressEpsilon : 0f,
                 StallHeadingTolerance = cfg != null ? cfg.stallHeadingToleranceRadians : 0f,
                 ColumnLag = cfg != null ? cfg.columnLagMetres : float.MaxValue,
@@ -193,7 +196,8 @@ namespace TheWaningBorder.Navigation
                 Grid = grid,
                 Cost = cost.Cost,
                 CostFlags = cost.Flags,
-                Decks = NavDeckField.View(in grid),
+                Decks = decks,
+                Bridges = (byte)(TheWaningBorder.World.Terrain.BridgeSurface.HasAny || decks.HasDecks != 0 ? 1 : 0),
                 UseGoalField = useGoalField,
                 GoalSlotIndex = useGoalField ? goalCache.SlotIndex : _dummySlotIndex,
                 GoalAlias = useGoalField ? goalCache.Alias : _dummyAlias,
@@ -217,6 +221,7 @@ namespace TheWaningBorder.Navigation
                 DestroyGroups = destroyGroups,
                 AddOverride = addOverride,
                 AddOverrideValue = addOverrideValue,
+                StandDown = standDown,
             }.Run();
 
             // ── Deferred structural changes, in recorded order. ──
@@ -226,6 +231,7 @@ namespace TheWaningBorder.Navigation
                 if (em.Exists(u))
                     TransientState.Set(em, u, new FormationSpeedOverride { Value = addOverrideValue[i] });
             }
+            for (int i = 0; i < standDown.Length; i++) EndBeforeWall(em, standDown[i]);
             for (int i = 0; i < destroyGroups.Length; i++)
                 if (em.Exists(destroyGroups[i]))
                     em.DestroyEntity(destroyGroups[i]);
@@ -234,6 +240,23 @@ namespace TheWaningBorder.Navigation
             destroyGroups.Dispose();
             addOverride.Dispose();
             addOverrideValue.Dispose();
+            standDown.Dispose();
+        }
+
+        /// <summary>Its formation came to a wall that closes every way to the goal
+        /// (docs/Design/Navigation_And_Formations.md §2.12): the order is done where
+        /// it stands. UnitIntegratorSystem does the same for who walks alone.</summary>
+        private static void EndBeforeWall(EntityManager em, Entity unit)
+        {
+            if (!em.Exists(unit)) return;
+            em.SetComponentData(unit, new DesiredDestination { Has = 0 });
+            if (TransientState.Active<UserMoveOrder>(em, unit) && TransientState.Active<GuardPoint>(em, unit))
+                em.SetComponentData(unit, new GuardPoint
+                { Position = em.GetComponentData<LocalTransform>(unit).Position, Has = 1 });
+            else
+                StuckRedirectSystem.SuppressGuard(em, unit);
+            TransientState.Clear<UserMoveOrder>(em, unit);
+            TransientState.Clear<AttackMoveTag>(em, unit);
         }
     }
 
@@ -296,6 +319,7 @@ namespace TheWaningBorder.Navigation
         public float Dt;
         public float SettleTimeout;
         public float HoldFraction;
+        public float GoalFight;
         public float ProgressEps;
         public float StallHeadingTolerance;
         public float ColumnLag;
@@ -311,6 +335,9 @@ namespace TheWaningBorder.Navigation
         /// Where it is live LeaderPos.y is the height the leader walks at
         /// (0 on every other map, where nobody reads it).</summary>
         public NavDeckNodes Decks;
+        /// <summary>Has the map bridges? Without them no field for the way over one is
+        /// ever made (GoalFlowFieldSystem goes by the same).</summary>
+        public byte Bridges;
 
         public bool UseGoalField;
         [ReadOnly] public NativeHashMap<GoalFlowKey, int> GoalSlotIndex;
@@ -339,6 +366,8 @@ namespace TheWaningBorder.Navigation
         public NativeList<Entity> DestroyGroups;
         public NativeList<Entity> AddOverride;
         public NativeList<float> AddOverrideValue;
+        /// <summary>Members whose order ends where they stand, before a wall (EndBeforeWall).</summary>
+        public NativeList<Entity> StandDown;
 
         public void Execute()
         {
@@ -393,8 +422,10 @@ namespace TheWaningBorder.Navigation
             float3 preRight = math.cross(new float3(0f, 1f, 0f), g.Facing);
             float maxOffset = 0f;
             Entity worstOffender = Entity.Null;
-            // Members out of rank fighting an auto-acquired target.
-            int engagedCount = 0;
+            // Members out of rank fighting an auto-acquired target, and those of
+            // them whose fight is not where the formation is going.
+            int engagedCount = 0, heldUp = 0;
+            float goalFight = g.Radius + GoalFight;
             // Marching members, and those further than ColumnLag behind
             // their spot (the column test below).
             int marchingCount = 0, laggingCount = 0, blockedSpots = 0;
@@ -424,7 +455,12 @@ namespace TheWaningBorder.Navigation
 
                     if (m.Engaged == 0) rosterChanged = true;
                     m.Engaged = 1;
-                    if (!SiegeL.HasComponent(u)) engagedCount++;
+                    if (!SiegeL.HasComponent(u))
+                    {
+                        engagedCount++;
+                        if (!Xform.HasComponent(fightTarget) || math.distancesq(Xform[fightTarget].Position.xz,
+                                g.Destination.xz) > goalFight * goalFight) heldUp++;
+                    }
                     keep.Add(m);
                     keepMult.Add(float.NaN);
                     if (Active(ref SpeedOverride, u)) toUnspeed.Add(u);
@@ -553,9 +589,11 @@ namespace TheWaningBorder.Navigation
             // While MORE than engagedHoldFraction of the roster is engaged
             // the leader holds where it is, the fuse and stall counters
             // pause, and the settle timer is frozen while ANY member is
-            // engaged.
-            bool holdForFight = engagedCount > 0
-                && engagedCount > HoldFraction * keep.Length;
+            // engaged. A fight AT THE GOAL does not hold it (2026-12-28): with
+            // the first third at the building they had come for, the rest stood
+            // some 14 m off in rank and watched until it fell.
+            bool holdForFight = heldUp > 0
+                && heldUp > HoldFraction * keep.Length;
 
             // ── Tether fuse. ───────────────────────────────────────────
             // Only a group FAILING to close up counts toward the release
@@ -598,6 +636,7 @@ namespace TheWaningBorder.Navigation
             float3 leaderVel = float3.zero;
             float appliedOmega = 0f;
             bool genuineStall = false;
+            bool wayEnds = false;   // before a wall that closes every way to the goal
             if (g.State == FormationGroup.StateMoving && !holdForFight)
             {
                 float3 toDest = g.Destination - g.LeaderPos;
@@ -614,7 +653,7 @@ namespace TheWaningBorder.Navigation
                 }
                 else
                 {
-                    float3 dir = ResolveLeaderDir(g.LeaderPos, g.Destination, g.FactionIdx);
+                    float3 dir = ResolveLeaderDir(g.LeaderPos, g.Destination, g.FactionIdx, out wayEnds);
                     bool hasDir = math.lengthsq(dir) > 1e-6f;
 
                     // ── WHEEL, DO NOT CRAB. ── A formation moves along its OWN
@@ -721,10 +760,11 @@ namespace TheWaningBorder.Navigation
                 }
             }
 
-            if (genuineStall)
+            if (genuineStall || wayEnds)
             {
                 // Every member walks on to its own FINAL slot on its own goal
-                // flow. Members that are fighting keep their chase.
+                // flow. Members that are fighting keep their chase. (Before a wall
+                // that closes every way they all stand, in their ranks.)
                 var roster = Members[groupEntity];
                 var released = new NativeArray<FormationMember>(roster.Length, Allocator.Temp);
                 roster.AsNativeArray().CopyTo(released);
@@ -732,7 +772,9 @@ namespace TheWaningBorder.Navigation
                 {
                     var ru = released[i].Unit;
                     if (!Exists.Exists(ru)) continue;
-                    if (released[i].Engaged == 0 && Dest.HasComponent(ru))
+                    if (released[i].Engaged == 0 && Dest.HasComponent(ru) && wayEnds)
+                        StandDown.Add(ru);
+                    else if (released[i].Engaged == 0 && Dest.HasComponent(ru))
                         Dest[ru] = new DesiredDestination
                         {
                             Position = released[i].SlotWorld,
@@ -962,8 +1004,9 @@ namespace TheWaningBorder.Navigation
         /// Leader direction, mirroring FlowFollowSystem's source order:
         /// LOS bearing → whole-map goal field → direct bearing.
         /// </summary>
-        private float3 ResolveLeaderDir(float3 from, float3 dest, byte factionIdx)
+        private float3 ResolveLeaderDir(float3 from, float3 dest, byte factionIdx, out bool wayEnds)
         {
+            wayEnds = false;
             float3 direct = dest - from;
             direct.y = 0f;
             float lenSq = math.lengthsq(direct);
@@ -996,6 +1039,10 @@ namespace TheWaningBorder.Navigation
                         // leader ON one it answers "not covered", which means
                         // wait, and the whole formation stood on the bridge.
                         if (!Decks.Asks(own, variant)) continue;
+                        // Waiting for a field that no map without bridges has, the
+                        // leader never came to the direct bearing below, so a group
+                        // with no way to its goal was never released (2026-12-28).
+                        if (variant == GoalFlowKey.VariantBridge && Bridges == 0) continue;
                         var key = new GoalFlowKey
                         {
                             GoalCell = new int2(gx / quant, gz / quant),
@@ -1027,13 +1074,20 @@ namespace TheWaningBorder.Navigation
                         // the rock, 2026-11-04). NoDirection falls to the
                         // direct bearing, so a truly unreachable goal stalls and
                         // releases the group.
-                        // (Past a capped sweep no field will ever answer: direct.)
+                        // Past a capped sweep no field will ever answer, and on a
+                        // closed cell none ever does: direct. (2026-12-28: units
+                        // standing all round a node or a building have their
+                        // leader start in the middle of it. It waited there for
+                        // good, and held a field all the while: ten such groups of
+                        // guards took all the fields the curse may have, and no
+                        // wave of its could march.)
                         if (d == NavFlowConstants.NotCovered)
                         {
-                            if (meta.Capped != 0) continue;
+                            if (meta.Capped != 0 || !IsLeaderCellPassable(from, factionIdx)) continue;
                             return float3.zero;
                         }
                         if (d > NavFlowConstants.NotCovered) continue;
+                        if (d == NavFlowConstants.WayEnds) { wayEnds = true; return float3.zero; }
                         ref var dirs = ref DirTable.Value.Dirs;
                         float2 v = dirs[d];
                         return new float3(v.x, 0f, v.y);
@@ -1046,8 +1100,8 @@ namespace TheWaningBorder.Navigation
         }
 
         /// <summary>Layer-0 passability for the virtual leader — walls block,
-        /// gates admit the group's own faction, bridge deck-only strips are
-        /// not enterable at ground level.</summary>
+        /// gates admit the group's own side (docs/Design/Teams.md), bridge
+        /// deck-only strips are not enterable at ground level.</summary>
         private bool IsLeaderCellPassable(float3 pos, byte factionIdx)
         {
             int x = (int)math.floor((pos.x - Grid.Origin.x) / Grid.CellSize);
@@ -1059,14 +1113,14 @@ namespace TheWaningBorder.Navigation
             // stands below, and ground far below or above it is not under foot.
             if (Decks.HasDecks != 0)
                 return Decks.CanStand(idx, pos.y, c != NavCostField.CostImpassable
-                    && (c != NavCostField.CostConditional
-                        || (byte)(CostFlags[idx] & NavCostField.FlagOwnerMask) == factionIdx));
+                    && (c != NavCostField.CostConditional || GateOpens(idx, factionIdx)));
             if (c == NavCostField.CostImpassable) return false;
             if (c == NavCostField.CostBridgeDeckOnly) return false;
-            if (c == NavCostField.CostConditional)
-                return (byte)(CostFlags[idx] & NavCostField.FlagOwnerMask) == factionIdx;
-            return true;
+            return c != NavCostField.CostConditional || GateOpens(idx, factionIdx);
         }
+
+        private bool GateOpens(int idx, byte factionIdx)
+            => Alliances.AreAlliedBurst((byte)(CostFlags[idx] & NavCostField.FlagOwnerMask), factionIdx);
 
         // Integer Bresenham over the cost grid — the same walkability rules
         // as FlowFollowSystem.SampleGoalFlowJob.HasLineOfSight (walls block;

@@ -85,14 +85,18 @@ namespace TheWaningBorder.Work
             var workerPositions = new NativeList<float3>(Allocator.Temp);
             var workerOrders = new NativeList<BuildOrder>(Allocator.Temp);
 
-            foreach (var (transform, order, entity) in SystemAPI
-                .Query<RefRO<LocalTransform>, RefRO<BuildOrder>>()
-                .WithAll<CanBuild>()
+            foreach (var (_, entity) in SystemAPI
+                .Query<RefRO<BuildOrder>>()
+                .WithAll<CanBuild, LocalTransform>()
                 .WithEntityAccess())
-            {
                 workers.Add(entity);
-                workerPositions.Add(transform.ValueRO.Position);
-                workerOrders.Add(order.ValueRO);
+            // Of a crew the first in this order finishes the building and goes on to
+            // the next, and picks its spot before the others (StableOrder).
+            StableOrder.Sort(em, workers);
+            for (int i = 0; i < workers.Length; i++)
+            {
+                workerPositions.Add(em.GetComponentData<LocalTransform>(workers[i]).Position);
+                workerOrders.Add(em.GetComponentData<BuildOrder>(workers[i]));
             }
 
             // THE CREW RULE (2026-11-17, developer: "Do points 1-4"): builders
@@ -335,7 +339,7 @@ namespace TheWaningBorder.Work
             // to its site has BuildCommand but not yet BuildOrder — without it
             // this pass would treat a worker mid-journey as idle and hand it a
             // different site every second.
-            foreach (var (transform, entity) in SystemAPI
+            foreach (var (_, entity) in SystemAPI
                 .Query<RefRO<LocalTransform>>()
                 .WithAll<CanBuild>()
                 .WithNone<BuildOrder, RepairOrder, UserMoveOrder>()
@@ -360,8 +364,10 @@ namespace TheWaningBorder.Work
                 if (IsGathering(em, entity)) continue;
 
                 idle.Add(entity);
-                idlePos.Add(transform.ValueRO.Position);
             }
+            StableOrder.Sort(em, idle);
+            for (int i = 0; i < idle.Length; i++)
+                idlePos.Add(em.GetComponentData<LocalTransform>(idle[i]).Position);
 
             for (int i = 0; i < idle.Length; i++)
             {
@@ -550,7 +556,7 @@ namespace TheWaningBorder.Work
                 if (factions[i].Value != workerFaction) continue;
 
                 float dist = DistXZ(workerPos, transforms[i].Position);
-                if (dist < nearestDist && dist <= los)
+                if (dist <= los && StableOrder.Nearer(em, dist, buildings[i], nearestDist, nearest))
                 {
                     nearest = buildings[i];
                     nearestDist = dist;
@@ -720,7 +726,7 @@ namespace TheWaningBorder.Work
                 if (em.HasComponent<FactionTag>(entities[i])
                     && em.GetComponentData<FactionTag>(entities[i]).Value != faction) continue;
                 float dist = DistXZ(position, transforms[i].Position);
-                if (dist < bestDist)
+                if (StableOrder.Nearer(em, dist, entities[i], bestDist, nearest))
                 {
                     bestDist = dist;
                     nearest = entities[i];

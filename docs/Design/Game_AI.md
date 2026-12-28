@@ -219,7 +219,10 @@ rebuilt the same razed stretches all match. Changed:
   falls, the army goes back to the objective the wall kept it from, its siege engines ordered onto it
   by name (left on attack-move they auto-acquire the next wall piece). The raze chain never picks a
   plain wall piece; inside the walls only pieces that fight back -- a tower or an emplacement -- are
-  targets (`IsPlainWallPiece`, `AimSiegeAt`).
+  targets (`IsPlainWallPiece`, `AimSiegeAt`). **Nor does anybody set out for one (2026-12-28):** the
+  scouts' reports called every building that is neither Barracks nor range "economy", wall pieces too,
+  and a first wave of twenty marched on one as a "stray eco building" and stood before it for minutes.
+  They report it as `IntelCategory.Wall` now, which no wave, raid or scout chooses.
 - **The keep and its crossings** (developer: "Moatwatch has 3 territories accessible only by 2 fords
   ... fortify the river crossings and not build a wall around the starting territory"). Ford water
   nothing can be built on counts as the outside in the opening scan, so a seal lands on the dry bank
@@ -3952,6 +3955,13 @@ tighter arrival radius left scouts standing idle at every waypoint), there
 is no dwell at a vantage, and when every zone is freshly assigned it takes
 the stalest one anyway rather than idle. The intel pass records everything
 the moving circle reveals.
+
+**A hurt scout runs home once a wound (2026-12-28).** Below
+`scoutFleeHealthFraction` (`AISettings.asset`) it runs for the capital. Once
+there it goes out again, healed or not, and runs home a second time only
+after it has been healed in between. Nothing at home need heal it: a
+wounded scout used to turn round at 25 m from its capital for the rest of the
+match, and its side saw nothing any more.
 
 **The Outrider stands in when the scouts are dead (2026-09-12).**
 Scouting must never stop because the scouts died. When a faction has no

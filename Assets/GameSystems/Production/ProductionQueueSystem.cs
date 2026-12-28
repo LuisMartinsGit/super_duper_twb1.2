@@ -33,8 +33,9 @@
 //   * Idle buildings with an empty queue (most of them, late game) are
 //     skipped by a chunk-level read of ProductionState + the queue length,
 //     instead of an Exists / HasComponent / HasBuffer / GetComponentData /
-//     GetBuffer round per building per tick. The survivors are visited in
-//     exactly the order ToEntityArray gave (chunk order).
+//     GetBuffer round per building per tick. The survivors are visited by
+//     network number (StableOrder, 2026-12-28): two units that are ready in the
+//     same tick get their own numbers in this order.
 //   * A finished unit held at the population cap asks for room every tick;
 //     each ask copied the whole population query twice. The population rows
 //     are now read once per update and re-read after anything that can move
@@ -152,7 +153,7 @@ namespace TheWaningBorder.Production
             // Only buildings with something to do: busy, or a non-empty
             // queue. An idle building with an empty queue was a no-op below
             // (StartHead returns on an empty queue), so dropping it here
-            // changes nothing; the rest keep their chunk order.
+            // changes nothing.
             _entityH.Update(ref state);
             _stateH.Update(ref state);
             _queueH.Update(ref state);
@@ -171,6 +172,7 @@ namespace TheWaningBorder.Production
                         if (cs[i].Busy != 0 || cq[i].Length > 0) ents.Add(ce[i]);
                 }
             }
+            StableOrder.Sort(em, ents);
 
             // CompleteResearch fires OnTechCompleted, whose handlers
             // (TechEffectSystem) make structural changes of their own — so

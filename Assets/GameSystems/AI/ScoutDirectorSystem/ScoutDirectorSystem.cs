@@ -118,6 +118,10 @@ namespace TheWaningBorder.AI
         private readonly Dictionary<int, ZoneState> _zones = new Dictionary<int, ZoneState>();
         private readonly Dictionary<Entity, ScoutPlan> _plans = new Dictionary<Entity, ScoutPlan>();
 
+        /// <summary>Hurt scouts that have been home since they were wounded: they do
+        /// not run home again until they have been healed (Game_AI.md §7).</summary>
+        private readonly HashSet<Entity> _wasHome = new HashSet<Entity>();
+
         /// <summary>Units doing a scout's job because no scout is left.
         /// Rebuilt every pass on purpose: the moment a real Scout exists the
         /// set empties and the cavalry goes back to the army.</summary>
@@ -178,6 +182,7 @@ namespace TheWaningBorder.AI
             RequireForUpdate<AIBrain>();
             _zones.Clear();
             _plans.Clear();
+            _wasHome.Clear();
             _watchers.Clear();
         }
 
@@ -326,8 +331,12 @@ namespace TheWaningBorder.AI
 
                     // Survival override: flee home when hurt (and not already
                     // near home). Issued once; the commitment keeps it stable.
-                    if (hasHall && sHps[i].Max > 0
-                        && sHps[i].Value < sHps[i].Max * settings.scoutFleeHealthFraction)
+                    // Once a wound: nothing at home need heal it, and it ran to
+                    // and fro at 25 m from the capital for the rest of the match.
+                    bool hurt = sHps[i].Max > 0
+                        && sHps[i].Value < sHps[i].Max * settings.scoutFleeHealthFraction;
+                    if (!hurt) _wasHome.Remove(scout);
+                    if (hasHall && hurt && !_wasHome.Contains(scout))
                     {
                         float dxh = hallPos.x - pos.x, dzh = hallPos.z - pos.z;
                         if (dxh * dxh + dzh * dzh > 25f * 25f)
@@ -345,6 +354,7 @@ namespace TheWaningBorder.AI
                             }
                             continue;
                         }
+                        _wasHome.Add(scout);
                         if (plan != null && plan.Fleeing) { _plans.Remove(scout); plan = null; }
                     }
 

@@ -51,7 +51,14 @@ public struct StuckTracker : IComponentData, IEnableableComponent
     public float3 TrackedDest;   // destination this record is measuring
     public float BestDist;       // closest we have ever been to it (XZ)
     public float NoProgressTime; // seconds since BestDist last improved
-    public byte SoftKicks;       // detours already spent on this destination
+    public byte SoftKicks;       // detours already spent on RescueDest
+    /// <summary>Where it was going when the detours were spent. They count for
+    /// as long as it goes there: the end of a detour looks like the end of an
+    /// order, and return-to-guard (or the building site) sends it on at once
+    /// with what looks like a new one. The count started afresh each time, so
+    /// the limit was never reached and a unit went to and fro for good
+    /// (2026-12-28; Navigation_And_Formations.md §2.12).</summary>
+    public float3 RescueDest;
     /// <summary>1 when the NEXT destination change is one this system caused
     /// (a detour leg), so the change must not be mistaken for a fresh order
     /// and refund the detour budget. Without it MaxSoftKicks was unreachable:
@@ -196,6 +203,8 @@ namespace TheWaningBorder.Navigation
             bool overpasses = NavDeckField.IsLive;
             var anchors = GetComponentLookup<TravelAnchor>(false);
             var needAnchor = new NativeList<Entity>(16, Allocator.Temp);
+            var builtOver = new NativeList<Entity>(4, Allocator.Temp);
+            var beside = new NativeList<float3>(4, Allocator.Temp);
 
             foreach (var (tracker, xf, dd, entity) in SystemAPI
                 .Query<RefRW<StuckTracker>, RefRO<LocalTransform>, RefRO<DesiredDestination>>()
@@ -212,13 +221,27 @@ namespace TheWaningBorder.Navigation
                 if (dd.ValueRO.Has == 0 || TransientState.Active<FormationMemberState>(em, entity))
                 {
                     // No live intent — reset so the next order starts clean.
+                    // (At the end of a detour the rescue goes on: only who has
+                    // got where it was going, or marches with others, is done.)
                     t.BestDist = float.MaxValue;
                     t.NoProgressTime = 0f;
-                    t.SoftKicks = 0;
+                    if (dd.ValueRO.Has != 0 || Near(xf.ValueRO.Position, t.RescueDest, ArrivalSkip))
+                        t.SoftKicks = 0;
                     continue;
                 }
 
                 float3 dest = dd.ValueRO.Position;
+
+                // A POST THAT HAS BEEN BUILT OVER MOVES to the open ground
+                // beside it (Navigation_And_Formations.md §2.12). Nobody can
+                // stand inside a building: its guards came back to one corner
+                // of it, were declared arrived there, and came back again.
+                if (IsOwnPost(em, entity, dest) && NavGridQuery.IsBuiltOver(dest, out float3 open))
+                {
+                    builtOver.Add(entity);
+                    beside.Add(open);
+                    continue;
+                }
 
                 // New destination (issued order, chase update, detour) —
                 // restart the measurement. A detour is part of the SAME rescue
@@ -234,7 +257,7 @@ namespace TheWaningBorder.Navigation
                     t.BestDist = float.MaxValue;
                     t.NoProgressTime = 0f;
                     if (t.DetourPending != 0) t.DetourPending = 0;
-                    else t.SoftKicks = 0;
+                    else if (!Near(dest, t.RescueDest, 1f)) t.SoftKicks = 0;
                 }
 
                 float dx = dest.x - xf.ValueRO.Position.x;
@@ -299,6 +322,14 @@ namespace TheWaningBorder.Navigation
                 em.AddComponentData(needAnchor[i], new TravelAnchor
                 { At = em.GetComponentData<LocalTransform>(needAnchor[i]).Position.xz });
             needAnchor.Dispose();
+
+            for (int i = 0; i < builtOver.Length; i++)
+            {
+                em.SetComponentData(builtOver[i], new GuardPoint { Position = beside[i], Has = 1 });
+                SetDest(em, builtOver[i], beside[i]);
+            }
+            builtOver.Dispose();
+            beside.Dispose();
 
             // Pass 2: redirect (structural changes allowed now). VeilField +
             // sim time fetched once here — SystemAPI is not available in
@@ -368,6 +399,18 @@ namespace TheWaningBorder.Navigation
 
         // ─────────────────────────────────────────────────────────────
 
+        private static bool Near(float3 a, float3 b, float metres)
+            => math.distancesq(a.xz, b.xz) <= metres * metres;
+
+        /// <summary>Is it on its way to the place it was told to hold, and not after somebody?</summary>
+        private static bool IsOwnPost(EntityManager em, Entity entity, float3 dest)
+        {
+            if (!TransientState.Active<GuardPoint>(em, entity)) return false;
+            if (em.HasComponent<Target>(entity) && em.GetComponentData<Target>(entity).Value != Entity.Null) return false;
+            var post = em.GetComponentData<GuardPoint>(entity);
+            return post.Has != 0 && Near(post.Position, dest, 0.5f);
+        }
+
         private void Redirect(EntityManager em, Entity entity, bool hasVeil, VeilField field, double now)
         {
             if (!em.Exists(entity)) return;
@@ -433,6 +476,12 @@ namespace TheWaningBorder.Navigation
                 // (and the LOS check) a different answer than the orbit line.
                 float3 dest = em.HasComponent<DesiredDestination>(entity)
                     ? em.GetComponentData<DesiredDestination>(entity).Position : pos;
+                // (No progress on the detour itself: still the same rescue.)
+                if (tracker.SoftKicks == 1)
+                {
+                    tracker.RescueDest = dest;
+                    em.SetComponentData(entity, tracker);
+                }
                 float dx = dest.x - pos.x, dz = dest.z - pos.z;
                 float len = math.sqrt(dx * dx + dz * dz);
                 if (len < 0.01f) { ClearDest(em, entity); return; }
@@ -480,7 +529,7 @@ namespace TheWaningBorder.Navigation
         /// TargetingSystem's return-to-guard leaves it alone until it gets a
         /// genuinely new order (which moves the guard point). See
         /// <see cref="GuardSuppressed"/>.</summary>
-        private static void SuppressGuard(EntityManager em, Entity entity)
+        internal static void SuppressGuard(EntityManager em, Entity entity)
         {
             if (!TransientState.Active<GuardPoint>(em, entity)) return;
             var gp = em.GetComponentData<GuardPoint>(entity);

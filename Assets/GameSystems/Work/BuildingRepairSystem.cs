@@ -55,14 +55,18 @@ namespace TheWaningBorder.Work
             var workerPositions = new NativeList<float3>(Allocator.Temp);
             var workerOrders = new NativeList<RepairOrder>(Allocator.Temp);
 
-            foreach (var (transform, order, entity) in SystemAPI
-                .Query<RefRO<LocalTransform>, RefRO<RepairOrder>>()
-                .WithAll<CanBuild>()
+            foreach (var (_, entity) in SystemAPI
+                .Query<RefRO<RepairOrder>>()
+                .WithAll<CanBuild, LocalTransform>()
                 .WithEntityAccess())
-            {
                 workers.Add(entity);
-                workerPositions.Add(transform.ValueRO.Position);
-                workerOrders.Add(order.ValueRO);
+            // Of a crew the first in this order pays, and picks its spot before the
+            // others (StableOrder).
+            StableOrder.Sort(em, workers);
+            for (int i = 0; i < workers.Length; i++)
+            {
+                workerPositions.Add(em.GetComponentData<LocalTransform>(workers[i]).Position);
+                workerOrders.Add(em.GetComponentData<RepairOrder>(workers[i]));
             }
 
             var cfg = BuildingRepairSystemConfig.I;

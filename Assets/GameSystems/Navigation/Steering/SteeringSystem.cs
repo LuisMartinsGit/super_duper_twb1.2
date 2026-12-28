@@ -905,8 +905,8 @@ namespace TheWaningBorder.Navigation
 
         // Faction-aware "is this cell blocked for me?" probe.
         //   Cost == 255 -> always blocked (wall)
-        //   Cost == 254 -> blocked unless gate owner (Flags & 0x07)
-        //                  matches the unit's faction
+        //   Cost == 254 -> blocked unless the gate's owner (Flags & 0x07)
+        //                  is on the unit's side (docs/Design/Teams.md)
         //   Cost <  254 -> walkable
         // On a map with overpasses the answer depends on the height y of the
         // unit that asks: a deck at its level is open whatever lies under it,
@@ -917,16 +917,14 @@ namespace TheWaningBorder.Navigation
             byte c = Cost[idx];
             if (Decks.HasDecks != 0)
                 return !Decks.CanStand(idx, y, c != NavCostField.CostImpassable
-                    && (c != NavCostField.CostConditional
-                        || (byte)(Flags[idx] & NavCostField.FlagOwnerMask) == selfFactionIdx));
+                    && (c != NavCostField.CostConditional || GateOpens(idx, selfFactionIdx)));
             if (c == NavCostField.CostImpassable) return true;
-            if (c == NavCostField.CostConditional)
-            {
-                byte ownerIdx = (byte)(Flags[idx] & NavCostField.FlagOwnerMask);
-                return ownerIdx != selfFactionIdx;
-            }
-            return false;
+            return c == NavCostField.CostConditional && !GateOpens(idx, selfFactionIdx);
         }
+
+        private bool GateOpens(int idx, byte selfFactionIdx)
+            => selfFactionIdx <= NavCostField.FlagOwnerMask   // (the curse has no gates, at peace or not)
+               && Alliances.AreAlliedBurst((byte)(Flags[idx] & NavCostField.FlagOwnerMask), selfFactionIdx);
 
         // Deterministic entity comparator. Sorts by Index, then Version --
         // matches the entity.Index-based tie-break used elsewhere in the

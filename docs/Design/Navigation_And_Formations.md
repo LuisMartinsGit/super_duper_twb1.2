@@ -238,6 +238,13 @@ When N ≥ 2 movable units receive one move / attack-move order:
       settle timer is **frozen while any member is engaged**, so the group
       still exists when its fighters come back for their slots. A skirmisher
       or two peeling off does not stop the army.
+    - **A fight at the goal does not hold it (2026-12-28).** Whoever fights
+      something within `goalFightMetres` of where the formation is going to
+      stand does not count towards that share: the leader walks on, and the
+      rear ranks close up and join. It used to stop there too. With the first
+      third at the building they had come for, two thirds stood some 14 m off
+      in rank and watched until it fell: the curse's waves fought like that
+      all the time (13 of 37 at a mine), and so did armies.
     - The **tether fuse** (drop the one member that cannot keep up) fires
       while the leader is easing for a straggler and the worst member
       **offset** (distance to its spot, in any direction — the same number
@@ -294,7 +301,13 @@ Developer's rule, for the player's group orders and the AI alike; workers exempt
   heading while the field is refreshed and otherwise waits; the leader waits too,
   and counts as a seeker of its own field. Only loose flyers, a unit on a layer
   traversal, one standing on a closed cell and one beyond a capped sweep walk the
-  direct bearing.
+  direct bearing. The leader follows the same exceptions (2026-12-28): where soldiers
+  stand all round a node or a building it starts in the middle of it, on a closed
+  cell, which no field ever covers; it walks straight out of it. It asks for the way
+  over a bridge only where the map has bridges. It used to wait for good in both
+  cases, so a group with no way to its goal was never released, and kept its field
+  meanwhile: ten such groups of guards held every field the curse may have, and none
+  of its waves could march.
 - **The field pool is 488, shared fairly** (`GoalFlowFieldSystem.SlotCountDefault`,
   about 512 MB on the largest map, proportionally less on smaller ones). The curse holds at most `CurseSlots`; the rest
   is split equally among the living players, and an eliminated player's share goes
@@ -304,7 +317,47 @@ Developer's rule, for the player's group orders and the AI alike; workers exempt
   batch), formations before lone soldiers.
 - **Reuse.** A goal with no field of its own walks a live field of the same faction
   within about 24 m whose goal can see it, where that field covers the unit's cell.
+  Goals in one 8 m bucket share the answer, asked for the lowest of their cells: it
+  used to be the goal of whoever came first in memory, which is not the same unit
+  after a save (2026-12-28, Replays_And_Saves.md §2). Whoever borrows a field also
+  renews it when the ground has changed, as if it were its own (2026-12-28); while
+  that is done the borrowers keep their heading.
   A unit or formation that can already see a near goal holds no field at all.
+
+### 2.12 Nobody walks on the spot (2026-12-28)
+
+Counted over a 40-minute match of four computer players: units on the move, with
+nobody to fight, spent 1.5 to 6 % of their lives getting nowhere (20 s inside 8 m).
+Seven causes, and the rule for each:
+
+- **A goal shut in by walls has a way too.** Where walls, buildings or somebody
+  else's gates close every way in, the way leads to the wall, at the place where
+  the shortest way in would pass it; through a gate rather than through the wall
+  when both are near. There the unit stands, before the wall: its order is done.
+  It used to have no way at all and walked the straight line, into the foot of
+  whatever cliff or moat lay on it, and an army at a walled keep stood a hundred
+  metres from its gate. Workers do not stand there: their order is given up, so
+  that somebody notices. A goal shut in by rock or water alone still has no way.
+- **The last metres a unit finds by itself.** A field leads to the middle of an
+  8 m square, and that may lie on the other side of a house or a node. Within
+  16 m of a goal it cannot see, a unit looks for the way round what stands
+  between; only when there is none so near does it go by the field.
+- **A post that has been built over moves**, to the open ground nearest to it. So
+  does the place a newly trained unit gathers at. (Nobody can stand inside a
+  building: its guards came back to one corner of it again and again.)
+- **Two detours to a goal, then the unit stands where it is.** The count holds as
+  long as the goal is the same. It used to start afresh whenever a detour was
+  walked, so the limit was never reached and a unit went to and fro for good.
+- **A part of an army knows whose it is.** A formation split off an order takes
+  its side from any of its soldiers. It asked only those near the middle of the
+  army; a part with none there belonged to nobody, and its own gates were shut
+  to it.
+- **Who stands inside rock gets out**, to the nearest open ground, however high
+  the edge is.
+- **A borrowed way is kept up like one's own** (§2.11, Reuse). Those who borrowed
+  a field kept it alive, but nobody worked it out anew once its owner had gone
+  elsewhere: it led two workers into what had been built since, and they stood
+  before it for four minutes.
 
 ## 3. Formation set (AoE4 parity)
 
@@ -458,7 +511,8 @@ walkable both on top (over) and underneath/through (under)**.
   go by. The climb portals and the per-unit wall-top paths of before are gone.
 - **Gates**: ground layer *conditionally* passable — owner + allies only,
   blocked for everyone while **locked**; at level 3 the walk goes on over the
-  arch. Lock/unlock is a dynamic nav property, not a geometry change.
+  arch. (Allies: the way led them through, and until 2026-12-28 the step itself
+  was refused to all but the owner.) Lock/unlock is a dynamic nav property, not a geometry change.
 - **Overpass bridges** (new structure class): a deck spanning ground that
   remains walkable underneath.
   - **Under**: ground-layer cells beneath the deck keep their normal terrain

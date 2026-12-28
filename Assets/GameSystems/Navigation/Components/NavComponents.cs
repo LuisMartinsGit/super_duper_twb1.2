@@ -174,9 +174,23 @@ public static class NavFlowConstants
     /// before reaching this cell" (seeker-bounded early-out). NOT a proof of
     /// anything — samplers fall back to the direct bearing, and the producer
     /// re-integrates the field with the uncovered unit as a seeker. Angle
-    /// bytes that would quantize to 254/255 are remapped at bake so the two
-    /// sentinels are unambiguous.</summary>
+    /// bytes that would quantize to a sentinel are remapped at bake
+    /// (<see cref="AngleByte"/>), so the three are unambiguous.</summary>
     public const byte NotCovered = 254;
+    /// <summary>Sentinel direction-byte meaning "the goal is shut in by what
+    /// somebody has built, and this is where the shortest way in comes to it":
+    /// the last open cell before a wall or a gate that does not open
+    /// (docs/Design/Navigation_And_Formations.md §2.12). An order ends here.</summary>
+    public const byte WayEnds = 253;
+
+    /// <summary>The direction byte of a vector (of any length but none).</summary>
+    public static byte AngleByte(float x, float z)
+    {
+        float angle = math.atan2(z, x);
+        if (angle < 0f) angle += 2f * math.PI;
+        int dirByte = (int)math.round(angle / (2f * math.PI) * 256f) & 0xFF;
+        return dirByte == 255 ? (byte)0 : (byte)math.min(dirByte, WayEnds - 1);
+    }
     /// <summary>Integration sentinel for unreachable cells.</summary>
     public const uint UnreachableIntegration = uint.MaxValue;
     /// <summary>Cardinal step cost in integration units.</summary>
@@ -205,6 +219,9 @@ public struct FlowDesiredDir : IComponentData, IEnableableComponent
     /// direction either way (WallLiftSystem).</summary>
     public byte Ride;
     public ushort Lift;
+    /// <summary>1: the way ends where it stands, before a wall or a gate that
+    /// does not open (NavFlowConstants.WayEnds). No direction.</summary>
+    public byte Ends;
 }
 
 // ==================== Direction lookup blob ====================

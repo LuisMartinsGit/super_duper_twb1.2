@@ -53,6 +53,19 @@ simulation and seeded.
   one every second. The bar says *In sync* or *Out of sync from m:ss* — the
   first second the replay stopped being the match that was played (something
   changed the world outside the command stream).
+- **A save belongs to the match (2026-12-28).** Writing a save leaves the
+  running world in another order in memory: its copies are made in that world
+  and then moved out of it. Fights go by that order (who strikes first), so
+  the replay of a match that had been saved could part from it some time
+  later. The recording therefore notes every save (a `saved` line), and
+  playback makes the same copies at the same tick and throws them away.
+- **Where things lie in memory is an accident, and no rule may rest on it.**
+  Code of the simulation that lets the first of several win, or makes
+  something new for each of them (new things take their network numbers in the
+  order they are made in), walks by network number: `Core/StableOrder.cs`.
+  Workers, training queues and the path fields do. The fights do not yet; for
+  them the order is the same on every machine only because nothing outside the
+  simulation adds or removes a component of a unit.
 - **End:** a replay of a decided match shows the same victory screen; one that
   was quit shows *REPLAY ENDED*. Both offer **Game Review** and **Watch
   Again**.
@@ -165,8 +178,9 @@ resumed match would need every peer to load the same snapshot and reconnect).
 **Replay** (`.twbr`): UTF-8 text, tab-separated, documented in the header of
 `Assets/GameSystems/Core/Replay/ReplayFile.cs` — header (build fingerprint, map,
 `MatchSettingsSync` settings blob, players, the lobby slots, tick rate, input
-delay), then `c` (command, lossless wire form), `h` (state hash), `snap`
-(tick + base64 saved game, for a resumed match) and `end`.
+delay), then `c` (command, lossless wire form), `h` (state hash), `saved` (the
+match was saved before this tick), `snap` (tick + base64 saved game, for a
+resumed match) and `end`.
 
 **Saved game** (`.twbsave`): a zip, documented in the header of
 `Assets/GameSystems/Core/Save/SaveGameFile.cs` — `save.txt` (format, build, tick, match time,
@@ -192,6 +206,7 @@ still load).
 | Pause-menu Save Game | `PauseMenuPanel.SaveGame` |
 | Load Game screen | `Scenes/Menus/MainMenu/SavedGamesScreen.cs`, `LoadGameMenuButton.cs` |
 | Headless verifier | `HeadlessBatch`: `-twbReplay <file>` (exit 0 identical, 42 diverged, 3 unreadable); `-twbSaveAt <s>` (save mid-match); `-twbResume <save> -twbLimit N`; `-twbOracle <save> -twbOracleReplay <replay>` (restore the snapshot, feed the uninterrupted match's commands, compare hashes — measures what a load does not carry) |
+| The same in the editor, without a build (2026-12-28) | `GameSystems/Editor/ReplayCheck.cs`: **Waning Border > Debug > Replay Check** in play mode, orders in `Temp/replay-check/orders.txt` (listed at the top of the file); its matches' logs and replays go to `logs/checks`, so that they never push out a real match's. Plays a match of computer players (`match`), replays it (`verify`), loads a save made in the middle of it and compares **every component of every entity** with what was there when it was saved, then replays the loaded match too (`resume`): all three must be the same. Measured, not judged: `oracle` (paths differ after a load, §3) and `verify shuffle`, which lays the units elsewhere in memory every second and names what goes by the order they lie in. `marches` writes down whether the curse's armies get where they are going, `march` sends some of its creatures from one place to another, and `closeups` draws the ground and the path round every unit that is on the move and gets nowhere |
 
 The post-game Game Review screen records every match and every replay on sim
 time: [Muster_Rolls_PostGame.md](Muster_Rolls_PostGame.md).

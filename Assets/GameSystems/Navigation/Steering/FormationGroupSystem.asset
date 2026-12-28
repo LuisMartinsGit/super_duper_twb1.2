@@ -15,6 +15,7 @@ MonoBehaviour:
   settleTimeoutSeconds: 2
   tetherProgressEpsilon: 0.1
   engagedHoldFraction: 0.34
+  goalFightMetres: 10
   stallHeadingToleranceRadians: 0.35
   splitLinkRadius: 14
   splitMergeRadius: 60

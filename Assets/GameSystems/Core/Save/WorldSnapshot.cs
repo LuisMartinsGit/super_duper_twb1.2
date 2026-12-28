@@ -36,26 +36,10 @@ namespace TheWaningBorder.Core.Save
         /// <summary>Serialize every snapshot-able entity of <paramref name="em"/>.</summary>
         public static unsafe byte[] Capture(EntityManager em, out int entityCount, out string excludedSummary)
         {
-            em.CompleteAllTrackedJobs();
-            var excluded = UnserializableTypesIn(em);
-            excludedSummary = Describe(excluded);
-
-            var desc = new EntityQueryDesc
-            {
-                None = excluded.ToArray(),
-                Options = EntityQueryOptions.IncludeDisabledEntities | EntityQueryOptions.IncludePrefab,
-            };
-            // One-shot query for a save, disposed below — not a per-tick path.
-            var query = em.CreateEntityQuery(desc);
-            using var entities = query.ToEntityArray(Allocator.Temp);
-            query.Dispose();
-            entityCount = entities.Length;
-
-            var staging = new Unity.Entities.World("TWB Save Staging", WorldFlags.Staging);
+            var staging = CopyOf(em, out entityCount, out excludedSummary);
             try
             {
                 var sem = staging.EntityManager;
-                sem.CopyEntitiesFrom(em, entities);
 
                 // Every view must respawn in the loaded world.
                 var viewQ = sem.CreateEntityQuery(new EntityQueryDesc
@@ -81,6 +65,39 @@ namespace TheWaningBorder.Core.Save
             {
                 staging.Dispose();
             }
+        }
+
+        /// <summary>
+        /// What a save does to the running world, without the save. The copies are made
+        /// IN that world and moved out of it then (CopyEntitiesFrom), so whatever comes
+        /// into it afterwards lies elsewhere in memory and is walked over in another
+        /// order: who strikes first in a fight goes by that. The replay of a match that
+        /// was saved comes by here at the same tick (ReplayFile.Saves).
+        /// </summary>
+        public static void CopyAndForget(EntityManager em) => CopyOf(em, out _, out _).Dispose();
+
+        /// <summary>Every snapshot-able entity, in a world of its own. Whoever asks for it disposes of it.</summary>
+        static Unity.Entities.World CopyOf(EntityManager em, out int entityCount, out string excludedSummary)
+        {
+            em.CompleteAllTrackedJobs();
+            var excluded = UnserializableTypesIn(em);
+            excludedSummary = Describe(excluded);
+
+            var desc = new EntityQueryDesc
+            {
+                None = excluded.ToArray(),
+                Options = EntityQueryOptions.IncludeDisabledEntities | EntityQueryOptions.IncludePrefab,
+            };
+            // One-shot query for a save, disposed below — not a per-tick path.
+            var query = em.CreateEntityQuery(desc);
+            using var entities = query.ToEntityArray(Allocator.Temp);
+            query.Dispose();
+            entityCount = entities.Length;
+
+            var staging = new Unity.Entities.World("TWB Save Staging", WorldFlags.Staging);
+            try { staging.EntityManager.CopyEntitiesFrom(em, entities); }
+            catch { staging.Dispose(); throw; }
+            return staging;
         }
 
         /// <summary>

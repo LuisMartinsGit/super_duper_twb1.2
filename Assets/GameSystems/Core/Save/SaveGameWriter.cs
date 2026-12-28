@@ -90,6 +90,9 @@ namespace TheWaningBorder.Core.Save
                     ReplayText = ReplayRecorder.ReadSoFar() ?? "",
                     Preview = preview,
                 };
+                // In the replay that goes on, not in the save's own copy of it: that one
+                // carries on from the snapshot.
+                ReplayRecorder.Saved(save.Tick);
                 save.World = WorldSnapshot.Capture(em, out int entities, out string excluded);
                 save.State = SnapshotState.Capture(world, out string stateReport);
                 save.Pending.AddRange(lm.CapturePendingCommands());

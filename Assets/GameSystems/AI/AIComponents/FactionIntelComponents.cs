@@ -28,6 +28,9 @@ namespace TheWaningBorder.AI
         /// <summary>A Runai caravan wagon (docs/Design/Age_1_Runai.md §9): the
         /// whole Runai economy rides on them, so they are a prime raid target.</summary>
         Caravan           = 6,
+        /// <summary>A piece of a wall that does not shoot. Only engines hurt it and
+        /// nothing is won with it: nobody sets out for one (docs/Design/Game_AI.md).</summary>
+        Wall              = 7,
     }
 
     /// <summary>

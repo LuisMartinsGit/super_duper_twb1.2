@@ -649,6 +649,26 @@ namespace TheWaningBorder.Navigation
             // pathfinding: straight at the goal, over walls and cliffs.
             bool flying = Flying.HasComponent(entity);
 
+            // THE WAY ENDS HERE, before a wall or a gate that does not open
+            // (docs/Design/Navigation_And_Formations.md §2.12). Who was only on
+            // the way somewhere stands before it, and the order is done. Who works
+            // or marches in rank stands too, and StuckRedirectSystem or the
+            // formation has the last word. A chaser goes on at its target: that
+            // may be the wall itself.
+            if (!chasing && !flying && !onRampart && Active(ref FlowDir, entity) && FlowDir[entity].Ends != 0)
+            {
+                if (inFormation) return;
+                bool stays = Active(ref UserMove, entity) && Active(ref Guard, entity);
+                bool onlyWalks = stays || Active(ref AttackMove, entity)
+                    || (Active(ref Guard, entity) && Guard[entity].Has != 0
+                        && math.distancesq(Guard[entity].Position.xz, goal.xz) < 0.25f);
+                if (!onlyWalks) return;
+                EndOrder(ref dd, k, entity);
+                // As at the end of any move of the player's (Stances.md §2).
+                if (stays) Ecb.SetComponent(k, entity, new GuardPoint { Position = pos, Has = 1 });
+                return;
+            }
+
             // === PATHFINDING DIRECTION (M4 preference chain) ===
             //   1. SteeringDesiredDir (M2) -- flow + local avoidance
             //   2. FlowDesiredDir    (M1) -- raw flow direction
@@ -801,8 +821,13 @@ namespace TheWaningBorder.Navigation
                             if (SnapToWalkable(pos, out var escapePos))
                             {
                                 escapePos.y = WalkHeight(escapePos.x, escapePos.z, pos.y);
-                                // Ledge guard applies to escapes too.
-                                if (pos.y - escapePos.y <= MaxLedgeDrop)
+                                // Ledge guard applies to escapes too - but not to one
+                                // out of the rock itself (thrown onto a cliff's face):
+                                // no step leads out of there, and it stood there for
+                                // good (Navigation_And_Formations.md §2.12).
+                                if (pos.y - escapePos.y <= MaxLedgeDrop
+                                    || (Mask.Ready != 0 && Mask.GetCell(Mask.WorldToCell(pos))
+                                        == TheWaningBorder.World.Terrain.PassabilityGrid.TerrainBlocked))
                                 {
                                     t.Position = escapePos;
                                     Ecb.SetComponent(k, entity, new StuckState { Counter = 0, LastAttempt = 0 });
@@ -837,22 +862,8 @@ namespace TheWaningBorder.Navigation
                         }
                         else if (!escaped)
                         {
-                            dd.Has = 0;
-                            Clear(ref UserMove, k, entity);
-                            Clear(ref AttackMove, k, entity);
-                            if (Active(ref SpeedOverride, entity))
-                                Ecb.SetComponentEnabled<FormationSpeedOverride>(k, entity, false);
+                            EndOrder(ref dd, k, entity);
                             Ecb.SetComponent(k, entity, new StuckState { Counter = 0, LastAttempt = 0 });
-
-                            // Tell the leash the order is abandoned, or
-                            // TargetingSystem's return-to-guard re-issues this
-                            // exact destination next tick.
-                            if (Active(ref Guard, entity))
-                            {
-                                var gp = Guard[entity];
-                                if (gp.Has != 0)
-                                    Set(k, entity, new GuardSuppressed { Point = gp.Position });
-                            }
                         }
                     }
                     else if (stuck.Counter > 5)
@@ -921,6 +932,25 @@ namespace TheWaningBorder.Navigation
             t.Position = nextPos;
             OutXf[k] = t;
             OutFlag[k] = 1;
+        }
+
+        /// <summary>The order ends short of its goal.</summary>
+        private void EndOrder(ref DesiredDestination dd, int k, Entity entity)
+        {
+            dd.Has = 0;
+            Clear(ref UserMove, k, entity);
+            Clear(ref AttackMove, k, entity);
+            if (Active(ref SpeedOverride, entity))
+                Ecb.SetComponentEnabled<FormationSpeedOverride>(k, entity, false);
+
+            // Tell the leash the order is abandoned, or TargetingSystem's
+            // return-to-guard re-issues this exact destination next tick.
+            if (Active(ref Guard, entity))
+            {
+                var gp = Guard[entity];
+                if (gp.Has != 0)
+                    Set(k, entity, new GuardSuppressed { Point = gp.Position });
+            }
         }
 
         /// <summary>Share of the step a HEAD-ON push slides along the wall,
@@ -1171,8 +1201,8 @@ namespace TheWaningBorder.Navigation
             if (c != NavCostField.CostConditional) return true;
 
             if (faction > NavCostField.FlagOwnerMask) return false; // not a player slot
-            byte flags = CostFlags[idx];
-            return (flags & NavCostField.FlagOwnerMask) == faction;
+            // The owner's whole team, as the way that led here (docs/Design/Teams.md).
+            return Alliances.AreAlliedBurst((byte)(CostFlags[idx] & NavCostField.FlagOwnerMask), faction);
         }
 
         /// <summary>NavGridQuery.SnapToWalkable: the start cell if walkable,

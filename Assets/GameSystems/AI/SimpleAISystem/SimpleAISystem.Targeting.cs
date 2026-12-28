@@ -168,6 +168,7 @@ namespace TheWaningBorder.AI
                 var rec = buffer[i];
                 if (!em.Exists(rec.Enemy)) continue;
                 if (em.HasComponent<UnderConstruction>(rec.Enemy)) continue;
+                if (rec.Category == IntelCategory.Wall) continue;
                 // Raid mode: economy targets only (workers + eco buildings).
                 if (ecoOnly && rec.Category != IntelCategory.Worker
                             && rec.Category != IntelCategory.EcoBuilding

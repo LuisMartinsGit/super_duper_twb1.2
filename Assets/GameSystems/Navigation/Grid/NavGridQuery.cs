@@ -582,6 +582,26 @@ namespace TheWaningBorder.Navigation
             return true;
         }
 
+        /// <summary>
+        /// Has the ground somebody was told to stand on been built over? Then
+        /// <paramref name="beside"/> is the open ground nearest to it
+        /// (docs/Design/Navigation_And_Formations.md §2.12). The walk on a wall
+        /// or a bridge over closed ground is not built over.
+        /// </summary>
+        public static bool IsBuiltOver(float3 world, out float3 beside)
+        {
+            beside = world;
+            int2 cell = WorldToCellInt2(world);
+            if (cell.x == int.MinValue || IsCellPassable(cell)) return false;
+            if (NavDeckField.IsLive && EnsureCache())
+            {
+                var decks = NavDeckField.View(in _cachedGrid);
+                if (decks.IsDeckLevel(decks.NodeAt(cell.y * decks.Width + cell.x, world.y))) return false;
+            }
+            SnapToWalkable(world, out beside, out bool ok);
+            return ok;
+        }
+
         public static bool IsCellPassable(int2 cell)
         {
             if (!EnsureCache()) return false;
@@ -618,7 +638,8 @@ namespace TheWaningBorder.Navigation
         /// closed Alanthor gate as if the wall had a doorway in it. The owner
         /// faction is encoded in the low 3 bits of the cell's flag byte
         /// exactly for this check (see NavCostField.FlagOwnerMask), so a
-        /// conditional cell is passable only to its owner.
+        /// conditional cell is passable only to its owner and the owner's
+        /// team (docs/Design/Teams.md).
         ///
         /// <paramref name="faction"/> is the Faction enum index. Only the
         /// eight player slots (Blue=0 .. White=7) fit the 3-bit owner field,
@@ -643,11 +664,10 @@ namespace TheWaningBorder.Navigation
             if (c == NavCostField.CostImpassable) return false;
             if (c != NavCostField.CostConditional) return true;
 
-            // Conditional cell: only the owning faction may cross.
+            // Conditional cell: only the owner's side may cross.
             if (faction > NavCostField.FlagOwnerMask) return false; // not a player slot
             if (!_cachedCost.Flags.IsCreated) return false;
-            byte flags = _cachedCost.Flags[idx];
-            return (flags & NavCostField.FlagOwnerMask) == faction;
+            return Alliances.AreAlliedBurst((byte)(_cachedCost.Flags[idx] & NavCostField.FlagOwnerMask), faction);
         }
 
         /// <summary>

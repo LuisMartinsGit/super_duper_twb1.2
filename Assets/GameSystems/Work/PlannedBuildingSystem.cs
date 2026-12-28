@@ -89,17 +89,26 @@ namespace TheWaningBorder.Work
             var breakPlan = new NativeList<Entity>(Allocator.Temp);
             var breakWorker = new NativeList<Entity>(Allocator.Temp);
 
-            foreach (var (xf, cmd, fac, entity) in SystemAPI
-                .Query<RefRO<LocalTransform>, RefRO<BuildCommand>, RefRO<FactionTag>>()
-                .WithAll<CanBuild>()
+            // The first at a plan breaks its ground, and the sites get their network
+            // numbers in the order the ground is broken (StableOrder).
+            var ordered = new NativeList<Entity>(Allocator.Temp);
+            foreach (var (_, entity) in SystemAPI
+                .Query<RefRO<BuildCommand>>()
+                .WithAll<CanBuild, LocalTransform, FactionTag>()
                 .WithEntityAccess())
+                ordered.Add(entity);
+            StableOrder.Sort(em, ordered);
+
+            for (int o = 0; o < ordered.Length; o++)
             {
-                var target = cmd.ValueRO.TargetBuilding;
+                var entity = ordered[o];
+                var cmd = em.GetComponentData<BuildCommand>(entity);
+                var target = cmd.TargetBuilding;
                 Entity plan = Entity.Null;
                 if (target != Entity.Null && em.Exists(target) && em.HasComponent<PlannedBuilding>(target))
                 {
                     // A plan of ANOTHER faction is never this worker's to raise.
-                    if (em.GetComponentData<FactionTag>(target).Value != fac.ValueRO.Value) continue;
+                    if (em.GetComponentData<FactionTag>(target).Value != em.GetComponentData<FactionTag>(entity).Value) continue;
                     plan = target;
                 }
                 else if (target == Entity.Null || !em.Exists(target))
@@ -108,14 +117,14 @@ namespace TheWaningBorder.Work
                     // plan within a radius, which bound chained orders to their
                     // neighbours' plans and wall-hub orders to any plan nearby.
                     plan = PlannedBuildings.ResolveOrderTarget(em, entity,
-                        cmd.ValueRO.BuildingId.ToString(), cmd.ValueRO.Position);
+                        cmd.BuildingId.ToString(), cmd.Position);
                     if (plan == Entity.Null) continue;
                     retarget.Add(entity);
                     retargetTo.Add(plan);
                 }
                 else continue;   // a real site — BuildCommandSystem's job
 
-                if (TargetGeometry.SurfaceDistXZ(em, xf.ValueRO.Position, plan) > handover) continue;
+                if (TargetGeometry.SurfaceDistXZ(em, em.GetComponentData<LocalTransform>(entity).Position, plan) > handover) continue;
                 // A refused plan retries on its own cadence (PlannedBuildings.BreakGround).
                 if (em.GetComponentData<PlannedBuilding>(plan).NextBreakGroundAt > SimClock.Now) continue;
                 if (breakPlan.Contains(plan)) continue;
@@ -133,7 +142,7 @@ namespace TheWaningBorder.Work
             for (int i = 0; i < breakPlan.Length; i++)
                 PlannedBuildings.BreakGround(em, breakPlan[i], breakWorker[i]);
 
-            retarget.Dispose(); retargetTo.Dispose(); breakPlan.Dispose(); breakWorker.Dispose();
+            retarget.Dispose(); retargetTo.Dispose(); breakPlan.Dispose(); breakWorker.Dispose(); ordered.Dispose();
 
             if (_adopt.Due(SystemAPI.Time.DeltaTime, SweepInterval)) SweepOwnership(em);
         }
@@ -158,6 +167,7 @@ namespace TheWaningBorder.Work
                     || TransientState.Active<RepairOrder>(em, entity)) continue;
                 resume.Add(entity);
             }
+            StableOrder.Sort(em, resume);
             for (int i = 0; i < resume.Length; i++)
                 if (PlannedBuildings.IsLiveWorker(em, resume[i]))
                     BuildCommandHelper.TryStartNextQueued(em, resume[i]);
@@ -172,24 +182,26 @@ namespace TheWaningBorder.Work
         /// </summary>
         private void SweepOwnership(EntityManager em)
         {
-            var q = QC_Plans.Get(em, QT_Plans);
-            using var plans = q.ToEntityArray(Allocator.Temp);
-            if (plans.Length == 0) return;
-            using var planFacs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
-            using var planXfs = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            var plans = new NativeList<Entity>(Allocator.Temp);
+            using (var all = QC_Plans.Get(em, QT_Plans).ToEntityArray(Allocator.Temp)) plans.AddRange(all);
+            if (plans.Length == 0) { plans.Dispose(); return; }
+            // A plan offered first takes the nearest idle worker from the next (StableOrder).
+            StableOrder.Sort(em, plans);
 
-            // ── Every builder, in query order ──
+            // ── Every builder, by its number ──
             var workers = new NativeList<Entity>(Allocator.Temp);
             var workerPos = new NativeList<float3>(Allocator.Temp);
             var workerFac = new NativeList<Faction>(Allocator.Temp);
-            foreach (var (xf, fac, entity) in SystemAPI
-                .Query<RefRO<LocalTransform>, RefRO<FactionTag>>()
-                .WithAll<CanBuild>()
+            foreach (var (_, entity) in SystemAPI
+                .Query<RefRO<FactionTag>>()
+                .WithAll<CanBuild, LocalTransform>()
                 .WithEntityAccess())
-            {
                 workers.Add(entity);
-                workerPos.Add(xf.ValueRO.Position);
-                workerFac.Add(fac.ValueRO.Value);
+            StableOrder.Sort(em, workers);
+            for (int i = 0; i < workers.Length; i++)
+            {
+                workerPos.Add(em.GetComponentData<LocalTransform>(workers[i]).Position);
+                workerFac.Add(em.GetComponentData<FactionTag>(workers[i]).Value);
             }
 
             var held = new NativeHashSet<Entity>(plans.Length, Allocator.Temp);
@@ -268,11 +280,13 @@ namespace TheWaningBorder.Work
                     {
                         int best = -1;
                         float bestD = float.MaxValue;
+                        var planFac = em.GetComponentData<FactionTag>(plan).Value;
+                        float3 planAt = em.GetComponentData<LocalTransform>(plan).Position;
                         for (int i = 0; i < idle.Length; i++)
                         {
                             int w = idle[i];
-                            if (w < 0 || workerFac[w] != planFacs[p].Value) continue;
-                            float d = math.distancesq(workerPos[w].xz, planXfs[p].Position.xz);
+                            if (w < 0 || workerFac[w] != planFac) continue;
+                            float d = math.distancesq(workerPos[w].xz, planAt.xz);
                             if (d < bestD) { bestD = d; best = i; }
                         }
                         if (best >= 0)
@@ -324,7 +338,7 @@ namespace TheWaningBorder.Work
                         : "the worker who was to build it is gone"));
             }
 
-            workers.Dispose(); workerPos.Dispose(); workerFac.Dispose();
+            plans.Dispose(); workers.Dispose(); workerPos.Dispose(); workerFac.Dispose();
             held.Dispose(); idle.Dispose();
             addOwnership.Dispose(); addOwnershipValue.Dispose();
             adoptPlan.Dispose(); adoptWorker.Dispose();

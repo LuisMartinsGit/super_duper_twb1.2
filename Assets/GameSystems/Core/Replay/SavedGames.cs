@@ -76,20 +76,21 @@ namespace TheWaningBorder.Core.Replay
 
         /// <summary>
         /// A fresh replay path for a match on <paramref name="map"/>. Headless
-        /// batch runs write into the match's log folder (pruned with it, and
-        /// picked up with the rest of the run's artefacts); a player's matches
-        /// go to Replays/, which keeps the newest <paramref name="keep"/>.
+        /// batch runs, and the matches a tool plays (MatchLogSession.Under),
+        /// write into the match's log folder (pruned with it, and picked up
+        /// with the rest of the run's artefacts); a player's matches go to
+        /// Replays/, which keeps the newest <paramref name="keep"/>.
         /// </summary>
         public static string NewReplayPath(string map, int keep)
         {
             string stamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
-            if (Application.isBatchMode)
+            if (Application.isBatchMode || !string.IsNullOrEmpty(TheWaningBorder.Core.Diagnostics.MatchLogSession.Under))
             {
                 try
                 {
                     string folder = TheWaningBorder.Core.Diagnostics.MatchLogSession.CurrentFolder;
                     if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
-                        return System.IO.Path.Combine(folder, "Replay" + ReplayExtension);
+                        return Unique(System.IO.Path.Combine(folder, "Replay" + ReplayExtension));
                 }
                 catch { }
             }

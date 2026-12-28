@@ -118,6 +118,23 @@ namespace TheWaningBorder.Core.Replay
         }
 
         /// <summary>
+        /// The match is being saved, before <paramref name="tick"/> runs. That leaves the
+        /// running world in another order in memory, so playback has to do the same there
+        /// (WorldSnapshot.CopyAndForget).
+        /// </summary>
+        public static void Saved(int tick)
+        {
+            if (_w == null) return;
+            try
+            {
+                _w.Write("saved\t");
+                _w.WriteLine(tick.ToString(CultureInfo.InvariantCulture));
+                _w.Flush();
+            }
+            catch (Exception e) { Fail(e); }
+        }
+
+        /// <summary>
         /// Close the file. <paramref name="lastTick"/> is the last tick the
         /// match processed (-1 = just close, no end line).
         /// </summary>

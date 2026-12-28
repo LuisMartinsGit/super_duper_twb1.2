@@ -1071,6 +1071,11 @@ namespace TheWaningBorder.Multiplayer
                     _tickAccumulator -= TICK_DURATION;
                 }
 
+                // The recorded match was saved here, as often as this.
+                file.Saves.TryGetValue(_currentTick, out int saves);
+                for (; saves > 0; saves--)
+                    TheWaningBorder.Core.Save.WorldSnapshot.CopyAndForget(EntityWorld.DefaultGameObjectInjectionWorld.EntityManager);
+
                 InjectRecordedTick(_currentTick, file);
                 ProcessTick(_currentTick);
                 _currentTick++;
@@ -1492,6 +1497,7 @@ namespace TheWaningBorder.Multiplayer
                 {
                     ReplayRecorder.Hash(tick, hash.Total);
                     VerifyReplayHash(tick, hash.Total);
+                    Hashed?.Invoke(tick);
 
                     _checksums[tick] = hash.Total;
                     _checksumDetails[tick] = hash;
@@ -1521,6 +1527,10 @@ namespace TheWaningBorder.Multiplayer
                 }
             }
         }
+
+        /// <summary>A tick whose state was just hashed (and held against the replay's, if one is
+        /// watched): for a tool that has to see the world at exactly that moment (Editor/ReplayCheck.cs).</summary>
+        public static event System.Action<int> Hashed;
 
         private void ExecuteCommand(LockstepCommand cmd)
         {

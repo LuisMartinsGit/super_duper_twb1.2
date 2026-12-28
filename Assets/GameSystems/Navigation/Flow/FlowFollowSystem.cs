@@ -17,6 +17,10 @@
 //      NotCovered cell means the seeker-bounded sweep stopped short —
 //      treated exactly like a pending field (source 3), and the producer
 //      re-integrates with this unit as a seeker.
+//      A WayEnds cell means that walls close every way in, and this is where
+//      the shortest one comes to them: no direction, and FlowDesiredDir.Ends.
+//      Near its goal a unit does not depend on the field: it looks for the
+//      way round what stands between by itself (LastMetres).
 //   3. Direct-to-goal — while the field is still integrating or does not
 //      cover the unit's cell (the producer budgets integrations per tick,
 //      so this covers a tick or two after a fresh order).
@@ -222,6 +226,7 @@ namespace TheWaningBorder.Navigation
             dst.Value = float3.zero;
             dst.Lift = 0;
             dst.Ride = NavLiftRide.None;
+            dst.Ends = 0;
 
             // No destination = no flow. Idle units don't get a direction.
             if (!DestLookup.HasComponent(self)) return;
@@ -250,10 +255,21 @@ namespace TheWaningBorder.Navigation
             // ── Source 1: LOS-to-goal. If we can see the goal directly,
             // use a true bearing instead of the quantized field — smooth
             // motion on open ground, exact arrival lines.
-            if (MemoLineOfSight(self, xf.Position, desired.Position, selfFactionIdx))
+            if (MemoLineOfSight(self, xf.Position, desired.Position, selfFactionIdx, out byte near))
             {
                 float inv = math.rsqrt(distSq);
                 dst.Value = toGoal * inv;
+                dst.HasValue = 1;
+                return;
+            }
+
+            // ── Source 1b: the last metres (§2.12). A field leads to the middle
+            // of an 8 m square, and that may lie on the other side of a house or
+            // a node from the goal itself: units came to the middle and stood.
+            if (near != NavFlowConstants.NoDirection)
+            {
+                float2 v = Table.Value.Dirs[near];
+                dst.Value = new float3(v.x, 0f, v.y);
                 dst.HasValue = 1;
                 return;
             }
@@ -336,6 +352,11 @@ namespace TheWaningBorder.Navigation
                     if (meta.Capped != 0) farPastCap = true;
                     continue;
                 }
+                if (d == NavFlowConstants.WayEnds)
+                {
+                    dst.Ends = 1;
+                    return;
+                }
                 if (d != NavFlowConstants.NoDirection)
                 {
                     ref var dirs = ref Table.Value.Dirs;
@@ -413,7 +434,7 @@ namespace TheWaningBorder.Navigation
                 dst.Value = toGoal * invLen;
                 dst.HasValue = 1;
             }
-            else if (anyPending && previous.HasValue != 0)
+            else if (anyPending && (previous.HasValue != 0 || previous.Ends != 0))
             {
                 dst = previous;
             }
@@ -439,8 +460,10 @@ namespace TheWaningBorder.Navigation
         /// memo returns the stored answer while (entity, cells, faction,
         /// generation, match epoch) all match, and walks otherwise. The answer
         /// is the walk's own, so the result is identical on every peer.
+        /// What <see cref="LastMetres"/> found where there is no sight is a
+        /// function of the same things, and is remembered with it.
         /// </summary>
-        private bool MemoLineOfSight(Entity self, float3 from, float3 to, byte selfFactionIdx)
+        private bool MemoLineOfSight(Entity self, float3 from, float3 to, byte selfFactionIdx, out byte near)
         {
             int x0 = (int)math.floor((from.x - GridOrigin.x) / CellSize);
             int z0 = (int)math.floor((from.z - GridOrigin.z) / CellSize);
@@ -459,21 +482,21 @@ namespace TheWaningBorder.Navigation
             }
 
             bool los;
+            near = NavFlowConstants.NoDirection;
             if (MemoPrev.TryGetValue(self, out var m)
                 && m.X0 == x0 && m.Z0 == z0 && m.X1 == x1 && m.Z1 == z1
                 && m.Faction == selfFactionIdx && m.Level == level
                 && m.Generation == MemoGeneration && m.Epoch == MemoEpoch)
             {
                 los = m.Result != 0;
-            }
-            else if (Decks.HasDecks != 0)
-            {
-                los = fromNode >= 0 && toNode >= 0
-                    && Decks.CanSee(Cost, Flags, fromNode, toNode, selfFactionIdx);
+                near = m.Near;
             }
             else
             {
-                los = HasLineOfSight(x0, z0, x1, z1, selfFactionIdx);
+                los = Decks.HasDecks != 0
+                    ? fromNode >= 0 && toNode >= 0 && Decks.CanSee(Cost, Flags, fromNode, toNode, selfFactionIdx)
+                    : HasLineOfSight(x0, z0, x1, z1, selfFactionIdx);
+                if (!los && level == 0) near = LastMetres(x0, z0, x1, z1, selfFactionIdx);
             }
             MemoNext.TryAdd(self, new LosMemo
             {
@@ -483,8 +506,129 @@ namespace TheWaningBorder.Navigation
                 Faction = selfFactionIdx,
                 Level = level,
                 Result = (byte)(los ? 1 : 0),
+                Near = near,
             });
             return los;
+        }
+
+        // ── The last metres (§2.12) ────────────────────────────────────
+
+        /// <summary>How near its goal (in cells, either way) a unit looks for the
+        /// way by itself.</summary>
+        private const int NearReach = 16;
+        private const int NearSide = NearReach * 2 + 1;
+        /// <summary>One more than any step below costs: the buckets of its queue.</summary>
+        private const int NearBuckets = 32;
+        private const uint NearWallPenalty = 8;   // the field's own (IntegrateGoalFieldJob)
+
+        /// <summary>
+        /// The way on from cell (x0, z0) to the goal at (x1, z1), as a direction
+        /// byte, or NoDirection: too far off, or no way that stays within
+        /// NearReach of the goal. The field's own sweep in small (the same steps,
+        /// the same distance from walls, no corner cut), but from the goal itself.
+        /// Over the ground alone. Integer costs, fixed order: deterministic.
+        /// </summary>
+        private byte LastMetres(int x0, int z0, int x1, int z1, byte faction)
+        {
+            if (math.abs(x0 - x1) > NearReach || math.abs(z0 - z1) > NearReach) return NavFlowConstants.NoDirection;
+            if (!GroundOpen(x1, z1, faction) || !GroundOpen(x0, z0, faction)) return NavFlowConstants.NoDirection;
+            int ox = x1 - NearReach, oz = z1 - NearReach;   // the window's corner on the grid
+
+            var cost = new NativeArray<uint>(NearSide * NearSide, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+            for (int i = 0; i < cost.Length; i++) cost[i] = uint.MaxValue;
+            // Buckets as linked lists: entry e is the cell entries[e].x, and entries[e].y comes after it.
+            var entries = new NativeList<int2>(NearSide * NearSide, Allocator.Temp);
+            var first = new NativeArray<int>(NearBuckets, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+            for (int i = 0; i < NearBuckets; i++) first[i] = -1;
+
+            int start = NearReach * NearSide + NearReach, unit = (z0 - oz) * NearSide + (x0 - ox);
+            cost[start] = 0;
+            entries.Add(new int2(start, -1));
+            first[0] = 0;
+            int waiting = 1;
+            bool found = false;
+            for (uint at = 0; waiting > 0 && !found; at++)
+            {
+                int b = (int)(at & (NearBuckets - 1));
+                int e = first[b];
+                first[b] = -1;
+                for (; e >= 0; e = entries[e].y)
+                {
+                    waiting--;
+                    int here = entries[e].x;
+                    if (cost[here] != at) continue;            // a nearer way was found since
+                    if (here == unit) { found = true; break; }
+                    int lx = here % NearSide, lz = here / NearSide;
+                    for (int dz = -1; dz <= 1; dz++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        if (dx == 0 && dz == 0) continue;
+                        int nx = lx + dx, nz = lz + dz;
+                        if (nx < 0 || nx >= NearSide || nz < 0 || nz >= NearSide) continue;
+                        int to = nz * NearSide + nx;
+                        uint c = at + (dx != 0 && dz != 0 ? NavFlowConstants.StepDiagonal : NavFlowConstants.StepCardinal);
+                        if (c >= cost[to] || !GroundStep(ox + lx, oz + lz, dx, dz, faction)) continue;
+                        if (BesideWall(ox + nx, oz + nz)) c += NearWallPenalty;
+                        if (c >= cost[to]) continue;
+                        cost[to] = c;
+                        int nb = (int)(c & (NearBuckets - 1));
+                        entries.Add(new int2(to, first[nb]));
+                        first[nb] = entries.Length - 1;
+                        waiting++;
+                    }
+                }
+            }
+            if (!found) return NavFlowConstants.NoDirection;
+
+            // The field's weighted gradient, over the steps that lead nearer.
+            uint own = cost[unit];
+            float gx = 0f, gz = 0f;
+            for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (dx == 0 && dz == 0) continue;
+                int nx = x0 - ox + dx, nz = z0 - oz + dz;
+                if (nx < 0 || nx >= NearSide || nz < 0 || nz >= NearSide) continue;
+                uint c = cost[nz * NearSide + nx];
+                if (c >= own || !GroundStep(x0, z0, dx, dz, faction)) continue;
+                float w = (own - c) * (dx != 0 && dz != 0 ? 0.70710678f : 1f);
+                gx += dx * w;
+                gz += dz * w;
+            }
+            return gx == 0f && gz == 0f ? NavFlowConstants.NoDirection : NavFlowConstants.AngleByte(gx, gz);
+        }
+
+        /// <summary>May it stand on the ground of this cell? A strip that is bridge
+        /// and nothing else has none.</summary>
+        private bool GroundOpen(int x, int z, byte faction)
+        {
+            if (x < 0 || x >= GridWidth || z < 0 || z >= GridHeight) return false;
+            int idx = z * GridWidth + x;
+            byte c = Cost[idx];
+            if (c == NavCostField.CostImpassable || c == NavCostField.CostBridgeDeckOnly || Decks.IsDeckOnly(idx)) return false;
+            return c != NavCostField.CostConditional
+                || Alliances.AreAlliedBurst((byte)(Flags[idx] & NavCostField.FlagOwnerMask), faction);
+        }
+
+        /// <summary>One of the eight steps, on the ground and round no corner.</summary>
+        private bool GroundStep(int x, int z, int dx, int dz, byte faction)
+        {
+            int idx = z * GridWidth + x;
+            if (Decks.HasDecks != 0 && Decks.NearDeck(idx))
+            {
+                int to = Decks.Walk(Cost, Flags, idx, x, z, dx, dz, faction, false);
+                return to >= 0 && !Decks.IsDeckLevel(to);
+            }
+            return GroundOpen(x + dx, z + dz, faction)
+                && (dx == 0 || dz == 0 || (GroundOpen(x + dx, z, faction) && GroundOpen(x, z + dz, faction)));
+        }
+
+        private bool BesideWall(int x, int z)
+        {
+            for (int nz = math.max(z - 1, 0); nz <= math.min(z + 1, GridHeight - 1); nz++)
+            for (int nx = math.max(x - 1, 0); nx <= math.min(x + 1, GridWidth - 1); nx++)
+                if (Cost[nz * GridWidth + nx] == NavCostField.CostImpassable) return true;
+            return false;
         }
 
         private bool HasLineOfSight(int x0, int z0, int x1, int z1, byte selfFactionIdx)
@@ -549,5 +693,7 @@ namespace TheWaningBorder.Navigation
         /// <summary>Which ends stand on a deck over walkable ground (NavDeckNodes).</summary>
         public byte Level;
         public byte Result;
+        /// <summary>No sight, but near: the direction LastMetres found, or NoDirection.</summary>
+        public byte Near;
     }
 }

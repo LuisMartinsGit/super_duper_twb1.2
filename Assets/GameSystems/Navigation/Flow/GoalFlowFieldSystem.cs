@@ -51,6 +51,13 @@
 // to the nearest walkable cell (bounded deterministic ring search)
 // before integrating.
 //
+// SHUT IN BY WHAT SOMEBODY HAS BUILT (2026-12-28, docs/Design/
+// Navigation_And_Formations.md §2.12). Where walls, buildings or somebody
+// else's gates close every way to a goal, the sweep runs dry inside and the
+// one who asks is never reached. Then it goes on through what was built, ring
+// by ring, and the way ends (NavFlowConstants.WayEnds) at the last open cell
+// before the wall. Rock and water are never gone through.
+//
 // Determinism: integer costs, fixed neighbour order, deterministic key
 // collection (chunk-walk order), sequential Burst .Run() integration,
 // LRU eviction with smallest-slot tie-break. No wall-clock, no floats in
@@ -850,6 +857,10 @@ namespace TheWaningBorder.Navigation
                     Decks = decks,
                 }.Run();
 
+                // Is there another variant to ask for somebody on the ground whom
+                // the ground's does not reach (CollectGoalKeysJob, NavDeckNodes.Asks)?
+                bool overBridges = decks.HasDecks != 0
+                    ? decks.HasBridges != 0 : TheWaningBorder.World.Terrain.BridgeSurface.HasAny;
                 for (int i = 0; i < budget; i++)
                 {
                     var key = batchKeys[i];
@@ -918,6 +929,8 @@ namespace TheWaningBorder.Navigation
                         SnapRadius = GoalSnapRadius,
                         GroundVariant = key.Variant == GoalFlowKey.VariantGround ? (byte)1 : (byte)0,
                         Variant = key.Variant,
+                        ThroughBuilt = (byte)(key.Variant == GoalFlowKey.VariantBridge
+                            || (key.Variant == GoalFlowKey.VariantGround && !overBridges) ? 1 : 0),
                         Decks = decks,
                         LiftPool = cacheSingleton.LiftPool,
                         LiftOffset = slot * WallWalks.Lifts,
@@ -967,7 +980,7 @@ namespace TheWaningBorder.Navigation
                 {
                     // Detached: run through the frame on worker threads;
                     // flip at the top of the next update.
-                    _pendingHandle = combined;
+                    _pendingHandle = NavDeckField.Readers = combined;
                     _pendingTick = cacheSingleton.TickCounter;
                     for (int i = 0; i < scheduled; i++)
                         _pendingSlots.Add(slots[i]);
@@ -1241,7 +1254,58 @@ namespace TheWaningBorder.Navigation
                 ? Decks.CanSee(Cost, Flags, seeker, Decks.NodeAt(gz * Width + gx, goalY), factionIdx)
                 : GoalFlowQuant.CanSee(Cost, Flags, Width, Height, ucx, ucz, gx, gz, factionIdx);
 
+        /// <summary>One wish for a field, noted before any is granted.</summary>
+        private struct Wish
+        {
+            public int Goal, Seeker, FirstVariant, LastVariant;   // Goal: cell index
+            public byte FactionIdx, Marching;
+        }
+
+        // A bucket's goals lie on several cells, but it borrows ONE neighbouring
+        // field for all of them (Alias), chosen by what is in sight of a goal.
+        // That was the goal of whoever came first in memory, which is an accident
+        // (StableOrder): a saved game that is written changes it. Since 2026-12-28
+        // it is the bucket's lowest goal cell, which is the same everywhere.
         public void Execute()
+        {
+            var wishes = new NativeList<Wish>(Dests.Length + Groups.Length, Allocator.Temp);
+            var lowestGoal = new NativeHashMap<GoalFlowKey, int>(64, Allocator.Temp);
+            Collect(ref wishes, ref lowestGoal);
+            for (int i = 0; i < wishes.Length; i++) Visit(wishes[i], in lowestGoal);
+        }
+
+        private GoalFlowKey GroundKeyOf(int goal, byte factionIdx) => new GoalFlowKey
+        {
+            GoalCell = new int2(goal % Width / Quant, goal / Width / Quant),
+            FactionIdx = factionIdx,
+            Variant = GoalFlowKey.VariantGround,
+        };
+
+        private void Note(int gx, int gz, float goalY, int seeker, byte factionIdx, bool marching,
+            ref NativeList<Wish> wishes, ref NativeHashMap<GoalFlowKey, int> lowestGoal)
+        {
+            // Which variants does this goal need?
+            //   * Goal ON a bridge deck: the variant that leads there only
+            //     — the ground variant would snap the goal off the bridge
+            //     and divert the order.
+            //   * Otherwise: the ground variant always; plus the bridge
+            //     variant when the map has bridges (consulted by units
+            //     the ground variant cannot reach).
+            int goal = gz * Width + gx;
+            Decks.Variants(Cost, goal, goalY, factionIdx, Decks.IsDeckLevel(seeker), out int firstVariant, out int lastVariant);
+            wishes.Add(new Wish
+            {
+                Goal = goal, Seeker = seeker, FirstVariant = firstVariant, LastVariant = lastVariant,
+                FactionIdx = factionIdx, Marching = (byte)(marching ? 1 : 0),
+            });
+            if (firstVariant != GoalFlowKey.VariantGround) return;   // a goal on a deck borrows nothing
+            var key = GroundKeyOf(goal, factionIdx);
+            if (SlotIndex.ContainsKey(key)) return;
+            if (!lowestGoal.TryGetValue(key, out int lowest)) lowestGoal.Add(key, goal);
+            else if (goal < lowest) lowestGoal[key] = goal;
+        }
+
+        private void Collect(ref NativeList<Wish> wishes, ref NativeHashMap<GoalFlowKey, int> lowestGoal)
         {
             for (int i = 0; i < Dests.Length; i++)
             {
@@ -1288,7 +1352,7 @@ namespace TheWaningBorder.Navigation
                     && Sees(ucx, ucz, seeker, gx, gz, fieldGoal.y, factionIdx))
                     continue;
 
-                Visit(gx, gz, fieldGoal.y, seeker, factionIdx, marching);
+                Note(gx, gz, fieldGoal.y, seeker, factionIdx, marching, ref wishes, ref lowestGoal);
             }
 
             // EVERY MARCHING LEADER IS A SEEKER TOO (2026-11-04). The leader
@@ -1309,7 +1373,7 @@ namespace TheWaningBorder.Navigation
                     && math.abs(gz - ucz) <= GoalFlowQuant.SightSkipCells
                     && Sees(ucx, ucz, seeker, gx, gz, g.Destination.y, g.FactionIdx))
                     continue;
-                Visit(gx, gz, g.Destination.y, seeker, g.FactionIdx, true);
+                Note(gx, gz, g.Destination.y, seeker, g.FactionIdx, true, ref wishes, ref lowestGoal);
             }
         }
 
@@ -1333,7 +1397,7 @@ namespace TheWaningBorder.Navigation
                     FactionIdx = factionIdx,
                     Variant = GoalFlowKey.VariantGround,
                 };
-                if (!SlotIndex.TryGetValue(k, out int slot) || Slots[slot].Valid != 1) continue;
+                if (!SlotIndex.TryGetValue(k, out int slot) || Slots[slot].Valid == 0) continue;
                 int sx = math.min(k.GoalCell.x * Quant + Quant / 2, Width - 1);
                 int sz = math.min(k.GoalCell.y * Quant + Quant / 2, Height - 1);
                 if (sx < 0 || sz < 0 || Decks.IsDeckOnly(sz * Width + sx)) continue;
@@ -1346,25 +1410,15 @@ namespace TheWaningBorder.Navigation
             return found;
         }
 
-        private void Visit(int gx, int gz, float goalY, int seeker, byte factionIdx, bool marching)
+        private void Visit(in Wish wish, in NativeHashMap<GoalFlowKey, int> lowestGoal)
         {
             {
-                // Which variants does this goal need?
-                //   * Goal ON a bridge deck: the variant that leads there only
-                //     — the ground variant would snap the goal off the bridge
-                //     and divert the order.
-                //   * Otherwise: the ground variant always; plus the bridge
-                //     variant when the map has bridges (consulted by units
-                //     the ground variant cannot reach).
-                int goalIdx = gz * Width + gx;
-                Decks.Variants(Cost, goalIdx, goalY, factionIdx, Decks.IsDeckLevel(seeker), out int firstVariant, out int lastVariant);
+                int gx = wish.Goal % Width, gz = wish.Goal / Width;
+                int seeker = wish.Seeker, firstVariant = wish.FirstVariant, lastVariant = wish.LastVariant;
+                byte factionIdx = wish.FactionIdx;
+                bool marching = wish.Marching != 0;
                 bool goalOnDeck = firstVariant != GoalFlowKey.VariantGround;
-                var ownGround = new GoalFlowKey
-                {
-                    GoalCell = new int2(gx / Quant, gz / Quant),
-                    FactionIdx = factionIdx,
-                    Variant = GoalFlowKey.VariantGround,
-                };
+                var ownGround = GroundKeyOf(wish.Goal, factionIdx);
                 // REUSE A NEARBY FIELD (2026-11-04): with no field of its own, a
                 // goal in sight of a neighbouring field's goal walks that one, as
                 // long as it covers this unit's cell.
@@ -1372,19 +1426,30 @@ namespace TheWaningBorder.Navigation
                 {
                     if (!Alias.TryGetValue(ownGround, out var aliasKey))
                     {
-                        if (!TryAlias(gx, gz, factionIdx, out aliasKey))
+                        int lowest = lowestGoal[ownGround];
+                        if (!TryAlias(lowest % Width, lowest / Width, factionIdx, out aliasKey))
                             aliasKey = new GoalFlowKey { Variant = GoalFlowQuant.NoAliasVariant };
                         Alias.TryAdd(ownGround, aliasKey);
                     }
                     if (aliasKey.Variant != GoalFlowQuant.NoAliasVariant
                         && SlotIndex.TryGetValue(aliasKey, out int aliasSlot))
                     {
+                        var aliasMeta = Slots[aliasSlot];
+                        // Being worked out right now: FlowFollowSystem keeps to the last heading till it is there.
+                        if (aliasMeta.Valid == 2) return;
                         byte here = DirPool[aliasSlot * CellCount + seeker];
                         if (here < NavFlowConstants.NotCovered)
                         {
-                            var aliasMeta = Slots[aliasSlot];
                             aliasMeta.LastUsedTick = TickCounter;
                             Slots[aliasSlot] = aliasMeta;
+                            // WHO BORROWS A FIELD RENEWS IT (2026-12-28). Whose it was may be long
+                            // there, and those who borrow it keep it alive: it led two workers into
+                            // what had been built since, and they stood there for four minutes.
+                            if (IsDueAgain(aliasMeta))
+                            {
+                                SeekerRecs.Add(new GoalSeekerRec { Bucket = aliasKey.GoalCell, FactionIdx = factionIdx, SeekerCell = seeker });
+                                Want(aliasKey, marching);
+                            }
                             return;
                         }
                     }
@@ -1457,16 +1522,26 @@ namespace TheWaningBorder.Navigation
                         }
                     }
 
-                    // Value 2 = a formation asks: dealt before lone soldiers.
-                    if (!Seen.TryGetValue(key, out byte seenAs))
-                    {
-                        Seen.Add(key, (byte)(marching ? 2 : 1));
-                        Wanted.Add(key);
-                    }
-                    else if (marching && seenAs != 2) Seen[key] = 2;
+                    Want(key, marching);
                 }
             }
         }
+
+        private void Want(in GoalFlowKey key, bool marching)
+        {
+            // Value 2 = a formation asks: dealt before lone soldiers.
+            if (!Seen.TryGetValue(key, out byte seenAs))
+            {
+                Seen.Add(key, (byte)(marching ? 2 : 1));
+                Wanted.Add(key);
+            }
+            else if (marching && seenAs != 2) Seen[key] = 2;
+        }
+
+        /// <summary>From before the ground changed, and not worked out only just now?</summary>
+        private bool IsDueAgain(in GoalFlowSlot meta)
+            => meta.Generation != CostGeneration
+               && TickCounter - meta.IntegratedTick >= GoalFlowFieldSystem.ReintegrateCooldownTicks;
     }
 
     /// <summary>
@@ -1646,6 +1721,9 @@ namespace TheWaningBorder.Navigation
         public byte GroundVariant;
         /// <summary>The key's variant: which deck a goal ON a deck means.</summary>
         public byte Variant;
+        /// <summary>1: nobody asks another variant after this one. If every way to
+        /// the goal is closed by what somebody has built, show the way to that.</summary>
+        public byte ThroughBuilt;
         /// <summary>The second walking level. Inert (HasDecks 0) on maps without
         /// overpasses, where nothing below asks for it.</summary>
         public NavDeckNodes Decks;
@@ -1696,6 +1774,41 @@ namespace TheWaningBorder.Navigation
         private int _minX, _maxX, _minZ, _maxZ;
         private long _pendingEntries;
 
+        /// <summary>What a cell of a wall or a building costs besides the step: a
+        /// gate, which costs nothing, is worth a walk of some twenty metres.</summary>
+        private const uint BuiltCellCost = 80;
+        /// <summary>Walls within walls: so many rings, one inside the other.</summary>
+        private const int MostRings = 4;
+        /// <summary>The least any cell costs that was reached through something
+        /// built; uint.MaxValue when none was.</summary>
+        private uint _throughFrom;
+
+        /// <summary>One sweep, kept from ring to ring.</summary>
+        private struct SweepState
+        {
+            /// <summary>Dial queue: one FIFO bucket per cost value modulo
+            /// BucketCount. Entries are (cellIdx); an entry is live iff its
+            /// cell's stored integration equals the bucket's cost when it is
+            /// popped - improved entries simply go stale. Deterministic: buckets
+            /// are processed in cost order and filled in relax order.</summary>
+            public NativeArray<Unity.Collections.LowLevel.Unsafe.UnsafeList<int>> Buckets;
+            /// <summary>The distinct cells the sweep must settle before it may stop.</summary>
+            public Unity.Collections.LowLevel.Unsafe.UnsafeHashSet<int> Seekers;
+            /// <summary>Where a ring starts: (cost, cell), the cheapest first.</summary>
+            public NativeList<int2> Starts;
+            public int NextStart;
+            public int SeekersRemaining;
+            public int Settled;
+            public uint At;
+            public uint StopCost;
+            public bool MayStop, Stopped, Capped, Decks;
+        }
+
+        private struct Cheapest : System.Collections.Generic.IComparer<int2>
+        {
+            public int Compare(int2 a, int2 b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y);
+        }
+
         public void Execute()
         {
             int cellCount = Width * Height;
@@ -1703,6 +1816,7 @@ namespace TheWaningBorder.Navigation
             FillBox(Integration, ScratchOffset, ScratchBoxes[ScratchSlot], uint.MaxValue, cellCount);
             FillDeckNodes(Integration, ScratchOffset, uint.MaxValue);
             ScratchBoxes[ScratchSlot] = new int4(0, 0, -1, -1);   // empty until relaxed
+            _throughFrom = uint.MaxValue;
 
             // Snap a blocked goal cell to the nearest walkable cell inside
             // an expanding ring (deterministic scan order: ring radius asc,
@@ -1755,14 +1869,7 @@ namespace TheWaningBorder.Navigation
                 math.max(SeekerCount, 1), Allocator.Temp);
             for (int i = 0; i < SeekerCount; i++)
                 seekers.Add(SeekerPool[SeekerOffset + i]);
-            int seekersRemaining = seekers.Count;
-            bool mayStop = seekersRemaining > 0;
 
-            // Dial queue: one FIFO bucket per cost value modulo BucketCount.
-            // Entries are (cellIdx); an entry is live iff its cell's stored
-            // integration equals the bucket's cost when it is popped —
-            // improved entries simply go stale. Deterministic: buckets are
-            // processed in cost order and filled in relax order.
             var buckets = new NativeArray<Unity.Collections.LowLevel.Unsafe.UnsafeList<int>>(
                 BucketCount, Allocator.Temp);
             for (int i = 0; i < BucketCount; i++)
@@ -1777,67 +1884,20 @@ namespace TheWaningBorder.Navigation
             _pendingEntries = 1;
             _minX = goal.x; _maxX = goal.x; _minZ = goal.y; _maxZ = goal.y;
 
-            uint stopCost = uint.MaxValue;
-            if (!mayStop && StopWithoutSeekers != 0) stopCost = CoverageMargin;
-            bool stopped = false;
-            bool capped = false;
-            int settled = 0;
-
-            for (uint sweep = 0; _pendingEntries > 0; sweep++)
+            var sweep = new SweepState
             {
-                if (sweep > stopCost) { stopped = true; break; }
-
-                int bi = (int)(sweep & (BucketCount - 1));
-                var bucket = buckets[bi];
-                int n = bucket.Length;
-                if (n == 0) continue;
-
-                for (int i = 0; i < n; i++)
-                {
-                    int idx = bucket[i];
-                    if (Integration[ScratchOffset + idx] != sweep) continue; // stale entry
-
-                    // Work cap: stop BEFORE settling the next cell, exactly
-                    // like the cost bound — what is left of the frontier
-                    // keeps its tentative values, the rest stays NotCovered.
-                    if (settled >= MaxSettledCells) { capped = true; break; }
-                    settled++;
-
-                    if (mayStop && seekers.Remove(idx) && --seekersRemaining == 0)
-                        stopCost = sweep + CoverageMargin;
-
-                    if (decks && Decks.NearDeck(idx))
-                    {
-                        ExpandNode(idx, sweep, buckets);
-                        continue;
-                    }
-
-                    int x = idx % Width;
-                    int z = idx / Width;
-                    byte hereCost = Cost[idx];
-
-                    Relax(x + 1, z, sweep + NavFlowConstants.StepCardinal, hereCost, buckets);
-                    Relax(x - 1, z, sweep + NavFlowConstants.StepCardinal, hereCost, buckets);
-                    Relax(x, z + 1, sweep + NavFlowConstants.StepCardinal, hereCost, buckets);
-                    Relax(x, z - 1, sweep + NavFlowConstants.StepCardinal, hereCost, buckets);
-
-                    if (IsOpen(x + 1, z) && IsOpen(x, z + 1))
-                        Relax(x + 1, z + 1, sweep + NavFlowConstants.StepDiagonal, hereCost, buckets);
-                    if (IsOpen(x + 1, z) && IsOpen(x, z - 1))
-                        Relax(x + 1, z - 1, sweep + NavFlowConstants.StepDiagonal, hereCost, buckets);
-                    if (IsOpen(x - 1, z) && IsOpen(x, z + 1))
-                        Relax(x - 1, z + 1, sweep + NavFlowConstants.StepDiagonal, hereCost, buckets);
-                    if (IsOpen(x - 1, z) && IsOpen(x, z - 1))
-                        Relax(x - 1, z - 1, sweep + NavFlowConstants.StepDiagonal, hereCost, buckets);
-                }
-
-                if (capped) { stopped = true; break; }
-
-                _pendingEntries -= n;
-                bucket.Clear();
-                buckets[bi] = bucket;
-            }
-            CappedFlags[DirSlot] = (byte)(capped ? 1 : 0);
+                Buckets = buckets,
+                Seekers = seekers,
+                Starts = new NativeList<int2>(Allocator.Temp),
+                SeekersRemaining = seekers.Count,
+                MayStop = seekers.Count > 0,
+                StopCost = seekers.Count == 0 && StopWithoutSeekers != 0 ? CoverageMargin : uint.MaxValue,
+                Decks = decks,
+            };
+            SweepOn(ref sweep);
+            if (ThroughBuilt != 0) GoThroughBuilt(ref sweep);
+            bool stopped = sweep.Stopped;
+            CappedFlags[DirSlot] = (byte)(sweep.Capped ? 1 : 0);
 
             // A partial sweep leaves NotCovered (no verdict — samplers use
             // the direct bearing and the producer re-integrates on demand);
@@ -1882,6 +1942,12 @@ namespace TheWaningBorder.Navigation
 
                     if (here == uint.MaxValue) continue; // keeps the sentinel
 
+                    if (here >= _throughFrom)
+                    {
+                        if (IsBuilt(idx)) { DirPool[DirOffset + idx] = NavFlowConstants.NoDirection; continue; }
+                        if (LeadsIntoBuilt(x, z, here)) { DirPool[DirOffset + idx] = NavFlowConstants.WayEnds; continue; }
+                    }
+
                     if (decks && Decks.NearDeck(idx))
                     {
                         DirPool[DirOffset + idx] = NodeDirection(idx, goalIdx);
@@ -1919,16 +1985,191 @@ namespace TheWaningBorder.Navigation
                         DirPool[DirOffset + idx] = NavFlowConstants.NoDirection;
                         continue;
                     }
-                    float angle = math.atan2(gzv, gxv);
-                    if (angle < 0f) angle += 2f * math.PI;
-                    int dirByte = (int)math.round(angle / (2f * math.PI) * 256f) & 0xFF;
-                    // 255/256 quantize to the ~0 rad bin; 254 is NotCovered.
-                    if (dirByte == 255) dirByte = 0;
-                    else if (dirByte == 254) dirByte = 253;
-                    DirPool[DirOffset + idx] = (byte)dirByte;
+                    DirPool[DirOffset + idx] = NavFlowConstants.AngleByte(gxv, gzv);
                 }
             }
         }
+
+        /// <summary>Sweep until everybody who asks is reached (and a margin past
+        /// that), the work cap is, or there is nothing left to go to.</summary>
+        private void SweepOn(ref SweepState s)
+        {
+            var buckets = s.Buckets;
+            for (; _pendingEntries > 0 || s.NextStart < s.Starts.Length; s.At++)
+            {
+                if (s.NextStart < s.Starts.Length)
+                {
+                    if (_pendingEntries == 0) s.At = math.max(s.At, (uint)s.Starts[s.NextStart].x);
+                    // Only what lies less than one turn of the buckets ahead: its bucket says what an entry costs.
+                    while (s.NextStart < s.Starts.Length && s.Starts[s.NextStart].x < s.At + BucketCount)
+                    {
+                        var start = s.Starts[s.NextStart++];
+                        Offer(start.y, (uint)start.x, buckets);
+                    }
+                }
+                if (s.At > s.StopCost) { s.Stopped = true; return; }
+
+                uint sweep = s.At;
+                int bi = (int)(sweep & (BucketCount - 1));
+                var bucket = buckets[bi];
+                int n = bucket.Length;
+                if (n == 0) continue;
+
+                for (int i = 0; i < n; i++)
+                {
+                    int idx = bucket[i];
+                    if (Integration[ScratchOffset + idx] != sweep) continue; // stale entry
+
+                    // Work cap: stop BEFORE settling the next cell, exactly
+                    // like the cost bound — what is left of the frontier
+                    // keeps its tentative values, the rest stays NotCovered.
+                    if (s.Settled >= MaxSettledCells) { s.Capped = true; s.Stopped = true; return; }
+                    s.Settled++;
+
+                    if (s.MayStop && s.Seekers.Remove(idx) && --s.SeekersRemaining == 0)
+                        s.StopCost = sweep + CoverageMargin;
+
+                    if (sweep >= _throughFrom && idx < Width * Height && IsBuilt(idx))
+                    {
+                        LeaveBuilt(idx, sweep, buckets);
+                        continue;
+                    }
+
+                    if (s.Decks && Decks.NearDeck(idx))
+                    {
+                        ExpandNode(idx, sweep, buckets);
+                        continue;
+                    }
+
+                    int x = idx % Width;
+                    int z = idx / Width;
+                    byte hereCost = Cost[idx];
+
+                    Relax(x + 1, z, sweep + NavFlowConstants.StepCardinal, hereCost, buckets);
+                    Relax(x - 1, z, sweep + NavFlowConstants.StepCardinal, hereCost, buckets);
+                    Relax(x, z + 1, sweep + NavFlowConstants.StepCardinal, hereCost, buckets);
+                    Relax(x, z - 1, sweep + NavFlowConstants.StepCardinal, hereCost, buckets);
+
+                    if (IsOpen(x + 1, z) && IsOpen(x, z + 1))
+                        Relax(x + 1, z + 1, sweep + NavFlowConstants.StepDiagonal, hereCost, buckets);
+                    if (IsOpen(x + 1, z) && IsOpen(x, z - 1))
+                        Relax(x + 1, z - 1, sweep + NavFlowConstants.StepDiagonal, hereCost, buckets);
+                    if (IsOpen(x - 1, z) && IsOpen(x, z + 1))
+                        Relax(x - 1, z + 1, sweep + NavFlowConstants.StepDiagonal, hereCost, buckets);
+                    if (IsOpen(x - 1, z) && IsOpen(x, z - 1))
+                        Relax(x - 1, z - 1, sweep + NavFlowConstants.StepDiagonal, hereCost, buckets);
+                }
+
+                _pendingEntries -= n;
+                bucket.Clear();
+                buckets[bi] = bucket;
+            }
+        }
+
+        // ── Goals shut in by what somebody has built (§2.12) ───────────
+
+        /// <summary>
+        /// The sweep ran dry and somebody who asks was not reached: go on through
+        /// the walls, buildings and other people's gates that stand beside the
+        /// ground it covered, and over the open ground behind them, ring by ring.
+        /// Within one ring no open ground leads into something built: who can walk
+        /// round a wall is not told to stand before it. Everything a ring reaches
+        /// costs more than anything reached before, so no true way changes.
+        /// </summary>
+        private void GoThroughBuilt(ref SweepState s)
+        {
+            for (int ring = 0; ring < MostRings && !s.Stopped && s.SeekersRemaining > 0; ring++)
+            {
+                uint from = s.At;   // one more than the most any cell has cost so far
+                if (ring == 0) _throughFrom = from;
+                s.Starts.Clear();
+                s.NextStart = 0;
+                int x0 = math.max(_minX - 1, 0), x1 = math.min(_maxX + 1, Width - 1);
+                int z0 = math.max(_minZ - 1, 0), z1 = math.min(_maxZ + 1, Height - 1);
+                for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    int idx = z * Width + x;
+                    if (Integration[ScratchOffset + idx] != uint.MaxValue || !IsBuilt(idx)) continue;
+                    uint beside = math.min(math.min(Covered(x + 1, z), Covered(x - 1, z)),
+                        math.min(Covered(x, z + 1), Covered(x, z - 1)));
+                    if (beside == uint.MaxValue) continue;
+                    s.Starts.Add(new int2((int)(from + beside + NavFlowConstants.StepCardinal + BuiltCost(idx)), idx));
+                }
+                if (s.Starts.Length == 0) return;   // shut in by rock or water
+                s.Starts.Sort(new Cheapest());
+                SweepOn(ref s);
+            }
+        }
+
+        /// <summary>Closed to this field's faction by something somebody has built?
+        /// (A cell of rock under a wall's end counts: it stands among others that are none.)</summary>
+        private bool IsBuilt(int idx)
+        {
+            byte c = Cost[idx];
+            if (c == NavCostField.CostConditional)
+                return !Alliances.AreAlliedBurst((byte)(Flags[idx] & NavCostField.FlagOwnerMask), FactionIdx);
+            return c == NavCostField.CostImpassable && (Flags[idx]
+                & (NavCostField.FlagBuildingFootprint | NavCostField.FlagStaticWall | NavCostField.FlagGate)) != 0;
+        }
+
+        private uint BuiltCost(int idx)
+            => (Flags[idx] & NavCostField.FlagGate) != 0 || Cost[idx] == NavCostField.CostConditional ? 0u : BuiltCellCost;
+
+        /// <summary>What it cost to get to this cell, if somebody can stand on its ground.</summary>
+        private uint Covered(int x, int z) => IsGroundOpen(x, z) ? Integration[ScratchOffset + z * Width + x] : uint.MaxValue;
+
+        private bool IsGroundOpen(int x, int z)
+            => IsOpen(x, z) && Cost[z * Width + x] != NavCostField.CostBridgeDeckOnly && !Decks.IsDeckOnly(z * Width + x);
+
+        /// <summary>What entering an open cell on the ground costs besides the step (Relax and RelaxNode say the same).</summary>
+        private uint EntryCost(int idx)
+        {
+            byte c = Cost[idx];
+            return WallClearancePenalty * (uint)NearWall[idx] + (c > 0 && c < NavCostField.CostConditional ? c : 0u);
+        }
+
+        /// <summary>From a cell of a wall or a building on into the next, or out into the open.</summary>
+        private void LeaveBuilt(int idx, uint sweep,
+            NativeArray<Unity.Collections.LowLevel.Unsafe.UnsafeList<int>> buckets)
+        {
+            int x = idx % Width, z = idx / Width;
+            for (int i = 0; i < 4; i++)
+            {
+                int nx = x + (i == 0 ? 1 : i == 1 ? -1 : 0), nz = z + (i == 2 ? 1 : i == 3 ? -1 : 0);
+                if (nx < 0 || nx >= Width || nz < 0 || nz >= Height) continue;
+                int to = nz * Width + nx;
+                if (IsBuilt(to)) Offer(to, sweep + NavFlowConstants.StepCardinal + BuiltCost(to), buckets);
+                else if (IsGroundOpen(nx, nz)) Offer(to, sweep + NavFlowConstants.StepCardinal + EntryCost(to), buckets);
+            }
+        }
+
+        private void Offer(int idx, uint cost,
+            NativeArray<Unity.Collections.LowLevel.Unsafe.UnsafeList<int>> buckets)
+        {
+            if (cost >= Integration[ScratchOffset + idx]) return;
+            Integration[ScratchOffset + idx] = cost;
+            int bi = (int)(cost & (BucketCount - 1));
+            var bucket = buckets[bi];
+            bucket.Add(idx);
+            buckets[bi] = bucket;
+            _pendingEntries++;
+            int x = idx % Width, z = idx / Width;
+            if (x < _minX) _minX = x; else if (x > _maxX) _maxX = x;
+            if (z < _minZ) _minZ = z; else if (z > _maxZ) _maxZ = z;
+        }
+
+        /// <summary>Is the next step on the way from this open cell one into something built?</summary>
+        private bool LeadsIntoBuilt(int x, int z, uint here)
+        {
+            if (!IsGroundOpen(x, z)) return false;
+            uint next = here - NavFlowConstants.StepCardinal - EntryCost(z * Width + x);
+            return BuiltAt(x + 1, z, next) || BuiltAt(x - 1, z, next) || BuiltAt(x, z + 1, next) || BuiltAt(x, z - 1, next);
+        }
+
+        private bool BuiltAt(int x, int z, uint cost)
+            => x >= 0 && x < Width && z >= 0 && z < Height
+               && Integration[ScratchOffset + z * Width + x] == cost && IsBuilt(z * Width + x);
 
         // ── Two levels (NavDeckNodes): cells under, on and beside decks ─
 
@@ -2082,13 +2323,7 @@ namespace TheWaningBorder.Navigation
                 gxv += dxx * weight * inv;
                 gzv += dzz * weight * inv;
             }
-            if (gxv == 0f && gzv == 0f) return NavFlowConstants.NoDirection;
-            float angle = math.atan2(gzv, gxv);
-            if (angle < 0f) angle += 2f * math.PI;
-            int dirByte = (int)math.round(angle / (2f * math.PI) * 256f) & 0xFF;
-            if (dirByte == 255) dirByte = 0;
-            else if (dirByte == 254) dirByte = 253;
-            return (byte)dirByte;
+            return gxv == 0f && gzv == 0f ? NavFlowConstants.NoDirection : NavFlowConstants.AngleByte(gxv, gzv);
         }
 
         /// <summary>Set every deck node of one slice; they follow the cells.</summary>

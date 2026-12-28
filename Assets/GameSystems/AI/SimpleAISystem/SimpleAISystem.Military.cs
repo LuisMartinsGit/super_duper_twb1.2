@@ -1285,7 +1285,7 @@ namespace TheWaningBorder.AI
 
         /// <summary>A wall hub, segment piece or gate that carries neither a
         /// tower nor an emplacement: nothing on it shoots back.</summary>
-        private static bool IsPlainWallPiece(EntityManager em, Entity e)
+        internal static bool IsPlainWallPiece(EntityManager em, Entity e)
         {
             bool wall = em.HasComponent<WallInstanceTag>(e) || em.HasComponent<WallHubTag>(e)
                         || em.HasComponent<WallSegmentTag>(e);
@@ -1571,14 +1571,11 @@ namespace TheWaningBorder.AI
                     if (simNow - s.LastSeenTime <= Cfg.opportunityMaxAgeSeconds)
                         mobile += math.max(0, s.EstStrength);
                 }
-                else if ((s.Category == IntelCategory.Hall
-                          || s.Category == IntelCategory.MilitaryBuilding
-                          || s.Category == IntelCategory.EcoBuilding)
-                         && s.EstStrength > garrison)
+                bool building = s.Category == IntelCategory.Hall || s.Category == IntelCategory.MilitaryBuilding
+                    || s.Category == IntelCategory.EcoBuilding || s.Category == IntelCategory.Wall;
+                if (building && s.EstStrength > garrison)
                     garrison = s.EstStrength;   // a building's tally IS its garrison
-                if (s.Category == IntelCategory.Hall || s.Category == IntelCategory.MilitaryBuilding
-                    || s.Category == IntelCategory.EcoBuilding)
-                    baseSeen = true;
+                baseSeen |= building;
             }
             int scouted = math.max(garrison, mobile) + (inView || baseSeen ? live.EnemyStaticPower : 0);
             return math.max(best, scouted);

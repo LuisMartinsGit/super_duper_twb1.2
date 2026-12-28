@@ -173,7 +173,8 @@ namespace TheWaningBorder.AI
                     // standing around it at the moment it was seen.
                     if (cat == IntelCategory.Hall
                         || cat == IntelCategory.MilitaryBuilding
-                        || cat == IntelCategory.EcoBuilding)
+                        || cat == IntelCategory.EcoBuilding
+                        || cat == IntelCategory.Wall)
                         strength = TacticalQuery.FactionStrengthInRadius(
                             em, facs[j].Value, pos, 24f);
 
@@ -282,6 +283,9 @@ namespace TheWaningBorder.AI
             if (em.HasComponent<CaravanTag>(e)) { cat = IntelCategory.Caravan; isMilitary = false; return; }
             if (em.HasComponent<BuildingTag>(e))
             {
+                // Bare pieces of wall were "economy" too: a first wave of twenty marched
+                // on a stray one and stood before it for minutes (2026-12-28).
+                if (SimpleAISystem.IsPlainWallPiece(em, e)) { cat = IntelCategory.Wall; isMilitary = false; return; }
                 bool mil = em.HasComponent<BarracksTag>(e) || em.HasComponent<ArcheryRangeTag>(e);
                 cat = mil ? IntelCategory.MilitaryBuilding : IntelCategory.EcoBuilding;
                 isMilitary = mil;

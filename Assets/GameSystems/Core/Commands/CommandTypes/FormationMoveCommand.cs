@@ -971,11 +971,16 @@ namespace TheWaningBorder.Core.Commands.Types
                     float sp = em.HasComponent<MoveSpeed>(units[i])
                         ? em.GetComponentData<MoveSpeed>(units[i]).Value : 3.5f;
                     if (sp > 0f && sp < slowest) slowest = sp;
-                    if (factionIdx == 0xFF && em.HasComponent<FactionTag>(units[i]))
-                    {
-                        int f = (int)em.GetComponentData<FactionTag>(units[i]).Value;
-                        if (f >= 0 && f <= 7) factionIdx = (byte)f;
-                    }
+                }
+
+                // Whose it is any of them says, not only those near the middle
+                // (2026-12-28): TrySplitOrder makes everybody a member of a part
+                // whose men stand far apart, and with nobody near its middle the
+                // part belonged to no side. Its own gates were shut to it.
+                if (factionIdx == 0xFF && em.HasComponent<FactionTag>(units[i]))
+                {
+                    int f = (int)em.GetComponentData<FactionTag>(units[i]).Value;
+                    if (f >= 0 && f <= 7) factionIdx = (byte)f;
                 }
             }
             if (slowest <= 0f || slowest == float.MaxValue) slowest = 3.5f;
