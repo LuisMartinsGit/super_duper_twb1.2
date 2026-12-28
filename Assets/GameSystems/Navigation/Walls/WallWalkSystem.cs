@@ -78,6 +78,8 @@ namespace TheWaningBorder.Navigation
                 _epoch = SimCadence.Epoch;
                 _known = 0;
                 s_grown = false;
+                EntityManager.CompleteAllTrackedJobs();
+                NavDeckField.Readers.Complete();
                 WallWalks.Forget();
             }
             if (s_grown) { s_grown = false; StepBack(); }

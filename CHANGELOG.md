@@ -52,6 +52,7 @@ build always name the same number.
 ### Fixed
 - **Armies of the curse stood beside their node and never marched.** An army that got its order while it stood all round a node or a building, or that was sent where no way leads, could wait for a path for good. It now walks straight for its goal, as far as it gets, and breaks up there.
 - **The replay of a match in which you had saved could go out of sync** some time after the save. It is the match you played now.
+- **What you played before no longer changes the next match.** After a match with level 3 stone walls, the next replay or match began a little differently until you restarted the game: the replay went out of sync, and two players could have drifted apart from the start.
 - **Units and armies no longer walk on the spot.** If walls shut every way to the place you send them to, they go to the gate or the wall on the shortest way in and stand before it. They used to press against whatever cliff lay in a straight line. Computer players' armies now reach the wall they have to break.
 - **A unit finds its way round the last house or node** before the place you sent it to.
 - **Units no longer walk into a building that went up on their way.** Some followed a path from before it stood, for as long as anybody used that path.

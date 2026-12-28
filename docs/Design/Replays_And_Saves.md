@@ -66,6 +66,13 @@ simulation and seeded.
   Workers, training queues and the path fields do. The fights do not yet; for
   them the order is the same on every machine only because nothing outside the
   simulation adds or removes a component of a unit.
+- **A match begins the same whatever was played before it (2026-12-28).** What
+  outlives a match (statics, the systems themselves) is dropped when the next
+  one begins (`SimCadence.Epoch`) and leaves no trace in its state. It is never
+  taken down by the next match's own rules: the walks of level 3 walls were,
+  which counted as a change of the ground in its first step. A replay watched
+  right after such a match parted from it at once, and so would two players of
+  whom only one had played such a match before.
 - **End:** a replay of a decided match shows the same victory screen; one that
   was quit shows *REPLAY ENDED*. Both offer **Game Review** and **Watch
   Again**.

@@ -200,13 +200,16 @@ namespace TheWaningBorder.Navigation
             s_mapped = false;
         }
 
-        /// <summary>No walls carry anything any more: a new match begins.</summary>
-        public static void Forget()
+        /// <summary>A new match begins, as if there had been none before. The old walks are not taken down like those of a wall
+        /// that falls: that is a change of the ground (GoalFlowFieldSystem.ForgetWalks), which whoever plays his first match does not
+        /// have, so that he and a replay would part from the others at the first step. No job may be reading them.</summary>
+        internal static void Forget()
         {
             Allocate();
             s_next.Clear();
             s_nextWays.Clear();
-            if (s_pieces.Length > 0 || s_ways.Length > 0) s_wanted++;
+            Clear();
+            s_wanted = s_done;                              // nothing waits, and nobody has to look again
         }
 
         /// <summary>What NavDeckField.MapWalls works from: the pieces and ways to be, and the map of which piece lies over a cell.</summary>

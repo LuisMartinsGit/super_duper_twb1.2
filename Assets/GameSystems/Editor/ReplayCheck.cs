@@ -21,7 +21,8 @@
 //         resume <seconds> stay  the same, but it ends in the loaded match, to look at it
 //         oracle                 the save, and from there the rest of the first match's replay. It
 //                                NEED NOT be the same: paths are found anew after a load (§ 3)
-//         use <replay> <save>    those of an earlier run (of the same code) in place of a match
+//         use <replay> <save>    those of an earlier run (of the same code) in place of a match;
+//                                they are left where they are
 //         curse <field>=<value> ...     numbers of BorderSettings, until the run ends;
 //                                army=<c>,<v>,<g>: every army of Crystallings, Veilstingers and
 //                                Godsplinters in this proportion, whatever the minute
@@ -149,7 +150,7 @@ namespace TheWaningBorder.EditorTools
                 else if (p[0] == "oracle") doing = Watch("oracle", _replay, _save);
                 else if (p[0] == "resume") doing = Resume(F(p[1]), p.Length > 2);
                 else if (p[0] == "curse") Curse(p);
-                else if (p[0] == "use") { _replay = Path.GetFullPath(p[1]); _save = Path.GetFullPath(p[2]); }
+                else if (p[0] == "use") { _replay = Path.GetFullPath(p[1]); _save = Path.GetFullPath(p[2]); keep = true; }
                 else if (p[0] == "marches") { _marches = F(p[1]); File.Delete(Dir + "/marches.txt"); }
                 else if (p[0] == "closeups") { _closeUps = F(p[1]); _within = p.Length > 2 ? F(p[2]) : 0.7f; _told = 0; File.Delete(Dir + "/closeups.txt"); }
                 else if (p[0] == "march") March_(p);
@@ -337,7 +338,7 @@ namespace TheWaningBorder.EditorTools
                 seen.Look();
                 yield return null;
             }
-            Say($"resume: on to {SimClock.Now:F0} s; {seen}");
+            Say($"resume: on to {SimClock.Now:F0} s; {seen}{(WallWalks.Any ? "; walls with a walk on them" : "")}");
             // It goes on recording, in a replay of its own.
             string more = ReplayRecorder.LastPath;
             if (stay) yield break;
