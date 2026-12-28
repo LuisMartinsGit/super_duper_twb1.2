@@ -6,3 +6,6 @@ Assets/GameData/TechTree/**/Lvl*/*/*.fbx filter=lfs diff=lfs merge=lfs -text
 Assets/GameData/TechTree/**/Lvl*/*/*.blend filter=lfs diff=lfs merge=lfs -text
 Assets/GameData/Art/Arrows/*.fbx filter=lfs diff=lfs merge=lfs -text
 Assets/GameData/Art/Skills/*.fbx filter=lfs diff=lfs merge=lfs -text
+# Two match tracks over GitHub's 100 MB limit. The other tracks are ordinary files.
+Assets/GameData/Audio/Music/03-Alanthor-Exploracao.wav filter=lfs diff=lfs merge=lfs -text
+Assets/GameData/Audio/Music/04-Alanthor-Combate.wav filter=lfs diff=lfs merge=lfs -text
