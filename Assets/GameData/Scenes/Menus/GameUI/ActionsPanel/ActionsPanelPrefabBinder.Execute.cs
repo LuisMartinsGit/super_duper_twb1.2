@@ -172,7 +172,7 @@ namespace TheWaningBorder.UI.Ingame
                     if (!TheWaningBorder.Core.Commands.CommandRouter
                             .IssueRangingShot(em, OwnFaction(em)))
                         PlayerNotificationSystem.NotifyError(
-                            Loc.T("No planted siege engine ready"));
+                            Loc.T("No Catapult ready"));
                     return;
             }
 

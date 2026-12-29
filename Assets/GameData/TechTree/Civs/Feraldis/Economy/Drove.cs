@@ -1,10 +1,13 @@
 // Drove.cs
 // Moving the standing army of slaves (docs/Design/Age_1_Feraldis.md § Slaves):
 // the crew a building should have, and one crew at a time to or from a whole
-// resource. Runs on every peer through FeraldisOrders, so every pick is by
-// distance and then by query order, which is the same everywhere.
+// resource. A slave at work is INSIDE its building (WallGarrison's places), so
+// whoever is sent elsewhere steps out first. Runs on every peer through
+// FeraldisOrders, so every pick is by distance and then by network number.
 
+using System.Collections.Generic;
 using TheWaningBorder.Core;
+using TheWaningBorder.Entities;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -34,6 +37,39 @@ namespace TheWaningBorder.Feraldis
         public static bool CanCrew(EntityManager em, Entity b)
             => em.Exists(b) && em.HasComponent<ExtractorCrew>(b) && !em.HasComponent<UnderConstruction>(b)
                && FeraldisEconomy.CrewSlots(em, b) > 0;
+
+        /// <summary>
+        /// Gives a crewed building a place for each slave of its crew, and takes
+        /// the places away (whoever is inside steps out) when it has no use for
+        /// one: a depleted Labor Camp, or one that is no longer Feraldis.
+        /// Structural: call outside query iteration.
+        /// </summary>
+        internal static void EnsurePlaces(EntityManager em, Entity b, int places)
+        {
+            if (!em.HasBuffer<WallGarrisonSlot>(b))
+            {
+                if (places <= 0) return;
+                em.AddBuffer<WallGarrisonSlot>(b);
+            }
+            else if (em.GetBuffer<WallGarrisonSlot>(b).Length == places) return;
+            else if (places <= 0)
+            {
+                WallGarrison.EmptyModule(em, b);
+                em.RemoveComponent<WallGarrisonSlot>(b);
+                return;
+            }
+            var over = new List<Entity>();
+            var slots = em.GetBuffer<WallGarrisonSlot>(b);
+            for (int i = places; i < slots.Length; i++) if (slots[i].Occupant != Entity.Null) over.Add(slots[i].Occupant);
+            WallGarrison.TakeOut(em, over);
+            slots = em.GetBuffer<WallGarrisonSlot>(b);
+            while (slots.Length > places) slots.RemoveAt(slots.Length - 1);
+            while (slots.Length < places) slots.Add(new WallGarrisonSlot { Occupant = Entity.Null });
+        }
+
+        /// <summary>Is this slave inside the building it works at?</summary>
+        internal static bool Inside(EntityManager em, Entity slave, Entity building)
+            => em.HasComponent<WallGarrisonedIn>(slave) && em.GetComponentData<WallGarrisonedIn>(slave).Module == building;
 
         public static DroveResource ResourceOf(EntityManager em, Entity b)
             => em.HasComponent<GathererHutTag>(b) ? DroveResource.Supplies
@@ -66,7 +102,7 @@ namespace TheWaningBorder.Feraldis
         public static int IdleCount(EntityManager em, Faction f)
         {
             int n = 0;
-            using var ents = QC_Slaves.Get(em, QT_Slaves).ToEntityArray(Allocator.Temp);
+            using var ents = QC_Slaves.GetWithDisabled(em, QT_Slaves).ToEntityArray(Allocator.Temp);
             foreach (var e in ents)
                 if (em.GetComponentData<FactionTag>(e).Value == f && em.GetComponentData<Health>(e).Value > 0
                     && Rituals.Idle(em, e)) n++;
@@ -80,7 +116,10 @@ namespace TheWaningBorder.Feraldis
             var c = em.GetComponentData<ExtractorCrew>(b);
             wanted = math.clamp(wanted, 0, FeraldisEconomy.CrewSlots(em, b));
             using var crew = CrewOf(em, b);
-            for (int i = crew.Length - 1; i >= wanted; i--) Free(em, crew[i]);
+            var going = new List<Entity>();
+            for (int i = crew.Length - 1; i >= wanted; i--) going.Add(crew[i]);
+            foreach (var s in going) Free(em, s);
+            WallGarrison.TakeOut(em, going);
             c.Wanted = wanted;
             c.Count = math.min(c.Count, wanted);
             em.SetComponentData(b, c);
@@ -90,7 +129,7 @@ namespace TheWaningBorder.Feraldis
         public static void Shift(EntityManager em, Faction faction, DroveResource r, bool more)
         {
             if (r == DroveResource.None) return;
-            using var ents = QC_Crews.Get(em, QT_Crews).ToEntityArray(Allocator.Temp);
+            using var ents = InOrder(em, QC_Crews.Get(em, QT_Crews));
             if (!more)
             {
                 // The smallest crew goes first, so that the full ones stay full.
@@ -150,6 +189,15 @@ namespace TheWaningBorder.Feraldis
             em.SetComponentData(was, c);
         }
 
+        private static NativeList<Entity> InOrder(EntityManager em, EntityQuery q)
+        {
+            using var found = q.ToEntityArray(Allocator.Temp);
+            var list = new NativeList<Entity>(found.Length, Allocator.Temp);
+            list.AddRange(found);
+            StableOrder.Sort(em, list);
+            return list;
+        }
+
         private static bool Works(EntityManager em, Entity b, Faction f, DroveResource r)
             => em.GetComponentData<FactionTag>(b).Value == f && em.GetComponentData<Health>(b).Value > 0
                && CanCrew(em, b) && ResourceOf(em, b) == r;
@@ -169,7 +217,7 @@ namespace TheWaningBorder.Feraldis
         private static NativeList<Entity> CrewOf(EntityManager em, Entity b)
         {
             var list = new NativeList<Entity>(Allocator.Temp);
-            using var ents = QC_Slaves.Get(em, QT_Slaves).ToEntityArray(Allocator.Temp);
+            using var ents = InOrder(em, QC_Slaves.GetWithDisabled(em, QT_Slaves));
             for (int walking = 0; walking < 2; walking++)
                 foreach (var e in ents)
                     if (PlaceOf(em, e) == b && em.HasComponent<FeraldisErrand>(e) == (walking == 1)) list.Add(e);
@@ -184,10 +232,10 @@ namespace TheWaningBorder.Feraldis
             if (em.HasComponent<DesiredDestination>(slave)) em.SetComponentData(slave, new DesiredDestination { Has = 0 });
         }
 
-        private static NativeList<Entity> Gather(EntityManager em, Faction f, NativeArray<Entity> buildings, DroveResource to)
+        private static NativeList<Entity> Gather(EntityManager em, Faction f, NativeList<Entity> buildings, DroveResource to)
         {
             var list = new NativeList<Entity>(Allocator.Temp);
-            using var slaves = QC_Slaves.Get(em, QT_Slaves).ToEntityArray(Allocator.Temp);
+            using var slaves = InOrder(em, QC_Slaves.GetWithDisabled(em, QT_Slaves));
             foreach (var e in slaves)
                 if (em.GetComponentData<FactionTag>(e).Value == f && em.GetComponentData<Health>(e).Value > 0
                     && Rituals.Idle(em, e)) list.Add(e);

@@ -209,6 +209,7 @@ namespace TheWaningBorder.Core.Commands
             ComponentType.ReadOnly<FactionTag>(),
             ComponentType.ReadOnly<LocalTransform>(),
             ComponentType.Exclude<UnderConstruction>(),
+            ComponentType.Exclude<ExtractorCrew>(),   // a crew of slaves goes in by its own order
         };
         static TheWaningBorder.Core.CachedEntityQuery QC_GarrisonModules;
 

@@ -788,7 +788,7 @@ namespace TheWaningBorder.UI.Data
 
             // A REINFORCED curtain module with men inside it: let them out
             // (docs/Design/Age_1_Alanthor.md § Garrison slots).
-            if (em.HasBuffer<WallGarrisonSlot>(entity)
+            if (em.HasBuffer<WallGarrisonSlot>(entity) && !em.HasComponent<ExtractorCrew>(entity)
                 && em.HasComponent<FactionTag>(entity)
                 && em.GetComponentData<FactionTag>(entity).Value == GameSettings.LocalPlayerFaction
                 && TheWaningBorder.Entities.WallGarrison.OccupantCount(em, entity) > 0)

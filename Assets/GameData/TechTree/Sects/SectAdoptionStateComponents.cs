@@ -26,6 +26,12 @@ namespace TheWaningBorder.Economy
             public PerSectState Sect04, Sect05, Sect06, Sect07;
             public PerSectState Sect08, Sect09, Sect10, Sect11;
 
+            /// <summary>Progress earned while no adopted sect could take it (none
+            /// adopted, or every adopted one finished), in
+            /// SectProgression.UnitsPerPoint units. The next sect adopted takes it
+            /// (SectAdoption.ApplyAdoption), so nothing earned is lost.</summary>
+            public int PendingUnits;
+
             /// <summary>Read the state of a sect by [0..11] index.</summary>
             public PerSectState Get(int index)
             {

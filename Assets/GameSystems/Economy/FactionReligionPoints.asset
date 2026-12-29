@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 710b34834d2946eca07bad5c76fe6a03, type: 3}
   m_Name: FactionReligionPoints
   m_EditorClassIdentifier: 
-  ptsCrystalling: 3
-  ptsVeilstinger: 8
-  ptsGodsplinter: 20
-  ptsEnemyUnit: 1
+  ptsCrystalling: 12
+  ptsVeilstinger: 32
+  ptsGodsplinter: 80
+  ptsEnemyUnit: 4
   cleanseCellsPerPoint: 12
   templeSecondsPerPoint: 5
   templeKillBonusPct: 50
@@ -33,15 +33,15 @@ MonoBehaviour:
   chapelLevel3Rp: 3
   heroRp: 4
   sectStepRp:
-  - 1
-  - 2
-  - 2
-  - 2
-  - 3
+  - 4
+  - 8
+  - 8
+  - 8
+  - 12
   sectUnitRp: 2
   sectUnitsEnabled: 1
   aiSectUnitRpReserve: 0
-  sectDamagePerRp: 3000
+  sectDamagePerRp: 750
   supportSupplies: 250
   supportIron: 120
   supportVeilstone: 60

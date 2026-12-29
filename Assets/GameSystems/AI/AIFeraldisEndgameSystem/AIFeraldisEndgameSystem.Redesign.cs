@@ -52,7 +52,7 @@ namespace TheWaningBorder.AI
         /// <summary>Put idle slaves to work on the extractors and the Forge that are short of crew.</summary>
         private static void StaffSlaves(EntityManager em, Faction faction)
         {
-            var sq = QC_Slaves.Get(em, QT_Slaves);
+            var sq = QC_Slaves.GetWithDisabled(em, QT_Slaves);
             using var slaves = sq.ToEntityArray(Allocator.Temp);
             using var sfac = sq.ToComponentDataArray<FactionTag>(Allocator.Temp);
 
@@ -282,7 +282,7 @@ namespace TheWaningBorder.AI
             if (FactionReligionPointsHelper.GetBalance(em, faction) >= 3) return;
             double now = UnityEngine.Time.timeAsDouble;
             if (_lastSacrifice.TryGetValue(faction, out double last) && now - last < SacrificeEverySeconds && now >= last) return;
-            var sq = QC_Slaves.Get(em, QT_Slaves);
+            var sq = QC_Slaves.GetWithDisabled(em, QT_Slaves);
             using var slaves = sq.ToEntityArray(Allocator.Temp);
             using var sfac = sq.ToComponentDataArray<FactionTag>(Allocator.Temp);
             for (int i = 0; i < slaves.Length; i++)
@@ -304,7 +304,7 @@ namespace TheWaningBorder.AI
 
         private static int CountLiveSlaves(EntityManager em, Faction faction)
         {
-            var q = QC_Slaves.Get(em, QT_Slaves);
+            var q = QC_Slaves.GetWithDisabled(em, QT_Slaves);
             using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
             int n = 0;
             for (int i = 0; i < facs.Length; i++) if (facs[i].Value == faction) n++;

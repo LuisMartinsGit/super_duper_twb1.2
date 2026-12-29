@@ -22,9 +22,9 @@ public struct OverseerTag : IComponentData { }
 
 /// <summary>
 /// A slave assigned to work at <see cref="Building"/> (a Work Camp, Mine,
-/// Veilstone Mine or the Great Forge). It counts as crew while it stands
-/// within the crew radius of that building; ordered away, it drops the
-/// assignment (FeraldisCrewSystem).
+/// Veilstone Mine or the Great Forge). It works inside (WallGarrisonedIn) and
+/// counts as crew while it is there; put out, it drops the assignment
+/// (FeraldisCrewSystem).
 /// </summary>
 public struct StaffAssignment : IComponentData
 {

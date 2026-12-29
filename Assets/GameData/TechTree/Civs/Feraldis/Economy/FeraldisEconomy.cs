@@ -110,7 +110,7 @@ namespace TheWaningBorder.Feraldis
         public static int CountLiveOrQueued(EntityManager em, Faction faction, string unitId)
         {
             int n = 0;
-            var q = QC_Typed.Get(em, QT_Typed);
+            var q = QC_Typed.GetWithDisabled(em, QT_Typed);
             using (var ids = q.ToComponentDataArray<UnitTypeId>(Allocator.Temp))
             using (var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp))
                 for (int i = 0; i < ids.Length; i++)

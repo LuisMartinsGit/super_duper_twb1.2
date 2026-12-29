@@ -212,37 +212,57 @@ namespace TheWaningBorder.Economy
         public static void OnEarned(EntityManager em, Faction faction, int points)
         {
             if (points <= 0) return;
+            ShareUnits(em, faction, points * UnitsPerPoint);
+        }
+
+        /// <summary>Share <paramref name="units"/> of progress (UnitsPerPoint to a
+        /// point) between the open sects. What no open sect can take is held on
+        /// the bank as PendingUnits and given to the next sect adopted.</summary>
+        public static void ShareUnits(EntityManager em, Faction faction, int units)
+        {
+            if (units <= 0) return;
             if (!FactionEconomy.TryGetBank(em, faction, out var bank)) return;
             if (!em.HasComponent<SectAdoptionState>(bank)) return;
             var state = em.GetComponentData<SectAdoptionState>(bank);
 
-            int open = 0;
-            for (int i = 0; i < SectConfig.SectCount; i++)
-            {
-                var s = state.Get(i);
-                if (s.IsAdopted && !IsFinished(s)) open++;
-            }
-            if (open == 0) return;
-
-            int share = points * UnitsPerPoint / open;
             int total = Threshold(Steps);
             bool local = !GameSettings.IsSpectating && faction == GameSettings.LocalPlayerFaction;
-            for (int i = 0; i < SectConfig.SectCount; i++)
+            units += state.PendingUnits;
+            state.PendingUnits = 0;
+
+            // A sect that finishes takes only what it needed; the rest goes round
+            // again between those still open. Each round finishes a sect or ends.
+            while (units > 0)
             {
-                var s = state.Get(i);
-                if (!s.IsAdopted || IsFinished(s)) continue;
-                int before = StepsDone(s);
-                s.Progress = (ushort)Math.Min(total, s.Progress + share);
-                int after = StepsDone(s);
-                if (after != before)
+                int open = 0;
+                for (int i = 0; i < SectConfig.SectCount; i++)
                 {
-                    s.UnlockMask = (byte)(s.UnlockMask | MaskAt(after));
-                    byte level = LevelAt(after);
-                    if (level > s.PowerLevel) s.PowerLevel = level;
-                    if (local) Announce(SectConfig.IdAt(i), before, after);
+                    var s = state.Get(i);
+                    if (s.IsAdopted && !IsFinished(s)) open++;
                 }
-                state.Set(i, s);
+                if (open == 0 || units < open) break;
+
+                int share = units / open;
+                for (int i = 0; i < SectConfig.SectCount; i++)
+                {
+                    var s = state.Get(i);
+                    if (!s.IsAdopted || IsFinished(s)) continue;
+                    int before = StepsDone(s);
+                    int taken = Math.Min(share, total - s.Progress);
+                    s.Progress = (ushort)(s.Progress + taken);
+                    units -= taken;
+                    int after = StepsDone(s);
+                    if (after != before)
+                    {
+                        s.UnlockMask = (byte)(s.UnlockMask | MaskAt(after));
+                        byte level = LevelAt(after);
+                        if (level > s.PowerLevel) s.PowerLevel = level;
+                        if (local) Announce(SectConfig.IdAt(i), before, after);
+                    }
+                    state.Set(i, s);
+                }
             }
+            state.PendingUnits = units;
             em.SetComponentData(bank, state);
         }
 

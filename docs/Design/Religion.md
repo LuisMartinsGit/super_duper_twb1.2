@@ -18,7 +18,12 @@
 > - **Deep or wide is chosen by adopting**: one sect climbs at full speed, three at a third.
 > - Powers B / the wildcard and chapel levels are **no longer bought**; `unlockSecondRp`,
 >   `unlockWildcardRp`, `chapelLevel2Rp`, `chapelLevel3Rp` and the adoption prices are unused.
->   Points earned while no sect is unfinished (none adopted, or all complete) advance nothing.
+>   Points earned while no sect is unfinished (none adopted, or all complete) are **kept**, and
+>   the next sect adopted gets them at once (2026-12-28; they used to be lost).
+> - **Fighting is the main source** (2026-12-28, developer: four times the points from every
+>   fight, and four times the steps of the ladder): `ptsEnemyUnit`, the curse's kills and
+>   `sectDamagePerRp` on `FactionReligionPoints.asset`, the Feraldis' own share on
+>   `FeraldisEconomy.asset`. The points are still spent on sect units, so those come faster too.
 > - Code: `SectProgression` (in `Sects/SectAdoptionState.cs`), fed by
 >   `FactionReligionPointsHelper.Grant` and the kill / Tithe / damage paths.
 

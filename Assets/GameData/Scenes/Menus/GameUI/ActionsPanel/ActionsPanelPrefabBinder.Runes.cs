@@ -168,6 +168,7 @@ namespace TheWaningBorder.UI.Ingame
                           : RuneShort(rune),
                     Tooltip = "<b>" + Loc.T(rune.displayName) + "</b>\n" + Loc.T(rune.description) + "\n"
                               + string.Format(Loc.T("Glow {0:0}, recharges in {1:0} s."), rune.castGlow, rune.castCooldown)
+                              + "\n" + Loc.T("It casts this by itself in a fight, when it is of use. A click casts it now.")
                               + (refusal != null ? "\n" + Loc.T(refusal) : ""),
                     Enabled = refusal == null, CanAfford = true,
                 };

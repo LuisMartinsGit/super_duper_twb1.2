@@ -127,24 +127,23 @@ namespace TheWaningBorder.Feraldis
             return 1f + best / 100f;
         }
 
-        /// <summary>Feed one crewing slave to the Soulforge (deterministic pick: lowest entity index).</summary>
+        /// <summary>Feed one crewing slave to the Soulforge (deterministic pick: lowest network number).</summary>
         private static bool TryTakeCrewSlave(EntityManager em, Entity forge)
         {
-            var q = QC_Crew.Get(em, QT_Crew);
+            var q = QC_Crew.GetWithDisabled(em, QT_Crew);
             using var ents = q.ToEntityArray(Allocator.Temp);
             using var asg = q.ToComponentDataArray<StaffAssignment>(Allocator.Temp);
-            float radius = FeraldisEconomy.Cfg.crewRadius;
             Entity pick = Entity.Null;
             for (int i = 0; i < ents.Length; i++)
             {
                 if (asg[i].Building != forge) continue;
-                if (!em.HasComponent<LocalTransform>(ents[i])) continue;
-                var p = em.GetComponentData<LocalTransform>(ents[i]).Position;
-                if (TargetGeometry.SurfaceDistXZ(em, p, forge) > radius) continue;
-                if (pick == Entity.Null || ents[i].Index < pick.Index) pick = ents[i];
+                if (!Drove.Inside(em, ents[i], forge)) continue;
+                if (pick == Entity.Null || StableOrder.KeyOf(em, ents[i]) < StableOrder.KeyOf(em, pick)) pick = ents[i];
             }
             if (pick == Entity.Null) return false;
             em.RemoveComponent<StaffAssignment>(pick);
+            // Carried out first: a disabled body is never buried (DeathSystem).
+            TheWaningBorder.Entities.WallGarrison.TakeOut(em, pick);
             FeraldisSacrifice.KillOwn(em, pick);
             return true;
         }

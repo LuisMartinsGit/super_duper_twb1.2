@@ -35,6 +35,7 @@ namespace TheWaningBorder.UI.Ingame
             string idleLine = string.Format(Loc.T("{0} slaves stand idle."), idle);
 
             string own = string.Format(Loc.T("{0} of {1} slaves at work, {2} wanted."), c.Count, c.Slots, c.Wanted)
+                         + "\n" + FeraldisActions.CrewYieldLine(em, _entity)
                          + "\n" + Loc.T("Each slave brings in an equal share. Idle slaves walk in by themselves and replace the dead.")
                          + "\n" + idleLine;
             CrewColumn(em, 0, "Crew", ActionIcons.Unit(FeraldisEconomy.SlaveId, 1), Loc.T("This building's crew"), own,

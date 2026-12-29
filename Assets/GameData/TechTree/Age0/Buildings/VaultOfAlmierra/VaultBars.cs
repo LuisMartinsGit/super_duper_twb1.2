@@ -153,6 +153,39 @@ namespace TheWaningBorder.Economy
                 if (s.Res(i) == res && IsFull(s, i, level)) n += IncomeOf(i, level);
             return n;
         }
+
+        // The steady rate the resource bar shows (2026-12-28): the trickle the
+        // faction's Vaults pay each minute, summed exactly as VaultBarSystem
+        // pays it (the same living Vaults, the same per-minute figures). It is
+        // paid straight into the bank, so it belongs in the displayed rate.
+        static readonly ComponentType[] QT_Vaults =
+        {
+            ComponentType.ReadOnly<VaultStorage>(), ComponentType.ReadOnly<VaultTag>(),
+            ComponentType.ReadOnly<FactionTag>(), ComponentType.Exclude<UnderConstruction>(),
+        };
+        static CachedEntityQuery QC_Vaults;
+
+        /// <summary>The per-minute supplies / iron / veilstone the faction's full
+        /// Vault bars pay, for display only. Mirrors VaultBarSystem's rules.</summary>
+        public static void TrickleFor(EntityManager em, Faction faction,
+            out int supplies, out int iron, out int veilstone)
+        {
+            supplies = 0; iron = 0; veilstone = 0;
+            var q = QC_Vaults.Get(em, QT_Vaults);
+            using var ents = q.ToEntityArray(Unity.Collections.Allocator.Temp);
+            for (int k = 0; k < ents.Length; k++)
+            {
+                var e = ents[k];
+                if (em.GetComponentData<FactionTag>(e).Value != faction) continue;
+                if (em.HasComponent<Health>(e) && em.GetComponentData<Health>(e).Value <= 0) continue;
+                var st = em.GetComponentData<VaultStorage>(e);
+                if (st.Paid <= 0) continue;
+                int level = LevelOf(em, e);
+                supplies += IncomePerMinute(st, level, 1);
+                iron += IncomePerMinute(st, level, 2);
+                veilstone += IncomePerMinute(st, level, 3);
+            }
+        }
     }
 
     /// <summary>

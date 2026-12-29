@@ -15,6 +15,11 @@
 // the free share it is paid with (FarmField, FarmRing) — own and allied Farms
 // only; and your own Farm shows it whenever it is selected, even empty.
 //
+// A CREWED FERALDIS BUILDING (Age_1_Feraldis.md § Crews) says how many slaves
+// work inside it and what they bring in a minute, "3/4  +75" with the
+// resource's sign: your own always, empty ones too, since an empty one earns
+// nothing; an ally's while it is manned.
+//
 // Presentation only: reads the world, writes nothing.
 
 using System.Collections.Generic;
@@ -26,6 +31,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TheWaningBorder.Core;
 using TheWaningBorder.UI.Common;
+using TheWaningBorder.UI.Data;
 using TheWaningBorder.UI.Ingame;
 using TheWaningBorder.UI.Skin;
 using EntityWorld = Unity.Entities.World;
@@ -38,6 +44,9 @@ namespace TheWaningBorder.UI.World
         private const float BadgeWidth = 38f;
         /// <summary>A Farm's badge, wide enough for its field percentage.</summary>
         private const float FarmBadgeWidth = 74f;
+        /// <summary>A crewed building's: room for the income and its sign.</summary>
+        private const float CrewBadgeWidth = 88f;
+        private const float IconSize = 14f;
         private const float BadgeHeight = 17f;
         /// <summary>Metres above the building's base the badge is anchored —
         /// the anchor the building health bar uses.</summary>
@@ -65,6 +74,9 @@ namespace TheWaningBorder.UI.World
             public int ShownCount = -1;
             public int ShownMax = -1;
             public int ShownField = -2;
+            public int ShownIncome = -2;
+            public string ShownResource;
+            public Image Icon;
         }
 
         private struct Entry
@@ -74,6 +86,9 @@ namespace TheWaningBorder.UI.World
             public int Max;
             /// <summary>A Farm's field per-mille; -1 for anything else.</summary>
             public int Field;
+            /// <summary>What a crew brings in a minute; -1 for anything else.</summary>
+            public int Income;
+            public string Resource;
         }
 
         private readonly List<Entry> _entries = new List<Entry>();
@@ -138,7 +153,7 @@ namespace TheWaningBorder.UI.World
 
                 bool friendly = !spectating && !Alliances.AreHostile(viewer, facs[i].Value);
                 bool own = !spectating && facs[i].Value == viewer;
-                bool want = count > 0 || (own && _selected.Contains(e));
+                bool want = count > 0 || (own && (_selected.Contains(e) || em.HasComponent<ExtractorCrew>(e)));
                 if (!want) continue;
                 // An enemy's (or, spectating, anyone's) garrison is intel:
                 // only while its building is in sight.
@@ -151,12 +166,18 @@ namespace TheWaningBorder.UI.World
                 var p = xfs[i].Position;
                 int field = friendly && em.HasComponent<FarmTag>(e)
                     ? TheWaningBorder.Entities.FarmRing.CachedFreePermille(em, e) : -1;
+                int income = -1;
+                if (friendly && FeraldisActions.CrewYield(em, e, out string resource, out float earned))
+                    income = Mathf.RoundToInt(earned);
+                else resource = null;
                 _entries.Add(new Entry
                 {
                     Anchor = new Vector3(p.x, p.y + Lift, p.z),
                     Count = count,
                     Max = max,
                     Field = field,
+                    Income = income,
+                    Resource = resource,
                 });
             }
         }
@@ -181,13 +202,22 @@ namespace TheWaningBorder.UI.World
                     if (!w.Root.gameObject.activeSelf) w.Root.gameObject.SetActive(true);
                     w.Root.anchoredPosition = new Vector2(sp.x, sp.y + PixelRaise * scale);
                     w.Root.localScale = Vector3.one * scale;
-                    if (w.ShownCount != e.Count || w.ShownMax != e.Max || w.ShownField != e.Field)
+                    if (w.ShownCount != e.Count || w.ShownMax != e.Max || w.ShownField != e.Field
+                        || w.ShownIncome != e.Income || w.ShownResource != e.Resource)
                     {
                         w.ShownCount = e.Count;
                         w.ShownMax = e.Max;
                         w.ShownField = e.Field;
-                        w.Root.sizeDelta = new Vector2(e.Field >= 0 ? FarmBadgeWidth : BadgeWidth, BadgeHeight);
-                        w.Label.text = e.Field >= 0
+                        w.ShownIncome = e.Income;
+                        w.ShownResource = e.Resource;
+                        bool crew = e.Income >= 0;
+                        w.Root.sizeDelta = new Vector2(crew ? CrewBadgeWidth : e.Field >= 0 ? FarmBadgeWidth : BadgeWidth, BadgeHeight);
+                        w.Icon.gameObject.SetActive(crew);
+                        if (crew) w.Icon.GetComponent<SkinImage>().Show("res_" + e.Resource);
+                        // The income's sign stands right of the text.
+                        w.Label.rectTransform.offsetMax = new Vector2(crew ? -IconSize - 4f : 0f, 0f);
+                        w.Label.text = crew ? e.Count + "/" + e.Max + "  +" + e.Income
+                            : e.Field >= 0
                             ? e.Count + "/" + e.Max + "  " + (e.Field / 10) + "%"
                             : e.Count + "/" + e.Max;
                         // A full building reads in the accent gold.
@@ -216,6 +246,15 @@ namespace TheWaningBorder.UI.World
             GameUIKit.Stretch(label.rectTransform);
             label.fontStyle = FontStyles.Bold;
             label.raycastTarget = false;
+
+            w.Icon = Kit.Icon(rt, "Resource", null, 0f, 0f, IconSize);
+            w.Icon.gameObject.AddComponent<SkinImage>().Show("res_Supplies");
+            var at = w.Icon.rectTransform;
+            at.anchorMin = at.anchorMax = at.pivot = new Vector2(1f, 0.5f);
+            at.anchoredPosition = new Vector2(-4f, 0f);
+            at.sizeDelta = Vector2.one * IconSize;
+            w.Icon.raycastTarget = false;
+            w.Icon.gameObject.SetActive(false);
 
             w.Label = label;
             _pool.Add(w);

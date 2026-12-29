@@ -16,7 +16,6 @@ MonoBehaviour:
   crewSlotsMine: 4
   crewSlotsVeilstoneMine: 4
   crewSlotsForge: 4
-  crewRadius: 7
   crewIncomeAtZero: 0
   crewIncomeAtFull: 1
   overseerRadius: 16
@@ -42,7 +41,7 @@ MonoBehaviour:
   curseNodeVeilstone: 200
   meltRefundShare: 0.12
   sacrificePtsPerCost: 0.1
-  killPtsPerCost: 0.1
-  killPtsMin: 1
+  killPtsPerCost: 0.4
+  killPtsMin: 4
   fieldSacrificeBlood: 0.8
   fieldSacrificeRing: 6

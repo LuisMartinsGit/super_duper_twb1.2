@@ -84,6 +84,40 @@ namespace TheWaningBorder.UI.Data
             return list;
         }
 
+        /// <summary>What a crewed building earns a minute as it is worked now, and
+        /// of which resource. The Forge names what its bays earn most of. False
+        /// for a building that takes no crew.</summary>
+        public static bool CrewYield(EntityManager em, Entity e, out string resource, out float perMinute)
+        {
+            resource = "Supplies";
+            perMinute = 0f;
+            if (!em.HasComponent<ExtractorCrew>(e)) return false;
+            if (em.HasBuffer<ForgeBay>(e))
+            {
+                int iron = 0, veilstone = 0;
+                for (int i = 0; i < em.GetBuffer<ForgeBay>(e, true).Length; i++)
+                {
+                    GreatForgeSystem.PerMinute(em, e, i, out _, out var earn);
+                    iron += earn.Iron;
+                    veilstone += earn.Veilstone;
+                }
+                resource = iron > veilstone ? "Iron" : "Veilstone";
+                perMinute = System.Math.Max(iron, veilstone);
+                return true;
+            }
+            var r = Drove.ResourceOf(em, e);
+            if (r == DroveResource.None) return false;
+            var y = TheWaningBorder.World.TerritoryIncomeSystem.BuildingYieldForDisplay(em, e);
+            resource = r.ToString();
+            perMinute = r == DroveResource.Supplies ? y.Supplies : r == DroveResource.Iron ? y.Iron : y.Veilstone;
+            return true;
+        }
+
+        /// <summary>"Brings in 75 Iron a minute with the slaves inside now."</summary>
+        public static string CrewYieldLine(EntityManager em, Entity e)
+            => CrewYield(em, e, out string res, out float n)
+                ? string.Format(Loc.T("Brings in {0:0} {1} a minute with the slaves inside now."), n, Loc.T(res)) : "";
+
         private const string CrewLessId = "Crew_Less", CrewMoreId = "Crew_More";
 
         /// <summary>The Forge's own crew: one more, one fewer.</summary>
@@ -92,6 +126,7 @@ namespace TheWaningBorder.UI.Data
             if (!Drove.CanCrew(em, e)) return;
             var c = em.GetComponentData<ExtractorCrew>(e);
             string state = string.Format(Loc.T("{0} of {1} slaves at work, {2} wanted."), c.Count, c.Slots, c.Wanted)
+                           + "\n" + CrewYieldLine(em, e)
                            + "\n" + Loc.T("The Forge works only as hard as its crew is full.");
             list.Add(new ActionButton
             {

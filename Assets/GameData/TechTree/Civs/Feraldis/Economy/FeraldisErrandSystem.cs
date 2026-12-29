@@ -1,10 +1,11 @@
 // FeraldisErrandSystem.cs
 // Finishes walk-to-and-act Feraldis orders: a slave reaching its extractor
-// becomes crew, a soldier reaching the Great Forge is melted, a slave reaching
+// goes inside and becomes crew, a soldier reaching the Great Forge is melted, a slave reaching
 // a ritual building or a Blood Pool dies for it. An errand whose unit stopped short (it was
 // re-ordered, or got stuck) is dropped. docs/Design/Age_1_Feraldis.md §3-5.
 
 using TheWaningBorder.Core;
+using TheWaningBorder.Entities;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Transforms;
@@ -51,6 +52,21 @@ namespace TheWaningBorder.Feraldis
                     switch (errand.Kind)
                     {
                         case FeraldisErrandKind.Staff:
+                            // A crewed building is one the crew system has seen
+                            // (once a second); a full one leaves him outside, idle.
+                            if (!em.HasComponent<ExtractorCrew>(b))
+                            {
+                                errand.StuckSeconds += Interval;
+                                if (errand.StuckSeconds < GiveUpSeconds) em.AddComponentData(unit, errand);
+                                break;
+                            }
+                            Drove.EnsurePlaces(em, b, FeraldisEconomy.CrewSlots(em, b));
+                            WallGarrison.Enter(em, unit, b);
+                            if (!Drove.Inside(em, unit, b))
+                            {
+                                if (em.HasComponent<StaffAssignment>(unit)) em.RemoveComponent<StaffAssignment>(unit);
+                                break;
+                            }
                             var asg = new StaffAssignment { Building = b };
                             if (em.HasComponent<StaffAssignment>(unit)) em.SetComponentData(unit, asg);
                             else em.AddComponentData(unit, asg);

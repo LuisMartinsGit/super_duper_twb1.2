@@ -1,15 +1,16 @@
 // FeraldisCrewSystem.cs
-// Counts the slaves crewing every staffable Feraldis building, once a second,
-// and drops assignments for slaves that were ordered away.
+// Counts the slaves inside every staffable Feraldis building, once a second,
+// and drops the assignment of whoever is no longer in it.
 // Canon: docs/Design/Age_1_Feraldis.md §3.1, §3.3, §4.1.
 //
-// A crew is visible and killable on purpose: a slave works ON SITE (it stands
-// within crewRadius of the building), so raiding a Feraldis economy means
-// killing slaves, not only burning buildings.
+// A slave works INSIDE its building (WallGarrison: disabled, no view, one place
+// each), so its enemies cannot pick a crew off: they have to burn the building,
+// and then the crew stands on the ground beside it (WallGarrisonSystem's sweep).
 
 using System.Collections.Generic;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Multiplayer;
+using TheWaningBorder.Entities;
 using TheWaningBorder.Influence;
 using Unity.Collections;
 using Unity.Entities;
@@ -74,10 +75,9 @@ namespace TheWaningBorder.Feraldis
             // 1. Every staffing slave: still where it should be?
             var drop = new NativeList<Entity>(Allocator.Temp);
             {
-                var q = QC_Staff.Get(em, QT_Staff);
+                var q = QC_Staff.GetWithDisabled(em, QT_Staff);
                 using var ents = q.ToEntityArray(Allocator.Temp);
                 using var asg = q.ToComponentDataArray<StaffAssignment>(Allocator.Temp);
-                using var xfs = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
                 using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
                 for (int i = 0; i < ents.Length; i++)
                 {
@@ -87,11 +87,10 @@ namespace TheWaningBorder.Feraldis
                         || FeraldisEconomy.CrewSlots(em, b) <= 0)
                     { drop.Add(ents[i]); continue; }
 
-                    float d = TargetGeometry.SurfaceDistXZ(em, xfs[i].Position, b);
-                    if (d > cfg.crewRadius)
+                    if (!Drove.Inside(em, ents[i], b))
                     {
-                        // Walking there still (an errand) is fine; anywhere else
-                        // means it was ordered away — the assignment ends.
+                        // Walking there still (an errand) is fine; otherwise it
+                        // was put out or ordered away and the assignment ends.
                         if (!em.HasComponent<FeraldisErrand>(ents[i]))
                         {
                             drop.Add(ents[i]);
@@ -105,8 +104,11 @@ namespace TheWaningBorder.Feraldis
                     if (FeraldisEconomy.IsFeraldis(em, facs[i].Value) && WorkedToDeath(em, ents[i], second, death)) dead.Add(ents[i]);
                 }
             }
+            StableOrder.Sort(em, dead);
             foreach (var slave in dead)
             {
+                // Carried out first: a disabled body is never buried (DeathSystem).
+                WallGarrison.TakeOut(em, slave);
                 BloodMap.AddBlood(em.GetComponentData<LocalTransform>(slave).Position, cfg.crewDeathBlood);
                 FeraldisSacrifice.KillOwn(em, slave);
             }
@@ -132,11 +134,15 @@ namespace TheWaningBorder.Feraldis
                 using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
                 float r2 = cfg.overseerRadius * cfg.overseerRadius;
                 var writes = new List<(Entity, ExtractorCrew)>();
+                var closed = new List<Entity>();
                 for (int i = 0; i < ents.Length; i++)
                 {
                     int slots = FeraldisEconomy.CrewSlots(em, ents[i]);
-                    if (slots <= 0) continue;
-                    if (!FeraldisEconomy.IsFeraldis(em, facs[i].Value)) continue;
+                    if (slots <= 0 || !FeraldisEconomy.IsFeraldis(em, facs[i].Value))
+                    {
+                        if (em.HasComponent<ExtractorCrew>(ents[i])) closed.Add(ents[i]);
+                        continue;
+                    }
 
                     _counts.TryGetValue(ents[i], out int count);
                     float work = FeraldisEconomy.ChainsMultiplier(facs[i].Value);
@@ -152,10 +158,18 @@ namespace TheWaningBorder.Feraldis
                         Wanted = math.clamp(math.max(wanted - gone, count), 0, slots),
                     }));
                 }
+                // No crew here any more: spent, or taken by someone who keeps no slaves.
+                foreach (var e in closed)
+                {
+                    Drove.EnsurePlaces(em, e, 0);
+                    em.RemoveComponent<ExtractorCrew>(e);
+                }
+                writes.Sort((a, b) => StableOrder.KeyOf(em, a.Item1).CompareTo(StableOrder.KeyOf(em, b.Item1)));
                 foreach (var (e, crew) in writes)
                 {
                     if (em.HasComponent<ExtractorCrew>(e)) em.SetComponentData(e, crew);
                     else em.AddComponentData(e, crew);
+                    if (!em.HasComponent<UnderConstruction>(e)) Drove.EnsurePlaces(em, e, crew.Slots);
                     // The dead are replaced by whoever stands idle.
                     int missing = crew.Wanted - crew.Count - Rituals.Coming(em, e);
                     if (missing > 0) Rituals.CallSlaves(em, e, missing, FeraldisErrandKind.Staff);

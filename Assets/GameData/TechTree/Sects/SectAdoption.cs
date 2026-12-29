@@ -243,6 +243,16 @@ namespace TheWaningBorder.Economy
             state.Set(idx, sect);
             em.SetComponentData(bank, state);
 
+            // Religion points earned before any sect could progress (item 6,
+            // 2026-12-28) go to this sect now, so nothing earned is lost.
+            if (state.PendingUnits > 0)
+            {
+                int pending = state.PendingUnits;
+                state.PendingUnits = 0;
+                em.SetComponentData(bank, state);
+                SectProgression.ShareUnits(em, faction, pending);
+            }
+
             OnSectAdopted?.Invoke(faction, sectId, currentAge);
             return SectAdoptionResult.Ok;
         }

@@ -107,6 +107,9 @@ namespace TheWaningBorder.Feraldis
 
         internal static void StartErrand(EntityManager em, Entity unit, Entity building, FeraldisErrandKind kind)
         {
+            // From inside another building it steps out first (its order stands below).
+            if (Drove.Inside(em, unit, building) && kind == FeraldisErrandKind.Staff) return;
+            WallGarrison.TakeOut(em, unit);
             var errand = new FeraldisErrand { Building = building, Kind = kind, StuckSeconds = 0f };
             if (kind == FeraldisErrandKind.Staff) Drove.Leave(em, unit, building);
             if (em.HasComponent<FeraldisErrand>(unit)) em.SetComponentData(unit, errand);

@@ -458,6 +458,12 @@ namespace TheWaningBorder.UI.Ingame
             iron = em.HasComponent<IronIncome>(b) ? em.GetComponentData<IronIncome>(b).PerMinute : 0f;
             veilstone = em.HasComponent<VeilstoneIncome>(b) ? em.GetComponentData<VeilstoneIncome>(b).PerMinute : 0f;
             if (em.HasComponent<FarmTag>(b)) supplies += TheWaningBorder.Entities.Farm.SuppliesPerMinute(em, b);
+            if (TheWaningBorder.UI.Data.FeraldisActions.CrewYield(em, b, out string res, out float crewed))
+            {
+                if (res == "Supplies") supplies += crewed;
+                else if (res == "Iron") iron += crewed;
+                else veilstone += crewed;
+            }
             if (!em.HasComponent<HallTag>(b) || !em.HasComponent<Unity.Transforms.LocalTransform>(b)) return;
             var at = em.GetComponentData<Unity.Transforms.LocalTransform>(b).Position;
             int territory = TheWaningBorder.World.Regions.RegionMap.RegionAt(at.x, at.z);

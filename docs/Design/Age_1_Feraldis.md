@@ -25,7 +25,16 @@
 >   resource (plus, its Slaves, minus). Plus sends one crew to the nearest building with
 >   room: the nearest idle Slaves, or with none idle the nearest from the
 >   resource with the most. Minus frees the smallest crew.
-> - They walk, and earn nothing on the way. A Slave sent to other work is no longer
+> - **They work inside** (2026-12-28, [decision 146](Unification_Decisions_2026-10-03.md)):
+>   a Slave that arrives goes into the building and leaves the map. Nobody can
+>   pick a crew off any more; when the building falls, its crew stands on the ground
+>   beside it, alive. A Slave that is called away steps out first, and one that is
+>   worked to death or fed to the Soulforge is carried out and leaves its blood there.
+> - **What the building has inside stands over it**, always: how many of how many,
+>   and what they bring in a minute, on an empty building too. The same income is on
+>   its card and in the crew's tooltip. Allies see it while it is manned; enemies
+>   see only how many, and only a building in their sight.
+> - They walk there, and earn nothing on the way. A Slave sent to other work is no longer
 >   wanted where it was.
 > - Orders `FeraldisOp.CrewWanted` / `DroveShift`, rules in `Economy/Drove.cs`.
 >
@@ -139,6 +148,13 @@
 >   prices; a click on one buys and fits it. A fitted rune that is an ability gets a
 >   cast button under its slot, showing the seconds it runs or recharges. With
 >   several giants selected a purchase or a cast goes to each of them.
+> - **A giant casts by itself** (2026-12-28, [decision 146](Unification_Decisions_2026-10-03.md)):
+>   in a fight it uses each ability it wears, from its path or a rune, when it is of
+>   use. Borrowed Hour when its Glow runs low, Stillness when it is badly hurt,
+>   Returning Hour while it is still hale, a blast, a push or a hold when enough
+>   enemies stand in the circle, a burst when it has something to strike. It keeps
+>   some Glow in hand. The buttons still cast at once. For the AI's giants too.
+>   Code and numbers: `Civs/Feraldis/Ritual/GreatUnitAutoCast/`.
 > - Buying and casting are lockstep orders (`FeraldisOp.RuneFit` / `RuneCast`);
 >   rules in `Civs/Feraldis/Ritual/GreatRunes.cs`, clocks in `RuneState`.
 >
@@ -340,8 +356,8 @@ landmark — [Age_0.md](Age_0.md)):
 
 **Nobody gathers** stays true ([Regions.md](Regions.md) §4): there is no
 carrying and no drop-off. A slave is ordered onto a Work Camp, Mine or
-Veilstone Mine and **works on site** — it stands at the node, visible and
-killable, and the building credits the bank directly through the territory
+Veilstone Mine and **works inside it** (since 2026-12-28; until then it stood at
+the node, visible and killable), and the building credits the bank directly through the territory
 tick exactly as today.
 
 - Each extractor has a **crew** of a few slots (`crewSlots` on the building SO).

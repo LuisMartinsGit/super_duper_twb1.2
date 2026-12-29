@@ -22,8 +22,6 @@ namespace TheWaningBorder.Feraldis
         public int crewSlotsVeilstoneMine;
         /// <summary>Crew slots on the Great Forge (stokers).</summary>
         public int crewSlotsForge;
-        /// <summary>Metres from the building's centre within which a staffing slave counts as crew.</summary>
-        public float crewRadius;
         /// <summary>Share of its slot income an extractor with NO crew pays (0..1).</summary>
         public float crewIncomeAtZero;
         /// <summary>Share of its slot income a FULL crew earns (above 1 = out-earns Alanthor's).</summary>

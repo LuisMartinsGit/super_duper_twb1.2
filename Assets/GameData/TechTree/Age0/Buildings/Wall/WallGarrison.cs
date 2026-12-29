@@ -102,11 +102,15 @@ namespace TheWaningBorder.Entities
         /// Who this building takes: a Farm only Workers (docs/Design/
         /// Age_1_Alanthor.md § The Farm, decision 55), every other
         /// garrisonable building only foot units (<see cref="IsFootUnit"/>).
+        /// A crewed Feraldis building takes slaves (Drove, FeraldisErrandSystem).
         /// </summary>
         public static bool MayEnter(EntityManager em, Entity unit, Entity building)
-            => building != Entity.Null && em.Exists(building) && em.HasComponent<FarmTag>(building)
-                ? Farm.IsFarmhand(em, unit)
-                : IsFootUnit(em, unit);
+        {
+            if (building == Entity.Null || !em.Exists(building)) return IsFootUnit(em, unit);
+            if (em.HasComponent<FarmTag>(building)) return Farm.IsFarmhand(em, unit);
+            if (em.HasComponent<ExtractorCrew>(building)) return em.Exists(unit) && em.HasComponent<SlaveTag>(unit);
+            return IsFootUnit(em, unit);
+        }
 
         /// <summary>Every gate this order has to pass before a unit walks in.</summary>
         public static bool CanGarrison(EntityManager em, Entity unit, Entity module)
@@ -247,7 +251,8 @@ namespace TheWaningBorder.Entities
         static void Reclad(EntityManager em, Entity module)
         {
             if (em.Exists(module) && em.HasComponent<WatchTowerTag>(module)) return;
-            if (em.Exists(module) && em.HasComponent<FarmTag>(module)) return;   // draws no occupants either
+            // These draw no occupants either.
+            if (em.Exists(module) && (em.HasComponent<FarmTag>(module) || em.HasComponent<ExtractorCrew>(module))) return;
             var spawn = PresentationSpawnSystem.Instance;
             if (spawn != null && em.Exists(module)) spawn.ForceRespawn(module);
         }
@@ -279,6 +284,40 @@ namespace TheWaningBorder.Entities
             RefreshFire(em, module);
             Reclad(em, module);
         }
+
+        /// <summary>
+        /// Take some of the men inside out, onto the ground beside their
+        /// building; the rest stay. Whoever is not inside anything is left as he
+        /// is. Structural: call outside query iteration.
+        /// </summary>
+        public static void TakeOut(EntityManager em, List<Entity> units)
+        {
+            while (units.Count > 0)
+            {
+                var first = units[units.Count - 1];
+                if (!em.Exists(first) || !em.HasComponent<WallGarrisonedIn>(first)) { units.RemoveAt(units.Count - 1); continue; }
+                var place = em.GetComponentData<WallGarrisonedIn>(first);
+                var group = new List<Entity>();
+                for (int i = units.Count - 1; i >= 0; i--)
+                    if (em.Exists(units[i]) && em.HasComponent<WallGarrisonedIn>(units[i])
+                        && em.GetComponentData<WallGarrisonedIn>(units[i]).Module == place.Module)
+                    {
+                        group.Add(units[i]);
+                        units.RemoveAt(i);
+                    }
+                if (em.Exists(place.Module) && em.HasBuffer<WallGarrisonSlot>(place.Module))
+                {
+                    var slots = em.GetBuffer<WallGarrisonSlot>(place.Module);
+                    for (int s = 0; s < slots.Length; s++)
+                        if (group.Contains(slots[s].Occupant)) slots[s] = new WallGarrisonSlot { Occupant = Entity.Null };
+                }
+                Eject(em, group, place.At, place.Half);
+                RefreshFire(em, place.Module);
+                Reclad(em, place.Module);
+            }
+        }
+
+        public static void TakeOut(EntityManager em, Entity unit) => TakeOut(em, new List<Entity> { unit });
 
         /// <summary>Sixteen fixed bearings for the ejection rings — a table,
         /// not trigonometry, so every peer lands every man on the same spot.</summary>
@@ -388,6 +427,8 @@ namespace TheWaningBorder.Entities
             }
             // A Farm's Workers farm, they do not shoot (FarmSystem pays them).
             if (em.HasComponent<FarmTag>(module)) return;
+            // Nor does a crew of slaves (FeraldisCrewSystem).
+            if (em.HasComponent<ExtractorCrew>(module)) return;
 
             if (manned == 0)
             {
