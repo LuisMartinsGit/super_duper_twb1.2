@@ -82,4 +82,5 @@ def plan(f):
 if Q.B == "houseal": from planal import plan
 if Q.TV: from plan_tv import plan
 if Q.LIKE == "fe": from plan_fh import plan
-if Q.LIKE == "ru": from plan_ru import plan
+if Q.LIKE == "ru" and Q.B == "templeru": from plan_ru import plan
+elif Q.LIKE == "ru": from plan_rb import plan

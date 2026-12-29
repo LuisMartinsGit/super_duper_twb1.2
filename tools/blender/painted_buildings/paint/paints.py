@@ -54,7 +54,7 @@ def rplate():
             for cy in (34, h - 36): dx = (X - cx + S/2) % S - S/2; dy = y - cy; r = np.hypot(dx, dy); q *= 1 - .60*np.exp(-((np.hypot(dx + 2, dy - 5) - 9)/5.)**2); q = np.where(r < 9.5, q*(1.45 - .05*(dy + dx)), q); warm = np.where(inn, np.maximum(warm, np.exp(-(dx/7.)**2)*np.exp(-np.clip(dy, 0, None)/60.)*(dy > 6)), warm)
         m = np.where(inn, q, m)
     return f32(im*m[..., None]*(1 + warm[..., None]*np.array([.62, .18, -.08])))
-M_ = "<project>/Assets/GameData/Scenes/Maps/"; ATL = dict(fsp=M_ + "Fiendstone Pass/Citadel/Textures/Grounds.jpg", thv=M_ + "Trine Hollow_v2/Volcano/Textures/Grounds.jpg", boh=M_ + "Broken Oath/Winter/Textures/Grounds.jpg"); _at = {}
+M_ = "<project>/Assets/GameData/Scenes/Maps/"; ATL = dict(fsp=M_ + "Fiendstone Pass/Citadel/Textures/Grounds.jpg", thv=M_ + "Forgefall/Volcano/Textures/Grounds.jpg", boh=M_ + "Broken Oath/Winter/Textures/Grounds.jpg"); _at = {}
 g2l = lambda x: np.where(x <= .04045, x/12.92, ((x+.055)/1.055)**2.4)
 def ground(m, i):
     """One of a map's painted grounds, as light (linear)."""

@@ -54,19 +54,15 @@ building** (2026-12-27): silk flowing in the wind, and domes, tower heads and pa
 that hang in the air on magic. Air balloons are a rare extra, not on every building.
 **Palette: sandstone, silver, teal (drapery), purple (decoration).**
 
-**Painted so far:** the Fortress (three levels) and the Temple of Ridan
-(Art_Direction.md § 6.8). The rest are the kit models below, which still carry a balloon
-each from L3; the rule above applies when they are painted.
+**All of them are painted (2026-12-28), and no balloon is left:** the Fortress, the Temple of
+Ridan, the Trading Post, the Mine, the Sanctuary, the Waystation, the Route Guard, the
+Arrowyard, the Grazing Grounds, the Wagonworks and Thessara's Crossing. **What each looks like
+at its levels is in [Art_Direction.md](Art_Direction.md) § 6.8.** The models come from
+`tools/blender/painted_buildings/runai/` and go in through `Waning Border > Art > Painted
+Buildings`.
 
-**Buildings (2026-10-14)** are composed from the Synty Fantasy Kingdom kit by
-`GameSystems/Editor/PrefabAuthoring/RunaiKitAuthor.cs` (`Waning Border > Art >
-Author Runai Kit Art`; check with `Render Runai Level Comparisons` →
-`Temp/runai-kit-previews/`, and in play with `Waning Border > Debug > Launch
-Runai Probe`). A dome is the kit's round cap stretched on a stone drum, a
-balloon a silk sphere on rope tethers with a lantern basket. Every building
-grows inside the same paved yard, and **from L3 each carries a
-balloon-suspended part** (a hanging pavilion, a lookout, a Sky Barge on its
-envelope, lantern balloons):
+*Before (2026-10-14 to 2026-12-28)* they were composed from the Synty Fantasy Kingdom kit by
+`GameSystems/Editor/PrefabAuthoring/RunaiKitAuthor.cs`, with a balloon each from L3:
 
 | Building | Form | Path |
 |---|---|---|

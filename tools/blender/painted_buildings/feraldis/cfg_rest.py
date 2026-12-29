@@ -5,7 +5,7 @@ def three(a, b, c, s=1.0):
     """Fires at three places: two when damaged, three when nearly gone, three in the rubble."""
     return (((*a, 1.0*s, 1), (*b, .70*s, 0)), ((*a, 1.35*s, 1), (*b, 1.05*s, 1), (*c, .80*s, 0)), ((*a, .85*s, 1), (*c, .70*s, 1), (*b, .50*s, 0)))
 C["bloodtemple"] = dict(h=(4, 4), n=110, d1=((2.4, 1.6, 3.2, 1.0), (-2.6, .4, 3.0, .80)), d2=((2.2, 1.7, 3.2, 1.75), (-2.4, 1.0, 3.2, 1.50), (0, .1, 4.2, 1.1), (1.2, -2.8, 2.4, .8)), fires=three((2.2, 1.6), (-2.3, 1.5), (.3, 2.5), .95))
-C["crownkeep"] = dict(h=(6, 6), n=190, d1=((4.2, 3.2, 2.6, 1.5), (-3.4, -.6, 5.0, 1.1), (2.4, 3.4, 7.4, 1.0)), d2=((3.8, 2.6, 3.4, 2.2), (-3.4, 0, 4.6, 1.7), (0, 2.6, 9.6, 1.9), (-2.4, 3.2, 7.0, 1.4), (3.4, -3.8, 2.2, 1.2)), fires=three((3.2, 1.8), (-3.0, -.4), (.4, -2.2), 1.45))
+C["crownkeep"] = dict(h=(6, 6), n=230, d1=((4.4, 3.9, 5.0, 1.4), (-4.4, -2.0, 3.0, 1.1), (2.3, -.9, 8.6, 1.0)), d2=((4.3, 3.6, 4.6, 2.1), (-4.4, -1.6, 2.6, 1.7), (1.6, .2, 8.6, 1.9), (-2.2, 3.4, 8.4, 1.5), (3.6, -4.4, 3.4, 1.4)), fires=three((3.2, 2.6), (-3.3, -1.8), (.6, 1.2), 1.45))
 C["bloodpool"] = dict(h=(4, 4), n=96, d1=((3.2, 3.2, 1.5, .9), (-3.2, .4, .8, .7)), d2=((3.1, 3.1, 1.3, 1.3), (.3, 3.4, 2.4, 1.1), (-3.2, -3.2, 1.2, 1.0), (-3.0, .8, .8, .9)), fires=three((2.9, 2.9), (-2.9, -2.8), (.5, 3.1), .80))
 for l in (1, 2, 3):
     r, b = (5.7, 7.0, 8.1)[l-1], (3.6, 4.1, 4.4)[l-1]; C[f"greatforge{l}"] = dict(h=(5, 5), n=(165, 185, 205)[l-1], d1=((1.9, 1.6, b, 1.2), (-2.6, -2.4, 2.8, .9), (.6, .8, r, .9)), d2=((1.6, 1.4, b, 2.0), (-2.4, 2.2, 3.0, 1.5), (.2, .2, r, 1.7), (2.6, -2.6, 2.6, 1.0)), fires=three((1.6, 1.2), (-1.7, -1.0), (.3, 2.6), 1.30))
@@ -28,7 +28,7 @@ def stays(g, nm, b):
     if g in GROUND: return True
     z1 = b[5]; x, y = (b[0]+b[3])/2, (b[1]+b[4])/2
     if B == "bloodtemple": return g == "Old stones: great stone" or g == "Old stones: circle" and nm == "standing stone" and not (x*.8 - y*.6 > 1.9 or -x*.9 - y*.44 > 2.3) or nm in ("altar stone", "path stone", "basin stone", "ring curb", "claw foot")
-    if B == "crownkeep": return nm == "stair stone" and z1 < 1.4 or g == "Lower step" and nm == "quoin" and z1 < 1.0
+    if B == "crownkeep": return nm == "quoin" and z1 < 1.15 or nm == "gate arch stone" and z1 < 1.0
     if B == "bloodpool": return nm in ("rim step",) or nm == "rim stone" and not (x > 1.5 and y > 0)
     if B == "shardmine": return nm == "pier stone" and not (x > 0 and y > 0)
     if B == "greatforge": return nm in ("apron stone", "anvil stone") or nm == "quoin" and z1 < .85
@@ -58,13 +58,13 @@ def whole(g, nm, c):
     return None
 def region(c, g):
     if W: return g if g.startswith(("Left", "Right", "Door", "Gate", "Crown")) else "wall"
-    if B == "crownkeep": return "low" if c.z < 2.7 else "middle" if c.z < 5.3 else "high" if c.z < 7.5 else "throne"
+    if B == "crownkeep": return "throne" if g == "Throne" else g if g.startswith(("Tower", "Spire", "Turret", "Gate")) else "donjon low" if c.z < 4.2 and abs(c.x) < 3 and c.y > -1.6 else "donjon high" if abs(c.x) < 3 and c.y > -1.6 else "front wall" if c.y < -3.6 else "back wall" if c.y > 3.9 else "left wall" if c.x < 0 else "right wall"
     if B == "greatforge": return "roof" if g in ("Crown", "Crown fire") else "tower" if g == "Neck" else "hall" if g in ("Furnace", "Mouths") else g
     return g
 UNITS = tuple(k.lower() for k in ONE) + ("great sword", "arch", "arms", "path sign")
 T_ = dict(
     bloodtemple={"Old stones: circle": (.02, .20), "Old stones: great stone": (.06, .16), "Great mark": (.17, .20), "Altar": (.16, .26), "Path": (.10, .18), "Spring": (.10, .16), "Blood ring": (.20, .34), "Trough": (.28, .34), "Claw feet": (.30, .42), "Sun crystal": (.42, .52), "Claw A": (.54, .60), "Claw B": (.59, .65), "Claw C": (.64, .70), "Collar": (.70, .74), "Claw chains": (.74, .82), "Stone iron": (.46, .62), "Great skull": (.62, .66), "Cages": (.72, .80), "Bones": (.76, .82), "Yard fires": (.80, .86), "Banners": (.88, .95), "Ring blood": (.92, .97), "Blood falls": (.94, .97)},
-    crownkeep={"Lower step": (.02, .30), "Stair": (.18, .34), "Middle step": (.26, .48), "Gate": (.42, .50), "Lit slits": (.62, .68), "Upper step": (.46, .62), "Gate skull": (.62, .66), "Blood basin": (.58, .62), "Throne": (.60, .74), "Crown swords": (.72, .86), "Great swords": (.60, .76), "Step spikes": (.50, .62), "Keep fires": (.80, .86), "Shields": (.80, .87), "Banners": (.88, .95), "Blood falls": (.94, .97)},
+    crownkeep={"Curtain walls": (.02, .26), "Tower 1": (.05, .32), "Tower 2": (.08, .35), "Tower 3": (.11, .40), "Tower 4": (.14, .43), "Gatehouse": (.12, .36), "Gate": (.34, .42), "Drawbridge": (.40, .46), "Wall teeth": (.28, .46), "Gate teeth": (.36, .46), "Donjon": (.24, .60), "Great window": (.54, .60), "Turret 1": (.52, .64), "Turret 2": (.54, .66), "Turret 3": (.56, .70), "Turret 4": (.58, .72), "Donjon teeth": (.62, .74), "Blood basin": (.44, .50), "Spire 3": (.48, .58), "Spire 4": (.52, .62), "Lit slits": (.66, .72), "Gate skull": (.62, .66), "Throne": (.72, .84), "Great swords": (.70, .78), "Keep fires": (.80, .86), "Shields": (.80, .87), "Banners": (.88, .95), "Blood falls": (.94, .97)},
     bloodpool={"Rim": (.06, .36), "Corner blocks": (.24, .48), "Spout": (.30, .52), "Spout skull": (.56, .60), "Blood chutes": (.52, .66), "Corner spikes": (.60, .72), "Bones": (.70, .78), "Yard fires": (.76, .82), "War standard": (.78, .88), "Banners": (.88, .94), "Pool blood": (.92, .97), "Blood falls": (.94, .97)},
     greatforge={"Furnace": (.03, .30), "Corner piers": (.10, .34), "Aprons": (.22, .32), "Mouths": (.26, .44), "Neck": (.36, .56), "Crown": (.54, .68), "Crown fire": (.70, .74), "Pier fires": (.72, .80), "Bellows A bed": (.40, .46), "Bellows A": (.56, .62), "Bellows B bed": (.42, .48), "Bellows B": (.60, .66), "Hammer frame": (.46, .56), "Trip hammer": (.62, .68), "Wheel frame": (.46, .56), "Blood wheel": (.58, .64), "Second wheel": (.62, .68), "Second pipe": (.68, .72), "Blood tank": (.56, .68), "Blood chutes": (.68, .74), "Rune table": (.50, .60), "Table hood": (.60, .72), "Stores": (.74, .80), "Shields": (.80, .87), "War standard": (.78, .88), "Banners": (.88, .95), "Wheel blood": (.94, .97), "Second wheel blood": (.94, .97), "Blood falls": (.94, .97)},
     shardmine={"Piers": (.03, .26), "Legs": (.28, .52), "Hub": (.52, .58), "Hub post": (.58, .62), "Hook": (.64, .70), "Turning beam": (.66, .74), "Jaws": (.74, .82), "Shards": (.78, .86), "Deck fire": (.76, .82), "Banners": (.88, .95)},

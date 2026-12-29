@@ -59,14 +59,14 @@ Material:
     - _DissolveAmount: 0
     - _DstBlend: 0
     - _Inverted: 0
-    - _LampCount: 6
+    - _LampCount: 4
     - _Land: 1
     - _NoiseScale: 4.5
     - _NoiseStrength: 0.3
     - _Open: 0
     - _Snow: 0
     - _SrcBlend: 1
-    - _Top: 10.89
+    - _Top: 11.7
     - _WaveOn: 0
     - _WaveOriginY: 0
     - _WaveSpan: 5

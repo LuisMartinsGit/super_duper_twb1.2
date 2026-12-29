@@ -28,7 +28,7 @@ if TV: import sys; sys.path.insert(0, "<work>/temple_vault"); import cfg_tv; C.u
 import sys; sys.path.insert(0, "<work>/age0"); import skin_fe
 import skin_ru; RH = B in skin_ru.NAMES                                                          # those of Runai
 FH = RH or B in skin_fe.NAMES                                                                          # the smaller buildings of Feraldis
-if FH: import sys; sys.path.insert(0, "<work>/runai" if RH else "<work>/feraldis"); FHC = __import__("cfg_ru" if RH else skin_fe.CFG.get(B, "cfg_rest")); C.update(FHC.C)
+if FH: import sys; sys.path.insert(0, "<work>/runai" if RH else "<work>/feraldis"); FHC = __import__("cfg_ru" if B == "templeru" else "cfg_rb" if RH else skin_fe.CFG.get(B, "cfg_rest")); C.update(FHC.C)
 c = C.get(B + LV) or C[B]; HX, HY = c["h"]; H = max(HX, HY); K = H/5.0                          # K: size against the fortress these tools were made for
 AREA = HX*HY/25.0; SMALL = H < 3
 # which groups stay for good: the ground and the resource patch

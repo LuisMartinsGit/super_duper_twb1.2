@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Runai_Arrowyard
   displayName: Arrowyard
-  role: "Trains Runai ranged infantry"
-  description: "Trains the Skirmisher, the Slinger from level 2 and the Sun Archer from level 3. Researches ranged damage, health, speed and range."
+  role: Trains Runai ranged infantry
+  description: Trains the Skirmisher, the Slinger from level 2 and the Sun Archer
+    from level 3. Researches ranged damage, health, speed and range.
   hp: 800
   armorType: structure_human
   defense:
@@ -31,10 +32,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 0
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -59,9 +74,10 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 6660171721433217799, guid: da690b766ad5ac948b0782e095fd89cd, type: 3}
+  prefab: {fileID: 6876609911306965025, guid: 6273d25cbfe2c644cbf65797934e9cba, type: 3}
   culturePrefabs: []
   presentationId: 593
   prefabPath: 

@@ -33,6 +33,7 @@ namespace TheWaningBorder.EditorTools
             { "gatherer", (NodeLand.Forest, NodeKind.Supplies, 2, 0f) }, { "ironpit", (NodeLand.Forest, NodeKind.Iron, 3, 155f) },
             { "veilpit", (NodeLand.Forest, NodeKind.Veilstone, 0, 40f) }, { "veilmine", (NodeLand.Forest, NodeKind.Veilstone, 0, 40f) },
             { "laborcamp", (NodeLand.Forest, NodeKind.Supplies, 2, 0f) }, { "bloodmine", (NodeLand.Forest, NodeKind.Iron, 3, 155f) }, { "shardmine", (NodeLand.Forest, NodeKind.Veilstone, 0, 40f) },
+            { "tradepost", (NodeLand.Savannah, NodeKind.Supplies, 2, 0f) }, { "pithead", (NodeLand.Savannah, NodeKind.Iron, 3, 155f) }, { "sanctuary", (NodeLand.Savannah, NodeKind.Veilstone, 0, 40f) },
             { "stonehold", null }, { "reliquary", null }, { "mendinghall", null }, { "treasury", null },
             { "wardcleanse", null }, { "wardheal", null }, { "wardlookout", null }, { "wardbounty", null }, { "wardrepair", null },
         };

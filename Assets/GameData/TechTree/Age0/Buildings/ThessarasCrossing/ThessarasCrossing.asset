@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: ThessarasCrossing
   displayName: Thessara's Crossing
-  role: "Runai landmark - ages you into the Runai; the grand caravan market"
-  description: "Building it ages you into the Runai. Caravans that sell here are paid more than at a Fortress, and every trade research - caravans, escorts, tariffs - is studied here."
+  role: Runai landmark - ages you into the Runai; the grand caravan market
+  description: Building it ages you into the Runai. Caravans that sell here are paid
+    more than at a Fortress, and every trade research - caravans, escorts, tariffs
+    - is studied here.
   hp: 3000
   armorType: structure_human
   defense:
@@ -31,10 +33,24 @@ MonoBehaviour:
   suppliesPerTick: 0
   suppliesInterval: 0
   slotIncomePerMinute: []
+  vaultBarCapacity: 
+  vaultSubBars: 0
   maxPerFaction: 1
+  cropRingMeters: 0
+  marketSuppliesLot: 0
+  marketIronLot: 0
+  marketSuppliesLotPrice: 0
+  marketIronLotPrice: 0
+  marketPriceStepPermille: 0
+  marketSellPercent: 0
+  marketPriceFloorPercent: 0
+  marketPriceCeilingPercent: 0
+  marketDriftSeconds: 0
+  marketDriftPermille: 0
   minWallLevel: 0
   garrisonSlots: 0
   garrisonArrowsPerOccupant: 0
+  garrisonWorkerSeconds: 0
   maxIron: 0
   maxVeilstone: 0
   segmentHp: 0
@@ -56,9 +72,11 @@ MonoBehaviour:
     cooldown: 1.5
     maxTargets: 1
     siegeShotDamage: 0
+  firePoints: []
   levels: []
   unitUpgrades: []
-  prefab: {fileID: 450005695950802616, guid: 1812d706cf5526c419092d163be12e45, type: 3}
+  prefab: {fileID: 328169541225976322, guid: 28bdb5ae72882da4384e8c4159b98bfc, type: 3}
+  culturePrefabs: []
   presentationId: 590
   prefabPath: 
   canUpgradeTo: []

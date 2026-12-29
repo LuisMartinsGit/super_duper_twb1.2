@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace TheWaningBorder.EditorTools
 {
-    [ScriptedImporter(1, "twbbuilding")]
+    [ScriptedImporter(2, "twbbuilding")]
     public sealed class PaintedBuildingImporter : ScriptedImporter
     {
         /// <summary>Kept in main memory: only the palisade, whose pieces are bent along the wall when it is built (WallArtMesh).</summary>
@@ -28,6 +28,7 @@ namespace TheWaningBorder.EditorTools
             var raw = PaintedBuildingMesh.Assemble(file, "", PaintedBuildingMesh.Use.Standing);
             model.body = PaintedBuildingMesh.Make(raw, model.id + " body", PaintedBuildingMesh.Room, true);
             model.height = raw.High.z;
+            PaintedBuildingShape.Measure(raw, model);
             var lamps = file.Numbers("lamps");
             var table = PaintedBuildingMesh.Table(file, lamps, out int height);
             model.pieces = PaintedBuildingMesh.Texels(model.id + " pieces", PaintedBuildingMesh.TableWidth, height, table, false);

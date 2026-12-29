@@ -83,8 +83,21 @@ def mesh(f, pre, c, base=None, extra=(), both=False, sided=False):
 pic = lambda s: cv2.imdecode(np.frombuffer(base64.b64decode(s.split(",")[1]), np.uint8), cv2.IMREAD_GRAYSCALE)
 def common(f, d):
     f.put("rows", table(columns(d["rows"]), d["mats"]).reshape(-1, 36), "f"); f.put("movers", movers(d.get("moves", d.get("movers", []))).reshape(-1, 16) if d.get("moves", d.get("movers", [])) else np.zeros((0, 16)), "f")
+LAMPS = 24                                                              # as many as the shader reads of one building (PaintedBuildingMesh.Lamps)
+def few(l, c):
+    """Its lamps, no more than the shader reads. Where there are more, two become one with the light of both, always the two by which the light on the building itself changes least."""
+    l = [tuple(map(float, q)) for q in l]
+    if len(l) <= LAMPS: return np.array(l).reshape(-1, 7)
+    T = c["p"][c["i"][:, 0]].astype(float).reshape(-1, 3, 3)*F16; n = np.cross(T[:, 1]-T[:, 0], T[:, 2]-T[:, 0]); a = np.linalg.norm(n, axis=1); k = np.random.default_rng(1).choice(len(T), 4000, p=a/a.sum()); P, N = T[k].mean(1), n[k]/a[k][:, None]
+    def on(q): v = q[:3]-P; d = (v*v).sum(1); to = (v*N).sum(1)/(np.sqrt(d) + 1e-5); return sum(q[3:6])*np.abs(to)*np.where(to > 0, 1, 1j)*np.where(d < q[6]**2, (1-(d/q[6]**2)**2)**2, 0)/np.maximum(d, .08)      # the two sides of a sheet apart
+    def one(a, b): t = sum(a[3:6])/(sum(a[3:6]) + sum(b[3:6])); return (*(x*t + y*(1-t) for x, y in zip(a[:3], b[:3])), *(x + y for x, y in zip(a[3:6], b[3:6])), max(a[6], b[6]))
+    has = {q: on(q) for q in l}; cost = {}
+    while len(l) > LAMPS:
+        cost.update({(a, b): np.abs(on(one(a, b)) - has[a] - has[b]).sum() for i, a in enumerate(l) for b in l[:i] if (a, b) not in cost})
+        a, b = min((p for p in cost if p[0] in l and p[1] in l), key=cost.get); q = one(a, b); has[q] = on(q); l = [x for x in l if x not in (a, b)] + [q]
+    return np.array(l)
 def stand(s):
-    t0 = time.time(); d = json.load(open(source("stand", s))); f = File(); c = columns(d["mesh"]); n, v, info = mesh(f, "", c, sided=True); common(f, d); L = d["lamps"][0]; f.put("lamps", np.array(L, float).reshape(-1, 7), "f"); f.put("flames", np.array(d["fires"][0], float).reshape(-1, 9), "f"); f.put("top", [d["topz"][0]], "f"); f.put("ring", pic(d["ring"][0]), "b"); f.put("shade", pic(d["gao"][0]), "b"); f.save(OUT + s + ".twbbuilding", f"{s}: {n} triangles {v} corners ({v/n:.2f}) {info} {time.time()-t0:.1f} s")
+    t0 = time.time(); d = json.load(open(source("stand", s))); f = File(); c = columns(d["mesh"]); n, v, info = mesh(f, "", c, sided=True); common(f, d); f.put("lamps", few(d["lamps"][0], c), "f"); f.put("flames", np.array(d["fires"][0], float).reshape(-1, 9), "f"); f.put("top", [d["topz"][0]], "f"); f.put("ring", pic(d["ring"][0]), "b"); f.put("shade", pic(d["gao"][0]), "b"); f.save(OUT + s + ".twbbuilding", f"{s}: {n} triangles {v} corners ({v/n:.2f}) {info} {time.time()-t0:.1f} s")
 def when(e): return [float(e[0]), float(e[1])] if e else [-1., 0.]
 def fall(s):
     """From whole to rubble: every loose thing on its own track."""

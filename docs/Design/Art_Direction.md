@@ -49,6 +49,10 @@
 
 ## 1. The target in one paragraph
 
+> **Superseded 2026-12-28 (decision 148):** the dusk is one hour of a day that lasts fifteen
+> minutes, and there is weather: [Sky_And_Weather.md](Sky_And_Weather.md). What is below still
+> says what the base has to look like under all of it, and what may glow.
+
 A **stylized low-poly RTS at dusk**. Cool blue-teal ambient, one weak
 cool key light, and every point of warmth on screen is *emitted* —
 lantern-lit windows, torches, crystals, fissures — and blooms. The ground
@@ -97,6 +101,10 @@ is:
   crystals are HDR and untouched by it.
 
 ### 3.2 Starting recipe (tune in Play mode, then commit to the asset)
+
+> **Superseded 2026-12-28 for sun, ambient and fog colours:** they are a table of hours on the
+> same asset now ([Sky_And_Weather.md § 1](Sky_And_Weather.md)). The hour maps are painted and
+> judged at carries the values this table had come to. Grade, bloom and shadows stand.
 
 These are the `DayNightCycle` fields. Per the component-config rule they
 move out of code into `DayNightCycle.asset` (§11, Pass 1, task 1).
@@ -176,7 +184,7 @@ ladder is the only thing that glows:
 | Building windows | `#FFB05A` | × 2.5 | yes, soft |
 | Faction lanterns / sconces | faction *glow* colour (§4.2) | × 3.0 | yes |
 | Veilstone outcropping crystals | `#5FD8E8` | × 3.0 | yes |
-| Sanctum crystals (the landmark, §6.3) | `#FFE6A8` white-gold | × 3.5 (rune inlay × 1.6) | yes, soft |
+| Sanctum crystals (the landmark, §6.3) | `#FFE6A8` white-gold | × 1.5, **from inside** (rune inlay × 1.6) | yes, soft |
 | Fortress crystals (the six floating over Fortress 4, with blue fire; never player colour) | `#2F7BFF` shell, `#A6D2FF` core | × 1.4 shell, × 4.0 core | yes |
 | Unit skills, and the aether in the Siege Yard's engines and shots (§6.10, §6.11) | `#2889FF`, `#83C8FF` where it is hottest | × 1.35, × 2.0 | yes |
 | Curse crystals (well) | `#B14BFF` | × 4.0 | yes, strongest static glow |
@@ -410,8 +418,11 @@ each one must carry information, or it is noise at zoom:
 | Snow, wet, dust or ash on a resource node | the map's weather, nothing more: the node holds what it holds | §6.7 |
 | White-gold crystal spires in a ring of standing stones, gold motes, a floating shard | a **Sanctum** — the territory whose holder earns Religion Points; the crystal marks the ground, not who holds it | Territory_Claims.md §11; §6.5 |
 | Orange ember cracks | burning / burnt ground | Fire.md |
-| Lava and glowing cracks on Trine Hollow v2 | the map's volcanoes: scenery on ground nobody can walk on, never a hazard (2026-12-24) | [Maps/V2_Maps.md](Maps/V2_Maps.md) § Trine Hollow v2 |
+| Lava and glowing cracks on Forgefall | the map's volcanoes: scenery on ground nobody can walk on, never a hazard (2026-12-24) | [Maps/Compact_Maps.md](Maps/Compact_Maps.md) § Forgefall |
 | Snow, icicles and green-grey ice on Broken Oath | winter, nothing more: ice is walked on, a pine stands only where nobody can walk, and none of it is ever cyan or purple (2026-12-25) | [Maps/Broken_Oath.md](Maps/Broken_Oath.md) § The look |
+| Rose, smoke and milk crystals on Trine Hollow | scenery, nothing to mine: one looks a little way into them, warm in colour, without any light of their own. **They never glow and are never purple, cyan or gold**, which stay the curse's, the veilstone's and the Sanctum's (2026-12-28) | [Maps/Trine_Hollow.md](Maps/Trine_Hollow.md) § The look |
+| Giant mushrooms on Palecap | trees of that land. Matte: glowing fungi are Wild ground | [Maps/Compact_Maps.md](Maps/Compact_Maps.md) § The look |
+| Hoodoos and saguaros on Redmarch, blossom on Petalford, black pools on Sallowmere | scenery. A pool on Sallowmere's open ground is painted and walked through; only the moats stop anyone | [Maps/Compact_Maps.md](Maps/Compact_Maps.md) § The look |
 | Magenta boundary river | the well's hold radius while a verb is in progress | Curse_And_Shardroot.md |
 | Aurora veil along a border | this ground is the curse's — its edge, in place of a line | §6.4 |
 | Bones | inside curse crust only | §6.2 |
@@ -480,6 +491,12 @@ not cyan (veilstone, §6.1), not purple (the curse) — and it sits whiter and
 cooler than the orange `#FFB05A` windows so it does not read as a building.
 It says *this ground is a Sanctum*; it shows no owner (no player colour) —
 the border line says who holds it.
+
+**It is clear, and its light is inside it (2026-12-28).** One looks into the
+spires (`TWBCitadelCrystal.shader`, the picture inside is
+`SanctumCrystal_Inside.jpg`), the light stands at their foot and fades towards
+the tips, and the facets keep their edges. Before, the whole cluster shone
+evenly and burnt out to a white shape at every zoom.
 
 It is placed at load on every Sanctum, authored or resolved from the seed
 (`SanctumCrystal.LayAll`, called by `TerritoryResources.Spawn`): near the
@@ -628,12 +645,12 @@ one weather, fixed:
 
 | Map | Land | Weather |
 |---|---|---|
-| Yiel Lymwérra, Broken Oath v2 | Savannah | clear |
+| Yiel Lymwérra, Redmarch | Savannah | clear |
 | Fiendstone Pass | Forest north of the river, Citadel south of it | snow, as much as the painted ground has at that spot |
-| Trine Hollow, Trine Hollow v2 | Volcano | clear |
+| Forgefall | Volcano | clear |
+| Trine Hollow | Savannah on the steppe, Citadel on the slate heights | clear |
 | Broken Oath | Forest | deep snow |
 | Highfold | Forest | snow where the ground has it |
-| Highfold v2 | Forest | the last of the snow, a quarter |
 | Every other map, scenario and tutorial | Forest | clear |
 
 A weather that comes and goes needs one number: `ResourceNodeArt.WeatherShare`,
@@ -648,10 +665,9 @@ its own (§6.12, 2026-12-27). The rules have not changed either: where the
 nodes stand, the 4 x 4 m they block and what they hold.
 
 **The buildings on them** are made for the nodes, and leave them in sight (§6.8): the
-Gatherer's Hut and both mines of Age 0, and Alanthor's Guild, Mine and Veilstone Mine.
-Those of Feraldis and Runai have still to be remade (developer, 2026-12-25: *"ignore the
-resource buildings, they will be remade. The resource nodes are fine like this."*): until
-then a tip of rock or crystal may show through one.
+Gatherer's Hut and both mines of Age 0, Alanthor's Guild, Mine and Veilstone Mine,
+Feraldis' Labor Camp and both mines (2026-12-27), and Runai's Trading Post, Mine and
+Sanctuary (2026-12-28).
 
 How it is built (paths from `Assets/GameData/TechTree/ResourceNodes/` where no
 other is given):
@@ -733,6 +749,27 @@ When the temple is nearly lost the light fails and all that floated comes down, 
 the altar. It goes up without scaffold: the blocks climb out of the sand, the floating
 pieces are put together low, and once the light wakes they rise to their places.
 
+**The rest of Runai** (2026-12-28) follows the Temple: sandstone with dark courses and
+glazed tiles, player-coloured sails and awnings, purple drapes, and on every one of them a
+piece that hangs in the air over a gap wide enough to be seen in a match, on a climb of
+glowing sand. No balloon anywhere. **At level 1 a round tent floats, from level 2 a silver
+dome;** levels add storeys, towers with floating heads and drapes, never width.
+
+| Building | Plot | What it is |
+|---|---|---|
+| Trading Post | 4 m, over a supplies node | a round market deck on one pillar, a stall to each side; a crane from level 2, two lamps at 3 |
+| Mine | 4 m, over an iron node | four piers and a gallery; the ore climbs out of the ground by itself in a whirl of sand |
+| Sanctuary | 4 m, over a veilstone outcrop | four open arches under a dome of **teal glaze**, the only one that is not silver; minarets from level 2 |
+| Waystation | 4 m | a gatehouse and a tower whose lantern burns under the floating dome; its shots leave from the lantern |
+| Route Guard | 8 m | a drill court behind a gate, a hall at its back |
+| Arrowyard | 8 m | a colonnade along a range with butts, and the archers' tower |
+| Grazing Grounds | 8 m | stables on three sides of a paddock with water, palms and hay |
+| Wagonworks | 8 m | a Sky Barge hangs over its slip under a crane, the smiths' hall beside it |
+| Thessara's Crossing | 8 m, one level | a market hall with a great gate to each side, four minarets, and the greatest dome of the desert over it |
+
+Damaged, a tower loses its head; nearly lost, the light fails and all that floats comes down.
+They go up as the Temple does.
+
 **Feraldis' Hall of Blood** (2026-12-26, levels 1 to 3, a plot of 8 m) follows the Feraldis
 Fortress and grows out of the Barracks: its three old stones, its yard and its gate stay.
 Developer, of the roof: *"darker"*: **charred shingles, near black; only the Fortress
@@ -792,7 +829,7 @@ from the game camera (`PaintedSigns.cs`):
 | Building | Plot | What it looks like | What it shows |
 |---|---|---|---|
 | **Temple of Ridan** | 8 m | the people's stones, roofed in riveted iron, a basin of blood at the altar | |
-| **Fiendstone Keep** | 12 m | a stepped black tower ringed by upright swords, an empty throne on top; it looks so from Age 0 on | a red fire burns on the throne **while the Crowned is dead** |
+| **Fiendstone Keep** | 12 m | **a castle** (redone 2026-12-28; it was a stepped tower before): crenellated curtain walls, four round corner towers, a gatehouse with portcullis and drawbridge, and in the middle a tall square donjon with its four turrets; the empty throne stands on the donjon's roof, two great swords before the gate. Dark stone and rusted iron, no timber; it looks so from Age 0 on | a red fire burns on the throne **while the Crowned is dead** |
 | **Blood Pool** | 8 m | a low basin of black stone, a chute from each corner, a skull-headed spout | **the blood stands as high as the pool is full**: the basin is a bowl, so a little blood is a small puddle at its bottom; full, it seethes and the marks on the rim light up |
 | **Great Forge**, levels 1 to 3 | 10 m | a square furnace with four mouths; then a blood wheel and a trip hammer, then a taller stack | a mouth is **walled up until its bay is bought** and **glows while the bay runs** |
 | **Veilstone Mine**, levels 1 to 3 | 4 m | legs round the outcrop and a chained hook, then two hooks, then iron jaws and a crate of shards | |
@@ -1218,7 +1255,7 @@ keeps its model (§6.8) and its muzzle smoke; its ball and its blast are these n
 | shot techs: rough stone, dressed stone in gold bands, iron with aether in its seams, veilstone | - | on the arm | three in the cradles of its trail |
 | plating techs: steel, with crystals, gilt with spikes | along both sides | the sides and the front | fenders over the wheels, a plate in front |
 | one tech each | Iron-Shod Ram: an iron crown about a crystal for a head | Torsion Arms: toothed rings about the drums | Focusing Rings: a second, larger ring of runes |
-| Siege Screens | two rods in front that throw the screen (§6.11) | the screen alone | the screen alone |
+| Siege Screens | two rods in front that throw the screen (§6.11) | - | - |
 
 The three models with their two sheets each (`Paint`, and `Enamel` for what takes
 the player's colour) are in the `Art/` folder of each engine. They are made by
@@ -1249,8 +1286,12 @@ is ours.)
 | Deploy Stakes | Longbowman | a circle of signs and a small wave where the stake goes in |
 | Charge, Galloping, Full Gallop | riders | a bow wave of light about the horse |
 | War Horn | riders | rings run out from the one who blew it |
-| Ranging Shot | siege engines | a sight lies on the ground round what the next shot is aimed at; that shot is larger |
-| Siege Screens | siege engines | a sail of hexagons bends over the engine |
+| Iron-Shod Ram | Battering Ram | a bow wave of light before it while it rolls up |
+| Incendiary Shot | Catapult | the ground burns where the stone burst, with ordinary fire |
+| Ranging Shot | Catapult | a sight lies on the ground round what the next shot is aimed at; that shot is larger |
+| *Shrapnel* | Cannon | a fan of light with splinters in it breaks out of the muzzle, as wide and as long as what it hits (2026-12-28) |
+| *Rapid Fire* | Cannon | its light gathers and its runes turn faster for as long as the warning lasts; the balls that follow shine brighter than an ordinary one |
+| Siege Screens | Battering Ram | a sail of hexagons bends over the engine |
 
 A blow landed in a charge throws a burst of the same blue from its victim (before
 2026-12-26 it was a fireball).
@@ -1346,7 +1387,7 @@ is given):
 **A new land or version of a resource node needs its taken one.** A land without a set is
 drawn with the purple gem of before.
 
-What it costs (Trine Hollow v2, in the Editor): about 13,000 triangles a node over all
+What it costs (Forgefall, in the Editor): about 13,000 triangles a node over all
 passes, seven or eight draw calls; no difference in frame time that could be measured with
 four in view.
 
@@ -1407,7 +1448,7 @@ How it is built (paths from `Assets/GameData/TechTree/Border/Units/`):
 - In the fog a creature is not drawn, and neither is anything that links it to another.
 - It is presentation: it reads the simulation and writes nothing.
 
-What it costs (Trine Hollow v2, in the Editor, 2756 x 1329): a hundred Crystallings add 3.9 ms
+What it costs (Forgefall, in the Editor, 2756 x 1329): a hundred Crystallings add 3.9 ms
 to a frame, a hundred Swordsmen 4.4; twenty Godsplinters no more than the measurement
 wavers. A horde of 190 of all three kinds adds 11 ms, of which the view's own work on the main
 thread is under 3.
@@ -1431,9 +1472,13 @@ look changes are parameters plus one extra sample:
 
 ### 7.2 The void beyond the map
 
-Camera clear colour `#05060C`; no skybox. Each map's terrain falls off at
+> **Superseded 2026-12-28:** past its edge the land breaks off into a sea of mist that reaches to a
+> sky with clouds, sun, moon and stars ([Sky_And_Weather.md § 2](Sky_And_Weather.md)). It is seen
+> where the player has explored the edge.
+
+~~Camera clear colour `#05060C`; no skybox. Each map's terrain falls off at
 its edge into CliffRock at slope, then to the clear colour — authored per
-map, not a system. Fog (§3.2) does the rest.
+map, not a system. Fog (§3.2) does the rest.~~
 
 ## 8. Territory borders
 
@@ -1445,6 +1490,10 @@ owner's **glow colour × 4 (HDR)** so the line blooms; a scrolling crackle
 texture (thin bright filaments along the curve, 0.5 m period) is
 multiplied in for owned lines only. Unclaimed lines stay the thin dark
 grey, non-emissive.
+
+**A line lies on ground, not on walls of rock** (2026-12-29): it fades out where
+the ground is as steep as a cliff and goes on behind it. Drawn down a cliff's
+face it was a slab of the owner's colour as tall as the cliff.
 
 ### 8.2 The curse hold ring
 
@@ -1586,7 +1635,9 @@ checked in with the pass ON so it can be looked at, and it must be switched
   low frame rate, and they thin and fade with camera distance so the RTS zoom
   does not turn to scribble. Grass (no depth-normals pass), water, VFX and fog
   of war (Overlay queue, drawn over the lines) are left un-inked by
-  construction. A building mid level-up is inked like any other (2026-10-30):
+  construction. **Neither is what stands in the sea of mist past a map's edge
+  (2026-12-29):** the cliff turns into the mist on its way down, and the ink
+  goes with it, or its foot draws a line through the mist. A building mid level-up is inked like any other (2026-10-30):
   `BuildingLitDissolve.shader` carries its own DepthNormals / DepthOnly /
   ShadowCaster passes, each clipped at the wave — URP never takes them from
   a Fallback, and without them both halves of a dissolving building dropped

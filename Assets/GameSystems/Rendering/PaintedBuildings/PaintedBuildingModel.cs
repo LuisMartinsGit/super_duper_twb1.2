@@ -32,6 +32,12 @@ namespace TheWaningBorder.Rendering
         /// <summary>Its highest point, metres over the ground.</summary>
         public float height;
 
+        /// <summary>What a click can hit: the highest point over each square of a grid laid
+        /// across the building, in <see cref="ShapeStep"/>s, row after row (PaintedBuildingShape).</summary>
+        public byte[] shape;
+        /// <summary>The corner and the size of that grid in the prefab's space, metres (x, z, width, depth).</summary>
+        public Vector4 shapeOver;
+
         /// <summary>It stands on the old stones of a ruin, which nothing ever destroys: the Shelter and the fortresses.</summary>
         public bool HasRuin => OnRuin(id);
 
