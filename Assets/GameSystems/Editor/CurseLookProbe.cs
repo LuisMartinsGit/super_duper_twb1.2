@@ -32,10 +32,14 @@
 //         cursed                             every curse node: what it wears, and whether it covers its node as it should
 //         dress <land> <weather> <amount>    all of them as in another land and weather, until the run ends
 //         drawn                              what the layer, the growth and the skin draw, in numbers
-//         turn <layer|growth|skin|nodes> <on|off>    what each costs, with perf (nodes: the curse's own)
+//         turn <layer|growth|skin|nodes|mist|air|ink> <on|off>    what each costs, with perf (nodes: the curse's own)
 //         shot <name> <eye xyz> <target xyz> [fov]     -> <name>.jpg, 1920 x 1080
 //         perf <name> <eye xyz> <target xyz> <seconds> frame times and draw counts there
 //         check                              drawn edge against the cells that hurt
+//         sky <hour> [Clear|Cloudy|Overcast|Rain]      this hour and this sky from now on ("sky free": as the match has it)
+//         import <path>                      reads a shader, an asset or a picture again, in the running match
+//         forecast <minutes>                 the weather of this match, minute by minute, and how much of each kind there is
+//         ui <on|off>                        the interface away, for a picture of the map alone
 //         errors                             compile messages of the shaders involved
 //         clearing, settings, duel, stand, clear, prove, creatures, tune     the creatures of the curse at it: CurseLookProbe.Fights.cs
 //         film, cut, roll, cam, raise, send ...      a film of all that: CurseLookProbe.Film.cs
@@ -64,6 +68,7 @@ namespace TheWaningBorder.EditorTools
         const string Dir = "Temp/curse-look";
         static StringBuilder _log;
         static bool _running;
+        static CameraController _runsOn;
         static readonly List<string> _errors = new List<string>();
 
         [MenuItem("Waning Border/Debug/Curse Look Probe: Launch")]
@@ -86,6 +91,12 @@ namespace TheWaningBorder.EditorTools
             LobbyConfig.Slots[1].TeamIndex = global::Alliances.NoTeam;
             LobbyConfig.Slots[1].StartIndex = 1;
             string[] map = (File.Exists(Dir + "/map.txt") ? File.ReadAllText(Dir + "/map.txt").Trim() : "YielLymwerra").Split(' ');
+            if (map[0].StartsWith("Tutorial"))                 // its mission, not a skirmish on its ground
+            {
+                File.WriteAllText(Dir + "/launch.txt", "launching");
+                TutorialMenuItem.Launch(map[0] == "TutorialBasic" ? TutorialMissionId.Basic : TutorialMissionId.Advanced);
+                return;
+            }
             GameSettings.SelectedMapScene = map[0];
             GameSettings.SpawnSeed = 20261224;
             GameSettings.FogOfWarEnabled = map.Length > 1 && map[1] == "fog";
@@ -105,14 +116,17 @@ namespace TheWaningBorder.EditorTools
         public static void Run()
         {
             Directory.CreateDirectory(Dir);
-            if (_running) return;
+            if (_running && _runsOn != null) return;       // the camera it ran on is gone: so is the run
             _log = new StringBuilder();
             _errors.Clear();
             File.Delete(Dir + "/done.txt");
             var rig = Object.FindFirstObjectByType<CameraController>();
             if (!EditorApplication.isPlaying || rig == null) { _log.AppendLine("needs a running match"); Finish(); return; }
             _running = true;
+            _runsOn = rig;
+            Application.logMessageReceived -= OnLog;
             Application.logMessageReceived += OnLog;
+            EditorApplication.update -= GoOn;
             EditorApplication.update += GoOn;
             rig.StartCoroutine(Play(File.ReadAllLines(Dir + "/probe.txt")));
         }
@@ -138,6 +152,7 @@ namespace TheWaningBorder.EditorTools
             EditorApplication.update -= GoOn;
             _running = false;
             SettingsBack();
+            TheWaningBorder.World.DayNightCycle.Release();
             Untune();
             EndFilm();
             foreach (var held in Object.FindObjectsByType<CameraController>(FindObjectsSortMode.None)) held.enabled = true;
@@ -202,6 +217,19 @@ namespace TheWaningBorder.EditorTools
                 else if (p[0] == "turn") Turn(p[1], p[2] == "on");
                 else if (p[0] == "perf") yield return Measure(p[1], V(p, 2), V(p, 5), F(p, 8));
                 else if (p[0] == "check") Check();
+                else if (p[0] == "sky")
+                {
+                    if (p[1] == "free") TheWaningBorder.World.DayNightCycle.Release();
+                    else TheWaningBorder.World.DayNightCycle.Hold(F(p, 1), p.Length > 2 ? (TheWaningBorder.World.SkyKind)System.Enum.Parse(typeof(TheWaningBorder.World.SkyKind), p[2], true) : TheWaningBorder.World.SkyKind.Clear);
+                    yield return new WaitForSecondsRealtime(0.3f);
+                }
+                else if (p[0] == "forecast") Forecast(F(p, 1));
+                else if (p[0] == "import") { AssetDatabase.ImportAsset(order.Trim().Substring(7).Trim(), ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport); yield return new WaitForSecondsRealtime(0.4f); }
+                else if (p[0] == "ui")
+                {
+                    foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        if (c.isRootCanvas && c.renderMode != RenderMode.WorldSpace) c.enabled = p.Length < 2 || p[1] != "off";
+                }
                 else if (p[0] == "errors") ShaderErrors();
                 else if (IsFight(p[0])) yield return Fight(p);
                 else if (IsFilm(p[0])) yield return Film(p);
@@ -500,6 +528,14 @@ namespace TheWaningBorder.EditorTools
 
         static void Turn(string what, bool on)
         {
+            if (what == "mist" || what == "air" || what == "ink")
+            {
+                if (what == "mist") GameSettings.Mist = on;
+                else if (what == "ink") GameSettings.InkOutlines = on;
+                else GameSettings.WeatherEffects = on;
+                _log.AppendLine($"turn: {what} {(on ? "on" : "off")}");
+                return;
+            }
             if (what == "nodes")
             {
                 foreach (var c in Object.FindObjectsByType<CursedNodeVisual>(FindObjectsSortMode.None))
@@ -659,6 +695,26 @@ namespace TheWaningBorder.EditorTools
             }
             _log.AppendLine($"perf {name}: median {ms[ms.Count / 2]:F1} ms, 95 % {ms[(int)(ms.Count * 0.95f)]:F1} ms (main thread {Middle(t => t.cpuMainThreadFrameTime):F1}, render thread {Middle(t => t.cpuRenderThreadFrameTime):F1}, " +
                 $"GPU {Middle(t => t.gpuFrameTime):F1}), {tris} triangles, {batches} draw calls, game view {Screen.width} x {Screen.height}, {ms.Count} frames");
+        }
+
+        static void Forecast(float minutes)
+        {
+            var cfg = TheWaningBorder.Core.Settings.ComponentConfig.Require<TheWaningBorder.World.WeatherConfig>();
+            var day = TheWaningBorder.Core.Settings.ComponentConfig.Require<TheWaningBorder.World.DayNightCycleConfig>();
+            var climate = TheWaningBorder.World.DayNightCycle.Current.Climate;
+            var held = TheWaningBorder.World.Weather.Held;
+            TheWaningBorder.World.Weather.Held = null;
+            _log.AppendLine($"forecast for {climate.scene}, seed {GameSettings.SpawnSeed}");
+            for (float t = 0f; t <= minutes * 60f; t += 60f)
+            {
+                var w = TheWaningBorder.World.Weather.At(cfg, climate, GameSettings.SpawnSeed, t);
+                _log.AppendLine($"  {t / 60f,4:F0} min, {day.HourAt(t),5:F1} h: {w.Kind,-8} cover {w.Look.cover:F2} closed {w.Look.closed:F2} rain {w.Rain:F2} snow {w.Snow:F2} wet {w.Wet:F2} wind {w.Force:F2} to ({w.Wind.x:F2}, {w.Wind.y:F2})");
+            }
+            var often = new int[4];
+            for (int seed = 0; seed < 40; seed++)
+                for (float t = 0f; t < 5400f; t += 30f) often[(int)TheWaningBorder.World.Weather.At(cfg, climate, seed * 7919, t).Kind]++;
+            TheWaningBorder.World.Weather.Held = held;
+            _log.AppendLine($"  of 40 matches of 90 minutes: clear {often[0] / 72f:F0} %, cloudy {often[1] / 72f:F0} %, overcast {often[2] / 72f:F0} %, rain or snow {often[3] / 72f:F0} %");
         }
 
         static void Check()

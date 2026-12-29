@@ -9,6 +9,36 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+148. **Day and night, weather, mist and living water on every map (2026-12-28, developer).** "Review all
+     maps quality against the Yiel Lymwerra / Fiendstone [Pass]. I expect all maps to have this quality.
+     Maps should have: translucent reflective water with waves and foam, current should follow the
+     river; skyboxes; sun, cloud shadows, day/night cycle (1 day = 15 mins); volumetric fog; wind, dust,
+     and weather effects; probability of the sky being overcast, rainy, cloudy or clear, with
+     transitions between them. In snow maps replace rain with snow." Read so: it is a look and no rule,
+     nobody sees or walks less in it, but it is the same for all players and in replays; a match begins
+     in the morning and the night is the shorter part of the fifteen minutes; the light the maps were
+     painted for is now that of a clear day; maps without water keep their lava, mist or ice.
+     See [Sky_And_Weather.md](Sky_And_Weather.md).
+147. **The Siege Yard follows the Garrison: engines, then two skills each (2026-12-28, developer).** "It
+     should follow the same structure as the barracks: Row 1: battering ram, catapult, cannon. Row 2:
+     battering ram skills, catapult skills, canon skill 1. Row 3: [the second ones] + General upgrades",
+     "make Iron-Shod Ram a real skill", "add the building level up", "jack up the canon damage by 200%".
+     Each skill now belongs to one engine: Siege Screens and Iron-Shod Ram to the Ram, Ranging Shot and
+     Incendiary Shot to the Catapult, Shrapnel and Rapid Fire to the Cannon, whose two have to be
+     researched. Iron-Shod Ram is a run-up with a heavy first blow in place of extra health. Incendiary
+     Shot works. Rapid Deployment is deleted. Field Repair needs nothing before it. Read so: the Cannon's
+     damage and its bonus against buildings are both three times what they were; Shrapnel's own damage
+     and the cannon on the wall stay as they were. See [Age_1_Alanthor.md](Age_1_Alanthor.md) § "Researchable techs".
+146. **The developer's list of 2026-12-28.** Of its points, those that are rules. *Fighting earns four
+     times the religion points and a sect's steps cost four times as many; points earned while no sect
+     can grow are kept for the next one* ([Religion.md](Religion.md)). *Charge, on foot and mounted, starts
+     only within its reach. The Cannon has Shrapnel and Rapid Fire* ([Age_1_Alanthor.md](Age_1_Alanthor.md)).
+     *Slaves work inside their building, and it says how many are in it and what they earn; the giants
+     cast by themselves* ([Age_1_Feraldis.md](Age_1_Feraldis.md)). *Clicks go by the outline of what is
+     seen* ([Build_Grid.md](Build_Grid.md) § 4). *The five "v2" maps have names of their own*
+     ([Maps/Compact_Maps.md](Maps/Compact_Maps.md)). Read so: Shrapnel and Rapid Fire cast themselves like
+     every other unit skill; the Cannon on the wall gets neither; a crew inside cannot be killed
+     without its building, and steps out alive when that falls; the giants of the AI cast by the same rule.
 145. **One game, no more editions (2026-12-28, developer).** "Terminate edition A and B. There should
      only be one edition with all content." Every build holds Age 0, the three cultures and the twelve
      sects, under the bare version number and for every key. The letters B and C, the strip, the edition
@@ -1263,7 +1293,7 @@ Standing rules (user):
     not part of this pass. (c) **The maps get v2s**: each map's concept on half the ground with
     the players closer, redrawn so every claimable territory holds its nodes, a Farm with its
     whole field and Houses (the home a full base), proven by the layout kit's building-room
-    probe; the originals stay, Yiel Lymwérra has no v2 — [Maps/V2_Maps.md](Maps/V2_Maps.md).
+    probe; the originals stay, Yiel Lymwérra has no v2 — [Maps/Compact_Maps.md](Maps/Compact_Maps.md).
     (d) For them, `homeNodeMinOffset` and the start clearing are cut (assets), and
     `TerritoryResources.MirrorPartners` no longer gives up its mirrored node layout over a
     node-less territory (Sanctum, Empty) that straddles an axis.

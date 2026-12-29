@@ -31,11 +31,11 @@ namespace TheWaningBorder.EditorTools
         [MenuItem("Waning Border/Debug/Screenshot Probe: Launch (Moatwatch, 4 Hard Alanthor AI)")]
         public static void Launch() => Launch("Moatwatch");
 
-        [MenuItem("Waning Border/Debug/Screenshot Probe: Launch (Fiendstone Pass v2, autumn)")]
-        public static void LaunchFiendstone() => Launch("FiendstonePass_v2");
+        [MenuItem("Waning Border/Debug/Screenshot Probe: Launch (Petalford, blossom)")]
+        public static void LaunchFiendstone() => Launch("Petalford");
 
-        [MenuItem("Waning Border/Debug/Screenshot Probe: Launch (Highfold v2, alpine)")]
-        public static void LaunchHighfold() => Launch("Highfold_v2");
+        [MenuItem("Waning Border/Debug/Screenshot Probe: Launch (Palecap, mushrooms)")]
+        public static void LaunchHighfold() => Launch("Palecap");
 
         [MenuItem("Waning Border/Debug/Screenshot Probe: Launch (Highfold, autumn)")]
         public static void LaunchHighfoldAutumn() => Launch("Highfold");

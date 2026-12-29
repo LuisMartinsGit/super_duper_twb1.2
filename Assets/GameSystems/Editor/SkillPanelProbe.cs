@@ -80,6 +80,7 @@ namespace TheWaningBorder.EditorTools
         {
             "Charge", "ShieldWall", "Parry", "RecklessAttack", "DeployStakes", "ChoreographedVolleys", "DoubleShot", "ArrowShower", "ChargedShot", "Pavise",
             "CavalryCharge", "WarHorn", "FullGallop", "RangingShot", "SiegeScreens",
+            "IronShodRam", "IncendiaryShot", "CannonShrapnel", "CannonRapidFire",
         };
 
         static bool World(out EntityManager em)

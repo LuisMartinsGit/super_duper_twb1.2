@@ -137,10 +137,7 @@ military units over economy units when both are inside the box.
 > camera looks, also while paused, and not while you are typing in a text field.
 > Speed is `keyPanSpeed` in `CameraController.asset`.
 >
-> Edge panning does **not** fire while the cursor is over the interface — the
-> minimap sits in the bottom-right corner, which is inside the edge band, so
-> reaching for it would otherwise scroll the view away from what you were about
-> to click.
+> The very edge of the screen always scrolls, also where a panel lies over it.
 
 ### Keyboard Hotkeys
 
@@ -277,6 +274,13 @@ smaller.
 - **Formation Drag Preview** — Right-drag on the ground instead of clicking: a ghost marker per unit shows where each will stand, and an arrow shows the facing, before you release to commit.
 - **Movement Lines** — A selected unit's order is drawn as a line to its destination (yellow move, red attack, green build / repair / heal), with its queued steps chained on. A formation draws **one** line for the whole army, from its centre to its destination; a unit that leaves the ranks (to fight, or because it was too far away to join) draws its own.
 
+### Day, Night and Weather
+
+A day lasts fifteen minutes, and every map has its own chances of a clear, cloudy, overcast or
+rainy sky (snow on Broken Oath). It is a look and nothing more: at night or in rain nobody sees
+less far, walks slower or shoots worse. **Settings** can switch off **Mist** and **Weather effects**
+if they cost your computer too much ([Sky_And_Weather.md](docs/Design/Sky_And_Weather.md)).
+
 ### Building Placement
 
 When you queue a building it follows the cursor as a ghost:
@@ -287,7 +291,7 @@ When you queue a building it follows the cursor as a ghost:
   selected, unsuitable ground, something already built there, or the building's
   own rule (a free node, blood, a forest).
 - **You build only on ground you own.** Territory is taken by standing soldiers on it, not by placing a building (see [§4 Territory](#territory)). Each player has **one Fortress, ever**: the Shelter you start with, which becomes the Fortress at age-up.
-- **Resource nodes take their extractor from one Mine button.** Pick Mine and the node under the cursor decides what rises: a Gatherer's Hut on a supply node, a Mine on iron, a Veilstone Mine on veilstone. Each node takes exactly one extractor and nothing else can be built on it.
+- **Resource nodes take their extractor from a button over the node, not from the build menu.** Select a Worker and point at a free node: a six-sided button appears over it. On a supply node it raises the Gatherer's Hut (Alanthor: Guild, Runai: Trading Post, Feraldis: Work Camp), on iron a Mine, on veilstone a Veilstone Mine (Runai: Sanctuary). Each node takes exactly one extractor and nothing else can be built on it.
 - **Rubble is rebuilt from a button over it.** A fallen Fortress, Temple or landmark leaves rubble; select Workers and use the button that appears over it (not the build palette). It costs part of the building's price.
 - **Mouse Wheel** rotates non-wall buildings in 15° steps.
 - **Wall hubs** snap to a friendly hub of the same kind within about 4.2 m, or onto a friendly wall section within 3 m (see Walls above); they are not grid-snapped.
@@ -502,7 +506,14 @@ light.
   only. The **Catapult** lobs its stones in an arc, with a wide blast for enemies who
   stand together. The **Cannon** needs a Siege Yard of level 3; it reaches farthest,
   and its flat, fast shots are for walls and buildings. The light in an engine shows
-  how far it has reloaded. Neither the Catapult nor the Cannon can hit anything close.
+  how far it has reloaded. Neither the Catapult nor the Cannon can hit anything close
+  with its ordinary shot. Each engine has two
+  skills, researched at the Yard and used by themselves. Ram: **Siege Screens** (less
+  damage from ranged attacks while it stands still) and **Iron-Shod Ram** (it rolls up
+  faster and its first blow hits twice as hard). Catapult: **Ranging Shot** (double
+  damage) and **Incendiary Shot** (burning ground, which burns your own soldiers too).
+  Cannon, once set up: **Shrapnel**, a cone of splinters into a formation that came close, and **Rapid
+  Fire**, a warning everybody can see and then a few shots in quick succession.
 - **Only siege damages walls.** Ordering anything else onto a wall piece does
   nothing ("Only siege can damage walls").
 - **Melee soldiers throw torches** at other buildings from a short distance,

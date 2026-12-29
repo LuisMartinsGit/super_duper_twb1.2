@@ -1112,16 +1112,16 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Id | Field | Text | PT | Asset |
 |----|-------|------|----|-------|
 | BrokenOath | DisplayName | Broken Oath |  | `Assets/GameData/Scenes/Maps/Broken Oath/Broken Oath MapInfo.asset` |
-| BrokenOath_v2 | DisplayName | Broken Oath v2 |  | `Assets/GameData/Scenes/Maps/Broken Oath_v2/Broken Oath_v2 MapInfo.asset` |
+| Redmarch | DisplayName | Redmarch |  | `Assets/GameData/Scenes/Maps/Redmarch/Redmarch MapInfo.asset` |
 | FiendstonePass | DisplayName | Fiendstone Pass |  | `Assets/GameData/Scenes/Maps/Fiendstone Pass/Fiendstone Pass MapInfo.asset` |
-| FiendstonePass_v2 | DisplayName | Fiendstone Pass v2 |  | `Assets/GameData/Scenes/Maps/Fiendstone Pass_v2/Fiendstone Pass_v2 MapInfo.asset` |
+| Petalford | DisplayName | Petalford |  | `Assets/GameData/Scenes/Maps/Petalford/Petalford MapInfo.asset` |
 | Highfold | DisplayName | Highfold |  | `Assets/GameData/Scenes/Maps/Highfold/Highfold MapInfo.asset` |
-| Highfold_v2 | DisplayName | Highfold v2 |  | `Assets/GameData/Scenes/Maps/Highfold_v2/Highfold_v2 MapInfo.asset` |
+| Palecap | DisplayName | Palecap |  | `Assets/GameData/Scenes/Maps/Palecap/Palecap MapInfo.asset` |
 | Moatwatch | DisplayName | Moatwatch |  | `Assets/GameData/Scenes/Maps/Moatwatch/Moatwatch MapInfo.asset` |
-| Moatwatch_v2 | DisplayName | Moatwatch v2 |  | `Assets/GameData/Scenes/Maps/Moatwatch_v2/Moatwatch_v2 MapInfo.asset` |
+| Sallowmere | DisplayName | Sallowmere |  | `Assets/GameData/Scenes/Maps/Sallowmere/Sallowmere MapInfo.asset` |
 | Stillspan | DisplayName | Stillspan |  | `Assets/GameData/Scenes/Maps/Stillspan/Stillspan MapInfo.asset` |
 | TrineHollow | DisplayName | Trine Hollow |  | `Assets/GameData/Scenes/Maps/Trine Hollow/Trine Hollow MapInfo.asset` |
-| TrineHollow_v2 | DisplayName | Trine Hollow v2 |  | `Assets/GameData/Scenes/Maps/Trine Hollow_v2/Trine Hollow_v2 MapInfo.asset` |
+| Forgefall | DisplayName | Forgefall |  | `Assets/GameData/Scenes/Maps/Forgefall/Forgefall MapInfo.asset` |
 | YielLymwerra | DisplayName | Yiel Lymwérra |  | `Assets/GameData/Scenes/Maps/Yiel Lymwerra/Yiel Lymwerra MapInfo.asset` |
 
 ### Scenarios

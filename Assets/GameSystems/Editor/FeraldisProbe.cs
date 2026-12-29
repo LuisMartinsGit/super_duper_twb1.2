@@ -111,7 +111,11 @@ namespace TheWaningBorder.EditorTools
                 
             }
 
-            using (var q = em.CreateEntityQuery(ComponentType.ReadOnly<StaffAssignment>(), ComponentType.ReadOnly<FactionTag>()))
+            using (var q = em.CreateEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<StaffAssignment>(), ComponentType.ReadOnly<FactionTag>() },
+                Options = EntityQueryOptions.IncludeDisabledEntities,   // a crew is inside its building
+            }))
             using (var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp))
             {
                 var n = new int[8];

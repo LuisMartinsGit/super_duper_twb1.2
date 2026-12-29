@@ -28,6 +28,7 @@
 //                                Godsplinters in this proportion, whatever the minute
 //         marches, march, closeups      do marches get anywhere (ReplayCheck.Marches.cs)
 //         heroes <s>             those of the four Feraldis sects take part (ReplayCheck.Heroes.cs)
+//         skills <s>             the Siege Yard's skills and the giants' runes do (ReplayCheck.Skills.cs)
 //         keep                   leaves the replay and the save where they are
 //         stop                   leaves play mode
 //       and writes Temp/replay-check/done.txt when it is through (progress.txt until then).
@@ -155,6 +156,7 @@ namespace TheWaningBorder.EditorTools
                 else if (p[0] == "closeups") { _closeUps = F(p[1]); _within = p.Length > 2 ? F(p[2]) : 0.7f; _told = 0; File.Delete(Dir + "/closeups.txt"); }
                 else if (p[0] == "march") March_(p);
                 else if (p[0] == "heroes") Heroes(F(p[1]));
+                else if (p[0] == "skills") Skills(F(p[1]));
                 else if (p[0] == "keep") keep = true;
                 else if (p[0] == "stop") stop = true;
                 else Say("? " + order);
@@ -220,7 +222,7 @@ namespace TheWaningBorder.EditorTools
             GameSettings.IsObserver = true;
             GameSettings.StartAge = SkirmishStartAge.Age2;
             GameSettings.StartCulture = Cultures.Alanthor;
-            GameSettings.PerFactionStartCulture = _heroesAt > 0f;
+            GameSettings.PerFactionStartCulture = _heroesAt > 0f || _skillsAt > 0f;
             for (int i = 0; i < GameSettings.FactionStartCulture.Length; i++) GameSettings.FactionStartCulture[i] = i == (int)Ours ? Cultures.Feraldis : Cultures.Alanthor;
             LoadingScreen.Show(scene);
             for (var wait = Begins(); wait.MoveNext();) yield return null;
@@ -243,7 +245,8 @@ namespace TheWaningBorder.EditorTools
                 }
                 WatchMarches();
                 // In the middle of something: that is what a save has to keep.
-                if (saveAt > 0f && _save == null && SimClock.Now >= saveAt && (seen.Busy || _heroesAt > 0f || SimClock.Now >= saveAt + 90f))
+                bool busy = _skillsAt > 0f ? Announced() : seen.Busy || _heroesAt > 0f;
+                if (saveAt > 0f && _save == null && SimClock.Now >= saveAt && (busy || SimClock.Now >= saveAt + 90f))
                 {
                     if (SaveGameWriter.Save("replay check, first", out string first, out string error) && SaveGameWriter.Save("replay check", out string path, out error)) { File.Delete(first); _save = path; _saved = new Snap(); Say($"saved twice at {SimClock.Now:F1} s with {seen.Now}"); }
                     else { saveAt = 0f; Say("could not save: " + error); }
