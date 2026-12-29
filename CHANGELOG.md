@@ -9,6 +9,21 @@ build always name the same number.
 
 ---
 
+## [0.0.113] — 2026-12-29
+
+### Alanthor
+- **The Ledger is back.** Train it at the Fortress from level 2, one per player. Computer players train it too.
+- **Cannons hit 30% less hard,** the Siege Yard's and the one on the wall, against units and buildings alike. Shrapnel does up to 91 damage instead of 130.
+- **The cannon on the wall reaches 20% less far:** 38.4 m instead of 48.
+
+### Units
+- **The Outrider, the Cataphract and the Alanthor's Litharch have new models** and new movements. You still see their upgrades on them: better lances, more armour on the horses, and the Outrider's own armour as the Royal Stable grows.
+- **The Cataphract lowers his lance when he charges.**
+- **The Worker has a new look, and two of them.** In Age 0 he is a poor man in a tattered, patched tunic with unkempt hair. The Alanthor's wears a tailored waistcoat and a cap. His clothes are in your colour, and he builds and digs with a hammer.
+
+### Saved games
+- Saves and replays from earlier versions do not load in this one.
+
 ## [0.0.112] — 2026-12-29
 
 ### Vault of Almiérra
