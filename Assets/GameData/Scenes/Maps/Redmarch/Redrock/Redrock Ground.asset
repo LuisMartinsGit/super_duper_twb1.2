@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Redrock Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: 0e846ec05edd3514a8793ce4b529c372, type: 3}
+  relief: {fileID: 18700000, guid: 2e97bc34640b6eb46ad9be3b91dafeba, type: 3}
+  maskA: {fileID: 2800000, guid: fb7ecdb8bcae89540bb54ed09d2297f0, type: 3}
+  maskB: {fileID: 2800000, guid: adaab6b688ec2ca4d975ec9a2cff5235, type: 3}
+  lavaLight: {fileID: 0}
+  cliff: {x: 0.8, y: 0.66}
+  first:
+    slice: 0
+    tile: 11
+    secondTile: 16.6
+    turned: 0.9
+    bounce: {x: 0.95, y: 0.52, z: 0.34}
+    covers:
+    - name: Blown sand
+      slice: 1
+      tile: 11
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Sage flat
+      slice: 2
+      tile: 9.5
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Slickrock
+      slice: 4
+      tile: 12
+      edge: 0.24
+      brightness: 0.92
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Wash gravel
+      slice: 6
+      tile: 8
+      edge: 0.32
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Banded rock
+      slice: 7
+      tile: 8.5
+      edge: 0.16
+      brightness: 1
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0
+  second:
+    slice: 8
+    tile: 11.5
+    secondTile: 17.2
+    turned: 0.38
+    bounce: {x: 0.95, y: 0.62, z: 0.42}
+    covers:
+    - name: Dry grass
+      slice: 9
+      tile: 9.5
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pan
+      slice: 10
+      tile: 11
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Slickrock
+      slice: 4
+      tile: 12
+      edge: 0.24
+      brightness: 0.98
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Wash gravel
+      slice: 6
+      tile: 8
+      edge: 0.32
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Banded rock
+      slice: 7
+      tile: 8.5
+      edge: 0.16
+      brightness: 1
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0

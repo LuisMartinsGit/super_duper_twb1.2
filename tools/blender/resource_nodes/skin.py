@@ -160,7 +160,7 @@ def tex(name):
     if a == 'sav': t = _load(MAPS + 'Yiel Lymwerra/Savannah/Textures/%s.png' % b)
     elif a == 'bark': t = _load(MAPS + 'Yiel Lymwerra/Savannah/Textures/Shrub Leaves.png', (520, 520, 488, 488)); t = np.concatenate([t, t[::-1]]); t = np.concatenate([t, t[:, ::-1]], 1)
     else:
-        i = int(b); p = {'cit': 'Fiendstone Pass/Citadel', 'vol': 'Trine Hollow_v2/Volcano'}[a]
+        i = int(b); p = {'cit': 'Fiendstone Pass/Citadel', 'vol': 'Forgefall/Volcano'}[a]
         t = _load(MAPS + p + '/Textures/Grounds.jpg', ((i % 4)*1024, (i//4)*1024, 1024, 1024))
     t = np.concatenate([t, t[:2]]); t = np.concatenate([t, t[:, :2]], 1)
     _tex[name] = np.ascontiguousarray(t)

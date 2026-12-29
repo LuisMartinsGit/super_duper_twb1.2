@@ -202,7 +202,10 @@ rebuild of the map runs. Its design is data, exported from a Blender scene:
   it makes it.
 - **The river** is painted (`Citadel River.mat`, the savannah's water shader):
   deep blue-teal, not cyan, because cyan means veilstone; pale and foaming
-  over the fords.
+  over the fords. **Since 2026-12-28 it lives**
+  ([Sky_And_Weather.md](../Sky_And_Weather.md) § 6): it runs from edge to edge
+  along its bed, one sees into it, it mirrors sky and banks, and the fords are
+  its rapids. Where it runs to is `Water Flow.png` in the map's folder.
 - **The minimap** is the painted `Fiendstone Pass Minimap.png` (north up,
   Read/Write on). **The lobby's pictures** (`Fiendstone Pass: Bake Lobby`) are
   taken under the match's own sun, so the citadel shows by its shadows.

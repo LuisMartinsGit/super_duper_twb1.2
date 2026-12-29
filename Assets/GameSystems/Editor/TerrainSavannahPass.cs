@@ -266,7 +266,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                 Grassy = Stone("Sandstone Grassy", 0.60f),
                 Shrub = Mat("Shrub", "TWB/Savannah/Shrub", m => m.SetTexture("_Atlas", T("Shrub Leaves"))),
                 Grass = Mat("Tall Grass", "TWB/Savannah/Tall Grass", null),
-                Water = Mat("Savannah Water", "TWB/Savannah/Water", m => m.SetTexture("_Paint", T("Water Paint"))),
+                Water = Mat("Savannah Water", "TWB/Savannah/Water", m => { m.SetTexture("_Paint", T("Water Paint")); m.SetTexture("_Flow", T("Water Flow")); }, m => PaintedMapKit.WaterIs(m, 2, 0.65f)),
             };
         }
 

@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Swamp Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: c41624ec1d03fe144888809e9396ba96, type: 3}
+  relief: {fileID: 18700000, guid: db55d58ef23aa0c42b0b2ba91598a3a4, type: 3}
+  maskA: {fileID: 2800000, guid: a7dd90b358e06254ba0ca0abf1b9b99b, type: 3}
+  maskB: {fileID: 2800000, guid: b49cafcc8e9ab3e438b70182e5f76a7a, type: 3}
+  lavaLight: {fileID: 0}
+  cliff: {x: 0.8, y: 0.66}
+  first:
+    slice: 0
+    tile: 10
+    secondTile: 15.2
+    turned: 0.9
+    bounce: {x: 0.6, y: 0.58, z: 0.4}
+    covers:
+    - name: Sphagnum
+      slice: 1
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Peat
+      slice: 2
+      tile: 8.5
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Black pool
+      slice: 4
+      tile: 15
+      edge: 0.2
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Mire bed
+      slice: 6
+      tile: 8.2
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Root bank
+      slice: 7
+      tile: 8.5
+      edge: 0.18
+      brightness: 0.9
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 3
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0
+  second:
+    slice: 8
+    tile: 9.5
+    secondTile: 14.3
+    turned: 0.38
+    bounce: {x: 0.55, y: 0.62, z: 0.38}
+    covers:
+    - name: Cypress litter
+      slice: 9
+      tile: 8
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Peat
+      slice: 2
+      tile: 8.5
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Black pool
+      slice: 4
+      tile: 15
+      edge: 0.2
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Mire bed
+      slice: 6
+      tile: 8.2
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Root bank
+      slice: 7
+      tile: 8.5
+      edge: 0.18
+      brightness: 0.9
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 3
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0

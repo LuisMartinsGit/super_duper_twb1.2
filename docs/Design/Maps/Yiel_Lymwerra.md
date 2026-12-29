@@ -126,7 +126,9 @@ Yiel Lymwérra is a semi-desert savannah on a sandstone coast. The rules:
   instead of trees. They block exactly as the trees did (same cells, same
   NoWalk paint) and carry no colliders.
 - **The water is painted**: teal over the shallows, navy out at sea, foam
-  along the shore. It mirrors neither sky nor sun.
+  along the shore. In a match it is alive since 2026-12-28: one sees through
+  it, it mirrors sky and banks, and waves come in from the open south
+  ([Sky_And_Weather.md § 6](../Sky_And_Weather.md)).
 
 **Grass gives way to anything the player has to read.** None grows on roads,
 plazas and cursed ground or under buildings, and before cursed ground it stops

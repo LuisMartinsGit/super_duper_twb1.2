@@ -1,6 +1,6 @@
 # grounds.py - the sixteen painted grounds of a map, as one sheet of 4 x 4.
 #
-# Run:  python tools/maps/painted/grounds.py highfold|moatwatch
+# Run:  python tools/maps/painted/grounds.py <map>
 # Writes Grounds.jpg, Grounds Relief.png and Dirt.png into the map's kit, and
 # grounds.csv (slice, tile, mean linear colour: PaintedMapKit's import check)
 # into its plan. Most grounds are the approved tiles of Fiendstone Pass and
@@ -109,10 +109,10 @@ def leaves(base, hues, count, seed):
     r = r.copy(); r[..., 2] = np.clip(r[..., 2] * 0.8 + small * 0.2, 0, 1)
     return c * (1 - keep) + lc * keep, r
 
-def mud(base):
-    """Wet bank: dark, smooth, with paler dried rims."""
+def mud(base, n=None):
+    """Wet bank: dark, smooth, with paler dried rims. n: where it lies deep, 0..1."""
     c, r = base
-    n = noise(1.9, 21)
+    if n is None: n = noise(1.9, 21)
     pool = np.clip((0.47 - n) * 9, 0, 1)[..., None]
     rim = np.exp(-((n - 0.50) / 0.012) ** 2)[..., None]
     out = c * (1 - 0.55 * pool) + rim * np.array([0.05, 0.043, 0.03])
@@ -174,7 +174,9 @@ def moatwatch():
 def main(key):
     m = MAPS[key]
     os.makedirs(m.kit + "/Textures", exist_ok=True); os.makedirs(m.plan, exist_ok=True)
-    all_ = {"highfold": highfold, "moatwatch": moatwatch}[key]()
+    if key in ("highfold", "moatwatch"): all_ = {"highfold": highfold, "moatwatch": moatwatch}[key]()
+    else: import wild_grounds; all_ = getattr(wild_grounds, key)()
+    assert len(all_) == 16
     sheet, rel = np.zeros((4*T, 4*T, 3), np.float32), np.zeros((4*R, 4*R, 3), np.float32)
     rows = []
     for i, (name, metres, (c, r)) in enumerate(all_):

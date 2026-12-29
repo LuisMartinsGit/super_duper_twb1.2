@@ -1,8 +1,8 @@
 # leaves.py - the leaves' sheet of a painted map's trees (four cards of 512).
 #
-# Run:  python tools/maps/painted/leaves.py highfold|moatwatch
+# Run:  python tools/maps/painted/leaves.py <map>
 # The approved cards of Fiendstone Pass in this map's colours; the willow's
-# strands are drawn here.
+# strands are drawn here, and in wild_leaves.py what grows in the wild lands.
 import sys, os, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -33,4 +33,7 @@ def leaves_sheet():
     os.makedirs(M.kit + "/Textures", exist_ok=True)
     Image.fromarray((out * 255 + .5).astype(np.uint8)).save(M.kit + "/Textures/Leaves.png")
 
-leaves_sheet()
+if KEY in ("highfold", "moatwatch"): leaves_sheet()
+else:
+    import wild_leaves
+    wild_leaves.sheet(KEY, M, SRC)

@@ -74,13 +74,30 @@ distance from every seat.
 
 See the end of this file once the headless runs are in.
 
-## The look (ash basin, 2026-11-14)
+## The look (a crystal wilderness, 2026-12-28)
 
-The Yiel Lymwérra kit with its own biome: cinder-dark ground with coal patches and ember cracks, basalt rock; its forests stand as rock outcrops and the grass is gone but for the ember ground. The textures are the
-stylized pack on the five layers the builder paints, plus three detail layers
-(broad patches, sparse clumps, the bed under water too deep to wade), and a
-`TerrainLook` on the Terrain (anti-tiling, colour drift, cliff side-projection).
-Walkability is not touched: the NoWalk layer is never written. The look is
-DATA in `TerrainBiomeDress.cs` (one `Biome` entry per map, menu
-`Waning Border > Maps > Dress <map>`), and `MapBuilderFromLayout` runs it after
-every rebuild.
+A cold silver steppe with crystals breaking out of every height. The basin and
+the terraces are pale steppe, feather grass and fields of splinters; the homes,
+the pockets and the saddles lie on dark heath and slate; blush moss grows where
+the splinters end. Silver-leaved trees stand in the copses and along the rims.
+
+- **Three crystals, one to a stretch of rock**: rose, smoke and milk. Clusters
+  behind every edge, small ones out of the cliffs, giants far back in the
+  mountains.
+- **They must never be taken for anything the game means.** Purple is the
+  curse, cyan is veilstone, white-gold is a Sanctum. These are warm, one looks
+  only a little way into them, and nothing in them glows; the splinters on the
+  ground are knee high and are walked over.
+- **A Sanctum's saddle is an old floor**: paving, nearly whole round the crystal
+  and broken up by the steppe towards the rim.
+- **Whatever is solid stands on ground that was already closed.** The pass
+  never writes the NoWalk layer and refuses to save if a texel would change.
+
+Made by `tools/maps/painted` (the README there has the commands): the plan is
+`tools/maps/trine_hollow/crystal`, the kit `Crystal/` beside the scene. In
+Unity `Waning Border > Maps > Trine Hollow: Dress Terrain (crystal wilderness)`,
+or `... + Bake Lobby` (`TerrainWildsPass`, shared with the compact maps); the
+builder runs it after every rebuild. Materials and the painted ground are
+hand-tuned once made.
+
+*Before (2026-11-14 to 2026-12-28): an ash basin of tiled textures.*

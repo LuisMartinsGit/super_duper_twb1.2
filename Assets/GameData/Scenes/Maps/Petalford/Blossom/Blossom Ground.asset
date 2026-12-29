@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Blossom Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: 3c86a8ec5d2627c4f9da0a9c94d016f4, type: 3}
+  relief: {fileID: 18700000, guid: 72a3bde11096d8240a05022806336b97, type: 3}
+  maskA: {fileID: 2800000, guid: 96acfc04798112f4ab8c94b15cfd3fb7, type: 3}
+  maskB: {fileID: 2800000, guid: 89ff9be48d5773d4098ea23e14c4259e, type: 3}
+  lavaLight: {fileID: 0}
+  cliff: {x: 0.8, y: 0.66}
+  first:
+    slice: 0
+    tile: 10
+    secondTile: 15.2
+    turned: 0.9
+    bounce: {x: 0.78, y: 0.84, z: 0.54}
+    covers:
+    - name: Petal drift
+      slice: 1
+      tile: 9
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: May flowers
+      slice: 2
+      tile: 10.5
+      edge: 0.44
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: River shingle
+      slice: 4
+      tile: 8
+      edge: 0.32
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: River bed
+      slice: 6
+      tile: 8.2
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Limestone face
+      slice: 7
+      tile: 8.5
+      edge: 0.18
+      brightness: 0.95
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0
+  second:
+    slice: 8
+    tile: 9.5
+    secondTile: 14.4
+    turned: 0.38
+    bounce: {x: 0.76, y: 0.8, z: 0.56}
+    covers:
+    - name: Fallen blossom
+      slice: 9
+      tile: 8
+      edge: 0.34
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Moss
+      slice: 12
+      tile: 9
+      edge: 0.38
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Limestone
+      slice: 10
+      tile: 20
+      edge: 0.26
+      brightness: 0.9
+      steep: 1
+      within: 7
+      withinTile: 8.5
+      withinShare: 0.45
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: River bed
+      slice: 6
+      tile: 8.2
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Limestone face
+      slice: 7
+      tile: 8.5
+      edge: 0.18
+      brightness: 0.95
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0

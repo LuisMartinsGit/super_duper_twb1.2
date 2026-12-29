@@ -333,6 +333,10 @@ namespace TheWaningBorder.Core.Maps.EditorTools
         {
             var go = new GameObject("~MapInfoBakerCamera");
             RenderTexture rt = null;
+            // A map built for the first time has shaders nobody has compiled yet, and
+            // until they are Unity draws flat cyan: Sallowmere's picture was nothing else.
+            bool async = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;
             try
             {
                 var cam = go.AddComponent<Camera>();
@@ -385,6 +389,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             }
             finally
             {
+                ShaderUtil.allowAsyncCompilation = async;
                 if (rt != null)
                 {
                     rt.Release();

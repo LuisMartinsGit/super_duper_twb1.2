@@ -217,10 +217,11 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                     m.SetFloat("_Lean", 0.12f);
                     Fit(m, 0.789f, 0.961f, 1.006f, 0.957f, 1.075f, 0.999f);
                 }),
-                River = _kit.Mat("Citadel River", "TWB/Savannah/Water", m => m.SetTexture("_Paint", _kit.Texture("River Paint.png")), m =>
+                River = _kit.Mat("Citadel River", "TWB/Savannah/Water", m => { m.SetTexture("_Paint", _kit.Texture("River Paint.png")); m.SetTexture("_Flow", _kit.Texture("Water Flow.png")); }, m =>
                 {
                     m.SetVector("_MapRect", new Vector4(-512f, -112f, 1024f, 224f));
                     m.SetFloat("_Drift", 0.2f);
+                    WaterIs(m, 1, 1.4f);
                 }),
             };
         }

@@ -12,7 +12,7 @@
 // writes heights.r16, the masks and layout.json with --export;
 // MapBuilderFromLayout builds the scene with the settings in
 // LayoutMapStandardSpec. Cliffs block by slope; mountains and forest carry
-// NoWalk paint; the WaterPlane's wadeDepth lets armies wade the fords.
+// NoWalk paint. The look, a crystal wilderness, is TerrainWildsPass's.
 
 using UnityEditor;
 using UnityEngine;
@@ -22,7 +22,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
     public static class MapBuilderTrineHollow
     {
         private static readonly LayoutMapSpec Spec =
-            LayoutMapStandardSpec.Make("Trine Hollow", "TrineHollow", "tools/maps/trine_hollow", 0x7303, 90000);
+            LayoutMapStandardSpec.Make("Trine Hollow", "TrineHollow", "tools/maps/trine_hollow", 0x7303, 90000,
+                dress: TerrainWildsPass.TrineHollow.Run, bake: TerrainWildsPass.TrineHollow.BakeLobby);
 
         [MenuItem("Waning Border/Maps/Build Trine Hollow (640x640m, 3 players)")]
         public static void Build()

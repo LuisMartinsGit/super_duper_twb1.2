@@ -129,16 +129,34 @@ namespace TheWaningBorder.Core.Maps
             "Stillspan",       // 4P, 640 m, four plateaus in a sea of mist,
                                // joined by bridges that cross over and under
                                // each other (2026-12-25)
-            // The v2 maps (2026-11-14): each map's concept on HALF the ground,
-            // players closer, redrawn so every territory still holds real
-            // buildings (units were halved, the grid and buildings were not).
-            // Built by Editor/MapBuilderV2 from tools/maps/<map>_v2/.
-            "Moatwatch_v2",      // 4P, 256 m
-            "Highfold_v2",       // 8P, 384 m
-            "BrokenOath_v2",     // 5P 3v2, 384 x 224 m
-            "TrineHollow_v2",    // 3P, 320 m
-            "FiendstonePass_v2", // 6P, 512 m
+            // The compact maps (2026-11-14): an older map's concept on HALF
+            // the ground, redrawn so every territory still holds real
+            // buildings. Named and dressed as maps of their own since
+            // 2026-12-28 (their scenes were "<Original>_v2": CurrentName).
+            // Built by Editor/MapBuilderCompact from tools/maps/<map>/.
+            "Sallowmere",      // 4P, 256 m
+            "Palecap",       // 8P, 384 m
+            "Redmarch",     // 5P 3v2, 384 x 224 m
+            "Forgefall",    // 3P, 320 m
+            "Petalford", // 6P, 512 m
         };
+
+        /// <summary>Scenes that were renamed: old name, new name.</summary>
+        private static readonly string[,] Renamed =
+        {
+            { "Moatwatch_v2", "Sallowmere" }, { "Highfold_v2", "Palecap" },
+            { "BrokenOath_v2", "Redmarch" }, { "TrineHollow_v2", "Forgefall" },
+            { "FiendstonePass_v2", "Petalford" },
+        };
+
+        /// <summary>What a scene is called today. A replay, a saved game or a
+        /// command line from before 2026-12-28 still says the old name.</summary>
+        public static string CurrentName(string sceneName)
+        {
+            for (int i = 0; i < Renamed.GetLength(0); i++)
+                if (Renamed[i, 0] == sceneName) return Renamed[i, 1];
+            return sceneName;
+        }
 
         /// <summary>
         /// True if a scene belongs in Build Settings under the current ship
@@ -280,6 +298,7 @@ namespace TheWaningBorder.Core.Maps
         /// entry if the scene isn't registered.</summary>
         public static MapEntry GetEntry(string sceneName)
         {
+            sceneName = CurrentName(sceneName);
             var maps = Maps;
             for (int i = 0; i < maps.Count; i++)
                 if (maps[i].SceneName == sceneName) return maps[i];
@@ -288,6 +307,7 @@ namespace TheWaningBorder.Core.Maps
 
         public static int IndexOf(string sceneName)
         {
+            sceneName = CurrentName(sceneName);
             var maps = Maps;
             for (int i = 0; i < maps.Count; i++)
                 if (maps[i].SceneName == sceneName) return i;

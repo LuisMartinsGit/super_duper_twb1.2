@@ -59,7 +59,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                         if (map.Mask("forest.png", x, z)) return true;
                         if (!map.Mask("fringe.png", x, z)) return false;
                         uint hsh = (uint)(Mathf.FloorToInt(x) * 73856093) ^ (uint)(Mathf.FloorToInt(z) * 19349663);
-                        return (hsh % 100) < fringePercent;   // the v2 maps plant their mountains denser (2026-11-14)
+                        return (hsh % 100) < fringePercent;   // the compact maps plant their mountains denser (2026-11-14)
                     },
                     RockAboveHeight = 30f,
                     RockAboveSteep = 50f,
@@ -75,7 +75,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                     mat.CopyPropertiesFromMaterial(river);
                     mat.shaderKeywords = river.shaderKeywords;
                 },
-                // A map with a look of its own (Trine Hollow v2); null = its biome.
+                // The pass that gives the map its look, and takes its pictures.
                 Dress = dress,
                 Bake = bake,
             };

@@ -87,7 +87,9 @@ says which side of the escarpment one is on. The rules:
   are frozen: dark green-grey ice, which is walked on like any ground. The ice
   is never cyan, because cyan means veilstone.
 - **The Oathstone is swept down to its flags**, so the Sanctum's crystal stands
-  on the one dark floor of the map.
+  on the one dark floor of the map. The flags are Fiendstone Pass's old paving in
+  slate, with snow in the joints and wind-blown drifts over nearly half of them
+  (2026-12-28, `tools/maps/broken_oath/old_paving.py`).
 - **"Forest" (`forest.png`) is pines bowed under snow**, on bare needle litter;
   the mountains carry them too. They stand only on ground nobody can walk on.
 - **Cliffs are split slate**, dark, with snow on every ledge. Along their brinks
@@ -108,7 +110,7 @@ the map runs. Its design is data, exported from a Blender scene:
 | The kit: textures, meshes, materials, tree prefabs, `Winter Brinks.prefab`, `Winter Ground.asset` | `Winter/` in the map folder |
 | The plan: every pine and piece of slate, the snow and ice along the brinks, the heath per cell | `tools/maps/broken_oath/winter/` |
 | The shaders (pine; slate, lying snow and ice) | `Assets/Shaders/Winter/` |
-| The tools it shares with Fiendstone Pass and Trine Hollow v2 | `Assets/GameSystems/Editor/PaintedMapKit.cs` |
+| The tools it shares with Fiendstone Pass and Forgefall | `Assets/GameSystems/Editor/PaintedMapKit.cs` |
 
 - **It never writes the NoWalk layer** and refuses to save if a single NoWalk
   texel would change, so walkability is what the layout says. Nothing it places
@@ -151,7 +153,7 @@ the map runs. Its design is data, exported from a Blender scene:
   and buildings lie on the painted ground; all five player colours read on the
   snow; the fog of war covers it; no error in the log.
 - The map rebuilt from its layout comes out the same. Fiendstone Pass and
-  Trine Hollow v2, dressed again with the shared tools, are unchanged.
+  Forgefall, dressed again with the shared tools, are unchanged.
 
 *Before (2026-11-14 to 2026-12-25): an autumn heath of rust grass and red
-sandstone, dressed by `TerrainBiomeDress`. Broken Oath v2 keeps its canyon.*
+sandstone, dressed by `TerrainBiomeDress`. Redmarch, the compact map drawn after it, is the canyon.*

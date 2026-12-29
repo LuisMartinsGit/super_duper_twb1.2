@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &26529432
+--- !u!1 &49359010
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,1053 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 26529433}
-  - component: {fileID: 26529434}
-  m_Layer: 0
-  m_Name: Region 05 - Duskfall Aerie
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &26529433
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 26529432}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 176, y: 18.512245, z: -206}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &26529434
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 26529432}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Aerie
-  ValueMultiplier: 1
-  Shape:
-  - {x: 147, y: -235.5}
-  - {x: 139.5, y: -231}
-  - {x: 137.5, y: -228}
-  - {x: 138.5, y: -227}
-  - {x: 133.5, y: -221}
-  - {x: 137.5, y: -204}
-  - {x: 144, y: -197.5}
-  - {x: 151, y: -195.5}
-  - {x: 156, y: -190.5}
-  - {x: 163, y: -188.5}
-  - {x: 167, y: -184.5}
-  - {x: 173, y: -183.5}
-  - {x: 183, y: -176.5}
-  - {x: 188, y: -177.5}
-  - {x: 196, y: -173.5}
-  - {x: 202, y: -174.5}
-  - {x: 206.5, y: -186}
-  - {x: 207.5, y: -196}
-  - {x: 202.5, y: -204}
-  - {x: 199.5, y: -214}
-  - {x: 193.5, y: -221}
-  - {x: 193.5, y: -224}
-  - {x: 184, y: -228.5}
-  - {x: 176, y: -228.5}
-  - {x: 161, y: -233.5}
-  - {x: 154, y: -232.5}
-  Kind: 0
-  Resources: 2
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &99345236
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 99345237}
-  - component: {fileID: 99345238}
-  m_Layer: 0
-  m_Name: Region 28 - Northmoot Bottom
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &99345237
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 99345236}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 96, y: 6.0678415, z: 88}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &99345238
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 99345236}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Northmoot Bottom
-  ValueMultiplier: 1
-  Shape:
-  - {x: 64, y: 48.5}
-  - {x: 39.5, y: 76}
-  - {x: 44.5, y: 102}
-  - {x: 56, y: 142.5}
-  - {x: 73, y: 137.5}
-  - {x: 92, y: 137.5}
-  - {x: 95, y: 136.5}
-  - {x: 100, y: 130.5}
-  - {x: 110, y: 127.5}
-  - {x: 114.5, y: 122}
-  - {x: 114.5, y: 109}
-  - {x: 115.5, y: 104}
-  - {x: 119.5, y: 99}
-  - {x: 118.5, y: 95}
-  - {x: 126.5, y: 87}
-  - {x: 128.5, y: 82}
-  - {x: 128, y: 77.5}
-  - {x: 121, y: 75.5}
-  - {x: 83, y: 55.5}
-  Kind: 0
-  Resources: 4
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &101745033
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 101745034}
-  - component: {fileID: 101745035}
-  m_Layer: 0
-  m_Name: Region 35 - Duskfall Mere
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &101745034
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 101745033}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 56, y: 6.6347446, z: -13}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &101745035
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 101745033}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Mere
-  ValueMultiplier: 1
-  Shape:
-  - {x: 12, y: -79.5}
-  - {x: 5.5, y: -75}
-  - {x: -10.5, y: -55}
-  - {x: -9.5, y: -35}
-  - {x: -2, y: -31.5}
-  - {x: -1, y: -33.5}
-  - {x: 4, y: -34.5}
-  - {x: 13.5, y: -30}
-  - {x: 17.5, y: -22}
-  - {x: 30.5, y: -7}
-  - {x: 30.5, y: -4}
-  - {x: 34.5, y: 2}
-  - {x: 32.5, y: 6}
-  - {x: 34, y: 9.5}
-  - {x: 53, y: 17.5}
-  - {x: 76, y: 4.5}
-  - {x: 78, y: 1.5}
-  - {x: 91.5, y: -7}
-  - {x: 83.5, y: -21}
-  - {x: 58.5, y: -49}
-  - {x: 45, y: -72.5}
-  - {x: 36, y: -74.5}
-  - {x: 33, y: -73.5}
-  - {x: 31, y: -75.5}
-  Kind: 0
-  Resources: 7
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &225301590
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 225301591}
-  - component: {fileID: 225301592}
-  m_Layer: 0
-  m_Name: Region 21 - Duskfall Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &225301591
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 225301590}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 170, y: 10.398718, z: 27}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &225301592
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 225301590}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Step
-  ValueMultiplier: 1
-  Shape:
-  - {x: 200, y: -21.5}
-  - {x: 167, y: -15.5}
-  - {x: 165, y: -13.5}
-  - {x: 134.5, y: -4}
-  - {x: 136.5, y: 1}
-  - {x: 134.5, y: 12}
-  - {x: 136.5, y: 20}
-  - {x: 142.5, y: 29}
-  - {x: 140.5, y: 37}
-  - {x: 144.5, y: 45}
-  - {x: 142.5, y: 51}
-  - {x: 133.5, y: 59}
-  - {x: 133, y: 71.5}
-  - {x: 141, y: 75.5}
-  - {x: 145, y: 75.5}
-  - {x: 146.5, y: 70}
-  - {x: 150, y: 68.5}
-  - {x: 151.5, y: 71}
-  - {x: 150.5, y: 74}
-  - {x: 162, y: 84.5}
-  - {x: 165, y: 83.5}
-  - {x: 170, y: 76.5}
-  - {x: 178, y: 77.5}
-  - {x: 184, y: 83.5}
-  - {x: 192, y: 82.5}
-  - {x: 194.5, y: 80}
-  - {x: 196.5, y: 75}
-  - {x: 192.5, y: 67}
-  - {x: 196.5, y: 45}
-  - {x: 194.5, y: 40}
-  - {x: 199.5, y: 34}
-  - {x: 198.5, y: 27}
-  - {x: 200.5, y: 24}
-  - {x: 200.5, y: 20}
-  - {x: 196.5, y: 14}
-  - {x: 196.5, y: 0}
-  - {x: 198.5, y: -2}
-  - {x: 197.5, y: -5}
-  - {x: 200.5, y: -16}
-  Kind: 0
-  Resources: 4
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &289938925
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 289938926}
-  - component: {fileID: 289938927}
-  m_Layer: 0
-  m_Name: Region 32 - Sunwake Bottom
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &289938926
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 289938925}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -125, y: 6.1557336, z: 38}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &289938927
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 289938925}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Bottom
-  ValueMultiplier: 1
-  Shape:
-  - {x: -149, y: -23.5}
-  - {x: -151.5, y: -23}
-  - {x: -155.5, y: -5}
-  - {x: -161.5, y: 2}
-  - {x: -161.5, y: 5}
-  - {x: -165.5, y: 11}
-  - {x: -165.5, y: 17}
-  - {x: -162.5, y: 21}
-  - {x: -165.5, y: 33}
-  - {x: -163, y: 38.5}
-  - {x: -158, y: 42.5}
-  - {x: -153, y: 43.5}
-  - {x: -147.5, y: 48}
-  - {x: -145.5, y: 54}
-  - {x: -141.5, y: 55}
-  - {x: -138.5, y: 66}
-  - {x: -132, y: 72.5}
-  - {x: -120, y: 62.5}
-  - {x: -119, y: 63.5}
-  - {x: -97, y: 49.5}
-  - {x: -73.5, y: 31}
-  - {x: -75.5, y: 24}
-  - {x: -77.5, y: 23}
-  - {x: -80.5, y: 7}
-  - {x: -82.5, y: 6}
-  - {x: -86, y: -4.5}
-  - {x: -127, y: -17.5}
-  - {x: -147, y: -21.5}
-  Kind: 0
-  Resources: 4
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &293227561
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 293227562}
-  - component: {fileID: 293227563}
-  m_Layer: 0
-  m_Name: Region 17 - Sunwake Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &293227562
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 293227561}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -62, y: 10.403112, z: -160}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &293227563
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 293227561}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Step
-  ValueMultiplier: 1
-  Shape:
-  - {x: -26, y: -208.5}
-  - {x: -33, y: -207.5}
-  - {x: -40, y: -199.5}
-  - {x: -51, y: -196.5}
-  - {x: -54, y: -193.5}
-  - {x: -61, y: -191.5}
-  - {x: -63, y: -188.5}
-  - {x: -70, y: -189.5}
-  - {x: -75, y: -185.5}
-  - {x: -80, y: -185.5}
-  - {x: -83.5, y: -183}
-  - {x: -87, y: -176.5}
-  - {x: -91, y: -175.5}
-  - {x: -97, y: -170.5}
-  - {x: -101, y: -170.5}
-  - {x: -118.5, y: -163}
-  - {x: -96.5, y: -137}
-  - {x: -72, y: -114.5}
-  - {x: -65, y: -120.5}
-  - {x: -57, y: -122.5}
-  - {x: -50.5, y: -129}
-  - {x: -46.5, y: -137}
-  - {x: -40, y: -139.5}
-  - {x: -33, y: -147.5}
-  - {x: -26, y: -148.5}
-  - {x: -15, y: -145.5}
-  - {x: -12, y: -148.5}
-  - {x: -11, y: -147.5}
-  - {x: -4.5, y: -151}
-  - {x: -5.5, y: -161}
-  - {x: -8, y: -163.5}
-  - {x: -11, y: -161.5}
-  - {x: -15.5, y: -163}
-  - {x: -15.5, y: -165}
-  - {x: -10.5, y: -168}
-  - {x: -10.5, y: -177}
-  - {x: -7.5, y: -180}
-  - {x: -7.5, y: -183}
-  - {x: -12, y: -185.5}
-  - {x: -19.5, y: -186}
-  - {x: -18.5, y: -187}
-  - {x: -20.5, y: -188}
-  - {x: -21.5, y: -192}
-  - {x: -19.5, y: -201}
-  Kind: 0
-  Resources: 4
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &311642040
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 311642041}
-  - component: {fileID: 311642042}
-  m_Layer: 0
-  m_Name: Region 04 - Sunwake Aerie
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &311642041
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 311642040}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -267, y: 18.511147, z: -50}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &311642042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 311642040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Aerie
-  ValueMultiplier: 1
-  Shape:
-  - {x: -252, y: -87.5}
-  - {x: -262, y: -86.5}
-  - {x: -273, y: -82.5}
-  - {x: -290.5, y: -56}
-  - {x: -289.5, y: -44}
-  - {x: -285.5, y: -38}
-  - {x: -282.5, y: -22}
-  - {x: -277.5, y: -14}
-  - {x: -278.5, y: -11}
-  - {x: -271, y: -5.5}
-  - {x: -257, y: -5.5}
-  - {x: -247.5, y: -14}
-  - {x: -243.5, y: -23}
-  - {x: -243.5, y: -53}
-  - {x: -245.5, y: -58}
-  - {x: -244.5, y: -71}
-  - {x: -248.5, y: -77}
-  - {x: -248.5, y: -84}
-  Kind: 0
-  Resources: 2
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &324455044
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 324455045}
-  - component: {fileID: 324455046}
-  m_Layer: 0
-  m_Name: Region 31 - Sunwake Mere
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &324455045
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 324455044}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -40, y: 6.587503, z: -41}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &324455046
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 324455044}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Mere
-  ValueMultiplier: 1
-  Shape:
-  - {x: -51, y: -75.5}
-  - {x: -53, y: -75.5}
-  - {x: -56.5, y: -70}
-  - {x: -71.5, y: -27}
-  - {x: -85.5, y: -3}
-  - {x: -82.5, y: 6}
-  - {x: -80.5, y: 7}
-  - {x: -77.5, y: 23}
-  - {x: -75.5, y: 24}
-  - {x: -73, y: 31.5}
-  - {x: -42, y: 36.5}
-  - {x: -24.5, y: 24}
-  - {x: -26.5, y: 18}
-  - {x: -31.5, y: 15}
-  - {x: -32.5, y: 3}
-  - {x: -23.5, y: -14}
-  - {x: -23.5, y: -19}
-  - {x: -15.5, y: -31}
-  - {x: -11, y: -31.5}
-  - {x: -8.5, y: -34}
-  - {x: -8.5, y: -38}
-  - {x: -11, y: -54.5}
-  - {x: -35, y: -68.5}
-  - {x: -36, y: -67.5}
-  Kind: 0
-  Resources: 7
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &441433861
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 441433862}
-  - component: {fileID: 441433863}
-  m_Layer: 0
-  m_Name: Region 30 - Sunwake Lea
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &441433862
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 441433861}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -130, y: 5.8832684, z: -35}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &441433863
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 441433861}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Lea
-  ValueMultiplier: 1
-  Shape:
-  - {x: -72, y: -113.5}
-  - {x: -74, y: -110.5}
-  - {x: -83, y: -107.5}
-  - {x: -88.5, y: -102}
-  - {x: -92.5, y: -90}
-  - {x: -95.5, y: -88}
-  - {x: -94.5, y: -87}
-  - {x: -98.5, y: -80}
-  - {x: -110.5, y: -74}
-  - {x: -115.5, y: -67}
-  - {x: -114.5, y: -62}
-  - {x: -122, y: -53.5}
-  - {x: -138, y: -53.5}
-  - {x: -139.5, y: -52}
-  - {x: -149.5, y: -38}
-  - {x: -148.5, y: -29}
-  - {x: -150.5, y: -27}
-  - {x: -150, y: -23.5}
-  - {x: -84.5, y: -4}
-  - {x: -71.5, y: -27}
-  - {x: -59.5, y: -60}
-  - {x: -60.5, y: -61}
-  - {x: -52.5, y: -76}
-  - {x: -54.5, y: -77}
-  - {x: -58.5, y: -90}
-  - {x: -60.5, y: -91}
-  - {x: -61.5, y: -96}
-  - {x: -63.5, y: -97}
-  - {x: -62.5, y: -98}
-  Kind: 0
-  Resources: 4
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &479489387
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 479489390}
-  - component: {fileID: 479489389}
-  - component: {fileID: 479489388}
-  - component: {fileID: 479489391}
-  m_Layer: 0
-  m_Name: Terrain
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!154 &479489388
-TerrainCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 479489387}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_TerrainData: {fileID: 15600000, guid: e5fb28fe4cc56744c8b19d793cd1eeba, type: 2}
-  m_EnableTreeColliders: 1
---- !u!218 &479489389
-Terrain:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 479489387}
-  m_Enabled: 1
-  serializedVersion: 6
-  m_TerrainData: {fileID: 15600000, guid: e5fb28fe4cc56744c8b19d793cd1eeba, type: 2}
-  m_TreeDistance: 260
-  m_TreeBillboardDistance: 120
-  m_TreeCrossFadeLength: 5
-  m_TreeMaximumFullLODCount: 50
-  m_DetailObjectDistance: 110
-  m_DetailObjectDensity: 0.8
-  m_HeightmapPixelError: 8
-  m_SplatMapDistance: 220
-  m_HeightmapMinimumLODSimplification: 0
-  m_HeightmapMaximumLOD: 0
-  m_ShadowCastingMode: 2
-  m_DrawHeightmap: 1
-  m_DrawInstanced: 1
-  m_DrawTreesAndFoliage: 1
-  m_StaticShadowCaster: 0
-  m_IgnoreQualitySettings: 0
-  m_ReflectionProbeUsage: 1
-  m_MaterialTemplate: {fileID: 2100000, guid: c5d8e1f2a3b44c67890d1e2f3a4b5c6d, type: 2}
-  m_BakeLightProbesForTrees: 1
-  m_PreserveTreePrototypeLayers: 0
-  m_DeringLightProbesForTrees: 1
-  m_ReceiveGI: 1
-  m_ScaleInLightmap: 0.04
-  m_LightmapParameters: {fileID: 15203, guid: 0000000000000000f000000000000000, type: 0}
-  m_GroupingID: 0
-  m_RenderingLayerMask: 1
-  m_AllowAutoConnect: 1
-  m_EnableHeightmapRayTracing: 1
-  m_EnableTreesAndDetailsRayTracing: 0
-  m_TreeMotionVectorModeOverride: 3
---- !u!4 &479489390
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 479489387}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -320, y: 0, z: -320}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &479489391
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 479489387}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bcfc7b268461c414a8849f2c1589954f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  antiTile: 1
-  antiTileCells: 0.45
-  macroVariation: 0.1
-  macroCells: {x: 21.333334, y: 21.333334}
-  cliffProjection: 1
---- !u!1 &494343232
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 494343233}
-  - component: {fileID: 494343234}
-  m_Layer: 0
-  m_Name: Region 16 - Northmoot Brow
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &494343233
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 494343232}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 75, y: 10.5788965, z: 166}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &494343234
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 494343232}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Northmoot Brow
-  ValueMultiplier: 1
-  Shape:
-  - {x: 93, y: 137.5}
-  - {x: 73, y: 137.5}
-  - {x: 62, y: 141.5}
-  - {x: 48, y: 143.5}
-  - {x: 42, y: 148.5}
-  - {x: 23, y: 146.5}
-  - {x: 23.5, y: 160}
-  - {x: 19.5, y: 194}
-  - {x: 32, y: 198.5}
-  - {x: 37, y: 198.5}
-  - {x: 50, y: 193.5}
-  - {x: 72, y: 193.5}
-  - {x: 76, y: 201.5}
-  - {x: 98, y: 202.5}
-  - {x: 103, y: 204.5}
-  - {x: 107, y: 203.5}
-  - {x: 115.5, y: 195}
-  Kind: 0
-  Resources: 3
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &541858695
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 541858696}
-  - component: {fileID: 541858697}
-  m_Layer: 0
-  m_Name: Region 27 - Northmoot Mere
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &541858696
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 541858695}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16, y: 6.5918975, z: 55}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &541858697
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 541858695}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Northmoot Mere
-  ValueMultiplier: 1
-  Shape:
-  - {x: 35, y: 9.5}
-  - {x: 28.5, y: 14}
-  - {x: 28.5, y: 19}
-  - {x: 19, y: 26.5}
-  - {x: -11, y: 29.5}
-  - {x: -19, y: 28.5}
-  - {x: -25, y: 24.5}
-  - {x: -41, y: 35.5}
-  - {x: -41.5, y: 64}
-  - {x: -39.5, y: 82}
-  - {x: -38, y: 83.5}
-  - {x: -23, y: 82.5}
-  - {x: 12, y: 75.5}
-  - {x: 40, y: 75.5}
-  - {x: 63.5, y: 49}
-  - {x: 63.5, y: 46}
-  - {x: 53.5, y: 19}
-  Kind: 0
-  Resources: 7
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &550346424
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 550346425}
-  - component: {fileID: 550346426}
-  m_Layer: 0
-  m_Name: Region 24 - Duskfall Brow
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &550346425
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 550346424}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 106, y: 10.56791, z: -148}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &550346426
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 550346424}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Brow
-  ValueMultiplier: 1
-  Shape:
-  - {x: 113, y: -197.5}
-  - {x: 110.5, y: -197}
-  - {x: 106.5, y: -190}
-  - {x: 102.5, y: -187}
-  - {x: 103.5, y: -186}
-  - {x: 87.5, y: -169}
-  - {x: 72.5, y: -149}
-  - {x: 79.5, y: -140}
-  - {x: 81.5, y: -133}
-  - {x: 98.5, y: -117}
-  - {x: 100, y: -113.5}
-  - {x: 106, y: -111.5}
-  - {x: 109.5, y: -108}
-  - {x: 116, y: -92.5}
-  - {x: 123, y: -98.5}
-  - {x: 158, y: -113.5}
-  - {x: 158.5, y: -117}
-  - {x: 154.5, y: -130}
-  - {x: 142.5, y: -140}
-  - {x: 131.5, y: -159}
-  - {x: 136.5, y: -167}
-  - {x: 126.5, y: -186}
-  - {x: 125.5, y: -192}
-  - {x: 121, y: -195.5}
-  - {x: 118, y: -194.5}
-  Kind: 0
-  Resources: 3
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1005712926
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1005712927}
-  - component: {fileID: 1005712928}
+  - component: {fileID: 49359011}
+  - component: {fileID: 49359012}
   m_Layer: 0
   m_Name: Region 14 - Northmoot Shelf
   m_TagString: Untagged
@@ -1181,28 +136,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1005712927
+--- !u!4 &49359011
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1005712926}
+  m_GameObject: {fileID: 49359010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 127, y: 11.223804, z: 150}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1005712928
+--- !u!114 &49359012
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1005712926}
+  m_GameObject: {fileID: 49359010}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
@@ -1260,7 +215,7 @@ MonoBehaviour:
   Resources: 5
   CurseStaysHere: 0
   BuildableShallows: 0
---- !u!1 &1100591901
+--- !u!1 &74082741
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1268,75 +223,129 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1100591902}
-  - component: {fileID: 1100591903}
+  - component: {fileID: 74082742}
+  - component: {fileID: 74082743}
   m_Layer: 0
-  m_Name: Region 20 - Sunwake Brow
+  m_Name: P3 Start (Green) - Duskfall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1100591902
+--- !u!4 &74082742
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1100591901}
+  m_GameObject: {fileID: 74082741}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -181, y: 10.582192, z: -19}
+  m_LocalPosition: {x: 206.11, y: 15.328359, z: -119}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 184080440}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1100591903
+--- !u!114 &74082743
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1100591901}
+  m_GameObject: {fileID: 74082741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995a3f5e761151a42bc21c9181a4d382, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  Faction: 2
+--- !u!1 &87022292
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 87022293}
+  - component: {fileID: 87022294}
+  m_Layer: 0
+  m_Name: Region 36 - Duskfall Bottom
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &87022293
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87022292}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 28, y: 6.086519, z: -127}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &87022294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87022292}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   SnapToTerrain: 1
-  RegionName: Sunwake Brow
+  RegionName: Duskfall Bottom
   ValueMultiplier: 1
   Shape:
-  - {x: -178, y: -80.5}
-  - {x: -185, y: -72.5}
-  - {x: -188.5, y: -71}
-  - {x: -192.5, y: -53}
-  - {x: -202.5, y: -36}
-  - {x: -205, y: -33.5}
-  - {x: -212, y: -35.5}
-  - {x: -222.5, y: -19}
-  - {x: -229.5, y: -12}
-  - {x: -229.5, y: -6}
-  - {x: -227.5, y: -5}
-  - {x: -226, y: 2.5}
-  - {x: -218, y: 2.5}
-  - {x: -179, y: 10.5}
-  - {x: -168, y: 10.5}
-  - {x: -166, y: 12.5}
-  - {x: -163.5, y: 9}
-  - {x: -161.5, y: 2}
-  - {x: -155.5, y: -5}
-  - {x: -154.5, y: -14}
-  - {x: -148.5, y: -29}
-  - {x: -149.5, y: -38}
-  - {x: -138.5, y: -54}
-  - {x: -161, y: -66.5}
+  - {x: 51, y: -160.5}
+  - {x: 44, y: -157.5}
+  - {x: 43, y: -158.5}
+  - {x: 41, y: -155.5}
+  - {x: 32, y: -151.5}
+  - {x: 25, y: -152.5}
+  - {x: 24, y: -150.5}
+  - {x: 18, y: -150.5}
+  - {x: 15, y: -152.5}
+  - {x: 7, y: -152.5}
+  - {x: 2.5, y: -150}
+  - {x: 4.5, y: -148}
+  - {x: 5.5, y: -140}
+  - {x: 5.5, y: -109}
+  - {x: 10, y: -79.5}
+  - {x: 31, y: -75.5}
+  - {x: 33, y: -73.5}
+  - {x: 36, y: -74.5}
+  - {x: 47, y: -72.5}
+  - {x: 78, y: -102.5}
+  - {x: 81, y: -103.5}
+  - {x: 80.5, y: -105}
+  - {x: 92.5, y: -115}
+  - {x: 92, y: -116.5}
+  - {x: 95.5, y: -118}
+  - {x: 95.5, y: -120}
+  - {x: 81.5, y: -133}
+  - {x: 79.5, y: -140}
+  - {x: 71, y: -150.5}
+  - {x: 65, y: -152.5}
+  - {x: 63, y: -151.5}
+  - {x: 55, y: -159.5}
   Kind: 0
-  Resources: 3
+  Resources: 4
   CurseStaysHere: 0
   BuildableShallows: 0
---- !u!1 &1139861270
+--- !u!1 &184080439
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1344,113 +353,750 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1139861274}
-  - component: {fileID: 1139861273}
-  - component: {fileID: 1139861272}
-  - component: {fileID: 1139861271}
+  - component: {fileID: 184080440}
   m_Layer: 0
-  m_Name: Water
+  m_Name: PlayerStarts
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!23 &1139861271
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1139861270}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: ebbd0c9ca87990740afab9ec9878f888, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &1139861272
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1139861270}
-  m_Mesh: {fileID: 1143029765}
---- !u!114 &1139861273
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1139861270}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 78ace25e1fb431b4db32a83484392b23, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  shallowColor: {r: 0.3, g: 0.6, b: 0.7, a: 0.6}
-  deepColor: {r: 0.08, g: 0.22, b: 0.35, a: 0.95}
-  foamColor: {r: 0.95, g: 0.98, b: 1, a: 0.9}
-  waterLevel: 3.6
-  wadeDepth: 0.5
-  flowSpeed: 0.06
-  flowStrength: 0.25
-  rippleScale: 0.05
-  rippleSpeed: 0.4
-  bumpiness: 0.35
-  foamScale: 0.07
-  foamThreshold: 0.55
-  foamIntensity: 1.2
-  specularPower: 64
-  specularIntensity: 0.35
---- !u!4 &1139861274
+--- !u!4 &184080440
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1139861270}
+  m_GameObject: {fileID: 184080439}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 999708236}
+  - {fileID: 1172557554}
+  - {fileID: 74082742}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!43 &1143029765
+--- !u!1 &234375947
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 234375948}
+  - component: {fileID: 234375949}
+  m_Layer: 0
+  m_Name: Region 03 - Northmoot Aerie
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &234375948
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 234375947}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 90, y: 18.510048, z: 256}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &234375949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 234375947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot Aerie
+  ValueMultiplier: 1
+  Shape:
+  - {x: 113, y: 221.5}
+  - {x: 101, y: 222.5}
+  - {x: 94, y: 228.5}
+  - {x: 87, y: 230.5}
+  - {x: 83, y: 234.5}
+  - {x: 78, y: 235.5}
+  - {x: 72, y: 241.5}
+  - {x: 63, y: 245.5}
+  - {x: 51.5, y: 258}
+  - {x: 51.5, y: 264}
+  - {x: 65, y: 277.5}
+  - {x: 97, y: 279.5}
+  - {x: 107.5, y: 271}
+  - {x: 130.5, y: 245}
+  - {x: 130.5, y: 237}
+  - {x: 125.5, y: 228}
+  - {x: 122, y: 224.5}
+  Kind: 0
+  Resources: 2
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &257782524
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 257782525}
+  - component: {fileID: 257782526}
+  m_Layer: 0
+  m_Name: Region 08 - Duskfall Spire
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &257782525
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 257782524}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 241, y: 19.263721, z: -48}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &257782526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 257782524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Spire
+  ValueMultiplier: 1
+  Shape:
+  - {x: 247, y: -77.5}
+  - {x: 239, y: -77.5}
+  - {x: 233, y: -73.5}
+  - {x: 226, y: -73.5}
+  - {x: 222, y: -71.5}
+  - {x: 216.5, y: -68}
+  - {x: 217.5, y: -67}
+  - {x: 215.5, y: -66}
+  - {x: 213.5, y: -59}
+  - {x: 211.5, y: -58}
+  - {x: 211.5, y: -52}
+  - {x: 216.5, y: -44}
+  - {x: 217.5, y: -38}
+  - {x: 221.5, y: -34}
+  - {x: 222.5, y: -27}
+  - {x: 233, y: -24.5}
+  - {x: 235, y: -21.5}
+  - {x: 245, y: -19.5}
+  - {x: 253, y: -21.5}
+  - {x: 261.5, y: -28}
+  - {x: 266.5, y: -44}
+  - {x: 265.5, y: -56}
+  Kind: 0
+  Resources: 3
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &272504628
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 272504629}
+  - component: {fileID: 272504630}
+  m_Layer: 0
+  m_Name: Region 34 - Duskfall Lea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &272504629
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 272504628}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 95, y: 5.9085374, z: -95}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &272504630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 272504628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Lea
+  ValueMultiplier: 1
+  Shape:
+  - {x: 96, y: -118.5}
+  - {x: 92, y: -116.5}
+  - {x: 92.5, y: -115}
+  - {x: 89, y: -113.5}
+  - {x: 80.5, y: -105}
+  - {x: 81, y: -103.5}
+  - {x: 78, y: -102.5}
+  - {x: 65, y: -88.5}
+  - {x: 45.5, y: -72}
+  - {x: 58.5, y: -49}
+  - {x: 83.5, y: -21}
+  - {x: 92, y: -7.5}
+  - {x: 95, y: -8.5}
+  - {x: 97, y: -6.5}
+  - {x: 100, y: -7.5}
+  - {x: 107, y: -5.5}
+  - {x: 134, y: -5.5}
+  - {x: 132.5, y: -11}
+  - {x: 134.5, y: -18}
+  - {x: 132.5, y: -26}
+  - {x: 118.5, y: -45}
+  - {x: 117.5, y: -53}
+  - {x: 119.5, y: -58}
+  - {x: 116.5, y: -64}
+  - {x: 110.5, y: -69}
+  - {x: 109.5, y: -76}
+  - {x: 107.5, y: -78}
+  - {x: 107.5, y: -82}
+  - {x: 115.5, y: -93}
+  - {x: 109.5, y: -108}
+  - {x: 106, y: -111.5}
+  - {x: 100, y: -113.5}
+  Kind: 0
+  Resources: 4
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &324949530
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 324949531}
+  - component: {fileID: 324949532}
+  m_Layer: 0
+  m_Name: Region 19 - Sunwake Bench
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &324949531
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 324949530}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -123, y: 9.830716, z: -103}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &324949532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 324949530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Bench
+  ValueMultiplier: 1
+  Shape:
+  - {x: -120, y: -163.5}
+  - {x: -123, y: -159.5}
+  - {x: -127.5, y: -159}
+  - {x: -129, y: -151.5}
+  - {x: -135, y: -150.5}
+  - {x: -138, y: -144.5}
+  - {x: -145.5, y: -143}
+  - {x: -144.5, y: -142}
+  - {x: -147.5, y: -138}
+  - {x: -143, y: -137.5}
+  - {x: -140.5, y: -135}
+  - {x: -143, y: -132.5}
+  - {x: -148, y: -133.5}
+  - {x: -150.5, y: -131}
+  - {x: -150.5, y: -125}
+  - {x: -153.5, y: -123}
+  - {x: -150.5, y: -120}
+  - {x: -157.5, y: -107}
+  - {x: -157.5, y: -104}
+  - {x: -154.5, y: -101}
+  - {x: -155.5, y: -97}
+  - {x: -166, y: -94.5}
+  - {x: -169, y: -88.5}
+  - {x: -174, y: -90.5}
+  - {x: -175.5, y: -83}
+  - {x: -177.5, y: -82}
+  - {x: -177, y: -79.5}
+  - {x: -161, y: -66.5}
+  - {x: -151, y: -61.5}
+  - {x: -149, y: -58.5}
+  - {x: -134, y: -52.5}
+  - {x: -122, y: -53.5}
+  - {x: -114.5, y: -62}
+  - {x: -115.5, y: -67}
+  - {x: -110.5, y: -74}
+  - {x: -98.5, y: -80}
+  - {x: -94.5, y: -87}
+  - {x: -95.5, y: -88}
+  - {x: -92.5, y: -90}
+  - {x: -88.5, y: -102}
+  - {x: -83, y: -107.5}
+  - {x: -74, y: -110.5}
+  - {x: -72.5, y: -113}
+  - {x: -72.5, y: -116}
+  - {x: -93, y: -133.5}
+  Kind: 0
+  Resources: 2
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &394623996
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 394623997}
+  - component: {fileID: 394623998}
+  m_Layer: 0
+  m_Name: Region 23 - Duskfall Bench
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &394623997
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394623996}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 150, y: 9.826322, z: -55}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &394623998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394623996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Bench
+  ValueMultiplier: 1
+  Shape:
+  - {x: 159, y: -113.5}
+  - {x: 147, y: -108.5}
+  - {x: 146, y: -109.5}
+  - {x: 128, y: -99.5}
+  - {x: 123, y: -98.5}
+  - {x: 112.5, y: -90}
+  - {x: 107.5, y: -82}
+  - {x: 109.5, y: -71}
+  - {x: 112, y: -67.5}
+  - {x: 116.5, y: -66}
+  - {x: 115.5, y: -65}
+  - {x: 119.5, y: -58}
+  - {x: 117.5, y: -53}
+  - {x: 118.5, y: -45}
+  - {x: 132.5, y: -26}
+  - {x: 134.5, y: -18}
+  - {x: 132.5, y: -9}
+  - {x: 137, y: -4.5}
+  - {x: 167, y: -15.5}
+  - {x: 201.5, y: -22}
+  - {x: 199.5, y: -27}
+  - {x: 200.5, y: -32}
+  - {x: 195.5, y: -36}
+  - {x: 197.5, y: -41}
+  - {x: 194.5, y: -46}
+  - {x: 196.5, y: -54}
+  - {x: 193, y: -58.5}
+  - {x: 190, y: -54.5}
+  - {x: 188, y: -54.5}
+  - {x: 185.5, y: -57}
+  - {x: 190.5, y: -63}
+  - {x: 183.5, y: -68}
+  - {x: 183, y: -71.5}
+  - {x: 179, y: -70.5}
+  - {x: 169, y: -84.5}
+  - {x: 164, y: -83.5}
+  - {x: 162.5, y: -85}
+  - {x: 161.5, y: -89}
+  - {x: 165.5, y: -97}
+  - {x: 161.5, y: -103}
+  - {x: 165.5, y: -106}
+  - {x: 159.5, y: -111}
+  Kind: 0
+  Resources: 2
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &395895086
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 395895087}
+  - component: {fileID: 395895088}
+  m_Layer: 0
+  m_Name: Region 24 - Duskfall Brow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &395895087
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395895086}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 106, y: 10.56791, z: -148}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &395895088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395895086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Brow
+  ValueMultiplier: 1
+  Shape:
+  - {x: 113, y: -197.5}
+  - {x: 110.5, y: -197}
+  - {x: 106.5, y: -190}
+  - {x: 102.5, y: -187}
+  - {x: 103.5, y: -186}
+  - {x: 87.5, y: -169}
+  - {x: 72.5, y: -149}
+  - {x: 79.5, y: -140}
+  - {x: 81.5, y: -133}
+  - {x: 98.5, y: -117}
+  - {x: 100, y: -113.5}
+  - {x: 106, y: -111.5}
+  - {x: 109.5, y: -108}
+  - {x: 116, y: -92.5}
+  - {x: 123, y: -98.5}
+  - {x: 158, y: -113.5}
+  - {x: 158.5, y: -117}
+  - {x: 154.5, y: -130}
+  - {x: 142.5, y: -140}
+  - {x: 131.5, y: -159}
+  - {x: 136.5, y: -167}
+  - {x: 126.5, y: -186}
+  - {x: 125.5, y: -192}
+  - {x: 121, y: -195.5}
+  - {x: 118, y: -194.5}
+  Kind: 0
+  Resources: 3
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &508558831
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 508558832}
+  - component: {fileID: 508558833}
+  m_Layer: 0
+  m_Name: Region 29 - Sunwake Floor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &508558832
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 508558831}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -22, y: 5.9997253, z: -117}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &508558833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 508558831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Floor
+  ValueMultiplier: 1
+  Shape:
+  - {x: 2, y: -150.5}
+  - {x: -7, y: -150.5}
+  - {x: -15, y: -145.5}
+  - {x: -26, y: -148.5}
+  - {x: -33, y: -147.5}
+  - {x: -40, y: -139.5}
+  - {x: -46.5, y: -137}
+  - {x: -50.5, y: -129}
+  - {x: -57, y: -122.5}
+  - {x: -65, y: -120.5}
+  - {x: -72.5, y: -114}
+  - {x: -63, y: -98.5}
+  - {x: -61, y: -105.5}
+  - {x: -54, y: -110.5}
+  - {x: -50.5, y: -109}
+  - {x: -48.5, y: -105}
+  - {x: -50.5, y: -95}
+  - {x: -55, y: -93.5}
+  - {x: -61.5, y: -96}
+  - {x: -54.5, y: -77}
+  - {x: -52, y: -74.5}
+  - {x: -46, y: -73.5}
+  - {x: -36, y: -67.5}
+  - {x: -35, y: -68.5}
+  - {x: -12, y: -54.5}
+  - {x: -6.5, y: -59}
+  - {x: 10.5, y: -81}
+  - {x: 5.5, y: -109}
+  - {x: 5.5, y: -140}
+  - {x: 4.5, y: -148}
+  Kind: 0
+  Resources: 7
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &525730831
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 525730832}
+  - component: {fileID: 525730833}
+  m_Layer: 0
+  m_Name: Region 25 - Northmoot Floor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &525730832
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525730831}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -70, y: 6.054658, z: 64}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &525730833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525730831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot Floor
+  ValueMultiplier: 1
+  Shape:
+  - {x: -70, y: 31.5}
+  - {x: -75, y: 31.5}
+  - {x: -97, y: 49.5}
+  - {x: -119, y: 63.5}
+  - {x: -120, y: 62.5}
+  - {x: -131.5, y: 73}
+  - {x: -127.5, y: 80}
+  - {x: -117.5, y: 87}
+  - {x: -115.5, y: 97}
+  - {x: -111, y: 102.5}
+  - {x: -103, y: 103.5}
+  - {x: -97, y: 108.5}
+  - {x: -85, y: 108.5}
+  - {x: -78, y: 110.5}
+  - {x: -70, y: 117.5}
+  - {x: -63, y: 119.5}
+  - {x: -38.5, y: 83}
+  - {x: -41.5, y: 64}
+  - {x: -41.5, y: 37}
+  Kind: 0
+  Resources: 7
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &530865682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 530865683}
+  - component: {fileID: 530865684}
+  m_Layer: 0
+  m_Name: Region 16 - Northmoot Brow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &530865683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 530865682}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 75, y: 10.5788965, z: 166}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &530865684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 530865682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot Brow
+  ValueMultiplier: 1
+  Shape:
+  - {x: 93, y: 137.5}
+  - {x: 73, y: 137.5}
+  - {x: 62, y: 141.5}
+  - {x: 48, y: 143.5}
+  - {x: 42, y: 148.5}
+  - {x: 23, y: 146.5}
+  - {x: 23.5, y: 160}
+  - {x: 19.5, y: 194}
+  - {x: 32, y: 198.5}
+  - {x: 37, y: 198.5}
+  - {x: 50, y: 193.5}
+  - {x: 72, y: 193.5}
+  - {x: 76, y: 201.5}
+  - {x: 98, y: 202.5}
+  - {x: 103, y: 204.5}
+  - {x: 107, y: 203.5}
+  - {x: 115.5, y: 195}
+  Kind: 0
+  Resources: 3
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!43 &538177782
 Mesh:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1615,7 +1261,7 @@ Mesh:
     offset: 0
     size: 0
     path: 
---- !u!1 &1166414662
+--- !u!1 &624211252
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1623,96 +1269,68 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1166414664}
-  - component: {fileID: 1166414663}
+  - component: {fileID: 624211253}
+  - component: {fileID: 624211254}
   m_Layer: 0
-  m_Name: Sun
+  m_Name: Region 27 - Northmoot Mere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &1166414663
-Light:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1166414662}
-  m_Enabled: 1
-  serializedVersion: 11
-  m_Type: 1
-  m_Color: {r: 1, g: 0.957, b: 0.882, a: 1}
-  m_Intensity: 2.2
-  m_Range: 10
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
-  m_Shadows:
-    m_Type: 2
-    m_Resolution: -1
-    m_CustomResolution: -1
-    m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.2
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 6570
-  m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ForceVisible: 0
-  m_ShadowRadius: 0
-  m_ShadowAngle: 0
-  m_LightUnit: 1
-  m_LuxAtDistance: 1
-  m_EnableSpotReflector: 1
---- !u!4 &1166414664
+--- !u!4 &624211253
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1166414662}
+  m_GameObject: {fileID: 624211252}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.14002554, y: 0.8593653, z: -0.36477894, w: 0.32987946}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -16, y: 6.5918975, z: 55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1189060293
+--- !u!114 &624211254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624211252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot Mere
+  ValueMultiplier: 1
+  Shape:
+  - {x: 35, y: 9.5}
+  - {x: 28.5, y: 14}
+  - {x: 28.5, y: 19}
+  - {x: 19, y: 26.5}
+  - {x: -11, y: 29.5}
+  - {x: -19, y: 28.5}
+  - {x: -25, y: 24.5}
+  - {x: -41, y: 35.5}
+  - {x: -41.5, y: 64}
+  - {x: -39.5, y: 82}
+  - {x: -38, y: 83.5}
+  - {x: -23, y: 82.5}
+  - {x: 12, y: 75.5}
+  - {x: 40, y: 75.5}
+  - {x: 63.5, y: 49}
+  - {x: 63.5, y: 46}
+  - {x: 53.5, y: 19}
+  Kind: 0
+  Resources: 7
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &658505902
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1720,8 +1338,961 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1189060294}
-  - component: {fileID: 1189060295}
+  - component: {fileID: 658505903}
+  m_Layer: 0
+  m_Name: Regions
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &658505903
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 658505902}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1167553438}
+  - {fileID: 1798660007}
+  - {fileID: 1404806386}
+  - {fileID: 234375948}
+  - {fileID: 862174689}
+  - {fileID: 1473113976}
+  - {fileID: 2021966647}
+  - {fileID: 1619772883}
+  - {fileID: 257782525}
+  - {fileID: 2018178437}
+  - {fileID: 2122112361}
+  - {fileID: 1967345499}
+  - {fileID: 1390719114}
+  - {fileID: 1863137205}
+  - {fileID: 49359011}
+  - {fileID: 2116756859}
+  - {fileID: 530865683}
+  - {fileID: 1961049671}
+  - {fileID: 1204255786}
+  - {fileID: 324949531}
+  - {fileID: 792232603}
+  - {fileID: 2147065307}
+  - {fileID: 1344314798}
+  - {fileID: 394623997}
+  - {fileID: 395895087}
+  - {fileID: 525730832}
+  - {fileID: 2115452584}
+  - {fileID: 624211253}
+  - {fileID: 663091308}
+  - {fileID: 508558832}
+  - {fileID: 1220699971}
+  - {fileID: 673530566}
+  - {fileID: 1289659817}
+  - {fileID: 928788718}
+  - {fileID: 272504629}
+  - {fileID: 2052315544}
+  - {fileID: 87022293}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &663091307
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 663091308}
+  - component: {fileID: 663091309}
+  m_Layer: 0
+  m_Name: Region 28 - Northmoot Bottom
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &663091308
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 663091307}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 96, y: 6.0678415, z: 88}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &663091309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 663091307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot Bottom
+  ValueMultiplier: 1
+  Shape:
+  - {x: 64, y: 48.5}
+  - {x: 39.5, y: 76}
+  - {x: 44.5, y: 102}
+  - {x: 56, y: 142.5}
+  - {x: 73, y: 137.5}
+  - {x: 92, y: 137.5}
+  - {x: 95, y: 136.5}
+  - {x: 100, y: 130.5}
+  - {x: 110, y: 127.5}
+  - {x: 114.5, y: 122}
+  - {x: 114.5, y: 109}
+  - {x: 115.5, y: 104}
+  - {x: 119.5, y: 99}
+  - {x: 118.5, y: 95}
+  - {x: 126.5, y: 87}
+  - {x: 128.5, y: 82}
+  - {x: 128, y: 77.5}
+  - {x: 121, y: 75.5}
+  - {x: 83, y: 55.5}
+  Kind: 0
+  Resources: 4
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &673530565
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 673530566}
+  - component: {fileID: 673530567}
+  m_Layer: 0
+  m_Name: Region 31 - Sunwake Mere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &673530566
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673530565}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -40, y: 6.587503, z: -41}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &673530567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673530565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Mere
+  ValueMultiplier: 1
+  Shape:
+  - {x: -51, y: -75.5}
+  - {x: -53, y: -75.5}
+  - {x: -56.5, y: -70}
+  - {x: -71.5, y: -27}
+  - {x: -85.5, y: -3}
+  - {x: -82.5, y: 6}
+  - {x: -80.5, y: 7}
+  - {x: -77.5, y: 23}
+  - {x: -75.5, y: 24}
+  - {x: -73, y: 31.5}
+  - {x: -42, y: 36.5}
+  - {x: -24.5, y: 24}
+  - {x: -26.5, y: 18}
+  - {x: -31.5, y: 15}
+  - {x: -32.5, y: 3}
+  - {x: -23.5, y: -14}
+  - {x: -23.5, y: -19}
+  - {x: -15.5, y: -31}
+  - {x: -11, y: -31.5}
+  - {x: -8.5, y: -34}
+  - {x: -8.5, y: -38}
+  - {x: -11, y: -54.5}
+  - {x: -35, y: -68.5}
+  - {x: -36, y: -67.5}
+  Kind: 0
+  Resources: 7
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &792232602
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 792232603}
+  - component: {fileID: 792232604}
+  m_Layer: 0
+  m_Name: Region 20 - Sunwake Brow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &792232603
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 792232602}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -181, y: 10.582192, z: -19}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &792232604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 792232602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Brow
+  ValueMultiplier: 1
+  Shape:
+  - {x: -178, y: -80.5}
+  - {x: -185, y: -72.5}
+  - {x: -188.5, y: -71}
+  - {x: -192.5, y: -53}
+  - {x: -202.5, y: -36}
+  - {x: -205, y: -33.5}
+  - {x: -212, y: -35.5}
+  - {x: -222.5, y: -19}
+  - {x: -229.5, y: -12}
+  - {x: -229.5, y: -6}
+  - {x: -227.5, y: -5}
+  - {x: -226, y: 2.5}
+  - {x: -218, y: 2.5}
+  - {x: -179, y: 10.5}
+  - {x: -168, y: 10.5}
+  - {x: -166, y: 12.5}
+  - {x: -163.5, y: 9}
+  - {x: -161.5, y: 2}
+  - {x: -155.5, y: -5}
+  - {x: -154.5, y: -14}
+  - {x: -148.5, y: -29}
+  - {x: -149.5, y: -38}
+  - {x: -138.5, y: -54}
+  - {x: -161, y: -66.5}
+  Kind: 0
+  Resources: 3
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &862174688
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 862174689}
+  - component: {fileID: 862174690}
+  m_Layer: 0
+  m_Name: Region 04 - Sunwake Aerie
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &862174689
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862174688}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -267, y: 18.511147, z: -50}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &862174690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862174688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Aerie
+  ValueMultiplier: 1
+  Shape:
+  - {x: -252, y: -87.5}
+  - {x: -262, y: -86.5}
+  - {x: -273, y: -82.5}
+  - {x: -290.5, y: -56}
+  - {x: -289.5, y: -44}
+  - {x: -285.5, y: -38}
+  - {x: -282.5, y: -22}
+  - {x: -277.5, y: -14}
+  - {x: -278.5, y: -11}
+  - {x: -271, y: -5.5}
+  - {x: -257, y: -5.5}
+  - {x: -247.5, y: -14}
+  - {x: -243.5, y: -23}
+  - {x: -243.5, y: -53}
+  - {x: -245.5, y: -58}
+  - {x: -244.5, y: -71}
+  - {x: -248.5, y: -77}
+  - {x: -248.5, y: -84}
+  Kind: 0
+  Resources: 2
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &928788717
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 928788718}
+  - component: {fileID: 928788719}
+  m_Layer: 0
+  m_Name: Region 33 - Duskfall Floor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &928788718
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928788717}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 111, y: 5.9733577, z: 39}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &928788719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928788717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Floor
+  ValueMultiplier: 1
+  Shape:
+  - {x: 95, y: -8.5}
+  - {x: 52.5, y: 18}
+  - {x: 63.5, y: 48}
+  - {x: 83, y: 55.5}
+  - {x: 121, y: 75.5}
+  - {x: 129, y: 77.5}
+  - {x: 129.5, y: 74}
+  - {x: 133.5, y: 70}
+  - {x: 133.5, y: 59}
+  - {x: 142.5, y: 51}
+  - {x: 144.5, y: 45}
+  - {x: 140.5, y: 37}
+  - {x: 142.5, y: 29}
+  - {x: 136.5, y: 20}
+  - {x: 134.5, y: 12}
+  - {x: 136.5, y: 5}
+  - {x: 134.5, y: -2}
+  - {x: 135.5, y: -5}
+  - {x: 107, y: -5.5}
+  - {x: 100, y: -7.5}
+  - {x: 97, y: -6.5}
+  Kind: 0
+  Resources: 7
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &999708235
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 999708236}
+  - component: {fileID: 999708237}
+  m_Layer: 0
+  m_Name: P1 Start (Blue) - Northmoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &999708236
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999708235}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 15.331655, z: 238}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 184080440}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &999708237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999708235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995a3f5e761151a42bc21c9181a4d382, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  Faction: 0
+--- !u!1 &1167553437
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1167553438}
+  - component: {fileID: 1167553439}
+  m_Layer: 0
+  m_Name: Region 00 - Northmoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1167553438
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1167553437}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 15.331655, z: 238}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1167553439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1167553437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot
+  ValueMultiplier: 1
+  Shape:
+  - {x: -6, y: 183.5}
+  - {x: -9, y: 183.5}
+  - {x: -13, y: 189.5}
+  - {x: -28, y: 190.5}
+  - {x: -30.5, y: 196}
+  - {x: -34, y: 198.5}
+  - {x: -39, y: 195.5}
+  - {x: -50, y: 196.5}
+  - {x: -55, y: 202.5}
+  - {x: -62.5, y: 207}
+  - {x: -62, y: 209.5}
+  - {x: -55.5, y: 213}
+  - {x: -49.5, y: 222}
+  - {x: -49.5, y: 232}
+  - {x: -52.5, y: 238}
+  - {x: -52.5, y: 245}
+  - {x: -56.5, y: 252}
+  - {x: -54.5, y: 261}
+  - {x: -56.5, y: 267}
+  - {x: -54.5, y: 273}
+  - {x: -49, y: 278.5}
+  - {x: -48.5, y: 274}
+  - {x: -44, y: 271.5}
+  - {x: -39.5, y: 281}
+  - {x: -33, y: 287.5}
+  - {x: -23, y: 291.5}
+  - {x: -17, y: 299.5}
+  - {x: -9, y: 299.5}
+  - {x: -4, y: 302.5}
+  - {x: 2, y: 302.5}
+  - {x: 7, y: 307.5}
+  - {x: 10, y: 306.5}
+  - {x: 14, y: 300.5}
+  - {x: 24, y: 296.5}
+  - {x: 29, y: 296.5}
+  - {x: 34, y: 300.5}
+  - {x: 40, y: 300.5}
+  - {x: 45.5, y: 295}
+  - {x: 46.5, y: 290}
+  - {x: 49, y: 287.5}
+  - {x: 52, y: 287.5}
+  - {x: 64.5, y: 280}
+  - {x: 64.5, y: 277}
+  - {x: 50.5, y: 262}
+  - {x: 51.5, y: 258}
+  - {x: 64.5, y: 245}
+  - {x: 63.5, y: 238}
+  - {x: 43, y: 214.5}
+  - {x: 34, y: 212.5}
+  - {x: 26, y: 204.5}
+  - {x: 20, y: 206.5}
+  - {x: 9.5, y: 198}
+  - {x: 8, y: 190.5}
+  - {x: 2, y: 191.5}
+  Kind: 1
+  Resources: 1
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &1172557553
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1172557554}
+  - component: {fileID: 1172557555}
+  m_Layer: 0
+  m_Name: P2 Start (Red) - Sunwake
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1172557554
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1172557553}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -206.11, y: 15.323964, z: -119}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 184080440}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1172557555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1172557553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995a3f5e761151a42bc21c9181a4d382, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  Faction: 1
+--- !u!1 &1204255785
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1204255786}
+  - component: {fileID: 1204255787}
+  m_Layer: 0
+  m_Name: Region 18 - Sunwake Shelf
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1204255786
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204255785}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -193, y: 11.17876, z: 36}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1204255787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204255785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Shelf
+  ValueMultiplier: 1
+  Shape:
+  - {x: -218, y: 2.5}
+  - {x: -225.5, y: 3}
+  - {x: -219.5, y: 10}
+  - {x: -222.5, y: 17}
+  - {x: -228.5, y: 24}
+  - {x: -223.5, y: 32}
+  - {x: -224.5, y: 40}
+  - {x: -227.5, y: 45}
+  - {x: -222, y: 51.5}
+  - {x: -213.5, y: 55}
+  - {x: -214.5, y: 56}
+  - {x: -211.5, y: 60}
+  - {x: -214.5, y: 62}
+  - {x: -214.5, y: 64}
+  - {x: -211, y: 69.5}
+  - {x: -208, y: 71.5}
+  - {x: -203, y: 70.5}
+  - {x: -198.5, y: 72}
+  - {x: -196, y: 84.5}
+  - {x: -193, y: 85.5}
+  - {x: -190, y: 83.5}
+  - {x: -186, y: 86.5}
+  - {x: -178, y: 85.5}
+  - {x: -173.5, y: 82}
+  - {x: -173.5, y: 75}
+  - {x: -169, y: 70.5}
+  - {x: -166.5, y: 72}
+  - {x: -166.5, y: 83}
+  - {x: -164, y: 86.5}
+  - {x: -159.5, y: 86}
+  - {x: -157.5, y: 82}
+  - {x: -158, y: 76.5}
+  - {x: -143, y: 70.5}
+  - {x: -137.5, y: 77}
+  - {x: -136, y: 85.5}
+  - {x: -127.5, y: 79}
+  - {x: -138.5, y: 66}
+  - {x: -139.5, y: 59}
+  - {x: -142, y: 54.5}
+  - {x: -145.5, y: 54}
+  - {x: -147.5, y: 48}
+  - {x: -163.5, y: 38}
+  - {x: -162.5, y: 37}
+  - {x: -164.5, y: 36}
+  - {x: -165.5, y: 31}
+  - {x: -163.5, y: 29}
+  - {x: -162.5, y: 21}
+  - {x: -164.5, y: 20}
+  - {x: -165.5, y: 13}
+  - {x: -168, y: 10.5}
+  - {x: -179, y: 10.5}
+  Kind: 0
+  Resources: 5
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &1220699970
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1220699971}
+  - component: {fileID: 1220699972}
+  m_Layer: 0
+  m_Name: Region 30 - Sunwake Lea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1220699971
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220699970}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -130, y: 5.8832684, z: -35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1220699972
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220699970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Lea
+  ValueMultiplier: 1
+  Shape:
+  - {x: -72, y: -113.5}
+  - {x: -74, y: -110.5}
+  - {x: -83, y: -107.5}
+  - {x: -88.5, y: -102}
+  - {x: -92.5, y: -90}
+  - {x: -95.5, y: -88}
+  - {x: -94.5, y: -87}
+  - {x: -98.5, y: -80}
+  - {x: -110.5, y: -74}
+  - {x: -115.5, y: -67}
+  - {x: -114.5, y: -62}
+  - {x: -122, y: -53.5}
+  - {x: -138, y: -53.5}
+  - {x: -139.5, y: -52}
+  - {x: -149.5, y: -38}
+  - {x: -148.5, y: -29}
+  - {x: -150.5, y: -27}
+  - {x: -150, y: -23.5}
+  - {x: -84.5, y: -4}
+  - {x: -71.5, y: -27}
+  - {x: -59.5, y: -60}
+  - {x: -60.5, y: -61}
+  - {x: -52.5, y: -76}
+  - {x: -54.5, y: -77}
+  - {x: -58.5, y: -90}
+  - {x: -60.5, y: -91}
+  - {x: -61.5, y: -96}
+  - {x: -63.5, y: -97}
+  - {x: -62.5, y: -98}
+  Kind: 0
+  Resources: 4
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1001 &1289115272
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1010709372485447722, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_Name
+      value: Crystal Works
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7751466563160870774, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2b2112ca188e7b241b6a03487ac807cb, type: 3}
+--- !u!1 &1289659816
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1289659817}
+  - component: {fileID: 1289659818}
+  m_Layer: 0
+  m_Name: Region 32 - Sunwake Bottom
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1289659817
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289659816}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -125, y: 6.1557336, z: 38}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1289659818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289659816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Bottom
+  ValueMultiplier: 1
+  Shape:
+  - {x: -149, y: -23.5}
+  - {x: -151.5, y: -23}
+  - {x: -155.5, y: -5}
+  - {x: -161.5, y: 2}
+  - {x: -161.5, y: 5}
+  - {x: -165.5, y: 11}
+  - {x: -165.5, y: 17}
+  - {x: -162.5, y: 21}
+  - {x: -165.5, y: 33}
+  - {x: -163, y: 38.5}
+  - {x: -158, y: 42.5}
+  - {x: -153, y: 43.5}
+  - {x: -147.5, y: 48}
+  - {x: -145.5, y: 54}
+  - {x: -141.5, y: 55}
+  - {x: -138.5, y: 66}
+  - {x: -132, y: 72.5}
+  - {x: -120, y: 62.5}
+  - {x: -119, y: 63.5}
+  - {x: -97, y: 49.5}
+  - {x: -73.5, y: 31}
+  - {x: -75.5, y: 24}
+  - {x: -77.5, y: 23}
+  - {x: -80.5, y: 7}
+  - {x: -82.5, y: 6}
+  - {x: -86, y: -4.5}
+  - {x: -127, y: -17.5}
+  - {x: -147, y: -21.5}
+  Kind: 0
+  Resources: 4
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &1344314797
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1344314798}
+  - component: {fileID: 1344314799}
   m_Layer: 0
   m_Name: Region 22 - Duskfall Shelf
   m_TagString: Untagged
@@ -1729,28 +2300,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1189060294
+--- !u!4 &1344314798
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1189060293}
+  m_GameObject: {fileID: 1344314797}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 66, y: 11.216113, z: -185}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1189060295
+--- !u!114 &1344314799
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1189060293}
+  m_GameObject: {fileID: 1344314797}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
@@ -1818,7 +2389,7 @@ MonoBehaviour:
   Resources: 5
   CurseStaysHere: 0
   BuildableShallows: 0
---- !u!1 &1201422108
+--- !u!1 &1390719113
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1826,68 +2397,74 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1201422109}
-  - component: {fileID: 1201422110}
+  - component: {fileID: 1390719114}
+  - component: {fileID: 1390719115}
   m_Layer: 0
-  m_Name: Region 26 - Northmoot Lea
+  m_Name: Region 12 - The Trine Heart
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1201422109
+--- !u!4 &1390719114
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1201422108}
+  m_GameObject: {fileID: 1390719113}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 35, y: 5.90634, z: 130}
+  m_LocalPosition: {x: 0, y: 10.608561, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1201422110
+--- !u!114 &1390719115
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1201422108}
+  m_GameObject: {fileID: 1390719113}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   SnapToTerrain: 1
-  RegionName: Northmoot Lea
+  RegionName: The Trine Heart
   ValueMultiplier: 1
   Shape:
-  - {x: 39, y: 75.5}
-  - {x: 12, y: 75.5}
-  - {x: -23, y: 82.5}
-  - {x: -39, y: 83.5}
-  - {x: -62.5, y: 119}
-  - {x: -57, y: 120.5}
-  - {x: -52, y: 125.5}
-  - {x: -45, y: 127.5}
-  - {x: -19, y: 125.5}
-  - {x: -9, y: 132.5}
-  - {x: -1, y: 133.5}
-  - {x: 3, y: 130.5}
-  - {x: 15, y: 132.5}
-  - {x: 23, y: 146.5}
-  - {x: 42, y: 148.5}
-  - {x: 48, y: 143.5}
-  - {x: 55.5, y: 142}
+  - {x: 4, y: -34.5}
+  - {x: -1, y: -33.5}
+  - {x: -2, y: -31.5}
+  - {x: -9, y: -33.5}
+  - {x: -15.5, y: -31}
+  - {x: -23.5, y: -19}
+  - {x: -23.5, y: -14}
+  - {x: -32.5, y: 3}
+  - {x: -31.5, y: 15}
+  - {x: -26.5, y: 18}
+  - {x: -25.5, y: 23}
+  - {x: -19, y: 28.5}
+  - {x: -4, y: 29.5}
+  - {x: 0, y: 27.5}
+  - {x: 19, y: 26.5}
+  - {x: 28.5, y: 19}
+  - {x: 28.5, y: 14}
+  - {x: 33.5, y: 9}
+  - {x: 32.5, y: 6}
+  - {x: 34.5, y: 2}
+  - {x: 28.5, y: -10}
+  - {x: 23.5, y: -14}
+  - {x: 13.5, y: -30}
   Kind: 0
-  Resources: 4
-  CurseStaysHere: 0
+  Resources: 6
+  CurseStaysHere: 1
   BuildableShallows: 0
---- !u!1 &1212510010
+--- !u!1 &1404806385
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1895,105 +2472,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1212510011}
-  - component: {fileID: 1212510012}
-  m_Layer: 0
-  m_Name: Region 19 - Sunwake Bench
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1212510011
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1212510010}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -123, y: 9.830716, z: -103}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1212510012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1212510010}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Bench
-  ValueMultiplier: 1
-  Shape:
-  - {x: -120, y: -163.5}
-  - {x: -123, y: -159.5}
-  - {x: -127.5, y: -159}
-  - {x: -129, y: -151.5}
-  - {x: -135, y: -150.5}
-  - {x: -138, y: -144.5}
-  - {x: -145.5, y: -143}
-  - {x: -144.5, y: -142}
-  - {x: -147.5, y: -138}
-  - {x: -143, y: -137.5}
-  - {x: -140.5, y: -135}
-  - {x: -143, y: -132.5}
-  - {x: -148, y: -133.5}
-  - {x: -150.5, y: -131}
-  - {x: -150.5, y: -125}
-  - {x: -153.5, y: -123}
-  - {x: -150.5, y: -120}
-  - {x: -157.5, y: -107}
-  - {x: -157.5, y: -104}
-  - {x: -154.5, y: -101}
-  - {x: -155.5, y: -97}
-  - {x: -166, y: -94.5}
-  - {x: -169, y: -88.5}
-  - {x: -174, y: -90.5}
-  - {x: -175.5, y: -83}
-  - {x: -177.5, y: -82}
-  - {x: -177, y: -79.5}
-  - {x: -161, y: -66.5}
-  - {x: -151, y: -61.5}
-  - {x: -149, y: -58.5}
-  - {x: -134, y: -52.5}
-  - {x: -122, y: -53.5}
-  - {x: -114.5, y: -62}
-  - {x: -115.5, y: -67}
-  - {x: -110.5, y: -74}
-  - {x: -98.5, y: -80}
-  - {x: -94.5, y: -87}
-  - {x: -95.5, y: -88}
-  - {x: -92.5, y: -90}
-  - {x: -88.5, y: -102}
-  - {x: -83, y: -107.5}
-  - {x: -74, y: -110.5}
-  - {x: -72.5, y: -113}
-  - {x: -72.5, y: -116}
-  - {x: -93, y: -133.5}
-  Kind: 0
-  Resources: 2
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1307549092
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1307549093}
-  - component: {fileID: 1307549094}
+  - component: {fileID: 1404806386}
+  - component: {fileID: 1404806387}
   m_Layer: 0
   m_Name: Region 02 - Duskfall
   m_TagString: Untagged
@@ -2001,28 +2481,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1307549093
+--- !u!4 &1404806386
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1307549092}
+  m_GameObject: {fileID: 1404806385}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 206.11, y: 15.328359, z: -119}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1307549094
+--- !u!114 &1404806387
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1307549092}
+  m_GameObject: {fileID: 1404806385}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
@@ -2105,7 +2585,7 @@ MonoBehaviour:
   Resources: 1
   CurseStaysHere: 0
   BuildableShallows: 0
---- !u!1 &1330201741
+--- !u!1 &1473113975
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2113,67 +2593,77 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1330201742}
+  - component: {fileID: 1473113976}
+  - component: {fileID: 1473113977}
   m_Layer: 0
-  m_Name: Regions
+  m_Name: Region 05 - Duskfall Aerie
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1330201742
+--- !u!4 &1473113976
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1330201741}
+  m_GameObject: {fileID: 1473113975}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 176, y: 18.512245, z: -206}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1645104870}
-  - {fileID: 1789422224}
-  - {fileID: 1307549093}
-  - {fileID: 1644954914}
-  - {fileID: 311642041}
-  - {fileID: 26529433}
-  - {fileID: 1854417037}
-  - {fileID: 1343496053}
-  - {fileID: 1891394832}
-  - {fileID: 1693544542}
-  - {fileID: 1394452470}
-  - {fileID: 1743322129}
-  - {fileID: 1566126109}
-  - {fileID: 2016013902}
-  - {fileID: 1005712927}
-  - {fileID: 2124977260}
-  - {fileID: 494343233}
-  - {fileID: 293227562}
-  - {fileID: 1926687042}
-  - {fileID: 1212510011}
-  - {fileID: 1100591902}
-  - {fileID: 225301591}
-  - {fileID: 1189060294}
-  - {fileID: 1612527878}
-  - {fileID: 550346425}
-  - {fileID: 2061902836}
-  - {fileID: 1201422109}
-  - {fileID: 541858696}
-  - {fileID: 99345237}
-  - {fileID: 1411197776}
-  - {fileID: 441433862}
-  - {fileID: 324455045}
-  - {fileID: 289938926}
-  - {fileID: 1824803593}
-  - {fileID: 1764493197}
-  - {fileID: 101745034}
-  - {fileID: 1700987464}
-  m_Father: {fileID: 0}
+  m_Children: []
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1343496052
+--- !u!114 &1473113977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473113975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Aerie
+  ValueMultiplier: 1
+  Shape:
+  - {x: 147, y: -235.5}
+  - {x: 139.5, y: -231}
+  - {x: 137.5, y: -228}
+  - {x: 138.5, y: -227}
+  - {x: 133.5, y: -221}
+  - {x: 137.5, y: -204}
+  - {x: 144, y: -197.5}
+  - {x: 151, y: -195.5}
+  - {x: 156, y: -190.5}
+  - {x: 163, y: -188.5}
+  - {x: 167, y: -184.5}
+  - {x: 173, y: -183.5}
+  - {x: 183, y: -176.5}
+  - {x: 188, y: -177.5}
+  - {x: 196, y: -173.5}
+  - {x: 202, y: -174.5}
+  - {x: 206.5, y: -186}
+  - {x: 207.5, y: -196}
+  - {x: 202.5, y: -204}
+  - {x: 199.5, y: -214}
+  - {x: 193.5, y: -221}
+  - {x: 193.5, y: -224}
+  - {x: 184, y: -228.5}
+  - {x: 176, y: -228.5}
+  - {x: 161, y: -233.5}
+  - {x: 154, y: -232.5}
+  Kind: 0
+  Resources: 2
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &1619772882
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2181,8 +2671,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1343496053}
-  - component: {fileID: 1343496054}
+  - component: {fileID: 1619772883}
+  - component: {fileID: 1619772884}
   m_Layer: 0
   m_Name: Region 07 - Sunwake Spire
   m_TagString: Untagged
@@ -2190,28 +2680,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1343496053
+--- !u!4 &1619772883
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1343496052}
+  m_GameObject: {fileID: 1619772882}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -162, y: 19.227467, z: -184}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1343496054
+--- !u!114 &1619772884
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1343496052}
+  m_GameObject: {fileID: 1619772882}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
@@ -2240,7 +2730,7 @@ MonoBehaviour:
   Resources: 3
   CurseStaysHere: 0
   BuildableShallows: 0
---- !u!1 &1360710020
+--- !u!1 &1798660006
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2248,940 +2738,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1360710021}
-  - component: {fileID: 1360710022}
-  m_Layer: 0
-  m_Name: P3 Start (Green) - Duskfall
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1360710021
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1360710020}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 206.11, y: 15.328359, z: -119}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1621715593}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1360710022
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1360710020}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 995a3f5e761151a42bc21c9181a4d382, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  Faction: 2
---- !u!1 &1394452469
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1394452470}
-  - component: {fileID: 1394452471}
-  m_Layer: 0
-  m_Name: Region 10 - Sunwake Saddle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1394452470
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1394452469}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -200, y: 14.717509, z: 111}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1394452471
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1394452469}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Saddle
-  ValueMultiplier: 1
-  Shape:
-  - {x: -209, y: 80.5}
-  - {x: -219, y: 80.5}
-  - {x: -224.5, y: 85}
-  - {x: -228.5, y: 110}
-  - {x: -225.5, y: 114}
-  - {x: -225.5, y: 121}
-  - {x: -221.5, y: 130}
-  - {x: -212, y: 135.5}
-  - {x: -189, y: 138.5}
-  - {x: -184, y: 135.5}
-  - {x: -174, y: 135.5}
-  - {x: -165.5, y: 122}
-  - {x: -165.5, y: 116}
-  - {x: -174.5, y: 97}
-  - {x: -192, y: 84.5}
-  - {x: -199, y: 84.5}
-  - {x: -203, y: 81.5}
-  Kind: 0
-  Resources: 8
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1411197775
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1411197776}
-  - component: {fileID: 1411197777}
-  m_Layer: 0
-  m_Name: Region 29 - Sunwake Floor
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1411197776
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1411197775}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -22, y: 5.9997253, z: -117}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1411197777
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1411197775}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Floor
-  ValueMultiplier: 1
-  Shape:
-  - {x: 2, y: -150.5}
-  - {x: -7, y: -150.5}
-  - {x: -15, y: -145.5}
-  - {x: -26, y: -148.5}
-  - {x: -33, y: -147.5}
-  - {x: -40, y: -139.5}
-  - {x: -46.5, y: -137}
-  - {x: -50.5, y: -129}
-  - {x: -57, y: -122.5}
-  - {x: -65, y: -120.5}
-  - {x: -72.5, y: -114}
-  - {x: -63, y: -98.5}
-  - {x: -61, y: -105.5}
-  - {x: -54, y: -110.5}
-  - {x: -50.5, y: -109}
-  - {x: -48.5, y: -105}
-  - {x: -50.5, y: -95}
-  - {x: -55, y: -93.5}
-  - {x: -61.5, y: -96}
-  - {x: -54.5, y: -77}
-  - {x: -52, y: -74.5}
-  - {x: -46, y: -73.5}
-  - {x: -36, y: -67.5}
-  - {x: -35, y: -68.5}
-  - {x: -12, y: -54.5}
-  - {x: -6.5, y: -59}
-  - {x: 10.5, y: -81}
-  - {x: 5.5, y: -109}
-  - {x: 5.5, y: -140}
-  - {x: 4.5, y: -148}
-  Kind: 0
-  Resources: 7
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1566126108
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1566126109}
-  - component: {fileID: 1566126110}
-  m_Layer: 0
-  m_Name: Region 12 - The Trine Heart
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1566126109
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1566126108}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 10.608561, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1566126110
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1566126108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: The Trine Heart
-  ValueMultiplier: 1
-  Shape:
-  - {x: 4, y: -34.5}
-  - {x: -1, y: -33.5}
-  - {x: -2, y: -31.5}
-  - {x: -9, y: -33.5}
-  - {x: -15.5, y: -31}
-  - {x: -23.5, y: -19}
-  - {x: -23.5, y: -14}
-  - {x: -32.5, y: 3}
-  - {x: -31.5, y: 15}
-  - {x: -26.5, y: 18}
-  - {x: -25.5, y: 23}
-  - {x: -19, y: 28.5}
-  - {x: -4, y: 29.5}
-  - {x: 0, y: 27.5}
-  - {x: 19, y: 26.5}
-  - {x: 28.5, y: 19}
-  - {x: 28.5, y: 14}
-  - {x: 33.5, y: 9}
-  - {x: 32.5, y: 6}
-  - {x: 34.5, y: 2}
-  - {x: 28.5, y: -10}
-  - {x: 23.5, y: -14}
-  - {x: 13.5, y: -30}
-  Kind: 0
-  Resources: 6
-  CurseStaysHere: 1
-  BuildableShallows: 0
---- !u!1 &1612527877
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1612527878}
-  - component: {fileID: 1612527879}
-  m_Layer: 0
-  m_Name: Region 23 - Duskfall Bench
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1612527878
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1612527877}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 150, y: 9.826322, z: -55}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1612527879
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1612527877}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Bench
-  ValueMultiplier: 1
-  Shape:
-  - {x: 159, y: -113.5}
-  - {x: 147, y: -108.5}
-  - {x: 146, y: -109.5}
-  - {x: 128, y: -99.5}
-  - {x: 123, y: -98.5}
-  - {x: 112.5, y: -90}
-  - {x: 107.5, y: -82}
-  - {x: 109.5, y: -71}
-  - {x: 112, y: -67.5}
-  - {x: 116.5, y: -66}
-  - {x: 115.5, y: -65}
-  - {x: 119.5, y: -58}
-  - {x: 117.5, y: -53}
-  - {x: 118.5, y: -45}
-  - {x: 132.5, y: -26}
-  - {x: 134.5, y: -18}
-  - {x: 132.5, y: -9}
-  - {x: 137, y: -4.5}
-  - {x: 167, y: -15.5}
-  - {x: 201.5, y: -22}
-  - {x: 199.5, y: -27}
-  - {x: 200.5, y: -32}
-  - {x: 195.5, y: -36}
-  - {x: 197.5, y: -41}
-  - {x: 194.5, y: -46}
-  - {x: 196.5, y: -54}
-  - {x: 193, y: -58.5}
-  - {x: 190, y: -54.5}
-  - {x: 188, y: -54.5}
-  - {x: 185.5, y: -57}
-  - {x: 190.5, y: -63}
-  - {x: 183.5, y: -68}
-  - {x: 183, y: -71.5}
-  - {x: 179, y: -70.5}
-  - {x: 169, y: -84.5}
-  - {x: 164, y: -83.5}
-  - {x: 162.5, y: -85}
-  - {x: 161.5, y: -89}
-  - {x: 165.5, y: -97}
-  - {x: 161.5, y: -103}
-  - {x: 165.5, y: -106}
-  - {x: 159.5, y: -111}
-  Kind: 0
-  Resources: 2
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1621715592
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1621715593}
-  m_Layer: 0
-  m_Name: PlayerStarts
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1621715593
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1621715592}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1755725217}
-  - {fileID: 2026843451}
-  - {fileID: 1360710021}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1644954913
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1644954914}
-  - component: {fileID: 1644954915}
-  m_Layer: 0
-  m_Name: Region 03 - Northmoot Aerie
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1644954914
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1644954913}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 90, y: 18.510048, z: 256}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1644954915
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1644954913}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Northmoot Aerie
-  ValueMultiplier: 1
-  Shape:
-  - {x: 113, y: 221.5}
-  - {x: 101, y: 222.5}
-  - {x: 94, y: 228.5}
-  - {x: 87, y: 230.5}
-  - {x: 83, y: 234.5}
-  - {x: 78, y: 235.5}
-  - {x: 72, y: 241.5}
-  - {x: 63, y: 245.5}
-  - {x: 51.5, y: 258}
-  - {x: 51.5, y: 264}
-  - {x: 65, y: 277.5}
-  - {x: 97, y: 279.5}
-  - {x: 107.5, y: 271}
-  - {x: 130.5, y: 245}
-  - {x: 130.5, y: 237}
-  - {x: 125.5, y: 228}
-  - {x: 122, y: 224.5}
-  Kind: 0
-  Resources: 2
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1645104869
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1645104870}
-  - component: {fileID: 1645104871}
-  m_Layer: 0
-  m_Name: Region 00 - Northmoot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1645104870
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1645104869}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 15.331655, z: 238}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1645104871
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1645104869}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Northmoot
-  ValueMultiplier: 1
-  Shape:
-  - {x: -6, y: 183.5}
-  - {x: -9, y: 183.5}
-  - {x: -13, y: 189.5}
-  - {x: -28, y: 190.5}
-  - {x: -30.5, y: 196}
-  - {x: -34, y: 198.5}
-  - {x: -39, y: 195.5}
-  - {x: -50, y: 196.5}
-  - {x: -55, y: 202.5}
-  - {x: -62.5, y: 207}
-  - {x: -62, y: 209.5}
-  - {x: -55.5, y: 213}
-  - {x: -49.5, y: 222}
-  - {x: -49.5, y: 232}
-  - {x: -52.5, y: 238}
-  - {x: -52.5, y: 245}
-  - {x: -56.5, y: 252}
-  - {x: -54.5, y: 261}
-  - {x: -56.5, y: 267}
-  - {x: -54.5, y: 273}
-  - {x: -49, y: 278.5}
-  - {x: -48.5, y: 274}
-  - {x: -44, y: 271.5}
-  - {x: -39.5, y: 281}
-  - {x: -33, y: 287.5}
-  - {x: -23, y: 291.5}
-  - {x: -17, y: 299.5}
-  - {x: -9, y: 299.5}
-  - {x: -4, y: 302.5}
-  - {x: 2, y: 302.5}
-  - {x: 7, y: 307.5}
-  - {x: 10, y: 306.5}
-  - {x: 14, y: 300.5}
-  - {x: 24, y: 296.5}
-  - {x: 29, y: 296.5}
-  - {x: 34, y: 300.5}
-  - {x: 40, y: 300.5}
-  - {x: 45.5, y: 295}
-  - {x: 46.5, y: 290}
-  - {x: 49, y: 287.5}
-  - {x: 52, y: 287.5}
-  - {x: 64.5, y: 280}
-  - {x: 64.5, y: 277}
-  - {x: 50.5, y: 262}
-  - {x: 51.5, y: 258}
-  - {x: 64.5, y: 245}
-  - {x: 63.5, y: 238}
-  - {x: 43, y: 214.5}
-  - {x: 34, y: 212.5}
-  - {x: 26, y: 204.5}
-  - {x: 20, y: 206.5}
-  - {x: 9.5, y: 198}
-  - {x: 8, y: 190.5}
-  - {x: 2, y: 191.5}
-  Kind: 1
-  Resources: 1
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1693544541
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1693544542}
-  - component: {fileID: 1693544543}
-  m_Layer: 0
-  m_Name: Region 09 - Northmoot Saddle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1693544542
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1693544541}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 196, y: 14.718608, z: 118}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1693544543
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1693544541}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Northmoot Saddle
-  ValueMultiplier: 1
-  Shape:
-  - {x: 201, y: 81.5}
-  - {x: 191, y: 81.5}
-  - {x: 184, y: 84.5}
-  - {x: 177.5, y: 91}
-  - {x: 171.5, y: 103}
-  - {x: 169.5, y: 124}
-  - {x: 175.5, y: 143}
-  - {x: 183, y: 151.5}
-  - {x: 208, y: 143.5}
-  - {x: 224.5, y: 125}
-  - {x: 224.5, y: 121}
-  - {x: 222.5, y: 119}
-  - {x: 223.5, y: 116}
-  - {x: 214.5, y: 95}
-  - {x: 207.5, y: 89}
-  - {x: 206, y: 83.5}
-  - {x: 205, y: 84.5}
-  Kind: 0
-  Resources: 8
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1700987463
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1700987464}
-  - component: {fileID: 1700987465}
-  m_Layer: 0
-  m_Name: Region 36 - Duskfall Bottom
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1700987464
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1700987463}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28, y: 6.086519, z: -127}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1700987465
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1700987463}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Bottom
-  ValueMultiplier: 1
-  Shape:
-  - {x: 51, y: -160.5}
-  - {x: 44, y: -157.5}
-  - {x: 43, y: -158.5}
-  - {x: 41, y: -155.5}
-  - {x: 32, y: -151.5}
-  - {x: 25, y: -152.5}
-  - {x: 24, y: -150.5}
-  - {x: 18, y: -150.5}
-  - {x: 15, y: -152.5}
-  - {x: 7, y: -152.5}
-  - {x: 2.5, y: -150}
-  - {x: 4.5, y: -148}
-  - {x: 5.5, y: -140}
-  - {x: 5.5, y: -109}
-  - {x: 10, y: -79.5}
-  - {x: 31, y: -75.5}
-  - {x: 33, y: -73.5}
-  - {x: 36, y: -74.5}
-  - {x: 47, y: -72.5}
-  - {x: 78, y: -102.5}
-  - {x: 81, y: -103.5}
-  - {x: 80.5, y: -105}
-  - {x: 92.5, y: -115}
-  - {x: 92, y: -116.5}
-  - {x: 95.5, y: -118}
-  - {x: 95.5, y: -120}
-  - {x: 81.5, y: -133}
-  - {x: 79.5, y: -140}
-  - {x: 71, y: -150.5}
-  - {x: 65, y: -152.5}
-  - {x: 63, y: -151.5}
-  - {x: 55, y: -159.5}
-  Kind: 0
-  Resources: 4
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1743322128
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1743322129}
-  - component: {fileID: 1743322130}
-  m_Layer: 0
-  m_Name: Region 11 - Duskfall Saddle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1743322129
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1743322128}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4, y: 14.714213, z: -229}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1743322130
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1743322128}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Saddle
-  ValueMultiplier: 1
-  Shape:
-  - {x: 5, y: -256.5}
-  - {x: -5, y: -256.5}
-  - {x: -12.5, y: -250}
-  - {x: -25.5, y: -233}
-  - {x: -25.5, y: -226}
-  - {x: -30.5, y: -221}
-  - {x: -30.5, y: -217}
-  - {x: -23.5, y: -205}
-  - {x: -18, y: -201.5}
-  - {x: -11, y: -199.5}
-  - {x: 3, y: -199.5}
-  - {x: 18, y: -207.5}
-  - {x: 21, y: -207.5}
-  - {x: 25.5, y: -214}
-  - {x: 32.5, y: -219}
-  - {x: 39.5, y: -229}
-  - {x: 38.5, y: -237}
-  - {x: 37, y: -236.5}
-  - {x: 35, y: -240.5}
-  - {x: 28, y: -244.5}
-  - {x: 20, y: -252.5}
-  - {x: 13, y: -252.5}
-  Kind: 0
-  Resources: 8
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1755725216
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1755725217}
-  - component: {fileID: 1755725218}
-  m_Layer: 0
-  m_Name: P1 Start (Blue) - Northmoot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1755725217
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755725216}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 15.331655, z: 238}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1621715593}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1755725218
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755725216}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 995a3f5e761151a42bc21c9181a4d382, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  Faction: 0
---- !u!1 &1764493196
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1764493197}
-  - component: {fileID: 1764493198}
-  m_Layer: 0
-  m_Name: Region 34 - Duskfall Lea
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1764493197
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1764493196}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 95, y: 5.9085374, z: -95}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1764493198
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1764493196}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Lea
-  ValueMultiplier: 1
-  Shape:
-  - {x: 96, y: -118.5}
-  - {x: 92, y: -116.5}
-  - {x: 92.5, y: -115}
-  - {x: 89, y: -113.5}
-  - {x: 80.5, y: -105}
-  - {x: 81, y: -103.5}
-  - {x: 78, y: -102.5}
-  - {x: 65, y: -88.5}
-  - {x: 45.5, y: -72}
-  - {x: 58.5, y: -49}
-  - {x: 83.5, y: -21}
-  - {x: 92, y: -7.5}
-  - {x: 95, y: -8.5}
-  - {x: 97, y: -6.5}
-  - {x: 100, y: -7.5}
-  - {x: 107, y: -5.5}
-  - {x: 134, y: -5.5}
-  - {x: 132.5, y: -11}
-  - {x: 134.5, y: -18}
-  - {x: 132.5, y: -26}
-  - {x: 118.5, y: -45}
-  - {x: 117.5, y: -53}
-  - {x: 119.5, y: -58}
-  - {x: 116.5, y: -64}
-  - {x: 110.5, y: -69}
-  - {x: 109.5, y: -76}
-  - {x: 107.5, y: -78}
-  - {x: 107.5, y: -82}
-  - {x: 115.5, y: -93}
-  - {x: 109.5, y: -108}
-  - {x: 106, y: -111.5}
-  - {x: 100, y: -113.5}
-  Kind: 0
-  Resources: 4
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1789422223
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1789422224}
-  - component: {fileID: 1789422225}
+  - component: {fileID: 1798660007}
+  - component: {fileID: 1798660008}
   m_Layer: 0
   m_Name: Region 01 - Sunwake
   m_TagString: Untagged
@@ -3189,28 +2747,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1789422224
+--- !u!4 &1798660007
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789422223}
+  m_GameObject: {fileID: 1798660006}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -206.11, y: 15.323964, z: -119}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1789422225
+--- !u!114 &1798660008
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789422223}
+  m_GameObject: {fileID: 1798660006}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
@@ -3287,7 +2845,7 @@ MonoBehaviour:
   Resources: 1
   CurseStaysHere: 0
   BuildableShallows: 0
---- !u!1 &1824803592
+--- !u!1 &1863137204
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3295,327 +2853,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1824803593}
-  - component: {fileID: 1824803594}
-  m_Layer: 0
-  m_Name: Region 33 - Duskfall Floor
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1824803593
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1824803592}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 111, y: 5.9733577, z: 39}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1824803594
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1824803592}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Floor
-  ValueMultiplier: 1
-  Shape:
-  - {x: 95, y: -8.5}
-  - {x: 52.5, y: 18}
-  - {x: 63.5, y: 48}
-  - {x: 83, y: 55.5}
-  - {x: 121, y: 75.5}
-  - {x: 129, y: 77.5}
-  - {x: 129.5, y: 74}
-  - {x: 133.5, y: 70}
-  - {x: 133.5, y: 59}
-  - {x: 142.5, y: 51}
-  - {x: 144.5, y: 45}
-  - {x: 140.5, y: 37}
-  - {x: 142.5, y: 29}
-  - {x: 136.5, y: 20}
-  - {x: 134.5, y: 12}
-  - {x: 136.5, y: 5}
-  - {x: 134.5, y: -2}
-  - {x: 135.5, y: -5}
-  - {x: 107, y: -5.5}
-  - {x: 100, y: -7.5}
-  - {x: 97, y: -6.5}
-  Kind: 0
-  Resources: 7
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1854417036
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1854417037}
-  - component: {fileID: 1854417038}
-  m_Layer: 0
-  m_Name: Region 06 - Northmoot Spire
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1854417037
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1854417036}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -80, y: 19.310963, z: 232}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1854417038
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1854417036}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Northmoot Spire
-  ValueMultiplier: 1
-  Shape:
-  - {x: -85, y: 206.5}
-  - {x: -89, y: 206.5}
-  - {x: -107.5, y: 224}
-  - {x: -107.5, y: 237}
-  - {x: -105.5, y: 242}
-  - {x: -93, y: 254.5}
-  - {x: -86, y: 257.5}
-  - {x: -60, y: 254.5}
-  - {x: -54.5, y: 250}
-  - {x: -52.5, y: 245}
-  - {x: -52.5, y: 238}
-  - {x: -49.5, y: 232}
-  - {x: -50.5, y: 220}
-  - {x: -60, y: 209.5}
-  - {x: -70, y: 209.5}
-  - {x: -75, y: 207.5}
-  - {x: -82, y: 208.5}
-  Kind: 0
-  Resources: 3
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1891394831
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1891394832}
-  - component: {fileID: 1891394833}
-  m_Layer: 0
-  m_Name: Region 08 - Duskfall Spire
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1891394832
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1891394831}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 241, y: 19.263721, z: -48}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1891394833
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1891394831}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Duskfall Spire
-  ValueMultiplier: 1
-  Shape:
-  - {x: 247, y: -77.5}
-  - {x: 239, y: -77.5}
-  - {x: 233, y: -73.5}
-  - {x: 226, y: -73.5}
-  - {x: 222, y: -71.5}
-  - {x: 216.5, y: -68}
-  - {x: 217.5, y: -67}
-  - {x: 215.5, y: -66}
-  - {x: 213.5, y: -59}
-  - {x: 211.5, y: -58}
-  - {x: 211.5, y: -52}
-  - {x: 216.5, y: -44}
-  - {x: 217.5, y: -38}
-  - {x: 221.5, y: -34}
-  - {x: 222.5, y: -27}
-  - {x: 233, y: -24.5}
-  - {x: 235, y: -21.5}
-  - {x: 245, y: -19.5}
-  - {x: 253, y: -21.5}
-  - {x: 261.5, y: -28}
-  - {x: 266.5, y: -44}
-  - {x: 265.5, y: -56}
-  Kind: 0
-  Resources: 3
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &1926687041
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1926687042}
-  - component: {fileID: 1926687043}
-  m_Layer: 0
-  m_Name: Region 18 - Sunwake Shelf
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1926687042
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926687041}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -193, y: 11.17876, z: 36}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1330201742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1926687043
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1926687041}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  RegionName: Sunwake Shelf
-  ValueMultiplier: 1
-  Shape:
-  - {x: -218, y: 2.5}
-  - {x: -225.5, y: 3}
-  - {x: -219.5, y: 10}
-  - {x: -222.5, y: 17}
-  - {x: -228.5, y: 24}
-  - {x: -223.5, y: 32}
-  - {x: -224.5, y: 40}
-  - {x: -227.5, y: 45}
-  - {x: -222, y: 51.5}
-  - {x: -213.5, y: 55}
-  - {x: -214.5, y: 56}
-  - {x: -211.5, y: 60}
-  - {x: -214.5, y: 62}
-  - {x: -214.5, y: 64}
-  - {x: -211, y: 69.5}
-  - {x: -208, y: 71.5}
-  - {x: -203, y: 70.5}
-  - {x: -198.5, y: 72}
-  - {x: -196, y: 84.5}
-  - {x: -193, y: 85.5}
-  - {x: -190, y: 83.5}
-  - {x: -186, y: 86.5}
-  - {x: -178, y: 85.5}
-  - {x: -173.5, y: 82}
-  - {x: -173.5, y: 75}
-  - {x: -169, y: 70.5}
-  - {x: -166.5, y: 72}
-  - {x: -166.5, y: 83}
-  - {x: -164, y: 86.5}
-  - {x: -159.5, y: 86}
-  - {x: -157.5, y: 82}
-  - {x: -158, y: 76.5}
-  - {x: -143, y: 70.5}
-  - {x: -137.5, y: 77}
-  - {x: -136, y: 85.5}
-  - {x: -127.5, y: 79}
-  - {x: -138.5, y: 66}
-  - {x: -139.5, y: 59}
-  - {x: -142, y: 54.5}
-  - {x: -145.5, y: 54}
-  - {x: -147.5, y: 48}
-  - {x: -163.5, y: 38}
-  - {x: -162.5, y: 37}
-  - {x: -164.5, y: 36}
-  - {x: -165.5, y: 31}
-  - {x: -163.5, y: 29}
-  - {x: -162.5, y: 21}
-  - {x: -164.5, y: 20}
-  - {x: -165.5, y: 13}
-  - {x: -168, y: 10.5}
-  - {x: -179, y: 10.5}
-  Kind: 0
-  Resources: 5
-  CurseStaysHere: 0
-  BuildableShallows: 0
---- !u!1 &2016013901
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2016013902}
-  - component: {fileID: 2016013903}
+  - component: {fileID: 1863137205}
+  - component: {fileID: 1863137206}
   m_Layer: 0
   m_Name: Region 13 - Northmoot Step
   m_TagString: Untagged
@@ -3623,28 +2862,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2016013902
+--- !u!4 &1863137205
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2016013901}
+  m_GameObject: {fileID: 1863137204}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -108, y: 10.402014, z: 134}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2016013903
+--- !u!114 &1863137206
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2016013901}
+  m_GameObject: {fileID: 1863137204}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
@@ -3694,7 +2933,7 @@ MonoBehaviour:
   Resources: 4
   CurseStaysHere: 0
   BuildableShallows: 0
---- !u!1 &2026843450
+--- !u!1 &1920009085
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3702,45 +2941,126 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2026843451}
-  - component: {fileID: 2026843452}
+  - component: {fileID: 1920009088}
+  - component: {fileID: 1920009087}
+  - component: {fileID: 1920009086}
+  - component: {fileID: 1920009090}
+  - component: {fileID: 1920009089}
   m_Layer: 0
-  m_Name: P2 Start (Red) - Sunwake
+  m_Name: Terrain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
---- !u!4 &2026843451
+--- !u!154 &1920009086
+TerrainCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920009085}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_TerrainData: {fileID: 15600000, guid: e5fb28fe4cc56744c8b19d793cd1eeba, type: 2}
+  m_EnableTreeColliders: 1
+--- !u!218 &1920009087
+Terrain:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920009085}
+  m_Enabled: 1
+  serializedVersion: 6
+  m_TerrainData: {fileID: 15600000, guid: e5fb28fe4cc56744c8b19d793cd1eeba, type: 2}
+  m_TreeDistance: 260
+  m_TreeBillboardDistance: 120
+  m_TreeCrossFadeLength: 5
+  m_TreeMaximumFullLODCount: 50
+  m_DetailObjectDistance: 130
+  m_DetailObjectDensity: 1
+  m_HeightmapPixelError: 8
+  m_SplatMapDistance: 1500
+  m_HeightmapMinimumLODSimplification: 0
+  m_HeightmapMaximumLOD: 0
+  m_ShadowCastingMode: 2
+  m_DrawHeightmap: 1
+  m_DrawInstanced: 1
+  m_DrawTreesAndFoliage: 1
+  m_StaticShadowCaster: 0
+  m_IgnoreQualitySettings: 0
+  m_ReflectionProbeUsage: 1
+  m_MaterialTemplate: {fileID: 2100000, guid: c5d8e1f2a3b44c67890d1e2f3a4b5c6d, type: 2}
+  m_BakeLightProbesForTrees: 1
+  m_PreserveTreePrototypeLayers: 0
+  m_DeringLightProbesForTrees: 1
+  m_ReceiveGI: 1
+  m_ScaleInLightmap: 0.04
+  m_LightmapParameters: {fileID: 15203, guid: 0000000000000000f000000000000000, type: 0}
+  m_GroupingID: 0
+  m_RenderingLayerMask: 1
+  m_AllowAutoConnect: 1
+  m_EnableHeightmapRayTracing: 1
+  m_EnableTreesAndDetailsRayTracing: 0
+  m_TreeMotionVectorModeOverride: 3
+--- !u!4 &1920009088
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2026843450}
+  m_GameObject: {fileID: 1920009085}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -206.11, y: 15.323964, z: -119}
+  m_LocalPosition: {x: -320, y: 0, z: -320}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1621715593}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2026843452
+--- !u!114 &1920009089
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2026843450}
+  m_GameObject: {fileID: 1920009085}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 995a3f5e761151a42bc21c9181a4d382, type: 3}
+  m_Script: {fileID: 11500000, guid: 2767a27055f6fc84d849d24d1b31852f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  SnapToTerrain: 1
-  Faction: 1
---- !u!1 &2061902835
+--- !u!114 &1920009090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920009085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcfc7b268461c414a8849f2c1589954f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  antiTile: 0
+  antiTileCells: 0.45
+  macroVariation: 0
+  macroCells: {x: 21.333334, y: 21.333334}
+  cliffProjection: 1
+  groundPaint: {fileID: 2800000, guid: 50ac7f1960e754844912e7129f041755, type: 3}
+  ground: {fileID: 11400000, guid: 68e5410e5b858ab44b5b1ac903214ec7, type: 2}
+  minimap: {fileID: 2800000, guid: ae15a32fb087c5c45bbb043eb316dcc1, type: 3}
+--- !u!1 &1961049670
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3748,70 +3068,95 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2061902836}
-  - component: {fileID: 2061902837}
+  - component: {fileID: 1961049671}
+  - component: {fileID: 1961049672}
   m_Layer: 0
-  m_Name: Region 25 - Northmoot Floor
+  m_Name: Region 17 - Sunwake Step
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2061902836
+--- !u!4 &1961049671
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2061902835}
+  m_GameObject: {fileID: 1961049670}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -70, y: 6.054658, z: 64}
+  m_LocalPosition: {x: -62, y: 10.403112, z: -160}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2061902837
+--- !u!114 &1961049672
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2061902835}
+  m_GameObject: {fileID: 1961049670}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   SnapToTerrain: 1
-  RegionName: Northmoot Floor
+  RegionName: Sunwake Step
   ValueMultiplier: 1
   Shape:
-  - {x: -70, y: 31.5}
-  - {x: -75, y: 31.5}
-  - {x: -97, y: 49.5}
-  - {x: -119, y: 63.5}
-  - {x: -120, y: 62.5}
-  - {x: -131.5, y: 73}
-  - {x: -127.5, y: 80}
-  - {x: -117.5, y: 87}
-  - {x: -115.5, y: 97}
-  - {x: -111, y: 102.5}
-  - {x: -103, y: 103.5}
-  - {x: -97, y: 108.5}
-  - {x: -85, y: 108.5}
-  - {x: -78, y: 110.5}
-  - {x: -70, y: 117.5}
-  - {x: -63, y: 119.5}
-  - {x: -38.5, y: 83}
-  - {x: -41.5, y: 64}
-  - {x: -41.5, y: 37}
+  - {x: -26, y: -208.5}
+  - {x: -33, y: -207.5}
+  - {x: -40, y: -199.5}
+  - {x: -51, y: -196.5}
+  - {x: -54, y: -193.5}
+  - {x: -61, y: -191.5}
+  - {x: -63, y: -188.5}
+  - {x: -70, y: -189.5}
+  - {x: -75, y: -185.5}
+  - {x: -80, y: -185.5}
+  - {x: -83.5, y: -183}
+  - {x: -87, y: -176.5}
+  - {x: -91, y: -175.5}
+  - {x: -97, y: -170.5}
+  - {x: -101, y: -170.5}
+  - {x: -118.5, y: -163}
+  - {x: -96.5, y: -137}
+  - {x: -72, y: -114.5}
+  - {x: -65, y: -120.5}
+  - {x: -57, y: -122.5}
+  - {x: -50.5, y: -129}
+  - {x: -46.5, y: -137}
+  - {x: -40, y: -139.5}
+  - {x: -33, y: -147.5}
+  - {x: -26, y: -148.5}
+  - {x: -15, y: -145.5}
+  - {x: -12, y: -148.5}
+  - {x: -11, y: -147.5}
+  - {x: -4.5, y: -151}
+  - {x: -5.5, y: -161}
+  - {x: -8, y: -163.5}
+  - {x: -11, y: -161.5}
+  - {x: -15.5, y: -163}
+  - {x: -15.5, y: -165}
+  - {x: -10.5, y: -168}
+  - {x: -10.5, y: -177}
+  - {x: -7.5, y: -180}
+  - {x: -7.5, y: -183}
+  - {x: -12, y: -185.5}
+  - {x: -19.5, y: -186}
+  - {x: -18.5, y: -187}
+  - {x: -20.5, y: -188}
+  - {x: -21.5, y: -192}
+  - {x: -19.5, y: -201}
   Kind: 0
-  Resources: 7
+  Resources: 4
   CurseStaysHere: 0
   BuildableShallows: 0
---- !u!1 &2124977259
+--- !u!1 &1967345498
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3819,8 +3164,576 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2124977260}
-  - component: {fileID: 2124977261}
+  - component: {fileID: 1967345499}
+  - component: {fileID: 1967345500}
+  m_Layer: 0
+  m_Name: Region 11 - Duskfall Saddle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1967345499
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1967345498}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4, y: 14.714213, z: -229}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1967345500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1967345498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Saddle
+  ValueMultiplier: 1
+  Shape:
+  - {x: 5, y: -256.5}
+  - {x: -5, y: -256.5}
+  - {x: -12.5, y: -250}
+  - {x: -25.5, y: -233}
+  - {x: -25.5, y: -226}
+  - {x: -30.5, y: -221}
+  - {x: -30.5, y: -217}
+  - {x: -23.5, y: -205}
+  - {x: -18, y: -201.5}
+  - {x: -11, y: -199.5}
+  - {x: 3, y: -199.5}
+  - {x: 18, y: -207.5}
+  - {x: 21, y: -207.5}
+  - {x: 25.5, y: -214}
+  - {x: 32.5, y: -219}
+  - {x: 39.5, y: -229}
+  - {x: 38.5, y: -237}
+  - {x: 37, y: -236.5}
+  - {x: 35, y: -240.5}
+  - {x: 28, y: -244.5}
+  - {x: 20, y: -252.5}
+  - {x: 13, y: -252.5}
+  Kind: 0
+  Resources: 8
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &2002978926
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2002978930}
+  - component: {fileID: 2002978929}
+  - component: {fileID: 2002978928}
+  - component: {fileID: 2002978927}
+  m_Layer: 0
+  m_Name: Water
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &2002978927
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002978926}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: ebbd0c9ca87990740afab9ec9878f888, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2002978928
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002978926}
+  m_Mesh: {fileID: 538177782}
+--- !u!114 &2002978929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002978926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78ace25e1fb431b4db32a83484392b23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shallowColor: {r: 0.3, g: 0.6, b: 0.7, a: 0.6}
+  deepColor: {r: 0.08, g: 0.22, b: 0.35, a: 0.95}
+  foamColor: {r: 0.95, g: 0.98, b: 1, a: 0.9}
+  waterLevel: 3.6
+  wadeDepth: 0.5
+  flowSpeed: 0.06
+  flowStrength: 0.25
+  rippleScale: 0.05
+  rippleSpeed: 0.4
+  bumpiness: 0.35
+  foamScale: 0.07
+  foamThreshold: 0.55
+  foamIntensity: 1.2
+  specularPower: 64
+  specularIntensity: 0.35
+--- !u!4 &2002978930
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002978926}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2018178436
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2018178437}
+  - component: {fileID: 2018178438}
+  m_Layer: 0
+  m_Name: Region 09 - Northmoot Saddle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2018178437
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018178436}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 196, y: 14.718608, z: 118}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2018178438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018178436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot Saddle
+  ValueMultiplier: 1
+  Shape:
+  - {x: 201, y: 81.5}
+  - {x: 191, y: 81.5}
+  - {x: 184, y: 84.5}
+  - {x: 177.5, y: 91}
+  - {x: 171.5, y: 103}
+  - {x: 169.5, y: 124}
+  - {x: 175.5, y: 143}
+  - {x: 183, y: 151.5}
+  - {x: 208, y: 143.5}
+  - {x: 224.5, y: 125}
+  - {x: 224.5, y: 121}
+  - {x: 222.5, y: 119}
+  - {x: 223.5, y: 116}
+  - {x: 214.5, y: 95}
+  - {x: 207.5, y: 89}
+  - {x: 206, y: 83.5}
+  - {x: 205, y: 84.5}
+  Kind: 0
+  Resources: 8
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &2021966646
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2021966647}
+  - component: {fileID: 2021966648}
+  m_Layer: 0
+  m_Name: Region 06 - Northmoot Spire
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2021966647
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2021966646}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -80, y: 19.310963, z: 232}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2021966648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2021966646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot Spire
+  ValueMultiplier: 1
+  Shape:
+  - {x: -85, y: 206.5}
+  - {x: -89, y: 206.5}
+  - {x: -107.5, y: 224}
+  - {x: -107.5, y: 237}
+  - {x: -105.5, y: 242}
+  - {x: -93, y: 254.5}
+  - {x: -86, y: 257.5}
+  - {x: -60, y: 254.5}
+  - {x: -54.5, y: 250}
+  - {x: -52.5, y: 245}
+  - {x: -52.5, y: 238}
+  - {x: -49.5, y: 232}
+  - {x: -50.5, y: 220}
+  - {x: -60, y: 209.5}
+  - {x: -70, y: 209.5}
+  - {x: -75, y: 207.5}
+  - {x: -82, y: 208.5}
+  Kind: 0
+  Resources: 3
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &2052315543
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2052315544}
+  - component: {fileID: 2052315545}
+  m_Layer: 0
+  m_Name: Region 35 - Duskfall Mere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2052315544
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052315543}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 56, y: 6.6347446, z: -13}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2052315545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052315543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Mere
+  ValueMultiplier: 1
+  Shape:
+  - {x: 12, y: -79.5}
+  - {x: 5.5, y: -75}
+  - {x: -10.5, y: -55}
+  - {x: -9.5, y: -35}
+  - {x: -2, y: -31.5}
+  - {x: -1, y: -33.5}
+  - {x: 4, y: -34.5}
+  - {x: 13.5, y: -30}
+  - {x: 17.5, y: -22}
+  - {x: 30.5, y: -7}
+  - {x: 30.5, y: -4}
+  - {x: 34.5, y: 2}
+  - {x: 32.5, y: 6}
+  - {x: 34, y: 9.5}
+  - {x: 53, y: 17.5}
+  - {x: 76, y: 4.5}
+  - {x: 78, y: 1.5}
+  - {x: 91.5, y: -7}
+  - {x: 83.5, y: -21}
+  - {x: 58.5, y: -49}
+  - {x: 45, y: -72.5}
+  - {x: 36, y: -74.5}
+  - {x: 33, y: -73.5}
+  - {x: 31, y: -75.5}
+  Kind: 0
+  Resources: 7
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &2078029379
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2078029381}
+  - component: {fileID: 2078029380}
+  m_Layer: 0
+  m_Name: Sun
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!108 &2078029380
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078029379}
+  m_Enabled: 1
+  serializedVersion: 11
+  m_Type: 1
+  m_Color: {r: 1, g: 0.957, b: 0.882, a: 1}
+  m_Intensity: 2.2
+  m_Range: 10
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize: 10
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!4 &2078029381
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078029379}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.14002554, y: 0.8593653, z: -0.36477894, w: 0.32987946}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2115452583
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2115452584}
+  - component: {fileID: 2115452585}
+  m_Layer: 0
+  m_Name: Region 26 - Northmoot Lea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2115452584
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2115452583}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 35, y: 5.90634, z: 130}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2115452585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2115452583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Northmoot Lea
+  ValueMultiplier: 1
+  Shape:
+  - {x: 39, y: 75.5}
+  - {x: 12, y: 75.5}
+  - {x: -23, y: 82.5}
+  - {x: -39, y: 83.5}
+  - {x: -62.5, y: 119}
+  - {x: -57, y: 120.5}
+  - {x: -52, y: 125.5}
+  - {x: -45, y: 127.5}
+  - {x: -19, y: 125.5}
+  - {x: -9, y: 132.5}
+  - {x: -1, y: 133.5}
+  - {x: 3, y: 130.5}
+  - {x: 15, y: 132.5}
+  - {x: 23, y: 146.5}
+  - {x: 42, y: 148.5}
+  - {x: 48, y: 143.5}
+  - {x: 55.5, y: 142}
+  Kind: 0
+  Resources: 4
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &2116756858
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2116756859}
+  - component: {fileID: 2116756860}
   m_Layer: 0
   m_Name: Region 15 - Northmoot Bench
   m_TagString: Untagged
@@ -3828,28 +3741,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2124977260
+--- !u!4 &2116756859
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2124977259}
+  m_GameObject: {fileID: 2116756858}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -27, y: 9.817533, z: 158}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1330201742}
+  m_Father: {fileID: 658505903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2124977261
+--- !u!114 &2116756860
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2124977259}
+  m_GameObject: {fileID: 2116756858}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
@@ -3898,12 +3811,173 @@ MonoBehaviour:
   Resources: 2
   CurseStaysHere: 0
   BuildableShallows: 0
+--- !u!1 &2122112360
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2122112361}
+  - component: {fileID: 2122112362}
+  m_Layer: 0
+  m_Name: Region 10 - Sunwake Saddle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2122112361
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2122112360}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -200, y: 14.717509, z: 111}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2122112362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2122112360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Sunwake Saddle
+  ValueMultiplier: 1
+  Shape:
+  - {x: -209, y: 80.5}
+  - {x: -219, y: 80.5}
+  - {x: -224.5, y: 85}
+  - {x: -228.5, y: 110}
+  - {x: -225.5, y: 114}
+  - {x: -225.5, y: 121}
+  - {x: -221.5, y: 130}
+  - {x: -212, y: 135.5}
+  - {x: -189, y: 138.5}
+  - {x: -184, y: 135.5}
+  - {x: -174, y: 135.5}
+  - {x: -165.5, y: 122}
+  - {x: -165.5, y: 116}
+  - {x: -174.5, y: 97}
+  - {x: -192, y: 84.5}
+  - {x: -199, y: 84.5}
+  - {x: -203, y: 81.5}
+  Kind: 0
+  Resources: 8
+  CurseStaysHere: 0
+  BuildableShallows: 0
+--- !u!1 &2147065306
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2147065307}
+  - component: {fileID: 2147065308}
+  m_Layer: 0
+  m_Name: Region 21 - Duskfall Step
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2147065307
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147065306}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 170, y: 10.398718, z: 27}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 658505903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2147065308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147065306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2f86affd8fa0c4490602a585a06e6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SnapToTerrain: 1
+  RegionName: Duskfall Step
+  ValueMultiplier: 1
+  Shape:
+  - {x: 200, y: -21.5}
+  - {x: 167, y: -15.5}
+  - {x: 165, y: -13.5}
+  - {x: 134.5, y: -4}
+  - {x: 136.5, y: 1}
+  - {x: 134.5, y: 12}
+  - {x: 136.5, y: 20}
+  - {x: 142.5, y: 29}
+  - {x: 140.5, y: 37}
+  - {x: 144.5, y: 45}
+  - {x: 142.5, y: 51}
+  - {x: 133.5, y: 59}
+  - {x: 133, y: 71.5}
+  - {x: 141, y: 75.5}
+  - {x: 145, y: 75.5}
+  - {x: 146.5, y: 70}
+  - {x: 150, y: 68.5}
+  - {x: 151.5, y: 71}
+  - {x: 150.5, y: 74}
+  - {x: 162, y: 84.5}
+  - {x: 165, y: 83.5}
+  - {x: 170, y: 76.5}
+  - {x: 178, y: 77.5}
+  - {x: 184, y: 83.5}
+  - {x: 192, y: 82.5}
+  - {x: 194.5, y: 80}
+  - {x: 196.5, y: 75}
+  - {x: 192.5, y: 67}
+  - {x: 196.5, y: 45}
+  - {x: 194.5, y: 40}
+  - {x: 199.5, y: 34}
+  - {x: 198.5, y: 27}
+  - {x: 200.5, y: 24}
+  - {x: 200.5, y: 20}
+  - {x: 196.5, y: 14}
+  - {x: 196.5, y: 0}
+  - {x: 198.5, y: -2}
+  - {x: 197.5, y: -5}
+  - {x: 200.5, y: -16}
+  Kind: 0
+  Resources: 4
+  CurseStaysHere: 0
+  BuildableShallows: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 479489390}
-  - {fileID: 1166414664}
-  - {fileID: 1139861274}
-  - {fileID: 1621715593}
-  - {fileID: 1330201742}
+  - {fileID: 1920009088}
+  - {fileID: 2078029381}
+  - {fileID: 2002978930}
+  - {fileID: 184080440}
+  - {fileID: 658505903}
+  - {fileID: 1289115272}

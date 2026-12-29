@@ -88,6 +88,7 @@ MonoBehaviour:
       within: 0
       withinTile: 1
       withinShare: 0
+    pool: 0
     extra:
       name: Swept flags
       slice: 9
@@ -166,6 +167,7 @@ MonoBehaviour:
       within: 0
       withinTile: 1
       withinShare: 0
+    pool: 0
     extra:
       name: Tarn ice
       slice: 8

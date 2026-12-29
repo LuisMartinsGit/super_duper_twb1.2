@@ -191,7 +191,7 @@ namespace TheWaningBorder.Bootstrap
             // map can be batch-tested without touching the lobby default.
             string mapArg = CommandLine.Str(args, "-twbMap");
             if (!string.IsNullOrEmpty(mapArg))
-                GameSettings.SelectedMapScene = mapArg;
+                GameSettings.SelectedMapScene = TheWaningBorder.Core.Maps.MapRegistry.CurrentName(mapArg);
 
             // Exactly SkirmishPanel.StartGame, minus the UI — everyone an AI,
             // which is what makes the run self-driving.

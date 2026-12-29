@@ -1,6 +1,6 @@
 # plan.py - where everything goes on a painted map, from its layout.
 #
-# Run:  python tools/maps/painted/plan.py highfold|moatwatch   (after models.py: it reads kit.csv)
+# Run:  python tools/maps/painted/plan.py <map>   (after models.py: it reads kit.csv)
 # Reads heights.r16, the masks and layout.json of the layout; writes the ground
 # masks, the paint and the water's painting into the kit, the minimap beside the
 # scene, and trees.csv, works.csv and the undergrowth's images into the plan.
@@ -14,16 +14,14 @@ from grounds import srgb, lin
 
 class Map:
     def __init__(self, m):
-        self.m, self.S = m, m.size
-        S = self.S
+        self.m, self.S, self.Sz = m, m.size, m.sizez
+        S, Sz = self.S, self.Sz
         self.h = np.fromfile(m.layout + "/heights.r16", "<u2").reshape(m.res, m.res).astype(np.float32) / 65535 * MAX_H
-        q = S / (m.res - 1)
-        gz, gx = np.gradient(self.h, q)
+        gz, gx = np.gradient(self.h, Sz / (m.res - 1), S / (m.res - 1))
         self.gx, self.gz = gx, gz
         self.layout = json.load(open(m.layout + "/layout.json", encoding="utf-8"))
         # 1 m working grid, samples on whole metres
-        n = S + 1
-        self.n = n
+        self.n, self.nz = S + 1, Sz + 1
         img = lambda f: np.asarray(Image.open(f"{m.layout}/{f}.png"))[::-1].astype(np.float32) / 255
         self.nowalk, self.forest, self.dirt = img("nowalk") > .5, img("forest") > .5, img("dirt") > .5
         self.mtn = self.nowalk & ~self.forest
@@ -43,16 +41,16 @@ class Map:
         self.starts = [(s["x"], s["z"]) for s in self.layout["starts"]]
 
     def at(self, a):
-        k = (a.shape[0] - 1) / self.S
-        return a if k == 1 else ndi.zoom(a, self.n / a.shape[0], order=1)[:self.n, :self.n]
+        return a if a.shape == (self.nz, self.n) else ndi.zoom(a, (self.nz / a.shape[0], self.n / a.shape[1]), order=1)[:self.nz, :self.n]
     def regions(self, *codes):
-        im = Image.new("L", (self.n, self.n)); d = ImageDraw.Draw(im)
+        im = Image.new("L", (self.n, self.nz)); d = ImageDraw.Draw(im)
         for r in self.layout["regions"]:
             if r["code"].split(".")[0].rstrip("0123456789") in codes:
-                s = r["shape"]; d.polygon([(s[i] + self.S / 2, s[i + 1] + self.S / 2) for i in range(0, len(s), 2)], fill=255)
+                s = r["shape"]; d.polygon([(s[i] + self.S / 2, s[i + 1] + self.Sz / 2) for i in range(0, len(s), 2)], fill=255)
         return np.asarray(im) > 0
     def noise(self, metres, seed, n=None):
         """Smooth noise with features of so many metres, evenly spread over 0..1."""
+        own = n is None
         n = n or self.n
         k = max(4, int(self.S / metres) + 3)
         a = np.zeros((n, n), np.float32); w = 1.0
@@ -64,17 +62,17 @@ class Map:
             a += w * z; w *= 0.5; k *= 2
             if k > n / 2: break
         lo, hi = np.percentile(a[::4, ::4], [1, 99])
-        return np.clip((a - lo) / (hi - lo), 0, 1)
-    def ij(self, x, z): return np.clip(np.rint(np.asarray(z) + self.S / 2).astype(int), 0, self.S), np.clip(np.rint(np.asarray(x) + self.S / 2).astype(int), 0, self.S)
+        return np.clip(((a[:self.nz] if own else a) - lo) / (hi - lo), 0, 1)
+    def ij(self, x, z): return np.clip(np.rint(np.asarray(z) + self.Sz / 2).astype(int), 0, self.Sz), np.clip(np.rint(np.asarray(x) + self.S / 2).astype(int), 0, self.S)
     def y(self, x, z):
-        k = (self.m.res - 1) / self.S
-        return ndi.map_coordinates(self.h, [(np.atleast_1d(z) + self.S / 2) * k, (np.atleast_1d(x) + self.S / 2) * k], order=1, mode="nearest")
+        return ndi.map_coordinates(self.h, self.on(x, z), order=1, mode="nearest")
+    def on(self, x, z): k = self.m.res - 1; return [(np.atleast_1d(z) + self.Sz / 2) * k / self.Sz, (np.atleast_1d(x) + self.S / 2) * k / self.S]
     def trails(self, ends, seed):
         """Worn ways over walkable ground: distance to the nearest."""
         from skimage.graph import MCP_Geometric
         st = 3
         cost = np.where(self.walk & (self.d_block > 3), 1.0 + 14 * self.noise(46, seed) ** 2 + 6 / (1 + self.d_block), 400.0)[::st, ::st]
-        on = np.zeros((self.n, self.n), bool)
+        on = np.zeros((self.nz, self.n), bool)
         for a, bs in ends:
             i, j = self.ij(*a); mcp = MCP_Geometric(cost); mcp.find_costs([(i // st, j // st)])
             for b in bs:
@@ -86,7 +84,7 @@ class Map:
         return ndi.distance_transform_edt(~on)
 
 def step(a, lo, hi): t = np.clip((a - lo) / (hi - lo), 0, 1); return t * t * (3 - 2 * t)
-def up(a, n): return np.asarray(Image.fromarray(a.astype(np.float32)).resize((n, n), Image.BICUBIC))
+def up(a, n, nz=None): return np.asarray(Image.fromarray(a.astype(np.float32)).resize((n, nz or n), Image.BICUBIC))
 def picture(a): return Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1])
 
 # ── placing ──────────────────────────────────────────────────────────────────
@@ -96,7 +94,7 @@ class Planter:
         self.kinds = {}
         for row in csv.DictReader(open(M.m.plan + "/kit.csv")):
             if int(row["kind"]) >= 0: self.kinds.setdefault(row["mesh"].rsplit(" ", 1)[0], []).append((int(row["kind"]), float(row["maxy"]) - max(float(row["miny"]), -0.5)))
-        self.rows, self.free = [], np.ones((M.n, M.n), bool)
+        self.rows, self.free = [], np.ones((M.nz, M.n), bool)
     def spots(self, mask, gap):
         """Places in a mask, no two nearer than gap."""
         M, r = self.M, self.r
@@ -104,7 +102,7 @@ class Planter:
         k = int(M.S / c) + 1
         gx, gz = np.meshgrid(np.arange(k), np.arange(k))
         x = ((gx + r.uniform(.05, .95, gx.shape)) * c - M.S / 2).ravel(); z = ((gz + r.uniform(.05, .95, gx.shape)) * c - M.S / 2).ravel()
-        ok = (abs(x) < M.S / 2 - .5) & (abs(z) < M.S / 2 - .5); x, z = x[ok], z[ok]
+        ok = (abs(x) < M.S / 2 - .5) & (abs(z) < M.Sz / 2 - .5); x, z = x[ok], z[ok]
         i, j = M.ij(x, z); ok = (mask & self.free)[i, j]; x, z = x[ok], z[ok]
         from scipy.spatial import cKDTree
         t = cKDTree(np.c_[x, z]); dead = np.zeros(len(x), bool)
@@ -124,8 +122,8 @@ class Planter:
             self.rows.append((kind, x[a], y[a], z[a], t % (2 * np.pi), w[a], w[a] * self.r.uniform(*tall)))
         return n
     def clear(self, x, z, r):
-        zz, xx = np.ogrid[:self.M.n, :self.M.n]
-        self.free &= (xx - x - self.M.S / 2) ** 2 + (zz - z - self.M.S / 2) ** 2 > r * r
+        zz, xx = np.ogrid[:self.M.nz, :self.M.n]
+        self.free &= (xx - x - self.M.S / 2) ** 2 + (zz - z - self.M.Sz / 2) ** 2 > r * r
     def cliffs(self, name, gap, wide):
         """Rock along every cliff: feet on the ground below, heads at the brink, faces downhill."""
         M = self.M
@@ -134,7 +132,7 @@ class Planter:
         k = (M.m.res - 1) / M.S
         smooth = lambda a: ndi.gaussian_filter(a, 1.5 * k)
         sx, sz = smooth(M.gx), smooth(M.gz)
-        c = [(z + M.S / 2) * k, (x + M.S / 2) * k]
+        c = M.on(x, z)
         dx, dz = -ndi.map_coordinates(sx, c, order=1), -ndi.map_coordinates(sz, c, order=1)
         l = np.hypot(dx, dz) + 1e-6; dx, dz = dx / l, dz / l
         prof = np.stack([M.y(x + dx * t, z + dz * t) for t in np.arange(-5, 5.5, .5)])
@@ -166,10 +164,10 @@ class Works:
             f.write("piece,x,y,z,turn\n")
             for r in self.rows: f.write("%s,%.2f,%.2f,%.2f,%.1f\n" % r)
 
-def sow(M, name, density, seed):
-    """How many tufts on each cell of the detail grid (red / 60), up to 4."""
+def sow(M, name, density, seed, metre=False):
+    """How many tufts on each cell of the detail grid (red / 60), up to 4. metre: density is for a square metre, not for a cell."""
     n = 1024 if M.S > 512 else 512
-    d = up(np.where(M.d_ramp < 2, 0, density), n)
+    d = (M.S * M.Sz / n / n if metre else 1) * up(np.where(M.d_ramp < 2, 0, density), n)
     c = np.clip(np.floor(d + np.random.default_rng(seed).uniform(0, 1, (n, n))), 0, 4)
     Image.fromarray((c * 60).astype(np.uint8)[::-1]).save(f"{M.m.plan}/{name}.png")
     return int(c.sum())
@@ -232,8 +230,8 @@ def highfold(M):
     x, z = P.spots(wood & ~second & (pick <= .30), 3.4); said.append(f"field fir {P.put('Fir', x, z, (.75, 1.0), (.92, 1.1))}")
     x, z = P.spots(M.forest & ~wood, 2.2); said.append(f"shrub {P.put('Shrub', x, z, (.85, 1.35), (.85, 1.1), .04)}")
     open_ = M.walk & (M.d_wet > 2) & ~barrow
-    said.append(f"golden grass {sow(M, 'golden_grass', np.where(open_ & ~second, step(N(22, 51), .56, .86) * .24 * (1 - way), 0) + np.where(M.forest & ~second, .15, 0), 1)}")
-    said.append(f"bilberry {sow(M, 'bilberry', np.where(second & ~M.steep & (snow < .3), step(N(26, 24), .60, .78) * .10 * (1 - way), 0), 2)}")
+    said.append(f"golden grass {sow(M, 'golden_grass', np.where(open_ & ~second, (.05 + step(N(22, 51), .48, .80) * .46 + cov['a'][1] * .20) * (1 - way) * (1 - .8 * cov['a'][0]), 0) + np.where(M.forest & ~second, .15, 0), 1)}")
+    said.append(f"bilberry {sow(M, 'bilberry', np.where(second & ~M.steep & (snow < .3), (.015 + step(N(26, 24), .54, .74) * .24) * (1 - way), 0), 2)}")
     P.save(); W.save()
     return cov, second.astype(np.float32), snow / 1.0, said
 
@@ -308,8 +306,13 @@ def moatwatch(M):
     dry = M.H > WATER + .1
     edge = step(abs(M.H - WATER + .05), .75, .25) * (M.d_wet < 4) * step(d_ford, 1, 6) * step(N(12, 52), .25, .5)
     said.append(f"reed {sow(M, 'reed', edge * 2.4, 1)}")
-    said.append(f"meadow grass {sow(M, 'meadow_grass', np.where((M.walk | M.forest) & dry & ~barrow, step(N(20, 53), .50, .84) * .30 * (1 - way) * (1 - bank), 0), 2)}")
-    said.append(f"fern {sow(M, 'fern', np.where(M.forest | (M.mtn & (M.slope < .9)), .16, 0), 3)}")
+    said.append(f"meadow grass {sow(M, 'meadow_grass', np.where((M.walk | M.forest) & dry & ~barrow, (.07 + step(N(20, 53), .46, .80) * .72) * (1 - way) * (1 - bank), 0), 2)}")
+    said.append(f"fern {sow(M, 'fern', np.where(M.forest | (M.mtn & (M.slope < .9)), .16, 0) + np.where(M.walk & dry & ~barrow, step(N(13, 54), .70, .88) * .13 * (1 - way), 0), 3)}")
+    # flowers stand in drifts: buttercups where the ground has them painted, daisies in the short turf of the garths
+    open_ = M.walk & dry & ~barrow; free = (1 - way) * (1 - bank) * step(M.d_block, .4, 1.6)
+    said.append(f"buttercup {sow(M, 'buttercup', np.where(open_ & ~second, .020 + cov['a'][0] * (.10 + .72 * step(N(9, 61), .46, .78)) + .30 * step(N(17, 62), .68, .86), 0) * free, 4)}")
+    said.append(f"daisy {sow(M, 'daisy', np.where(open_ & second, .03 + .62 * step(N(10, 63), .56, .82), 0) * (1 - cov['a'][1]) * free, 5)}")
+    said.append(f"pebbles {sow(M, 'pebbles', np.where(open_, .007 + .12 * step(M.d_block + (N(7, 56) - .5) * 6, 5, 1) + .045 * step(ways, 5, 2) + .13 * step(d_ford + (N(6, 57) - .5) * 5, 5, 1), 0), 6)}")
     P.save(); W.save()
     return cov, second.astype(np.float32), np.zeros_like(M.H), said
 
@@ -323,25 +326,29 @@ ORDER = {   # each land's own ground and its covers, as the pass names them
 CROWN = {"Fir": (.020, .040, .026), "Larch": (.27, .165, .045), "Maple": (.25, .125, .035), "Shrub": (.10, .09, .035),
          "Willow": (.105, .150, .052), "Alder": (.040, .085, .030), "Cliff": (.17, .17, .17), "Crag": (.19, .19, .19), "Boulder": (.17, .17, .17)}
 
-def water(M, n, rect):
+TEAL = dict(deep=(.016, .050, .062), mid=(.040, .100, .100), pale=(.150, .215, .165), foam=(.50, .56, .48), foamy=1.0, clear=.46)
+
+def water(M, n, rect, tone=TEAL):
     """The painted water: deep and dark in the middle, pale over the fords, foam along the shore, lily pads in still corners."""
     x0, z0, w = rect
     c = (np.arange(n) + .5) / n * w
-    k = (M.m.res - 1) / M.S
+    k = (M.m.res - 1) / M.S                                      # only square maps have painted water
     gz, gx = np.meshgrid((c + z0 + M.S / 2) * k, (c + x0 + M.S / 2) * k, indexing="ij")
     h = ndi.map_coordinates(ndi.gaussian_filter(M.h, .6 * k), [gz, gx], order=1, mode="nearest")
     d = WATER - h
     ns = lambda m, s: np.asarray(Image.fromarray(M.noise(m, s)).transform((n, n), Image.EXTENT, (x0 + M.S/2, z0 + M.S/2, x0 + w + M.S/2, z0 + w + M.S/2), Image.BICUBIC))
     a = ns(9, 61); b = ns(3.5, 62)
-    deep, mid, pale = np.array([.016, .050, .062]), np.array([.040, .100, .100]), np.array([.150, .215, .165])
+    deep, mid, pale = (np.array(tone[k_]) for k_ in ('deep', 'mid', 'pale'))
     t = (d + (a - .5) * .5)[..., None]
     col = pale + (mid - pale) * step(t, .15, .75) + (deep - mid) * step(t, .8, 2.1)
     col = col * (0.86 + .28 * b[..., None])
-    alpha = step(d, .0, .10) * (.46 + .46 * step(d + (a - .5) * .3, .3, 1.2))
+    alpha = step(d, .0, .10) * (tone['clear'] + (.92 - tone['clear']) * step(d + (a - .5) * .3, .3, 1.2))
     foam = np.exp(-((d - .10 - .07 * a) / .045) ** 2) * step(b, .30, .62) * .75
     foam = np.maximum(foam, np.exp(-((b - .5) / .025) ** 2) * step(d, .15, .3) * step(d, .62, .45) * .35)
-    col = col + (np.array([.50, .56, .48]) - col) * foam[..., None]
+    foam = foam * tone['foamy']
+    col = col + (np.array(tone['foam']) - col) * foam[..., None]
     alpha = np.maximum(alpha, foam * .85) * (d > 0)
+    if "over" in tone: col, alpha = tone["over"](M, d, ns, n / w, col, alpha)
     if M.m.key == "moatwatch":
         rng = np.random.default_rng(6); px = n / w
         im = Image.new("RGBA", (n, n)); dr = ImageDraw.Draw(im)
@@ -358,7 +365,12 @@ def water(M, n, rect):
 
 def main(key):
     t0 = time.time(); m = MAPS[key]; M = Map(m)
-    cov, land, snow, said = {"highfold": highfold, "moatwatch": moatwatch}[key](M)
+    wild = None
+    if key in ("highfold", "moatwatch"): cov, land, snow, said = {"highfold": highfold, "moatwatch": moatwatch}[key](M)
+    else:
+        import wild_plans
+        wild = wild_plans.LOOKS[key]; cov, land, snow, said = wild.plan(M)
+        wild_plans.write(m, wild)
     print(key, ", ".join(said), f"[{time.time() - t0:.0f} s]")
     n = 2048
     soft = lambda a: np.clip(up(ndi.gaussian_filter(a.astype(np.float32), .5), n), 0, 1)
@@ -375,17 +387,15 @@ def main(key):
     P = np.stack([up(paint[..., i], fine) for i in range(3)], -1)
     P *= 1 + (.05 * (M.noise(2.2, 74, 2048) - .5) if fine == 2048 else .05 * (up(M.noise(2.2, 74, 2048), fine) - .5))[..., None]
     Image.fromarray((srgb(np.clip(P * .5, 0, 1)) * 255 + .5).astype(np.uint8)[::-1]).save(m.kit + "/Textures/Ground Paint.jpg", quality=92, subsampling=0)
-    if key == "highfold": water(M, 1024, (-56, -56, 112))
-    else: water(M, 2048, (-M.S / 2, -M.S / 2, M.S))
+    if m.water: water(M, 2048 if m.water[2] > 200 else 1024, m.water, wild.water if wild else TEAL)
     # the minimap: what one sees from above, a little dark so that the players' dots show
-    k = 1024
+    k = 1024; kz = round(k * M.Sz / M.S)
     g = {r["ground"]: np.array([float(r[c]) for c in "rgb"]) for r in csv.DictReader(open(m.plan + "/grounds.csv"))}
-    s = lambda a: up(a, k)
-    out = np.zeros((k, k, 3))
+    s = lambda a: up(a, k, kz)
     lands = []
     cliff = step(1 / np.sqrt(1 + M.slope ** 2), .80, .66)
-    for names in ORDER[key]:
-        c = np.broadcast_to(g[names[0]], (k, k, 3)).copy()
+    for names in wild.order if wild else ORDER[key]:
+        c = np.broadcast_to(g[names[0]], (kz, k, 3)).copy()
         for w, nm in zip([*cov["a"], *cov["b"], cliff], names[1:]): c += (g[nm] - c) * np.clip(s(w), 0, 1)[..., None]
         lands.append(c)
     l = np.clip(s(land), 0, 1)[..., None]; out = lands[0] * (1 - l) + lands[1] * l
@@ -397,15 +407,19 @@ def main(key):
     for off in (1, 0):
         for kd, x, y, z, *_ in sorted(csv.reader(list(open(m.plan + "/trees.csv"))[1:]), key=lambda r: float(r[2])):
             nm = name[int(kd)]; r = {"Boulder": .6, "Shrub": .8, "Cliff": 1.3, "Crag": 1.8}.get(nm, 2.0) * q
-            cx, cz = (float(x) + M.S/2) * q, (float(z) + M.S/2) * q
+            if wild: r = wild.crown[nm][1] * float(_[1]) * q
+            cx, cz = (float(x) + M.S/2) * q, (float(z) + M.Sz/2) * q
             if off: d.ellipse([cx - r + q, cz - r - q, cx + r + q, cz + r - q], fill=(24, 26, 34))
-            else: d.ellipse([cx - r, cz - r, cx + r, cz + r], fill=tuple(int(255 * v_) for v_ in srgb(np.array(CROWN[nm]) * rng.uniform(.75, 1.3))))
+            else: d.ellipse([cx - r, cz - r, cx + r, cz + r], fill=tuple(int(255 * v_) for v_ in srgb(np.array(wild.crown[nm][0] if wild else CROWN[nm]) * rng.uniform(.75, 1.3))))
     hw = s(M.H); wet = step(WATER - hw, 0, .12)[..., None]; dp = step(WATER - hw, .3, 1.2)[..., None]
     a = np.asarray(im, np.float32) / 255
-    wc = srgb(np.array([.13, .20, .17]) * (1 - dp) + np.array([.030, .080, .095]) * dp)
+    shoal, sea = (np.array(wild.water['pale']), np.array(wild.water['mid'])) if wild and m.water else (np.array([.13, .20, .17]), np.array([.030, .080, .095]))
+    if not m.water: wet = wet * 0
+    wc = srgb(shoal * (1 - dp) + sea * dp)
     a = a * (1 - wet) + wc * wet
     big = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)[::-1]); big.save(m.plan + "/overview.png")
-    small = big.resize((576, 576) if M.S > 512 else (512, 512), Image.LANCZOS).point(lambda v_: int(v_ * .92)).convert("RGBA")
+    side = 576 if M.S > 512 else 512
+    small = big.resize((side, round(side * M.Sz / M.S)), Image.LANCZOS).point(lambda v_: int(v_ * .92)).convert("RGBA")
     small.save(f"{m.folder}/{m.name} Minimap.png")
     print(key, f"done [{time.time() - t0:.0f} s]")
 

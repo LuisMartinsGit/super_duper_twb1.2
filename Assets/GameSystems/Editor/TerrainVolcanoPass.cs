@@ -1,5 +1,5 @@
 // TerrainVolcanoPass.cs
-// DRESSES Trine Hollow v2 (docs/Design/Maps/V2_Maps.md § Trine Hollow v2,
+// DRESSES Forgefall (docs/Design/Maps/Compact_Maps.md § Forgefall,
 // 2026-12-24): a volcanic hollow. Volcanoes stand in the corners of the map,
 // their lava runs to three aqueducts that carry it over the saddles, high
 // enough to fight under, and falls into the ruined forges at the edge of the
@@ -8,7 +8,7 @@
 //
 // The design is data, exported from the approved Blender scene:
 //   Volcano/ (beside the scene)         the kit: textures and FBX meshes
-//   tools/maps/trine_hollow_v2/volcano  the plan: where everything goes
+//   tools/maps/forgefall/volcano  the plan: where everything goes
 //     relief.r16   the volcanoes, craters and river beds as terrain heights:
 //                  one number a height sample, south row first, 0 = leave it
 //     blocked.png  the ground the works stand on, one pixel an alpha texel
@@ -36,7 +36,7 @@
 //
 // Where the works hide a unit from the camera they open up: SeeThroughWorks.cs.
 //
-// Re-runnable; MapBuilderV2 runs it after every rebuild of the map. Reports to
+// Re-runnable; MapBuilderCompact runs it after every rebuild of the map. Reports to
 // Temp/terrain-volcano.txt.
 
 using System.Collections.Generic;
@@ -55,31 +55,31 @@ namespace TheWaningBorder.Core.Maps.EditorTools
 {
     public static class TerrainVolcanoPass
     {
-        const string Folder = "Assets/GameData/Scenes/Maps/Trine Hollow_v2";
+        const string Folder = "Assets/GameData/Scenes/Maps/Forgefall";
         const string Kit = Folder + "/Volcano";
-        const string DataPath = Folder + "/TrineHollow_v2 TerrainData.asset";
-        const string ScenePath = Folder + "/TrineHollow_v2.unity";
+        const string DataPath = Folder + "/Forgefall TerrainData.asset";
+        const string ScenePath = Folder + "/Forgefall.unity";
         const string PrefabPath = Kit + "/Volcano Works.prefab";
         const string GroundPath = Kit + "/Volcano Ground.asset";
         const string SteamPath = Kit + "/Steam Puffs.asset";
-        const string MinimapPath = Folder + "/Trine Hollow_v2 Minimap.png";
+        const string MinimapPath = Folder + "/Forgefall Minimap.png";
         const string WorksName = "Volcano Works";
 
-        static readonly PaintedMapKit _kit = new PaintedMapKit(Kit, "tools/maps/trine_hollow_v2/volcano");
+        static readonly PaintedMapKit _kit = new PaintedMapKit(Kit, "tools/maps/forgefall/volcano");
         static readonly string[] Planted = { "Volcano Rocks", "Volcano Plants" };
         static readonly string[] Placed = { "Basalt Columns South", "Basalt Columns North", "Lava Works", "Lava" };
 
-        [MenuItem("Waning Border/Maps/v2/Trine Hollow v2: Dress Terrain (volcano)")]
+        [MenuItem("Waning Border/Maps/Forgefall: Dress Terrain (volcano)")]
         public static void Run() => Dress();
 
-        [MenuItem("Waning Border/Maps/v2/Trine Hollow v2: Dress Terrain (volcano) + Bake Lobby")]
+        [MenuItem("Waning Border/Maps/Forgefall: Dress Terrain (volcano) + Bake Lobby")]
         public static void RunAndBake()
         {
             if (Dress()) BakeLobby();
         }
 
-        [MenuItem("Waning Border/Maps/v2/Trine Hollow v2: Bake Lobby")]
-        public static void BakeLobby() => _kit.BakeLobby("Volcano", ScenePath, "Trine Hollow_v2");
+        [MenuItem("Waning Border/Maps/Forgefall: Bake Lobby")]
+        public static void BakeLobby() => _kit.BakeLobby("Volcano", ScenePath, "Forgefall");
 
         static bool Dress() => Reported("Volcano", "terrain-volcano.txt", Dress);
 

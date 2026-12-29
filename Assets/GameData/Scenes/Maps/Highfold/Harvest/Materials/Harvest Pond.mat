@@ -23,19 +23,32 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _Flow:
+        m_Texture: {fileID: 2800000, guid: 178c417c8d9676a4da18a4b644ff816f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Paint:
         m_Texture: {fileID: 2800000, guid: 9821b437b85a50d4fa571abba09199ae, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Bends: 0.6
+    - _Clear: 1.6
+    - _Dances: 0.6
     - _Drift: 0.2
     - _DriftSize: 6
     - _DriftSpeed: 0.16
+    - _Foam: 1
     - _Glint: 0.09
+    - _Kind: 0
     - _Ripple: 0.1
+    - _Sparkle: 1.2
     m_Colors:
+    - _FoamColour: {r: 0.86, g: 0.9, b: 0.88, a: 1}
     - _MapRect: {r: -56, g: -56, b: 112, a: 112}
+    - _Mirrors: {r: 0.16, g: 0.85, b: 0, a: 0}
+    - _Open: {r: 0.16999996, g: 0.25999996, b: 0.29999998, a: 1}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

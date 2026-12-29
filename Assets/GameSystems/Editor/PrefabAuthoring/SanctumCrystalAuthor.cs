@@ -30,7 +30,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
         const string PrefabPath = Dir + "SanctumCrystal.prefab";
         const string MeshesPath = ArtDir + "SanctumCrystal_Meshes.asset";
         const string MoteTexPath = ArtDir + "SanctumCrystal_Mote.png";
-        const string FacetTexPath = ArtDir + "SanctumCrystal_Facets.png";
+        const string InsideTexPath = ArtDir + "SanctumCrystal_Inside.jpg";
         const string ConfigPath = Dir + "SanctumCrystalVisual.asset";
         const string PreviewDir = "Temp/sanctum-crystal-preview";
         const string BuildingLitShader = "TheWaningBorder/BuildingLit";
@@ -70,9 +70,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             // ── Materials ───────────────────────────────────────────────
             var lit = Shader.Find(BuildingLitShader);
             if (lit == null) throw new Exception("shader missing: " + BuildingLitShader);
-            var crystalMat = LitMat(lit, "SanctumCrystal_Crystal", CrystalAlbedo, 0.85f, EmissiveLadder.Sanctum);
-            crystalMat.SetTexture("_EmissionMap", FacetRamp());
-            EditorUtility.SetDirty(crystalMat);
+            var crystalMat = CrystalMaterial();
             var runeMat = LitMat(lit, "SanctumCrystal_Rune", CrystalAlbedo, 0.6f, EmissiveLadder.SanctumRune);
             var stoneMat = LitMat(lit, "SanctumCrystal_Stone", StoneLight, 0.12f, Color.black);
             var stoneDarkMat = LitMat(lit, "SanctumCrystal_StoneDark", StoneDark, 0.08f, Color.black);
@@ -354,31 +352,30 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             return m;
         }
 
-        /// <summary>A 64 x 1 grey ramp, 0.3 → 1: the per-facet glow share.</summary>
-        static Texture2D FacetRamp()
+        /// <summary>One looks into it, and its light comes from inside (Shaders/Citadel/TWBCitadelCrystal.shader).
+        /// The picture is the milk crystal of Trine Hollow, cut out of that map's grounds.</summary>
+        static Material CrystalMaterial()
         {
-            if (!File.Exists(FacetTexPath))
-            {
-                const int n = 64;
-                var t = new Texture2D(n, 1, TextureFormat.RGBA32, false);
-                for (int x = 0; x < n; x++)
-                {
-                    float g = Mathf.Lerp(0.3f, 1f, x / (n - 1f));
-                    t.SetPixel(x, 0, new Color(g, g, g, 1f));
-                }
-                t.Apply();
-                File.WriteAllBytes(FacetTexPath, t.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(t);
-                AssetDatabase.ImportAsset(FacetTexPath);
-                var imp = (TextureImporter)AssetImporter.GetAtPath(FacetTexPath);
-                imp.mipmapEnabled = false;
-                imp.wrapMode = TextureWrapMode.Clamp;
-                imp.filterMode = FilterMode.Point;
-                imp.textureCompression = TextureImporterCompression.Uncompressed;
-                imp.SaveAndReimport();
-            }
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(FacetTexPath);
+            var shader = Shader.Find("TWB/Citadel/Crystal");
+            if (shader == null) throw new Exception("shader missing: TWB/Citadel/Crystal");
+            string path = ArtDir + "SanctumCrystal_Crystal.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(shader) { name = "SanctumCrystal_Crystal" }; AssetDatabase.CreateAsset(m, path); }
+            else if (m.shader != shader) m.shader = shader;
+            m.SetFloat("_LightInside", 1f);
+            m.EnableKeyword("_LIGHT_INSIDE");
+            m.SetTexture("_Picture", AssetDatabase.LoadAssetAtPath<Texture2D>(InsideTexPath));
+            m.SetColor("_Tint", CrystalAlbedo);
+            m.SetVector("_Inside", new Vector4(0f, 6f, 0f, 0f));
+            m.SetVector("_FarSide", new Vector4(0.8f, 0.5f, 0.75f, 0f));
+            m.SetFloat("_Height", 5.5f);
+            m.SetColor("_EmissionColor", EmissiveLadder.Sanctum);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
         }
+
 
         static Material MoteMaterial()
         {
@@ -475,10 +472,26 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
         sealed class Tris
         {
             public readonly List<Vector3> V = new List<Vector3>();
-            public void Add(Vector3 a, Vector3 b, Vector3 c) { V.Add(a); V.Add(b); V.Add(c); }
-            public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d) { Add(a, b, c); Add(a, c, d); }
-            /// <summary>Facets: each triangle gets one random u, so a ramp
-            /// texture lights the facets unevenly — a crystal, not a lamp.</summary>
+            /// <summary>How far each corner is from the three sides: in between, that is how far a point
+            /// is from them, and the shader draws the edges. -1 = every side is one, else that corner's
+            /// opposite side only halves a face.</summary>
+            readonly List<Vector3> _edges = new List<Vector3>();
+            public void Add(Vector3 a, Vector3 b, Vector3 c, int halves = -1)
+            {
+                V.Add(a); V.Add(b); V.Add(c);
+                float twice = Vector3.Cross(b - a, c - a).magnitude;
+                var far = new Vector3(twice / (c - b).magnitude, twice / (a - c).magnitude, twice / (b - a).magnitude);
+                for (int i = 0; i < 3; i++)
+                {
+                    var e = Vector3.zero;
+                    e[i] = far[i];
+                    if (halves >= 0) e[halves] = 99f;
+                    _edges.Add(e);
+                }
+            }
+            public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d) { Add(a, b, c, 1); Add(a, c, d, 2); }
+            /// <summary>Facets: each triangle gets one random u, so that no two
+            /// faces have the same tone — a crystal, not a lamp.</summary>
             public System.Random Facets;
             public void Into(Mesh m)
             {
@@ -494,6 +507,7 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
                 m.SetVertices(V);
                 m.SetTriangles(idx, 0);
                 m.SetUVs(0, uv);
+                if (Facets != null) m.SetUVs(1, _edges);
                 m.RecalculateNormals();
             }
         }

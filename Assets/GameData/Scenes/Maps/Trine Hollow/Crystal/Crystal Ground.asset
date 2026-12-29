@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Crystal Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: 6dfd7592f6a123d41a01ff784474e10b, type: 3}
+  relief: {fileID: 18700000, guid: ce5c4144902fc4e4d8d8f69e3b1c7031, type: 3}
+  maskA: {fileID: 2800000, guid: b7b98ed78979ad343b6c513d475ef368, type: 3}
+  maskB: {fileID: 2800000, guid: 42b132f4d93d255428dc7dcd302f71fe, type: 3}
+  lavaLight: {fileID: 0}
+  cliff: {x: 0.8, y: 0.66}
+  first:
+    slice: 0
+    tile: 10
+    secondTile: 15.2
+    turned: 0.9
+    bounce: {x: 0.74, y: 0.77, z: 0.68}
+    covers:
+    - name: Feather grass
+      slice: 1
+      tile: 10.5
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Splinter field
+      slice: 2
+      tile: 8.5
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Blush moss
+      slice: 4
+      tile: 9
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Geode floor
+      slice: 6
+      tile: 9
+      edge: 0.28
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Slate face
+      slice: 7
+      tile: 8.5
+      edge: 0.18
+      brightness: 1.1
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0
+  second:
+    slice: 8
+    tile: 9.5
+    secondTile: 14.4
+    turned: 0.38
+    bounce: {x: 0.58, y: 0.6, z: 0.57}
+    covers:
+    - name: Blush moss
+      slice: 4
+      tile: 9
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Splinter field
+      slice: 2
+      tile: 8.5
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Slate
+      slice: 9
+      tile: 20
+      edge: 0.26
+      brightness: 1
+      steep: 1
+      within: 7
+      withinTile: 8.5
+      withinShare: 0.42
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Geode floor
+      slice: 6
+      tile: 9
+      edge: 0.28
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Slate face
+      slice: 7
+      tile: 8.5
+      edge: 0.18
+      brightness: 1.1
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0

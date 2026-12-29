@@ -1,7 +1,7 @@
 // TerrainDetailLayersPass.cs
 // RETIRED 2026-12-23: Yiel Lymwerra is a savannah now (TerrainSavannahPass),
 // and this pass would mix its textures into that look, so its menu item is
-// gone. Kept for reference: TerrainBiomeDress explains its kit by this one.
+// gone. Kept for reference.
 //
 // DRESSED Yiel Lymwerra as an arid, rocky coast (docs/Design/Maps/
 // Yiel_Lymwerra.md § The look): chalk cliffs over a sand beach, dry cracked

@@ -26,12 +26,12 @@ MonoBehaviour:
     amount: 1
     asOnTheGround: 1
   - scene: TrineHollow
-    land: 3
-    secondLand: 3
+    land: 2
+    secondLand: 2
     weather: 0
     amount: 0
     asOnTheGround: 0
-  - scene: TrineHollow_v2
+  - scene: Forgefall
     land: 3
     secondLand: 3
     weather: 0
@@ -43,7 +43,7 @@ MonoBehaviour:
     weather: 2
     amount: 1
     asOnTheGround: 0
-  - scene: BrokenOath_v2
+  - scene: Redmarch
     land: 0
     secondLand: 0
     weather: 0
@@ -55,11 +55,11 @@ MonoBehaviour:
     weather: 2
     amount: 1
     asOnTheGround: 1
-  - scene: Highfold_v2
+  - scene: Palecap
     land: 1
     secondLand: 1
-    weather: 2
-    amount: 0.25
+    weather: 0
+    amount: 0
     asOnTheGround: 0
   otherMaps:
     scene: 

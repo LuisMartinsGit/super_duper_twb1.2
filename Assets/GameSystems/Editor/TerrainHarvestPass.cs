@@ -76,7 +76,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             if (!_kit.Layers(data, null, report)) return false;
             if (!_kit.Plant(terrain, data, "trees.csv", meshes, n => Wears(n, mats), report)) return false;
             report.AppendLine(_kit.Sow(data, meshes,
-                new Sown { plan = "golden_grass.png", mesh = "Golden grass", kinds = 3, mat = mats.Grass, wide = new Vector2(0.65f, 1.21f), tall = new Vector2(0.55f, 1.05f) },
+                new Sown { plan = "golden_grass.png", mesh = "Golden grass", kinds = 3, mat = mats.Grass, wide = new Vector2(0.90f, 1.55f), tall = new Vector2(0.60f, 1.12f) },
                 new Sown { plan = "bilberry.png", mesh = "Bilberry", kinds = 3, mat = mats.Bilberry, wide = new Vector2(0.70f, 1.25f), tall = new Vector2(0.70f, 1.25f) }));
             EditorUtility.SetDirty(data);
 
@@ -199,10 +199,11 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                     Grass(m, 13f, 3f, 0.10f);
                     Fit(m, 0.834f, 0.801f, 0.786f, 1.023f, 0.962f, 0.902f);
                 }),
-                Water = _kit.Mat("Harvest Pond", "TWB/Savannah/Water", m => m.SetTexture("_Paint", _kit.Texture("Water Paint.png")), m =>
+                Water = _kit.Mat("Harvest Pond", "TWB/Savannah/Water", m => { m.SetTexture("_Paint", _kit.Texture("Water Paint.png")); m.SetTexture("_Flow", _kit.Texture("Water Flow.png")); }, m =>
                 {
                     m.SetVector("_MapRect", new Vector4(-56f, -56f, 112f, 112f));
                     m.SetFloat("_Drift", 0.2f);
+                    WaterIs(m, 0, 1.6f);
                 }),
             };
         }

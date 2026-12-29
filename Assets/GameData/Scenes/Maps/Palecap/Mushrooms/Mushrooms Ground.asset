@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecd6540a30ae5e4cb23ca73116e97bc, type: 3}
+  m_Name: Mushrooms Ground
+  m_EditorClassIdentifier: 
+  grounds: {fileID: 18700000, guid: 56a354c31d6d8924985d663dc71c87d8, type: 3}
+  relief: {fileID: 18700000, guid: 9d59eb8c43883334cb4a5613c80f2476, type: 3}
+  maskA: {fileID: 2800000, guid: e9eecf68e578a4e43ab5432850a664e2, type: 3}
+  maskB: {fileID: 2800000, guid: 8ed0b6a542aee0e43a5dd3fdbd71a39f, type: 3}
+  lavaLight: {fileID: 0}
+  cliff: {x: 0.8, y: 0.66}
+  first:
+    slice: 0
+    tile: 9
+    secondTile: 13.7
+    turned: 0.9
+    bounce: {x: 0.74, y: 0.6, z: 0.44}
+    covers:
+    - name: Deep moss
+      slice: 1
+      tile: 9.5
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Mycelium
+      slice: 2
+      tile: 10
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pale litter
+      slice: 4
+      tile: 8
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pond bed
+      slice: 6
+      tile: 8.2
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Chalk face
+      slice: 7
+      tile: 8.5
+      edge: 0.18
+      brightness: 0.95
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0
+  second:
+    slice: 8
+    tile: 9.5
+    secondTile: 14.4
+    turned: 0.38
+    bounce: {x: 0.72, y: 0.68, z: 0.54}
+    covers:
+    - name: Heath moss
+      slice: 9
+      tile: 8.4
+      edge: 0.36
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Deep moss
+      slice: 1
+      tile: 9.5
+      edge: 0.4
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Loam
+      slice: 3
+      tile: 9
+      edge: 0.42
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Chalk
+      slice: 10
+      tile: 20
+      edge: 0.26
+      brightness: 0.9
+      steep: 1
+      within: 7
+      withinTile: 8.5
+      withinShare: 0.45
+    - name: Old flags
+      slice: 5
+      tile: 9.5
+      edge: 0.26
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Pond bed
+      slice: 6
+      tile: 8.2
+      edge: 0.3
+      brightness: 1
+      steep: 0
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    - name: Chalk face
+      slice: 7
+      tile: 8.5
+      edge: 0.18
+      brightness: 0.95
+      steep: 1
+      within: 0
+      withinTile: 1
+      withinShare: 0
+    pool: 0
+    extra:
+      name: 
+      slice: 0
+      tile: 0
+      secondTile: 0
+      turned: 0
+      edge: 0
+      brightness: 0

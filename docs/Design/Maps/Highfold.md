@@ -74,7 +74,8 @@ See the end of this file once the headless runs are in.
 Two kinds of ground, so that a glance says whose seat one is looking at:
 
 - **The open fields are harvest land**: golden turf, stubble in broken strips,
-  late meadow, trodden ways between the seats. Stubble never fills a neat round
+  late meadow, trodden ways between the seats. The grass stands thick enough to
+  be seen from the farthest zoom (2026-12-28). Stubble never fills a neat round
   field, which would read as a player's Farm.
 - **The massifs are grey crag** with olive turf, bilberry, gold larch and dark
   fir. **Snow lies on the summits alone**, where nobody can walk.
@@ -83,7 +84,8 @@ Two kinds of ground, so that a glance says whose seat one is looking at:
   ([Art_Direction.md](../Art_Direction.md) §6.3).
 - **What people left**: cairns on the outcrops in the fields, a steading's walls
   in some copses, a fallen beacon on each massif.
-- **The Sanctum barrows are old flags**, broken by turf; the pond is painted water.
+- **The Sanctum barrows are old flags**, broken by turf; the pond is painted water
+  that comes alive in a match ([Sky_And_Weather.md § 6](../Sky_And_Weather.md)).
 - **Resource nodes wear snow only where the ground has it** (`asOnTheGround` in
   `ResourceNodeVisual.asset`).
 

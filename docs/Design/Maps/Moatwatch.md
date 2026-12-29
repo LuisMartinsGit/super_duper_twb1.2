@@ -87,8 +87,11 @@ Green and wet, with two kinds of ground:
 - **Inside the moats** the garths are deep green turf with moss and willow litter:
   quiet ground.
 - **The expanse** is brighter meadow with buttercups and sedge, and trodden ways
-  from ford to ford.
-- **The moats are painted water** with reeds, lily pads and muddy banks. **A ford
+  from ford to ford. Its grass stands thick enough to be seen from the farthest
+  zoom, and **flowers stand in it** (2026-12-28): buttercups in drifts on the expanse, daisies in the
+  short turf of the garths. Loose stones lie at the fords and under the crags.
+- **The moats are painted water**, alive in a match and running from one side of the map to the
+  other ([Sky_And_Weather.md § 6](../Sky_And_Weather.md)), with reeds, lily pads and muddy banks. **A ford
   is pale and stony, deep water is dark blue**, so the crossings show from afar.
 - **"Forest" (`forest.png`) is willows near the water and alders away from it.**
 - **What people left**: a round watchtower or its stump on the outcrops, turned

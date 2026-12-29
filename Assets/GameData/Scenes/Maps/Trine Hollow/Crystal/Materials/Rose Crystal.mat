@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Rose Crystal
+  m_Shader: {fileID: 4800000, guid: 975b9283ac369564daecf7447785bfbe, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Picture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Bends: 1.5
+    - _Edge: 0.7
+    - _Finer: 2.4
+    - _Flash: 1.5
+    - _Height: 5.5
+    - _LightInside: 0
+    - _SkyHue: 0.22
+    - _Smoothness: 0.55
+    - _Through: 0.8
+    - _WaterLevel: -100
+    m_Colors:
+    - _Bounce: {r: 0.62, g: 0.52, b: 0.46, a: 0}
+    - _BounceDry: {r: 0.62, g: 0.52, b: 0.46, a: 0}
+    - _BounceForest: {r: 0.62, g: 0.52, b: 0.46, a: 0}
+    - _CoverDry: {r: -5, g: -5, b: 0, a: 0}
+    - _CoverForest: {r: -5, g: -5, b: 0, a: 0}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _FaceDry: {r: 10, g: 7, b: 0, a: 0}
+    - _FaceForest: {r: 10, g: 7, b: 0, a: 0}
+    - _FarSide: {r: 0.75, g: 0.62, b: 0.62, a: 0}
+    - _Inside: {r: 10, g: 7, b: 0, a: 0}
+    - _Mirrors: {r: 0.06, g: 0.62, b: 0, a: 0}
+    - _Snow: {r: 0, g: 10, b: 0, a: 0}
+    - _Tint: {r: 1, g: 0.98669523, b: 1.0356014, a: 1}
+    - _TopDry: {r: 0, g: 10, b: 0, a: 0}
+    - _TopForest: {r: 8, g: 9.5, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

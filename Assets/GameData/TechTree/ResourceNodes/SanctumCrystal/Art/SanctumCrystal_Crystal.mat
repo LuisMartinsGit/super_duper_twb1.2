@@ -8,18 +8,18 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: SanctumCrystal_Crystal
-  m_Shader: {fileID: 4800000, guid: 433f5343c18b485186d6c95344d95839, type: 3}
+  m_Shader: {fileID: 4800000, guid: 975b9283ac369564daecf7447785bfbe, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _LIGHT_INSIDE
+  m_InvalidKeywords:
   - _EMISSION
-  m_InvalidKeywords: []
   m_LightmapFlags: 0
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap:
-    RenderType: Opaque
+  stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -65,6 +65,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Picture:
+        m_Texture: {fileID: 2800000, guid: b32332ae1747f8a499f93b5539408d31, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _SpecGlossMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -90,6 +94,7 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
+    - _Bends: 1.5
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
@@ -101,28 +106,40 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _Edge: 0.7
     - _EnvironmentReflections: 1
+    - _Finer: 2.4
+    - _Flash: 1.5
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _Height: 5.5
+    - _LightInside: 1
     - _Metallic: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _SkyHue: 0.22
     - _Smoothness: 0.85
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
+    - _Through: 0.8
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.96, g: 0.9, b: 0.76, a: 1}
+    - _Bounce: {r: 0.62, g: 0.52, b: 0.46, a: 0}
     - _Color: {r: 0.96, g: 0.9, b: 0.76, a: 1}
-    - _EmissionColor: {r: 3.5, g: 3.1568627, b: 2.3058825, a: 3.5}
+    - _EmissionColor: {r: 1.5, g: 1.3529412, b: 0.98823535, a: 1.5}
+    - _FarSide: {r: 0.8, g: 0.5, b: 0.75, a: 0}
+    - _Inside: {r: 0, g: 6, b: 0, a: 0}
+    - _Mirrors: {r: 0.06, g: 0.62, b: 0, a: 0}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _TWB_FactionHSV: {r: 0, g: 0, b: 0, a: 0}
+    - _Tint: {r: 0.96, g: 0.9, b: 0.76, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

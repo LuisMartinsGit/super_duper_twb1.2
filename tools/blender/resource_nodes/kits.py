@@ -1,11 +1,11 @@
-# kits.py : the 48 nodes. Four lands (Yiel Lymwerra, the two banks of Fiendstone Pass, Trine Hollow v2),
+# kits.py : the 48 nodes. Four lands (Yiel Lymwerra, the two banks of Fiendstone Pass, Forgefall),
 # three resources, four shapes of each. Metres; every node keeps inside its 4 x 4 m square; supplies leave the
 # middle free, because the Gatherer's Hut stands there. What can stand on a slope reaches into the ground.
 import math
 import numpy as np
 from geo import *
 
-LANDS = {'yiel': 'Yiel Lymwérra', 'forest': 'Fiendstone Pass, forest bank', 'citadel': 'Fiendstone Pass, citadel bank', 'hollow': 'Trine Hollow v2'}
+LANDS = {'yiel': 'Yiel Lymwérra', 'forest': 'Fiendstone Pass, forest bank', 'citadel': 'Fiendstone Pass, citadel bank', 'hollow': 'Forgefall'}
 RES = ('supply', 'iron', 'veilstone')
 TAU = 2*math.pi
 UP = np.array([0, 0, 1.0])

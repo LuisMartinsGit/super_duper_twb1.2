@@ -149,12 +149,12 @@ $MapPlayers = @{
     "Highfold"       = 8
     "BrokenOath"     = 5
     "TrineHollow"    = 3
-    # the v2 maps (2026-11-14, half-size redesigns)
-    "Moatwatch_v2"      = 4
-    "Highfold_v2"       = 8
-    "BrokenOath_v2"     = 5
-    "TrineHollow_v2"    = 3
-    "FiendstonePass_v2" = 6
+    # the compact maps (docs/Design/Maps/Compact_Maps.md)
+    "Sallowmere"     = 4
+    "Palecap"        = 8
+    "Redmarch"       = 5
+    "Forgefall"      = 3
+    "Petalford"      = 6
 }
 
 function PlayersFor([string]$m) {

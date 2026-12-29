@@ -218,12 +218,12 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                         scene = "FiendstonePass", land = NodeLand.Citadel, secondLand = NodeLand.Forest,
                         weather = NodeWeather.Snow, amount = 1f, asOnTheGround = true,
                     },
-                    Row("TrineHollow", NodeLand.Volcano),
-                    Row("TrineHollow_v2", NodeLand.Volcano),
+                    new ResourceNodeVisualConfig.MapLook { scene = "TrineHollow", land = NodeLand.Savannah, secondLand = NodeLand.Citadel },
+                    Row("Forgefall", NodeLand.Volcano),
                     Row("BrokenOath", NodeLand.Forest, NodeWeather.Snow, 1f),
-                    Row("BrokenOath_v2", NodeLand.Savannah),
+                    Row("Redmarch", NodeLand.Savannah),
                     Row("Highfold", NodeLand.Forest, NodeWeather.Snow, 1f),
-                    Row("Highfold_v2", NodeLand.Forest, NodeWeather.Snow, 0.25f),
+                    Row("Palecap", NodeLand.Forest),
                 };
                 cfg.otherMaps = Row("", NodeLand.Forest);
                 cfg.bedMetres = 7.2f;

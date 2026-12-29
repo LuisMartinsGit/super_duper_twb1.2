@@ -1,6 +1,6 @@
 # check.py - does a painted map's plan keep to its layout?
 #
-# Run:  python tools/maps/painted/check.py highfold|moatwatch
+# Run:  python tools/maps/painted/check.py <map>
 # Rocks, trees and ruins have no colliders: one that stands where units walk
 # would be walked through. So all that is solid has to stand on ground that is
 # blocked already (NoWalk paint, a cliff, deep water), and has to meet it.
@@ -10,16 +10,16 @@ from PIL import Image
 from scipy import ndimage as ndi
 from maps import MAPS, MAX_H, WATER, WADE
 
-m = MAPS[sys.argv[1]]; S = m.size
+m = MAPS[sys.argv[1]]; S, Sz = m.size, m.sizez
 h = np.fromfile(m.layout + "/heights.r16", "<u2").reshape(m.res, m.res).astype(np.float64) / 65535 * MAX_H
-q = S / (m.res - 1)
-gz, gx = np.gradient(h, q)
+q, qz = S / (m.res - 1), Sz / (m.res - 1)
+gz, gx = np.gradient(h, qz, q)
 mask = lambda n: np.asarray(Image.open(f"{m.layout}/{n}.png").convert("L"))[::-1] > 127
-step = np.linspace(0, S, m.res).round().astype(int)
-nowalk = (mask("forest") | mask("nowalk"))[np.ix_(step, step)]
+column, row = (np.linspace(0, s, m.res).round().astype(int) for s in (S, Sz))
+nowalk = (mask("forest") | mask("nowalk"))[np.ix_(row, column)]
 walk = (np.hypot(gx, gz) <= 1.0) & (h > WATER - WADE) & ~nowalk
-into = ndi.distance_transform_edt(walk) * q                   # metres from here to the nearest blocked ground
-def at(a, x, z): return ndi.map_coordinates(a, [[(z + S / 2) / q], [(x + S / 2) / q]], order=1, mode="nearest")[0]
+into = ndi.distance_transform_edt(walk, sampling=(qz, q))                   # metres from here to the nearest blocked ground
+def at(a, x, z): return ndi.map_coordinates(a, [[(z + Sz / 2) / qz], [(x + S / 2) / q]], order=1, mode="nearest")[0]
 
 kit = {r["mesh"]: r for r in csv.DictReader(open(m.plan + "/kit.csv"))}
 names = {int(r["kind"]): n for n, r in kit.items() if int(r["kind"]) >= 0}
@@ -42,4 +42,4 @@ for r in csv.DictReader(open(m.plan + "/works.csv")):
     gap = float(r["y"]) + float(b["miny"]) - min(g)
     if d > 1.0 or gap > 0.1: bad += 1; print(f"  {r['piece']} at {x0:.0f}, {z0:.0f}: {d:.1f} m into open ground, foot {gap:+.2f} m over the lowest ground under it")
 print(f"{sys.argv[1]}: {'nothing solid on open ground' if not bad else str(bad) + ' TO LOOK AT'}")
-sys.exit(bad > 0)
+sys.exit(int(bad > 0))

@@ -226,7 +226,7 @@ namespace TheWaningBorder.Core.Multiplayer
 
             GameSettings.SpawnSeed = I("seed", GameSettings.SpawnSeed);
             if (kv.TryGetValue("map", out var map) && !string.IsNullOrEmpty(map))
-                GameSettings.SelectedMapScene = map;
+                GameSettings.SelectedMapScene = TheWaningBorder.Core.Maps.MapRegistry.CurrentName(map);
             GameSettings.MapHalfSize = I("half", GameSettings.MapHalfSize);
             GameSettings.SpawnLayout = (SpawnLayout)I("layout", (int)GameSettings.SpawnLayout);
             GameSettings.TwoSides = (TwoSidesPreset)I("sides", (int)GameSettings.TwoSides);

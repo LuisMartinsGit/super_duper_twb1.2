@@ -272,7 +272,7 @@ class Plan:
         # mirrored on both axes: there TerritoryResources re-deals the curse to
         # RANDOM territories, which is unfair between seats.
         self.pin_curse = False
-        # HEDGEROWS (2026-11-14, the v2 maps): broken copses of trees along the
+        # HEDGEROWS (2026-11-14, the compact maps): broken copses of trees along the
         # territory borders, inside each territory's outer `width` metres —
         # where a building would sit last — away from ramps, fords and the
         # home camps. None = off (the original maps). The room probe runs
@@ -283,7 +283,7 @@ class Plan:
         # moat's or a pond's edge, never a ford). Water is impassable and
         # unbuildable already, so they cost no room. None = off.
         self.bank_trees = None       # e.g. dict(width=2.5, cover=0.6)
-        # SOFT RAMPS (v2 maps): a ramp's dirt fades in through bare.png with a
+        # SOFT RAMPS (compact maps): a ramp's dirt fades in through bare.png with a
         # noisy edge instead of a hard dirt.png patch (a rectangle on screen).
         self.soft_ramps = False
 

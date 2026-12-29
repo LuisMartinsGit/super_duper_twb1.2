@@ -1,0 +1,690 @@
+{
+ "name": "Sallowmere",
+ "prefix": "Swamp",
+ "hasWater": true,
+ "waterX": -128,
+ "waterZ": -128,
+ "waterSide": 256,
+ "drift": 0.08,
+ "runs": false,
+ "clear": 0.7,
+ "first": {
+  "ground": "Bog turf",
+  "tile": 10,
+  "secondTile": 15.2,
+  "turned": 0.9,
+  "bounce": {
+   "x": 0.6,
+   "y": 0.58,
+   "z": 0.4
+  },
+  "covers": [
+   {
+    "name": "Sphagnum",
+    "edge": 0.42,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Peat",
+    "edge": 0.36,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Black pool",
+    "edge": 0.2,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": true
+   },
+   {
+    "name": "Loam",
+    "edge": 0.42,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Old flags",
+    "edge": 0.26,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Mire bed",
+    "edge": 0.3,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Root bank",
+    "edge": 0.18,
+    "brightness": 0.9,
+    "steep": true,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   }
+  ]
+ },
+ "second": {
+  "ground": "Hummock moss",
+  "tile": 9.5,
+  "secondTile": 14.3,
+  "turned": 0.38,
+  "bounce": {
+   "x": 0.55,
+   "y": 0.62,
+   "z": 0.38
+  },
+  "covers": [
+   {
+    "name": "Cypress litter",
+    "edge": 0.36,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Peat",
+    "edge": 0.36,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Black pool",
+    "edge": 0.2,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": true
+   },
+   {
+    "name": "Loam",
+    "edge": 0.42,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Old flags",
+    "edge": 0.26,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Mire bed",
+    "edge": 0.3,
+    "brightness": 1.0,
+    "steep": false,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   },
+   {
+    "name": "Root bank",
+    "edge": 0.18,
+    "brightness": 0.9,
+    "steep": true,
+    "within": "",
+    "share": 0.0,
+    "water": false
+   }
+  ]
+ },
+ "materials": [
+  {
+   "name": "Swamp Rock",
+   "shader": "TWB/Citadel/Rock",
+   "atlas": false,
+   "leafy": false,
+   "grounds": [
+    {
+     "p": "_FaceDry",
+     "a": "Bog stone",
+     "b": ""
+    },
+    {
+     "p": "_FaceForest",
+     "a": "Bog stone",
+     "b": ""
+    },
+    {
+     "p": "_TopDry",
+     "a": "Hummock moss",
+     "b": "Bog turf"
+    },
+    {
+     "p": "_TopForest",
+     "a": "Hummock moss",
+     "b": "Cypress litter"
+    },
+    {
+     "p": "_Snow",
+     "a": "Hummock moss",
+     "b": ""
+    }
+   ],
+   "vectors": [
+    {
+     "p": "_CoverDry",
+     "x": 0.35,
+     "y": 0.85,
+     "z": 0.0,
+     "w": 0.0
+    },
+    {
+     "p": "_CoverForest",
+     "x": 0.35,
+     "y": 0.85,
+     "z": 0.0,
+     "w": 0.0
+    },
+    {
+     "p": "_BounceDry",
+     "x": 0.55,
+     "y": 0.5,
+     "z": 0.4,
+     "w": 0.0
+    },
+    {
+     "p": "_BounceForest",
+     "x": 0.55,
+     "y": 0.5,
+     "z": 0.4,
+     "w": 0.0
+    }
+   ],
+   "floats": [
+    {
+     "p": "_Smoothness",
+     "v": 0.0
+    }
+   ],
+   "colours": [
+    {
+     "p": "_Tint",
+     "x": 1.0,
+     "y": 1.0,
+     "z": 1.0,
+     "w": 1.0
+    }
+   ]
+  },
+  {
+   "name": "Swamp Stone",
+   "shader": "TWB/Citadel/Stone",
+   "atlas": false,
+   "leafy": false,
+   "grounds": [
+    {
+     "p": "_Masonry",
+     "a": "Masonry",
+     "b": ""
+    },
+    {
+     "p": "_Paving",
+     "a": "Old flags",
+     "b": ""
+    },
+    {
+     "p": "_Rubble",
+     "a": "Rubble",
+     "b": ""
+    },
+    {
+     "p": "_Dust",
+     "a": "Hummock moss",
+     "b": ""
+    }
+   ],
+   "vectors": [
+    {
+     "p": "_Bounce",
+     "x": 0.45,
+     "y": 0.46,
+     "z": 0.34,
+     "w": 0.0
+    }
+   ],
+   "floats": [],
+   "colours": []
+  },
+  {
+   "name": "Cypress",
+   "shader": "TWB/Citadel/Foliage",
+   "atlas": true,
+   "leafy": false,
+   "grounds": [],
+   "vectors": [
+    {
+     "p": "_LeafTint",
+     "x": 0.92,
+     "y": 0.96,
+     "z": 1.0,
+     "w": 0.0
+    },
+    {
+     "p": "_FitScale",
+     "x": 0.773,
+     "y": 0.675,
+     "z": 0.905,
+     "w": 0.0
+    },
+    {
+     "p": "_FitPower",
+     "x": 0.961,
+     "y": 0.874,
+     "z": 0.917,
+     "w": 0.0
+    }
+   ],
+   "floats": [
+    {
+     "p": "_Backlight",
+     "v": 0.3
+    },
+    {
+     "p": "_Sway",
+     "v": 1.0
+    },
+    {
+     "p": "_Flutter",
+     "v": 0.6
+    },
+    {
+     "p": "_SnowShare",
+     "v": 0.0
+    }
+   ],
+   "colours": [
+    {
+     "p": "_Bark",
+     "x": 0.3,
+     "y": 0.3,
+     "z": 0.195,
+     "w": 1.0
+    }
+   ]
+  },
+  {
+   "name": "Gum",
+   "shader": "TWB/Citadel/Foliage",
+   "atlas": true,
+   "leafy": false,
+   "grounds": [],
+   "vectors": [
+    {
+     "p": "_LeafTint",
+     "x": 0.4,
+     "y": 0.4,
+     "z": 0.46,
+     "w": 0.0
+    },
+    {
+     "p": "_FitScale",
+     "x": 0.773,
+     "y": 0.675,
+     "z": 0.905,
+     "w": 0.0
+    },
+    {
+     "p": "_FitPower",
+     "x": 0.961,
+     "y": 0.874,
+     "z": 0.917,
+     "w": 0.0
+    }
+   ],
+   "floats": [
+    {
+     "p": "_Backlight",
+     "v": 0.3
+    },
+    {
+     "p": "_Sway",
+     "v": 1.4
+    },
+    {
+     "p": "_Flutter",
+     "v": 0.8
+    },
+    {
+     "p": "_SnowShare",
+     "v": 0.0
+    }
+   ],
+   "colours": []
+  },
+  {
+   "name": "Shrub",
+   "shader": "TWB/Citadel/Foliage",
+   "atlas": true,
+   "leafy": false,
+   "grounds": [],
+   "vectors": [
+    {
+     "p": "_LeafTint",
+     "x": 0.46,
+     "y": 0.45,
+     "z": 0.5,
+     "w": 0.0
+    },
+    {
+     "p": "_FitScale",
+     "x": 0.773,
+     "y": 0.675,
+     "z": 0.905,
+     "w": 0.0
+    },
+    {
+     "p": "_FitPower",
+     "x": 0.961,
+     "y": 0.874,
+     "z": 0.917,
+     "w": 0.0
+    }
+   ],
+   "floats": [
+    {
+     "p": "_Backlight",
+     "v": 0.3
+    },
+    {
+     "p": "_Sway",
+     "v": 2.0
+    },
+    {
+     "p": "_Flutter",
+     "v": 0.9
+    },
+    {
+     "p": "_SnowShare",
+     "v": 0.0
+    }
+   ],
+   "colours": []
+  },
+  {
+   "name": "Bog Sedge",
+   "shader": "TWB/Citadel/Undergrowth",
+   "atlas": true,
+   "leafy": false,
+   "grounds": [],
+   "vectors": [
+    {
+     "p": "_FitScale",
+     "x": 0.834,
+     "y": 0.801,
+     "z": 0.786,
+     "w": 0.0
+    },
+    {
+     "p": "_FitPower",
+     "x": 1.023,
+     "y": 0.962,
+     "z": 0.902,
+     "w": 0.0
+    }
+   ],
+   "floats": [
+    {
+     "p": "_Gain",
+     "v": 1.5
+    },
+    {
+     "p": "_Sway",
+     "v": 9.0
+    },
+    {
+     "p": "_Flutter",
+     "v": 2.5
+    },
+    {
+     "p": "_Lean",
+     "v": 0.06
+    }
+   ],
+   "colours": [
+    {
+     "p": "_Root",
+     "x": 0.05,
+     "y": 0.052,
+     "z": 0.024,
+     "w": 1.0
+    },
+    {
+     "p": "_Body",
+     "x": 0.15,
+     "y": 0.15,
+     "z": 0.058,
+     "w": 1.0
+    },
+    {
+     "p": "_Tip",
+     "x": 0.33,
+     "y": 0.3,
+     "z": 0.125,
+     "w": 1.0
+    },
+    {
+     "p": "_Head",
+     "x": 0.36,
+     "y": 0.25,
+     "z": 0.12,
+     "w": 1.0
+    }
+   ]
+  },
+  {
+   "name": "Reed",
+   "shader": "TWB/Citadel/Undergrowth",
+   "atlas": true,
+   "leafy": false,
+   "grounds": [],
+   "vectors": [
+    {
+     "p": "_FitScale",
+     "x": 0.834,
+     "y": 0.801,
+     "z": 0.786,
+     "w": 0.0
+    },
+    {
+     "p": "_FitPower",
+     "x": 1.023,
+     "y": 0.962,
+     "z": 0.902,
+     "w": 0.0
+    }
+   ],
+   "floats": [
+    {
+     "p": "_Gain",
+     "v": 1.5
+    },
+    {
+     "p": "_Sway",
+     "v": 9.0
+    },
+    {
+     "p": "_Flutter",
+     "v": 2.5
+    },
+    {
+     "p": "_Lean",
+     "v": 0.12
+    }
+   ],
+   "colours": [
+    {
+     "p": "_Root",
+     "x": 0.036,
+     "y": 0.05,
+     "z": 0.026,
+     "w": 1.0
+    },
+    {
+     "p": "_Body",
+     "x": 0.12,
+     "y": 0.135,
+     "z": 0.054,
+     "w": 1.0
+    },
+    {
+     "p": "_Tip",
+     "x": 0.29,
+     "y": 0.25,
+     "z": 0.11,
+     "w": 1.0
+    },
+    {
+     "p": "_Head",
+     "x": 0.2,
+     "y": 0.11,
+     "z": 0.055,
+     "w": 1.0
+    }
+   ]
+  },
+  {
+   "name": "Fern",
+   "shader": "TWB/Citadel/Undergrowth",
+   "atlas": true,
+   "leafy": true,
+   "grounds": [],
+   "vectors": [
+    {
+     "p": "_LeafTint",
+     "x": 0.36,
+     "y": 0.34,
+     "z": 0.4,
+     "w": 0.0
+    },
+    {
+     "p": "_FitScale",
+     "x": 0.773,
+     "y": 0.675,
+     "z": 0.905,
+     "w": 0.0
+    },
+    {
+     "p": "_FitPower",
+     "x": 0.961,
+     "y": 0.874,
+     "z": 0.917,
+     "w": 0.0
+    }
+   ],
+   "floats": [
+    {
+     "p": "_Backlight",
+     "v": 0.3
+    },
+    {
+     "p": "_Sway",
+     "v": 3.0
+    },
+    {
+     "p": "_Flutter",
+     "v": 1.4
+    }
+   ],
+   "colours": []
+  }
+ ],
+ "kinds": [
+  {
+   "mesh": "Cypress",
+   "material": "Cypress",
+   "stands": false
+  },
+  {
+   "mesh": "Gum",
+   "material": "Gum",
+   "stands": true
+  },
+  {
+   "mesh": "Shrub",
+   "material": "Shrub",
+   "stands": true
+  },
+  {
+   "mesh": "Boulder",
+   "material": "Swamp Rock",
+   "stands": true
+  },
+  {
+   "mesh": "Cliff",
+   "material": "Swamp Rock",
+   "stands": false
+  },
+  {
+   "mesh": "Crag",
+   "material": "Swamp Rock",
+   "stands": false
+  }
+ ],
+ "sown": [
+  {
+   "plan": "bog_sedge.png",
+   "mesh": "Bog sedge",
+   "kinds": 3,
+   "material": "Bog Sedge",
+   "wideMin": 0.65,
+   "wideMax": 1.15,
+   "tallMin": 0.65,
+   "tallMax": 1.25
+  },
+  {
+   "plan": "reed.png",
+   "mesh": "Reed",
+   "kinds": 2,
+   "material": "Reed",
+   "wideMin": 0.6,
+   "wideMax": 1.05,
+   "tallMin": 0.55,
+   "tallMax": 1.0
+  },
+  {
+   "plan": "fern.png",
+   "mesh": "Fern",
+   "kinds": 3,
+   "material": "Fern",
+   "wideMin": 0.55,
+   "wideMax": 1.05,
+   "tallMin": 0.6,
+   "tallMax": 1.15
+  }
+ ],
+ "stone": "Swamp Stone",
+ "rock": "Swamp Rock"
+}

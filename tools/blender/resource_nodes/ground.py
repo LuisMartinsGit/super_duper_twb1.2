@@ -15,7 +15,7 @@ def slice_(name):
         else: q = np.pad(cv2.cvtColor(c, cv2.COLOR_RGB2GRAY).astype(f32)/255, 16, 'wrap'); q = cv2.GaussianBlur(q, (0, 0), 3.); t = np.clip(np.stack([-cv2.Sobel(q, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(q, cv2.CV_32F, 0, 1, ksize=3)], -1)[16:-16, 16:-16]*3.2, -.5, .5)      # no relief at hand: read it from the picture
         g = cv2.cvtColor(c, cv2.COLOR_RGB2GRAY).astype(f32)/255; h = np.clip(.5+(g-cv2.blur(g, (161, 161), borderType=cv2.BORDER_WRAP if False else cv2.BORDER_REFLECT))*2.2, 0, 1)
     else:
-        i = int(b); p = MAPS+{'cit': 'Fiendstone Pass/Citadel', 'vol': 'Trine Hollow_v2/Volcano'}[a]+'/Textures/'; c = cv2.imread(p+'Grounds.jpg')[(i//4)*1024:(i//4+1)*1024, (i % 4)*1024:(i % 4+1)*1024, ::-1]; r = cv2.imread(p+'Grounds Relief.png')[(i//4)*512:(i//4+1)*512, (i % 4)*512:(i % 4+1)*512, ::-1].astype(f32)/255; r = cv2.resize(r, (1024, 1024), interpolation=cv2.INTER_LINEAR); t = (r[..., :2]*2-1)*.85; h = r[..., 2]
+        i = int(b); p = MAPS+{'cit': 'Fiendstone Pass/Citadel', 'vol': 'Forgefall/Volcano'}[a]+'/Textures/'; c = cv2.imread(p+'Grounds.jpg')[(i//4)*1024:(i//4+1)*1024, (i % 4)*1024:(i % 4+1)*1024, ::-1]; r = cv2.imread(p+'Grounds Relief.png')[(i//4)*512:(i//4+1)*512, (i % 4)*512:(i % 4+1)*512, ::-1].astype(f32)/255; r = cv2.resize(r, (1024, 1024), interpolation=cv2.INTER_LINEAR); t = (r[..., :2]*2-1)*.85; h = r[..., 2]
     _c[name] = np.concatenate([s2l(c.astype(f32)/255), t, h[..., None]], 2).astype(f32); return _c[name]
 
 

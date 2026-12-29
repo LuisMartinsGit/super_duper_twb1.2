@@ -56,8 +56,8 @@ namespace TheWaningBorder.Core.Maps.EditorTools
         public System.Action<Material> InitWaterMaterial;
 
         /// <summary>The map's own dressing pass, run at the end of every build
-        /// (so Build + Bake photographs the finished map). Null = the map's
-        /// biome in TerrainBiomeDress, when it has one.</summary>
+        /// (so Build + Bake photographs the finished map). Null = the
+        /// builder's own paint and flora stay.</summary>
         public System.Action Dress;
 
         /// <summary>The map's own way to take its lobby pictures (a painted map
@@ -261,9 +261,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             if (bad > 0) Debug.LogError($"[{spec.MapName}] {bad} validation problem(s) — see Console.");
             Debug.Log($"[{spec.MapName}] built: {layout.regions.Length} territories, {layout.starts.Length} starts.");
             MapGenKit.ReportLobbyReadiness(spec.MapName, spec.MapName, spec.Folder, scenePath, registered);
-            // The map's look: its own dressing pass, or its biome (textures, detail layers, TerrainLook).
-            if (spec.Dress != null) spec.Dress();
-            else TerrainBiomeDress.RunIfKnown(spec.SceneName);
+            spec.Dress?.Invoke();                                      // the map's look: its own dressing pass
             return true;
         }
 

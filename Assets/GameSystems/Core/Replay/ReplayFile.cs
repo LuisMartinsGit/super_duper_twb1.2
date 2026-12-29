@@ -163,7 +163,7 @@ namespace TheWaningBorder.Core.Replay
             GameSettings.ObserverViewFaction = null;
             GameSettings.LocalPlayerFaction = (Faction)LocalFaction;
             GameSettings.ReplayHumanMask = HumanMask;
-            if (!string.IsNullOrEmpty(Map)) GameSettings.SelectedMapScene = Map;
+            if (!string.IsNullOrEmpty(Map)) GameSettings.SelectedMapScene = TheWaningBorder.Core.Maps.MapRegistry.CurrentName(Map);
 
             LockstepTiming.TicksPerSecond = TicksPerSecond;
             LockstepTiming.InputDelayTicks = InputDelayTicks;

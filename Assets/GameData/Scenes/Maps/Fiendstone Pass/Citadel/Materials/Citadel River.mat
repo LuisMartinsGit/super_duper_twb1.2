@@ -23,16 +23,22 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _Flow:
+        m_Texture: {fileID: 2800000, guid: 9d6b71ed583b2fe44b96fda27fa5428a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Paint:
         m_Texture: {fileID: 2800000, guid: 5d368544ed552154a9346e77953c2ed5, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Clear: 1.4
     - _Drift: 0.2
     - _DriftSize: 6
     - _DriftSpeed: 0.16
     - _Glint: 0.09
+    - _Kind: 1
     - _Ripple: 0.1
     m_Colors:
     - _MapRect: {r: -512, g: -112, b: 1024, a: 224}
