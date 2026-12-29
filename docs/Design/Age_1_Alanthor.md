@@ -1264,7 +1264,8 @@ its SO, no worker. At level 3 the walk passes between its columns.
 
 **The cannon takes the place of the trebuchet on the wall** (developer,
 2026-12-26: level 3 has a *"canon emplacement"*). It is the same weapon in the
-same slot: price, damage, splash, range and cooldown are unchanged. Its shot flies
+same slot, and came with its price, damage, splash, range and cooldown (damage and range
+were lowered on 2026-12-29, decision 152). Its shot flies
 flat and fast instead of high, and the ids keep their old names
 (`Alanthor_TrebuchetEmplacement`, `Alanthor_EmplacedTrebuchet`). The Siege Yard's
 Trebuchet became a **Cannon** on the same day (decision 138). It is a unit of its
@@ -1580,8 +1581,7 @@ models, textures and animations of their own. They replace the kit mixes of
 
 Developer: mix items from all kits (Roman, samurai, knight) into something
 unique; the gold shines as on buildings. Since 2026-12-25 this is the look of
-the **Militia** (peasant, straw hat) and, below, of the sect units, the heroes
-and the mounted units.
+the **Militia** (peasant, straw hat) and, below, of the sect units and the heroes.
 
 - **Weapon tiers**: stone is dark, iron bright, veilstone a cyan blade, shard a
   brighter one.
@@ -1597,17 +1597,18 @@ and the mounted units.
   `eliteScale` larger (`UnitWorldScale.asset`; every hero and every sect unit,
   any culture, the Ledger included). Only their weapon changes, with the
   Garrison's weapon techs (ranged ones: the arrow techs).
-- **Mounted units** (`CavalryKit.cs`): kit riders on the LP Horse pack's horse
-  (not in git; re-import it like the Synty kits). The Outrider's armour follows
-  the Royal Stable's level; lances follow the lance techs and the horse's barding
-  the barding techs (Outrider and Cataphract). King Lexor rides a white horse in
-  gold barding, his sword following the Garrison's weapon techs.
-- **Barding is a caparison (2026-11-26, developer: "strapping shields to the
-  horse and calling it armor is strange")**: cloth in the player's colour down
-  both flanks and across the chest, its trim leather, iron, brass, then gold
-  with the barding tier. **The Cataphract is a heavy knight** (the knights'
-  plate, gilded samurai pauldrons, the great helm) **with a naginata**, no
-  shield; the naginata follows the lance techs.
+- **King Lexor** (`CavalryKit.cs`) is a kit rider on the LP Horse pack's horse (not
+  in git; re-import it like the Synty kits): a white horse in gold barding, his
+  sword following the Garrison's weapon techs. **The barding is a caparison
+  (2026-11-26, developer: "strapping shields to the horse and calling it armor is
+  strange")**: cloth in the player's colour down both flanks and across the chest.
+- **The Outrider, the Cataphract, the Litharch and the Worker** are the project's own
+  models since 2026-12-29 (`RiderAndWorkerAuthor.cs`, made by
+  `tools/blender/riders_and_workers/` and, the Worker, by `tools/blender/worker/`;
+  [Art_Direction.md § 6.14](Art_Direction.md)). The Worker is sculpted on a real human
+  base, as heavy as the Ledger: two meshes under a `LODGroup`, sheets with normal maps.
+  The Outrider's armour follows the Royal Stable's level; lances follow the lance
+  techs and the horses' armour the barding techs.
 - **The siege engines** are the project's own models since 2026-12-26
   (`AlanthorSiegeAuthor.cs`, modelled by `tools/blender/siege_engines/`;
   [Art_Direction.md § 6.10](Art_Direction.md)): the Synty engines of `SiegeKit.cs`

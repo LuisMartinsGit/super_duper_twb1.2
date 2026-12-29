@@ -15,7 +15,8 @@ MonoBehaviour:
   id: Alanthor_Worker
   displayName: Worker
   unitClass: human_support
-  description: "Builds and repairs - the only unit that does. Can also be put to work inside a Farm."
+  description: Builds and repairs - the only unit that does. Can also be put to work
+    inside a Farm.
   hp: 70
   speed: 3.2
   trainingTime: 22.4
@@ -49,6 +50,9 @@ MonoBehaviour:
   siegeRange: 0
   siegeCooldown: 0
   aoeRadius: 0
+  multishotTargets: 0
+  multishotCooldown: 0
+  multishotOf: 
   tags:
   - Infantry
   - Light
@@ -58,4 +62,4 @@ MonoBehaviour:
   abilities: []
   prefab: {fileID: 5985501533399917541, guid: dceefac1b3193eb46b2a6b2924d6d5eb, type: 3}
   presentationId: 600
-  animatorController: {fileID: 9100000, guid: a17c0de1000000000000000000000100, type: 2}
+  animatorController: {fileID: 9100000, guid: 9eef17789a45d434ebf3d05346d7a5ba, type: 2}

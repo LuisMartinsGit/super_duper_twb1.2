@@ -15,7 +15,8 @@ MonoBehaviour:
   id: Alanthor_Litharch
   displayName: Litharch
   unitClass: human_support
-  description: "A priest: heals allies near him and clears cursed ground with Cleanse and Cleanse Pulse. Can serve one sect for life and gain its ward."
+  description: 'A priest: heals allies near him and clears cursed ground with Cleanse
+    and Cleanse Pulse. Can serve one sect for life and gain its ward.'
   hp: 70
   speed: 3.6
   trainingTime: 16.8
@@ -49,6 +50,9 @@ MonoBehaviour:
   siegeRange: 0
   siegeCooldown: 0
   aoeRadius: 0
+  multishotTargets: 0
+  multishotCooldown: 0
+  multishotOf: 
   tags:
   - Ranged
   bonusVsTags: []
@@ -59,4 +63,4 @@ MonoBehaviour:
   - Cleanse Pulse
   prefab: {fileID: 2303961623429646327, guid: e520ba514f1e6ca42a8c8895b9d885ea, type: 3}
   presentationId: 602
-  animatorController: {fileID: 9100000, guid: 7c16b49f586728f47ad4c7ce2c42355f, type: 2}
+  animatorController: {fileID: 9100000, guid: 75951b8f287a2da41a880fe224d923ac, type: 2}

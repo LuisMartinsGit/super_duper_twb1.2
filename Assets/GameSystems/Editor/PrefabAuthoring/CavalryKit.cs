@@ -1,6 +1,7 @@
 // CavalryKit.cs
-// The mounted units (developer, 2026-11-25: "add the riders"): the Outrider, the
-// Cataphract and King Lexor, kit riders on the LP Horse pack's horse.
+// King Lexor (developer, 2026-11-25: "add the riders"), a kit rider on the LP Horse
+// pack's horse. The Outrider and the Cataphract were mixed here too, until they got
+// models of their own (2026-12-29, RiderAndWorkerAuthor).
 //
 //   Horse    the pack's mesh reduced (vertex clustering, which also gives it the
 //            kits' faceted look) and repainted into the shared palette; only the
@@ -8,12 +9,10 @@
 //   Rider    the Roman skeleton on the saddle bone: the pack's seated legs, the
 //            knights' upper body for guard and strike (MountedRider hands him
 //            the horse's state)
-//   Level    the Outrider's armour follows the Royal Stable 1 / 2 / 3
-//   Lance    Stone / Iron / Veilstone Lances (Lexor: the Garrison's weapon techs)
-//   Barding  Iron / Chain / Plate Barding (Lexor: always the gold): since
-//            2026-11-26 a CAPARISON in the player's colour, its trim leather,
-//            iron, brass then gold (developer: "strapping shields to the horse
-//            and calling it armor is strange")
+//   Sword    the Garrison's weapon techs
+//   Barding  since 2026-11-26 a CAPARISON in the player's colour, trimmed with gold
+//            (developer: "strapping shields to the horse and calling it armor is
+//            strange")
 //
 //   Waning Border > Art > Units > Render Cavalry   (Temp/cavalry/)
 
@@ -36,16 +35,13 @@ namespace TheWaningBorder.EditorTools
         const string HP = "Assets/LPHorse_Version_2_9/Version_2_9/";
         const string HCoat = "Assets/LPHorse_Version_2_9/Version_2_31/Horse3D/Textures/Horse_Body_";
         const string HorsePrefab = HP + "Prefabs/Not Saddled/LP_Horse_Mesh_2_9_Brown_01 Variant.prefab";
-        const string StableUnits = "Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/Units/";
         const float HorseScale = 0.72f;
-        static readonly string[] LanceTechs = { "StoneBardedLances", "IronBardedLances", "VeilstoneLances" };
-        static readonly string[] BardingTechs = { "IronBarding", "VeilstoneBarding", "PlateBarding" };
         // The seat, in the horse's rest space, before HorseScale.
         static Vector3 Seat = new Vector3(0f, 2.18f, 0.06f);
 
         sealed class Mount
         {
-            public string name, dir, id, ladder, coat, gallop;
+            public string name, dir, id, coat, gallop;
             public Func<int, Part[]> body, head;
             public int levels;
             public Func<int, Part[]> lance;
@@ -54,42 +50,10 @@ namespace TheWaningBorder.EditorTools
             public Func<Part[]> shield, back;
             /// <summary>Barding tiers: 0 is what the horse wears unresearched.</summary>
             public int bardFrom, bardTo;
-            public bool bardLadder, hold;
         }
 
         static Mount[] Mounts() => new[]
         {
-            new Mount
-            {
-                name = "Outrider", id = "Alanthor_Outrider", dir = StableUnits + "Outrider/", ladder = "Alanthor_RoyalStable",
-                coat = "ChestnutBlack", gallop = "Rig_Gallop_Steady_RootMotion", levels = 3, hold = true,
-                body = l => l switch
-                {
-                    1 => new[] { Paint(Body(KChr + "Rider_01.prefab", Zone.Head | Zone.Torso | Zone.UpperArm | Zone.ForeArm), (c, p) => Reds(c)), Body(JChr + "Shinobi_01.prefab", Zone.Thigh | Zone.Shin) },
-                    2 => new[] { Body(JSoldier, Zone.All & ~Zone.Shin), Body(KSoldier, Zone.Shin) },
-                    _ => new[] { Body(Samurai2, Zone.All & ~Zone.Shin), Body(KSoldier, Zone.Shin), Gilded(Shells(RSoldier, RomanShoulders)) },
-                },
-                head = l => l switch
-                {
-                    1 => new[] { new Part { prefab = KAtt + "Soldier_01.prefab", scale = 1.06f, move = new Vector3(0f, 0.065f, 0.03f) } },
-                    2 => new[] { Jingasa(1) },
-                    _ => new[] { Samurai("Helmet_03"), Crest("Helmet_03", 0.02f) },
-                },
-                lance = t => new[] { Armed(J + "Weapons/J_SM_Wep_Spear_02.prefab", t, 0.95f, 0.7f) }, lances = 4, lanceTechs = LanceTechs,
-                bardFrom = 0, bardTo = 3, bardLadder = true,
-            },
-            new Mount
-            {
-                name = "Cataphract", id = "Alanthor_Cataphract", dir = StableUnits + "Cataphract/", ladder = "Alanthor_RoyalStable",
-                coat = "BlackBlack", gallop = "Rig_Left_Lead_Canter_RootMotion", levels = 1, hold = true,
-                // A heavy knight (developer, 2026-11-26): the knights' plate, the
-                // samurai's great pauldrons gilded over it, the knights' great
-                // helm; a naginata, no shield.
-                body = l => new[] { Body(KSoldier, Zone.All), Gilded(Shells(Samurai3, SamuraiShoulders)) },
-                head = l => new[] { new Part { prefab = KAtt + "Soldier_01.prefab", scale = 1.06f, move = new Vector3(0f, 0.065f, 0.03f) } },
-                lance = t => new[] { Armed(J + "Weapons/J_SM_Wep_Spear_04.prefab", t, 1.25f, 0.9f) }, lances = 4, lanceTechs = LanceTechs,
-                back = Cape, bardFrom = 1, bardTo = 4, bardLadder = true,
-            },
             new Mount
             {
                 name = "KingLexor", id = "King Lexor", dir = LexorDir, coat = "WhiteWhite", gallop = "Rig_Gallop_Steady_RootMotion", levels = 1,
@@ -424,8 +388,7 @@ namespace TheWaningBorder.EditorTools
             });
             var lances = OnePerLevel(e.lances, t =>
             {
-                var w = Piece(e.name + "_Lance_T" + (t - 1), hand, e.hold ? L.SpearPos : new Vector3(0.09f, 0.03f, 0f), new Vector3(-90f, 0f, 0f), Role.Gold, e.lance(t - 1), log);
-                if (e.hold) L.HoldAtMiddle(w);
+                var w = Piece(e.name + "_Lance_T" + (t - 1), hand, new Vector3(0.09f, 0.03f, 0f), new Vector3(-90f, 0f, 0f), Role.Gold, e.lance(t - 1), log);
                 return w;
             });
             Finish(rider);
@@ -447,12 +410,10 @@ namespace TheWaningBorder.EditorTools
             mr.rider.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             var kit = root.AddComponent<UnitAgeKit>();
             kit.aged = new[] { horse };
-            kit.levelLadderId = e.ladder;
             kit.bodies = bodies;
             kit.weapons = lances;
             kit.weaponTechs = e.lanceTechs;
             kit.quivers = barding.ToArray();
-            kit.quiverTechs = e.bardLadder ? BardingTechs : null;
             root.AddComponent<UnitPlayerColor>();
             return root;
         }
@@ -528,12 +489,10 @@ namespace TheWaningBorder.EditorTools
         public static void RenderCavalry()
         {
             Directory.CreateDirectory("Temp/cavalry");
-            string O = StableUnits + "Outrider/Outrider.prefab", C = StableUnits + "Cataphract/Cataphract.prefab", X = LexorDir + "KingLexor.prefab";
-            const string Idle = "Rig_Idle_Center", Gallop = "Rig_Gallop_Steady_RootMotion", Canter = "Rig_Left_Lead_Canter_RootMotion";
+            string X = LexorDir + "KingLexor.prefab";
+            const string Idle = "Rig_Idle_Center", Gallop = "Rig_Gallop_Steady_RootMotion";
             Func<GameObject> F(string p, int l, int w, int b, string clip, float t, bool s) => () => MountPose(p, l, w, b, clip, t, s);
             void Sheet(string png, params Func<GameObject>[] f) => Row("Temp/cavalry/" + png, f.Select<Func<GameObject>, Func<GameObject>>(m => () => { var g = m(); g.transform.rotation = Quaternion.Euler(0f, 88f, 0f); return g; }).ToArray(), false, 3.3f, 3.2f, 500);
-            Sheet("outrider.png", F(O, 1, 0, 0, Idle, 0f, false), F(O, 1, 1, 1, Idle, 0f, true), F(O, 2, 2, 2, Gallop, 0.2f, false), F(O, 3, 3, 3, Gallop, 0.7f, true), F(O, 3, 3, 3, Idle, 0f, false));
-            Sheet("cataphract.png", F(C, 1, 0, 0, Idle, 0f, false), F(C, 1, 1, 1, Idle, 0f, true), F(C, 1, 2, 2, Canter, 0.3f, false), F(C, 1, 3, 3, Canter, 0.7f, true));
             Sheet("lexor.png", F(X, 1, 0, 0, Idle, 0f, false), F(X, 1, 2, 0, Gallop, 0.1f, false), F(X, 1, 3, 0, Gallop, 0.6f, true), F(X, 1, 4, 0, Idle, 0f, true));
         }
     }

@@ -41,15 +41,17 @@ namespace TheWaningBorder.UI.Ingame
             return Portraits.Of(tex);
         }
 
+        /// <summary>One picture for every level, but a portrait like the soldiers' (see Closer).</summary>
+        private static readonly string[] Portrayed = { "Alanthor_Scout_L0", "Alanthor_Worker_L0", "Alanthor_Litharch_L0", "Alanthor_Cataphract_L0" };
+
         /// <summary>How much larger a picture has to be drawn for its figure to stand as large
-        /// as the others. The foot soldiers of Alanthor are portraits; riders, heroes and
+        /// as the others. The people of Alanthor are portraits; heroes, sect units and
         /// the people of Age 0 stand whole and small in the middle of theirs.</summary>
         internal static float Closer(Sprite picture)
         {
             if (picture == null) return 1f;
             string n = picture.name;
-            bool small = n.EndsWith("_L0", System.StringComparison.Ordinal) && n != "Alanthor_Scout_L0"
-                || n.Contains("Outrider") || n.Contains("Cataphract");
+            bool small = n.EndsWith("_L0", System.StringComparison.Ordinal) && System.Array.IndexOf(Portrayed, n) < 0;
             return small ? 1.45f : 1f;
         }
 

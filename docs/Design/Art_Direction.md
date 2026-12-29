@@ -1453,6 +1453,67 @@ to a frame, a hundred Swordsmen 4.4; twenty Godsplinters no more than the measur
 wavers. A horde of 190 of all three kinds adds 11 ms, of which the view's own work on the main
 thread is under 3.
 
+### 6.14 The riders, the Litharch and the Workers (2026-12-29)
+
+Developer, about models he had made himself (the page "Model review"): *"Implement the units
+from the artifact into the game (cavalry litharch and workers)"*. About the Worker among
+them: *"I don't like the worker looking like a dwarf, he should look like the other units.
+Also he should have a hammer and not a pickaxe"*, *"lose the cowel entirely, and recolor his
+clothes. In the age 0 worker, the clothes are tattered and the hair is disheveled, while in
+the Alanthor worker, he has a tailored look and a hat"*. About a first Worker, put together
+from the Scouts' pieces: *"Use blender. These look like rubbish. I expect the same LOD as in
+the ledger"*. About a second, modelled freehand: *"character looks cartoonish. and has swolen
+cheeks/lips, strange ears"*, *"lookup a basic human shape, and model from there"*.
+
+| Unit | Known by | The player's colour |
+|---|---|---|
+| **Outrider** | a dun horse, an open helmet, a pennant on his lance | scarf, pennant, reins, the cloth on the horse's back |
+| **Cataphract** | a horse of teal crystal under steel and gold, a great helmet with a crest of crystal, a kite shield | the horse's skirt, the reins, the shield |
+| **Litharch** (Alanthor) | a tall white mitre, a crystal in a stone arch on his staff | cope and stole |
+| **Worker** (Age 0) | a tattered, patched tunic with torn sleeves, a rope for a belt, torn breeches, wrapped feet, unkempt hair, a hammer of black iron | the tunic, faded and grimed |
+| **Worker** (Alanthor) | a waistcoat with brass buttons over a linen shirt with rolled sleeves, a leather half apron, a peaked cap, tall boots, a steel hammer bound in brass | waistcoat and cap |
+
+- **Both Workers are one man** with one hammer and the same movements. **No cowl, no beard, no
+  pickaxe.** He builds and digs with the same blow.
+- **He is modelled on a real human figure, with true proportions.** The base is MakeHuman's
+  base mesh (public domain, CC0), shaped into a working man of about thirty-five and brought
+  into the Worker's rest pose with real hands shut round the shaft. His head, forearms and
+  hands (and the Age 0 man's shins) are that mesh; everything he wears is modelled on that
+  body. No larger head, no face drawn freehand: both were tried and both read as a cartoon.
+- **He is as heavy as the Ledger** (`LedgerHeroAuthor.cs`): two meshes under one `LODGroup`, the
+  full one of about 16,400 triangles (Alanthor 16,505, Age 0 16,371) and a second of about
+  6,830, changing at the Ledger's steps (0.7 and 0.005 of the screen's height). Two sheets,
+  both with normal maps baked from the sculpture: what is painted once for all players
+  (2048) and the player's cloth (1024; every player's dyed copy is 512).
+- **Painted by the Dota 2 character art guide** the developer pointed to: darkest at his
+  boots, lightest and strongest in colour high on him, the player's colour on his upper body,
+  detail where it matters and quiet elsewhere.
+- **A rider and his horse are one model**, one skeleton with one Animator. Only King Lexor still
+  is two (`MountedRider`); he and the Litharch of Age 0 are the last ones mixed from the kits.
+- **Their looks follow the faction** (`UnitAgeKit`):
+
+| Step | Outrider | Cataphract |
+|---|---|---|
+| Royal Stable level 2 and 3 | a steel cuirass; gilt shoulders, thigh plates and a crest in the player's colour | one look |
+| lance techs: wood, then stone, steel, crystal | the head of his lance | the head of his lance |
+| barding techs | plates on head and breast; mail on the neck; plates on neck and croup | more plates on the flanks; mail on the neck; plates and crystals on the croup |
+
+- **The lance comes down in a charge.** `UnitAnimationSync` tells an Animator that knows the word
+  `IsCharging` when its rider sprints (Full Gallop), when his charge goes in and when he has come
+  up to a gallop. The Cataphract has a clip for it.
+- **They die as the soldiers do**, forward onto the ground, and what they held lies beside them. A
+  rider goes down with his horse.
+
+The models and their sheets are in the `Art/` folder of each unit, what both riders gain on one
+sheet in `RoyalStable/Units/Art/`. Riders and Litharch are made by
+`tools/blender/riders_and_workers/`, the Workers by `tools/blender/worker/` (on the bones and
+clips the riders' tool keeps for them);
+`Waning Border > Art > Units > Author Riders, Litharch and Workers` puts a new export into the
+prefabs, `Render Rider, Litharch and Worker Icons` draws their icons, `Check Riders, Litharch and
+Workers` takes pictures of every look and movement (`Temp/riders/`). The Worker of Age 0 has a
+controller of his own (`WorkerRagged.controller`): `Worker.controller` beside it still drives the
+Slave and the Tinker.
+
 ## 7. Fog of war & the void
 
 ### 7.1 Fog of war
@@ -2023,7 +2084,9 @@ Every unit that is a man on foot stands as tall as the Spearman: his body
 other unit prefab carries the ROOT scale that makes its body the same height
 (`UnitHeightPass.cs`, menu `Waning Border > Art > Scale > Units: Body Heights -
 Match The Spearman`; `Units: Measure Sizes` lists them). A mounted unit is
-matched by its rider's torso when the rider is a humanoid rig. Engines, wagons,
+matched by its rider's torso when the rider is a humanoid rig; the Outrider and the
+Cataphract are one mesh with their horse and stand as tall as King Lexor's
+(`RiderAndWorkerAuthor.HorseScale`). Engines, wagons,
 the Ledger and code-built visuals are not men and keep their own size. How
 large units are DRAWN is still one factor for all of them, `UnitWorldScale.asset`;
 speed and collision radius on the unit SOs were scaled with it. Buildings take

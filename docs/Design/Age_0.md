@@ -787,11 +787,27 @@ its name.
 
 ## The look of the Worker, the Scout and the Litharch (2026-11-25)
 
-**Since decision 121 (2026-11-26) the looks below are the ALANTHOR units'**
-(`Alanthor_Worker`, `Alanthor_Scout`, `Alanthor_Litharch`); the Age 0 units
-wear a ragged peasant look of the Militia's kind (`CivilianKit.cs`).
+**Since decision 121 (2026-11-26) each of them has two looks**: a ragged one in Age 0, with
+no culture in it, and the Alanthor's (`Alanthor_Worker`, `Alanthor_Scout`,
+`Alanthor_Litharch`). The Age 0 Litharch, a hedge priest in sackcloth with a hood, is the
+last of them that is mixed from the kits (`CivilianKit.cs`).
 
-The Worker and the Litharch are mixed from the three kits (CivilianKit.cs), one look each. Worker: smith apron, kimono sleeves in the player colour, a hammer in the hand his clips swing. Litharch: the healing and cleansing priest - white and gold vestments, mitre, a staff with a pale-gold glowing crystal.
+### The Worker and the Litharch (2026-12-29)
+
+The Worker is one man in two dresses, with the same hammer
+([Art_Direction.md § 6.14](Art_Direction.md)):
+
+| | Age 0 | Alanthor |
+|---|---|---|
+| Dress | a tattered tunic with patches and torn sleeves, torn breeches, wrapped feet, a rope for a belt | a waistcoat with brass buttons over a linen shirt, a leather half apron, tall boots |
+| Head | unkempt hair, unshaven | a peaked cap |
+| Hammer | black iron | steel bound in brass |
+| The player's colour | the tunic, faded and grimed | waistcoat and cap |
+
+He is a sculpted figure on a real human base, as heavy as the Ledger (two meshes, normal maps).
+
+The Alanthor's Litharch is the healing and cleansing priest: a tall white mitre, cope and stole
+in the player's colour, a staff with a crystal in a stone arch.
 
 ### The Scout (2026-12-24)
 

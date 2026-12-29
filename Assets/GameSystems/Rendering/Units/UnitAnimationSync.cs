@@ -20,6 +20,7 @@ namespace TheWaningBorder.Rendering
     ///   IsBuilding (bool)  — Worker constructing/repairing at a site
     ///   IsMining (bool)    — Worker gathering at a deposit
     ///   IsHealing (bool)   — litharch healing a target
+    ///   IsCharging (bool)  — a rider at a gallop with his lance down
     ///   IsDead (trigger)   — set once when health drops to 0
     ///   AttackSpeed (float) — for animation speed scaling
     ///
@@ -56,13 +57,14 @@ namespace TheWaningBorder.Rendering
         private static readonly int IsBuildingHash = Animator.StringToHash("IsBuilding");
         private static readonly int IsMiningHash = Animator.StringToHash("IsMining");
         private static readonly int IsHealingHash = Animator.StringToHash("IsHealing");
+        private static readonly int IsChargingHash = Animator.StringToHash("IsCharging");
         private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
         private static readonly int AttackSpeedHash = Animator.StringToHash("AttackSpeed");
 
         // Track which parameters exist on this animator
         private bool _hasIsMoving, _hasIsAttacking, _hasIsWorking;
         private bool _hasIsBuilding, _hasIsMining;
-        private bool _hasIsHealing, _hasIsDead, _hasAttackSpeed;
+        private bool _hasIsHealing, _hasIsCharging, _hasIsDead, _hasAttackSpeed;
 
         // Natural attack clip length (seconds); 0 = no attack clip found.
         private float _attackClipLength;
@@ -110,7 +112,7 @@ namespace TheWaningBorder.Rendering
         // Reset in OnEnable, because an Animator that does NOT keep its state
         // on disable comes back with default parameters.
         private sbyte _vMoving = -1, _vAttacking = -1, _vWorking = -1;
-        private sbyte _vBuilding = -1, _vMining = -1, _vHealing = -1;
+        private sbyte _vBuilding = -1, _vMining = -1, _vHealing = -1, _vCharging = -1;
         private float _vAttackSpeed = float.NaN;
 
         // Distance LOD: this component disabled the Animator and steps it.
@@ -184,6 +186,7 @@ namespace TheWaningBorder.Rendering
                 else if (hash == IsBuildingHash) _hasIsBuilding = true;
                 else if (hash == IsMiningHash) _hasIsMining = true;
                 else if (hash == IsHealingHash) _hasIsHealing = true;
+                else if (hash == IsChargingHash) _hasIsCharging = true;
                 else if (hash == IsDeadHash) _hasIsDead = true;
                 else if (hash == AttackSpeedHash) _hasAttackSpeed = true;
             }
@@ -206,7 +209,7 @@ namespace TheWaningBorder.Rendering
             _animRate = 1f;
             if (_animator == null || _animator.runtimeAnimatorController == null) return;
             ReadClips();
-            _vMoving = _vAttacking = _vWorking = _vBuilding = _vMining = _vHealing = -1;
+            _vMoving = _vAttacking = _vWorking = _vBuilding = _vMining = _vHealing = _vCharging = -1;
             _vAttackSpeed = float.NaN;
             _shotStage = ShotStage.Waiting;
         }
@@ -289,7 +292,7 @@ namespace TheWaningBorder.Rendering
         void OnEnable()
         {
             UnitAnimationTicker.Register(this);
-            _vMoving = _vAttacking = _vWorking = _vBuilding = _vMining = _vHealing = -1;
+            _vMoving = _vAttacking = _vWorking = _vBuilding = _vMining = _vHealing = _vCharging = -1;
             _vAttackSpeed = float.NaN;
             _wasVisible = false;   // re-poll on the first visible frame
         }
@@ -411,6 +414,8 @@ namespace TheWaningBorder.Rendering
             }
             if (_hasIsMoving)
                 SetBoolCached(IsMovingHash, isMoving, ref _vMoving);
+            if (_hasIsCharging)
+                SetBoolCached(IsChargingHash, isMoving && Charging(), ref _vCharging);
 
             // The move clip plays at the unit's real pace: actual ground
             // speed over the speed the clip was authored for.
@@ -558,6 +563,15 @@ namespace TheWaningBorder.Rendering
             }
 
         }
+
+        /// <summary>The lance is down: he sprints (Full Gallop disarms him while it lasts), a charge is
+        /// going in, or he has come up to a gallop.</summary>
+        private bool Charging()
+            => TransientState.Active<TheWaningBorder.Abilities.TempDisarm>(_em, LinkedEntity)
+               || (TransientState.Active<TheWaningBorder.Abilities.FirstStrike>(_em, LinkedEntity)
+                   && _em.GetComponentData<TheWaningBorder.Abilities.FirstStrike>(LinkedEntity).WindowRemaining > 0f)
+               || (_em.HasComponent<TheWaningBorder.Abilities.GallopState>(LinkedEntity)
+                   && _em.GetComponentData<TheWaningBorder.Abilities.GallopState>(LinkedEntity).Active != 0);
 
         /// <summary>Seconds one melee swing is shown for — the window the
         /// simulation keeps the attacker planted (never past its cooldown).</summary>

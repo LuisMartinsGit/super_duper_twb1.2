@@ -1,6 +1,7 @@
 // UnitGearIcons.cs
 // Pictures for the action buttons, of the units InfantryKit mixes from the Synty kits.
-// The Alanthor's soldiers draw their own (AlanthorSoldierAuthor), and so does the Scout.
+// The Alanthor's soldiers draw their own (AlanthorSoldierAuthor), and so do the Scout, the
+// riders, the Alanthor's Litharch and the Workers (RiderAndWorkerAuthor).
 
 using System.IO;
 using System.Text;
@@ -80,15 +81,13 @@ namespace TheWaningBorder.EditorTools
                 }
                 Unit(UnitsDir + "Spearman_L0.png", LegionarySpearmanAuthor.BuildRig(log, null), true, 1);
                 foreach (var (id, prefab) in InfantryKit.MountPrefabs())
-                    for (int l = 1; l <= (id == "Alanthor_Outrider" ? 3 : 1); l++)
-                    {
-                        var go = InfantryKit.MountPose(prefab, l, 0, l - 1, "Rig_Idle_Center", 0f, false, Neutral);
-                        go.transform.SetParent(stage.transform, true);
-                        go.transform.rotation = Quaternion.Euler(0f, 40f, 0f);
-                        string file = UnitsDir + id + "_L" + (id == "Alanthor_Outrider" ? l : 0) + ".png";
-                        LegionaryShot.Shoot(LegionaryShot.BoundsOf(go), 200f, 8f, 256, 256, file, false, true);
-                        Object.DestroyImmediate(go);
-                    }
+                {
+                    var go = InfantryKit.MountPose(prefab, 1, 0, 0, "Rig_Idle_Center", 0f, false, Neutral);
+                    go.transform.SetParent(stage.transform, true);
+                    go.transform.rotation = Quaternion.Euler(0f, 40f, 0f);
+                    LegionaryShot.Shoot(LegionaryShot.BoundsOf(go), 200f, 8f, 256, 256, UnitsDir + id + "_L0.png", false, true);
+                    Object.DestroyImmediate(go);
+                }
                 InfantryKit.EliteIcons((id, rig) => Unit(UnitsDir + id + "_L0.png", rig, true, 1), log);
 
                 // The spear's head and the sword of a tier, crossed - the tech

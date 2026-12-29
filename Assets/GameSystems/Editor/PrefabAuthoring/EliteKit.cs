@@ -54,8 +54,6 @@ namespace TheWaningBorder.EditorTools
         sealed class Elite
         {
             public string name, dir, id;
-            /// <summary>The controller asset, when it is not dir + name (an Alanthor variant shares its Age 0 unit's).</summary>
-            public string ctrl;
             public string[] clips;
             public Func<Part[]> body, head, shield, back;
             public Func<int, Part[]> main, off;
@@ -237,7 +235,7 @@ namespace TheWaningBorder.EditorTools
         /// <summary>Hands each elite's rig to <paramref name="shoot"/> for its button picture.</summary>
         internal static void EliteIcons(Action<string, GameObject> shoot, StringBuilder log)
         {
-            foreach (var e in Elites().Concat(Civilians()).Concat(RaggedCivilians())) shoot(e.id, EliteRig(e, null, log));
+            foreach (var e in Elites().Concat(RaggedCivilians())) shoot(e.id, EliteRig(e, null, log));
         }
 
         internal static IEnumerable<string> ElitePrefabs() => Elites().Select(e => e.dir + e.name + ".prefab");
