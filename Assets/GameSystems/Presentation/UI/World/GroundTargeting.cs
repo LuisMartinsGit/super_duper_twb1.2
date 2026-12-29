@@ -173,12 +173,13 @@ namespace TheWaningBorder.UI.World
 
             Ray ray = cam.ScreenPointToRay(UnityEngine.Input.mousePosition);
 
-            // Physics first (terrain collider), then analytic fallback:
-            // march the ray against the heightfield.
-            if (Physics.Raycast(ray, out var hit, 2000f))
+            // Physics first (what a click finds there, looking through units), then
+            // analytic fallback: march the ray against the heightfield.
+            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            if (world != null && world.IsCreated && TheWaningBorder.Input.ScreenPick.PointAt(
+                    UnityEngine.Input.mousePosition, 2000f, Physics.DefaultRaycastLayers, world.EntityManager, out Vector3 seen))
             {
-                point = new float3(hit.point.x,
-                    TerrainUtility.GetSurfaceHeight(hit.point.x, hit.point.z, hit.point.y), hit.point.z);
+                point = new float3(seen.x, TerrainUtility.GetSurfaceHeight(seen.x, seen.z, seen.y), seen.z);
                 return true;
             }
 

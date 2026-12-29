@@ -135,6 +135,7 @@ namespace TheWaningBorder.UI.World
                 _em = _world.EntityManager;
 
             _baseMat = CreateBaseMaterial();
+            TheWaningBorder.Rendering.UnitSelectionRing.Scale = ringRadiusScale;
         }
 
         void LateUpdate()

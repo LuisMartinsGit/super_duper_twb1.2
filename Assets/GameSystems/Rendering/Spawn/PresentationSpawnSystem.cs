@@ -1642,44 +1642,49 @@ public partial class PresentationSpawnSystem : MonoBehaviour
     internal static BoxCollider FitSelectionCollider(GameObject root, Entity entity, EntityManager em,
         float minWorldXZ = 0.9f, float minWorldY = 1.0f)
     {
-        if (em.Exists(entity))
-        {
-            if (em.HasComponent<BuildingSize>(entity))
-            {
-                // Grid cells are 1 m. Floor both axes by the SHORT side so the
-                // box stays correct whichever way the building is rotated.
-                var bs = em.GetComponentData<BuildingSize>(entity);
-                minWorldXZ = Mathf.Max(minWorldXZ, Mathf.Min(bs.Width, bs.Height));
-                minWorldY = Mathf.Max(minWorldY, 2.0f); // buildings are never ankle-high
-            }
-            else if (em.HasComponent<Radius>(entity))
-            {
-                minWorldXZ = Mathf.Max(minWorldXZ, em.GetComponentData<Radius>(entity).Value * 2f);
-            }
-        }
+        bool isBuilding = em.Exists(entity) && em.HasComponent<BuildingSize>(entity);
+        bool isUnit = !isBuilding && em.Exists(entity) && em.HasComponent<Radius>(entity);
+        if (isBuilding) minWorldY = Mathf.Max(minWorldY, 2.0f); // buildings are never ankle-high
 
         var col = FitSelectionCollider(root, minWorldXZ, minWorldY);
+        var ls = root.transform.lossyScale;
+        float sx = Mathf.Abs(ls.x) > 1e-4f ? Mathf.Abs(ls.x) : 1f;
+        float sz = Mathf.Abs(ls.z) > 1e-4f ? Mathf.Abs(ls.z) : 1f;
 
-        // A BUILDING'S CLICK TARGET IS ITS FOOTPRINT (2026-12-12): the same
-        // rectangle its selection outline draws (BuildingSelectionContour:
-        // BuildingSize in metres, centred on the entity, turned with it), as
-        // tall as the art. The box used to wrap every renderer - the ground
-        // patch, flags, smoke, a roof overhang - so it reached over the
-        // neighbouring building and a click meant for one landed on the other.
-        if (col != null && em.Exists(entity) && em.HasComponent<BuildingSize>(entity))
+        // A UNIT'S BOX HOLDS ITS BODY AND ITS SELECTION RING (2026-12-29). It
+        // only says which units a click may mean: ScreenPick then asks for the
+        // body itself (UnitBodyShape) and, failing that, for the ring.
+        if (col != null && isUnit)
+        {
+            float ringR = Mathf.Max(0.01f, em.GetComponentData<Radius>(entity).Value * UnitSelectionRing.Scale);
+            float halfX = Mathf.Max(ringR / sx, Mathf.Abs(col.center.x) + col.size.x * 0.5f);
+            float halfZ = Mathf.Max(ringR / sz, Mathf.Abs(col.center.z) + col.size.z * 0.5f);
+            col.center = new Vector3(0f, col.center.y, 0f);
+            col.size = new Vector3(2f * halfX, col.size.y, 2f * halfZ);
+        }
+
+        // A BUILDING'S CLICK TARGET NEVER GOES PAST ITS MODEL OR ITS FOOTPRINT
+        // (2026-12-28): the box is the renderer bounds, cut down to the
+        // footprint rectangle the selection outline draws (BuildingSize in
+        // metres, centred on the entity). It no longer grows to the footprint
+        // when the model is smaller, and it still stops at the footprint so a
+        // click meant for a neighbour lands on the neighbour.
+        if (col != null && isBuilding)
         {
             var bs = em.GetComponentData<BuildingSize>(entity);
             if (bs.Width > 0 && bs.Height > 0)
             {
-                var ls = root.transform.lossyScale;
-                float sx = Mathf.Abs(ls.x) > 1e-4f ? Mathf.Abs(ls.x) : 1f;
-                float sz = Mathf.Abs(ls.z) > 1e-4f ? Mathf.Abs(ls.z) : 1f;
-                var c = col.center; var sizeL = col.size;
-                c.x = 0f; c.z = 0f;
-                sizeL.x = bs.Width / sx;
-                sizeL.z = bs.Height / sz;
+                float fpX = bs.Width / sx;
+                float fpZ = bs.Height / sz;
+                float halfX = Mathf.Min(col.size.x * 0.5f, fpX * 0.5f);
+                float halfZ = Mathf.Min(col.size.z * 0.5f, fpZ * 0.5f);
+                float limX = fpX * 0.5f - halfX;
+                float limZ = fpZ * 0.5f - halfZ;
+                var c = col.center;
+                c.x = Mathf.Clamp(c.x, -limX, limX);
+                c.z = Mathf.Clamp(c.z, -limZ, limZ);
                 col.center = c;
-                col.size = sizeL;
+                col.size = new Vector3(halfX * 2f, col.size.y, halfZ * 2f);
             }
         }
         return col;

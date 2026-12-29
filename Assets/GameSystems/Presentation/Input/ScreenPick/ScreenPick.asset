@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   rayLength: 1000
   resourceNodeYield: 2
+  buildingShapeSlack: 0.2
+  unitBodyThickness: 0.1
+  unitPartSlack: 0.05

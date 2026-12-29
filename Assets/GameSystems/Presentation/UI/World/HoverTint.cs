@@ -13,24 +13,27 @@
 // rigs colour themselves that way) keeps it: only its base colour is changed,
 // and on leaving only its base colour is restored.
 //
+// How much lighter is on HoverTint.asset: less by day than by night, because
+// pale stone in the midday sun has little room left before it burns out.
+//
 // Presentation only: it reads the hovered entity and writes renderers.
 
 using System.Collections.Generic;
 using Unity.Entities;
 using UnityEngine;
+using TheWaningBorder.Core.Settings;
 using TheWaningBorder.Input;
 using TheWaningBorder.Rendering;
+using TheWaningBorder.World;
 using EntityWorld = Unity.Entities.World;
 
 namespace TheWaningBorder.UI.World
 {
     public sealed class HoverTint : MonoBehaviour
     {
-        /// <summary>How far the base colour moves toward white (0..1).</summary>
-        private const float TowardWhite = 0.45f;
-        /// <summary>Brightness on top of that, so a texture whose base colour
-        /// is already white still reads lighter.</summary>
-        private const float Boost = 1.45f;
+        private static HoverTintConfig _cfg;
+        private static HoverTintConfig Cfg
+            => _cfg != null ? _cfg : (_cfg = ComponentConfig.Require<HoverTintConfig>());
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -167,7 +170,8 @@ namespace TheWaningBorder.UI.World
         private static Color Lighter(Color c)
         {
             float a = c.a;
-            var lit = Color.Lerp(c, Color.white, TowardWhite) * Boost;
+            float night = DayNightCycle.Current != null ? DayNightCycle.Current.Night : 1f;
+            var lit = Color.Lerp(c, Color.white, Cfg.towardWhite) * Mathf.Lerp(Cfg.boostByDay, Cfg.boostByNight, night);
             lit.a = a;
             return lit;
         }

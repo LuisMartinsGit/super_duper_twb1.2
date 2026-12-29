@@ -254,6 +254,20 @@ legacy `Radius` circle, so what the player sees is exactly the ground the
 building takes. The placement ghost shows the same rect, snapped, in
 valid/invalid colour.
 
+### What a click hits (2026-12-28)
+
+A click goes to what is **seen** under the cursor, not to a box round it. A
+painted building is hit where its model stands, at the height it has there
+(`PaintedBuildingShape`, taken from the model at import), so ground, units and
+buildings behind a low corner of it can be clicked. A unit is hit by its own
+outline: its body as it stands, rides or lies in that moment, with its weapon and
+its mount (`UnitBodyShape`). Beside the body, only the ring round its feet still
+finds it, and only where nothing else is meant. With an order to give, an enemy wins
+over a friend that stands in front of it, and an order for the ground goes to the
+ground that is seen under the cursor, never to a unit in the way. The little
+tolerance there is lies on `ScreenPick.asset`. A building's cells decide only where
+it may be built and walked round.
+
 ### Buildings raised by abilities (2026-11-11)
 
 **Every ability or power that produces a building is placed like a normal

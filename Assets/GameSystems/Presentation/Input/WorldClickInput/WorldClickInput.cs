@@ -59,10 +59,15 @@ namespace TheWaningBorder.Input
         /// </summary>
         private Entity PickOrderTarget()
         {
-            if (!_orders.OrderClickSkipsFriendlyUnits())
-                return ScreenPick.EntityUnderMouse(_clickMask, _em);
             _skipFriendlyUnit ??= _orders.IsFriendlyUnitForOrderClick;
-            return ScreenPick.EntityUnderMouse(_clickMask, _em, _skipFriendlyUnit);
+            var behind = ScreenPick.EntityUnderMouse(_clickMask, _em, _skipFriendlyUnit);
+            if (_orders.OrderClickSkipsFriendlyUnits()) return behind;
+            // With a healer along a friend can be meant, but never when an
+            // enemy unit is seen past them: that click is an attack (2026-12-28).
+            if (behind != Entity.Null && _em.HasComponent<UnitTag>(behind) && _em.HasComponent<FactionTag>(behind)
+                && Alliances.AreHostile(GameSettings.LocalPlayerFaction, _em.GetComponentData<FactionTag>(behind).Value))
+                return behind;
+            return ScreenPick.EntityUnderMouse(_clickMask, _em);
         }
 
         public void Tick()
@@ -748,15 +753,10 @@ namespace TheWaningBorder.Input
         private bool TryGetClickPoint(out float3 point)
         {
             point = float3.zero;
-            var cam = TheWaningBorder.Core.PresentationState.GameplayCamera;
-            if (!cam) return false;
-
-            Ray ray = cam.ScreenPointToRay(UnityEngine.Input.mousePosition);
-            if (!Physics.Raycast(ray, out RaycastHit hit, Cfg.clickRayLength, _clickMask))
+            if (!ScreenPick.PointAt(UnityEngine.Input.mousePosition, Cfg.clickRayLength, _clickMask, _em, out Vector3 seen))
                 return false;
 
-            point = hit.point;
-            point = SnapDestinationOffImpassable(point);
+            point = SnapDestinationOffImpassable(seen);
             return true;
         }
 

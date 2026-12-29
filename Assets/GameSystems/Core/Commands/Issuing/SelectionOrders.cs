@@ -376,6 +376,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         {
             if (!_em.Exists(target)) return false;
             if (!_em.HasBuffer<WallGarrisonSlot>(target)) return false;
+            if (_em.HasComponent<ExtractorCrew>(target)) return false;   // slaves go in by the Staff order
             if (_em.HasComponent<UnderConstruction>(target)) return false;
             if (!_em.HasComponent<LocalTransform>(target)) return false;
 
@@ -531,7 +532,7 @@ namespace TheWaningBorder.Core.Commands.Issuing
         {
             if (em.HasComponent<RallyPoint>(building)) return true;   // authored at spawn
             if (em.HasComponent<KeepWings>(building)) return true;
-            if (em.HasBuffer<WallGarrisonSlot>(building)) return true;
+            if (em.HasBuffer<WallGarrisonSlot>(building) && !em.HasComponent<ExtractorCrew>(building)) return true;
 
             string id = BuildingIds.Of(building, em);
             return !string.IsNullOrEmpty(id)

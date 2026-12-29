@@ -40,5 +40,32 @@ namespace TheWaningBorder.Core
             }
             return _query;
         }
+
+        /// <summary>The same, with the disabled ones too: a unit inside a
+        /// building (WallGarrison) is disabled, and an ordinary query does not
+        /// see it. One field holds one kind: never call both on it.</summary>
+        public EntityQuery GetWithDisabled(EntityManager em, ComponentType[] types)
+        {
+            var world = em.World;
+            if (!ReferenceEquals(_world, world) || world == null || !world.IsCreated)
+            {
+                var all = new System.Collections.Generic.List<ComponentType>();
+                var none = new System.Collections.Generic.List<ComponentType>();
+                foreach (var t in types)
+                {
+                    if (t.AccessModeType != ComponentType.AccessMode.Exclude) { all.Add(t); continue; }
+                    var plain = t;
+                    plain.AccessModeType = ComponentType.AccessMode.ReadOnly;
+                    none.Add(plain);
+                }
+                _query = em.CreateEntityQuery(new EntityQueryDesc
+                {
+                    All = all.ToArray(), None = none.ToArray(),
+                    Options = EntityQueryOptions.IncludeDisabledEntities,
+                });
+                _world = world;
+            }
+            return _query;
+        }
     }
 }

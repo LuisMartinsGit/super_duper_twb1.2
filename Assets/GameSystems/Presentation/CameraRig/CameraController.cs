@@ -276,8 +276,8 @@ namespace TheWaningBorder.CameraRig
             mainCamera.farClipPlane = Cfg.farClipPlane;
             camGO.AddComponent<AudioListener>();
 
-            // Solid black, not the skybox: anything beyond the map is backdrop, and
-            // a lit sky silhouettes the terrain's outline against it.
+            // Black until the match's own sky takes the camera over
+            // (DayNightCycle.ConfigureCamera).
             mainCamera.clearFlags = CameraClearFlags.SolidColor;
             mainCamera.backgroundColor = Color.black;
 
@@ -399,12 +399,15 @@ namespace TheWaningBorder.CameraRig
                 _lastMousePanPos = null;
             }
         }
+
+        /// <summary>
+        /// Panels never stop the edge from scrolling (2026-12-28): the dock, the
+        /// minimap and both religion columns lie along the edges, and only the
+        /// outermost pixels (edgeScrollBorder) scroll.
+        /// </summary>
         private void HandleEdgeScrolling()
         {
             if (!Application.isFocused) return;
-            if (UnityEngine.EventSystems.EventSystem.current != null
-                && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
-                return;
 
             Vector3 mousePos = UnityEngine.Input.mousePosition;
 
