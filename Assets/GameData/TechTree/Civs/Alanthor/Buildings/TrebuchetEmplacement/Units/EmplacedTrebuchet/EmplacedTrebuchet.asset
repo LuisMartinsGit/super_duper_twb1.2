@@ -20,7 +20,7 @@ MonoBehaviour:
   hp: 320
   speed: 0
   trainingTime: 14
-  damage: 120
+  damage: 84
   damageType: siege
   armorType: ranged
   defense:
@@ -29,7 +29,7 @@ MonoBehaviour:
     siege: 0
     magic: 0
   attackCooldown: 8
-  attackRange: 48
+  attackRange: 38.4
   minAttackRange: 14
   lineOfSight: 52
   aimTime: 1.5
@@ -56,7 +56,7 @@ MonoBehaviour:
   - Heavy
   bonusVsTags:
   - vsTag: Building
-    amount: 45
+    amount: 32
   torchDamage: 0
   preferTargets: []
   abilities: []

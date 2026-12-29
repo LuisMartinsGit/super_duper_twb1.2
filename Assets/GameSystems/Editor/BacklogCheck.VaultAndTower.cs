@@ -6,6 +6,7 @@
 //   tower             Watch Towers into Battle Towers by the button of the panel: price, time, sight,
 //                     health, level, garrison and shots; too little money; taken back; on foreign ground
 //   tower no          that this player is not offered it
+//   press <object>    the button itself (Cell0..15), if it can be pressed
 //   tip <object|off>  the hint of a button (Cell0..15) or a bar (Bar1..4), above the dock
 
 using System.Collections;
@@ -161,6 +162,15 @@ namespace TheWaningBorder.EditorTools
             box.pivot = new Vector2(0.5f, 0f);
             box.anchoredPosition = local + canvas.rect.size * 0.5f;
             return text.Replace("\n", " | ");
+        }
+
+        static string Press(string what)
+        {
+            var g = GameObject.Find(what);
+            var button = g != null ? g.GetComponentInChildren<Button>() : null;
+            if (button == null || !button.interactable) return "cannot be pressed";
+            button.onClick.Invoke();
+            return "pressed";
         }
 
         static string Hint(string of)

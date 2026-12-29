@@ -9,6 +9,16 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+152. **Cannons hit less hard, the wall's reaches less far (2026-12-29, developer).** "Reduce wall canon
+     range by 20% and all cannon attack by 30%." Read so: attack is everything a cannon deals, the
+     Siege Yard's and the wall's alike: its damage, its bonus against buildings, and Shrapnel. Rapid
+     Fire fires ordinary shots and follows. Reload, splash, nearest range, sight and price stay. The
+     numbers are on `Trebuchet.asset`, `EmplacedTrebuchet.asset` and `CannonSkillSystem.asset`.
+151. **The Ledger is back (2026-12-29, developer).** "The fortress is missing the button to train the
+     Ledger (should be available from lvl 2)." This lifts decision 72 (f): it is on the Fortress's
+     `trains[]` again, for Alanthor, one per player, from the level on its own SO (`minBuildingLevel`).
+     The AI trains it by the same roster. Its abilities and numbers stay as they were, Foreclosure too.
+     See [Heroes.md](Heroes.md).
 150. **A Watch Tower can be upgraded into a Battle Tower (2026-12-29, developer).** "Wooden towers can
      be upgraded to battle towers." Read so: the wooden tower is the Watch Tower (`Lookout`); only
      Alanthor have a Battle Tower, so only they are offered it, once aged up, and it never happens by
@@ -1002,7 +1012,7 @@ Standing rules (user):
     fragile, slow healer — fewer HP than a Spearman, the Swordsman's pace so it cannot outrun
     the army it heals, a gentler heal and a dearer price; the Scout (on foot, not mounted) is
     still the fastest infantry but by a quarter, not a half. Values on `Litharch.asset` and
-    `Scout.asset`. (f) **The Ledger is DISABLED until further notice** (developer): it is off
+    `Scout.asset`. (f) **The Ledger is DISABLED until further notice** (developer; lifted by decision 151): it is off
     the Fortress's `trains[]`, and the router now refuses any unit missing from its trainer's
     roster, for every command source; its Foreclosure (half of every hostile bank, every ten
     minutes, cast by every level-10 Ledger the moment it was ready) was most of what the long

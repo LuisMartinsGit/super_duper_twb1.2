@@ -16,7 +16,7 @@ MonoBehaviour:
   shrapnelCooldown: 20
   shrapnelRange: 18
   shrapnelHalfAngle: 18
-  shrapnelDamage: 130
+  shrapnelDamage: 91
   shrapnelFarShare: 0.5
   shrapnelUnits: 3
   shrapnelTurn: 60

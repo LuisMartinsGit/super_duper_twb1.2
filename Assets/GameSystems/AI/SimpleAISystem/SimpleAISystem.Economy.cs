@@ -165,7 +165,7 @@ namespace TheWaningBorder.AI
             if (aiState.AgeUpIssued != 0
                 && FactionCultureOf(em, faction) == Cultures.Alanthor)
             {
-                // Off the Fortress roster = disabled (the Ledger, 2026-11-17):
+                // Off the Fortress roster = disabled:
                 // no training and no savings held for it.
                 if (!TrainsUnit(em, "Fortress", "Ledger"))
                     AIPivotalReserve.Clear(faction, "Ledger");

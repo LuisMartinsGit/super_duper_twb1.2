@@ -217,6 +217,7 @@ namespace TheWaningBorder.EditorTools
                 case "coffers": long_ = Coffers(em, F(a[1])); return null;
                 case "tower": long_ = Tower(em, a.Length < 2); return null;
                 case "tip": return Tip(a[1]);
+                case "press": return Press(a[1]);
                 case "faith": long_ = Faith(em); return null;
                 case "giants": long_ = Giants(em, F(a[1])); return null;
                 case "picks": long_ = Picks(em, a[1]); return null;

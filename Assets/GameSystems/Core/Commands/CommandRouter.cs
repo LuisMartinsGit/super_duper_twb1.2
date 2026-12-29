@@ -1641,8 +1641,7 @@ namespace TheWaningBorder.Core.Commands
 
             // THE ROSTER IS THE RULE (2026-11-17): a building trains only what
             // its SO's trains[] lists, on every peer — taking an id off the
-            // list disables the unit for every command source (the Ledger,
-            // developer: "Disable the ledger until further notice").
+            // list disables the unit for every command source.
             {
                 string trainerId = TheWaningBorder.Entities.BuildingIds.Of(building, em);
                 if (!string.IsNullOrEmpty(trainerId) && TechCatalog.TryGetBuilding(trainerId, out var trainerDef)
