@@ -504,9 +504,21 @@ namespace TheWaningBorder.UI.Ingame
             return start < end && int.TryParse(text.Substring(start, end - start), out int n) ? n : 0;
         }
 
+        /// <summary>Whose upgrade the cell shows. A level is the whole type's; what
+        /// becomes another building does so by itself (decision 150), so it is
+        /// the first of the selected ones that still can.</summary>
+        private Entity UpgradeSubject(EntityManager em)
+        {
+            if (em.HasComponent<BuildingUpgradeable>(_entity)) return _entity;
+            foreach (var e in OrderTargets(em, _entity))
+                if (BuildingUpgradeAction.Describe(em, e).Enabled) return e;
+            return _entity;
+        }
+
         private int RenderUpgradeSlot(EntityManager em)
         {
-            var upgrade = BuildingUpgradeAction.Describe(em, _entity);
+            Entity entity = UpgradeSubject(em);
+            var upgrade = BuildingUpgradeAction.Describe(em, entity);
             if (!upgrade.Show) return 0;
             if (UpgradeCell >= _slots.Length) return 0;
 
@@ -523,7 +535,6 @@ namespace TheWaningBorder.UI.Ingame
                 return 0;
             }
 
-            Entity entity = _entity;
             var button = new ActionButton
             {
                 Id = UpgradeActionId,
@@ -532,9 +543,9 @@ namespace TheWaningBorder.UI.Ingame
                 Cost = upgrade.Cost,
                 Enabled = upgrade.Enabled,
                 CanAfford = upgrade.CanAfford,
-                // An arrow pointing up, with the level it leads to (the label
-                // ends in that number).
-                Icon = ActionIcons.Upgrade(TrailingNumber(upgrade.Label)),
+                // The building it becomes, or an arrow pointing up with the level
+                // it leads to (the label ends in that number).
+                Icon = upgrade.Icon != null ? upgrade.Icon : ActionIcons.Upgrade(TrailingNumber(upgrade.Label)),
             };
             FillSlot(slot, button, Category.Research, null,
                 upgrade.Enabled

@@ -9,6 +9,20 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+150. **A Watch Tower can be upgraded into a Battle Tower (2026-12-29, developer).** "Wooden towers can
+     be upgraded to battle towers." Read so: the wooden tower is the Watch Tower (`Lookout`); only
+     Alanthor have a Battle Tower, so only they are offered it, once aged up, and it never happens by
+     itself. It costs what a Battle Tower costs more than a Watch Tower and takes a Battle Tower's
+     building time: no new number. No Worker is needed, and the tower goes on seeing meanwhile. Only in
+     territory one owns, like every Battle Tower: a Watch Tower may stand anywhere and must not become a
+     way round that rule. It stays the same building where it stands, keeps its share of health, and
+     comes out at the level the faction's Battle Towers have. The AI builds no Watch Towers and does not
+     use it. See [Age_0.md](Age_0.md) § Watch Tower.
+149. **A Vault bar pays by the fifth (2026-12-29, developer).** "Completing one of the 5 sub-bars of the
+     vault should yield 20% of the resource generation." Every filled sub-bar pays its share of the
+     bar's `vaultBarIncomePerMinute`; the one being filled pays nothing until it is full. This replaces
+     "a part-filled bar pays nothing" of decision 85. What a bar holds, what a full one pays and what a
+     withdrawal does stay as they were. See [Age_0.md](Age_0.md) § Vault of Almiérra.
 148. **Day and night, weather, mist and living water on every map (2026-12-28, developer).** "Review all
      maps quality against the Yiel Lymwerra / Fiendstone [Pass]. I expect all maps to have this quality.
      Maps should have: translucent reflective water with waves and foam, current should follow the
@@ -734,7 +748,8 @@ Standing rules (user):
     back in minutes, the iron bar in about an hour and the veilstone bar in about three, and no
     AI ever opened bar 2. (a) A bar stores iron or veilstone — whichever is first paid into it —
     never supplies. (b) A FULL bar pays its `vaultBarIncomePerMinute` of that resource every
-    minute at the Vault's level; a part-filled bar pays nothing. (c) Sizes and payments are on
+    minute at the Vault's level; a part-filled bar pays nothing (since decision 149: every filled
+    sub-bar pays its share). (c) Sizes and payments are on
     `VaultOfAlmierra_Lvl1..3`; bars 3 and 4 continue the developer's two (each pays its size back
     a little faster at level 3). (d) The Coffers still open bars 2-4 in order; no resource is
     locked behind research. (e) `vaultBarBonus`, `vaultBarResource` and the income multiplier

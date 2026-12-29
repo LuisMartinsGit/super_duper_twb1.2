@@ -1765,8 +1765,8 @@ AIs should be able to use the market"). The Vault pass runs
   again as much. Then: the resource with the largest idle surplus — the bank above
   `vaultKeep<Resource>` and above every pending savings goal — never what the army is
   waiting on; `vaultDepositShare` of that surplus, at least `vaultMinDeposit`, at most the
-  room left. A bar that starts filling boosts the resource the army is short of, among
-  those its Accounts research opened; supplies otherwise.
+  room left. Every fifth of a bar pays as soon as it is full (decision 149), so a small deposit
+  is worth making too.
 - **Withdraw in an emergency, on every tier** (which empties every bar): the Vault is
   damaged below `vaultDamagedFraction` of its health (it would be lost), the supply income has
   COLLAPSED and the army is short of any resource (decision 102: an extractor owed a rebuild

@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: "Vault of Almi\xE9rra"
   role: Alanthor landmark - a bank of income bars
   description: The Alanthor age-up landmark, one per player and one of your keystones.
-    Pay resources into its bars; each full bar pays its own income every minute.
-    The Coffers open more bars.
+    Pay resources into its bars; every fifth of a bar you fill pays income each
+    minute. The Coffers open more bars.
   hp: 3000
   armorType: structure_human
   defense:

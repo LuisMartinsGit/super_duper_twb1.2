@@ -406,6 +406,13 @@ namespace TheWaningBorder.Core.Localization
                 "Aplica-se aos {0} edifícios deste tipo que possui e a todos os que construir depois.";
             t["Another building of this type is already upgrading"] =
                 "Outro edifício deste tipo já está a ser melhorado";
+            // A building that becomes another (decision 150).
+            t["Upgrade to {0}"] = "Melhorar para {0}";
+            t["Room for {0} foot soldiers, who shoot from inside"] = "Lugar para {0} soldados a pé, que disparam lá de dentro";
+            t["It stands at level {0} at once, like those you have."] = "Fica logo no nível {0}, como as que já possui.";
+            t["Done in {0:0} s, without a Worker. It keeps watch meanwhile."] = "Pronta em {0:0} s, sem precisar de um Trabalhador. Entretanto continua a vigiar.";
+            t["<color=#C08040>Only in territory you own.</color>"] = "<color=#C08040>Só em território seu.</color>";
+            t["Not enough resources for all of them: {0} of {1} are being upgraded"] = "Recursos insuficientes para todas: {0} de {1} estão a ser melhoradas";
             // Decision 42 (2026-11-09): one crystal, Trading Outposts beside any node, stop extracting.
             t["Economy per territory"] = "Economia por território";
             t["Per minute"] = "Por minuto";

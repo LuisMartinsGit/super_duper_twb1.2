@@ -125,7 +125,7 @@ namespace TheWaningBorder.Core.Localization
             t["What Alanthor lives on when the nodes run dry."] = "Do que vive Alanthor quando os nós se esgotam.";
             t["Right-click it with Workers to send them inside: each one there pays supplies. The more free ground around it, the more they bring."] = "Clica nela com o botão direito com Trabalhadores para os mandares entrar: cada um lá dentro paga mantimentos. Quanto mais terreno livre à volta, mais rendem.";
             t["Trades supplies and iron for veilstone. Every player shares its prices: buying raises them, selling lowers them."] = "Troca mantimentos e ferro por Veilstone. Os preços são os mesmos para todos os jogadores: comprar fá-los subir, vender fá-los descer.";
-            t["Fill a bar with iron or with veilstone. While it is full, it pays you every minute."] = "Enche uma barra de ferro ou de Veilstone. Enquanto estiver cheia, paga-te a cada minuto.";
+            t["Fill a bar with iron or with veilstone. Every fifth of it that is full pays you every minute."] = "Enche uma barra de ferro ou de Veilstone. Cada quinto que estiver cheio paga-te a cada minuto.";
             t["A Farm grows its own hands"] = "Uma Quinta cria as suas próprias mãos";
             t["One that is not full raises a new Worker inside now and then."] = "Uma que não esteja cheia cria um Trabalhador novo lá dentro de vez em quando.";
             t["One of each"] = "Um de cada";
@@ -185,7 +185,7 @@ namespace TheWaningBorder.Core.Localization
             t["Seen now. Only here do enemies show, and only here can you aim a power."] = "Visto agora. Só aqui aparecem inimigos, e só aqui podes apontar um poder.";
             t["Scouts"] = "Batedores";
             t["They see far, and take no ground."] = "Veem longe e não tomam terreno.";
-            t["Cheap, and open to every culture from the first minute. It only looks."] = "Barata, e aberta a todas as culturas desde o primeiro minuto. Só vigia.";
+            t["Cheap, and open to every culture from the first minute. It only looks, until Alanthor upgrade it into a Battle Tower."] = "Barata, e aberta a todas as culturas desde o primeiro minuto. Só vigia, até Alanthor a melhorar para uma Torre de Batalha.";
             t["A shot gives the archer away"] = "Um tiro denuncia o arqueiro";
             t["When one of yours is hit, you see for a moment who shot."] = "Quando um dos teus é atingido, vês por um momento quem disparou.";
             t["Late research at the Fortress. It marks every enemy in the territories where your soldiers stand."] = "Investigação tardia na Fortaleza. Assinala todos os inimigos nos territórios onde estão os teus soldados.";

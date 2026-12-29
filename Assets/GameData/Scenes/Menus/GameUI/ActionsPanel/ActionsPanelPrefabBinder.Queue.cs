@@ -126,6 +126,9 @@ namespace TheWaningBorder.UI.Ingame
                 if (tex != null) face = PlainSprite(new ActionButton { Id = id, Icon = tex });
                 if (face != null && UISkins.TryIcon(face.name, out _)) { sign = face; face = null; }
             }
+            else if (item.Kind == ProductionKind.Conversion)
+                face = Portraits.Of(ActionIcons.Building(id, CultureConfig.GetCompletedCulture(em, OwnFaction(em)),
+                    TheWaningBorder.Buildings.FactionBuildingLevels.Get(em, OwnFaction(em), id)));
             if (face == null && sign == null && _symbols != null
                 && !_symbols.TryGetValue(id, out sign) && !_symbols.TryGetValue(q.Name, out sign))
                 _symbols.TryGetValue(unit ? "Unit" : "Building", out sign);

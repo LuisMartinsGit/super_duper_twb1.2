@@ -19,9 +19,16 @@
 // level raises EVERY building of the type, so the tooltip says so and counts
 // them, and while another building of the type is levelling this one shows
 // that upgrade's progress, disabled, instead of offering a second one.
+//
+// A building without levels may BECOME another one instead (decision 150: the
+// Watch Tower, a Battle Tower). The same button offers it, with that building's
+// picture; its rules are BuildingConversion's. It is each building's own
+// affair, so a click reaches every selected one, as far as the stores go.
 
+using System.Collections.Generic;
 using Unity.Entities;
 using UnityEngine;
+using TheWaningBorder.Buildings;
 using TheWaningBorder.Core;
 using TheWaningBorder.Core.Commands.Types;
 using TheWaningBorder.Core.Localization;
@@ -46,6 +53,9 @@ namespace TheWaningBorder.UI.Ingame
         public string Label;
         public string Tooltip;
         public Cost Cost;
+        /// <summary>The building it becomes; null for a level, which wears an
+        /// arrow with its number.</summary>
+        public Texture2D Icon;
     }
 
     internal static class BuildingUpgradeAction
@@ -61,7 +71,8 @@ namespace TheWaningBorder.UI.Ingame
             var info = new BuildingUpgradeInfo { Progress = -1f };
 
             if (building == Entity.Null || !em.Exists(building)) return info;
-            if (!em.HasComponent<BuildingUpgradeable>(building)) return info;
+            bool levels = em.HasComponent<BuildingUpgradeable>(building);
+            if (!levels && BuildingConversion.TargetOf(em, building) == null) return info;
             if (em.HasComponent<UnderConstruction>(building)) return info;
             if (!em.HasComponent<FactionTag>(building)) return info;
 
@@ -94,6 +105,8 @@ namespace TheWaningBorder.UI.Ingame
                           + "Right-click its slot in the queue to cancel and refund.");
                 return info;
             }
+
+            if (!levels) return DescribeConversion(em, building, faction);
 
             string ladderId = UpgradeBuildingCommandHelper.ResolveBuildingId(em, building);
 
@@ -150,6 +163,43 @@ namespace TheWaningBorder.UI.Ingame
             return info;
         }
 
+        /// <summary>What the building becomes, what that one does at the level it
+        /// will stand at, and what is in the way.</summary>
+        private static BuildingUpgradeInfo DescribeConversion(EntityManager em, Entity building, Faction faction)
+        {
+            var verdict = BuildingConversion.Check(em, building, out string to, out var cost);
+            bool here = verdict != UpgradeBuildingResult.NotYourGround;
+            bool canAfford = FactionEconomy.CanAfford(em, faction, cost);
+            byte level = FactionBuildingLevels.Get(em, faction, to);
+            var def = TechCatalog.Building(to);
+            var levelDef = TheWaningBorder.Core.Settings.BuildingUpgradeConfig.LevelDef(em, faction, to, level);
+            string name = Loc.T(def.name);
+            string stats = levelDef != null ? AttackLine(levelDef.attack, levelDef.lineOfSight)
+                : AttackLine(def.attack, def.lineOfSight);
+
+            return new BuildingUpgradeInfo
+            {
+                Progress = -1f,
+                Show = true,
+                Enabled = here,
+                CanAfford = canAfford,
+                Cost = cost,
+                Label = name,
+                Icon = ActionIcons.Building(to, CultureConfig.GetCompletedCulture(em, faction), level),
+                Tooltip = "<b>" + string.Format(Loc.T("Upgrade to {0}"), name) + "</b>"
+                    + (stats != null ? "\n" + stats : "")
+                    + (def.garrisonSlots > 0 ? "\n" + string.Format(
+                        Loc.T("Room for {0} foot soldiers, who shoot from inside"), def.garrisonSlots) : "")
+                    + (level > 1 ? "\n" + string.Format(Loc.T("It stands at level {0} at once, like those you have."), level) : "")
+                    + "\n" + string.Format(Loc.T("Done in {0:0} s, without a Worker. It keeps watch meanwhile."),
+                        BuildingConversion.Seconds(faction, to))
+                    + "\n" + Loc.T("Cost: ") + UIHelpers.FormatCostRich(cost,
+                        EntityActionExtractor.GetFactionResourcesAsCostPublic(em, faction))
+                    + (here ? "" : "\n" + Loc.T("<color=#C08040>Only in territory you own.</color>"))
+                    + (canAfford ? "" : "\n" + Loc.T("<color=#C08040>Not enough resources.</color>")),
+            };
+        }
+
         /// <summary>"\nGrants: Iron Weapons, Iron Plate, ..." — the techs the
         /// next level grants (BuildingLevelDefSO.grantsTechs, decision 53), or
         /// "" when it grants none.</summary>
@@ -189,6 +239,13 @@ namespace TheWaningBorder.UI.Ingame
                 foreach (var l in def.levels)
                     if (l != null && l.level == nextLevel) { a = l.attack; sight = l.lineOfSight; break; }
             }
+            return AttackLine(a, sight);
+        }
+
+        /// <summary>How far, how fast and at how many it shoots, and how far it
+        /// sees; null for one that does not shoot.</summary>
+        private static string AttackLine(TheWaningBorder.Data.BuildingAttack a, float sight)
+        {
             if (a == null || !a.enabled) return null;
 
             string line = string.Format(Loc.T("Range {0:0} m, fires every {1:0.0} s"), a.range, a.cooldown);
@@ -200,6 +257,42 @@ namespace TheWaningBorder.UI.Ingame
             if (a.siegeShotDamage > 0)
                 line += " " + string.Format(Loc.T("+ a ballista bolt ({0} siege damage)"), a.siegeShotDamage);
             return line;
+        }
+
+        /// <summary>Have each of these become what it can, as far as the stores
+        /// reach: each pays for itself, and one notice says what is in the way
+        /// of the rest.</summary>
+        public static void Convert(EntityManager em, List<Entity> buildings)
+        {
+            // In lockstep the stores are only debited when the orders are carried
+            // out, so what this click has already spent is kept count of here.
+            Cost left = default, missing = default;
+            int able = 0, begun = 0;
+            bool abroad = false;
+            for (int i = 0; i < buildings.Count; i++)
+            {
+                var verdict = BuildingConversion.Check(em, buildings[i], out _, out var cost);
+                if (verdict == UpgradeBuildingResult.NotYourGround) abroad = true;
+                if (verdict != UpgradeBuildingResult.Ok && verdict != UpgradeBuildingResult.CannotAfford) continue;
+                if (able++ == 0)
+                    left = EntityActionExtractor.GetFactionResourcesAsCostPublic(em,
+                        em.GetComponentData<FactionTag>(buildings[i]).Value);
+                if (cost.Supplies > left.Supplies || cost.Iron > left.Iron || cost.Veilstone > left.Veilstone)
+                {
+                    missing = cost;
+                    continue;
+                }
+                if (UpgradeBuildingCommandHelper.Execute(em, buildings[i]) != UpgradeBuildingResult.Ok) continue;
+                begun++;
+                left = Cost.Of(left.Supplies - cost.Supplies, left.Iron - cost.Iron, left.Veilstone - cost.Veilstone);
+            }
+
+            if (begun < able)
+                PlayerNotificationSystem.NotifyError(begun == 0
+                    ? UIHelpers.CantAfford(em, GameSettings.LocalPlayerFaction, missing)
+                    : string.Format(Loc.T("Not enough resources for all of them: {0} of {1} are being upgraded"), begun, able));
+            else if (able == 0 && abroad)
+                PlayerNotificationSystem.NotifyError(Loc.T("You can only build in your own territory"));
         }
 
         /// <summary>Route the upgrade and surface the refusal reason.</summary>

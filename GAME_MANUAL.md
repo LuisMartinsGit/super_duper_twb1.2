@@ -333,7 +333,9 @@ When you queue a building it follows the cursor as a ghost:
   at that level. Only one level-up per building type runs at a time.
 - **Houses** raise your population cap.
 - **The Watch Tower** (every culture, every age) is a cheap tower that only
-  sees. The **Battle Tower** (Alanthor) shoots.
+  sees. The **Battle Tower** (Alanthor) shoots. Alanthor can upgrade a Watch
+  Tower into a Battle Tower in territory they own, for the difference in price:
+  select it and press the button at the bottom right.
 
 ### Alanthor buildings with their own rules
 
@@ -349,8 +351,9 @@ When you queue a building it follows the cursor as a ghost:
   down, and prices drift back over time. A sale pays less than a purchase
   costs.
 - **Vault of Almiérra** — the Alanthor landmark. Each bar stores **iron or
-  veilstone**, whichever is paid in first, never supplies; a **full** bar pays
-  you a trickle of that resource.
+  veilstone**, whichever is paid in first; only the last bar also takes
+  supplies. A bar is cut into **five parts**, and every part you fill pays you a
+  fifth of the bar's income of that resource, every minute.
 - **Stone Wall** — replaces the Palisade for Alanthor; its level is raised by
   research at any Wall Hub (**Battlements**, then **Shielded Ramparts**),
   re-cladding every wall you own.

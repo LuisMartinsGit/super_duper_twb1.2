@@ -22,7 +22,7 @@
 //   3. Tick. An upgrade's BuildingUpgrading.Progress is mirrored from the same
 //      timer, so there is still exactly one clock.
 //   4. Complete -> spawn the unit / mark the tech researched / apply the
-//      level; pop the head. A unit the population cap will not admit holds
+//      level / become the other building; pop the head. A unit the population cap will not admit holds
 //      at Remaining = 0 until room frees — BUT (2026-10-11) the queue does
 //      not stall behind it: the first research or level-up queued after it
 //      is moved to the head and runs, and no unit trains until that is done.
@@ -311,6 +311,22 @@ namespace TheWaningBorder.Production
                     return;
                 }
 
+                case ProductionKind.Conversion:
+                {
+                    string to = item.Id.ToString();
+                    // Its owner can no longer have the new building: money back.
+                    if (TheWaningBorder.Buildings.BuildingConversion.TargetOf(em, e) != to)
+                    {
+                        TheWaningBorder.Buildings.BuildingConversion.Refund(em, e, item);
+                        queue.RemoveAt(0);
+                        return;
+                    }
+                    float time = TheWaningBorder.Buildings.BuildingConversion.Seconds(faction, to);
+                    Begin(em, e, ref ps, time);
+                    TransientState.Set(em, e, new BuildingUpgrading { Total = time });
+                    return;
+                }
+
                 default: // BuildingUpgrade
                 {
                     // The FACTION's level for this type (2026-10-19 — levels
@@ -385,7 +401,7 @@ namespace TheWaningBorder.Production
             // One clock: the upgrade's own component follows this timer rather
             // than keeping a second one. FloatingHealthBars and the actions
             // grid's radial sweep both read it.
-            if (item.Kind == ProductionKind.BuildingUpgrade
+            if ((item.Kind == ProductionKind.BuildingUpgrade || item.Kind == ProductionKind.Conversion)
                 && TransientState.Active<BuildingUpgrading>(em, e))
             {
                 var up = em.GetComponentData<BuildingUpgrading>(e);
@@ -430,6 +446,12 @@ namespace TheWaningBorder.Production
                     // TryReleaseTrained popped the item(s) itself.
                     Idle(em, e, ref ps);
                     return;
+
+                case ProductionKind.Conversion:
+                    // Structural: the buffer is re-fetched below.
+                    TheWaningBorder.Buildings.BuildingConversion.Complete(em, e, item);
+                    TransientState.Clear<BuildingUpgrading>(em, e);
+                    break;
 
                 default: // BuildingUpgrade
                     // Structural: may add a Barracks' ranged attack. Applies

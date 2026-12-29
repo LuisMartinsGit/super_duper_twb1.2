@@ -41,8 +41,11 @@ namespace TheWaningBorder.UI.Ingame
             // clicking Upgrade upgraded ONE of them, which made the
             // double-click-select-all gesture next to useless.
             var targets = OrderTargets(em, entity);
-            for (int i = 0; i < targets.Count; i++)
-                BuildingUpgradeAction.Execute(em, targets[i]);
+            if (!em.HasComponent<BuildingUpgradeable>(entity))
+                BuildingUpgradeAction.Convert(em, targets);
+            else
+                for (int i = 0; i < targets.Count; i++)
+                    BuildingUpgradeAction.Execute(em, targets[i]);
 
             _timer = RefreshInterval;   // repaint on the next tick
         }

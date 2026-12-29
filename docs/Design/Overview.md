@@ -301,8 +301,8 @@ level gate) and price are on its tech SO.
   choice between **more soldiers and better soldiers**: the more buildings of
   a type a faction owns, the more one level is worth. Prices are on the level
   SOs and are being reviewed upward for that reason; this rule states none.
-- **Conversions.** A building that becomes another type (the Hut converted to
-  a Watch Tower or a Wall Hub) takes the level of its NEW type. A cultured
+- **Conversions.** A building that becomes another type (a Watch Tower upgraded
+  into a Battle Tower, [Age_0.md § Watch Tower](Age_0.md)) takes the level of its NEW type. A cultured
   rename at age-up is the same type, and every type starts Age 1 at L1.
 - **Walls** were already faction-wide: the stone wall's level is the wall
   research the faction holds, applied to every hub, segment and tower

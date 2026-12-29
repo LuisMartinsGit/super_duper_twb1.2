@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Battle Tower
   role: Defensive tower with long range
   description: A stand-alone tower that shoots at enemies in range. Its levels make
-    it tougher and hit harder.
+    it tougher and hit harder. A Watch Tower can be upgraded into one.
   hp: 1050
   armorType: structure_human
   defense:

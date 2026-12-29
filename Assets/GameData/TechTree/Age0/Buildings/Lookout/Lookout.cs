@@ -7,7 +7,9 @@
 // What it deliberately does NOT get: BuildingRangedAttack (it never
 // shoots), a garrison buffer, BuildingUpgradeable / a production queue (no
 // levels), and no tag any age-up conversion reads — so it stays a Lookout
-// for the whole match.
+// until its owner has it upgraded: Alanthor may make it into a Battle Tower
+// (Lookout.asset canUpgradeTo, BuildingConversion, decision 150), and it is
+// given a queue when that is ordered.
 
 using Unity.Entities;
 using Unity.Mathematics;

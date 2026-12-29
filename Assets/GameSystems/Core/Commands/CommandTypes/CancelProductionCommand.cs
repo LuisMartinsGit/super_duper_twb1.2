@@ -10,7 +10,8 @@
 // The refund is computed by the SAME code that charged: the train executor's
 // cost formula with the recorded Call to Arms multiplier for a unit,
 // CommandRouter.ResearchCost for a tech, the item's recorded Level for an
-// upgrade — so the two cannot drift apart. Slot 0 is cancellable: the timer
+// upgrade, BuildingConversion for a building on its way to being another — so
+// the two cannot drift apart. Slot 0 is cancellable: the timer
 // is cleared so ProductionQueueSystem starts the new head cleanly on its next
 // tick.
 
@@ -77,6 +78,9 @@ namespace TheWaningBorder.Core.Commands.Types
                         if (!cost.IsZero) FactionEconomy.Add(em, faction, cost);
                         break;
                     }
+                    case ProductionKind.Conversion:
+                        TheWaningBorder.Buildings.BuildingConversion.Refund(em, building, item);
+                        break;
                     default:
                         UpgradeBuildingCommandHelper.RefundQueued(em, building, item.Level);
                         break;
@@ -97,7 +101,7 @@ namespace TheWaningBorder.Core.Commands.Types
                 }
                 // The gate goes with the item that raised it, so the building
                 // can shoot again immediately.
-                if (item.Kind == ProductionKind.BuildingUpgrade)
+                if (item.Kind == ProductionKind.BuildingUpgrade || item.Kind == ProductionKind.Conversion)
                     TransientState.Clear<BuildingUpgrading>(em, building);
             }
 

@@ -364,6 +364,16 @@ public static class TechCatalog
                 foreach (var r in so.slotIncomePerMinute)
                     if (r <= 0f) Warn($"building '{kv.Key}' slotIncomePerMinute has a rung of {r}");
             }
+            if (so.canUpgradeTo != null)
+                foreach (var to in so.canUpgradeTo)
+                {
+                    if (!_buildingSOsById.TryGetValue(to ?? "", out var other) || other == null)
+                        Warn($"building '{kv.Key}' can be upgraded into '{to}', which has no building SO");
+                    else if (other.footprintCells != so.footprintCells)
+                        Warn($"building '{kv.Key}' can be upgraded into '{to}', which does not fit on its ground ({so.footprintCells} against {other.footprintCells})");
+                    else if (!TheWaningBorder.Buildings.BuildingConversion.HasRecipe(to))
+                        Warn($"building '{kv.Key}' can be upgraded into '{to}', which has no recipe in BuildingConversion: the upgrade is never offered");
+                }
             if (so.garrisonSlots > 0 && so.garrisonArrowsPerOccupant <= 0)
                 Warn($"building '{kv.Key}' holds {so.garrisonSlots} garrison but its occupants add no arrows");
         }
@@ -377,7 +387,7 @@ public static class TechCatalog
                 || System.Array.Exists(vault.vaultBarCapacity, c => c <= 0))
                 Warn("building 'VaultOfAlmierra' needs four positive vaultBarCapacity entries — a bar without one can never fill");
             if (vault.vaultSubBars <= 0)
-                Warn("building 'VaultOfAlmierra' has vaultSubBars 0 — its bars draw as one block");
+                Warn("building 'VaultOfAlmierra' has vaultSubBars 0 — its bars pay only when full (decision 149)");
             for (int l = 1; l <= 3; l++)
                 if (TryGetBuildingLevel(Cultures.Alanthor, "VaultOfAlmierra", l, out var vl)
                     && (vl.vaultBarCapacity == null || vl.vaultBarCapacity.Length < 4

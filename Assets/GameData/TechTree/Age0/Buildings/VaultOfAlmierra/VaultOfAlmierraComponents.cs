@@ -10,9 +10,10 @@ public struct VaultTag : IComponentData { }
 /// <summary>
 /// THE VAULT'S FOUR BARS (docs/Design/Age_0.md § Vault of Almiérra; decisions
 /// 46, 60 and 85). Each bar stores iron or veilstone (the last bar supplies
-/// too) — whichever is first paid into it — up to its vaultBarCapacity at the Vault's level, and a FULL
-/// bar pays its vaultBarIncomePerMinute of that resource (VaultBarSystem). A
-/// withdrawal returns exactly what was paid in and empties every bar.
+/// too) — whichever is first paid into it — up to its vaultBarCapacity at the Vault's level, and every
+/// filled sub-bar pays its share of the bar's vaultBarIncomePerMinute of that
+/// resource (VaultBarSystem, decision 149). A withdrawal returns exactly what
+/// was paid in and empties every bar.
 /// </summary>
 public struct VaultStorage : IComponentData
 {

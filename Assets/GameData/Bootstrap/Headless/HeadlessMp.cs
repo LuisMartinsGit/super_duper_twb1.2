@@ -120,7 +120,7 @@ namespace TheWaningBorder.Bootstrap
         // routers validate; coverage of the PATH is the point.
         private static readonly bool s_monkey = CommandLine.Has("-twbMpMonkey");
 
-        private int _monkeyBeat;
+        private int _monkeyBeat, _monkeyTowers;
 
         private int _peer;
         private int _peers;
@@ -336,7 +336,7 @@ namespace TheWaningBorder.Bootstrap
             // Per-match harness state.
             _brainsCreated = false;
             _nextChaosAt = 0f;
-            _monkeyBeat = 0;
+            _monkeyBeat = _monkeyTowers = 0;
             _decidedAtWall = 0f;
             _chaosQueryReady = false;
             _wallStart = Time.realtimeSinceStartup;
@@ -726,7 +726,7 @@ namespace TheWaningBorder.Bootstrap
             ownUnits.Sort((a, b) => a.id.CompareTo(b.id));
             if (ownUnits.Count == 0) return;
 
-            Unity.Entities.Entity ownHall = Unity.Entities.Entity.Null, ownLowHp = Unity.Entities.Entity.Null;
+            Unity.Entities.Entity ownHall = Unity.Entities.Entity.Null, ownLowHp = Unity.Entities.Entity.Null, ownWatch = Unity.Entities.Entity.Null;
             Unity.Mathematics.float3 ownHallPos = default, enemyHallPos = default;
             bool haveEnemyHall = false;
             {
@@ -743,6 +743,18 @@ namespace TheWaningBorder.Bootstrap
                 int enemyHallIdx = LowestNetworkId(nets,
                     i => facs[i].Value != my && facs[i].Value != Faction.Border && em.HasComponent<HallTag>(ents[i]));
                 if (enemyHallIdx >= 0) { enemyHallPos = xfs[enemyHallIdx].Position; haveEnemyHall = true; }
+
+                int ownWatchIdx = LowestNetworkId(nets, i => facs[i].Value == my && em.HasComponent<LookoutTag>(ents[i])
+                    && !em.HasComponent<UnderConstruction>(ents[i]));
+                if (ownWatchIdx >= 0) ownWatch = ents[ownWatchIdx];
+                int battle = 0;
+                for (int i = 0; i < ents.Length; i++)
+                    if (facs[i].Value == my && em.HasComponent<WatchTowerTag>(ents[i])) battle++;
+                if (battle != _monkeyTowers)
+                {
+                    _monkeyTowers = battle;
+                    Debug.Log($"[HeadlessMp] monkey: {battle} Battle Tower(s) at {SimClock.Now:F0} s");
+                }
 
                 for (int i = 0; i < ents.Length; i++)
                 {
@@ -788,7 +800,22 @@ namespace TheWaningBorder.Bootstrap
                         TheWaningBorder.Core.Commands.CommandRouter.IssueCancelTrain(em, ownHall, 0, src);
                     break;
                 case 7:
-                    if (ownHall != Unity.Entities.Entity.Null)
+                    // A Watch Tower every other time round; case 10 makes a
+                    // Battle Tower of it (decision 150).
+                    if (ownHall != Unity.Entities.Entity.Null && beat % 38 < 19)
+                    {
+                        for (int i = 0; i < 24; i++)
+                        {
+                            float a = i * 0.7f, away = 18f + i;
+                            var at = ownHallPos + new Unity.Mathematics.float3(Mathf.Cos(a) * away, 0f, Mathf.Sin(a) * away);
+                            if (TheWaningBorder.Core.Commands.CommandRouter.CheckPlaceBuilding(em, "Lookout", ref at, my,
+                                    Unity.Entities.Entity.Null) != TheWaningBorder.World.Regions.PlacementRefusal.None) continue;
+                            TheWaningBorder.Core.Commands.CommandRouter.IssuePlaceBuilding(em, "Lookout", at, my, src);
+                            Debug.Log($"[HeadlessMp] monkey: a Watch Tower at ({at.x:F0}, {at.z:F0}), {SimClock.Now:F0} s");
+                            break;
+                        }
+                    }
+                    else if (ownHall != Unity.Entities.Entity.Null)
                     {
                         var at = ownHallPos + new Unity.Mathematics.float3(
                             10f + (beat % 3) * 6f, 0f, -12f - (beat % 5) * 6f);
@@ -810,7 +837,12 @@ namespace TheWaningBorder.Bootstrap
                     }
                     break;
                 case 10:
-                    if (ownHall != Unity.Entities.Entity.Null)
+                    if (ownWatch != Unity.Entities.Entity.Null)
+                    {
+                        TheWaningBorder.Core.Commands.CommandRouter.IssueBuildingUpgrade(em, ownWatch, src);
+                        Debug.Log($"[HeadlessMp] monkey: a Watch Tower is to become a Battle Tower, {SimClock.Now:F0} s");
+                    }
+                    else if (ownHall != Unity.Entities.Entity.Null)
                         TheWaningBorder.Core.Commands.CommandRouter.IssueBuildingUpgrade(em, ownHall, src);
                     break;
                 case 11:

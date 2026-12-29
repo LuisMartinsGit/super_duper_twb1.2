@@ -67,7 +67,7 @@ flowchart LR
         TO_A["Trading Outpost L1-L3"]
         Mi_A["Mine (persists)"]
         Pal_A["Palisade (persists)"]
-        New_A["New at Age 1:<br/>Archery Range, Royal Stable,<br/>Siege Yard, Watch Tower,<br/>Stone Wall + emplacements,<br/>Farm, Market"]
+        New_A["New at Age 1:<br/>Archery Range, Royal Stable,<br/>Siege Yard, Battle Tower,<br/>Stone Wall + emplacements,<br/>Farm, Market"]
     end
 
     subgraph Runai
@@ -339,9 +339,9 @@ flowchart TB
         a_mkt_note["(buys and sells supplies and iron<br/>for veilstone, by the lot;<br/>prices shared by every player)"]
     end
 
-    subgraph WT_A["Watch Tower L1-L3"]
+    subgraph WT_A["Battle Tower L1-L3"]
         direction TB
-        a_wt_note["(directly buildable;<br/>garrison adds arrows)"]
+        a_wt_note["(directly buildable, or upgraded<br/>from a Watch Tower;<br/>garrison adds arrows)"]
     end
 
     subgraph Wall_A["Stone Wall L1-L3 (Alanthor only)"]

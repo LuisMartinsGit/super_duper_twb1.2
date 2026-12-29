@@ -175,7 +175,7 @@ namespace TheWaningBorder.Economy
         {
             if (original.IsZero) return true;
             var c = TheWaningBorder.AI.AICheat.ScaleIncome(fac, original, source);
-            // (The Vault no longer multiplies income: its full bars pay their
+            // (The Vault no longer multiplies income: its bars pay their
             // own trickle, VaultBarSystem, decision 85.)
             if (!TryGetBank(em, fac, out var bank)) return false;
 

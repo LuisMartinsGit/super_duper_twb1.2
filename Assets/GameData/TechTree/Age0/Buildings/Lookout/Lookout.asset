@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Watch Tower
   role: Sees far, does not fight
   description: A cheap timber lookout every culture can raise in any age. It sees
-    far and does nothing else - no attack, no garrison, no levels.
+    far and does nothing else. Alanthor can upgrade it into a Battle Tower in territory
+    they own.
   hp: 600
   armorType: structure_human
   defense:
@@ -79,4 +80,5 @@ MonoBehaviour:
   culturePrefabs: []
   presentationId: 545
   prefabPath: 
-  canUpgradeTo: []
+  canUpgradeTo:
+  - Alanthor_Tower

@@ -666,7 +666,7 @@ namespace TheWaningBorder.World
             inc.Buildings.Veilstone = PassivePerMinute<VeilstoneIncome>(
                 QC_PassiveVeilstone.Get(em, QT_PassiveVeilstone), faction, c => c.PerMinute);
 
-            // The Vault's full bars pay their own trickle every minute straight
+            // The Vault's bars pay their own trickle every minute straight
             // into the bank (decision 85, VaultBarSystem): the steady rate shows it.
             TheWaningBorder.Economy.VaultBars.TrickleFor(em, faction,
                 out int vaultSupplies, out int vaultIron, out int vaultVeilstone);

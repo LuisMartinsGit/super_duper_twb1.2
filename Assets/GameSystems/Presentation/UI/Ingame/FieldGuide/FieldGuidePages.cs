@@ -227,7 +227,7 @@ namespace TheWaningBorder.UI.Ingame
                 .Tiles(3,
                     Bld("Alanthor_Farm", 1, "Farm", "Right-click it with Workers to send them inside: each one there pays supplies. The more free ground around it, the more they bring."),
                     Bld("Alanthor_Market", 1, "Market", "Trades supplies and iron for veilstone. Every player shares its prices: buying raises them, selling lowers them."),
-                    Bld("VaultOfAlmierra", 1, "Vault of Almi\u00e9rra", "Fill a bar with iron or with veilstone. While it is full, it pays you every minute."))
+                    Bld("VaultOfAlmierra", 1, "Vault of Almi\u00e9rra", "Fill a bar with iron or with veilstone. Every fifth of it that is full pays you every minute."))
                 .Points(2,
                     I("user", "A Farm grows its own hands", "One that is not full raises a new Worker inside now and then."),
                     I("shop", "One of each", "A player has a single Market and a single Vault."));
@@ -272,7 +272,7 @@ namespace TheWaningBorder.UI.Ingame
                     I("view_on", "Clear", "Seen now. Only here do enemies show, and only here can you aim a power."))
                 .Points(2,
                     I("view", "Scouts", "They see far, and take no ground."),
-                    I("fortress_1", "Watch Tower", "Cheap, and open to every culture from the first minute. It only looks."),
+                    I("fortress_1", "Watch Tower", "Cheap, and open to every culture from the first minute. It only looks, until Alanthor upgrade it into a Battle Tower."),
                     I("archer", "A shot gives the archer away", "When one of yours is hit, you see for a moment who shot."),
                     I("target_2", "Field Intelligence", "Late research at the Fortress. It marks every enemy in the territories where your soldiers stand."));
         }

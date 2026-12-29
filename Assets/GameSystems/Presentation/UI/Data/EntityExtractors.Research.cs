@@ -395,6 +395,10 @@ namespace TheWaningBorder.UI.Data
             if (item.Kind == ProductionKind.BuildingUpgrade)
                 return string.Format(Loc.T("Upgrade to Level {0} (every building of this type)"), item.Level);
 
+            // This building, on its way to being another (BuildingConversion).
+            if (item.Kind == ProductionKind.Conversion)
+                return string.Format(Loc.T("Upgrade to {0}"), Loc.T(TechCatalog.Building(item.Id.ToString()).name));
+
             if (item.Kind == ProductionKind.Train)
             {
                 string unitId = item.Id.ToString();

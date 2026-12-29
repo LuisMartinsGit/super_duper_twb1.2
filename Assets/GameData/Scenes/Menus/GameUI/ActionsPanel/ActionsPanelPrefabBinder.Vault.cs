@@ -13,16 +13,18 @@
 //   row 3                                                 [level up]
 //
 // DECISION 85 (2026-11-19): the Vault stores iron or veilstone in any bar
-// and supplies in the last bar only; a bar keeps the resource first paid into it, and a FULL bar pays
+// and supplies in the last bar only; a bar keeps the resource first paid into it, and pays
 // its own trickle of that resource a minute (the level SOs'
-// vaultBarIncomePerMinute). A plus deposits a step of that resource; the
-// resource icon under it deposits all that fits and shows what that
-// resource's full bars pay a minute now. Row 2 is the Coffer chain (it opens
-// the next bar); the level-up raises what a full bar pays.
+// vaultBarIncomePerMinute), a share of it for every filled sub-bar (decision 149).
+// A plus deposits a step of that resource; the resource icon under it deposits
+// all that fits and shows what that resource's bars pay a minute now. Row 2 is
+// the Coffer chain (it opens the next bar); the level-up raises what a bar pays.
 //
 // TRAY B — the four bars. Each row: the resource it holds, stored / capacity,
-// what it pays a minute when full, and the bar cut into sub-bars. A locked bar
-// is dim, and its hint names the research that opens it.
+// what it pays a minute now, and the bar cut into sub-bars: a filled one is
+// bright and pays, the one being filled is pale. The hint says what the bar pays
+// when full and what the next sub-bar is short of. A locked bar is dim, and its
+// hint names the research that opens it.
 //
 // Deposits and withdrawals go through CommandRouter.IssueVaultTransfer.
 // Read-only on the simulation: VaultStorage, VaultBars and the bank.
@@ -127,7 +129,7 @@ namespace TheWaningBorder.UI.Ingame
                 int pay = res;
                 string why = room > 0 ? (have > 0 ? null : string.Format(Loc.T("You have no {0}."), name))
                                       : VaultNoRoomReason(faction, res, open);
-                string rule = Loc.T("A bar stores iron or veilstone, whichever is first paid into it. A FULL bar pays its own amount of that resource every minute; a bar that is not full pays nothing. Only the last bar also takes supplies. A withdrawal gives everything back and empties every bar.");
+                string rule = string.Format(Loc.T("A bar stores iron or veilstone, whichever is first paid into it. It is cut into {0} parts, and every part you fill pays its share of the bar's income of that resource, every minute. Only the last bar also takes supplies. A withdrawal gives everything back and empties every bar."), VaultBars.SubBars);
 
                 // [+ deposit a step]
                 var dep = _slots[col];
@@ -152,7 +154,7 @@ namespace TheWaningBorder.UI.Ingame
                     Label = name,
                     Icon = ActionIcons.Resource(key),
                     Tooltip = "<b>" + (why ?? string.Format(Loc.T("Deposit all the {0} that fits ({1})"), name, all)) + "</b>\n"
-                              + string.Format(Loc.T("The Vault's full {0} bars pay {1} {0} a minute now."), name, perMin) + "\n" + rule,
+                              + string.Format(Loc.T("The Vault's {0} bars pay {1} {0} a minute now."), name, perMin) + "\n" + rule,
                     Enabled = all > 0,
                     CanAfford = true,
                 }, Category.Economy, null,
@@ -272,6 +274,7 @@ namespace TheWaningBorder.UI.Ingame
                 int pays = VaultBars.IncomeOf(i, level);
                 bool locked = i >= open;
                 int fill = locked ? 0 : vault.Fill(i);
+                int filled = locked ? 0 : VaultBars.FilledSubBars(vault, i, level);
                 Color col = VaultResColors[res];
                 string name = res != 0 ? VaultResName(res)
                     : i == VaultStorage.Bars - 1 ? Loc.T("Any resource") : Loc.T("Iron or veilstone");
@@ -294,15 +297,21 @@ namespace TheWaningBorder.UI.Ingame
                 else
                 {
                     bool full = fill >= cap;
+                    int now = VaultBars.IncomeWith(i, level, filled);
                     row.Value.text = fill + " / " + cap;
                     row.Value.color = full ? GameUIKit.Gold : GameUIKit.TextMain;
-                    row.Bonus.text = "+" + pays + "/m";
-                    row.Bonus.color = full ? BadgeOn : GameUIKit.TextDim;
-                    row.Tooltip = res == 0
-                        ? string.Format(Loc.T("Bar {0} is empty: it takes {1}, whichever is paid in first, up to {2}.\nFull, it pays {3} of it a minute."), i + 1,
-                            i == VaultStorage.Bars - 1 ? Loc.T("supplies, iron or veilstone") : Loc.T("iron or veilstone"), cap, pays)
-                        : string.Format(Loc.T("Bar {0} holds {1}: {2} / {3} stored.\nIt pays {4} {1} a minute when full{5}."),
-                            i + 1, name, fill, cap, pays, full ? Loc.T(" (paying now)") : Loc.T(" (not full: nothing yet)"));
+                    row.Bonus.text = "+" + now + "/m";
+                    row.Bonus.color = now > 0 ? BadgeOn : GameUIKit.TextDim;
+                    if (res == 0)
+                        row.Tooltip = string.Format(Loc.T("Bar {0} is empty: it takes {1}, whichever is paid in first, up to {2}.\nFull, it pays {3} of it a minute. Each of its {4} parts pays its share, {5}, as soon as it is filled."), i + 1,
+                            i == VaultStorage.Bars - 1 ? Loc.T("supplies, iron or veilstone") : Loc.T("iron or veilstone"), cap, pays, subs,
+                            VaultBars.IncomeWith(i, level, 1));
+                    else if (full)
+                        row.Tooltip = string.Format(Loc.T("Bar {0} holds {1}: {2} / {3} stored.\nIt is full and pays {4} {1} a minute."), i + 1, name, fill, cap, now);
+                    else
+                        row.Tooltip = string.Format(Loc.T("Bar {0} holds {1}: {2} / {3} stored.\nIt pays {4} {1} a minute now, {5} when full.\n{6} more {1} fill the next part: +{7} a minute."),
+                            i + 1, name, fill, cap, now, pays, VaultBars.ToNextSubBar(vault, i, level),
+                            VaultBars.IncomeWith(i, level, filled + 1) - now);
                 }
 
                 float step = (float)cap / subs;
@@ -312,9 +321,9 @@ namespace TheWaningBorder.UI.Ingame
                     var f = row.SegFill[k];
                     f.rectTransform.anchorMax = new Vector2(part, 1f);
                     f.enabled = part > 0f;
-                    // A bar that is not full pays nothing yet: it is drawn paler.
+                    // A part that is not full pays nothing yet: it is drawn paler.
                     var c = col;
-                    if (fill < cap) c.a = 0.55f;
+                    if (k >= filled) c.a = 0.45f;
                     f.color = Kit.Seen(c);
                     row.SegBg[k].color = Kit.Seen(new Color(1f, 1f, 1f, locked ? 0.05f : 0.12f));
                 }

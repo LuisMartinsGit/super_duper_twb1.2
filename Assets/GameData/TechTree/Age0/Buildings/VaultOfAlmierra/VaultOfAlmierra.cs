@@ -1,5 +1,5 @@
 ﻿// Vault of Almierra — the Alanthor landmark: four bars of paid-in resources
-// that raise income when full (VaultBars, decision 46).
+// that pay income as they fill (VaultBars, decisions 85 and 149).
 //
 // Extracted from BuildingFactory (2026-08-12): each building's creation
 // code lives with its data, per the TechTree co-location convention.
@@ -18,7 +18,7 @@ namespace TheWaningBorder.Entities
     public static class VaultOfAlmierra
     {
         /// <summary>
-        /// Create Vault of Almiérra — four bars that raise income when full.
+        /// Create Vault of Almiérra — four bars that pay income as they fill.
         /// </summary>
         public static Entity Create(EntityManager em, float3 position, Faction faction)
         {

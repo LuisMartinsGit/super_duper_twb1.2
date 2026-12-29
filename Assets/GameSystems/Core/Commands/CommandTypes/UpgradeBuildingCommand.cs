@@ -17,6 +17,10 @@
 // building's type (FactionBuildingLevels), finishing it raises every building
 // of the type, and only ONE level-up of a type may be queued or running per
 // faction — a second building of the type refuses with UpgradingElsewhere.
+//
+// A BUILDING WITHOUT LEVELS MAY BECOME ANOTHER (decision 150, 2026-12-29: the
+// Watch Tower into the Battle Tower). The same order asks for it, each building
+// for itself; everything about it is BuildingConversion's.
 
 using Unity.Entities;
 using TheWaningBorder.Core;
@@ -52,7 +56,12 @@ namespace TheWaningBorder.Core.Commands.Types
             CommandSource source = CommandSource.LocalPlayer)
         {
             if (!em.Exists(building)) return UpgradeBuildingResult.NotUpgradeable;
-            if (!em.HasComponent<BuildingUpgradeable>(building)) return UpgradeBuildingResult.NotUpgradeable;
+            if (!em.HasComponent<BuildingUpgradeable>(building))
+            {
+                var verdict = TheWaningBorder.Buildings.BuildingConversion.Check(em, building, out _, out _);
+                if (verdict == UpgradeBuildingResult.Ok) CommandRouter.IssueBuildingUpgrade(em, building, source);
+                return verdict;
+            }
             if (em.HasComponent<UnderConstruction>(building)) return UpgradeBuildingResult.UnderConstruction;
             if (TheWaningBorder.Sects.FeraldisSects.IsForeign(em, building)) return UpgradeBuildingResult.NotUpgradeable;
             // Queued OR running: both are "already upgrading" to the player.
@@ -118,6 +127,11 @@ namespace TheWaningBorder.Core.Commands.Types
         public static void ApplyDirect(EntityManager em, Entity building)
         {
             if (!em.Exists(building)) return;
+            if (!em.HasComponent<BuildingUpgradeable>(building))
+            {
+                TheWaningBorder.Buildings.BuildingConversion.Order(em, building);
+                return;
+            }
 
             // UPGRADEABLE DOES NOT IMPLY RESEARCH-CAPABLE. The Royal Stable,
             // the Watch Tower and the Siege Yard have no research list, so
@@ -203,8 +217,8 @@ namespace TheWaningBorder.Core.Commands.Types
         }
 
         /// <summary>
-        /// Is a level-up already queued or running on this building? One at a
-        /// time — see the file header.
+        /// Is a level-up already queued or running on this building — or its
+        /// turning into another? One at a time — see the file header.
         /// </summary>
         public static bool IsUpgradeQueued(EntityManager em, Entity building)
         {
@@ -212,7 +226,7 @@ namespace TheWaningBorder.Core.Commands.Types
             if (!em.HasBuffer<ProductionQueueItem>(building)) return false;
             var q = em.GetBuffer<ProductionQueueItem>(building);
             for (int i = 0; i < q.Length; i++)
-                if (q[i].Kind == ProductionKind.BuildingUpgrade) return true;
+                if (q[i].Kind == ProductionKind.BuildingUpgrade || q[i].Kind == ProductionKind.Conversion) return true;
             return false;
         }
 

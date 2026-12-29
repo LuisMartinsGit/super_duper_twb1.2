@@ -106,5 +106,4 @@ MonoBehaviour:
   culturePrefabs: []
   presentationId: 510
   prefabPath: 
-  canUpgradeTo:
-  - Alanthor_Garrison
+  canUpgradeTo: []

@@ -60,7 +60,8 @@ namespace TheWaningBorder.Data
 
         /// <summary>The Vault of Almiérra at this level (decisions 60 and 85): what
         /// each of its four bars holds, and what a FULL bar pays a minute of the
-        /// iron or veilstone it holds. Empty on every other building.</summary>
+        /// iron or veilstone it holds (each filled sub-bar its share, decision
+        /// 149). Empty on every other building.</summary>
         public int[] vaultBarCapacity;
         public int[] vaultBarIncomePerMinute;
         /// <summary>Supplies a minute each Worker inside pays at this level,

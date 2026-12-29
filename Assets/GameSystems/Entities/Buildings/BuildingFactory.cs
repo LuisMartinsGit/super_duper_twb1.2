@@ -248,6 +248,19 @@ namespace TheWaningBorder.Entities
             => new DisplayName { Value = TheWaningBorder.Core.DisplayNames.ForBuildingFixed(buildingId) };
 
         /// <summary>
+        /// Give a standing building the look, the name and the armour of
+        /// <paramref name="buildingId"/>: what <see cref="Create(EntityManager, string, float3, Faction)"/>
+        /// stamps on a new one. For a building that becomes another
+        /// (BuildingConversion); its network number stays its own.
+        /// </summary>
+        public static void StampIdentity(EntityManager em, Entity entity, string buildingId)
+        {
+            em.SetComponentData(entity, new PresentationId { Id = GetPresentationId(buildingId) });
+            em.AddComponentData(entity, MakeDisplayName(buildingId));
+            if (TryDefenseFor(buildingId, out var defense)) em.AddComponentData(entity, defense);
+        }
+
+        /// <summary>
         /// Create a building using EntityCommandBuffer for deferred creation.
         /// </summary>
         public static Entity Create(EntityCommandBuffer ecb, string buildingId, float3 position, Faction faction)

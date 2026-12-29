@@ -91,6 +91,9 @@ public enum UpgradeBuildingResult : byte
     /// <summary>Another building of the same type is already levelling — a
     /// level is faction-wide, so one runs at a time per type (2026-10-19).</summary>
     UpgradingElsewhere,
+    /// <summary>What it would become may only stand in territory its owner
+    /// holds, and this one does not (BuildingConversion, decision 150).</summary>
+    NotYourGround,
 }
 
 /// <summary>

@@ -333,9 +333,28 @@ wide line of sight over its ground and does nothing else.
 | Who | every culture, in Age 0 and after; built by Workers from the Defense row of the build palette ([Overview.md § The actions panel](Overview.md)) |
 | Does | line of sight only — **no attack, no garrison, no levels, no research**. Hit points low, line of sight wide, footprint small, price cheap and supplies-only: the numbers are on the SO |
 | Where | **any ground** — inside or outside your territory, the curse's and rivals' included (developer, 2026-11-18); the only building exempt from the owned-ground rule (`TerritoryOwnership.TerritoryRefusal`) |
-| Age-up | **nothing**: it is not converted, renamed or levelled at age-up and stays a Watch Tower all match |
+| Age-up | **nothing by itself**: it is not converted, renamed or levelled at age-up |
+| Upgrade | **into a Battle Tower, for Alanthor** (2026-12-29, [decision 150](Unification_Decisions_2026-10-03.md)); see below |
 | Look | the Age 0 timber tower form already authored for the Battle Tower (`Civs/Alanthor/Buildings/Tower/Art/Alanthor_Tower_Age_0.prefab`), referenced from the SO |
 | AI | the AI does not build it |
+
+**The upgrade into a Battle Tower** (developer, 2026-12-29: "wooden towers can be upgraded to battle
+towers"). What a building can be upgraded into is data: `canUpgradeTo` on its SO, here
+`Alanthor_Tower`.
+
+- **Who:** Alanthor, once aged up; nobody else has a Battle Tower. The button stands in the level-up's
+  cell of the selected Watch Tower, and works on every selected one, as far as the stores reach.
+- **Price and time:** what the Battle Tower costs more than the Watch Tower, and the Battle Tower's
+  building time. Both are read from the two SOs, so there is no number of its own. Whatever makes
+  defensive buildings cheaper or faster (Deep Foundations) counts here too. No Worker is needed. Like a
+  level-up, it cannot be taken back once it runs.
+- **Where:** only in territory its owner holds, as every Battle Tower. A Watch Tower may stand
+  anywhere, so without this it would be a way to raise Battle Towers on foreign ground. If the territory
+  is lost while it runs, the tower falls with everything else there.
+- **What stays:** it is the same building where it stood. It sees all the while, keeps its share of
+  health, and whoever was attacking it still is.
+- **What it becomes:** a Battle Tower like any other, at the level the faction's Battle Towers have
+  ([Overview.md § Building levels](Overview.md)): it shoots, takes a garrison and can be levelled.
 
 ---
 
@@ -452,9 +471,12 @@ attack and SAVES for its landmark:
 >   last bar can be filled with supplies"). A bar takes whichever is first paid into it and keeps
 >   that resource until a withdrawal empties it. Bars are not tied to a
 >   resource in advance (`vaultBarResource` is deleted).
-> - **A full bar pays its own amount of that resource every minute** (the level SOs'
->   `vaultBarIncomePerMinute`, one entry per bar, raised by each Vault level). A bar that is not
->   full pays nothing; sub-bars only draw its progress. Nothing is multiplied any more
+> - **A bar pays by the fifth** (2026-12-29, [decision 149](Unification_Decisions_2026-10-03.md),
+>   developer: "Completing one of the 5 sub-bars of the vault should yield 20% of the resource
+>   generation"). A full bar pays its own amount of that resource every minute (the level SOs'
+>   `vaultBarIncomePerMinute`, one entry per bar, raised by each Vault level). It is cut into
+>   `vaultSubBars` sub-bars, and **every filled sub-bar pays its share of that amount at once**; the
+>   one being filled pays nothing until it is full. Nothing is multiplied any more
 >   (`vaultBarBonus` is deleted); the trickle is its own income line (`IncomeSource.VaultBar`).
 > - **What a bar holds** is the level SOs' `vaultBarCapacity` (the same at every level).
 > - **Bars still open in order** by the Coffer research; the research opens bars, never a
@@ -462,9 +484,10 @@ attack and SAVES for its landmark:
 > - **The Coffers are priced to repay themselves** (developer: "Don't make it prohibitively
 >   expensive"; prices on the tech SOs), and the AI researches them on its economy ladder.
 > - The panel: an iron, a veilstone and a supplies column (deposit a step / all that fits; the badge is what
->   that resource's full bars pay a minute), Withdraw All, the Coffers, the level-up; the bars
+>   that resource's bars pay a minute now), Withdraw All, the Coffers, the level-up; the bars
 >   square shows each bar's resource (or "iron or veilstone" while empty), stored / capacity and
->   what it pays a minute when full.
+>   what it pays a minute now. Its filled sub-bars are bright, the one being filled is pale; the
+>   hint says what a full bar pays and how much is missing until the next sub-bar pays.
 
 **Four bars, one resource each (2026-11-15, [Unification decision 60](Unification_Decisions_2026-10-03.md);
 developer. It replaces "any resource fills any bar, the player picks the boost" of decision 46.)**

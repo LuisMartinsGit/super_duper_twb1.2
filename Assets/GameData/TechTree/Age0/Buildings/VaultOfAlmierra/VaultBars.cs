@@ -9,9 +9,12 @@
 //     (developer: "The last bar can be filled with supplies"). It takes
 //     whichever is first paid into it and keeps it until a withdrawal
 //     empties it.
-//   * A FULL bar pays its own trickle of that resource every minute
-//     (the level SOs' vaultBarIncomePerMinute, one entry per bar, read at the
-//     Vault's level); a bar that is not full pays nothing.
+//   * A bar pays its own trickle of that resource every minute (the level
+//     SOs' vaultBarIncomePerMinute, one entry per bar, read at the Vault's
+//     level: what the FULL bar pays). It pays BY THE SUB-BAR (decision 149,
+//     2026-12-29, developer: "completing one of the 5 sub-bars of the vault
+//     should yield 20% of the resource generation"): every filled one pays its
+//     share, the one being filled nothing until it is full.
 //   * What a bar holds is the level SOs' vaultBarCapacity.
 //   * Bar 1 is open from the start; Second / Third / Fourth Coffer open the
 //     next, in order (research at the Vault). They open bars, not resources.
@@ -89,15 +92,33 @@ namespace TheWaningBorder.Economy
 
         public static int SubBars => System.Math.Max(1, TechCatalog.Building(VaultId).vaultSubBars);
 
-        /// <summary>Filled sub-bars of bar <paramref name="i"/> (display only:
-        /// only a full bar pays).</summary>
+        /// <summary>Filled sub-bars of bar <paramref name="i"/>: each pays its
+        /// share of the bar's income (decision 149).</summary>
         public static int FilledSubBars(in VaultStorage s, int i, int level)
         {
             int cap = CapacityOf(i, level), subs = SubBars;
             return System.Math.Min(subs, (int)((long)s.Fill(i) * subs / cap));
         }
 
-        public static bool IsFull(in VaultStorage s, int i, int level) => s.Fill(i) >= CapacityOf(i, level);
+        /// <summary>What bar <paramref name="i"/> pays a minute with
+        /// <paramref name="filled"/> of its sub-bars full; with all of them,
+        /// exactly <see cref="IncomeOf"/>.</summary>
+        public static int IncomeWith(int i, int level, int filled)
+            => (int)((long)IncomeOf(i, level) * filled / SubBars);
+
+        /// <summary>What bar <paramref name="i"/> pays a minute now, of the
+        /// resource it holds.</summary>
+        public static int IncomeNow(in VaultStorage s, int i, int level)
+            => IncomeWith(i, level, FilledSubBars(s, i, level));
+
+        /// <summary>How much more bar <paramref name="i"/> has to take until its
+        /// next sub-bar pays; 0 when it is full.</summary>
+        public static int ToNextSubBar(in VaultStorage s, int i, int level)
+        {
+            int cap = CapacityOf(i, level), subs = SubBars, filled = FilledSubBars(s, i, level);
+            // The least fill at which FilledSubBars counts one more: rounded up.
+            return filled >= subs ? 0 : (int)(((long)(filled + 1) * cap + subs - 1) / subs) - s.Fill(i);
+        }
 
         /// <summary>Bars this faction may fill: 1, plus one per Coffer researched.</summary>
         public static int OpenBars(Faction f)
@@ -144,13 +165,13 @@ namespace TheWaningBorder.Economy
             return taken;
         }
 
-        /// <summary>What this storage's full bars pay a minute of resource
+        /// <summary>What this storage's filled sub-bars pay a minute of resource
         /// <paramref name="res"/> (1 supplies, 2 iron, 3 veilstone) at its level.</summary>
         public static int IncomePerMinute(in VaultStorage s, int level, int res)
         {
             int n = 0;
             for (int i = 0; i < VaultStorage.Bars; i++)
-                if (s.Res(i) == res && IsFull(s, i, level)) n += IncomeOf(i, level);
+                if (s.Res(i) == res) n += IncomeNow(s, i, level);
             return n;
         }
 
@@ -165,8 +186,8 @@ namespace TheWaningBorder.Economy
         };
         static CachedEntityQuery QC_Vaults;
 
-        /// <summary>The per-minute supplies / iron / veilstone the faction's full
-        /// Vault bars pay, for display only. Mirrors VaultBarSystem's rules.</summary>
+        /// <summary>The per-minute supplies / iron / veilstone the faction's Vault
+        /// bars pay, for display only. Mirrors VaultBarSystem's rules.</summary>
         public static void TrickleFor(EntityManager em, Faction faction,
             out int supplies, out int iron, out int veilstone)
         {
@@ -189,10 +210,11 @@ namespace TheWaningBorder.Economy
     }
 
     /// <summary>
-    /// Pays every finished Vault's full bars (decision 85): once a second, each
-    /// full bar's vaultBarIncomePerMinute of the resource it holds, in
-    /// sixtieths carried on the Vault, into its owner's bank as
-    /// IncomeSource.VaultBar. A fallen or unfinished Vault pays nothing.
+    /// Pays every finished Vault's bars (decisions 85 and 149): once a second,
+    /// for each filled sub-bar its share of the bar's vaultBarIncomePerMinute,
+    /// of the resource the bar holds, in sixtieths carried on the Vault, into
+    /// its owner's bank as IncomeSource.VaultBar. A fallen or unfinished Vault
+    /// pays nothing.
     /// Lockstep: SimCadence clock, integer arithmetic, Vaults in entity-index order.
     /// </summary>
     [UpdateInGroup(typeof(SimulationSystemGroup))]

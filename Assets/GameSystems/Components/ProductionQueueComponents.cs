@@ -13,7 +13,8 @@
 // that a building should train and research at once; the player's verdict was
 // that research "runs in parallel with unit training and does not display in
 // the queue", which is the same complaint as the first pass with the last
-// buffer still standing. So: one buffer, three kinds.
+// buffer still standing. So: one buffer, three kinds. A fourth since
+// 2026-12-29: a building that becomes another (BuildingConversion).
 //
 // CommandRouter.MaxProductionQueue always described this end state — "the
 // player perceives them as one production queue" — and now the sim agrees.
@@ -34,6 +35,10 @@ public enum ProductionKind : byte
     /// <summary>A unit. Id is its unit id; the unit spawns at the rally point
     /// when the item completes.</summary>
     Train = 2,
+
+    /// <summary>This building becomes another one (decision 150): Id is the
+    /// building id it turns into (BuildingConversion).</summary>
+    Conversion = 3,
 }
 
 /// <summary>
@@ -45,7 +50,8 @@ public struct ProductionQueueItem : IBufferElementData
 {
     public ProductionKind Kind;
 
-    /// <summary>Research: the tech id. Train: the unit id. BuildingUpgrade: empty.</summary>
+    /// <summary>Research: the tech id. Train: the unit id. Conversion: the
+    /// building id it becomes. BuildingUpgrade: empty.</summary>
     public FixedString64Bytes Id;
 
     /// <summary>
@@ -64,7 +70,10 @@ public struct ProductionQueueItem : IBufferElementData
     /// Recorded rather than recomputed because the boon is a 15-30 s window:
     /// queue a unit at half price, let the boon lapse, then cancel, and a
     /// refund computed live would hand back the full cost and mint the
-    /// difference. The refund reads this field instead. 0 for the other kinds.
+    /// difference. The refund reads this field instead.
+    /// Conversion: the owner's price multiplier for the new building when it
+    /// was charged (Deep Foundations), for the same reason. 0 for the other
+    /// kinds.
     /// </summary>
     public float PaidCostMultiplier;
 

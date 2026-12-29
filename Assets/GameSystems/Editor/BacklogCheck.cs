@@ -27,6 +27,7 @@
 //   faith                        kills into points, points into the next sect
 //   giants <seconds>             which skills each great unit uses by itself
 //   picks <name>                 what is seen at each point of the screen against what a click there finds
+//   coffers, tower, tip          the Vault by the fifth, Watch Towers into Battle Towers (BacklogCheck.VaultAndTower.cs)
 //   errors                       is told at the end anyway
 
 using System.Collections;
@@ -62,7 +63,7 @@ using TheWaningBorder.World;
 
 namespace TheWaningBorder.EditorTools
 {
-    public static class BacklogCheck
+    public static partial class BacklogCheck
     {
         const string Dir = "Temp/backlog";
         static StringBuilder _log = new StringBuilder();
@@ -213,6 +214,9 @@ namespace TheWaningBorder.EditorTools
                 case "cannon": long_ = Cannon(em, F(a[1])); return null;
                 case "vault": long_ = Vault(em, F(a[1])); return null;
                 case "income": long_ = Income(em, F(a[1])); return null;
+                case "coffers": long_ = Coffers(em, F(a[1])); return null;
+                case "tower": long_ = Tower(em, a.Length < 2); return null;
+                case "tip": return Tip(a[1]);
                 case "faith": long_ = Faith(em); return null;
                 case "giants": long_ = Giants(em, F(a[1])); return null;
                 case "picks": long_ = Picks(em, a[1]); return null;

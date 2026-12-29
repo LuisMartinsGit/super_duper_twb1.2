@@ -29,6 +29,7 @@
 //         marches, march, closeups      do marches get anywhere (ReplayCheck.Marches.cs)
 //         heroes <s>             those of the four Feraldis sects take part (ReplayCheck.Heroes.cs)
 //         skills <s>             the Siege Yard's skills and the giants' runes do (ReplayCheck.Skills.cs)
+//         towers <s>             Watch Towers into Battle Towers, a Vault by the fifth (ReplayCheck.Towers.cs)
 //         keep                   leaves the replay and the save where they are
 //         stop                   leaves play mode
 //       and writes Temp/replay-check/done.txt when it is through (progress.txt until then).
@@ -157,6 +158,7 @@ namespace TheWaningBorder.EditorTools
                 else if (p[0] == "march") March_(p);
                 else if (p[0] == "heroes") Heroes(F(p[1]));
                 else if (p[0] == "skills") Skills(F(p[1]));
+                else if (p[0] == "towers") Towers(F(p[1]));
                 else if (p[0] == "keep") keep = true;
                 else if (p[0] == "stop") stop = true;
                 else Say("? " + order);
@@ -245,7 +247,7 @@ namespace TheWaningBorder.EditorTools
                 }
                 WatchMarches();
                 // In the middle of something: that is what a save has to keep.
-                bool busy = _skillsAt > 0f ? Announced() : seen.Busy || _heroesAt > 0f;
+                bool busy = _skillsAt > 0f ? Announced() : _towersAt > 0f ? Converting() : seen.Busy || _heroesAt > 0f;
                 if (saveAt > 0f && _save == null && SimClock.Now >= saveAt && (busy || SimClock.Now >= saveAt + 90f))
                 {
                     if (SaveGameWriter.Save("replay check, first", out string first, out string error) && SaveGameWriter.Save("replay check", out string path, out error)) { File.Delete(first); _save = path; _saved = new Snap(); Say($"saved twice at {SimClock.Now:F1} s with {seen.Now}"); }

@@ -384,11 +384,11 @@ saws that run round the crystals on a great ring ([Art_Direction.md § 6.8](Art_
 ### Vault of Almiérra — the Alanthor landmark
 
 Built in Age 0 as the landmark that ages the faction up, and Alanthor in its look from
-the first stone ([Age_0.md § Age-up by landmark](Age_0.md)). **Four bars of income** (decision 46, 2026-11-10):
-paid-in resources fill four bars, and a full bar raises the income of the resource it
-boosts; a withdrawal returns everything and empties every bar. Its Alanthor levels
-(`VaultOfAlmierra/VaultOfAlmierra_Lvl1..3`) raise HP only; the Coffers and Accounts
-research opens the bars and the boosts. **One Vault per faction** (2026-10-19,
+the first stone ([Age_0.md § Age-up by landmark](Age_0.md)). **Four bars of income** (decisions 85 and 149):
+a bar stores what is first paid into it, and every filled fifth of it pays its share of that resource
+a minute; a withdrawal returns everything and empties every bar. Its Alanthor levels
+(`VaultOfAlmierra/VaultOfAlmierra_Lvl1..3`) raise HP and what a bar pays; the Coffer
+research opens the bars. **One Vault per faction** (2026-10-19,
 [Age_0.md § Vault](Age_0.md)). Each of the four glass columns at its front stands for a
 bar, and a level raises the lid of its strongroom higher
 ([Art_Direction.md § 6.8](Art_Direction.md)).
@@ -571,7 +571,8 @@ Rapid Deployment is cut (decision 147), Reinforced Bolts with the Ballista (deci
 *(Shown as the Watch Tower until 2026-11-18; renamed when the Age 0 Watch Tower — `Lookout`, Age_0.md — took the name.)*
 
 A stand-alone defensive tower, built directly from the worker palette (no
-hut conversion). Levels `Tower/WatchTower_Lvl1..3`: each level raises its
+hut conversion), **or made of a Watch Tower that already stands** (2026-12-29,
+[Age_0.md § Watch Tower](Age_0.md)): for the difference in price, in territory you own. Levels `Tower/WatchTower_Lvl1..3`: each level raises its
 fire rate, range and sight, and the top level adds targets and a ballista
 bolt (a `BuildingSiegeShot`, so it may hit a wall piece). Every number is on
 `Tower.asset` and the level SOs. It is made like the stone wall of the same level. All

@@ -162,8 +162,7 @@ namespace TheWaningBorder.Bootstrap
             TempleOfRidan.Create(em, home + new float3(0f, 0f, -18f), faction);
 
             // Something to look at: a few trades, so the shared prices have
-            // moved off their start; two bars open, one full, one part filled,
-            // iron started.
+            // moved off their start; all bars open, three of them part filled.
             Market.Trade(em, market, Market.GoodSupplies, 8, false);
             Market.Trade(em, market, Market.GoodIron, 5, true);
             var research = FactionResearchState.Instance;
@@ -171,13 +170,28 @@ namespace TheWaningBorder.Bootstrap
             {
                 research.CompleteResearch(faction, "SecondCoffer");
                 research.CompleteResearch(faction, "ThirdCoffer");
+                research.CompleteResearch(faction, "FourthCoffer");
             }
-            CommandRouter.VaultTransferDirect(em, vault, 1, 2600, true);
+            CommandRouter.VaultTransferDirect(em, vault, 1, 6500, true);
             CommandRouter.VaultTransferDirect(em, vault, 2, 1200, true);
+            CommandRouter.VaultTransferDirect(em, vault, 3, 1400, true);
             yield return new WaitForSecondsRealtime(1.5f);
 
             yield return Shot(em, market, "01_market.png");
             yield return Shot(em, vault, "02_vault.png");
+
+            // A Watch Tower made into a Battle Tower, by the order the button gives.
+            // (Through the factory: without a network number no order reaches it.)
+            var tower = BuildingFactory.Create(em, Lookout.BuildingId, home + new float3(12f, 0f, -14f), faction);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Shot(em, tower, "02_watch_tower.png");
+            Debug.Log("[PanelShots] upgrade: " + TheWaningBorder.Core.Commands.Types.UpgradeBuildingCommandHelper.Execute(em, tower));
+            Time.timeScale = 4f;
+            for (float until = Time.realtimeSinceStartup + 40f; Time.realtimeSinceStartup < until && em.HasComponent<LookoutTag>(tower);) yield return null;
+            Time.timeScale = 1f;
+            Debug.Log($"[PanelShots] it is now {BuildingIds.Of(tower, em)}");
+            yield return new WaitForSecondsRealtime(2.5f);
+            yield return Shot(em, tower, "02_battle_tower.png");
             // The religion menu with two sects adopted, so its rows show.
             FactionReligionPointsHelper.AddKillPoints(em, faction, 4000);
             bool a1 = SectAdoption.TryAdopt(em, faction, SectConfig.Prosperity);

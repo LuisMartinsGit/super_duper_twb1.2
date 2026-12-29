@@ -53,8 +53,8 @@ namespace TheWaningBorder.Data
         /// bar holds when full, bar 1 first -- every bar harder to fill than the
         /// last. The Vault of Almierra only; VaultBars reads it.</summary>
         public int[] vaultBarCapacity;
-        /// <summary>Sub-bars each Vault bar is drawn in (display only since
-        /// decision 85: only a full bar pays).</summary>
+        /// <summary>Sub-bars each Vault bar is cut into: every filled one pays its
+        /// share of the bar's income (decision 149).</summary>
         public int vaultSubBars;
         /// <summary>The stone-wall level (WallTiers) a wall must stand at for
         /// this building to be mounted on it. The emplacements only.</summary>
@@ -127,8 +127,9 @@ namespace TheWaningBorder.Data
         public string description;
         /// <summary>Asset/Resources path to this building's prefab (authoring hook).</summary>
         public string prefabPath;
-        /// <summary>Buildings this can upgrade / transform into (e.g. the three cultured forms
-        /// at age-up: Alanthor / Runai / Feraldis). Empty = none.</summary>
+        /// <summary>Buildings a standing one of these can be upgraded into on its owner's
+        /// order, where the owner's culture may build them (BuildingConversion, decision
+        /// 150: the Watch Tower into the Battle Tower). Empty = none.</summary>
         public string[] canUpgradeTo;
 
         /// <summary>Tags this building HAS (AoE4-style bonus-damage targets, e.g. "Building").</summary>
