@@ -9,6 +9,20 @@ build always name the same number.
 
 ---
 
+## [0.0.112] — 2026-12-29
+
+### Vault of Almiérra
+- **A bar pays by the part.** Each bar is cut into five parts, and every part you fill pays a fifth of the bar's income at once. A bar used to pay nothing until it was full.
+- **The number beside a bar is what it pays now.** Filled parts are bright, the one you are filling is pale. Point at a bar to see how much the next part still needs and what it will add.
+
+### Watch Tower
+- **Alanthor can upgrade a Watch Tower into a Battle Tower.** Select it after you have aged up and press the button at the bottom right of its panel: 240 supplies, 140 iron, 25 seconds, no Worker. Select several and one click upgrades as many as you can pay for.
+- **It is the same tower where it stands.** It keeps watch while the work goes on, keeps its share of health, and comes out at the level your Battle Towers have.
+- **Only in territory you own,** like every Battle Tower. A Watch Tower elsewhere stays one until the ground is yours.
+
+### Saved games
+- Saves and replays from earlier versions do not load in this one.
+
 ## [0.0.111] — 2026-12-29
 
 ### Sky, weather and water on every map
