@@ -1,5 +1,5 @@
 // TWBVolcanoSteam.shader
-// Steam over the vents of Trine Hollow v2: white, low, thin, and only out in
+// Steam over the vents of Forgefall: white, low, thin, and only out in
 // the mountains (smoke from anything built means a building on fire). No
 // particle system: one small mesh of quads for all vents
 // (TerrainVolcanoPass.cs), and every puff rises, drifts, grows and thins here,
@@ -80,7 +80,7 @@ Shader "TWB/Volcano/Steam"
                 float life = frac(when), rnd = frac(v.own.y + floor(when) * 0.618);
                 float2 stray = float2(rnd - 0.5, frac(rnd * 7.7) - 0.5) * (0.6 + 2.2 * life);
                 float3 middle = vent + float3(0.0, 0.1 + life * _Rise * size, 0.0);
-                middle.xz += _WindDir.xy * (pow(life, 1.5) * _Drift) + stray;
+                middle.xz += TWBS_WIND_DIR(_WindDir) * (pow(life, 1.5) * _Drift) + stray;
                 float s = size * (0.75 + 1.9 * life) * (0.8 + 0.4 * rnd);
                 float3 right = UNITY_MATRIX_V._m00_m01_m02, up = UNITY_MATRIX_V._m10_m11_m12;
                 o.positionWS = middle + (right * v.corner.x + up * v.corner.y) * s;
@@ -99,7 +99,7 @@ Shader "TWB/Volcano/Steam"
                 float r = length(q) + swirl * 0.55;
                 half a = i.thin.x * smoothstep(1.0, 0.15, r) * smoothstep(1.0, 0.8, length(q));
                 // Lit from above like a cloud: bright on top, a little grey below.
-                half3 c = _Colour.rgb * lerp(0.72h, 1.0h, smoothstep(-0.8, 0.7, q.y + swirl));
+                half3 c = _Colour.rgb * TWBS_DAYLIGHT * lerp(0.72h, 1.0h, smoothstep(-0.8, 0.7, q.y + swirl));
                 return half4(MixFog(c, InitializeInputDataFog(float4(i.positionWS, 1.0), i.thin.y)), a);
             }
             ENDHLSL

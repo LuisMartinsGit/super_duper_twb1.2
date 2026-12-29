@@ -1,0 +1,725 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db343339d6a4f25864d4634bc2631a5, type: 3}
+  m_Name: AirDrift
+  m_EditorClassIdentifier: 
+  enabled: 1
+  shader: {fileID: 4800000, guid: 419cf07037e969345adda4da3de38a8c, type: 3}
+  sprites: {fileID: 2800000, guid: 7117d9cc1b5f483c8e68ceac454f98b3, type: 3}
+  inRain:
+  - Rain near
+  - Rain far
+  - Drops landing
+  inSnow:
+  - Snow near
+  - Snow far
+  kinds:
+  - name: Rain near
+    shape: 1
+    count: 6500
+    box: {x: 64, y: 34, z: 64}
+    nearest: 0
+    farthest: 42
+    falls: 17
+    carried: 4.5
+    unlike: 0.25
+    strays: 0
+    strayRate: 0
+    turns: 0
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.014
+    largest: 0.026
+    pixels: 1.3
+    longer: 1.15
+    soft: 0
+    picture: 0
+    pictures: 1
+    one: {r: 1.25, g: 1.34, b: 1.45, a: 1}
+    other: {r: 1, g: 1.1, b: 1.22, a: 1}
+    opacity: 0.46
+    shines: 0
+    lit: 0.8
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0
+    overLava: 0
+    overWater: 1
+  - name: Rain far
+    shape: 1
+    count: 11000
+    box: {x: 190, y: 70, z: 190}
+    nearest: 34
+    farthest: 0
+    falls: 21
+    carried: 5.5
+    unlike: 0.25
+    strays: 0
+    strayRate: 0
+    turns: 0
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.026
+    largest: 0.05
+    pixels: 1.3
+    longer: 2.7
+    soft: 0
+    picture: 0
+    pictures: 1
+    one: {r: 1.25, g: 1.34, b: 1.45, a: 1}
+    other: {r: 1, g: 1.1, b: 1.22, a: 1}
+    opacity: 0.38
+    shines: 0
+    lit: 0.8
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0
+    overLava: 0
+    overWater: 1
+  - name: Drops landing
+    shape: 3
+    count: 1700
+    box: {x: 60, y: 1, z: 60}
+    nearest: 0
+    farthest: 46
+    falls: 0
+    carried: 0
+    unlike: 0.4
+    strays: 0
+    strayRate: 2.1
+    turns: 0
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.16
+    largest: 0.42
+    pixels: 1.5
+    longer: 1
+    soft: 0
+    picture: 0
+    pictures: 1
+    one: {r: 1.2, g: 1.28, b: 1.38, a: 1}
+    other: {r: 1, g: 1.1, b: 1.2, a: 1}
+    opacity: 0.42
+    shines: 0
+    lit: 0.8
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0
+    overLava: 0
+    overWater: 1
+  - name: Snow near
+    shape: 0
+    count: 12000
+    box: {x: 64, y: 32, z: 64}
+    nearest: 0
+    farthest: 44
+    falls: 1.5
+    carried: 1.6
+    unlike: 0.5
+    strays: 0.35
+    strayRate: 0.22
+    turns: 0.2
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.09
+    largest: 0.18
+    pixels: 3.4
+    longer: 1
+    soft: 0.25
+    picture: 9
+    pictures: 2
+    one: {r: 0.9, g: 1.02, b: 1.28, a: 1}
+    other: {r: 0.96, g: 1.06, b: 1.26, a: 1}
+    opacity: 1
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0.5
+    byDay: 1
+    byNight: 1
+    washedOut: 0
+    overLava: 0
+    overWater: 1
+  - name: Snow far
+    shape: 0
+    count: 40000
+    box: {x: 190, y: 60, z: 190}
+    nearest: 34
+    farthest: 0
+    falls: 1.9
+    carried: 2
+    unlike: 0.5
+    strays: 0.5
+    strayRate: 0.2
+    turns: 0.2
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.16
+    largest: 0.3
+    pixels: 3.8
+    longer: 1
+    soft: 0.25
+    picture: 9
+    pictures: 2
+    one: {r: 0.9, g: 1.02, b: 1.28, a: 1}
+    other: {r: 0.96, g: 1.06, b: 1.26, a: 1}
+    opacity: 0.95
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0.5
+    byDay: 1
+    byNight: 1
+    washedOut: 0
+    overLava: 0
+    overWater: 1
+  - name: Driven snow
+    shape: 0
+    count: 190
+    box: {x: 170, y: 1, z: 170}
+    nearest: 0
+    farthest: 0
+    falls: 0
+    carried: 8
+    unlike: 0.35
+    strays: 0
+    strayRate: 0
+    turns: 0
+    gusts: 1
+    ground: 1
+    from: 0.1
+    to: 0.7
+    smallest: 4
+    largest: 9
+    pixels: 1.5
+    longer: 2.6
+    soft: 0.35
+    picture: 0
+    pictures: 3
+    one: {r: 0.96, g: 1.08, b: 1.32, a: 1}
+    other: {r: 0.58, g: 0.7, b: 0.95, a: 1}
+    opacity: 0.6
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0
+    overLava: 0
+    overWater: 1
+  - name: Snow grains
+    shape: 0
+    count: 5200
+    box: {x: 110, y: 1.5, z: 110}
+    nearest: 0
+    farthest: 0
+    falls: 0
+    carried: 8.5
+    unlike: 0.6
+    strays: 0.15
+    strayRate: 0.5
+    turns: 0
+    gusts: 1
+    ground: 1
+    from: 0.05
+    to: 1.55
+    smallest: 0.05
+    largest: 0.1
+    pixels: 2.2
+    longer: 1
+    soft: 0
+    picture: 3
+    pictures: 1
+    one: {r: 0.9, g: 1.02, b: 1.28, a: 1}
+    other: {r: 0.96, g: 1.06, b: 1.26, a: 1}
+    opacity: 0.8
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0.4
+    byDay: 1
+    byNight: 1
+    washedOut: 1
+    overLava: 0
+    overWater: 1
+  - name: Flakes off the trees
+    shape: 0
+    count: 1900
+    box: {x: 110, y: 15, z: 110}
+    nearest: 0
+    farthest: 0
+    falls: 0.6
+    carried: 2.3
+    unlike: 0.7
+    strays: 0.6
+    strayRate: 0.15
+    turns: 0.2
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.09
+    largest: 0.17
+    pixels: 2.8
+    longer: 1
+    soft: 0.25
+    picture: 9
+    pictures: 2
+    one: {r: 0.9, g: 1.02, b: 1.28, a: 1}
+    other: {r: 0.96, g: 1.06, b: 1.26, a: 1}
+    opacity: 0.95
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0.45
+    byDay: 1
+    byNight: 1
+    washedOut: 1
+    overLava: 0
+    overWater: 1
+  - name: Dust sheets
+    shape: 0
+    count: 520
+    box: {x: 170, y: 1, z: 170}
+    nearest: 0
+    farthest: 0
+    falls: 0
+    carried: 7
+    unlike: 0.45
+    strays: 0
+    strayRate: 0
+    turns: 0
+    gusts: 0.8
+    ground: 1
+    from: 0.5
+    to: 2.1
+    smallest: 7
+    largest: 15
+    pixels: 1.5
+    longer: 2.3
+    soft: 0.6
+    picture: 0
+    pictures: 3
+    one: {r: 1.1, g: 0.95, b: 0.72, a: 1}
+    other: {r: 0.98, g: 0.8, b: 0.56, a: 1}
+    opacity: 0.36
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 1
+    overLava: 0
+    overWater: 0
+  - name: Red dust
+    shape: 0
+    count: 560
+    box: {x: 170, y: 1, z: 170}
+    nearest: 0
+    farthest: 0
+    falls: 0
+    carried: 7.5
+    unlike: 0.45
+    strays: 0
+    strayRate: 0
+    turns: 0
+    gusts: 0.8
+    ground: 1
+    from: 0.2
+    to: 1.6
+    smallest: 7
+    largest: 15
+    pixels: 1.5
+    longer: 2.3
+    soft: 0.5
+    picture: 0
+    pictures: 3
+    one: {r: 1.14, g: 0.7, b: 0.46, a: 1}
+    other: {r: 0.98, g: 0.5, b: 0.28, a: 1}
+    opacity: 0.46
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 1
+    overLava: 0
+    overWater: 0
+  - name: Dust motes
+    shape: 0
+    count: 900
+    box: {x: 100, y: 3.3, z: 100}
+    nearest: 0
+    farthest: 0
+    falls: 0
+    carried: 3.2
+    unlike: 0.7
+    strays: 0.3
+    strayRate: 0.3
+    turns: 0
+    gusts: 0.5
+    ground: 1
+    from: 0.2
+    to: 3.5
+    smallest: 0.04
+    largest: 0.08
+    pixels: 1.7
+    longer: 1
+    soft: 0
+    picture: 3
+    pictures: 1
+    one: {r: 0.95, g: 0.86, b: 0.66, a: 1}
+    other: {r: 0.95, g: 0.8, b: 0.6, a: 1}
+    opacity: 0.65
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 1
+    overLava: 0
+    overWater: 0
+  - name: Autumn leaves
+    shape: 2
+    count: 900
+    box: {x: 110, y: 16, z: 110}
+    nearest: 0
+    farthest: 0
+    falls: 0.75
+    carried: 2.4
+    unlike: 0.7
+    strays: 0.6
+    strayRate: 0.16
+    turns: 0.45
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.26
+    largest: 0.42
+    pixels: 2.2
+    longer: 1
+    soft: 0
+    picture: 4
+    pictures: 2
+    one: {r: 0.86, g: 0.42, b: 0.12, a: 1}
+    other: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+    opacity: 1
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0.4
+    overLava: 0
+    overWater: 1
+  - name: Petals
+    shape: 2
+    count: 2400
+    box: {x: 110, y: 15, z: 110}
+    nearest: 0
+    farthest: 0
+    falls: 0.55
+    carried: 2.1
+    unlike: 0.7
+    strays: 0.6
+    strayRate: 0.14
+    turns: 0.4
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.17
+    largest: 0.29
+    pixels: 2.2
+    longer: 1
+    soft: 0
+    picture: 6
+    pictures: 2
+    one: {r: 1, g: 0.86, b: 0.9, a: 1}
+    other: {r: 1, g: 0.97, b: 0.96, a: 1}
+    opacity: 1
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0.4
+    overLava: 0
+    overWater: 1
+  - name: Seeds
+    shape: 0
+    count: 560
+    box: {x: 110, y: 12, z: 110}
+    nearest: 0
+    farthest: 0
+    falls: 0.1
+    carried: 1.5
+    unlike: 0.6
+    strays: 0.8
+    strayRate: 0.07
+    turns: 0.03
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.26
+    largest: 0.38
+    pixels: 2
+    longer: 1
+    soft: 0
+    picture: 8
+    pictures: 1
+    one: {r: 1, g: 1, b: 1, a: 1}
+    other: {r: 1, g: 1, b: 1, a: 1}
+    opacity: 0.8
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0.9
+    overLava: 0
+    overWater: 1
+  - name: Midges
+    shape: 0
+    count: 1100
+    box: {x: 90, y: 2.1, z: 90}
+    nearest: 0
+    farthest: 0
+    falls: 0
+    carried: 0.1
+    unlike: 0.4
+    strays: 0.5
+    strayRate: 1.1
+    turns: 0
+    gusts: 0
+    ground: 1
+    from: 0.5
+    to: 2.6
+    smallest: 0.07
+    largest: 0.11
+    pixels: 1.8
+    longer: 1
+    soft: 0
+    picture: 14
+    pictures: 1
+    one: {r: 0.3, g: 0.27, b: 0.22, a: 1}
+    other: {r: 0.24, g: 0.22, b: 0.18, a: 1}
+    opacity: 0.75
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 0.1
+    washedOut: 0.9
+    overLava: 0
+    overWater: 1
+  - name: Glow-worms
+    shape: 0
+    count: 240
+    box: {x: 110, y: 1.9, z: 110}
+    nearest: 0
+    farthest: 0
+    falls: 0
+    carried: 0.05
+    unlike: 0.4
+    strays: 1.1
+    strayRate: 0.09
+    turns: 0
+    gusts: 0
+    ground: 1
+    from: 0.3
+    to: 2.2
+    smallest: 0.16
+    largest: 0.26
+    pixels: 2.6
+    longer: 1
+    soft: 0
+    picture: 3
+    pictures: 1
+    one: {r: 1.5, g: 1.55, b: 0.45, a: 1}
+    other: {r: 1.6, g: 1.35, b: 0.4, a: 1}
+    opacity: 1
+    shines: 1
+    lit: 0
+    flickers: 0.95
+    rim: 0
+    byDay: 0
+    byNight: 1
+    washedOut: 0.7
+    overLava: 0
+    overWater: 1
+  - name: Spores
+    shape: 0
+    count: 1500
+    box: {x: 110, y: 14, z: 110}
+    nearest: 0
+    farthest: 0
+    falls: -0.06
+    carried: 0.5
+    unlike: 0.4
+    strays: 0.7
+    strayRate: 0.06
+    turns: 0
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.08
+    largest: 0.16
+    pixels: 2.2
+    longer: 1
+    soft: 0
+    picture: 3
+    pictures: 1
+    one: {r: 1, g: 0.95, b: 0.8, a: 1}
+    other: {r: 1, g: 0.88, b: 0.74, a: 1}
+    opacity: 0.95
+    shines: 0.35
+    lit: 0.8
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0.6
+    overLava: 0
+    overWater: 1
+  - name: Crystal dust
+    shape: 0
+    count: 1700
+    box: {x: 110, y: 12, z: 110}
+    nearest: 0
+    farthest: 0
+    falls: 0.05
+    carried: 0.9
+    unlike: 0.4
+    strays: 0.5
+    strayRate: 0.08
+    turns: 0.1
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.3
+    largest: 0.62
+    pixels: 7
+    longer: 1
+    soft: 0
+    picture: 13
+    pictures: 1
+    one: {r: 1, g: 0.96, b: 0.97, a: 1}
+    other: {r: 1, g: 0.86, b: 0.9, a: 1}
+    opacity: 0.95
+    shines: 0.7
+    lit: 0.9
+    flickers: 1
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0.5
+    overLava: 0
+    overWater: 1
+  - name: Ash
+    shape: 2
+    count: 900
+    box: {x: 120, y: 26, z: 120}
+    nearest: 0
+    farthest: 0
+    falls: 0.65
+    carried: 1.3
+    unlike: 0.6
+    strays: 0.5
+    strayRate: 0.15
+    turns: 0.25
+    gusts: 0
+    ground: 0
+    from: 0
+    to: 0
+    smallest: 0.06
+    largest: 0.13
+    pixels: 1.6
+    longer: 1
+    soft: 0
+    picture: 11
+    pictures: 2
+    one: {r: 0.42, g: 0.4, b: 0.39, a: 1}
+    other: {r: 0.6, g: 0.58, b: 0.56, a: 1}
+    opacity: 0.8
+    shines: 0
+    lit: 1
+    flickers: 0
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0.5
+    overLava: 0
+    overWater: 1
+  - name: Embers
+    shape: 0
+    count: 1600
+    box: {x: 120, y: 9, z: 120}
+    nearest: 0
+    farthest: 0
+    falls: -1.5
+    carried: 1.1
+    unlike: 0.6
+    strays: 0.5
+    strayRate: 0.3
+    turns: 0
+    gusts: 0
+    ground: 1
+    from: 0.2
+    to: 9.2
+    smallest: 0.06
+    largest: 0.12
+    pixels: 1.8
+    longer: 1
+    soft: 0
+    picture: 15
+    pictures: 1
+    one: {r: 2.6, g: 0.95, b: 0.22, a: 1}
+    other: {r: 2.2, g: 0.55, b: 0.12, a: 1}
+    opacity: 1
+    shines: 0.9
+    lit: 0
+    flickers: 0.5
+    rim: 0
+    byDay: 1
+    byNight: 1
+    washedOut: 0.5
+    overLava: 2.5
+    overWater: 1

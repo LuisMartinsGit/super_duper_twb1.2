@@ -1,5 +1,5 @@
 // TWBVolcanoRock.shader
-// The stone of Trine Hollow v2: basalt columns (_COLUMNS: placed meshes, every
+// The stone of Forgefall: basalt columns (_COLUMNS: placed meshes, every
 // column with a tone of its own) and lava rock (walls, boulders, spines and
 // loose stones, planted as terrain trees). One painting on the faces, worn
 // pale edges, cool feet, ash settled on every ledge, and the melt's light on

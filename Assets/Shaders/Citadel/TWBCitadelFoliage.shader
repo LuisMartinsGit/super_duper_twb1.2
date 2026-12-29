@@ -80,12 +80,12 @@ Shader "TWB/Citadel/Foliage"
     {
         float3 p = TransformObjectToWorld(positionOS);
         float h = max(p.y - pivot.y, 0.0);
-        float gust = TWBS_Gust(pivot.xz, _WindDir.xy, _Time.y, _WindSpeed, _GustSize);
+        float gust = TWBS_Gust(pivot.xz, TWBS_WIND_DIR(_WindDir), _Time.y, _WindSpeed, _GustSize);
         float rnd = TWBS_Hash(pivot.xz * 2.17 + 3.3);
         float beat = _Time.y * (1.9 + 1.6 * rnd) + rnd * 6.2831853;
         float flutter = _Flutter * (0.35 + 0.8 * gust);
         float down = radians(_Sway * (gust + 0.12) + flutter * sin(beat)), across = radians(flutter * 0.7 * cos(beat));
-        float2 lean = _WindDir.xy * down + float2(-_WindDir.y, _WindDir.x) * across;
+        float2 lean = TWBS_WIND_DIR(_WindDir) * down + float2(-TWBS_WIND_DIR(_WindDir).y, TWBS_WIND_DIR(_WindDir).x) * across;
         p.xz += lean * (h * (1.0 - taken));
         return p;
     }

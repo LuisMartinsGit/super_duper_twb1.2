@@ -195,7 +195,7 @@ half3 PB_Owner()
 
 float3 PB_Wind(uint id, float3 p, inout float3 n)
 {
-    float a = PB_Piece(id, 7).z;
+    float a = PB_Piece(id, 7).z * clamp(TWBS_GUST_FORCE, 0.5, 1.5);
     if (a == 0.0) return p;
     const float3 k1 = float3(2.1, 1.3, 0.9), k2 = float3(-1.2, 3.1, 1.7), d = float3(0.55, -0.40, 0.62);
     float t = PB_Time(), x = dot(p, k1) - t * 2.1, y = dot(p, k2) - t * 3.3;
@@ -670,7 +670,7 @@ half4 PB_Shade(PBVaryings i)
     float nl = saturate(dot(nWS, sun.direction)), seen = sun.shadowAttenuation * sun.distanceAttenuation;
     const float3 deep = float3(0.36, 0.32, 0.42);
     float3 lit = sun.color * (nl * seen * (1.0 - 0.22 * (1.0 - s.open)));
-    float3 around = SampleSH(nWS) * (deep + (1.0 - deep) * s.open) + TWBPB_Bounce[land] * ((1.0 - max(0.0, s.normal.z)) * (0.45 + 0.55 * s.open)) + PB_Lamps(i.own.xyz, s.normal);
+    float3 around = SampleSH(nWS) * (deep + (1.0 - deep) * s.open) + TWBPB_Bounce[land] * TWBS_DAYLIGHT * ((1.0 - max(0.0, s.normal.z)) * (0.45 + 0.55 * s.open)) + PB_Lamps(i.own.xyz, s.normal);
 #if defined(_ADDITIONAL_LIGHTS)
     uint layers = GetMeshRenderingLayer(), pixelLightCount = GetAdditionalLightsCount();
     #if USE_FORWARD_PLUS

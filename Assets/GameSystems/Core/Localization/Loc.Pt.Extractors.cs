@@ -217,8 +217,8 @@ namespace TheWaningBorder.Core.Localization
             t["All your Archers fire twice as fast for 5 s."] =
                 "Todos os teus Arqueiros disparam duas vezes mais depressa durante 5 s.";
             t["Ranging Shot"] = "Tiro de Ajuste";
-            t["Planted siege engines load an aimed shot: +100% damage on their next shot."] =
-                "As máquinas de cerco montadas carregam um tiro apontado: +100% de dano no próximo tiro.";
+            t["Your Catapults load an aimed shot: +100% damage on their next shot."] =
+                "As tuas Catapultas carregam um tiro apontado: +100% de dano no próximo tiro.";
 
             // ── Reliquary abilities ──
             t["Scry"] = "Vidência";

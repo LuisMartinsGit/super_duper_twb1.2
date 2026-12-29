@@ -3,7 +3,7 @@
 // is designed in Blender and arrives as data: a KIT beside the scene (textures
 // and FBX meshes) and a PLAN under tools/maps (CSV lists and images that say
 // where everything goes). A pass (TerrainCitadelPass for Fiendstone Pass,
-// TerrainVolcanoPass for Trine Hollow v2, TerrainWinterPass for Broken Oath,
+// TerrainVolcanoPass for Forgefall, TerrainWinterPass for Broken Oath,
 // TerrainHarvestPass for Highfold, TerrainFenPass for Moatwatch)
 // names its files and materials and tells the kit what to do with them:
 //
@@ -680,6 +680,16 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             return prefab;
         }
 
+        /// <summary>
+        /// What a map's water is while a match runs: 0 still, 1 a river, 2 the sea, and how many metres one sees into
+        /// it (Shaders/Water; how it moves is in Water Flow.png, from tools/maps/water_flow.py).
+        /// </summary>
+        public static void WaterIs(Material m, int kind, float clear)
+        {
+            m.SetFloat("_Kind", kind);
+            m.SetFloat("_Clear", clear);
+        }
+
         /// <summary>The scene's water wears the map's painted water, and the rocks know how high it stands.</summary>
         public static bool BindWater(Material painted, Material rock)
         {
@@ -758,7 +768,7 @@ namespace TheWaningBorder.Core.Maps.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>A match's sun and sky over the open scene, for as long as this lives.</summary>
+        /// <summary>A match's sun and sky at the hour pictures are taken, over the open scene, for as long as this lives.</summary>
         private sealed class MatchLight : System.IDisposable
         {
             readonly List<Light> _off = new List<Light>();
@@ -775,17 +785,18 @@ namespace TheWaningBorder.Core.Maps.EditorTools
                 foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                     if (l.enabled && l.type == LightType.Directional) { l.enabled = false; _off.Add(l); }
                 _sun = new GameObject("Match Sun") { hideFlags = HideFlags.HideAndDontSave };
-                _sun.transform.rotation = Quaternion.Euler(day.sunPitch, day.sunHeading, 0f);
+                var at = day.At(day.pictureHour);
+                _sun.transform.rotation = day.Turn(day.pictureHour);
                 var sun = _sun.AddComponent<Light>();
                 sun.type = LightType.Directional;
-                sun.color = Share(day.sunColor);
-                sun.intensity = day.sunIntensity;
+                sun.color = Share(at.light);
+                sun.intensity = at.strength;
                 sun.shadows = LightShadows.Soft;
-                sun.shadowStrength = day.shadowStrength;
+                sun.shadowStrength = at.shadows;
                 RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = Share(day.ambientSkyColor);
-                RenderSettings.ambientEquatorColor = Share(day.ambientEquatorColor);
-                RenderSettings.ambientGroundColor = Share(day.ambientGroundColor);
+                RenderSettings.ambientSkyColor = Share(at.ambientSky);
+                RenderSettings.ambientEquatorColor = Share(at.ambientEquator);
+                RenderSettings.ambientGroundColor = Share(at.ambientGround);
                 RenderSettings.fog = false;
                 if (_urp == null) return;
                 _reach = _urp.shadowDistance;

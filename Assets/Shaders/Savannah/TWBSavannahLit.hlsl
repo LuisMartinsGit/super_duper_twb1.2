@@ -7,11 +7,16 @@
 #ifndef TWB_SAVANNAH_LIT_INCLUDED
 #define TWB_SAVANNAH_LIT_INCLUDED
 
-#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+// The clouds' shadows are asked for always, not by a keyword.
+#ifndef _LIGHT_COOKIES
+#define _LIGHT_COOKIES 1
+#endif
+#include "../Sky/TWBSunCookie.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #if defined(_DBUFFER_MRT1) || defined(_DBUFFER_MRT2) || defined(_DBUFFER_MRT3)
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 #endif
+#include "../Sky/TWBWeather.hlsl"
 #include "TWBSavannahLook.hlsl"
 
 // Set for all shaders by TerrainLook.
@@ -46,7 +51,7 @@ half4 TWBS_Shade(float3 positionWS, float4 positionCS, half3 normalWS, half3 alb
     input.shadowMask = half4(1.0, 1.0, 1.0, 1.0);
 
     SurfaceData surface = (SurfaceData)0;
-    surface.albedo = albedo;
+    surface.albedo = TWBS_Wetted(albedo, 0.26h);
     surface.smoothness = smoothness;
     surface.occlusion = 1.0;
     surface.alpha = 1.0;

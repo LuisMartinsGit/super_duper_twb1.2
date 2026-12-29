@@ -16,11 +16,70 @@ namespace TheWaningBorder.EditorTools
         {
             "TWB/Terrain/Lit", "Hidden/TWB/Terrain/Lit (Add Pass)", "TWB/Terrain/Blood Look", "TWB/Terrain/Curse Look", "TWB/Curse/Crystal",
             "TWB/Savannah/Rock", "TWB/Savannah/Shrub", "TWB/Savannah/Tall Grass", "TWB/Savannah/Water",
-            "TWB/Citadel/Rock", "TWB/Citadel/Foliage", "TWB/Citadel/Undergrowth", "TWB/Citadel/Stone",
+            "TWB/Citadel/Rock", "TWB/Citadel/Crystal", "TWB/Citadel/Foliage", "TWB/Citadel/Undergrowth", "TWB/Citadel/Stone",
             "TWB/Volcano/Rock", "TWB/Volcano/Works", "TWB/Volcano/Lava", "TWB/Volcano/Steam",
             "TWB/Winter/Pine", "TWB/Winter/Slate",
             "TWB/ResourceNodes/Node", "TWB/ResourceNodes/Bed",
+            "TWB/Sky", "Hidden/TWB/CloudShadow", "Hidden/TWB/GroundMist", "TWB/AirDrift", "TWB/World Edge", "TWB/Span/Mist",
+            "Unlit/FogOfWar",
         };
+
+        /// <summary>
+        /// Compiles what the game draws, whether it has been drawn yet or not: the picture pass
+        /// of every shader above as a match has it (sun with shadows and cloud shadows, lights),
+        /// and what the other passes make of its shape. Says how many samplers the fullest one
+        /// needs (the machine has sixteen). Temp/shader-check.txt; with names of shaders, one a
+        /// line, in Temp/shader-check-only.txt it asks only those.
+        /// </summary>
+        [MenuItem("Waning Border/Debug/Compile Terrain And Sky Shaders")]
+        public static void CompileAll()
+        {
+            const string only = "Temp/shader-check-only.txt", said = "Temp/shader-check.txt";
+            string[] names = System.IO.File.Exists(only) ? System.IO.File.ReadAllLines(only) : Shaders;
+            var match = new[] { "_FORWARD_PLUS", "_MAIN_LIGHT_SHADOWS_CASCADE", "_ADDITIONAL_LIGHTS", "_ADDITIONAL_LIGHT_SHADOWS", "_SHADOWS_SOFT", "_LIGHT_COOKIES" };
+            var none = new string[0];
+            int wrong = 0, made = 0;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            System.IO.File.WriteAllText(said, "");
+            foreach (var raw in names)
+            {
+                string name = raw.Trim();
+                if (name.Length == 0) continue;
+                var line = new System.Text.StringBuilder();
+                var shader = Shader.Find(name);
+                if (shader == null) { System.IO.File.AppendAllText(said, $"MISSING {name}\n"); wrong++; continue; }
+                var known = new System.Collections.Generic.HashSet<string>(shader.keywordSpace.keywordNames);
+                var lit = System.Array.FindAll(match, known.Contains);
+                var data = ShaderUtil.GetShaderData(shader).ActiveSubshader;
+                for (int p = 0; data != null && p < data.PassCount; p++)
+                {
+                    var pass = data.GetPass(p);
+                    string mode = pass.FindTagValue(new UnityEngine.Rendering.ShaderTagId("LightMode")).name ?? "";
+                    bool picture = mode == "" || mode == "UniversalForward" || mode == "TWBMist" || mode == "SRPDefaultUnlit";
+                    if (mode == "Meta" || mode == "UniversalGBuffer") continue;
+                    var sets = new System.Collections.Generic.List<string[]>();
+                    foreach (var own in new[] { "_STREAK", "_CARD", "_RING" })
+                        if (picture && known.Contains(own)) { var with = new string[lit.Length + 1]; lit.CopyTo(with, 0); with[lit.Length] = own; sets.Add(with); }
+                    if (sets.Count == 0) sets.Add(picture ? lit : none);
+                    foreach (var keywords in sets)
+                        foreach (var stage in picture ? new[] { UnityEditor.Rendering.ShaderType.Vertex, UnityEditor.Rendering.ShaderType.Fragment } : new[] { UnityEditor.Rendering.ShaderType.Vertex })
+                        {
+                            var v = pass.CompileVariant(stage, keywords, UnityEditor.Rendering.ShaderCompilerPlatform.D3D, BuildTarget.StandaloneWindows64);
+                            made++;
+                            var used = new System.Collections.Generic.HashSet<int>();
+                            if (v.Success) foreach (var t in v.TextureBindings) if (t.SamplerIndex >= 0) used.Add(t.SamplerIndex);
+                            if (!v.Success) wrong++;
+                            if (!v.Success || v.Messages.Length > 0 || (picture && stage == UnityEditor.Rendering.ShaderType.Fragment))
+                                line.AppendLine($"{name} / {pass.Name} {stage} [{string.Join(" ", keywords)}]: {(v.Success ? used.Count + " samplers" : "FAILED")}");
+                            foreach (var m in v.Messages) line.AppendLine($"    {m.severity} {m.file}:{m.line} {m.message}");
+                        }
+                }
+                System.IO.File.AppendAllText(said, line.ToString());
+            }
+            string end = $"DONE {made} variants, {wrong} wrong, {watch.Elapsed.TotalSeconds:F0} s";
+            System.IO.File.AppendAllText(said, end + "\n");
+            if (wrong > 0) Debug.LogError("[ShaderCheck] " + end); else Debug.Log("[ShaderCheck] " + end);
+        }
 
         [MenuItem("Waning Border/Debug/Report Terrain Shader Errors")]
         public static void Report()

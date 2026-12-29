@@ -16,6 +16,7 @@ Shader "Hidden/TWB/PencilOutline"
             Blend One SrcAlpha, Zero One
 
             HLSLPROGRAM
+            #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
 
@@ -32,6 +33,11 @@ Shader "Hidden/TWB/PencilOutline"
             float _NormalThreshold, _NormalWeight;
             float _JitterAmount, _JitterScale, _BoilFps;
             float _StrokeBreakup, _StrokeScale, _Grain, _GrainScale;
+
+            // The map's rectangle and the sea of mist past it (DayNightCycle.cs).
+            float4 _TWBLandRect;
+            float4 _TWBLandSpan;    // w: 1 while there is a terrain
+            float4 _TWBSkyBelow;    // x: height of the mist past the edge, y: how high its billows stand
 
             struct Attributes { uint vertexID : SV_VertexID; };
             struct Varyings
@@ -87,6 +93,35 @@ Shader "Hidden/TWB/PencilOutline"
                 return n / max(length(n), 1e-4); // blended normals are shorter; the sky's are zero
             }
 
+            // The nearest thing among the pixels a bilinear look at this place takes in.
+            float NearestRaw(float2 uv)
+            {
+                float4 d = GATHER_RED_TEXTURE2D_X(_CameraDepthTexture, sampler_LinearClamp, uv);
+                #if UNITY_REVERSED_Z
+                    return max(max(d.x, d.y), max(d.z, d.w));
+                #else
+                    return min(min(d.x, d.y), min(d.z, d.w));
+                #endif
+            }
+
+            // How much of the ink an edge keeps. The cliff a map breaks off in turns into the
+            // sea of mist on its way down (TWBWorldEdge.shader), and its foot far below drew a
+            // dark line through the mist (2026-12-29). An edge belongs to the nearest thing at it:
+            // a tree on the rim keeps its line against the same mist.
+            float OutOfTheMist(float2 uv, float2 uv0, float2 uv1, float2 uv2, float2 uv3)
+            {
+                #if UNITY_REVERSED_Z
+                    float raw = max(max(NearestRaw(uv0), NearestRaw(uv1)), max(NearestRaw(uv2), NearestRaw(uv3)));
+                #else
+                    float raw = min(min(NearestRaw(uv0), NearestRaw(uv1)), min(NearestRaw(uv2), NearestRaw(uv3)));
+                #endif
+                float3 p = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP);
+                float2 low = _TWBLandRect.xy, high = low + _TWBLandRect.zw;
+                if (all(p.xz >= low) && all(p.xz <= high)) return 1.0;
+                float top = _TWBSkyBelow.x + 1.5;
+                return smoothstep(top - _TWBSkyBelow.y * 0.55, top + 4.0, p.y);
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 texel = _PencilScreen.zw;
@@ -139,6 +174,7 @@ Shader "Hidden/TWB/PencilOutline"
                 edge *= lerp(1.0, ValueNoise3(anchorWS / max(_GrainScale, 1e-3) + boilOffset * 1.7), _Grain);
 
                 edge *= 1.0 - smoothstep(_FadeStart, _FadeEnd, dC);
+                UNITY_BRANCH if (edge > 0.0 && _TWBLandSpan.w > 0.5) edge *= OutOfTheMist(uv, uv0, uv1, uv2, uv3);
 
                 // Coloured ink: a line is the colour of its own surface, darkened, so gold trim
                 // draws a bronze line instead of vanishing under black. Silhouettes keep the

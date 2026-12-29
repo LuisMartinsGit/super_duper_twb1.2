@@ -53,11 +53,12 @@ float SnowOnLeaves(float depth) { return saturate((depth - 0.35) / 1.4) * 0.36; 
 
 // Lit like everything else, and by the ground: what the sun leaves dark on a
 // wall or a cliff, the bright ground before it lights again. bounce: that
-// light, as strong as a face standing upright gets it.
+// light, as strong as a face standing upright gets it at the hour the maps were
+// painted at; by night there is only as much of it as there is light on the ground.
 half4 ShadeStanding(float3 positionWS, float4 positionCS, half3 n, half3 albedo, half smoothness, half fog, half3 bounce)
 {
     half4 c = TWBS_Shade(positionWS, positionCS, n, albedo, smoothness, 0.0h, fog);
-    c.rgb += albedo * bounce * (1.0h - saturate(n.y));
+    c.rgb += albedo * bounce * TWBS_DAYLIGHT * (1.0h - saturate(n.y));
     return c;
 }
 

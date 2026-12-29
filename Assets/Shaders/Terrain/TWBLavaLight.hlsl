@@ -1,6 +1,6 @@
 // TWBLavaLight.hlsl
 // The light lava throws on what stands near it (2026-12-24, first used by
-// Trine Hollow v2). Lava is no lamp: a river of it would need dozens. One
+// Forgefall). Lava is no lamp: a river of it would need dozens. One
 // picture over the whole map says instead, for every place, which way the melt
 // lies and how strong its light is there; ground, rock and stone each add it to
 // their own colour. TerrainLook sets the picture (PaintedGround.lavaLight);

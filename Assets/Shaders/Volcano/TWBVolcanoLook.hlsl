@@ -1,6 +1,6 @@
 // TWBVolcanoLook.hlsl
-// What the shaders of Trine Hollow v2 share (docs/Design/Maps/V2_Maps.md
-// § Trine Hollow v2): basalt columns and lava rock, the lava works that carry
+// What the shaders of Forgefall share (docs/Design/Maps/Compact_Maps.md
+// § Forgefall): basalt columns and lava rock, the lava works that carry
 // the melt over the saddles, the melt itself and its steam. Lighting and noise
 // are the savannah's, the painted grounds and the curse's skin come the way
 // they do on Fiendstone Pass (TWBCitadelLook.hlsl); what is new:

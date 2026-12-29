@@ -50,6 +50,8 @@ namespace TheWaningBorder.World.Terrain
             public Vector3 bounce;
             /// <summary>What lies on it, lowest first. The last one is the bare cliff: it needs no mask.</summary>
             public Cover[] covers = new Cover[0];
+            /// <summary>Which of the covers is standing water, counted from 1; 0 = none. It mirrors the sky (TWBWetGround.hlsl).</summary>
+            public int pool;
             /// <summary>One more over all of them, where mask B's alpha says. A map that has one uses
             /// that alpha for nothing else, and has no lava.</summary>
             public Extra extra;
@@ -116,7 +118,7 @@ namespace TheWaningBorder.World.Terrain
             if (lavaLight != null) Shader.SetGlobalTexture(LavaLightId, lavaLight);
             Shader.SetGlobalFloat(LavaOnId, lavaLight != null ? 1f : 0f);
             Shader.SetGlobalVector(CliffId, cliff);
-            Shader.SetGlobalVectorArray(BounceId, new Vector4[] { first.bounce, second.bounce });
+            Shader.SetGlobalVectorArray(BounceId, new[] { Bounce(first), Bounce(second) });
             var bases = new Vector4[2];
             var covers = new Vector4[2 * Covers];
             var within = new Vector4[2 * Covers];
@@ -143,6 +145,8 @@ namespace TheWaningBorder.World.Terrain
             Shader.SetGlobalVectorArray(ExtraEdgeId, extraEdge);
             Shader.SetGlobalFloat(OnId, 1f);
         }
+
+        private static Vector4 Bounce(Land land) => new Vector4(land.bounce.x, land.bounce.y, land.bounce.z, land.pool);
 
         private void OnValidate()
         {

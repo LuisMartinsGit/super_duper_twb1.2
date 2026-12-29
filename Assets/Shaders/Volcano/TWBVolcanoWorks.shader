@@ -1,5 +1,5 @@
 // TWBVolcanoWorks.shader
-// The lava works of Trine Hollow v2: the aqueducts that carry the melt over
+// The lava works of Forgefall: the aqueducts that carry the melt over
 // the saddles and the ruined forges they feed. Dressed basalt worn pale at its
 // edges, ash on the ledges, and the old bronze that shods it; soot and
 // firelight where the melt runs past.

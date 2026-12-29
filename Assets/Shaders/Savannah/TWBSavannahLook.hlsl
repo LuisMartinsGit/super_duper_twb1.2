@@ -40,10 +40,19 @@ float TWBS_Fbm(float2 p)
 }
 
 // ── wind ────────────────────────────────────────────────────────────────
-// Gusts travel over the map; 0 = calm, 1 = the middle of a gust.
+// Gusts travel over the map; 0 = calm, 1 = the middle of a gust. In a match the wind
+// is the weather's (Sky/TWBWeather.hlsl, included before this): a light one has fewer
+// and weaker gusts, a strong one more, and up to a third above 1.
+#ifndef TWBS_GUST_WALK
+#define TWBS_WIND_DIR(own) ((own).xy)
+#define TWBS_GUST_WALK(dir, time, speed) ((dir) * ((time) * (speed)))
+#define TWBS_GUST_FORCE 1.0
+#endif
+
 float TWBS_Gust(float2 xz, float2 dir, float time, float speed, float size)
 {
-    return smoothstep(0.39, 0.67, TWBS_Fbm((xz - dir * (time * speed)) / size));
+    float force = TWBS_GUST_FORCE, rare = 0.11 * (1.0 - force);
+    return smoothstep(0.39 + rare, 0.67 + rare, TWBS_Fbm((xz - TWBS_GUST_WALK(dir, time, speed)) / size)) * min(force, 1.35);
 }
 
 // ── rock ────────────────────────────────────────────────────────────────
@@ -91,6 +100,7 @@ half3 TWBS_Blade(half3 root, half3 body, half3 tip, float t)
 half3 TWBS_GrassColour(half3 paint, float tone, float rnd, float gust)
 {
     float t = paint.r;
+    gust = min(gust, 1.0);
     half3 gold  = TWBS_Blade(half3(0.400, 0.250, 0.095), half3(0.820, 0.560, 0.205), half3(1.000, 0.800, 0.430), t);
     half3 olive = TWBS_Blade(half3(0.147, 0.136, 0.040), half3(0.328, 0.305, 0.086), half3(0.516, 0.489, 0.194), t);
     half3 rust  = TWBS_Blade(half3(0.200, 0.095, 0.045), half3(0.560, 0.285, 0.115), half3(0.860, 0.560, 0.280), t);

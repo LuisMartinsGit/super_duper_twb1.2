@@ -54,6 +54,12 @@ Shader "Unlit/FogOfWar"
             TEXTURE2D(_LiveVis); SAMPLER(sampler_LiveVis);
             TEXTURE2D(_LiveRev); SAMPLER(sampler_LiveRev);
 
+            // The map's rectangle and what lies past it (DayNightCycle.cs, WorldEdge.cs).
+            float4 _TWBLandRect;
+            float4 _TWBLandSpan;    // z: height of the water, w: 1 while there is a terrain
+            float4 _TWBSkyBelow;    // x: height of the mist past the edge
+            float  _TWBSeaBeyond;     // 1 where the sea goes on past the edge
+
             CBUFFER_START(UnityPerMaterial)
                 float4 _MainTex_ST;
                 float4 _Tint;
@@ -76,6 +82,26 @@ Shader "Unlit/FogOfWar"
                 return o;
             }
 
+            float2 GridUv(float2 xz) { return (xz - _WorldMin.xz) / (_WorldMax.xz - _WorldMin.xz); }
+
+            // What is seen (x) and what was ever seen (y) there. Coverage channels: RG = current
+            // (static visible, revealed), BA = the previous push's. Crossfading BEFORE sharpening
+            // slides the contour between pushes instead of popping.
+            float2 Coverage(float2 uv)
+            {
+                float4 covs = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, uv, 0);
+                float2 cov = lerp(covs.ba, covs.rg, _Blend);
+                float live    = SAMPLE_TEXTURE2D_LOD(_LiveVis, sampler_LiveVis, uv, 0).r;
+                float liveRev = SAMPLE_TEXTURE2D_LOD(_LiveRev, sampler_LiveRev, uv, 0).r;
+                return float2(max(cov.x, live), max(cov.y, max(liveRev, live)));
+            }
+
+            // Where the eye's ray comes down to a height: far away, if it never does.
+            float2 Meets(float3 eye, float3 way, float level)
+            {
+                return eye.xz + way.xz * (way.y < -0.01 ? min((level - eye.y) / way.y, 4000.0) : 4000.0);
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 float2 screenUV = i.positionCS.xy / _ScaledScreenParams.xy;
@@ -87,36 +113,65 @@ Shader "Unlit/FogOfWar"
                     float depth = lerp(UNITY_NEAR_CLIP_VALUE, 1, SampleSceneDepth(screenUV));
                     bool sky = depth >= 1.0;
                 #endif
+                float3 worldPos = ComputeWorldSpacePosition(screenUV, depth, UNITY_MATRIX_I_VP);
+                float2 seen = worldPos.xz, cover = 0.0;
+                float off = 0.0;                                // how far past the map's edge
+                if (_TWBLandSpan.w > 0.5)
+                {
+                    // Past the map's edge there is a sky (2026-12-28): it is as dark as
+                    // the border before it, or it would show the shape of a map
+                    // nobody has explored. The border itself is asked a step inside:
+                    // the cells outside of it are never seen.
+                    // Water leaves no depth, only its bed does: it is asked where its face is.
+                    float2 low = _TWBLandRect.xy, high = low + _TWBLandRect.zw;
+                    float water = _TWBLandSpan.z, mist = _TWBSkyBelow.x;
+                    bool sea = _TWBSeaBeyond > 0.5, map = all(seen >= low) && all(seen <= high);
+                    float3 eye = GetCameraPositionWS(), way = normalize(worldPos - eye);
+                    // The cliff a map breaks off in goes on below the mist and is painted as the mist
+                    // there (TWBWorldEdge.shader), so the mist's face before it is what is seen. Asked
+                    // where the rock is, an unexplored piece of the border stood in the mist as a black
+                    // wedge, and the cliff's foot, half of its depth the empty sky's, drew a dark line.
+                    float2 face = Meets(eye, way, sea ? water : mist);
+                    bool drowned = !sea && worldPos.y < mist && (any(face < low) || any(face > high));
+                    if (sky || drowned) seen = face;
+                    else if (worldPos.y < water && (map || sea)) seen = Meets(eye, way, water);
+                    const float inside = 3.0;
+                    low += inside; high -= inside;
+                    float2 rim = clamp(seen, low, high), past = seen - rim;
+                    // The cliff the map breaks off in leans out by a step or two on its way down
+                    // (WorldEdge.asset, leansOut): its foot counts as far out as the mist there.
+                    off = max(length(past) - inside - 0.1, 0.0);
+                    if (!sea) off += min(off, 2.5) * 4.0;
+                    seen = rim;
+                    // The further out, the more of the border is asked (2026-12-29): a glimpse over an
+                    // explored piece of it is lost in the dark, where it was a strip to the horizon.
+                    UNITY_BRANCH if (off > 0.0)
+                    {
+                        float2 along = float2(-past.y, past.x) / length(past) * (0.4 + min(off, 36.0) / 9.0);
+                        for (int k = -8; k <= 8; k++) cover += Coverage(GridUv(clamp(rim + along * k, low, high))) * (9 - abs(k));
+                        cover /= 81.0;
+                    }
+                }
                 // Nothing rendered here (the void past the map): no fog, as
                 // the old sheet never covered it either.
-                if (sky) return half4(0, 0, 0, 0);
+                else if (sky) return half4(0, 0, 0, 0);
 
-                float3 worldPos = ComputeWorldSpacePosition(screenUV, depth, UNITY_MATRIX_I_VP);
-                float2 uv = (worldPos.xz - _WorldMin.xz) / (_WorldMax.xz - _WorldMin.xz);
+                float2 uv = GridUv(seen);
 
                 // Beyond the fog grid (which already pads the map) is never
                 // seen: the same opaque black as unexplored ground.
                 if (any(uv < 0.0) || any(uv > 1.0))
                     return half4(_Tint.rgb, _HiddenA);
 
-                // Coverage channels: RG = current (static visible, revealed),
-                // BA = the previous push's. Crossfading BEFORE sharpening
-                // slides the contour between pushes instead of popping.
-                float4 covs = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
-                float2 cov = lerp(covs.ba, covs.rg, _Blend);
-
-                float live    = SAMPLE_TEXTURE2D(_LiveVis, sampler_LiveVis, uv).r;
-                float liveRev = SAMPLE_TEXTURE2D(_LiveRev, sampler_LiveRev, uv).r;
-
-                float vis = max(cov.r, live);
-                float rev = max(cov.g, max(liveRev, live));
+                if (off <= 0.0) cover = Coverage(uv);
 
                 // Moderate sharpen: tight enough to read as a crisp RTS
-                // edge, wide enough not to re-expose texel scallops.
-                float visS = smoothstep(0.35, 0.65, vis);
-                float revS = smoothstep(0.35, 0.65, rev);
+                // edge, wide enough not to re-expose texel scallops. Out past
+                // the map there is no edge to read, and it only fades.
+                float far = saturate(off / 25.0);
+                float2 clear = smoothstep(lerp(0.35, 0.45, far), lerp(0.65, 0.98, far), cover);
 
-                float a = lerp(lerp(_HiddenA, _ExploredA, revS), 0.0, visS);
+                float a = lerp(lerp(_HiddenA, _ExploredA, clear.y), 0.0, clear.x);
                 return half4(_Tint.rgb, a);
             }
             ENDHLSL

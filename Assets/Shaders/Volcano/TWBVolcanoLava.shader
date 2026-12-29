@@ -1,5 +1,5 @@
 // TWBVolcanoLava.shader
-// The melt of Trine Hollow v2: rivers, lakes, the channels of the aqueducts,
+// The melt of Forgefall: rivers, lakes, the channels of the aqueducts,
 // the falls and the casting pools. It lights itself; what it throws on its
 // surroundings is TWBLavaLight.hlsl's. Two paintings, melt and crust, slide
 // downstream; how far it has cooled is in the mesh. It is kept below what the

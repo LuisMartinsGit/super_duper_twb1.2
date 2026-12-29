@@ -10,7 +10,9 @@
 #ifndef UNIVERSAL_TERRAIN_LIT_PASSES_INCLUDED
 #define UNIVERSAL_TERRAIN_LIT_PASSES_INCLUDED
 
+#include "../Sky/TWBSunCookie.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "../Sky/TWBWeather.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityGBuffer.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 #include "TWBTerrainOverlays.hlsl"
@@ -311,6 +313,9 @@ half3 TWBGroundPaint(float2 terrainUV, float2 dx, float2 dy)
 // It borrows the first layer's sampler: this shader has none left to give it.
 #define TWB_GROUND_SAMPLER sampler_Splat0
 #include "TWBPaintedGround.hlsl"
+#define TWBW_SAMPLER sampler_Splat0
+#define TWB_SKY_SAMPLER sampler_Splat0
+#include "../Water/TWBWetGround.hlsl"
 
 void NormalMapMix(TWBLayer t0, TWBLayer t1, TWBLayer t2, TWBLayer t3, inout half4 splatControl, inout half3 mixedNormal)
 {
@@ -679,11 +684,23 @@ void SplatmapFragment(
     half occlusion = dot(splatControl, defaultOcclusion);
 #endif
 
+    // TWB: the weather wets the ground itself, before anything lies on it.
+    albedo = TWBS_Wetted(albedo, 0.34h);
+
     // ── TWB: dynamic world-mask ground overlays (Alanthor slate,
     // blood). Applied after the splat mix, before lighting, so overlays are
     // lit exactly like authored ground. The geometric world normal is passed
     // for the overlays' slope tests.
     ApplyTWBGroundOverlays(twbSeenWS, twbGeoNormal, albedo, normalTS, smoothness, metallic, occlusion);
+
+#ifndef TERRAIN_SPLAT_BASEPASS
+    // ── TWB: pools and puddles. What lies under them is darker, and level.
+    TWBW_Pixel = 0.5 * (length(ddx(IN.positionWS.xz)) + length(ddy(IN.positionWS.xz)));
+    half twbStands = TWBG_Stands(IN.positionWS.xz, normalize(twbGeoNormal).y, twbGroundPool, twbGroundHeight, twbGroundPaved)
+        * half(1.0 - saturate(twbShell.cursed));
+    albedo *= 1.0h - 0.42h * twbStands;
+    normalTS = lerp(normalTS, half3(0.0h, 0.0h, 1.0h), twbStands);
+#endif
 
     InputData inputData;
     InitializeInputData(IN, normalTS, inputData);
@@ -718,7 +735,7 @@ void SplatmapFragment(
 #ifndef TERRAIN_SPLAT_BASEPASS
     // TWB: the sunlit ground of a painted map lights its cliffs from below, as it does the rock before them.
     // And lava lights what lies near it.
-    twbEmission += (albedo * twbGroundBounce + twbGroundGlow) * (1.0 - twbShell.cursed);
+    twbEmission += (albedo * twbGroundBounce * TWBS_DAYLIGHT + twbGroundGlow) * (1.0 - twbShell.cursed);
 #endif
 
 #ifdef TERRAIN_GBUFFER
@@ -749,6 +766,11 @@ void SplatmapFragment(
 #else
 
     half4 color = UniversalFragmentPBR(inputData, albedo, metallic, /* specular */ half3(0.0h, 0.0h, 0.0h), smoothness, occlusion, /* emission */ twbEmission, alpha);
+
+#ifndef TERRAIN_SPLAT_BASEPASS
+    UNITY_BRANCH if (twbStands > 0.004h)
+        color.rgb = TWBG_Seen(color.rgb, twbStands, IN.positionWS, twbViewWS, GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask));
+#endif
 
     SplatmapFinalColor(color, inputData.fogCoord);
 

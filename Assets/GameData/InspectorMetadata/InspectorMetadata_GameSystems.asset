@@ -256,3 +256,107 @@ MonoBehaviour:
     - field: "DissolveSeconds"
       header: 
       tooltip: "Seconds the dissolve fade takes."
+  - typeName: "TheWaningBorder.Rendering.GroundMistConfig"
+    fields:
+    - field: "enabled"
+      header: 
+      tooltip: "On for players who have not chosen in Settings > Visuals."
+    - field: "thick"
+      header: "The mist"
+      tooltip: "How much of the view a metre of it takes, where it is thickest."
+    - field: "mostHidden"
+      header: 
+      tooltip: "The most it hides of whatever stands in it, 0 to 1, however thick it is."
+    - field: "thinsOver"
+      header: 
+      tooltip: "Metres over the low ground after which it is gone."
+    - field: "standsOver"
+      header: 
+      tooltip: "Metres it stands over any ground."
+    - field: "torn"
+      header: 
+      tooltip: "0 = even, 1 = in wisps."
+    - field: "sunIn"
+      header: 
+      tooltip: "How brightly the sun shines in it."
+    - field: "skyIn"
+      header: 
+      tooltip: "And the sky."
+    - field: "coarser"
+      header: 
+      tooltip: "It is worked out at this fraction of the screen: 2 = half."
+  - typeName: "TheWaningBorder.Rendering.WorldEdgeConfig"
+    fields:
+    - field: "shader"
+      header: "The cliff"
+      tooltip: "TWB/World Edge. Referenced here so that it ships."
+    - field: "under"
+      header: 
+      tooltip: "Metres the cliff goes on under the top of the sea of mist."
+    - field: "leansOut"
+      header: 
+      tooltip: "Metres it leans out at its foot."
+    - field: "face"
+      header: 
+      tooltip: "The painted rock it shows, tools/sky/edge_rock.py."
+    - field: "faceMetres"
+      header: 
+      tooltip: "Metres one picture of the rock covers."
+    - field: "relief"
+      header: 
+      tooltip: "How deep the rock's relief is: 0 = flat, 1 = as painted."
+    - field: "fallSpeed"
+      header: "The falls"
+      tooltip: "Metres a second a river falls over the edge."
+    - field: "fallBefore"
+      header: 
+      tooltip: "Metres before the foot of the cliff that the falling water comes down."
+    - field: "seaReach"
+      header: "The open sea"
+      tooltip: "Metres the sea goes on past the map's edge."
+  - typeName: "TheWaningBorder.Rendering.AirDriftConfig"
+    fields:
+    - field: "enabled"
+      header: 
+      tooltip: "On for players who have not chosen in Settings > Visuals."
+    - field: "sprites"
+      header: 
+      tooltip: "4 x 4 pictures, tools/sky/air.py."
+    - field: "inRain"
+      header: 
+      tooltip: "Kinds that fall when it rains, on every map."
+    - field: "inSnow"
+      header: 
+      tooltip: "And when it snows."
+    - field: "kinds"
+      header: 
+      tooltip: "What falls and drifts. A map takes what it has by name (Weather.asset)."
+  - typeName: "TheWaningBorder.Rendering.AirKind"
+    fields:
+    - field: "count"
+      header: 
+      tooltip: "How many of them in the box round the camera."
+    - field: "box"
+      header: 
+      tooltip: "Its size (m)."
+    - field: "nearest"
+      header: 
+      tooltip: "Not seen when the camera is nearer than this to what it looks at."
+    - field: "falls"
+      header: 
+      tooltip: "Metres a second down (below 0: it rises)."
+    - field: "carried"
+      header: 
+      tooltip: "Metres a second the wind takes it along."
+    - field: "pixels"
+      header: 
+      tooltip: "Never drawn thinner than this; it gets fainter instead."
+    - field: "picture"
+      header: 
+      tooltip: "The first of its pictures on the sheet, counted row by row from 0."
+    - field: "rim"
+      header: 
+      tooltip: "A soft blue shade round it, 0 to 1: white falling on snow would not be seen without."
+    - field: "washedOut"
+      header: 
+      tooltip: "How much rain takes it out of the air."

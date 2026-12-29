@@ -146,7 +146,7 @@ Shader "TheWaningBorder/FarmCrop"
         n.xz = Turned(n.xz, s, c);
 
         // The wind has set it, and tips it over its root as the gusts pass.
-        float2 dir = normalize(_TWBFieldWind.xy + 1e-4);
+        float2 dir = TWBS_WIND_DIR(normalize(_TWBFieldWind.xy + 1e-4));
         float gust = TWBS_Gust(foot.xz, dir, _Time.y, _TWBFieldWind.z, _TWBFieldWind.w);
         float beat = _Time.y * (2.1 + 1.9 * seed) + seed * 6.2831853;
         float flutter = _TWBFieldSway.z * (0.35 + 0.8 * gust);

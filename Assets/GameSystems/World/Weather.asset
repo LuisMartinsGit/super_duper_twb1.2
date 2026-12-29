@@ -1,0 +1,302 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 589d3b05994b10e45a5e758627ff0a43, type: 3}
+  m_Name: Weather
+  m_EditorClassIdentifier: 
+  clear:
+    cover: 0.16
+    softness: 0.22
+    veils: 0.35
+    closed: 0
+    heavy: 0
+    wind: 0.85
+    mist: 0.9
+  cloudy:
+    cover: 0.48
+    softness: 0.24
+    veils: 0.5
+    closed: 0
+    heavy: 0.1
+    wind: 1
+    mist: 1.1
+  overcast:
+    cover: 0.98
+    softness: 0.5
+    veils: 0
+    closed: 1
+    heavy: 0.35
+    wind: 1.1
+    mist: 1.7
+  rain:
+    cover: 1
+    softness: 0.6
+    veils: 0
+    closed: 1
+    heavy: 0.8
+    wind: 1.45
+    mist: 1.9
+  shortest: 130
+  longest: 290
+  turn: 50
+  leadIn: 75
+  unlike: 0.1
+  wetsIn: 22
+  driesIn: 80
+  windTurns: 22
+  windSwing: 210
+  windBreathes: 0.22
+  cloudSpeed: 8
+  veilSpeed: 3
+  anyOther:
+    scene: 
+    clear: 0.4
+    cloudy: 0.32
+    overcast: 0.14
+    rain: 0.14
+    snows: 0
+    windTo: 66
+    wind: 1
+    mist: 0.5
+    mistOver: 0.2
+    mistTint: {r: 1, g: 1, b: 1, a: 1}
+    night: 0.9
+    cliff: {r: 0.36, g: 0.34, b: 0.31, a: 1}
+    air: []
+  maps:
+  - scene: YielLymwerra
+    clear: 0.52
+    cloudy: 0.3
+    overcast: 0.1
+    rain: 0.08
+    snows: 0
+    windTo: 66
+    wind: 0.9
+    mist: 0.35
+    mistOver: 0.15
+    mistTint: {r: 1, g: 0.97, b: 0.9, a: 1}
+    night: 0.64
+    cliff: {r: 0.62, g: 0.48, b: 0.33, a: 1}
+    air:
+    - what: Dust sheets
+      amount: 1
+      land: 0
+    - what: Dust motes
+      amount: 1
+      land: 0
+  - scene: FiendstonePass
+    clear: 0.32
+    cloudy: 0.34
+    overcast: 0.16
+    rain: 0.18
+    snows: 0
+    windTo: 66
+    wind: 1
+    mist: 0.8
+    mistOver: 0.3
+    mistTint: {r: 0.96, g: 1, b: 1, a: 1}
+    night: 0.92
+    cliff: {r: 0.36, g: 0.35, b: 0.33, a: 1}
+    air:
+    - what: Dust sheets
+      amount: 1
+      land: 1
+    - what: Dust motes
+      amount: 1
+      land: 1
+    - what: Flakes off the trees
+      amount: 1
+      land: 2
+  - scene: TrineHollow
+    clear: 0.36
+    cloudy: 0.34
+    overcast: 0.18
+    rain: 0.12
+    snows: 0
+    windTo: 66
+    wind: 0.9
+    mist: 0.7
+    mistOver: 0.35
+    mistTint: {r: 0.98, g: 0.97, b: 1, a: 1}
+    night: 0.86
+    cliff: {r: 0.36, g: 0.38, b: 0.42, a: 1}
+    air:
+    - what: Crystal dust
+      amount: 1
+      land: 0
+  - scene: Forgefall
+    clear: 0.26
+    cloudy: 0.34
+    overcast: 0.34
+    rain: 0.06
+    snows: 0
+    windTo: 66
+    wind: 1
+    mist: 0.55
+    mistOver: 0.3
+    mistTint: {r: 1, g: 0.86, b: 0.76, a: 1}
+    night: 1
+    cliff: {r: 0.15, g: 0.14, b: 0.14, a: 1}
+    air:
+    - what: Ash
+      amount: 1
+      land: 0
+    - what: Embers
+      amount: 1
+      land: 0
+  - scene: BrokenOath
+    clear: 0.28
+    cloudy: 0.26
+    overcast: 0.2
+    rain: 0.26
+    snows: 1
+    windTo: 66
+    wind: 1.15
+    mist: 0.5
+    mistOver: 0.4
+    mistTint: {r: 0.95, g: 0.98, b: 1, a: 1}
+    night: 0.68
+    cliff: {r: 0.4, g: 0.44, b: 0.5, a: 1}
+    air:
+    - what: Driven snow
+      amount: 1
+      land: 0
+    - what: Snow grains
+      amount: 1
+      land: 0
+  - scene: Redmarch
+    clear: 0.58
+    cloudy: 0.28
+    overcast: 0.08
+    rain: 0.06
+    snows: 0
+    windTo: 66
+    wind: 1.05
+    mist: 0.25
+    mistOver: 0.2
+    mistTint: {r: 1, g: 0.82, b: 0.68, a: 1}
+    night: 0.66
+    cliff: {r: 0.56, g: 0.27, b: 0.17, a: 1}
+    air:
+    - what: Red dust
+      amount: 1
+      land: 0
+    - what: Dust motes
+      amount: 0.7
+      land: 0
+  - scene: Highfold
+    clear: 0.36
+    cloudy: 0.32
+    overcast: 0.16
+    rain: 0.16
+    snows: 0
+    windTo: 66
+    wind: 1
+    mist: 0.7
+    mistOver: 0.25
+    mistTint: {r: 1, g: 0.96, b: 0.88, a: 1}
+    night: 1.1
+    cliff: {r: 0.4, g: 0.37, b: 0.33, a: 1}
+    air:
+    - what: Autumn leaves
+      amount: 1
+      land: 0
+  - scene: Palecap
+    clear: 0.24
+    cloudy: 0.32
+    overcast: 0.26
+    rain: 0.18
+    snows: 0
+    windTo: 66
+    wind: 0.55
+    mist: 1
+    mistOver: 0.5
+    mistTint: {r: 0.97, g: 1, b: 0.94, a: 1}
+    night: 1.1
+    cliff: {r: 0.3, g: 0.27, b: 0.22, a: 1}
+    air:
+    - what: Spores
+      amount: 1
+      land: 0
+    - what: Autumn leaves
+      amount: 0.25
+      land: 0
+  - scene: Moatwatch
+    clear: 0.28
+    cloudy: 0.32
+    overcast: 0.2
+    rain: 0.2
+    snows: 0
+    windTo: 66
+    wind: 0.9
+    mist: 0.9
+    mistOver: 0.35
+    mistTint: {r: 0.95, g: 1, b: 0.98, a: 1}
+    night: 0.95
+    cliff: {r: 0.3, g: 0.3, b: 0.26, a: 1}
+    air:
+    - what: Seeds
+      amount: 1
+      land: 0
+  - scene: Sallowmere
+    clear: 0.14
+    cloudy: 0.24
+    overcast: 0.34
+    rain: 0.28
+    snows: 0
+    windTo: 66
+    wind: 0.5
+    mist: 1.05
+    mistOver: 0.45
+    mistTint: {r: 0.96, g: 1, b: 0.93, a: 1}
+    night: 1.12
+    cliff: {r: 0.2, g: 0.2, b: 0.15, a: 1}
+    air:
+    - what: Midges
+      amount: 1
+      land: 0
+    - what: Glow-worms
+      amount: 1
+      land: 0
+  - scene: Petalford
+    clear: 0.44
+    cloudy: 0.32
+    overcast: 0.1
+    rain: 0.14
+    snows: 0
+    windTo: 66
+    wind: 0.9
+    mist: 0.6
+    mistOver: 0.2
+    mistTint: {r: 1, g: 0.96, b: 0.97, a: 1}
+    night: 0.78
+    cliff: {r: 0.42, g: 0.4, b: 0.36, a: 1}
+    air:
+    - what: Petals
+      amount: 1
+      land: 0
+  - scene: Stillspan
+    clear: 0.4
+    cloudy: 0.34
+    overcast: 0.16
+    rain: 0.1
+    snows: 0
+    windTo: 66
+    wind: 0.8
+    mist: 0.45
+    mistOver: 0.3
+    mistTint: {r: 0.96, g: 0.98, b: 1, a: 1}
+    night: 0.52
+    cliff: {r: 0.42, g: 0.42, b: 0.42, a: 1}
+    air:
+    - what: Seeds
+      amount: 0.8
+      land: 0

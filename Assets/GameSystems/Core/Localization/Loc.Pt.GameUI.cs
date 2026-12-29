@@ -133,8 +133,8 @@ namespace TheWaningBorder.Core.Localization
             // ability name is a title owned by the abilities table.
             t["Choreographed Volleys is recharging"] =
                 "Choreographed Volleys está a recarregar";
-            t["No planted siege engine ready"] =
-                "Nenhuma máquina de cerco montada está pronta";
+            t["No Catapult ready"] =
+                "Nenhuma Catapulta está pronta";
             t["A wing is already under construction"] = "Já existe uma ala em construção";
 
             // ── SpellsPanelBinder ──────────────────────────────────────────

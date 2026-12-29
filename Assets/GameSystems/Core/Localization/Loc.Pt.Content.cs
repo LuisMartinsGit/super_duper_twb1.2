@@ -121,7 +121,12 @@ namespace TheWaningBorder.Core.Localization
             t["Bar {0} is locked. Research {1} at the Vault to open it. It holds {2} iron or veilstone and pays {3} a minute when full."] = "A barra {0} está bloqueada. Pesquisa {1} no Cofre para a abrir. Guarda {2} de ferro ou veilstone e rende {3} por minuto quando cheia.";
             t["Barbed Coils"] = "Rolos Farpados";
             t["Barbed Heads"] = "Pontas Farpadas";
-            t["Battering Ram: +60 health."] = "Aríete: +60 de vida.";
+            t["Battering Ram skill: it rolls the last stretch up to a building at +50% speed, and that first blow deals double damage. Ready again after 5 s without a target."] = "Perícia do Aríete: percorre o último troço até um edifício com +50% de velocidade, e esse primeiro golpe causa o dobro do dano. Volta a estar pronta após 5 s sem alvo.";
+            t["Catapult skill: its stones leave the ground burning for 5 s. The fire burns everybody who stands in it, your own soldiers too."] = "Perícia da Catapulta: as suas pedras deixam o chão a arder durante 5 s. O fogo queima todos os que lá estiverem, incluindo os teus soldados.";
+            t["Battering Ram skill: standing still, it takes 50% less from ranged attacks; lost as soon as it moves."] = "Perícia do Aríete: parado, sofre menos 50% de ataques à distância; perde-se assim que se move.";
+            t["Catapult skill: the next shot deals double damage. Cast by itself; one cast puts every Catapult on a 60 s cooldown."] = "Perícia da Catapulta: o próximo tiro causa o dobro do dano. Lançada sozinha; cada lançamento põe todas as Catapultas em 60 s de recarga.";
+            t["Cannon skill: once set up, it fires a cone of splinters into a formation that has come close. Very high damage to every enemy unit in it, none to buildings."] = "Perícia do Canhão: depois de montado, dispara um cone de estilhaços contra uma formação que se aproximou. Dano muito alto a todas as unidades inimigas nele, nenhum a edifícios.";
+            t["Cannon skill: once set up, it gathers its light where everybody can see it, then fires three balls one right after the other. Moving it breaks this off."] = "Perícia do Canhão: depois de montado, junta a sua luz à vista de todos e dispara três balas seguidas. Movê-lo interrompe-a.";
             t["Battlemented Wall"] = "Muralha Ameada";
             t["Battlements"] = "Ameias";
             t["Bay {0}, level {1}"] = "Baia {0}, nível {1}";
@@ -207,7 +212,6 @@ namespace TheWaningBorder.Core.Localization
             t["Cast sect powers from the column on the left"] = "Lança os poderes das seitas a partir da coluna à esquerda";
             t["Caster"] = "Conjurador";
             t["Cataphract skill: the first blow of a charge deals double damage. Not active in this build."] = "Perícia do Catafracto: o primeiro golpe de uma carga causa o dobro do dano. Ainda não está ativa nesta versão.";
-            t["Catapult skill: its stones leave burning ground. Not active in this build."] = "Perícia da Catapulta: as suas pedras deixam o chão a arder. Ainda não está ativa nesta versão.";
             t["Cavalry below half health ride 30% faster."] = "A cavalaria abaixo de metade da vida cavalga 30% mais depressa.";
             t["Cavalry deal +15% damage."] = "A cavalaria causa +15% de dano.";
             t["Cavalry deal a further +15% damage."] = "A cavalaria causa mais +15% de dano.";
@@ -684,7 +688,6 @@ namespace TheWaningBorder.Core.Localization
             t["Ranged trainer: Archers, Axe Throwers and Firethrowers"] = "Treino à distância: Arqueiros, Lançadores de Machados e Lançadores de Fogo";
             t["Ranged units deal +15% damage."] = "As unidades à distância causam +15% de dano.";
             t["Ranged units deal a further +15% damage."] = "As unidades à distância causam mais +15% de dano.";
-            t["Rapid Deployment"] = "Instalação Rápida";
             t["Reach"] = "Alcance";
             t["Ready in {0:0} s."] = "Pronto em {0:0} s.";
             t["Reaver"] = "Devastador";
@@ -789,7 +792,6 @@ namespace TheWaningBorder.Core.Localization
             t["Siege engines gain a further +2 armour."] = "Os engenhos de cerco ganham mais +2 de armadura.";
             t["Siege engines gain another +1 armour."] = "As máquinas de cerco ganham mais +1 de armadura.";
             t["Siege engines move 20% faster while frenzied on blood."] = "Os engenhos de cerco movem-se 20% mais depressa quando em frenesim sobre sangue.";
-            t["Siege engines that stand still take 50% less from ranged attacks; lost as soon as they move."] = "Os engenhos de cerco parados sofrem menos 50% de ataques à distância; perde-se assim que se movem.";
             t["Siege engines: +1 ranged armour, and +1 melee armour for all but the Battering Ram."] = "Engenhos de cerco: +1 de armadura à distância, e +1 corpo a corpo para todos menos o Aríete.";
             t["Siege-breaker whose War Cry slows nearby enemies. Not trained in this build."] = "Quebra-cercos cujo Grito de Guerra abranda os inimigos próximos. Não é treinado nesta versão.";
             t["Silence sect caster. Dispel: strips every buff and debuff from a target."] = "Conjurador da seita do Silêncio. Dissipar: retira todos os efeitos positivos e negativos de um alvo.";
@@ -900,7 +902,6 @@ namespace TheWaningBorder.Core.Localization
             t["Trains the flying Sky Barge, the War Wagon from level 2 and the Siege Caravan from level 3. Researches siege damage, armour and health."] = "Treina a Barcaça Celeste voadora, a Carroça de Guerra a partir do nível 2 e a Caravana de Cerco a partir do nível 3. Investiga dano, blindagem e vida de cerco.";
             t["Treasury"] = "Tesouraria";
             t["Treasury — while it stands your extractors earn 15% more. One per player. Trains the Bounty Hunter, recruits the Guildmaster, researches Charter of Works."] = "Tesouraria — enquanto estiver de pé, os teus extratores rendem mais 15%. Uma por jogador. Treina o Caçador de Recompensas, recruta o Mestre da Guilda, pesquisa Carta de Obras.";
-            t["Cannon skill: packs and unpacks in half the time. Not active in this build."] = "Perícia do Canhão: monta e desmonta em metade do tempo. Ainda não está ativa nesta versão.";
             t["Trespass"] = "Intrusão";
             t["Unarmed Justice support. Every 10s it frees a nearby ally from a freeze. Cannot fight."] = "Apoio desarmado da Justiça. A cada 10s liberta um aliado próximo de um congelamento. Não pode combater.";
             t["Units"] = "Unidades";
@@ -983,7 +984,6 @@ namespace TheWaningBorder.Core.Localization
             t["Your capital: trains Workers and Scouts, earns supplies"] = "A tua capital: treina Trabalhadores e Batedores, rende mantimentos";
             t["Your infantry climb onto an enemy wall's rampart anywhere along it and fight on top or drop inside."] = "A tua infantaria sobe à muralha inimiga em qualquer ponto e combate lá em cima ou salta para dentro.";
             t["Your siege engines repair themselves, 2 health a second."] = "Os teus engenhos de cerco reparam-se sozinhos, 2 de vida por segundo.";
-            t["Your siege engines' next shot deals double damage. Cast by itself; one cast puts every engine on a 60 s cooldown."] = "O próximo tiro dos teus engenhos de cerco causa o dobro do dano. Lançado sozinho; cada lançamento põe todos os engenhos em 60 s de recarga.";
             t["Your units slowly heal while they stand on cursed ground."] = "As tuas unidades recuperam vida aos poucos enquanto estão em terreno amaldiçoado.";
             t["Your units that died in a Large (25m) area in the last 20s return at 50% HP, at most 15. Heroes excluded."] = "As tuas unidades que morreram numa área Grande (25m) nos últimos 20s regressam com 50% de HP, no máximo 15. Heróis excluídos.";
             t["Your units that died in a Medium (15m) area in the last 15s return at 40% HP, at most 10. Heroes excluded."] = "As tuas unidades que morreram numa área Média (15m) nos últimos 15s regressam com 40% de HP, no máximo 10. Heróis excluídos.";

@@ -112,7 +112,7 @@ Shader "TWB/Savannah/Tall Grass"
         // It also ducks for what its blades would hang over (downwind) or
         // stand in front of (away from the camera).
         float2 view = -UNITY_MATRIX_V[2].xz;
-        float2 over = _WindDir.xy * 0.7 + view * (0.7 / max(length(view), 0.35));
+        float2 over = TWBS_WIND_DIR(_WindDir) * 0.7 + view * (0.7 / max(length(view), 0.35));
         return max(press, PressAt(uv + over * _TWBGrassCutST.xy));
     }
 
@@ -138,18 +138,18 @@ Shader "TWB/Savannah/Tall Grass"
 
         // Rest: tips lean downwind, each clump a little its own way.
         float turn = (c.rnd2 - 0.5) * 1.5;
-        float2 dir = float2(_WindDir.x * cos(turn) - _WindDir.y * sin(turn), _WindDir.x * sin(turn) + _WindDir.y * cos(turn));
+        float2 dir = float2(TWBS_WIND_DIR(_WindDir).x * cos(turn) - TWBS_WIND_DIR(_WindDir).y * sin(turn), TWBS_WIND_DIR(_WindDir).x * sin(turn) + TWBS_WIND_DIR(_WindDir).y * cos(turn));
         float t = v.colour.r;
         arm.xz += dir * (_Lean * (0.55 + 0.8 * v.colour.b) * t * t * standing);
 
         // Wind: the whole clump tips over its root, down the gust and a little across it.
-        c.gust = TWBS_Gust(pivot.xz, _WindDir.xy, _Time.y, _WindSpeed, _GustSize);
+        c.gust = TWBS_Gust(pivot.xz, TWBS_WIND_DIR(_WindDir), _Time.y, _WindSpeed, _GustSize);
         float beat = _Time.y * (3.1 + 3.8 * c.rnd) + c.rnd2 * 6.2831853;
         float flutter = _Flutter * (0.35 + 0.8 * c.gust);
         float down = radians(_Sway * (c.gust + 0.30) + flutter * sin(beat));
         float across = radians(flutter * 0.7 * cos(beat));
         float h = max(arm.y, 0.0);
-        arm.xz += _WindDir.xy * (sin(down) * h) + float2(-_WindDir.y, _WindDir.x) * (sin(across) * h);
+        arm.xz += TWBS_WIND_DIR(_WindDir) * (sin(down) * h) + float2(-TWBS_WIND_DIR(_WindDir).y, TWBS_WIND_DIR(_WindDir).x) * (sin(across) * h);
         arm.y -= h * (1.0 - cos(down) * cos(across));
 
         // Trodden grass lies down and out; right under the feet none is left.

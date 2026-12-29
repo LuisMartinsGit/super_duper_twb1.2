@@ -68,10 +68,10 @@ Shader "TWB/Savannah/Shrub"
         float3 p = TransformObjectToWorld(positionOS);
         float3 pivot = TWBS_Pivot();
         float up = saturate((p.y - pivot.y) / 1.6);
-        float gust = TWBS_Gust(pivot.xz, _WindDir.xy, _Time.y, _WindSpeed, _GustSize);
+        float gust = TWBS_Gust(pivot.xz, TWBS_WIND_DIR(_WindDir), _Time.y, _WindSpeed, _GustSize);
         float phase = dot(p.xz, float2(2.3, 1.9)) + TWBS_Hash(pivot.xz) * 6.28;
         float sway = _Sway * up * up * (0.35 + gust + 0.45 * sin(_Time.y * 3.1 + phase) * (0.4 + gust));
-        p.xz += _WindDir.xy * (sway * (1.0 - Taken()));
+        p.xz += TWBS_WIND_DIR(_WindDir) * (sway * (1.0 - Taken()));
         return p;
     }
 

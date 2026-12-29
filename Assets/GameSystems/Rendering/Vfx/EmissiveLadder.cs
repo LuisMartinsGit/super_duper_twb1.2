@@ -39,8 +39,9 @@ namespace TheWaningBorder.Rendering
 
         /// <summary>The Sanctum landmark's crystals — pale white-gold: sanctity,
         /// never veilstone (cyan) nor the curse (purple), and whiter than the
-        /// orange windows so it does not read as a building.</summary>
-        public static readonly Color Sanctum = Hdr(0xFFE6A8, 3.5f);
+        /// orange windows so it does not read as a building. It shines from inside
+        /// (TWBCitadelCrystal.shader): brighter, and its faces are gone in white.</summary>
+        public static readonly Color Sanctum = Hdr(0xFFE6A8, 1.5f);
 
         /// <summary>The Sanctum plinth's rune inlay — the same gold, faint.</summary>
         public static readonly Color SanctumRune = Hdr(0xFFE6A8, 1.6f);

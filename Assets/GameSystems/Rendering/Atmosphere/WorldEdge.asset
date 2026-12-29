@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c27689a481416abc86a8ea755fe59b, type: 3}
+  m_Name: WorldEdge
+  m_EditorClassIdentifier: 
+  shader: {fileID: 4800000, guid: 600d05a41afc473886d760651041b529, type: 3}
+  under: 10
+  leansOut: 2.5
+  face: {fileID: 2800000, guid: 6e1f2ace4aed49969f3a97a004c834e6, type: 3}
+  faceMetres: 28
+  relief: 1
+  fallSpeed: 7
+  fallBefore: 1
+  seaReach: 260

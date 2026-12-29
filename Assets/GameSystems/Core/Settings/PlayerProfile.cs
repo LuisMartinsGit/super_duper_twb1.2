@@ -92,6 +92,11 @@ namespace TheWaningBorder.Core.Config
             /// PencilOutline.asset), 0 = off, 1 = on.</summary>
             public int InkOutlines = -1;
 
+            /// <summary>Mist, and rain, snow and what drifts in the air: -1 =
+            /// never chosen (follow the assets), 0 = off, 1 = on.</summary>
+            public int Mist = -1;
+            public int WeatherEffects = -1;
+
             /// <summary>In-match HUD size multiplier (Settings > Gameplay >
             /// HUD Scale, 2026-10-24). 1.1 by default: a little larger than
             /// the authored 3840x2160 frame, which read small.</summary>
@@ -198,6 +203,19 @@ namespace TheWaningBorder.Core.Config
         {
             get => Load().InkOutlines;
             set { Load().InkOutlines = value; Save(); }
+        }
+
+        /// <summary>-1 until the player has expressed a preference; then 0 / 1.</summary>
+        public static int Mist
+        {
+            get => Load().Mist;
+            set { Load().Mist = value; Save(); }
+        }
+
+        public static int WeatherEffects
+        {
+            get => Load().WeatherEffects;
+            set { Load().WeatherEffects = value; Save(); }
         }
 
         /// <summary>HUD size multiplier, clamped to the Settings range.</summary>

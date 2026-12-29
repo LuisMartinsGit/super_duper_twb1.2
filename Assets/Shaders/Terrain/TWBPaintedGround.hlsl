@@ -55,12 +55,15 @@ float4 _TWBGroundWithin[14];         // a finer ground worked into the cover. x:
 float4 _TWBGroundExtra[2];           // the eighth cover, one for each land, as _TWBGroundBase: two sizes of one ground
 float4 _TWBGroundExtraEdge[2];       // x: how soft its edge is, y: its brightness, z: 1 = the map has one
 float4 _TWBGroundCliff;              // how steep ground is bare cliff. x: from this height of its normal on, y: altogether
-float4 _TWBGroundBounce[2];          // light each land's ground throws on a cliff, as strong as an upright face gets it
+float4 _TWBGroundBounce[2];          // rgb: light each land's ground throws on a cliff, as strong as an upright face gets it, w: which of its covers is standing water, counted from 1 (0: none)
 
 // What of that light falls here; none on a map that is not painted.
 static half3 twbGroundBounce = half3(0.0h, 0.0h, 0.0h);
 // The melt's light on this ground, and the fire in its cracks; none on a map without lava.
 static half3 twbGroundGlow = half3(0.0h, 0.0h, 0.0h);
+// How surely the painted ground is standing water here, and how high it stands (../Water/TWBWetGround.hlsl).
+static half twbGroundPool = 0.0h;
+static half twbGroundHeight = 0.5h;
 
 struct TWBGroundView
 {
@@ -155,20 +158,22 @@ void TWBPaintedGround(float3 positionWS, half3 geoNormalWS, float2 terrainUV, fl
 
     twbGroundBounce = lerp(_TWBGroundBounce[0].rgb, _TWBGroundBounce[1].rgb, smoothstep(0.35h, 0.65h, land)) * (1.0h - saturate(geoNormalWS.y));
 
-    // What lies on it. A cover belongs to one land: along the seam it gives way.
+    // What lies on it. A cover belongs to one land and gives way along the seam, but for
+    // what both have there: a track or the mud of a ford goes through.
     int first = land > 0.5h ? TWB_GROUND_COVERS : 0;
     half seam = saturate(abs(land - 0.5h) * 4.0h);
     half weights[TWB_GROUND_COVERS];
-    weights[0] = a.r * seam;
-    weights[1] = a.g * seam;
-    weights[2] = a.b * seam;
-    weights[3] = a.a * seam;
-    weights[4] = b.r * seam;
+    weights[0] = a.r;
+    weights[1] = a.g;
+    weights[2] = a.b;
+    weights[3] = a.a;
+    weights[4] = b.r;
     weights[5] = b.g;
     weights[6] = smoothstep(_TWBGroundCliff.x, _TWBGroundCliff.y, geoNormalWS.y) * (1.0h - smoothstep(0.05h, 0.5h, b.g));
+    int pool = (int)round(_TWBGroundBounce[land > 0.5h ? 1 : 0].w) - 1;
     UNITY_UNROLL for (int k = 0; k < TWB_GROUND_COVERS; k++)
     {
-        half w = weights[k];
+        half w = weights[k] * (k > 4 || abs(_TWBGroundCover[k].x - _TWBGroundCover[k + TWB_GROUND_COVERS].x) < 0.5 ? 1.0h : seam);
         UNITY_BRANCH if (w > 0.004h)
         {
             float4 cover = _TWBGroundCover[first + k], within = _TWBGroundWithin[first + k];
@@ -185,6 +190,8 @@ void TWBPaintedGround(float3 positionWS, half3 geoNormalWS, float2 terrainUV, fl
             g.colour = lerp(g.colour, t.colour * cover.w, f);
             g.tilt = lerp(g.tilt, t.tilt, f);
             g.height = lerp(g.height, t.height, f);
+            // Pads and duckweed stand above the water they float on.
+            twbGroundPool = k == pool ? f * smoothstep(0.285h, 0.240h, t.height) : twbGroundPool * (1.0h - f);
         }
     }
 
@@ -200,8 +207,10 @@ void TWBPaintedGround(float3 positionWS, half3 geoNormalWS, float2 terrainUV, fl
         g.colour = lerp(g.colour, t.colour * last.y, f);
         g.tilt = lerp(g.tilt, t.tilt, f);
         g.height = lerp(g.height, t.height, f);
+        twbGroundPool *= 1.0h - f;
     }
 
+    twbGroundHeight = g.height;
     albedo = g.colour;
     if (_TWBLavaOn > 0.5) twbGroundGlow = TWBLavaGlow(terrainUV, positionWS, geoNormalWS, 1.15h, albedo) + TWBLavaCracks(g.height, b.a);
     half sunk = TWBMist_Depth(positionWS);

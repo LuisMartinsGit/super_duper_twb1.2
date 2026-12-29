@@ -125,6 +125,8 @@ namespace TheWaningBorder.Core.Localization
             t["Deploy Stakes"] = "Colocar Estacas";
             t["Double Shot"] = "Tiro Duplo";
             t["Arrow Shower"] = "Chuva de Flechas";
+            t["Shrapnel"] = "Metralha";
+            t["Rapid Fire"] = "Fogo Rápido";
             t["Pavise"] = "Pavês";
             t["Charged Shot"] = "Tiro Carregado";
             t["Seasoned Cavalry"] = "Cavalaria Experiente";

@@ -425,6 +425,10 @@ namespace TheWaningBorder.Core.Localization
             t["Without a frame, or in a window."] = "Sem moldura, ou numa janela.";
             t["Ink outlines"] = "Contornos a tinta";
             t["Pencil lines drawn round the world."] = "Linhas a lápis à volta de tudo.";
+            t["Mist"] = "Neblina";
+            t["Over low ground and water."] = "Sobre terras baixas e água.";
+            t["Weather effects"] = "Efeitos do tempo";
+            t["Rain, snow, and what the wind carries."] = "Chuva, neve e o que o vento leva.";
             t["Sound"] = "Som";
             t["Everything"] = "Tudo";
             t["Music"] = "Música";

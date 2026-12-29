@@ -1,6 +1,6 @@
 // TWBCitadelMasonry.hlsl
 // Stone cut in blocks, for the shaders that draw it: the citadel's masonry
-// (TWBCitadelStone.shader) and the lava works and basalt of Trine Hollow v2
+// (TWBCitadelStone.shader) and the lava works and basalt of Forgefall
 // (Shaders/Volcano). Two parts:
 //
 //   Wear   a block's face is one flat quad that knows where on it a pixel lies

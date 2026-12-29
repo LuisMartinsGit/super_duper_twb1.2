@@ -486,6 +486,13 @@ public static class GameSettings
     /// until they make one, and then PencilOutline.asset's own switch decides.</summary>
     public static bool? InkOutlines = null;
 
+    /// <summary>The player's Mist and Weather Effects choices (Settings >
+    /// Visuals). Null until they make one, and then GroundMist.asset's and
+    /// AirDrift.asset's own switches decide. Only what is seen: neither is
+    /// ever read by the simulation.</summary>
+    public static bool? Mist = null;
+    public static bool? WeatherEffects = null;
+
     /// <summary>In-match HUD size multiplier (Settings > Gameplay > HUD
     /// Scale). Pushed from PlayerProfile at boot; read by HudCanvas when a
     /// HUD canvas is built.</summary>

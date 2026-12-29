@@ -414,6 +414,8 @@ namespace TheWaningBorder.Core.Localization
             t["It takes {0} population, and keeps it while it lies dead."] = "Ocupa {0} de população, e continua a ocupá-la enquanto jaz morta.";
             t["{0} of {1} slaves at work, {2} wanted."] = "{0} de {1} escravos a trabalhar, {2} pedidos.";
             t["The Forge works only as hard as its crew is full."] = "A Forja só trabalha na medida em que a sua equipa está completa.";
+            t["Brings in {0:0} {1} a minute with the slaves inside now."] = "Rende {0:0} de {1} por minuto com os escravos que tem dentro.";
+            t["It casts this by itself in a fight, when it is of use. A click casts it now."] = "Usa-a sozinha em combate, quando for útil. Um clique usa-a já.";
             t["One more slave"] = "Mais um escravo";
             t["One slave fewer"] = "Menos um escravo";
             t["{0} slaves stand idle."] = "{0} escravos sem trabalho.";

@@ -1,6 +1,6 @@
 // SeeThroughWorks.cs
 // Great works that stand over ground units fight on open up where they would
-// hide one. First used by the lava aqueducts of Trine Hollow v2, which cross
+// hide one. First used by the lava aqueducts of Forgefall, which cross
 // the three saddles high enough to march under: from the default camera they
 // cover up to half of a saddle. Since 2026-12-25 the high bridges of Stillspan
 // too, which pass over the veilstone islands.

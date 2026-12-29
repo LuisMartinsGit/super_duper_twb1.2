@@ -492,38 +492,83 @@ MonoBehaviour:
       tooltip: "Hard cap on cells meshed (each cell = 4 verts)."
   - typeName: "TheWaningBorder.World.DayNightCycleConfig"
     fields:
-    - field: "sunPitch"
-      header: "Sun"
-      tooltip: "Angle above the horizon. Lower = longer shadows, more form on buildings. Recipe: 42."
-    - field: "sunHeading"
+    - field: "dayMinutes"
+      header: "The day"
+      tooltip: "Minutes from one morning to the next (Sky_And_Weather.md § 1)."
+    - field: "daylightShare"
       header: 
-      tooltip: "Compass heading in degrees. Recipe: -35."
-    - field: "sunColor"
+      tooltip: "How much of them the sun is up; the rest is night."
+    - field: "startHour"
       header: 
-      tooltip: "Slightly cool, NEVER saturated blue. Colour temperature comes from the ambient and the shadow split-tone, not the sun (Art_Direction.md §3.1). Recipe: #8FA6C8."
-    - field: "sunIntensity"
+      tooltip: "The hour a match begins at."
+    - field: "pictureHour"
       header: 
-      tooltip: "The sun is fill; the lanterns are key. Recipe: 0.75. If the image is too dark raise the ambient, never this past ~1."
-    - field: "shadowStrength"
+      tooltip: "The hour the maps are painted and photographed at. Its row below is the approved daylight: change the others against it, not it."
+    - field: "sunLowest"
       header: 
-      tooltip: "Directional shadow opacity. Recipe: 0.8."
-    - field: "ambientSkyColor"
-      header: "Ambient (Trilight gradient — no bake needed)"
-      tooltip: "Upward-facing fill. Navy. Recipe: #2B3A5C."
-    - field: "ambientEquatorColor"
+      tooltip: "Degrees over the horizon the sun rises to at once: lower than this, shadows would cross half the screen."
+    - field: "sunHighest"
       header: 
-      tooltip: "Side-facing fill — this is the colour of 'night'. Teal-navy. Recipe: #1E3340."
-    - field: "ambientGroundColor"
+      tooltip: "Degrees at noon."
+    - field: "moonLowest"
       header: 
-      tooltip: "Downward-facing fill. Recipe: #0E0F18."
-    - field: "fogColor"
-      header: "Fog (horizon fade only)"
-      tooltip: "Recipe: #141A2E."
+      tooltip: 
+    - field: "moonHighest"
+      header: 
+      tooltip: 
+    - field: "hours"
+      header: 
+      tooltip: "The light by the hour; what lies between two rows is mixed. Colours as you see them. Strength 0 at 6 and 18: there the lamp changes from sun to moon."
+    - field: "cloudShade"
+      header: "Clouds"
+      tooltip: "How much of the sun a cloud's shadow takes."
+    - field: "closedShadows"
+      header: 
+      tooltip: "What is left of shadows under a closed sky."
+    - field: "closedGrey"
+      header: 
+      tooltip: "How much greyer the light is then, by day."
+    - field: "closedGreyByNight"
+      header: 
+      tooltip: "And by night: near 0, or it is not a blue night any more."
+    - field: "closedSpreads"
+      header: 
+      tooltip: "How much of what the clouds take from the sun comes down from the whole sky instead."
+    - field: "heavyTakes"
+      header: 
+      tooltip: "What the heaviest rain clouds take from all of it."
+    - field: "cloudHeight"
+      header: 
+      tooltip: "Metres. Higher clouds go slower across the mirror of the water."
+    - field: "cloudTile"
+      header: 
+      tooltip: "Metres after which their pattern repeats."
+    - field: "cloudShadowReach"
+      header: 
+      tooltip: "Side of the picture of their shadows round the camera, metres."
+    - field: "cloudShadowPixels"
+      header: 
+      tooltip: 
+    - field: "mistSeaUnder"
+      header: "Past the map's edge"
+      tooltip: "How far under the lowest border of the map the sea of mist lies (m)."
+    - field: "mistSeaBillows"
+      header: 
+      tooltip: "How high it billows (m)."
+    - field: "mistSeaTile"
+      header: 
+      tooltip: 
+    - field: "mistSeaFar"
+      header: 
+      tooltip: "How soon it is lost in the horizon."
+    - field: "skyShader"
+      header: "Files"
+      tooltip: "Listed here so that a build takes them along."
     - field: "fogDensity"
-      header: 
+      header: "Fog (horizon fade only)"
       tooltip: "Exponential-squared. 0 = off. 0.0015 is 2% at 120 m, 12% at 300 m. 0.005 ate the map at RTS zoom-out — guardrail §3.5 (4): the far edge of the map must stay visible at max zoom-out."
     - field: "voidColor"
-      header: "The void"
+      header: 
       tooltip: "Camera clear colour beyond the map. Unexplored fog and the map edge fade into it. Recipe: #05060C."
     - field: "vignetteIntensity"
       header: "Post-processing grade"
@@ -570,21 +615,41 @@ MonoBehaviour:
     - field: "shadowCascadeCount"
       header: 
       tooltip: "Recipe: 2. Four re-rendered every caster up to four times for a camera that never sees past ~120 m."
-    - field: "cloudShadows"
-      header: "Cloud shadows"
-      tooltip: "Static drifting cloud-shadow projector for depth."
-    - field: "cloudOpacity"
+  - typeName: "TheWaningBorder.World.WeatherConfig"
+    fields:
+    - field: "clear"
+      header: "The four skies"
+      tooltip: "cover: share of the sky under clouds. closed: 1 = no sun comes through. heavy: how dark they are. wind and mist: against the map's own."
+    - field: "shortest"
+      header: "How long, how soon"
+      tooltip: "Seconds a spell lasts at least."
+    - field: "longest"
       header: 
-      tooltip: "Recipe: 0.3."
+      tooltip: "And at most."
+    - field: "turn"
+      header: 
+      tooltip: "Seconds one sky takes to become the next."
+    - field: "leadIn"
+      header: 
+      tooltip: "Seconds of closed sky before rain and after it."
+    - field: "wetsIn"
+      header: 
+      tooltip: "Seconds until the ground is wet."
+    - field: "driesIn"
+      header: 
+      tooltip: "And until it is dry again."
+    - field: "windTurns"
+      header: "Wind"
+      tooltip: "Degrees it swings to either side of the map's own."
     - field: "cloudSpeed"
       header: 
-      tooltip: "World units per second the cloud texture drifts."
-    - field: "cloudScale"
+      tooltip: "Metres a second."
+    - field: "anyOther"
+      header: "Each map"
+      tooltip: "What a map without a row of its own has."
+    - field: "maps"
       header: 
-      tooltip: "Cloud texture tiling."
-    - field: "cloudProjectorSize"
-      header: 
-      tooltip: "Half-size in metres of the projector quad that follows the camera."
+      tooltip: "One row for each map: its chances of each sky (they need not add up to 1), whether it snows, where the wind blows to in degrees, how much mist, how light its nights are, the cliff at its edge, and what is in its air (names from AirDrift.asset)."
   - typeName: "TheWaningBorder.World.FogOfWar.FogOfWarManager"
     fields:
     - field: "WorldMin"

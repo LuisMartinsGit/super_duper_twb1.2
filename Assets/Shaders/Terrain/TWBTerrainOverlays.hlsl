@@ -100,6 +100,9 @@ float  _TWB_RoadCentreStrip;    // original ground showing between the ruts, 0..
 #include "../Curse/TWBCurseField.hlsl"
 #include "../Curse/TWBCurseGround.hlsl"
 
+// How much of what is seen here is paving: puddles leave most of it dry.
+static half twbGroundPaved = 0.0h;
+
 void ApplyTWBGroundOverlays(float3 positionWS, half3 geoNormalWS,
     inout half3 albedo, inout half3 normalTS, inout half smoothness,
     inout half metallic, inout half occlusion)
@@ -151,6 +154,7 @@ void ApplyTWBGroundOverlays(float3 positionWS, half3 geoNormalWS,
     // network here is complete. Everything else on the network is earth.
     half cultureHeld = saturate(m.r + m.g + m.b);
     half paved = road * roadFinished * (half)smoothstep(0.35, 0.65, cultureHeld);
+    twbGroundPaved = paved;
     half earthen = road * (1.0h - paved);
     if (earthen > 0.003h)
     {

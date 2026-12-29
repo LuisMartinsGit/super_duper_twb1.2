@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcd02a98b233497db400a844ec336fa0, type: 3}
+  m_Name: GroundMist
+  m_EditorClassIdentifier: 
+  enabled: 1
+  shader: {fileID: 4800000, guid: 470a9efd212159b44a2461bf282a23c3, type: 3}
+  thick: 0.085
+  mostHidden: 0.38
+  thinsOver: 2.6
+  standsOver: 2
+  torn: 0.85
+  largeShapes: 95
+  smallShapes: 23
+  drifts: 1.1
+  sunIn: 0.85
+  skyIn: 0.9
+  againstLight: 1.2
+  reach: 260
+  coarser: 2

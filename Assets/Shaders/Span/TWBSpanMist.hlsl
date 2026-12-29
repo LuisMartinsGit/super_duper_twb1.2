@@ -9,13 +9,16 @@
 //
 // so a pier does not end at a surface, it is lost in the same cloud that is
 // painted there. The picture holds the colours as the camera must see them
-// BEFORE the game's grading: mist is not lit, it shines by itself.
+// BEFORE the game's grading, at the hour the maps are painted for; at every other
+// hour it has that hour's share of light (TWBWeather.hlsl).
 //
 // MistSea.cs, on the map's water plane, sets all of this. On every other map
 // _TWBMist.z is 0 and one test of a constant is all it costs.
 
 #ifndef TWB_SPAN_MIST_INCLUDED
 #define TWB_SPAN_MIST_INCLUDED
+
+#include "../Sky/TWBWeather.hlsl"
 
 // The terrain shader has no sampler to spare and names one of its own.
 #ifndef TWB_MIST_SAMPLER
@@ -45,7 +48,7 @@ half4 TWBMist_At(float2 xz, float metresPerPixel)
                       SAMPLE_TEXTURE2D_LOD(_TWBMistPicture, TWB_MIST_SAMPLER, xz * 0.0017 + 0.13, 4.5).a);
     half4 c = lerp(SAMPLE_TEXTURE2D_LOD(_TWBMistPicture, TWB_MIST_SAMPLER, a, lod),
                    SAMPLE_TEXTURE2D_LOD(_TWBMistPicture, TWB_MIST_SAMPLER, b, lod + 0.6), smoothstep(0.38h, 0.62h, far.x));
-    c.rgb *= lerp(half3(0.80h, 0.84h, 0.89h), half3(1.08h, 1.06h, 1.05h), smoothstep(0.30h, 0.70h, far.y));
+    c.rgb *= lerp(half3(0.80h, 0.84h, 0.89h), half3(1.08h, 1.06h, 1.05h), smoothstep(0.30h, 0.70h, far.y)) * TWBS_DAYLIGHT;
     return c;
 }
 

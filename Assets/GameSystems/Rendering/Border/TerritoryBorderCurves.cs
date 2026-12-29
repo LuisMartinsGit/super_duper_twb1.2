@@ -340,6 +340,7 @@ namespace TheWaningBorder.Rendering
                 _pxScratch = new Color32[cells];
             }
             System.Array.Clear(_alphaScratch, 0, cells);
+            ReadSlopes();
 
             var chains = set.Chains;
             for (int c = 0; c < chains.Count; c++)
@@ -359,6 +360,12 @@ namespace TheWaningBorder.Rendering
                     Vector2 a = new Vector2((wa.x - set.BMin.x) * texPerM, (wa.y - set.BMin.y) * texPerM);
                     Vector2 b = new Vector2((wb.x - set.BMin.x) * texPerM, (wb.y - set.BMin.y) * texPerM);
 
+                    // Seen from the front, a line along a cliff is as tall as the cliff
+                    // (Highfold, 2026-12-28: a royal blue slab beside the town). So the line
+                    // fades where the ground falls away across it, and is gone on a steep face:
+                    // the cliff marks the border there.
+                    Vector2 dir = (wb - wa).normalized, across = new Vector2(-dir.y, dir.x);
+
                     float margin = halfWidthTex + feather + 1f;
                     int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - margin));
                     int x1 = Mathf.Min(tw - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + margin));
@@ -371,6 +378,9 @@ namespace TheWaningBorder.Rendering
                         float d = DistanceToSegment(x + 0.5f, y + 0.5f, a, b);
                         float v = Mathf.Clamp01((halfWidthTex + feather * 0.5f - d) / feather);
                         int idx = y * tw + x;
+                        if (v <= _alphaScratch[idx]) continue;
+                        float falls = Vector2.Dot(SlopeAt(set.BMin.x + (x + 0.5f) / texPerM, set.BMin.y + (y + 0.5f) / texPerM), across);
+                        v *= Mathf.Clamp01((GoneAt - Mathf.Sqrt(1f + falls * falls)) / (GoneAt - WholeUpTo));
                         if (v > _alphaScratch[idx]) _alphaScratch[idx] = v;
                     }
                 }
@@ -394,6 +404,52 @@ namespace TheWaningBorder.Rendering
                 tex.SetPixels32(exact);
             }
             tex.Apply(false, false);
+        }
+
+        // Metres of ground under one level metre straight across the line: 1 on the flat, 1.4 on a
+        // slope of 45 degrees, 2.6 on a face of 67.
+        const float WholeUpTo = 1.4f, GoneAt = 2.6f;
+
+        // How the ground rises to the east and to the north, a metre, at every point of the
+        // terrain's height picture. Read once for a terrain: a line has thousands of texels.
+        static Vector2[] s_slopes;
+        static UnityEngine.Terrain s_slopesOf;
+        static int s_slopesVersion, s_slopesRes;
+        static Vector2 s_slopesAt, s_slopesPerMetre;
+
+        static void ReadSlopes()
+        {
+            var terrain = TerrainUtility.GetActiveTerrain();
+            if (terrain == null || terrain.terrainData == null) { s_slopes = null; return; }
+            if (s_slopes != null && s_slopesOf == terrain && s_slopesVersion == TerrainUtility.TerrainVersion) return;
+            var data = terrain.terrainData;
+            int n = data.heightmapResolution;
+            var h = data.GetHeights(0, 0, n, n);
+            float toEast = data.size.y * (n - 1) / data.size.x, toNorth = data.size.y * (n - 1) / data.size.z;
+            s_slopes = new Vector2[n * n];
+            for (int z = 0; z < n; z++)
+            for (int x = 0; x < n; x++)
+            {
+                float here = h[z, x];
+                float w = here - h[z, Mathf.Max(x - 1, 0)], e = h[z, Mathf.Min(x + 1, n - 1)] - here;
+                float s = here - h[Mathf.Max(z - 1, 0), x], t = h[Mathf.Min(z + 1, n - 1), x] - here;
+                // The steeper side counts: the foot and the brink of a cliff belong to it.
+                s_slopes[z * n + x] = new Vector2((Mathf.Abs(w) > Mathf.Abs(e) ? w : e) * toEast, (Mathf.Abs(s) > Mathf.Abs(t) ? s : t) * toNorth);
+            }
+            var at = terrain.transform.position;
+            s_slopesOf = terrain;
+            s_slopesVersion = TerrainUtility.TerrainVersion;
+            s_slopesRes = n;
+            s_slopesAt = new Vector2(at.x, at.z);
+            s_slopesPerMetre = new Vector2((n - 1) / data.size.x, (n - 1) / data.size.z);
+        }
+
+        static Vector2 SlopeAt(float x, float z)
+        {
+            if (s_slopes == null) return Vector2.zero;
+            int i = Mathf.Clamp(Mathf.RoundToInt((x - s_slopesAt.x) * s_slopesPerMetre.x), 0, s_slopesRes - 1);
+            int j = Mathf.Clamp(Mathf.RoundToInt((z - s_slopesAt.y) * s_slopesPerMetre.y), 0, s_slopesRes - 1);
+            return s_slopes[j * s_slopesRes + i];
         }
 
         /// <summary>One pass of a 0.25/0.5/0.25 averaging kernel. Cancels the

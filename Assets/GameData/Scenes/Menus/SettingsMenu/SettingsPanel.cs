@@ -31,7 +31,7 @@ namespace TheWaningBorder.UI.Menus.Panels
         SkinButton[] _languages;
         TMP_InputField _playerName;
         SkinPicker _quality, _resolution, _healthBars, _dragPriority, _hudScale;
-        SkinSwitch _fullscreen, _ink;
+        SkinSwitch _fullscreen, _ink, _mist, _weather;
         SkinSlider _master, _music, _effects;
 
         Resolution[] _resolutions = Array.Empty<Resolution>();
@@ -73,6 +73,8 @@ namespace TheWaningBorder.UI.Menus.Panels
             GameSettings.DragPriority = ClampDragPriority(PlayerProfile.DragPriority);
             GameSettings.InkOutlines = PlayerProfile.InkOutlines < 0
                 ? (bool?)null : PlayerProfile.InkOutlines == 1;
+            GameSettings.Mist = PlayerProfile.Mist < 0 ? (bool?)null : PlayerProfile.Mist == 1;
+            GameSettings.WeatherEffects = PlayerProfile.WeatherEffects < 0 ? (bool?)null : PlayerProfile.WeatherEffects == 1;
             GameSettings.HudScale = PlayerProfile.HudScale;
 
             AudioListener.volume = Mathf.Clamp01(PlayerProfile.MasterVolume / 100f);
@@ -152,6 +154,9 @@ namespace TheWaningBorder.UI.Menus.Panels
             _resolution = Choice("Resolution", "The one that fills your screen.", pad, ref y, col);
             _fullscreen = Toggle("Full screen", "Without a frame, or in a window.", pad, ref y, col);
             _ink = Toggle("Ink outlines", "Pencil lines drawn round the world.", pad, ref y, col);
+            float beside = y, half = (col - 28f) * 0.5f;
+            _mist = Toggle("Mist", "Over low ground and water.", pad, ref y, half);
+            _weather = Toggle("Weather effects", "Rain, snow, and what the wind carries.", pad + half + 28f, ref beside, half);
             y -= 22f;
             Head("Language", pad, ref y, col);
             // Each in its own language on purpose: whoever is stuck in the wrong
@@ -262,6 +267,8 @@ namespace TheWaningBorder.UI.Menus.Panels
             // Shows what is actually drawn, which before the player has chosen
             // is PencilOutline.asset's own switch.
             _ink.SetOn(PencilOutline.Active);
+            _mist.SetOn(GroundMist.Active);
+            _weather.SetOn(AirDrift.Active);
 
             _master.Set(PlayerProfile.MasterVolume);
             _music.Set(PlayerProfile.MusicVolume);
@@ -385,6 +392,10 @@ namespace TheWaningBorder.UI.Menus.Panels
 
             PlayerProfile.InkOutlines = _ink.IsOn ? 1 : 0;
             GameSettings.InkOutlines = _ink.IsOn;
+            PlayerProfile.Mist = _mist.IsOn ? 1 : 0;
+            GameSettings.Mist = _mist.IsOn;
+            PlayerProfile.WeatherEffects = _weather.IsOn ? 1 : 0;
+            GameSettings.WeatherEffects = _weather.IsOn;
 
             AudioListener.volume = Mathf.Clamp01(_master.Value / 100f);
             PlayerProfile.MasterVolume = _master.Value;
@@ -410,7 +421,7 @@ namespace TheWaningBorder.UI.Menus.Panels
             var name = _playerName.text;
             var lists = new[] { _quality, _resolution, _healthBars, _dragPriority, _hudScale };
             var chosen = Array.ConvertAll(lists, l => l.Index);
-            bool full = _fullscreen.IsOn, ink = _ink.IsOn;
+            bool full = _fullscreen.IsOn, ink = _ink.IsOn, mist = _mist.IsOn, weather = _weather.IsOn;
             float master = _master.Value, music = _music.Value, effects = _effects.Value;
 
             Destroy(_stage.gameObject);
@@ -421,6 +432,8 @@ namespace TheWaningBorder.UI.Menus.Panels
             for (int i = 0; i < lists.Length; i++) lists[i].Show(chosen[i]);
             _fullscreen.SetOn(full);
             _ink.SetOn(ink);
+            _mist.SetOn(mist);
+            _weather.SetOn(weather);
             _master.Set(master);
             _music.Set(music);
             _effects.Set(effects);
