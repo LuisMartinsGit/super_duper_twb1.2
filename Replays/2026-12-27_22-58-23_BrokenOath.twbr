@@ -1,0 +1,17 @@
+TWBR	1
+build	0.0.109
+fp	C03F7DBE
+created	2026-12-27T22:58:23
+map	BrokenOath
+settings	v=14,fp=C03F7DBE,seed=20261220,map=BrokenOath,half=125,layout=0,sides=0,edgemin=30,edgemax=60,minsep=100,mode=0,fog=0,border=1,age=2,culture=3,pfc=0,fcult=0.0.0.0.0.0.0.0,startres=1,cell=1,det=1,tickhz=30
+players	2	2	0	0	1	0
+lockstep	30	1
+slot	0	1	0	1	0	0	0	0	Player
+slot	1	2	1	0	0	1	0	3	
+slot	2	0	2	1	0	2	0	-1	
+slot	3	0	3	1	0	3	0	-1	
+slot	4	0	4	1	0	4	0	-1	
+slot	5	0	5	1	0	5	0	-1	
+slot	6	0	6	1	0	6	0	-1	
+slot	7	0	7	1	0	7	0	-1	
+begin
