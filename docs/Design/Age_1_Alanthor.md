@@ -120,7 +120,7 @@ effect applies exactly as if it had been bought, prerequisites ignored.
 | Garrison | Seasoned Infantry | Iron Weapons, Iron Plate, Veilstone Weapons, Veilstone Plate, Veteran Infantry | Shard-infused Weapons, Shard Plate, Elite Infantry |
 | Archery Range | Stone-Tipped Arrows, Seasoned Archers | Iron-Tipped Arrows, Iron Brigandine, Veilstone-Tipped Arrows, Veilstone Brigandine, Veteran Archers | Shard-Tipped Arrows, Shard Brigandine, Elite Archers |
 | Royal Stable | Stone-Barded Lances, Seasoned Cavalry | Iron-Barded Lances, Iron Barding, Veilstone Lances, Veilstone Barding, Veteran Cavalry | Shard-infused Lances, Shard Barding, Elite Cavalry |
-| Siege Yard | Stone Shot, Seasoned Crews | Iron Shot, Iron Plating, Veilstone Shot, Veilstone Plating, Veteran Crews | Shard-infused Shot, Shard Plating, Elite Crews |
+| Siege Yard | - | Veteran Crews | Elite Crews |
 | Fortress | — | Iron Tools | Veilstone Tools, Shard Tools |
 
 **The HUD names the level.** Level 0 is the bare Age 0 name; every levelled
@@ -240,7 +240,7 @@ tiers are **granted by the Garrison's levels**, not researched
 |------|------|---------------|----------|
 | **Conscription** | — | faster training at every military building | |
 | **Stone Weapons** | — | melee weapon tier 1 (Age 0) | |
-| **Charge** | L2 | after a spell out of combat, a soldier closes with a **speed burst** and his **first strike** in that window hits harder; miss the window and it resets. The burst, the bonus and the timings are on the tech SO | |
+| **Charge** | L2 | after a spell out of combat, a soldier closes with a **speed burst** and his **first strike** in that window hits harder; miss the window and it resets. He goes in only from as far as the burst can carry him within its window, never from where he first noticed the enemy, so the blow lands inside it (2026-12-28). The burst, the bonus and the timings are on the tech SO | |
 | **Shield Wall** | L3 | a stationary-defence passive for the line infantry | Charge |
 
 ---
@@ -440,7 +440,7 @@ its scouts are dead ([Game_AI.md](Game_AI.md) §7).
 
 | Tech | Gate | Effect (rule) | Requires |
 |------|------|---------------|----------|
-| **Charge** (`CavalryCharge`) | L1 | the cavalry version of the Garrison's Charge: speed burst + harder first strike, values on the tech SO | |
+| **Charge** (`CavalryCharge`) | L1 | the cavalry version of the Garrison's Charge: speed burst + harder first strike, values on the tech SO. Like the Garrison's, it goes in only from as far as the burst carries the rider within its window (2026-12-28) | |
 | **War Horn** | L2 | unlocks the War Horn active for cavalry (`RoyalStable/Abilities/WarHorn/`) | |
 | **Full Gallop** | L3 | unlocks **Galloping** (below) for every Alanthor cavalry unit, and the Full Gallop active (a speed burst during which the riders cannot attack) | War Horn |
 
@@ -508,6 +508,20 @@ shot: flat and fast, like the one of the cannon on the wall, instead of high and
 slow. It still lands where it was aimed ([Combat_Pacing.md](Combat_Pacing.md)),
 but there is little time to walk out of it.
 
+**The Cannon's skills** (2026-12-28, developer; [decision 146](Unification_Decisions_2026-10-03.md)).
+Both are researched at the Yard, need a Cannon that is set up, cast themselves, and can be switched off on
+the unit's panel like any other skill. Numbers: `CannonSkillSystem.asset`.
+
+- **Shrapnel**: a cone of splinters into a formation that has come close. Very
+  high damage to every enemy unit in it, less toward its far end, none to
+  buildings. It is kept for a group, and turns the Cannon only a little.
+- **Rapid Fire**: with something in range the Cannon gathers its light for a few
+  seconds, where everybody can see it, and then fires several rounds in quick
+  succession. Moved or packed up while it gathers, it gives up without having
+  spent the skill.
+
+The cannon on the wall has neither: it is an engine of the wall, not a unit.
+
 **All three are magical** (developer: *"They MUST appear magical"*): red
 lacquer, gold, the player's enamel and glass full of neon-blue aether, with the
 heart of each engine hanging in the air. How they look and move, and what each
@@ -520,21 +534,37 @@ a spotter (scout or ally vision) plus an explicit attack order.
 
 #### Researchable techs
 
+**The Siege Yard's skills and its menu** (2026-12-28, developer; [decision 147](Unification_Decisions_2026-10-03.md)).
+The menu has a column for each engine and one for what all of them share. Costs,
+times and strengths are on the techs' SOs.
+
+| Row | Ram | Catapult | Cannon | All engines |
+|---|---|---|---|---|
+| 1 | the Ram | the Catapult | the Cannon | shot damage, three tiers |
+| 2 | Siege Screens | Ranging Shot | Shrapnel | plating, three tiers |
+| 3 | Iron-Shod Ram | Incendiary Shot | Rapid Fire | range, three tiers |
+| 4 | Field Repair (all engines) | | | the Yard's level-up |
+
 | Tech | Gate | Effect (rule) | Requires |
 |------|------|---------------|----------|
-| **Iron-Shod Ram** | L2 | the Ram survives the approach | |
-| **Ranging Shot** | L2 | an active: after standing still, the next shot hits much harder | |
-| **Focusing Rings** (`CounterweightTuning`) | L3 | the Cannon reaches further | |
-| **Siege Screens** | L3 | a stationary ranged-defence passive for engines | Ranging Shot |
-| **Field Repair** | L3 | every siege engine repairs itself over time, all the time (rate on `FieldRepair.asset`, `RepairHpPerSecond`; `SiegeYard/FieldRepairSystem.cs`) — decision 75 | Iron-Shod Ram |
+| **Siege Screens** | L1 | the Ram, standing still, takes less from ranged attacks | |
+| **Iron-Shod Ram** | L2 | the Ram rolls the last stretch up to a building faster, and the first blow after it hits much harder; ready again after a while without a target | Siege Screens |
+| **Ranging Shot** | L2 | the Catapult's next shot hits much harder; one cast serves, and spends, every Catapult's | |
+| **Incendiary Shot** | L3 | the Catapult's stones leave the ground burning. The fire is ordinary fire: it burns whoever stands in it, its own side too ([Fire.md](Fire.md) § 3) | Ranging Shot |
+| **Shrapnel** (`CannonShrapnel`) | L3 | above | |
+| **Rapid Fire** (`CannonRapidFire`) | L3 | above | |
+| **Stone / Iron / Veilstone Shot** | L1 / L2 / L3 | every engine hits harder | the tier before |
+| **Iron / Veilstone / Reinforced Plating** | L1 / L2 / L3 | armour | the tier before |
+| **Ranging Marks / Torsion Arms / Focusing Rings** (`CounterweightTuning`) | L1 / L2 / L3 | Catapult and Cannon reach further | the tier before |
+| **Field Repair** | L3 | every siege engine repairs itself over time, all the time (rate on `FieldRepair.asset`, `RepairHpPerSecond`; `SiegeYard/FieldRepairSystem.cs`) — decision 75 | |
 
 The plating tiers add melee AND ranged armour to the Catapult and the
 Cannon (and the emplaced engines), but **ranged armour only to the Battering
 Ram** — the Ram stays open to swords (decision 75, Combat_Pacing.md § Armour).
 
-The shot tiers, the plating tiers and the crew veterancy tiers are **granted
-by the Yard's levels** ([§ Building levels](#building-levels-2026-10-02--canonical-for-where-level-numbers-live));
-Reinforced Bolts is cut with the Ballista (decision 53).
+The crew veterancy tiers are **granted by the Yard's levels**
+([§ Building levels](#building-levels-2026-10-02--canonical-for-where-level-numbers-live)).
+Rapid Deployment is cut (decision 147), Reinforced Bolts with the Ballista (decision 53).
 
 ### Battle Tower — `Alanthor_Tower`
 

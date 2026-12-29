@@ -27,7 +27,8 @@
 // A hero's lesser abilities cast themselves and cannot be switched: their
 // switch is lit and does not answer.
 //
-// A UNIT HAS AT MOST THREE SKILLS (developer, 2026-11-29). Galloping and the
+// A UNIT HAS AT MOST THREE SKILLS (developer, 2026-11-29); only the Cannon has
+// four, its own two and the Siege Yard's (2026-12-28). Galloping and the
 // Full Gallop sprint are one research and one button: it sprints on a
 // left-click, is gold while the rider gallops or sprints, and its switch turns
 // both off or on.
@@ -67,7 +68,7 @@ namespace TheWaningBorder.UI.Ingame
     public sealed partial class ActionsPanelPrefabBinder
     {
         /// <summary>A unit never shows more than this many automatic skills.</summary>
-        private const int MaxSkillsPerUnit = 3;
+        private const int MaxSkillsPerUnit = 4;
         /// <summary>Kinds of unit the tray has room for; the rest of a wilder mix
         /// is still selected, only not drawn.</summary>
         private const int MaxKinds = 8;
@@ -522,6 +523,9 @@ namespace TheWaningBorder.UI.Ingame
             {
                 var tex = ActionIcons.Tech(key);
                 if (tex != null) s = PlainSprite(new ActionButton { Icon = tex });
+                // A flat pictogram the Siege Yard shows for the same research.
+                else if (_symbols != null && _symbols.TryGetValue(key, out var flat) && flat != null)
+                    s = UISkins.TryIcon(flat.name, out var own) ? own : flat;
             }
             if (c.Icon.sprite != s) c.Icon.sprite = s;
             c.Icon.enabled = s != null;

@@ -92,7 +92,7 @@ namespace TheWaningBorder.Data
         /// tool ladder), "building:&lt;Id&gt;" / "building:*" (TrainSpeed —
         /// Conscription; BuildingHp — Mason Guild) and "passive" (the charge's
         /// FirstStrikePct / ChargeSpeedPct / ChargeWindowSeconds /
-        /// ChargeRearmSeconds).</summary>
+        /// ChargeRearmSeconds / ChargeReachPct).</summary>
         public string Target;
 
         /// <summary>"Hp" | "Damage" | "Speed" | "DefenseAll" | "DefenseMelee" | "DefenseRanged" | "BonusDamage" | "AttackRange" | "AttackCooldown" | "LineOfSight".</summary>

@@ -113,6 +113,7 @@ namespace TheWaningBorder.AI
             ComponentType.ReadOnly<LocalTransform>(),
             ComponentType.Exclude<UnderConstruction>(),
             ComponentType.Exclude<FarmTag>(),   // Workers only (decision 55) — SimpleAISystem.Farms.cs staffs them
+            ComponentType.Exclude<ExtractorCrew>(),   // slaves only (FeraldisCrewSystem)
         };
         static CachedEntityQuery QC_WdGarrisonable;
 

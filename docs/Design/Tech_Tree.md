@@ -276,15 +276,21 @@ flowchart TB
         a_ram(["Battering Ram · L1"])
         a_sca(["Catapult · L2"])
         a_tre(["Cannon · L3"])
+        a_sy_sc{{"Siege Screens · L1"}}
         a_sy_ir{{"Iron-Shod Ram · L2"}}
         a_sy_rs{{"Ranging Shot · L2"}}
-        a_sy_sc{{"Siege Screens · L3"}}
-        a_sy_ct{{"Focusing Rings · L3"}}
-        a_sy_L1[/"L1 grants: Stone Shot, Seasoned Crews"/]
-        a_sy_L2[/"L2 grants: Iron Shot, Iron Plating,<br/>Veilstone Shot, Veilstone Plating, Veteran Crews"/]
-        a_sy_L3[/"L3 grants: Shard-infused Shot, Shard Plating, Elite Crews"/]
-        a_sy_L1 --> a_sy_L2 --> a_sy_L3
-        a_sy_rs --> a_sy_sc
+        a_sy_in{{"Incendiary Shot · L3"}}
+        a_sy_sh{{"Shrapnel · L3"}}
+        a_sy_rf{{"Rapid Fire · L3"}}
+        a_sy_s{{"Stone / Iron / Veilstone Shot · L1 / L2 / L3"}}
+        a_sy_p{{"Iron / Veilstone / Reinforced Plating · L1 / L2 / L3"}}
+        a_sy_ct{{"Ranging Marks / Torsion Arms / Focusing Rings · L1 / L2 / L3"}}
+        a_sy_fr{{"Field Repair · L3"}}
+        a_sy_L2[/"L2 grants: Veteran Crews"/]
+        a_sy_L3[/"L3 grants: Elite Crews"/]
+        a_sy_L2 --> a_sy_L3
+        a_sy_sc --> a_sy_ir
+        a_sy_rs --> a_sy_in
     end
 
     subgraph Guild_A["Guild L1-L3 (cultured Gatherer's Hut)"]

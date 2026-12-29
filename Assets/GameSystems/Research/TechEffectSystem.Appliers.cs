@@ -270,7 +270,7 @@ namespace TheWaningBorder.Research
         }
 
         /// <summary>Which roster an Alanthor combat passive applies to.</summary>
-        private enum AlanthorPassiveTarget { GarrisonInfantry, Archers, Siege, Cavalry, Spearmen, Swordsmen }
+        private enum AlanthorPassiveTarget { GarrisonInfantry, Archers, Ram, Cavalry, Spearmen, Swordsmen, Catapult }
 
         /// <summary>
         /// Stamp a passive component on every existing unit of the faction that
@@ -309,9 +309,11 @@ namespace TheWaningBorder.Research
                 case AlanthorPassiveTarget.Archers:
                     return IdIs(unitId, "Archer") || IdIs(unitId, "Crossbowman")
                         || IdIs(unitId, "Longbowman");
-                case AlanthorPassiveTarget.Siege:
-                    return IdIs(unitId, "Ballista") || IdIs(unitId, "BatteringRam")
-                        || IdIs(unitId, "Trebuchet");
+                case AlanthorPassiveTarget.Ram:
+                    return IdIs(unitId, "BatteringRam");
+                case AlanthorPassiveTarget.Catapult:
+                    // Exactly: the Runai Catapult is another unit.
+                    return TheWaningBorder.Abilities.AlanthorActiveHelper.IsCatapult(unitId);
                 case AlanthorPassiveTarget.Cavalry:
                     return IdIs(unitId, "Outrider") || IdIs(unitId, "Cataphract");
                 default:

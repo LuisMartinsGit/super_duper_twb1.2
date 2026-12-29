@@ -170,7 +170,8 @@ namespace TheWaningBorder.Rendering
             var t = view.transform;
             Vector3 at = guard.at;
             // As far ahead of an engine as the engine is long.
-            if (c.Guise == Guise.Screens && view.TryGetComponent<BoxCollider>(out var box)) at.z += (box.center.z + box.size.z * 0.5f) * t.localScale.z;
+            bool engine = c.Guise == Guise.Screens || (c.Guise == Guise.Prow && view.TryGetComponent<TheWaningBorder.Rendering.AetherEngine>(out _));
+            if (engine && view.TryGetComponent<BoxCollider>(out var box)) at.z += (box.center.z + box.size.z * 0.5f) * t.localScale.z;
             c.At = Matrix4x4.TRS(t.position + t.rotation * at, t.rotation, guard.size);
             c.Placed = true;
             return true;

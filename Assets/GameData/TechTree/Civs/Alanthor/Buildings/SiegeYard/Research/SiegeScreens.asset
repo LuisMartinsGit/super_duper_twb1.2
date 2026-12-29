@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Siege Screens
   role: Military
   effect: 
-  desc: "Siege engines that stand still take 50% less from ranged attacks; lost as soon as they move."
+  desc: "Battering Ram skill: standing still, it takes 50% less from ranged attacks; lost as soon as it moves."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 1
   researchTime: 30

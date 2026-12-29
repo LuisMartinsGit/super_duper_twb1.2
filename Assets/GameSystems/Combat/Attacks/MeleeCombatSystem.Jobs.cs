@@ -65,6 +65,9 @@ namespace TheWaningBorder.Combat
             public byte AnchorCandidate;
             /// <summary>Chase: a fresh anchor was derived (set at resolve).</summary>
             public byte NewAnchor;
+            /// <summary>Chase: 1 + the unit's faction when the target is a
+            /// piece of wall (NearestFree), else 0.</summary>
+            public byte WallFor;
             public Entity Target;
             public quaternion NewRot;
             public float3 TargetPos;
@@ -96,6 +99,11 @@ namespace TheWaningBorder.Combat
             /// <summary>Reach to a building's surface of a unit that throws a
             /// torch (CombatLookups.ThrowsTorch), metres. Decision 82.</summary>
             public float TorchReach;
+            /// <summary>MeleeCombatSystemConfig.wallReachMetres.</summary>
+            public float WallReach;
+            /// <summary>How near its spot a unit counts as there: the integrator
+            /// stops it within half a metre of it (UnitIntegratorSystem.StopDistance).</summary>
+            private const float AtItsSpot = 0.6f;
             [WriteOnly] public NativeArray<MeleePlan> Plans;
 
             public void Execute(int idx)
@@ -164,7 +172,15 @@ namespace TheWaningBorder.Combat
                 float sdx = slot.Point.x - myPos.x, sdz = slot.Point.z - myPos.z;
                 bool onSlot = slotted && sdx * sdx + sdz * sdz <= SlotTolerance * SlotTolerance;
 
-                if (surfaceDist <= reach)
+                // A PIECE OF WALL CLOSES MORE GROUND THAN IT MEASURES (WallShape:
+                // most of all the thin wall of level 1), so the nearest spot a
+                // body can stand on may lie outside its reach, and a ram stood
+                // before the wall for good without a blow (2026-12-29). Whoever
+                // has come to the spot it was given strikes from there.
+                bool asNearAsItGets = surfaceDist > reach && surfaceDist <= WallReach
+                    && Lk.Wall.HasComponent(tgt) && AtAnchor(entity, tgt, myPos);
+
+                if (surfaceDist <= reach || asNearAsItGets)
                 {
                     if (TargetingSystem.MeleeHeightBlocks(myPos.y, targetPos.y,
                             Lk.Building.HasComponent(tgt), TargetingSystem.IsOnRampart(in Lk, entity)))
@@ -262,6 +278,16 @@ namespace TheWaningBorder.Combat
                 float3 point = extent.ApproachPoint(myPos, reach * 0.5f);
                 point.y = targetPos.y;
                 p.FreshPoint = point;
+                if (Lk.Wall.HasComponent(tgt) && Lk.Faction.TryGetComponent(entity, out var side))
+                    p.WallFor = (byte)(1 + (byte)side.Value);
+            }
+
+            /// <summary>It stands at the spot it was given to attack this very target from.</summary>
+            private bool AtAnchor(Entity entity, Entity tgt, float3 myPos)
+            {
+                if (!CombatLookups.Active(in Lk.ChaseAnchor, entity)) return false;
+                var a = Lk.ChaseAnchor[entity];
+                return a.Target == tgt && math.distancesq(a.Point.xz, myPos.xz) <= AtItsSpot * AtItsSpot;
             }
         }
 
@@ -405,7 +431,8 @@ namespace TheWaningBorder.Combat
                 }
 
                 float3 point = p.FreshPoint;
-                if (!TheWaningBorder.Navigation.NavGridQuery.IsWorldStandable(point))
+                if (p.WallFor != 0) point = NearestFree(point, (byte)(p.WallFor - 1));
+                else if (!TheWaningBorder.Navigation.NavGridQuery.IsWorldStandable(point))
                 {
                     float3 outward = point - p.TargetPos;
                     outward.y = 0f;
@@ -428,5 +455,41 @@ namespace TheWaningBorder.Combat
                 plans[i] = p;
             }
         }
+
+        /// <summary>
+        /// A spot before a piece of wall, or when it lies in the ground the wall
+        /// closes, the free cell nearest to it. Pushed out from the middle of
+        /// the piece, as round a house, it slides along the wall: who came at it
+        /// aslant was sent metres down the fence. A gate's opening is closed
+        /// ground to all but its owner. The first of equals in a fixed order, so
+        /// every peer takes the same.
+        /// </summary>
+        private static float3 NearestFree(float3 point, byte faction)
+        {
+            const int Around = 4;   // cells: a level 3 wall closes less than that before its box
+            var at = TheWaningBorder.Navigation.NavGridQuery.WorldToCellInt2(point);
+            if (at.x == int.MinValue || Free(point, faction)) return point;
+            float3 best = point;
+            float bestSq = float.MaxValue;
+            for (int z = -Around; z <= Around; z++)
+                for (int x = -Around; x <= Around; x++)
+                {
+                    float3 cell = TheWaningBorder.Navigation.NavGridQuery.CellCenter(at + new int2(x, z));
+                    float sq = math.distancesq(cell.xz, point.xz);
+                    if (sq >= bestSq) continue;
+                    cell.y = point.y;
+                    if (!Free(cell, faction)) continue;
+                    best = cell;
+                    bestSq = sq;
+                }
+            return best;
+        }
+
+        /// <summary>Ground a unit of this faction can stand on.</summary>
+        private static bool Free(float3 p, byte faction)
+            => TheWaningBorder.Navigation.NavGridQuery.IsWorldStandable(p)
+               && TheWaningBorder.Navigation.NavGridQuery.IsCellPassableFor(
+                   TheWaningBorder.Navigation.NavGridQuery.WorldToCellInt2(p),
+                   NavLayerIndex.LayerGround, faction);
     }
 }

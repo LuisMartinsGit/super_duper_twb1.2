@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron-Shod Ram
   role: Military
   effect: 
-  desc: "Battering Ram: +60 health."
+  desc: "Battering Ram skill: it rolls the last stretch up to a building at +50% speed, and that first blow deals double damage. Ready again after 5 s without a target."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 2
   researchTime: 40
@@ -35,7 +35,23 @@ MonoBehaviour:
     rangedDamageAdd: 0
     archerRangeMult: 0
   effectsList:
-  - Target: "unit:Alanthor_BatteringRam"
-    Stat: Hp
-    Op: Add
+  - Target: "passive"
+    Stat: FirstStrikePct
+    Op: Set
+    Value: 100
+  - Target: "passive"
+    Stat: ChargeSpeedPct
+    Op: Set
+    Value: 50
+  - Target: "passive"
+    Stat: ChargeWindowSeconds
+    Op: Set
+    Value: 4
+  - Target: "passive"
+    Stat: ChargeRearmSeconds
+    Op: Set
+    Value: 5
+  - Target: "passive"
+    Stat: ChargeReachPct
+    Op: Set
     Value: 60

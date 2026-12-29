@@ -189,3 +189,27 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: e15984e5de343944092ab5c2fa78fdf6, type: 3}
   - key: Formation_Stagger
     sprite: {fileID: 21300000, guid: d4863f6771b41e24d9a1cefacfae8dad, type: 3}
+  - key: StoneShotEngines
+    sprite: {fileID: 21300000, guid: 942e5928b46768a49a90b1728ff59951, type: 3}
+  - key: IronShotEngines
+    sprite: {fileID: 21300000, guid: 942e5928b46768a49a90b1728ff59951, type: 3}
+  - key: VeilstoneShot
+    sprite: {fileID: 21300000, guid: 942e5928b46768a49a90b1728ff59951, type: 3}
+  - key: IronPlating
+    sprite: {fileID: 21300000, guid: bd3c43d10621d6540b1dfbb7c764ccb3, type: 3}
+  - key: VeilstonePlating
+    sprite: {fileID: 21300000, guid: bd3c43d10621d6540b1dfbb7c764ccb3, type: 3}
+  - key: ReinforcedPlating
+    sprite: {fileID: 21300000, guid: bd3c43d10621d6540b1dfbb7c764ccb3, type: 3}
+  - key: RangingMarks
+    sprite: {fileID: 21300000, guid: 943f19cb3bcf5d64db0750d6e66277f4, type: 3}
+  - key: TorsionArms
+    sprite: {fileID: 21300000, guid: 943f19cb3bcf5d64db0750d6e66277f4, type: 3}
+  - key: CounterweightTuning
+    sprite: {fileID: 21300000, guid: 943f19cb3bcf5d64db0750d6e66277f4, type: 3}
+  - key: IronShodRam
+    sprite: {fileID: 21300000, guid: 80a8c27976d4154449e06dd6f89f9a2f, type: 3}
+  - key: IncendiaryShot
+    sprite: {fileID: 21300000, guid: 52d13ca8a8376fe48a47f83def122b95, type: 3}
+  - key: FieldRepair
+    sprite: {fileID: 21300000, guid: 312bb35b111f2f040813eb54875de875, type: 3}

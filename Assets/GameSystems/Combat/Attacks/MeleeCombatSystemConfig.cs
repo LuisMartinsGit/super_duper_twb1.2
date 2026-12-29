@@ -41,5 +41,10 @@ namespace TheWaningBorder.Combat
         /// Buildings). A melee unit with a torch attacks a building from
         /// anywhere inside it, so no attack slots apply.</summary>
         public float torchReachCells;
+
+        /// <summary>How far from the edge of a piece of wall, in metres, a ram
+        /// or any other melee attacker of it may stand at most and still strike:
+        /// only once it has come as near as the wall's closed ground lets it.</summary>
+        public float wallReachMetres;
     }
 }

@@ -210,7 +210,18 @@ def flash():
     return s
 
 
-SHAPES = [parry, charge_wall, tower_shield, pavise, screens, prow, sweep, wave, lambda: ball("Orb"), lambda: ball("Arrow Glow", 1., 14, 12, (.105, .105, .74)), gather, lambda: ring("Ring"), lambda: ring("Sight", 1., .028, 64, 24), lance, flash]
+def fan():
+    """What a cannon loads with splinters: needles of light out of one point, a metre long, eighteen degrees to each side
+    and flatter than it is wide. The needles in its middle go farthest; each is a cross of two blades."""
+    s = Shape("Fan"); own = random.Random(5); n = 44
+    for k in range(n):
+        side = (k + .5) / n * 2 - 1; a = math.radians(18) * side; up = math.radians(own.uniform(-2.5, 7)); d = V((math.sin(a) * math.cos(up), math.sin(up), math.cos(a) * math.cos(up))).normalized()
+        L = (1 - .16 * side * side) * own.uniform(.72, 1); near = own.uniform(.02, .10); w = own.uniform(.006, .012); x = d.orthogonal().normalized(); when = own.uniform(0, .25)
+        for y in (x, d.cross(x)): g = [[tuple(d * (near + (L - near) * i / 5) + y * q * w * math.sin(math.pi * min(1, .12 + .88 * (i / 5) ** .7))) for q in (-1, 1)] for i in range(6)]; s.sheet(g, lambda i, j: (j, i / 5), lambda i, j, y=y, d=d: tuple(d.cross(y)), order=lambda i, j, when=when: when, own=k / n)
+    return s
+
+
+SHAPES = [parry, charge_wall, tower_shield, pavise, screens, prow, sweep, wave, lambda: ball("Orb"), lambda: ball("Arrow Glow", 1., 14, 12, (.105, .105, .74)), gather, lambda: ring("Ring"), lambda: ring("Sight", 1., .028, 64, 24), lance, flash, fan]
 
 
 def main(out, look):

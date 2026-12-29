@@ -92,7 +92,7 @@ namespace TheWaningBorder.UI.Data
             // unit's spells bar (AbilityCatalog "Choreographed Volleys").
             AddAlanthorActiveButton(actions, em, faction, buildingId,
                 "Alanthor_SiegeYard", "RangingShot", "Alanthor_RangingShot", "Ranging Shot",
-                "Planted siege engines load an aimed shot: +100% damage on their next shot.",
+                "Your Catapults load an aimed shot: +100% damage on their next shot.",
                 TheWaningBorder.Abilities.AlanthorActiveHelper.RangingShotCooldownRemaining(faction));
 
             // Librarians' wing: the capital's economy techs become researchable

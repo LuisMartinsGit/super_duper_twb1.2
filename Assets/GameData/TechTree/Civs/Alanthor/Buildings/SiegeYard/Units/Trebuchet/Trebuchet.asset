@@ -19,7 +19,7 @@ MonoBehaviour:
   hp: 300
   speed: 2.4
   trainingTime: 120
-  damage: 20
+  damage: 60
   damageType: siege
   armorType: ranged
   defense:
@@ -55,7 +55,7 @@ MonoBehaviour:
   - Heavy
   bonusVsTags:
   - vsTag: Building
-    amount: 100
+    amount: 300
   torchDamage: 0
   preferTargets: []
   abilities: []

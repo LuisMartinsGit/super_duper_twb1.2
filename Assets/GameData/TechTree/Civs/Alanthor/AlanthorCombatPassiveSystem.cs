@@ -18,6 +18,8 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using TheWaningBorder.Abilities;
+using TheWaningBorder.Combat;
+using TheWaningBorder.Core;
 
 namespace TheWaningBorder.Abilities
 {
@@ -46,11 +48,30 @@ namespace TheWaningBorder.Abilities
             // A unit whose Charge was switched off (UnitSkillSwitches) stays
             // armed and never goes in.
             var switches = SystemAPI.GetComponentLookup<UnitSkillSwitches>(true);
-            foreach (var (fs, tgt, spd, unit) in SystemAPI
-                .Query<RefRW<FirstStrike>, RefRO<Target>, RefRW<MoveSpeed>>().WithEntityAccess())
+            var xfs = SystemAPI.GetComponentLookup<LocalTransform>(true);
+            var sizes = SystemAPI.GetComponentLookup<BuildingSize>(true);
+            var radii = SystemAPI.GetComponentLookup<Radius>(true);
+            var solids = SystemAPI.GetComponentLookup<SolidBodyTag>(true);
+            foreach (var (fs, tgt, spd, myXf, unit) in SystemAPI
+                .Query<RefRW<FirstStrike>, RefRO<Target>, RefRW<MoveSpeed>, RefRO<LocalTransform>>().WithEntityAccess())
             {
                 var v = fs.ValueRO;
                 bool engaged = tgt.ValueRO.Value != Entity.Null;
+
+                // The charge goes in only from as far as the burst can carry the
+                // unit within its window (ReachPct of it), so the first blow lands
+                // inside it. From where the target was merely noticed, a long
+                // run-up spent the window on the way.
+                bool inReach = false;
+                if (engaged && v.Ready != 0 && v.WindowRemaining <= 0f)
+                {
+                    bool solid = solids.HasComponent(unit);
+                    float myRadius = solid && radii.TryGetComponent(unit, out var mr) ? mr.Value : 0f;
+                    float burst = spd.ValueRO.Value * (1f + v.SpeedPct / 100f) * v.WindowSeconds;
+                    float reach = MeleeCombatSystem.Reach(solid, myRadius) + burst * (v.ReachPct / 100f);
+                    var targetExtent = TargetGeometry.Extent(tgt.ValueRO.Value, in xfs, in sizes, in radii);
+                    inReach = targetExtent.SurfaceDistXZ(myXf.ValueRO.Position) <= reach;
+                }
 
                 if (v.WindowRemaining > 0f)
                 {
@@ -63,10 +84,10 @@ namespace TheWaningBorder.Abilities
                         v.OutOfCombatTimer = 0f;
                     }
                 }
-                else if (v.Ready != 0 && engaged && v.SpeedBonus == 0f
-                         && UnitSkills.IsOn(switches, unit, UnitSkillId.Charge))
+                else if (v.Ready != 0 && inReach && v.SpeedBonus == 0f
+                         && UnitSkills.IsOn(switches, unit, (UnitSkillId)v.Skill))
                 {
-                    // Contact: the charge goes in.
+                    // Near enough: the charge goes in.
                     v.WindowRemaining = v.WindowSeconds;
                     v.SpeedBonus = spd.ValueRO.Value * (v.SpeedPct / 100f);
                     spd.ValueRW = new MoveSpeed { Value = spd.ValueRO.Value + v.SpeedBonus };

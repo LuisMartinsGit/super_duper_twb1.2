@@ -133,6 +133,7 @@ namespace TheWaningBorder.Combat
                 TorchReach = meleeCfg != null
                     ? math.max(MeleeRange, meleeCfg.torchReachCells * BuildGrid.CellSize)
                     : MeleeRange,
+                WallReach = meleeCfg != null ? meleeCfg.wallReachMetres : 0f,
                 Plans = plans,
             };
             var planHandle = planJob.Schedule(n, 32, state.Dependency);

@@ -485,7 +485,12 @@ a footprint:
   a front-liner dies or leaves, the nearest unit — the one waiting behind it —
   takes its place.
 
-Walls keep the plain nearest-point approach (only siege hits them). Ranged
+Walls keep the plain nearest-point approach (only siege hits them). A piece of
+wall closes more ground than it is thick, most of all a palisade and the thin
+wall of level 1, so its nearest free spot can lie outside a ram's reach: **a ram
+that has come as near to a wall as the ground lets it strikes from there**
+(2026-12-29; it used to stand before such a wall for good without a blow; the
+farthest it may stand off is on `MeleeCombatSystem.asset`). Ranged
 units are unchanged: they halt wherever they first reach their range ring.
 Spacing, stand-off, waiting-ring offset, overflow band, tolerance and cadence
 are on `BuildingAttackSlotSystem.asset`; code `Systems/Combat/Attacks/

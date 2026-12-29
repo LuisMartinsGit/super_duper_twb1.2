@@ -16,3 +16,4 @@ MonoBehaviour:
   frontArcHalfAngleDegrees: 60
   swingCommitSeconds: 0.8
   torchReachCells: 2
+  wallReachMetres: 3

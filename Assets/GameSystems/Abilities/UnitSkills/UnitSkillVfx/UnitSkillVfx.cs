@@ -111,7 +111,8 @@ namespace TheWaningBorder.Rendering
             // ── They move ────────────────────────────────────────────────
             foreach (var (charge, xf, own, e) in SystemAPI.Query<RefRO<FirstStrike>, RefRO<LocalTransform>, RefRO<FactionTag>>().WithEntityAccess())
             {
-                bool rides = Rides(e);
+                // A Ram pushes the same bow wave before it as a rider.
+                bool rides = Rides(e) || charge.ValueRO.Skill == (byte)UnitSkillId.IronShodRam;
                 var guise = rides ? Guise.Prow : Guise.Wall;
                 float left = charge.ValueRO.WindowRemaining;
                 if (left > 0f)
@@ -204,6 +205,14 @@ namespace TheWaningBorder.Rendering
                 if (!Lives(at) || !Shown(own.ValueRO.Value, SystemAPI.GetComponent<LocalTransform>(at).Position)) continue;
                 float wide = SystemAPI.HasComponent<Radius>(at) ? SystemAPI.GetComponent<Radius>(at).Value * 2.6f : 0f;
                 Under(cfg.sight, at, math.max(cfg.sight.size, wide));
+            }
+
+            // A Cannon gathers for its Rapid Fire: whoever it aims at sees the sight on the ground.
+            foreach (var (cannon, target, own) in SystemAPI.Query<RefRO<CannonSkills>, RefRO<Target>, RefRO<FactionTag>>())
+            {
+                var at = target.ValueRO.Value;
+                if (!cannon.ValueRO.Busy || !Lives(at) || !Shown(own.ValueRO.Value, SystemAPI.GetComponent<LocalTransform>(at).Position)) continue;
+                Under(cfg.sight, at, math.max(cfg.sight.size, SystemAPI.HasComponent<Radius>(at) ? SystemAPI.GetComponent<Radius>(at).Value * 2.6f : 0f));
             }
 
             // Riders a War Horn has reached: a ring rises about each.
@@ -311,6 +320,7 @@ namespace TheWaningBorder.Rendering
                     _live.Blast(cfg.blast, at, reach, cfg.blast.ranging);
                     break;
                 case FromEngine:
+                case SkillShot.Rapid:
                     _live.Blast(cfg.blast, at, reach, 1f);
                     break;
                 default:
@@ -339,6 +349,17 @@ namespace TheWaningBorder.Rendering
             _live.Burst(SkillShape.Flash, at, way, cfg.engineFlash, cfg.flashSeconds * 1.5f, strong);
             _live.Burst(SkillShape.Orb, at, way, cfg.engineFlash * 0.42f, cfg.flashSeconds, strong);
             _live.Burst(SkillShape.Ring, at + way * 0.3f, way, cfg.engineFlash * 0.75f, cfg.flashSeconds * 1.6f, strong * 0.8f);
+        }
+
+        /// <summary>A Cannon has fired Shrapnel (AetherEngine): needles of light as far as it hurts.</summary>
+        internal static void EngineShrapnel(Vector3 at, Vector3 way, float reach, float strong)
+        {
+            var cfg = SkillLight.Cfg;
+            if (_live == null || cfg == null) return;
+            _live.Fan(at, way, reach, cfg.flashSeconds * 2.2f, strong);
+            _live.Fan(at, way, reach * 0.7f, cfg.flashSeconds * 1.5f, strong);
+            _live.Burst(SkillShape.Orb, at, way, cfg.engineFlash * 0.6f, cfg.flashSeconds, strong);
+            _live.Burst(SkillShape.Ring, at + way * 0.3f, way, cfg.engineFlash, cfg.flashSeconds * 1.6f, strong);
         }
 
         /// <summary>A ram has struck: its tip is there.</summary>

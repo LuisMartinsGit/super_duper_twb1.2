@@ -53,6 +53,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 26be737e37652f2439aa2d3494220c56, type: 2}
   - mesh: {fileID: 4300000, guid: e08b5318f5ccf884da15775cbf8ea0d2, type: 2}
     material: {fileID: 2100000, guid: 7f7720704d590fb478fdf9859aafe0c3, type: 2}
+  - mesh: {fileID: -2766541631056868802, guid: 0c752f751399243409e397ceeaeb3451, type: 3}
+    material: {fileID: 2100000, guid: ed14c8ca1ba7fff4c8d6853b6409bef2, type: 2}
   ground: {fileID: 2100000, guid: d104b63411855f64c904b46f34eefc3c, type: 2}
   circles: 64
   parry:

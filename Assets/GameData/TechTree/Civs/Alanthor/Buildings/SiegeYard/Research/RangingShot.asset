@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ranging Shot
   role: Military
   effect: 
-  desc: "Your siege engines' next shot deals double damage. Cast by itself; one cast puts every engine on a 60 s cooldown."
+  desc: "Catapult skill: the next shot deals double damage. Cast by itself; one cast puts every Catapult on a 60 s cooldown."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 2
   researchTime: 40

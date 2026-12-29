@@ -14,10 +14,12 @@ using Unity.Entities;
 namespace TheWaningBorder.Abilities
 {
     /// <summary>
-    /// Garrison "Charge" tech (and the Royal Stable's cavalry version).
+    /// Garrison "Charge" tech (and the Royal Stable's cavalry version, and the
+    /// Battering Ram's Iron-Shod Ram).
     ///
     /// Three phases, not one. The unit ARMS after RearmSeconds with no
-    /// target; arming alone does nothing. It ACTIVATES the moment it engages —
+    /// target; arming alone does nothing. It ACTIVATES once its target is
+    /// near enough for the burst to carry it there (ReachPct) —
     /// gaining +SpeedPct% move speed for a WindowSeconds window — and it
     /// SPENDS the window on the first blow it lands, which deals +Pct%. A
     /// charge that closes on nothing expires: the speed comes off and the
@@ -38,6 +40,8 @@ namespace TheWaningBorder.Abilities
         public float SpeedPct;         // 50 = +50% move speed while charging
         public float WindowSeconds;    // to land the blow once the charge goes in
         public float RearmSeconds;     // out of combat before it arms again
+        public float ReachPct;         // 70 = goes in from 70% of the way the burst covers, so the blow lands inside the window
+        public byte Skill;             // UnitSkillId: whose switch and button it is
         public byte Ready;             // 1 = armed or mid-charge (see Window)
         public float OutOfCombatTimer; // seconds since this unit last dealt damage
         public float WindowRemaining;  // >0 = charging; the blow must land inside it
@@ -114,7 +118,7 @@ namespace TheWaningBorder.Abilities
         public Entity Stake;
     }
 
-    /// <summary>Siege Yard "Siege Screens" tech. Continuous while the engine is
+    /// <summary>Siege Yard "Siege Screens" tech, the Battering Ram's. Continuous while the engine is
     /// stationary: incoming RANGED damage is reduced by Pct%. Not a one-shot —
     /// Ready simply tracks whether the engine is currently planted.</summary>
     public struct SiegeScreens : IComponentData

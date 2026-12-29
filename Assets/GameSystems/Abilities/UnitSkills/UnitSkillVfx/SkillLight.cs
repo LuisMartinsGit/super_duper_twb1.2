@@ -49,6 +49,8 @@ namespace TheWaningBorder.Rendering
         Arrow,
         /// <summary>No light but its opposite: the shadow of an arrow on the ground.</summary>
         Streak,
+        /// <summary>A cannon's shrapnel: needles out of one point, a metre long, along its own Z.</summary>
+        Fan,
     }
 
     public static class SkillLight

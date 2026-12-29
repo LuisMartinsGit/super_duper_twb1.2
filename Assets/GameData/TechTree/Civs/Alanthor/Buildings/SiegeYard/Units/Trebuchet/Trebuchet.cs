@@ -55,6 +55,8 @@ namespace TheWaningBorder.Entities
             // Deploy state: spawns PACKED — TrebuchetDeploySystem runs the
             // set-up once it stands with a live target.
             creator.AddComponent(entity, new TrebuchetState { Deployed = 0, Timer = 0f });
+            // The clocks of Shrapnel and Rapid Fire (CannonSkillSystem).
+            creator.AddComponent(entity, new TheWaningBorder.Abilities.CannonSkills());
 
             // SO bonus-vs-tags (+80 vs Building). Design canon for this siege
             // unit, so it must survive a missing / ungenerated TechTreeCatalog

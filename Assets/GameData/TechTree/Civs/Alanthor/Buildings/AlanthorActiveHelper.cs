@@ -43,7 +43,7 @@ namespace TheWaningBorder.Abilities
         static AlanthorActiveHelperConfig Cfg
             => _cfg != null ? _cfg : (_cfg = TheWaningBorder.Core.Settings.ComponentConfig.Require<AlanthorActiveHelperConfig>());
 
-        /// <summary>+% damage on the next shot of every planted siege engine.</summary>
+        /// <summary>+% damage on the next shot of every Catapult.</summary>
         public static float RangingShotPct => Cfg.rangingShotPct;
         /// <summary>Seconds the loaded shot waits to be fired.</summary>
         public static float RangingShotWindow => Cfg.rangingShotWindow;
@@ -82,16 +82,15 @@ namespace TheWaningBorder.Abilities
         // "Choreographed Volleys"), cast by the ranged line that fires it.
 
         /// <summary>
-        /// Fire Ranging Shot: every PLANTED siege engine of the faction loads an
-        /// aimed shot worth +100%. Engines that are still moving are skipped —
-        /// the shot is the reward for having stood still, per the design.
+        /// Fire Ranging Shot: every Catapult of the faction loads an aimed shot
+        /// (decision 147: the Catapult's skill, no longer every engine's).
         /// </summary>
         /// <param name="dryRun">True to only answer "would this fire?" without
         /// arming anything or starting the cooldown — the issuing peer's
         /// feedback check before the order goes out through lockstep.</param>
         /// <param name="automatic">True when UnitAutoCastSystem fires it: the
         /// engines whose Ranging Shot was switched off (UnitSkillSwitches) are
-        /// left out. A shot ordered by hand loads every planted engine.</param>
+        /// left out. A shot ordered by hand loads every Catapult.</param>
         public static bool TriggerRangingShot(EntityManager em, Faction faction, bool dryRun = false,
             bool automatic = false)
         {
@@ -108,13 +107,7 @@ namespace TheWaningBorder.Abilities
             {
                 if (factions[i].Value != faction) continue;
                 string id = em.GetComponentData<UnitTypeId>(entities[i]).Value.ToString();
-                if (!IsSiege(id)) continue;
-
-                // Only engines that have actually been standing get the shot. The
-                // Siege Screens stillness clock doubles as the "planted" signal
-                // when the faction owns it; without it, arm unconditionally.
-                if (em.HasComponent<SiegeScreens>(entities[i])
-                    && em.GetComponentData<SiegeScreens>(entities[i]).Ready == 0) continue;
+                if (!IsCatapult(id)) continue;
                 if (automatic && !UnitSkills.IsOn(em, entities[i], UnitSkillId.RangingShot)) continue;
 
                 if (dryRun) return true;
@@ -153,9 +146,8 @@ namespace TheWaningBorder.Abilities
         public static bool IsArcher(string id)
             => id == "Alanthor_Archer" || id == "Archer" || id == "Alanthor_Crossbowman" || id == "Alanthor_Longbowman";
 
-        public static bool IsSiege(string id)
-            => id == "Alanthor_BatteringRam" || id == "Alanthor_Trebuchet"
-            || id == "Alanthor_Catapult";
+        public static bool IsRam(string id) => id == "Alanthor_BatteringRam";
+        public static bool IsCatapult(string id) => id == "Alanthor_Catapult";
 
         public static bool IsCavalry(string id)
             => id == "Alanthor_Outrider" || id == "Alanthor_Cataphract"
@@ -195,11 +187,19 @@ namespace TheWaningBorder.Abilities
                 // Each archery unit has its own two (decision 123).
                 ArcherySkills.Grant(em, e, faction, unitId);
             }
-            else if (IsSiege(unitId))
+            else if (IsRam(unitId))
             {
                 if (rs.HasResearched(faction, "SiegeScreens"))
                     AddOrSet(em, e, new SiegeScreens { Pct = 50f });
+                if (rs.HasResearched(faction, "IronShodRam"))
+                    SetEnabled(em, e, ChargeFromTech("IronShodRam", UnitSkillId.IronShodRam));
             }
+            else if (IsCatapult(unitId))
+            {
+                if (rs.HasResearched(faction, IncendiaryShot.TechId))
+                    AddOrSet(em, e, IncendiaryShot.FromTech());
+            }
+            // (The Cannon's two are asked for live: CannonSkillSystem.Has.)
             else if (IsCavalry(unitId))
             {
                 // The Royal Stable's charge — same passive, cavalry roster.
@@ -218,15 +218,18 @@ namespace TheWaningBorder.Abilities
         /// The charge passive as its tech authors it (Charge.asset /
         /// CavalryCharge.asset effectsList): FirstStrikePct on the opening
         /// blow, ChargeSpeedPct move speed for ChargeWindowSeconds once it
-        /// engages, re-armed after ChargeRearmSeconds out of combat. Armed
+        /// engages, re-armed after ChargeRearmSeconds out of combat. It goes in
+        /// from ChargeReachPct of the way the burst covers. Armed
         /// from the start, as a freshly researched charge always was.
         /// </summary>
-        public static FirstStrike ChargeFromTech(string techId) => new FirstStrike
+        public static FirstStrike ChargeFromTech(string techId, UnitSkillId skill = UnitSkillId.Charge) => new FirstStrike
         {
+            Skill = (byte)skill,
             Pct = TechCatalog.TechEffect(techId, "FirstStrikePct"),
             SpeedPct = TechCatalog.TechEffect(techId, "ChargeSpeedPct"),
             WindowSeconds = TechCatalog.TechEffect(techId, "ChargeWindowSeconds"),
             RearmSeconds = TechCatalog.TechEffect(techId, "ChargeRearmSeconds"),
+            ReachPct = TechCatalog.TechEffect(techId, "ChargeReachPct"),
             Ready = 1,
         };
 

@@ -156,9 +156,20 @@ namespace TheWaningBorder.Research
                     TheWaningBorder.Abilities.ArcherySkills.GrantToFaction(em, faction);
                     break;
                 case "SiegeScreens":
-                    GrantPassiveToUnits(em, faction, AlanthorPassiveTarget.Siege,
+                    GrantPassiveToUnits(em, faction, AlanthorPassiveTarget.Ram,
                         (e) => AddOrSet(em, e, new TheWaningBorder.Abilities.SiegeScreens
                         { Pct = 50f }));
+                    break;
+                // The rest of the Siege Yard's skills (decision 147). The
+                // Cannon's two are read live by CannonSkillSystem.
+                case "IronShodRam":
+                    GrantPassiveToUnits(em, faction, AlanthorPassiveTarget.Ram,
+                        (e) => TransientState.Set(em, e, TheWaningBorder.Abilities.AlanthorActiveHelper
+                            .ChargeFromTech("IronShodRam", TheWaningBorder.Abilities.UnitSkillId.IronShodRam)));
+                    break;
+                case TheWaningBorder.Abilities.IncendiaryShot.TechId:
+                    GrantPassiveToUnits(em, faction, AlanthorPassiveTarget.Catapult,
+                        (e) => AddOrSet(em, e, TheWaningBorder.Abilities.IncendiaryShot.FromTech()));
                     break;
                 case "FieldHospital":
                     // RETIRED (decision 125): the Healing Ward is no longer

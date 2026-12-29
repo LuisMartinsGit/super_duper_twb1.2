@@ -3,7 +3,7 @@
 // normal unit uses by itself - the triggered combat passives (Charge, Shield
 // Wall, Parry, Reckless Attack, Deploy Stakes, Siege Screens, Galloping, and
 // the Archery Range's Double Shot, Arrow Shower, Pavise, Charged Shot), the
-// Siege Yard's Ranging Shot, and the ability cards a unit casts on its own
+// Siege Yard's Ranging Shot, the Cannon's Shrapnel and Rapid Fire, and the ability cards a unit casts on its own
 // (Choreographed Volleys, War Horn, Full Gallop).
 //
 // Two things live here:
@@ -45,6 +45,10 @@ namespace TheWaningBorder.Abilities
         ArrowShower = 12,
         Pavise = 13,
         ChargedShot = 14,
+        Shrapnel = 15,
+        RapidFire = 16,
+        IronShodRam = 17,
+        IncendiaryShot = 18,
     }
 
     /// <summary>Which automatic skills this unit was told NOT to use: bit
@@ -94,7 +98,7 @@ namespace TheWaningBorder.Abilities
         public const string WarHornCard = "War Horn";
         public const string FullGallopCard = "Full Gallop";
 
-        public const int Count = 15;
+        public const int Count = 19;
 
         public static uint Bit(UnitSkillId id) => 1u << (int)id;
 
@@ -185,7 +189,9 @@ namespace TheWaningBorder.Abilities
                 var fs = em.GetComponentData<FirstStrike>(e);
                 bool cavalry = em.HasComponent<ArmorTypeData>(e)
                     && em.GetComponentData<ArmorTypeData>(e).Value == ArmorType.Cavalry;
-                var info = New(UnitSkillId.Charge, cavalry ? "CavalryCharge" : "Charge", "Charge", off);
+                var info = fs.Skill == (byte)UnitSkillId.IronShodRam
+                    ? New(UnitSkillId.IronShodRam, "IronShodRam", "Iron-Shod Ram", off)
+                    : New(UnitSkillId.Charge, cavalry ? "CavalryCharge" : "Charge", "Charge", off);
                 if (fs.WindowRemaining > 0f)
                 {
                     info.Phase = UnitSkillPhase.Active;
@@ -336,13 +342,43 @@ namespace TheWaningBorder.Abilities
                 into.Add(info);
             }
 
+            // The Catapult's burning stones: every one of them, so there is no clock.
+            if (em.HasComponent<IncendiaryShot>(e)) into.Add(New(UnitSkillId.IncendiaryShot, IncendiaryShot.TechId, "Incendiary Shot", off));
+
+            // The Cannon's own (CannonSkillSystem), each once it is researched.
+            if (em.HasComponent<CannonSkills>(e) && em.HasComponent<FactionTag>(e) && CannonSkillSystem.Cfg != null)
+            {
+                var owner = em.GetComponentData<FactionTag>(e).Value;
+                var cn = em.GetComponentData<CannonSkills>(e);
+                var cfg = CannonSkillSystem.Cfg;
+                var info = New(UnitSkillId.Shrapnel, CannonSkillSystem.ShrapnelTech, "Shrapnel", off);
+                if (cn.ShrapnelLeft > 0f)
+                {
+                    info.Phase = UnitSkillPhase.Recharging;
+                    info.Remaining = cn.ShrapnelLeft; info.Total = cfg.shrapnelCooldown;
+                }
+                if (CannonSkillSystem.Has(owner, CannonSkillSystem.ShrapnelTech)) into.Add(info);
+                info = New(UnitSkillId.RapidFire, CannonSkillSystem.RapidFireTech, "Rapid Fire", off);
+                if (cn.Busy)
+                {
+                    info.Phase = UnitSkillPhase.Active;
+                    info.Remaining = cn.Warning; info.Total = cfg.rapidWarning;
+                }
+                else if (cn.RapidLeft > 0f)
+                {
+                    info.Phase = UnitSkillPhase.Recharging;
+                    info.Remaining = cn.RapidLeft; info.Total = cfg.rapidCooldown;
+                }
+                if (CannonSkillSystem.Has(owner, CannonSkillSystem.RapidFireTech)) into.Add(info);
+            }
+
             // Ranging Shot: fired for the whole faction, on the faction's clock.
             if (em.HasComponent<FactionTag>(e) && em.HasComponent<UnitTypeId>(e))
             {
                 var faction = em.GetComponentData<FactionTag>(e).Value;
                 var rs = FactionResearchState.Instance;
                 if (rs != null && rs.HasResearched(faction, "RangingShot")
-                    && AlanthorActiveHelper.IsSiege(em.GetComponentData<UnitTypeId>(e).Value.ToString()))
+                    && AlanthorActiveHelper.IsCatapult(em.GetComponentData<UnitTypeId>(e).Value.ToString()))
                 {
                     var info = New(UnitSkillId.RangingShot, "RangingShot", "Ranging Shot", off);
                     info.Manual = true;

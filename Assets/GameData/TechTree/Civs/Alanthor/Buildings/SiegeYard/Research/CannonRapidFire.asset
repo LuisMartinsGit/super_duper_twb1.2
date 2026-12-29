@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3d382254392e37abdaa41be769b9c36c, type: 3}
-  m_Name: RapidDeployment
+  m_Name: CannonRapidFire
   m_EditorClassIdentifier: 
-  id: RapidDeployment
-  displayName: Rapid Deployment
+  id: CannonRapidFire
+  displayName: Rapid Fire
   role: Military
   effect: 
-  desc: "Cannon skill: packs and unpacks in half the time. Not active in this build."
+  desc: "Cannon skill: once set up, it gathers its light where everybody can see it, then fires three balls one right after the other. Moving it breaks this off."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 3
   researchTime: 50

@@ -288,7 +288,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2613e984f81b474fbda035efb7fc482f, type: 2}
   - {fileID: 11400000, guid: 245ee709b84a45ee8c4f79604421ed70, type: 2}
   - {fileID: 11400000, guid: d6d89e3bba5d44e291bb02a338aa910a, type: 2}
-  - {fileID: 11400000, guid: 3e4f6aa84d9b4e72837d13b6f73f0811, type: 2}
+  - {fileID: 11400000, guid: 0aa2b1f8e83a4c1a84eaf2c24a645c8b, type: 2}
+  - {fileID: 11400000, guid: 3e3c07df6a3743bfbf778046d1350b90, type: 2}
   - {fileID: 11400000, guid: 454c05d8c4a405521e395ea8d4264e2d, type: 2}
   - {fileID: 11400000, guid: 819d34f80a27bc745076b10d9eedd55c, type: 2}
   - {fileID: 11400000, guid: 3f38ff1d416fd3845b875bacb0e229c4, type: 2}

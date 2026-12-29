@@ -81,7 +81,7 @@ namespace TheWaningBorder.Abilities
     /// (docs/Design/Art_Direction.md § 6.11, decision 137).</summary>
     public struct SkillShot : IComponentData
     {
-        public const byte Double = 1, Shower = 2, Charged = 3, Volley = 4, Ranging = 5;
+        public const byte Double = 1, Shower = 2, Charged = 3, Volley = 4, Ranging = 5, Rapid = 6;
         public byte Kind;
     }
 }

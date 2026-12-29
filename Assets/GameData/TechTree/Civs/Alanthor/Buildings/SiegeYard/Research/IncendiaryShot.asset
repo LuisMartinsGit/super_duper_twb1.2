@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Incendiary Shot
   role: Military
   effect: 
-  desc: "Catapult skill: its stones leave burning ground. Not active in this build."
+  desc: "Catapult skill: its stones leave the ground burning for 5 s. The fire burns everybody who stands in it, your own soldiers too."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 3
   researchTime: 50
@@ -34,4 +34,16 @@ MonoBehaviour:
     meleeDamageAdd: 0
     rangedDamageAdd: 0
     archerRangeMult: 0
-  effectsList: []
+  effectsList:
+  - Target: "passive"
+    Stat: BurnDamagePerSecond
+    Op: Set
+    Value: 6
+  - Target: "passive"
+    Stat: BurnSeconds
+    Op: Set
+    Value: 5
+  - Target: "passive"
+    Stat: BurnRadius
+    Op: Set
+    Value: 3

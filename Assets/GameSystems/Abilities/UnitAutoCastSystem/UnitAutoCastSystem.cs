@@ -208,7 +208,7 @@ namespace TheWaningBorder.Abilities
         }
 
         /// <summary>Ranging Shot is the faction's: it fires when one of its
-        /// planted engines, with the skill on, is shooting.</summary>
+        /// Catapults, with the skill on, is shooting.</summary>
         private void TickRangingShot(EntityManager em)
         {
             var research = FactionResearchState.Instance;
@@ -232,9 +232,8 @@ namespace TheWaningBorder.Abilities
                 {
                     if (facs[i].Value != faction || tgts[i].Value == Entity.Null || hps[i].Value <= 0) continue;
                     var e = ents[i];
-                    if (!AlanthorActiveHelper.IsSiege(em.GetComponentData<UnitTypeId>(e).Value.ToString())) continue;
+                    if (!AlanthorActiveHelper.IsCatapult(em.GetComponentData<UnitTypeId>(e).Value.ToString())) continue;
                     if (!UnitSkills.IsOn(em, e, UnitSkillId.RangingShot)) continue;
-                    if (em.HasComponent<SiegeScreens>(e) && em.GetComponentData<SiegeScreens>(e).Ready == 0) continue;
                     fire = true;
                 }
                 if (fire) AlanthorActiveHelper.TriggerRangingShot(em, faction, dryRun: false, automatic: true);

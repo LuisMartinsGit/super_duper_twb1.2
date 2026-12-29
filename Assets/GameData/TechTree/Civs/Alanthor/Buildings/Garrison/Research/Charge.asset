@@ -51,3 +51,7 @@ MonoBehaviour:
     Stat: ChargeRearmSeconds
     Op: Set
     Value: 5
+  - Target: "passive"
+    Stat: ChargeReachPct
+    Op: Set
+    Value: 70

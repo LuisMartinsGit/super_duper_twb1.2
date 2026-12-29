@@ -89,6 +89,8 @@ namespace TheWaningBorder.Rendering
         private Entity _entity;
         private bool _bound, _known, _ranged;
         private float _left, _reload = 1f, _since = 99f, _charge, _flash, _own, _raised, _aimed, _spun;
+        private ushort _rapid, _shrapnel;            // the Cannon's skill shots seen so far (CannonSkills)
+        private float _warns;                       // how far the warning of its Rapid Fire is, 0..1
         private Vector3 _was, _bodyAt, _moverAt, _payloadAt;
         private Quaternion _bodyTurn, _moverTurn;
         private Vector3[] _floatAt;
@@ -135,7 +137,7 @@ namespace TheWaningBorder.Rendering
             {
                 case Works.Ram: Beam(cfg, fights, dt); break;
                 case Works.Catapult: Arm(cfg); break;
-                default: Barrel(cfg, dt); break;
+                default: Barrel(cfg, dt); Warn(cfg); break;
             }
             Float(cfg, dt);
             Shine(_charge, _flash);
@@ -170,7 +172,19 @@ namespace TheWaningBorder.Rendering
                 if (!_em.HasComponent<ArcherState>(_entity)) return false;
                 now = _em.GetComponentData<ArcherState>(_entity).CooldownTimer;
             }
-            if (_known && now > _left + 0.5f)
+            bool shoots = now > _left + 0.5f;
+            _warns = 0f;
+            if (works == Works.Cannon && _em.HasComponent<CannonSkills>(_entity))
+            {
+                var s = _em.GetComponentData<CannonSkills>(_entity);
+                if (_known && s.ShrapnelShots != _shrapnel) Shrapnel(cfg, s.ShrapnelWay);
+                shoots |= s.RapidShots != _rapid;
+                _shrapnel = s.ShrapnelShots;
+                _rapid = s.RapidShots;
+                if (s.Warning > 0f) _warns = Mathf.Clamp01(1f - s.Warning / Mathf.Max(0.1f, CannonSkillSystem.Cfg.rapidWarning));
+                else if (s.Rounds > 0) _warns = 1f;
+            }
+            if (_known && shoots)
             {
                 _since = 0f;
                 _reload = now;
@@ -182,6 +196,33 @@ namespace TheWaningBorder.Rendering
             _known = true;
             _ranged = TransientState.Active<NextShotBonus>(_em, _entity);
             return _em.HasComponent<Target>(_entity) && _em.GetComponentData<Target>(_entity).Value != Entity.Null;
+        }
+
+        private void Shrapnel(AetherEngineConfig cfg, Vector3 way)
+        {
+            _since = 0f;
+            _flash = 1f;
+            if (mover == null || !ProceduralRigCulling.Visible(transform.position)) return;
+            UnitSkillVfx.EngineShrapnel(mover.TransformPoint(muzzle), way.sqrMagnitude > 0.01f ? way : transform.forward,
+                CannonSkillSystem.Cfg.shrapnelRange, cfg.shrapnelFlash);
+        }
+
+        /// <summary>Before a Rapid Fire: light draws in to the muzzle, and a ring for each round closes round it, one after the other.</summary>
+        private void Warn(AetherEngineConfig cfg)
+        {
+            if (_warns <= 0f || mover == null) return;
+            Vector3 at = mover.TransformPoint(muzzle), way = mover.forward;
+            var turn = Quaternion.LookRotation(way, Vector3.up);
+            SkillLight.Add(SkillShape.Gather, Matrix4x4.TRS(at, turn, Vector3.one * cfg.warnSize), Mathf.Repeat(Time.time * cfg.warnDraws, 1f), 0.4f + 0.6f * _warns, _own);
+            SkillLight.Add(SkillShape.Orb, Matrix4x4.TRS(at, turn, Vector3.one * (cfg.warnSize * 0.45f * _warns)), 0f, _warns, _own);
+            int rings = CannonSkillSystem.Cfg.rapidRounds;
+            for (int i = 0; i < rings; i++)
+            {
+                float there = Mathf.Clamp01(_warns * rings - i);
+                if (there <= 0f) continue;
+                SkillLight.Add(SkillShape.Ring, Matrix4x4.TRS(at + way * (cfg.warnApart * (i + 1)), turn * Quaternion.Euler(0f, 0f, Time.time * 140f * (i % 2 == 0 ? 1f : -1f)),
+                    Vector3.one * (cfg.warnSize * Mathf.Lerp(1.5f, 0.6f, there))), 0f, there, Mathf.Repeat(_own + 0.3f * i, 1f));
+            }
         }
 
         private void Fires(AetherEngineConfig cfg)
@@ -223,7 +264,7 @@ namespace TheWaningBorder.Rendering
         private void Gather(AetherEngineConfig cfg, bool fights, float dt)
         {
             float loaded = _left > 0f ? Mathf.Clamp01(1f - _left / Mathf.Max(0.1f, _reload)) : 1f;
-            float want = _ranged ? cfg.ranging : fights || _left > 0f ? Mathf.Lerp(0.1f, 1f, loaded * loaded) : cfg.rests;
+            float want = _ranged || _warns > 0f ? cfg.ranging : fights || _left > 0f ? Mathf.Lerp(0.1f, 1f, loaded * loaded) : cfg.rests;
             _charge = Mathf.MoveTowards(_charge, want, cfg.gathers * dt * (_since < 0.3f ? 6f : 1f));
             _flash = Mathf.MoveTowards(_flash, 0f, dt / Mathf.Max(0.05f, cfg.flashSeconds));
         }

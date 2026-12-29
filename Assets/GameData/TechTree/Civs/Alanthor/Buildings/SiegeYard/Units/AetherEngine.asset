@@ -29,6 +29,10 @@ MonoBehaviour:
   carriageBack: 0.14
   carriageRocks: 2.2
   cannonFlash: 1.2
+  shrapnelFlash: 1.3
+  warnSize: 1.1
+  warnDraws: 0.9
+  warnApart: 0.35
   armThrows: 116
   armSeconds: 0.13
   armRests: 0.55

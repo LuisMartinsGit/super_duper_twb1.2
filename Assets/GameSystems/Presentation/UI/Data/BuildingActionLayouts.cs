@@ -188,11 +188,39 @@ namespace TheWaningBorder.UI.Data
                 ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,
                 ActionSlot.Empty,
             },
+
+            // SIEGE YARD (decision 147, 2026-12-28). A column for each engine:
+            //  row 0  the engines; shot damage
+            //  row 1  the first skill of each; plating
+            //  row 2  the second skill of each; range
+            //  row 3  Field Repair; the level-up in slot 15
+            // The last column is what every engine shares, a ladder a cell.
+            ["Alanthor_SiegeYard"] = new[]
+            {
+                ActionSlot.Train("Alanthor_BatteringRam", 0),
+                ActionSlot.Train("Alanthor_Catapult", 2),
+                ActionSlot.Train("Alanthor_Trebuchet", 3),
+                ActionSlot.ChainOf("StoneShotEngines", "IronShotEngines", "VeilstoneShot"),
+
+                ActionSlot.Tech("SiegeScreens"),
+                ActionSlot.Tech("RangingShot"),
+                ActionSlot.Tech("CannonShrapnel"),
+                ActionSlot.ChainOf("IronPlating", "VeilstonePlating", "ReinforcedPlating"),
+
+                ActionSlot.Tech("IronShodRam"),
+                ActionSlot.Tech("IncendiaryShot"),
+                ActionSlot.Tech("CannonRapidFire"),
+                ActionSlot.ChainOf("RangingMarks", "TorsionArms", "CounterweightTuning"),
+
+                ActionSlot.Tech("FieldRepair"),
+                ActionSlot.Empty, ActionSlot.Empty,
+                ActionSlot.Empty,   // slot 15: the level-up
+            },
         };
 
         /// <summary>Layouts whose Train slots are authored in the grid: their
         /// top row is not filled from the building SO's trains[].</summary>
-        private static readonly HashSet<string> AuthoredTraining = new HashSet<string> { "Barracks" };
+        private static readonly HashSet<string> AuthoredTraining = new HashSet<string> { "Barracks", "Alanthor_SiegeYard" };
 
         public static bool HasLayout(string buildingId) =>
             buildingId != null && _layouts.ContainsKey(buildingId);

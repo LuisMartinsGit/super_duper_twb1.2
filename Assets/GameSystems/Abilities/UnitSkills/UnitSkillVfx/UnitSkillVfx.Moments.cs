@@ -55,6 +55,14 @@ namespace TheWaningBorder.Rendering
             });
         }
 
+        /// <summary>The needles of a Cannon's shrapnel. They stay level: they are not turned about their own way as a burst is.</summary>
+        private void Fan(Vector3 at, Vector3 way, float reach, float seconds, float strength)
+            => _moments.Add(new Moment
+            {
+                Shape = SkillShape.Fan, At = at, Way = Quaternion.LookRotation(way, Vector3.up), Seconds = seconds, Strength = strength, Own = Part(_made++),
+                From = Vector3.one * (reach * 0.35f), To = Vector3.one * reach,
+            });
+
         /// <summary>The blade of a reckless blow, as far as it reaches.</summary>
         private void Sweep(UnitSkillVfxConfig cfg, Entity on, float3 at, quaternion rotation, float reach)
         {

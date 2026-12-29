@@ -94,6 +94,7 @@ namespace TheWaningBorder.EditorTools
                 var shafts = AssetDatabase.LoadAllAssetsAtPath(Arrows + "Arrow.fbx").OfType<Mesh>().ToDictionary(m => m.name);
                 Shape(SkillShape.Arrow, shafts["Arrow"], arrow);
                 Shape(SkillShape.Streak, Flat(Arrows + "Arrow Shadow.asset"), streak);
+                Shape(SkillShape.Fan, Of("Fan"), Material(Skills + "Skill Fan.mat", Energy, m => m.SetFloat("_Kind", 8f)));
                 skills.FindProperty("ground").objectReferenceValue = ground;
                 Saved(skills);
 

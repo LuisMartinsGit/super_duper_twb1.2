@@ -36,6 +36,11 @@ namespace TheWaningBorder.Rendering
         /// <summary>And its carriage: metres, degrees.</summary>
         public float carriageBack, carriageRocks;
         public float cannonFlash;
+        /// <summary>How bright its Shrapnel breaks out.</summary>
+        public float shrapnelFlash;
+        /// <summary>The light that gathers before a Rapid Fire: how wide, metres; how often a second it draws in;
+        /// how far apart its rings stand, metres.</summary>
+        public float warnSize, warnDraws, warnApart;
 
         // ── The catapult ──
         /// <summary>Degrees the arm goes over, and in how many seconds.</summary>

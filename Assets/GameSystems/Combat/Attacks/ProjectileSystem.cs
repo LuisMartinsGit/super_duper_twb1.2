@@ -318,6 +318,9 @@ namespace TheWaningBorder.Combat
                     // (docs/Design/Age_1_Feraldis.md §7.5).
                     TheWaningBorder.Feraldis.FeraldisSiegeImpacts.OnImpact(em, ecb, entity, trans.Position, proj.Faction);
 
+                    // A Catapult's Incendiary Shot leaves the ground burning.
+                    if (groundBlast) TheWaningBorder.Abilities.IncendiaryShot.Land(em, ecb, entity, trans.Position, proj.Faction);
+
                     // The shot of linked Veilstingers leaps on from whom it hit
                     // (ProjectileSystem.Chain.cs).
                     if (em.HasComponent<ChainShot>(entity))

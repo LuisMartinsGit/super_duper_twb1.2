@@ -160,6 +160,13 @@ namespace TheWaningBorder.Combat
             Entity entity, in RangedPlan plan, double time)
         {
             var archer = em.GetComponentData<ArcherState>(entity);
+            // A Cannon preparing or shooting its Rapid Fire (CannonSkillSystem).
+            if (TheWaningBorder.Abilities.CannonSkillSystem.Holds(em, entity))
+            {
+                archer.IsFiring = 0;
+                em.SetComponentData(entity, archer);
+                return;
+            }
             var tgt = new Target { Value = plan.Target };
             float3 myPos = plan.MyPos;
             float3 targetPos = plan.TargetPos;
@@ -296,7 +303,8 @@ namespace TheWaningBorder.Combat
                     archer.Trajectory, archer.ProjectileSpeed, isCatapult,
                     shotBleed, shotIgnites ? ignite : default, shotIgnites, shooterKind,
                     em.HasComponent<CorpseEngineTag>(entity) ? (byte)1
-                    : em.HasComponent<HarpoonRigTag>(entity) ? (byte)2 : (byte)0, skill: skill);
+                    : em.HasComponent<HarpoonRigTag>(entity) ? (byte)2 : (byte)0, skill: skill,
+                    fire: TheWaningBorder.Abilities.IncendiaryShot.On(em, entity));
             }
 
             // The bolt that carries on, the second arrow, the shower.
@@ -354,6 +362,29 @@ namespace TheWaningBorder.Combat
                 ignitesBlood: em.HasComponent<IgnitesBlood>(shooter), ignoreArmor: ignoreArmor, skill: skill);
         }
 
+        /// <summary>One round of the Cannon's Rapid Fire (CannonSkillSystem): the
+        /// ball of its ordinary shot, outside its own reload.</summary>
+        internal static void SpawnEngineRound(EntityManager em, ref EntityCommandBuffer ecb, Entity shooter,
+            Entity target, float time, byte skill)
+        {
+            var archer = em.GetComponentData<ArcherState>(shooter);
+            float3 from = em.GetComponentData<LocalTransform>(shooter).Position;
+            float3 to = em.GetComponentData<LocalTransform>(target).Position;
+            float high = to.y;
+            var extent = TargetGeometry.Extent(em, target);
+            if (extent.IsBox) to = extent.ApproachPoint(from, 0f);
+            int damage = math.max(1, (int)math.round(em.GetComponentData<Damage>(shooter).Value
+                * CombatDamageHelper.AttackerHeightOrWallMult(em, shooter, HeightAdvantage.Multiplier(from.y, high))));
+            CreateArrow(ref ecb, default, from, to, math.distance(from, to), shooter,
+                em.GetComponentData<FactionTag>(shooter).Value, damage, time, target,
+                em.HasComponent<DamageTypeData>(shooter) ? em.GetComponentData<DamageTypeData>(shooter).Value : DamageType.Siege,
+                em.HasComponent<AOEShooterData>(shooter),
+                em.HasComponent<AOEShooterData>(shooter) ? em.GetComponentData<AOEShooterData>(shooter).Radius : 0f,
+                em.HasComponent<Radius>(shooter) ? em.GetComponentData<Radius>(shooter).Value + 0.5f : 1.5f,
+                archer.Trajectory, archer.ProjectileSpeed, em.HasComponent<CatapultTag>(shooter),
+                shooterKind: 2, skill: skill);
+        }
+
         // An Arrow Shower's arrows come straight down out of the sky: from so
         // high over their target, so far off on the shooter's side, so fast.
         // Flight shape only, like the arcs of ProjectileSystem.
@@ -386,7 +417,8 @@ namespace TheWaningBorder.Combat
             float spawnYOffset = 1.5f, byte trajectory = ShotTrajectory.Low, float projectileSpeed = 0f,
             bool catapultShot = false,
             InflictsBleed shotBleed = default, IgnitesBlood ignite = default, bool ignitesBlood = false,
-            byte shooterKind = 0, byte feraldisShot = 0, bool ignoreArmor = false, byte skill = 0)
+            byte shooterKind = 0, byte feraldisShot = 0, bool ignoreArmor = false, byte skill = 0,
+            TheWaningBorder.Abilities.IncendiaryShot fire = default)
         {
             // Calculate initial velocity towards target
             var direction = math.normalize(targetPos - start);
@@ -457,6 +489,7 @@ namespace TheWaningBorder.Combat
                 ecb.AddComponent<Projectile>(arrow);
             }
             if (ignoreArmor) ecb.AddComponent<TheWaningBorder.Abilities.IgnoresArmorShot>(arrow);
+            if (fire.Radius > 0f) ecb.AddComponent(arrow, fire);
             if (skill != 0) ecb.AddComponent(arrow, new TheWaningBorder.Abilities.SkillShot { Kind = skill });
 
             ecb.SetComponent(arrow, new LocalTransform
