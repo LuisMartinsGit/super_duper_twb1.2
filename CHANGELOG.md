@@ -9,6 +9,59 @@ build always name the same number.
 
 ---
 
+## [0.0.111] — 2026-12-29
+
+### Sky, weather and water on every map
+- **A day lasts fifteen minutes.** The sun crosses the sky and its shadows turn with it, the shadows of clouds drift over the ground, evening comes, then a short night. A match begins in the morning.
+- **The weather changes.** Every map has its own chances of a clear, cloudy, overcast or rainy sky, and one turns slowly into the next. The ground gets wet in the rain and dries afterwards. On Broken Oath it snows instead.
+- **Water is see-through and mirrors the sky and its banks.** It has waves, and foam along the shore. Rivers run: you can follow the current on Fiendstone Pass and Petalford, and a slow one in Moatwatch's moats. At Yiel Lymwérra waves roll in from the sea.
+- **Mist lies in hollows and over water,** most of it early in the morning and in rain. It never hides a unit.
+- **Wind moves the grass and carries what the land has:** dust, leaves, petals, spores, ash or driven snow.
+- **The land no longer ends in black.** Beyond the edge of a map lies a sea of mist, or the open sea.
+- **None of it is a rule of the game.** At night or in rain nobody sees less far, walks slower or shoots worse, and every player and every replay has the same sky. If it costs your computer too much, switch off Mist and Weather effects in Settings, under General.
+
+### Maps
+- **No map is called "v2" any more, and each of those five is a land of its own:**
+  - **Sallowmere** (was Moatwatch v2) is a swamp with black pools and cypresses.
+  - **Palecap** (was Highfold v2) is a forest of giant mushrooms.
+  - **Redmarch** (was Broken Oath v2) is a red canyon.
+  - **Petalford** (was Fiendstone Pass v2) is a valley in blossom.
+  - **Forgefall** (was Trine Hollow v2) keeps its volcanoes and its lava.
+- **Trine Hollow is a crystal wilderness** of silver steppe and slate.
+- **Every route is where it was.** Only Palecap's pond and Petalford's fords have a new shore.
+
+### Siege Yard
+- **Each engine has two skills, in a column of its own.** The Battering Ram has Siege Screens and Iron-Shod Ram, the Catapult Ranging Shot and Incendiary Shot, the Cannon Shrapnel and Rapid Fire. What makes every engine better stands beside them.
+- **Shrapnel is new** (level 3). Once set up, the Cannon fires a cone of splinters at enemies who have come within 18 m: up to 130 damage to every unit in it, half of that at its far end, none to buildings. It is ready again after 20 seconds.
+- **Rapid Fire is new** (level 3). The Cannon gathers its light for 5 seconds, where everybody can see it, then fires three shots half a second apart. It is ready again after 60 seconds.
+- **The Cannon hits three times as hard,** units and buildings alike. The cannon on the wall is what it was.
+- **Iron-Shod Ram is a skill now,** in place of 60 more health. The Ram rolls the last stretch up to a building faster, and its first blow does double damage.
+- **Incendiary Shot works.** The Catapult's stones leave the ground burning for 5 seconds. The fire burns your own soldiers too.
+- **Field Repair needs no other research first.** Rapid Deployment is gone.
+- **Fixed: Battering Rams stood before palisades and level 1 stone walls without ever striking.**
+
+### Combat and religion
+- **Fighting earns four times the religion points, and each step of a sect costs four times as many.** What the Temple, Sanctums, monuments and cleansing give is unchanged, so a sect now grows mainly by fighting.
+- **Religion points are kept while no sect can grow.** The next sect you adopt gets them at once. They used to be lost.
+- **Spearmen and riders charge only when the enemy is within reach.** They often began too far away, and the charge was over before they arrived.
+
+### Feraldis
+- **Slaves work inside their building.** A badge over it shows how many are in there and what they earn in a minute, and its card says the same. Nobody can pick a crew off any more: when the building falls, it steps out alive.
+- **The Fiendstone Keep is a castle** of dark stone and rusted metal.
+- **Your great units cast their abilities by themselves** when they are of use. The buttons still cast at once. The computer's great units do the same.
+
+### Runai
+- **Nine buildings are new:** the Trading Post, Mine, Sanctuary, Waystation, Route Guard, Arrowyard, Grazing Grounds and Wagonworks at all three levels, and Thessara's Crossing.
+- **Where the Trading Post is built:** select a Worker and point at a free supply node. A six-sided button appears over it.
+
+### Interface
+- **A click goes to what you see under the cursor.** Units and buildings are hit by their outline, no longer by a box round them. With soldiers selected you can order an attack on an enemy who stands behind them, and click the ground behind the low corner of a building.
+- **The edge of the screen always scrolls,** also where a panel lies over it.
+- **What the Vault's full bars pay is part of the income per minute you see.**
+
+### Saved games
+- Saves and replays from earlier versions do not load in this one.
+
 ## [0.0.110] — 2026-12-28
 
 ### One game with everything in it
