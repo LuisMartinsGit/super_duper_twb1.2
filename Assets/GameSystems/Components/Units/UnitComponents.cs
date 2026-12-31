@@ -57,9 +57,10 @@ public struct CavalryTag : IComponentData { }
 /// <summary>Marker tag for Siege units (anti-structure specialists).</summary>
 public struct SiegeTag : IComponentData { }
 
-/// <summary>Marker tag for catapult-style siege units (Runai_Catapult,
-/// Alanthor_Catapult): RangedCombatSystem gives their shots CatapultShotTag
-/// (FX_Catapult visuals, AOE burst, no ballista-style pierce).</summary>
+/// <summary>Marker tag for catapult-style siege units (the Catapults, the
+/// Siege Caravan, the Sky Barge): RangedCombatSystem gives their shots
+/// CatapultShotTag - a stone that lands where it was aimed and hits whoever
+/// stands there (Combat_Pacing.md § Lobbed stones).</summary>
 public struct CatapultTag : IComponentData { }
 
 // PopulationCost -> TheWaningBorder.Economy.PopulationCost (Economy/FactionPopulation.cs)

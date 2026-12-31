@@ -301,6 +301,9 @@ and a weight tag ([Combat_Pacing.md](Combat_Pacing.md)).
 | War Wagon (`Runai_WarWagon`) | L2 | Siege, Heavy | — | carries a squad, fires on the move |
 | Siege Caravan (`Runai_SiegeCaravan`) | L3 | Siege, Heavy | Building | long-range building killer |
 
+An attack of any of them is **one shot**, worth the damage on its SO, and a Sky Barge's bomb
+lands where it was aimed, like the stone of the Catapult it replaces (2026-12-31, decision 161).
+
 **Flying units** (`FlyingTag`) **ignore pathfinding** — they move in a straight
 line over walls, cliffs, water and forests — and **can be hit only by
 ranged units** (damage type Ranged: archers, skirmishers, the Horse Archer…,

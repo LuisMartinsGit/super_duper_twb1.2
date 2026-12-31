@@ -326,7 +326,8 @@ namespace TheWaningBorder.Entities
     }
 
     /// <summary>Runai_SkyBarge — flying siege (§6.4): ignores pathfinding,
-    /// only ranged units, ballistas and buildings that shoot can hit it.</summary>
+    /// only ranged units, ballistas and buildings that shoot can hit it. Its bomb
+    /// is a thrown stone like the Catapult's: it lands where it was aimed.</summary>
     public static class RunaiSkyBarge
     {
         public const string Id = "Runai_SkyBarge";
@@ -338,6 +339,7 @@ namespace TheWaningBorder.Entities
             var e = RunaiUnitBody.Base(c, Id, PresentationID, UnitClass.Siege, p, f, DamageType.Siege, ArmorType.Ranged, out var def);
             RunaiUnitBody.Ranged(c, e, def, ShotTrajectory.High);
             c.AddComponent<SiegeTag>(e);
+            c.AddComponent<CatapultTag>(e);
             c.AddComponent<FlyingTag>(e);
             if (def.aoeRadius > 0f) c.AddComponent(e, new AOEShooterData { Radius = def.aoeRadius });
             return e;

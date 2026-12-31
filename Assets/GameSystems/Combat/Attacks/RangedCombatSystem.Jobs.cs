@@ -48,7 +48,6 @@ namespace TheWaningBorder.Combat
             public byte DestKind;
             public byte HasDest;
             public byte Turn;
-            public byte IsSiege;
             public quaternion NewRot;
             public float3 DestPos;
             public ArcherState Archer;
@@ -216,7 +215,6 @@ namespace TheWaningBorder.Combat
                     {
                         archer.IsFiring = 1;
                         p.Kind = RangedFire;
-                        p.IsSiege = (byte)(isSiege ? 1 : 0);
                         p.MyPos = myPos;
                         p.TargetPos = targetPos;
                         p.AimPos = aimPos;

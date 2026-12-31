@@ -487,7 +487,8 @@ and Veilsteel is what it costs.
 ### Lobbed stones land where they were aimed (2026-11-23, decision 118)
 
 Arrows and bolts follow their target and always hit. A **lobbed siege stone**
-(Catapult, the Keep's Trebuchet emplacement) and the ball of a **cannon** (the
+(Catapult, the Keep's Trebuchet emplacement, the Siege Caravan, and since
+decision 161 the bomb of a Sky Barge) and the ball of a **cannon** (the
 Siege Yard's and the wall's, which fly flat and much faster) do not:
 
 - It flies to the point it was aimed at when it left the engine, and bursts

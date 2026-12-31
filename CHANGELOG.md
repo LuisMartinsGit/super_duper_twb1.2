@@ -11,6 +11,10 @@ build always name the same number.
 
 ## [Unreleased]
 
+### Runai
+- **One bomb of a Sky Barge hits once.** It could strike a building up to fifteen times and an army several times over, so five barges took down a Barracks in 3 seconds. Now it takes them 24, as their numbers always said. The bomb falls where it was aimed, and whoever walks on is not hit.
+- **A War Wagon shoots one arrow at a time, not three.** At the same price, and before any research, it now loses to swords, spears, crossbows and cavalry.
+
 ## [0.0.114] — 2026-12-30
 
 ### Runai

@@ -9,6 +9,18 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+161. **One attack of an engine is one shot (2026-12-31, developer).** "War wagons are OP!" Read so: what
+     won that match were Sky Barges, which for now wear the same cart as the War Wagon and the caravan.
+     Both hit far harder than their data says. A rule made for the travelling Ballista (three bolts at a
+     time, each going through its targets) had caught every engine that is no catapult, and such a bolt
+     hit the same target again at every step of the simulation: a barge's one bomb could strike a building
+     fifteen times. Now an attack is one shot, worth the damage on the unit's SO; only the Harpoon Rig,
+     whom it is described for, keeps its three bolts. And the Sky Barge throws like the Catapult it
+     replaces: its bomb lands where it was aimed (decision 118) and misses whoever has walked away. No
+     number was changed. Still open: at equal price a Sky Barge still beats the archers who should be its
+     answer, and the Runai computer player fills its army with them (decision 73's cap on engines only
+     holds for the Alanthor). See [Age_1_Runai.md](Age_1_Runai.md) § 6.4,
+     [Combat_Pacing.md](Combat_Pacing.md) § Lobbed stones.
 160. **A War Wagon shoots at whatever flies (2026-12-30, developer).** Its squad shoots arrows, which reach a
      Sky Barge and a balloon, but it counted as an engine and went for neither unless it was told to: "Fix
      the three above". It now picks them by itself like every ranged unit; what throws stones still cannot.

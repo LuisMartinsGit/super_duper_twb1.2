@@ -172,7 +172,6 @@ namespace TheWaningBorder.Combat
             float3 targetPos = plan.TargetPos;
             float3 aimPos = plan.AimPos;
             float aimDist = plan.AimDist;
-            bool isSiege = plan.IsSiege != 0;
 
             // High-ground damage — or, from a wall-walk, the wall bonus INSTEAD
             // (docs/Design/Combat_Pacing.md § Fighting from a wall-walk). The
@@ -254,8 +253,11 @@ namespace TheWaningBorder.Combat
             float aoeRadius = isAOE ? em.GetComponentData<AOEShooterData>(entity).Radius : 0f;
             bool isCatapult = em.HasComponent<CatapultTag>(entity);
 
-            // Siege bolt-throwers volley 3 bolts; catapults lob ONE AOE stone.
-            int shotCount = isSiege && !isCatapult ? 3 : 1;
+            // One attack is one shot, worth the damage on the unit's SO (decision
+            // 161). Only the Harpoon Rig looses three bolts at a time, and they go
+            // through whoever is in their way (CreateArrow). Every engine that was
+            // no catapult used to do both.
+            int shotCount = em.HasComponent<HarpoonRigTag>(entity) ? 3 : 1;
             // Aim at the target's SURFACE, not its pivot.
             //
             // Range is measured edge-to-edge (edgeDist above), but
@@ -538,11 +540,6 @@ namespace TheWaningBorder.Combat
                     ArcFraction = catapultShot ? 0.45f : 0.60f
                 });
 
-            // Siege BOLTS pierce through multiple targets; catapult stones
-            // don't — they burst on impact (AOEProjectile above) instead.
-            if (dmgType == DamageType.Siege && !catapultShot)
-                ecb.AddComponent(arrow, new PiercingProjectile { RemainingPierces = 5 });
-
             // Catapult stones render as the Synty FX_Catapult effect
             // (ProjectileVisualSystem picks the template off this tag).
             // Flat-trajectory siege (the Ballista) is exempt: its bolt is
@@ -562,7 +559,11 @@ namespace TheWaningBorder.Combat
             // Corpse Engine (blood on impact) and Harpoon Rig (barbed wire) —
             // docs/Design/Age_1_Feraldis.md §7.5.
             if (feraldisShot == 1) ecb.AddComponent(arrow, new CorpseShot());
-            else if (feraldisShot == 2) ecb.AddComponent(arrow, new HarpoonShot { From = start, Shooter = shooter });
+            else if (feraldisShot == 2)
+            {
+                ecb.AddComponent(arrow, new HarpoonShot { From = start, Shooter = shooter });
+                ecb.AddComponent(arrow, new PiercingProjectile { RemainingPierces = 5 });
+            }
             if (ignitesBlood)
             {
                 ecb.AddComponent(arrow, ignite);
