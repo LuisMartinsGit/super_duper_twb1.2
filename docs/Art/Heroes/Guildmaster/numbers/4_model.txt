@@ -1,0 +1,26 @@
+Guildmaster, phase 4: Model. python make.py Guildmaster model
+2026-12-30 16:40
+
+M1 busy share by zone, front: feet 6 % (of 2.2 % of the figure), legs 22 % (of 13.6 % of the figure), gold 56 % (of 21.2 % of the figure), vault 24 % (of 28.4 % of the figure), staff 54 % (of 2.4 % of the figure), arms 28 % (of 2.2 % of the figure), head 33 % (of 4.2 % of the figure), body 42 % (of 25.8 % of the figure)
+M1 busy share by zone, back: feet 2 % (of 1.8 % of the figure), legs 5 % (of 2.3 % of the figure), gold 68 % (of 25.4 % of the figure), vault 37 % (of 56.8 % of the figure), staff 33 % (of 2.7 % of the figure), arms 33 % (of 1.3 % of the figure), head 61 % (of 0.6 % of the figure), body 15 % (of 9.1 % of the figure)
+M2 16455 triangles, 240 parts, 60 bones
+M3 poses tested: hero, coin throw, restock, seize, raise, strike, run; contacts in 0
+M3 pose hero: robe through cloak at 6 corners
+M3 pose hero: cloak through fur at 28 corners
+M3 pose coin throw: robe through cloak at 7 corners
+M3 pose coin throw: cloak through fur at 30 corners
+M3 pose restock: robe through cloak at 6 corners
+M3 pose restock: cloak through fur at 28 corners
+M3 pose seize: robe through cloak at 8 corners
+M3 pose seize: robe through fur at 4 corners
+M3 pose seize: cloak through fur at 28 corners
+M3 pose raise: robe through cloak at 6 corners
+M3 pose raise: robe through fur at 3 corners
+M3 pose raise: cloak through fur at 28 corners
+M3 pose strike: robe through cloak at 6 corners
+M3 pose strike: cloak through fur at 28 corners
+M3 pose run: robe through cloak at 5 corners
+M3 pose run: trousers_L through skirt at 1 corners
+M3 pose run: cloak through fur at 28 corners
+M5 look at 4_eight_angles.jpg at full size and write down every fault
+M6 average lightness: head 34, arms 40, legs 23, feet 15, body 34, vault 29, gold 66, staff 38

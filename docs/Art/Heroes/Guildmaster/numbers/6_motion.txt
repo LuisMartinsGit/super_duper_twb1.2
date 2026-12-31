@@ -1,0 +1,30 @@
+Guildmaster, phase 6: Motion. python tools/blender/heroes/guildmaster/phase6.py numbers
+2026-12-30 19:32
+
+R1 clips, pictures at 30 a second: Idle 120 loop, Trade 135, Run 16 loop, Attack 24, Throw 34, Bounty 28, Restock 54, Seize 90, Death 72
+R2 a foot that stands on the ground slides, mm: {'Run': 0.0} at every speed, because the clip is played as much faster or slower as he runs: 3.73 m of ground for each turn of the clip
+R4 gap between the last and the first picture, mm: {'Idle': 0.05, 'Run': 0.0}
+R3 Idle: 0 of 120 pictures
+R3 Trade: 0 of 135 pictures. On purpose: his hand is at the coins, 34 pictures
+R3 Run: 2 of 16 pictures: hipframe/striptip in 2, 6 faces at most. On purpose: the pads that press the cloak to his back carry the vault, 17 pictures
+R3 Attack: 3 of 24 pictures: band/cloak in 3, 17 faces at most, room/cloak in 2, 10 faces at most, post/cloak in 1, 14 faces at most. On purpose: the pads that press the cloak to his back carry the vault, 18 pictures
+R3 Throw: 1 of 34 pictures: under/cloak in 1, 15 faces at most. On purpose: his hand is at the coins, 3 pictures
+R3 Bounty: 0 of 28 pictures. On purpose: his hand is at the coins, 1 pictures
+R3 Restock: 0 of 54 pictures
+R3 Seize: 0 of 90 pictures. On purpose: the pads that press the cloak to his back carry the vault, 18 pictures
+R3 Death: 22 of 72 pictures: boot/skirt in 21, 66 faces at most, hipframe/cloak in 17, 4 faces at most, hipframe/striptip in 15, 12 faces at most, greave/skirt in 12, 11 faces at most, coin/regulator in 11, 14 faces at most, hipframe/strip in 9, 11 faces at most, bootfoot/cloak in 9, 42 faces at most. On purpose: the pads that press the cloak to his back carry the vault, 6 pictures, his hand is at the coins, 1 pictures
+R3 all together: 28 of 573 pictures, 4.9 %
+R5 Idle: forearm_R 0 degrees at picture 100, change 0, upperarm_L 0 degrees at picture 75, change 0, upperarm_R 0 degrees at picture 66, change 0
+R5 Trade: hand_L 10 degrees at picture 23, change 4, forearm_L 9 degrees at picture 23, change 4, upperarm_L 4 degrees at picture 25, change 2
+R5 Run: forearm_R 9 degrees at picture 11, change 3, hand_R 8 degrees at picture 3, change 3, upperarm_L 6 degrees at picture 3, change 2
+R5 Attack: hand_R 33 degrees at picture 3, change 18, upperarm_R 23 degrees at picture 4, change 17, forearm_R 19 degrees at picture 3, change 13
+R5 Throw: forearm_L 26 degrees at picture 9, change 18, hand_L 24 degrees at picture 1, change 12, upperarm_L 16 degrees at picture 9, change 11
+R5 Bounty: hand_L 32 degrees at picture 3, change 11, forearm_L 25 degrees at picture 3, change 8, upperarm_L 12 degrees at picture 5, change 6
+R5 Restock: hand_L 20 degrees at picture 9, change 5, forearm_L 19 degrees at picture 8, change 6, hand_R 12 degrees at picture 9, change 6
+R5 Seize: hand_L 9 degrees at picture 13, change 1, forearm_L 8 degrees at picture 16, change 2, hand_R 7 degrees at picture 24, change 2
+R5 Death: hand_R 31 degrees at picture 28, change 20, forearm_R 25 degrees at picture 28, change 18, upperarm_R 21 degrees at picture 29, change 13
+R6 full model 16496 triangles, light model 6992. At the size of a match, from eight sides, 1.8, 0.4, 0.6, 0.2, 1.6, 1.6, 1.9, 1.8 % of his pixels differ after a blur of 1 pixel, 1.2 % on average
+files in /tmp/twb_heroes/Guildmaster/unity: 16496 and 6992 triangles, 60 bones, Idle 120, Trade 135, Run 16, Attack 24, Throw 34, Bounty 28, Restock 54, Seize 90, Death 72
+R7 nodes with a scale or a turn: none
+R7 the file read back, full model, worst corner in mm: at rest 0.001, Idle 0.01, Trade 0.015, Run 0.043, Attack 0.047, Throw 0.019, Bounty 0.014, Restock 0.022, Seize 0.029, Death 0.063
+R7 the file read back, light model, worst corner in mm: at rest 0.001, Idle 0.016, Trade 0.022, Run 0.041, Attack 0.047, Throw 0.019, Bounty 0.018, Restock 0.021, Seize 0.028, Death 0.06

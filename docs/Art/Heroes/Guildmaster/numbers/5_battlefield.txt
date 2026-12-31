@@ -1,0 +1,19 @@
+Guildmaster, phase 5: Battlefield. python make.py Guildmaster field
+2026-12-30 17:38
+
+B1 grass, day: 100 % of the outline stands out. B2 pull: hero 51, strongest soldier of his army 45
+B1 sand, day: 100 % of the outline stands out. B2 pull: hero 48, strongest soldier of his army 46
+B1 snow, day: 100 % of the outline stands out. B2 pull: hero 50, strongest soldier of his army 35
+B1 rock, day: 90 % of the outline stands out. B2 pull: hero 65, strongest soldier of his army 24
+B1 curse, day: 100 % of the outline stands out. B2 pull: hero 71, strongest soldier of his army 20
+B1 grass, night: 100 % of the outline stands out. B2 pull: hero 41, strongest soldier of his army 36
+B1 sand, night: 100 % of the outline stands out. B2 pull: hero 35, strongest soldier of his army 32
+B1 snow, night: 100 % of the outline stands out. B2 pull: hero 39, strongest soldier of his army 28
+B1 rock, night: 75 % of the outline stands out. B2 pull: hero 46, strongest soldier of his army 21
+B1 curse, night: 100 % of the outline stands out. B2 pull: hero 50, strongest soldier of his army 17
+B2 the hero leads or is level in 10 of 10 scenes
+B3 closest players, day, front: Brown/Maroon 12.1, Brown/Black 19.3, Orange/Brown 20.5, Red/Maroon 21.2 (621 pixels)
+B3 closest players, day, back: Brown/Maroon 8.7, Brown/Black 14.1, Black/Maroon 15.4, Orange/Brown 16.6 (624 pixels)
+B3 closest players, night, front: Brown/Maroon 9.0, Brown/Black 13.3, Black/Maroon 14.4, Orange/Brown 15.3 (570 pixels)
+B3 closest players, night, back: Brown/Maroon 6.6, Brown/Black 9.9, Black/Maroon 10.5, Orange/Brown 12.5 (539 pixels)
+B6 these grounds are stand-ins. Take the last pictures on the project's own maps, in its own light

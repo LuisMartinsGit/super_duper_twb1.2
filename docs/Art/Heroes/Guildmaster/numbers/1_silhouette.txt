@@ -1,0 +1,32 @@
+Guildmaster, phase 1: Silhouette. python make.py Guildmaster clay
+2026-12-30 00:26
+
+A The Great Hand: S2 outline that changes when it turns its back 68% (worst side 68%), with 45 degrees 64% (worst 53%); 53414 triangles in clay
+B The Fan: S2 outline that changes when it turns its back 59% (worst side 57%), with 45 degrees 46% (worst 36%); 51832 triangles in clay
+C The Balance: S2 outline that changes when it turns its back 67% (worst side 63%), with 45 degrees 65% (worst 57%); 51410 triangles in clay
+D The Vault: S2 outline that changes when it turns its back 63% (worst side 47%), with 45 degrees 41% (worst 28%); 52274 triangles in clay
+S5 one metre is 40 pixels at the zoom a match starts with: the hero is about 127 pixels tall
+S5 share of the main shape that stands clear of the man, by facing (front, then turned 45 degrees each time):
+   A: 92%, 69%, 65%, 98%, 98%, 98%, 99%, 98%; least 65%
+   B: 94%, 94%, 88%, 52%, 37%, 46%, 71%, 93%; least 37%
+   C: 94%, 87%, 95%, 91%, 55%, 87%, 97%, 97%; least 55%
+   D: 78%, 79%, 94%, 58%, 30%, 53%, 92%, 86%; least 30%
+S5 share of the main shape that the camera sees, the rest is behind him or behind itself:
+   A: 100%, 100%, 100%, 100%, 100%, 98%, 99%, 100%; least 98%
+   B: 97%, 96%, 99%, 100%, 100%, 100%, 100%, 100%; least 96%
+   C: 99%, 100%, 100%, 100%, 100%, 95%, 99%, 98%; least 95%
+   D: 86%, 84%, 96%, 100%, 100%, 100%, 97%, 97%; least 84%
+S6 A, the arm against the man and its engine, 104 pictures on 8 ways between 5 gestures: 0 touches
+S6 A, standing: 0 touches
+S6 B, standing: 0 touches
+S6 C, standing: 0 touches
+S6 D, staff and right arm against the man and the vault, his wrist never bent by more than 35 degrees, 91 pictures on 7 ways between 6 gestures: 0 touches
+S6 D, the vault at work, 51 pictures of its door, drawers, arms and gold: 0 touches
+S4 outlines in common with a unit of the game, the worst of eight facings (100 % would be the same outline):
+   A: Litharch 50%, Outrider 43%, Crossbowman 42%
+   B: Outrider 57%, Litharch 52%, Swordsman 49%
+   C: Litharch 60%, Outrider 55%, Swordsman 41%
+   D: Outrider 57%, Litharch 54%, Spearman 43%
+   for comparison, the game's own units on foot among each other: Archer/Longbowman 86%, Crossbowman/Scout 69%, Archer/Crossbowman 64%, on average 57%
+S5 look at 1_true_size.png at 100 %: the four in eight facings as large as in a match
+S3 heights as drawn in the game: the man 2.15 m with his hair, his staff 1.82 m, the lid of the vault 2.24 m, the arms beside it 2.95 m, the highest gold 2.59 m at level 1, 2.88 m at level 3, 3.05 m at level 6, 3.24 m at level 10

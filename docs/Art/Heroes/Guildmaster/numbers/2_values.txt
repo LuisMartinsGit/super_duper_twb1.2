@@ -1,0 +1,9 @@
+Guildmaster, phase 2: Values. python make.py Guildmaster values
+2026-12-30 10:19
+
+V1 average lightness, 0 black to 100 white: head 35, arms 40, legs 23, feet 15, body 33, vault 28, gold 70, staff 39
+   it has to climb: feet 15 < legs 23 < body 33 < gold 70
+V2 gold 70 against vault 28: 41 steps
+V3 darkest 8, lightest 92
+V4 spread of lightness: lower body 10, upper body 24
+V7 sheet 2048, 85% filled, 424 texels a metre

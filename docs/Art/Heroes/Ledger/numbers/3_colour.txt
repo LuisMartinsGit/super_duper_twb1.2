@@ -1,0 +1,11 @@
+The Ledger, phase 3. Measured again on 29 December 2026 on the final model, with the scripts of 23 December.
+
+C1 lightness moved by 0.0 on average, 0.0 at worst
+C3 strength of colour by zone: feet 8, shins 14, thighs 17, arms 42, book trim 54
+C4 player's colour: 10.2 % from the front, 16.4 % from behind
+C5 glow: 4.4 % from the front, 3.0 % from behind
+C6 closest players, front: Red/Crimson 16.0, Teal/Cyan 17.2, Black/Brown 18.5, Red/Orange 20.4
+C6 closest players, back: Black/Brown 14.2, Teal/Black 21.3, Blue/Purple 22.3, Red/Crimson 22.6
+C7 crystal against pages (14) by player: Blue 54, Red 52, Yellow 77, Teal 55, White 80, Green 70, Purple 39, Orange 63, Crimson 49, Cyan 73, Black 36, Brown 39
+C8 darkest channel 8, lightest 243 of 255
+Player's ribbon against the cover it lies on, closest two: midnight Black 16, Teal 31; oxblood Brown 18, Crimson 28; verdigris Teal 10, Black 20

@@ -1,0 +1,8 @@
+Guildmaster, phase 5: what was measured on pictures of the game itself. python tools/blender/heroes/guildmaster/phase5.py sheet <folder with the pictures>
+2026-12-30 18:13
+
+B3 in the game, noon, front: 643 pixels wear his colour. Closest: Brown/Maroon 18.1, Red/Maroon 18.1, Purple/Pink 19.7, Orange/Brown 24.0, Yellow/Orange 24.5
+B3 in the game, noon, back: 824 pixels wear his colour. Closest: Brown/Maroon 13.5, Red/Maroon 16.1, Brown/Black 18.8, Purple/Pink 18.9, Orange/Brown 19.8
+B3 in the game, midnight, front: 581 pixels wear his colour. Closest: Brown/Maroon 10.9, Red/Maroon 16.9, Brown/Black 17.7, Black/Maroon 18.8, Orange/Brown 20.3
+B3 in the game, midnight, back: 780 pixels wear his colour. Closest: Brown/Maroon 8.0, Brown/Black 11.5, Black/Maroon 12.3, Red/Maroon 13.7, Orange/Brown 15.1
+B6 lightness at noon on Yiel Lymwerra, the game / my picture from the same angle: gold 86/78, lid 56/52, cloak 71/59, fur 72/64, skirt 20/20, greaves 30/31, vault 12/11, sleeve 20/23, brass 53/43

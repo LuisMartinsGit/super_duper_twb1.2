@@ -1,0 +1,10 @@
+The Ledger, phase 7. From the record of 24 December 2026, Yiel Lymwerra and a test scenario.
+
+G1 no new error in the console
+G2 idle, walk, run, turn, uneven ground, Automate Facility, Iron Frame, shut down, wake, destroyed: filmed in a match. One map with fog and curse off, one test scene. A second real map was not filmed
+G3 not measured against the old Ledger, there is one Ledger a match
+G4 colour from the owner, read again when the owner changes
+G5 collision radius 0.5 to 1.4, click box 2.6 x 4.2 x 2.6 m, health bar at 4.5 m, melee reach counts from its edge. 20 soldiers turning round with it: 12 used to pass under its body, now 3 at most
+G6 shuts down for 1.15 s, falls into pieces, lies for 8 s, dissolves. No blood
+G7 the shader writes its rendering layer: territory lines and rings stay off its body
+G8 play mode off

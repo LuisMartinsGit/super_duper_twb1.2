@@ -1,0 +1,18 @@
+Guildmaster, phase 2: the poses. python tools/blender/heroes/guildmaster/phase2.py
+2026-12-30 10:32
+
+16500 triangles, 210 parts, 60 bones, 166 charts
+parts through parts in 7 poses (hero, coin throw, restock, seize, raise, strike, run), 11 pairs of groups each: 0 touches
+cloth on cloth, corners of the lower layer that stand out through the upper one, the worst pose: cloak through fur 25 (raise); robe through cloak 6 (run); robe through fur 4 (seize); trousers_L through skirt 3 (run)
+V2 at level 1, where one cube stands alone: 70 against a vault of 28, 41 steps
+the lesser lights: staff's head 72, wheel 60, coins 64, the wheel is the one on the round door
+highest gold at level 1: 2.67 m, 106 pixels tall in a match
+highest gold at level 3: 2.88 m, 114 pixels tall in a match
+highest gold at level 6: 3.05 m, 121 pixels tall in a match
+highest gold at level 10: 3.24 m, 128 pixels tall in a match
+V2 for the vault of pale stone: gold 69.5 against 41.5, 28 steps; without the gold behind its door 40.0, 30 steps
+V2 for the vault of dark iron: gold 69.5 against 28.1, 41 steps; without the gold behind its door 26.0, 44 steps
+S2 of phase 1 once more, standing: the outline changes by 62% when he turns his back (worst side 46%), with 45 degrees by 41% (worst 29%)
+S2 of phase 1 once more, standing at level 1: the outline changes by 59% when he turns his back (worst side 52%), with 45 degrees by 41% (worst 33%)
+S2 of phase 1 once more, throwing coins: the outline changes by 60% when he turns his back (worst side 46%), with 45 degrees by 39% (worst 29%)
+outline in common with the vault approved in phase 1, eight facings: 97%, 98%, 98%, 99%, 98%, 98%, 98%, 97%; least 97%

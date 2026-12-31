@@ -1,0 +1,27 @@
+The Ledger, phase 5. Outline and players 23 December 2026, pull measured again on 29 December.
+
+B1 day grass: 100 % of the outline stands out (feet 100, shins 100, thighs 100)
+B1 day sand: 100 % of the outline stands out (feet 100, shins 100, thighs 100)
+B1 day snow: 100 % of the outline stands out (feet 100, shins 100, thighs 100)
+B1 day rock: 90 % of the outline stands out (feet 92, shins 87, thighs 69)
+B1 day curse: 100 % of the outline stands out (feet 99, shins 100, thighs 100)
+B1 night grass: 100 % of the outline stands out (feet 100, shins 100, thighs 100)
+B1 night sand: 99 % of the outline stands out (feet 100, shins 100, thighs 100)
+B1 night snow: 100 % of the outline stands out (feet 100, shins 100, thighs 100)
+B1 night rock: 94 % of the outline stands out (feet 98, shins 88, thighs 92)
+B1 night curse: 100 % of the outline stands out (feet 99, shins 100, thighs 100)
+B2 day grass hero 54 {'spear own': 25, 'archer own': 51, 'rider own': 52, 'siege own': 28, 'spear foe': 20, 'archer foe': 42, 'rider foe': 63}
+B2 day sand hero 53 {'spear own': 25, 'archer own': 50, 'rider own': 53, 'siege own': 39, 'spear foe': 26, 'archer foe': 37, 'rider foe': 55}
+B2 day snow hero 39 {'spear own': 23, 'archer own': 35, 'rider own': 40, 'siege own': 41, 'spear foe': 31, 'archer foe': 52, 'rider foe': 70}
+B2 day rock hero 43 {'spear own': 28, 'archer own': 30, 'rider own': 35, 'siege own': 22, 'spear foe': 27, 'archer foe': 46, 'rider foe': 67}
+B2 day curse hero 48 {'spear own': 33, 'archer own': 28, 'rider own': 41, 'siege own': 28, 'spear foe': 29, 'archer foe': 46, 'rider foe': 66}
+B2 night grass hero 48 {'spear own': 21, 'archer own': 43, 'rider own': 39, 'siege own': 20, 'spear foe': 13, 'archer foe': 27, 'rider foe': 42}
+B2 night sand hero 38 {'spear own': 18, 'archer own': 38, 'rider own': 36, 'siege own': 26, 'spear foe': 18, 'archer foe': 25, 'rider foe': 38}
+B2 night snow hero 33 {'spear own': 17, 'archer own': 26, 'rider own': 30, 'siege own': 31, 'spear foe': 23, 'archer foe': 36, 'rider foe': 49}
+B2 night rock hero 49 {'spear own': 18, 'archer own': 26, 'rider own': 22, 'siege own': 14, 'spear foe': 17, 'archer foe': 29, 'rider foe': 43}
+B2 night curse hero 51 {'spear own': 22, 'archer own': 21, 'rider own': 27, 'siege own': 19, 'spear foe': 19, 'archer foe': 29, 'rider foe': 43}
+B3 closest players, day front: Teal/Cyan 16.4, Black/Brown 17.3, Red/Crimson 17.8, Red/Orange 20.1
+B3 closest players, day back: Black/Brown 20.0, Red/Orange 25.9, Teal/Black 26.3, Teal/Cyan 30.7
+B3 closest players, night front: Teal/Cyan 12.4, Red/Crimson 14.2, Red/Orange 16.1, Teal/Green 16.2
+B3 closest players, night back: Black/Brown 16.5, Red/Orange 18.6, Teal/Cyan 19.3, Teal/Black 19.6
+Thin parts at game size: 29 of 204 parts are under 2 pixels wide (524 triangles)

@@ -1,0 +1,22 @@
+The Ledger, phase 6. Measured again on 29 December 2026 with the code that is in the game.
+
+R2 at 1, 2, 3, 4 and 5 m/s in 12 directions: planted feet slide 0.00 mm, one or two of five feet in the air, cycle 0.78, 0.49, 0.39, 0.35 and 0.32 s
+R3 3 m/s: 144 frames, legs hit upper body in 0, leg hits leg in 0, arms hit something in 0
+R3 5 m/s: 60 frames, legs hit upper body in 2, leg hits leg in 0, arms hit something in 0
+R3 idle: 5 frames, legs hit upper body in 0, leg hits leg in 0, arms hit something in 0
+R3 operate: 23 frames, legs hit upper body in 0, leg hits leg in 0, arms hit something in 0
+R3 idle2: 2 frames, legs hit upper body in 0, leg hits leg in 0, arms hit something in 0
+R3 fold: 10 frames, legs hit upper body in 0, leg hits leg in 0, arms hit something in 0
+R3 unfold: 5 frames, legs hit upper body in 0, leg hits leg in 0, arms hit something in 0
+R3 power down: 14 frames, legs hit upper body in 1, leg hits leg in 0, arms hit something in 0
+R3 fast 5.6: 40 frames, legs hit upper body in 1, leg hits leg in 0, arms hit something in 0
+R3 fast 6.6: 40 frames, legs hit upper body in 1, leg hits leg in 0, arms hit something in 0
+R3 fast 7.5: 40 frames, legs hit upper body in 2, leg hits leg in 0, arms hit something in 0
+R3 fast2 5.6: 40 frames, legs hit upper body in 1, leg hits leg in 0, arms hit something in 0
+R3 fast2 6.6: 40 frames, legs hit upper body in 1, leg hits leg in 0, arms hit something in 0
+R3 fast2 7.5: 40 frames, legs hit upper body in 1, leg hits leg in 0, arms hit something in 0
+R3 what touches at 5 m/s: the counter's window brushes a leg guard. While shutting down: the drum brushes a leg guard once
+R4 loop gap: idle 0.00 mm, scuttle 0.00 mm, operate 0.00 mm
+R6 light model 6835 triangles. At game zoom 2 % of the pixels differ after a 1 pixel blur, the outlines overlap by 96 %; at twice the zoom 6 %
+R7 read back: rest 0.0 mm, idle, scuttle, operate, fold and power_down 0.00 mm. No node carries a scale or a turn
+R5 78 bones, 9 of them mounts

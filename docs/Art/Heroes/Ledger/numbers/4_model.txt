@@ -1,0 +1,7 @@
+The Ledger, phase 4, 23 December 2026.
+
+M1 share of each zone that is busy on screen: crystal 36 %, counter 67 %, pages 35 %, arms 45 %, legs 27 %, cover_back 18 %
+M2 16441 triangles, 204 parts, 69 bones (13.9k before this phase)
+M3 all five legs lifted 20, 25 and 28 cm at once: touching at 0 of 24 angles. Folding in six steps: covers and pages touch neither crystal, arms nor shoulders
+M3 cogs: 16 positions through one tooth, 0 contacts at an overlap of 22 mm (cogb) and 13 mm (cogc)
+M6 average lightness, phase 2 to now: feet 13 to 19, legs 22 to 24, hub 14 to 15, crystal 79 to 77, arms 36 to 36, book 30 to 28, pages 19 to 14

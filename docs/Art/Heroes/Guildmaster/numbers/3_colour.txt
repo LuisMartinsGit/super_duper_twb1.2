@@ -1,0 +1,11 @@
+Guildmaster, phase 3: Colour. python make.py Guildmaster colour
+2026-12-30 12:44
+
+C1 lightness moved by 0.0 on average
+C3 strength of colour by zone: head 18, arms 20, legs 7, feet 6, body 15, vault 12, gold 58, staff 28
+C4 player's colour covers 13.2 % from the front, 15.3 % from behind
+C5 glow covers 0.7 % and 2.0 %
+C6 closest players, front: Brown/Maroon 13.8, Brown/Black 21.7, Orange/Brown 23.2, Red/Maroon 23.7 (1342 pixels)
+C6 closest players, back: Brown/Maroon 10.9, Brown/Black 17.6, Black/Maroon 19.3, Orange/Brown 19.9 (1243 pixels)
+C7 gold against vault, weakest player Yellow: 66 to 27, 39 steps
+C8 darkest channel 8, lightest 243 of 255

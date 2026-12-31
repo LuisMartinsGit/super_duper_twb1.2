@@ -1,0 +1,107 @@
+orders (Temp/replay-check/orders.txt):
+guild 30
+match Moatwatch 2 7719 8 120 31
+verify
+resume 40
+stop
+
+answer (Temp/replay-check/done.txt), 30 December 2026, 21:41:
+guild: they stand at (-150, -150) at 30,0 s
+guild, 30,0 s: Blue 289 / 275 / 65, 640 hp, level 6, waits 0 0 0 0; Red 193 / 278 / 65, 640 hp, level 6, waits 0 0 0 0;
+saved twice at 31,7 s with 120 creatures, 119 Crystallings linked, 0 Veilstingers linked, 0 of their shots in the air, 0 coming out of the ground, 0 Godsplinters flying
+guild, 32,0 s: Blue 300 / 277 / 66, 1024 hp, level 6, waits 29 0 44 0; Red 199 / 280 / 66, 1024 hp, level 6, waits 29 0 44 0; coins of Red: fly 0,00, draw 25 for 1,63; coins of Blue: fly 0,00, draw 20 for 1,63;
+guild, 34,0 s: Blue 215 / 239 / 67, 1024 hp, level 6, waits 27 0 42 0; Red 205 / 282 / 67, 1024 hp, level 6, waits 27 0 42 0;
+guild, 36,0 s: Blue 144 / 205 / 68, 1009 hp, level 6, waits 25 0 40 0; Red 229 / 288 / 68, 1009 hp, level 6, waits 25 0 40 0;
+guild, 38,0 s: Blue 174 / 212 / 70, 989 hp, level 6, waits 23 0 38 0; Red 252 / 295 / 70, 993 hp, level 6, waits 23 0 38 0;
+guild, 40,0 s: Blue 204 / 219 / 71, 969 hp, level 6, waits 21 0 36 0; Red 141 / 257 / 71, 963 hp, level 6, waits 21 0 36 0;
+guild, 42,0 s: Blue 218 / 221 / 72, 949 hp, level 6, waits 19 0 34 0; Red 164 / 264 / 72, 934 hp, level 6, waits 19 0 34 0;
+guild, 44,0 s: Blue 233 / 223 / 73, 929 hp, level 6, waits 17 0 32 0; Red 172 / 266 / 73, 900 hp, level 6, waits 17 0 32 0;
+guild, 46,0 s: Blue 323 / 224 / 74, 909 hp, level 6, waits 15 0 30 0; Red 256 / 267 / 74, 871 hp, level 6, waits 15 0 30 0;
+guild, 48,0 s: Blue 587 / 226 / 75, 889 hp, level 6, waits 13 0 28 0; Red 267 / 269 / 75, 836 hp, level 6, waits 13 0 28 0;
+guild, 50,0 s: Blue 467 / 183 / 76, 869 hp, level 10, waits 11 0 26 0; Red 532 / 271 / 76, 801 hp, level 10, waits 11 0 26 0;
+guild, 52,0 s: Blue 482 / 185 / 77, 1110 hp, level 10, waits 9 0 24 599; Red 548 / 273 / 77, 936 hp, level 10, waits 9 0 24 599;
+guild, 54,0 s: Blue 528 / 197 / 79, 1110 hp, level 10, waits 7 0 22 597; Red 566 / 275 / 79, 767 hp, level 10, waits 7 0 22 597;
+guild, 56,0 s: Blue 562 / 204 / 80, 1110 hp, level 10, waits 5 0 20 595; Red 584 / 278 / 81, 593 hp, level 10, waits 5 0 20 595;
+guild, 58,0 s: Blue 495 / 291 / 82, 1110 hp, level 10, waits 3 0 18 593; Red 602 / 280 / 143, 429 hp, level 10, waits 3 0 18 593;
+guild, 60,0 s: Blue 589 / 293 / 144, 1110 hp, level 10, waits 1 0 16 591; Red 695 / 282 / 144, 429 hp, level 10, waits 1 0 16 591;
+guild, 62,0 s: Blue 427 / 205 / 146, 1110 hp, level 10, waits 0 0 14 589; Red 213 / 134 / 146, 429 hp, level 10, waits 29 0 14 589; coins of Red: fly 0,13, draw 0 for 2,00;
+guild, 64,0 s: Blue 326 / 147 / 147, 1105 hp, level 10, waits 30 0 12 587; Red 245 / 142 / 148, 335 hp, level 10, waits 27 0 12 587; coins of Red: fly 0,00, draw 15 for 0,13; coins of Blue: fly 0,63, draw 0 for 2,00;
+guild, 66,0 s: Blue 347 / 149 / 149, 1105 hp, level 10, waits 28 0 10 585; Red 263 / 144 / 150, 145 hp, level 10, waits 25 0 10 585; coins of Blue: fly 0,00, draw 9 for 0,63;
+guild, 68,0 s: Blue 382 / 156 / 151, 1105 hp, level 10, waits 26 0 8 583; Red 296 / 151 / 151, 51 hp, level 10, waits 23 0 8 583;
+guild, 70,0 s: Blue 409 / 158 / 153, 1105 hp, level 10, waits 24 0 6 581; Red 314 / 274 / 153, 51 hp, level 10, waits 21 0 6 581;
+match: 120 s of Moatwatch in 29 s, decided False; at most 120 creatures of the curse, 120 Crystallings linked, 0 Veilstingers linked, 32 coming out of the ground at once; 0 Godsplinters flew
+replay C:\Users\overw\Documents\The Waning Border 1.2\logs\checks\2026-12-30_21-39-46_Moatwatch\Replay.twbr, closed True
+guild: they stand at (-150, -150) at 30,0 s
+guild, 30,0 s: Blue 289 / 275 / 65, 640 hp, level 6, waits 0 0 0 0; Red 193 / 278 / 65, 640 hp, level 6, waits 0 0 0 0;
+guild, 32,0 s: Blue 300 / 277 / 66, 1024 hp, level 6, waits 29 0 44 0; Red 199 / 280 / 66, 1024 hp, level 6, waits 29 0 44 0; coins of Red: fly 0,00, draw 25 for 1,63; coins of Blue: fly 0,00, draw 20 for 1,63;
+guild, 34,0 s: Blue 215 / 239 / 67, 1024 hp, level 6, waits 27 0 42 0; Red 205 / 282 / 67, 1024 hp, level 6, waits 27 0 42 0;
+guild, 36,0 s: Blue 144 / 205 / 68, 1009 hp, level 6, waits 25 0 40 0; Red 229 / 288 / 68, 1009 hp, level 6, waits 25 0 40 0;
+guild, 38,0 s: Blue 174 / 212 / 70, 989 hp, level 6, waits 23 0 38 0; Red 252 / 295 / 70, 993 hp, level 6, waits 23 0 38 0;
+guild, 40,0 s: Blue 204 / 219 / 71, 969 hp, level 6, waits 21 0 36 0; Red 141 / 257 / 71, 963 hp, level 6, waits 21 0 36 0;
+guild, 42,0 s: Blue 218 / 221 / 72, 949 hp, level 6, waits 19 0 34 0; Red 164 / 264 / 72, 934 hp, level 6, waits 19 0 34 0;
+guild, 44,0 s: Blue 233 / 223 / 73, 929 hp, level 6, waits 17 0 32 0; Red 172 / 266 / 73, 900 hp, level 6, waits 17 0 32 0;
+guild, 46,0 s: Blue 323 / 224 / 74, 909 hp, level 6, waits 15 0 30 0; Red 256 / 267 / 74, 871 hp, level 6, waits 15 0 30 0;
+guild, 48,0 s: Blue 587 / 226 / 75, 889 hp, level 6, waits 13 0 28 0; Red 267 / 269 / 75, 836 hp, level 6, waits 13 0 28 0;
+guild, 50,0 s: Blue 467 / 183 / 76, 869 hp, level 10, waits 11 0 26 0; Red 532 / 271 / 76, 801 hp, level 10, waits 11 0 26 0;
+guild, 52,0 s: Blue 482 / 185 / 77, 1110 hp, level 10, waits 9 0 24 599; Red 548 / 273 / 77, 936 hp, level 10, waits 9 0 24 599;
+guild, 54,0 s: Blue 528 / 197 / 79, 1110 hp, level 10, waits 7 0 22 597; Red 566 / 275 / 79, 767 hp, level 10, waits 7 0 22 597;
+guild, 56,0 s: Blue 562 / 204 / 80, 1110 hp, level 10, waits 5 0 20 595; Red 584 / 278 / 81, 593 hp, level 10, waits 5 0 20 595;
+guild, 58,0 s: Blue 495 / 291 / 82, 1110 hp, level 10, waits 3 0 18 593; Red 602 / 280 / 143, 429 hp, level 10, waits 3 0 18 593;
+guild, 60,0 s: Blue 589 / 293 / 144, 1110 hp, level 10, waits 1 0 16 591; Red 695 / 282 / 144, 429 hp, level 10, waits 1 0 16 591;
+guild, 62,0 s: Blue 427 / 205 / 146, 1110 hp, level 10, waits 0 0 14 589; Red 213 / 134 / 146, 429 hp, level 10, waits 29 0 14 589; coins of Red: fly 0,13, draw 0 for 2,00;
+guild, 64,0 s: Blue 326 / 147 / 147, 1105 hp, level 10, waits 30 0 12 587; Red 245 / 142 / 148, 335 hp, level 10, waits 27 0 12 587; coins of Red: fly 0,00, draw 15 for 0,13; coins of Blue: fly 0,63, draw 0 for 2,00;
+guild, 66,0 s: Blue 347 / 149 / 149, 1105 hp, level 10, waits 28 0 10 585; Red 263 / 144 / 150, 145 hp, level 10, waits 25 0 10 585; coins of Blue: fly 0,00, draw 9 for 0,63;
+guild, 68,0 s: Blue 382 / 156 / 151, 1105 hp, level 10, waits 26 0 8 583; Red 296 / 151 / 151, 51 hp, level 10, waits 23 0 8 583;
+guild, 70,0 s: Blue 409 / 158 / 153, 1105 hp, level 10, waits 24 0 6 581; Red 314 / 274 / 153, 51 hp, level 10, waits 21 0 6 581;
+verify: the same, 120 of 120 hashes from tick 0 on, 19 s; at most 120 creatures of the curse, 120 Crystallings linked, 0 Veilstingers linked, 32 coming out of the ground at once; 0 Godsplinters flew
+resume: loaded at 31,7 s with 120 creatures, 119 Crystallings linked, 0 Veilstingers linked, 0 of their shots in the air, 0 coming out of the ground, 0 Godsplinters flying
+compared: 420 things with a number (120 creatures of the curse, 0 of them not as they were), 0 gone, 0 new
+  without a number: 24, of these 1 not found again, 1 new
+    was: [ShardrootState, (HostNode nobody HostChosen 0 Found 1 HolderFaction Border HolderPos (x 0 y 0 z 0 ) HostWildSeconds 0 Embedded 0 MatchEpoch 2 DescentEarned 0 DescentNeeded 0 AscensionFaction Border AscensionElapsed 0 AscensionDone 0 AscensionNoticeMinutes 0 )...
+    is: [ShardrootState, (HostNode nobody HostChosen 0 Found 1 HolderFaction Border HolderPos (x 0 y 0 z 0 ) HostWildSeconds 0 Embedded 0 MatchEpoch 6 DescentEarned 0 DescentNeeded 0 AscensionFaction Border AscensionElapsed 0 AscensionDone 0 AscensionNoticeMinutes 0 )...
+guild, 32,0 s: Blue 150 / 227 / 66, 1024 hp, level 6, waits 29 0 44 0; Red 199 / 280 / 66, 1024 hp, level 6, waits 29 0 44 0; coins of Red: fly 0,00, draw 25 for 1,63; coins of Blue: fly 0,00, draw 20 for 1,63;
+guild, 34,0 s: Blue 75 / 199 / 67, 1024 hp, level 6, waits 27 0 42 0; Red 205 / 282 / 67, 1024 hp, level 6, waits 27 0 42 0;
+guild, 36,0 s: Blue 104 / 205 / 68, 1009 hp, level 6, waits 25 0 40 0; Red 229 / 288 / 68, 1014 hp, level 6, waits 25 0 40 0;
+guild, 38,0 s: Blue 134 / 212 / 70, 994 hp, level 6, waits 23 0 38 0; Red 252 / 295 / 70, 1004 hp, level 6, waits 23 0 38 0;
+guild, 40,0 s: Blue 64 / 179 / 71, 979 hp, level 6, waits 21 0 36 0; Red 276 / 302 / 71, 989 hp, level 6, waits 21 0 36 0;
+guild, 42,0 s: Blue 93 / 186 / 72, 964 hp, level 6, waits 19 0 34 0; Red 284 / 304 / 72, 968 hp, level 6, waits 19 0 34 0;
+guild, 44,0 s: Blue 138 / 198 / 73, 949 hp, level 6, waits 17 0 32 0; Red 157 / 261 / 73, 948 hp, level 6, waits 17 0 32 0;
+guild, 46,0 s: Blue 228 / 199 / 74, 795 hp, level 6, waits 15 0 30 0; Red 241 / 262 / 74, 902 hp, level 6, waits 15 0 30 0;
+guild, 48,0 s: Blue 142 / 281 / 75, 641 hp, level 6, waits 13 0 28 0; Red 252 / 264 / 75, 864 hp, level 6, waits 13 0 28 0;
+guild, 50,0 s: Blue 157 / 283 / 76, 487 hp, level 10, waits 11 0 26 0; Red 267 / 266 / 76, 821 hp, level 10, waits 11 0 26 0;
+guild, 52,0 s: Blue 187 / 290 / 77, 515 hp, level 10, waits 9 0 24 0; Red 535 / 268 / 78, 1050 hp, level 10, waits 9 0 24 599;
+guild, 54,0 s: Blue 203 / 292 / 79, 509 hp, level 10, waits 7 0 22 598; Red 553 / 270 / 80, 1050 hp, level 10, waits 7 0 22 597;
+guild, 56,0 s: Blue 222 / 294 / 80, 509 hp, level 10, waits 5 0 20 596; Red 571 / 273 / 81, 1050 hp, level 10, waits 5 0 20 595;
+guild, 58,0 s: Blue 240 / 296 / 82, 509 hp, level 10, waits 3 0 18 594; Red 588 / 275 / 83, 1045 hp, level 10, waits 3 0 18 593;
+guild, 60,0 s: Blue 234 / 258 / 84, 509 hp, level 10, waits 1 0 16 592; Red 696 / 282 / 85, 1045 hp, level 10, waits 1 0 16 591;
+guild, 62,0 s: Blue 252 / 260 / 86, 509 hp, level 10, waits 0 0 14 590; Red 244 / 145 / 87, 1045 hp, level 10, waits 29 0 14 589; coins of Red: fly 0,13, draw 0 for 2,00;
+guild, 64,0 s: Blue 356 / 177 / 87, 509 hp, level 10, waits 0 0 12 588; Red 262 / 267 / 88, 1045 hp, level 10, waits 27 0 12 587; coins of Red: fly 0,00, draw 20 for 0,13;
+guild, 66,0 s: Blue 257 / 119 / 89, 509 hp, level 10, waits 0 0 10 586; Red 280 / 269 / 90, 1035 hp, level 10, waits 25 0 10 585;
+guild, 68,0 s: Blue 277 / 121 / 91, 509 hp, level 10, waits 0 0 8 584; Red 248 / 212 / 92, 996 hp, level 10, waits 23 0 8 583;
+guild, 70,0 s: Blue 304 / 123 / 93, 509 hp, level 10, waits 0 0 6 582; Red 265 / 214 / 94, 952 hp, level 10, waits 21 0 6 581;
+resume: on to 72 s; at most 120 creatures of the curse, 119 Crystallings linked, 0 Veilstingers linked, 0 coming out of the ground at once; 0 Godsplinters flew
+guild: they stand at (-150, -150) at 30,0 s
+guild, 30,0 s: Blue 289 / 275 / 65, 640 hp, level 6, waits 0 0 0 0; Red 193 / 278 / 65, 640 hp, level 6, waits 0 0 0 0;
+guild, 32,0 s: Blue 150 / 227 / 66, 1024 hp, level 6, waits 29 0 44 0; Red 199 / 280 / 66, 1024 hp, level 6, waits 29 0 44 0; coins of Red: fly 0,00, draw 25 for 1,63; coins of Blue: fly 0,00, draw 20 for 1,63;
+guild, 34,0 s: Blue 75 / 199 / 67, 1024 hp, level 6, waits 27 0 42 0; Red 205 / 282 / 67, 1024 hp, level 6, waits 27 0 42 0;
+guild, 36,0 s: Blue 104 / 205 / 68, 1009 hp, level 6, waits 25 0 40 0; Red 229 / 288 / 68, 1014 hp, level 6, waits 25 0 40 0;
+guild, 38,0 s: Blue 134 / 212 / 70, 994 hp, level 6, waits 23 0 38 0; Red 252 / 295 / 70, 1004 hp, level 6, waits 23 0 38 0;
+guild, 40,0 s: Blue 64 / 179 / 71, 979 hp, level 6, waits 21 0 36 0; Red 276 / 302 / 71, 989 hp, level 6, waits 21 0 36 0;
+guild, 42,0 s: Blue 93 / 186 / 72, 964 hp, level 6, waits 19 0 34 0; Red 284 / 304 / 72, 968 hp, level 6, waits 19 0 34 0;
+guild, 44,0 s: Blue 138 / 198 / 73, 949 hp, level 6, waits 17 0 32 0; Red 157 / 261 / 73, 948 hp, level 6, waits 17 0 32 0;
+guild, 46,0 s: Blue 228 / 199 / 74, 795 hp, level 6, waits 15 0 30 0; Red 241 / 262 / 74, 902 hp, level 6, waits 15 0 30 0;
+guild, 48,0 s: Blue 142 / 281 / 75, 641 hp, level 6, waits 13 0 28 0; Red 252 / 264 / 75, 864 hp, level 6, waits 13 0 28 0;
+guild, 50,0 s: Blue 157 / 283 / 76, 487 hp, level 10, waits 11 0 26 0; Red 267 / 266 / 76, 821 hp, level 10, waits 11 0 26 0;
+guild, 52,0 s: Blue 187 / 290 / 77, 515 hp, level 10, waits 9 0 24 0; Red 535 / 268 / 78, 1050 hp, level 10, waits 9 0 24 599;
+guild, 54,0 s: Blue 203 / 292 / 79, 509 hp, level 10, waits 7 0 22 598; Red 553 / 270 / 80, 1050 hp, level 10, waits 7 0 22 597;
+guild, 56,0 s: Blue 222 / 294 / 80, 509 hp, level 10, waits 5 0 20 596; Red 571 / 273 / 81, 1050 hp, level 10, waits 5 0 20 595;
+guild, 58,0 s: Blue 240 / 296 / 82, 509 hp, level 10, waits 3 0 18 594; Red 588 / 275 / 83, 1045 hp, level 10, waits 3 0 18 593;
+guild, 60,0 s: Blue 234 / 258 / 84, 509 hp, level 10, waits 1 0 16 592; Red 696 / 282 / 85, 1045 hp, level 10, waits 1 0 16 591;
+guild, 62,0 s: Blue 252 / 260 / 86, 509 hp, level 10, waits 0 0 14 590; Red 244 / 145 / 87, 1045 hp, level 10, waits 29 0 14 589; coins of Red: fly 0,13, draw 0 for 2,00;
+guild, 64,0 s: Blue 356 / 177 / 87, 509 hp, level 10, waits 0 0 12 588; Red 262 / 267 / 88, 1045 hp, level 10, waits 27 0 12 587; coins of Red: fly 0,00, draw 20 for 0,13;
+guild, 66,0 s: Blue 257 / 119 / 89, 509 hp, level 10, waits 0 0 10 586; Red 280 / 269 / 90, 1035 hp, level 10, waits 25 0 10 585;
+guild, 68,0 s: Blue 277 / 121 / 91, 509 hp, level 10, waits 0 0 8 584; Red 248 / 212 / 92, 996 hp, level 10, waits 23 0 8 583;
+guild, 70,0 s: Blue 304 / 123 / 93, 509 hp, level 10, waits 0 0 6 582; Red 265 / 214 / 94, 952 hp, level 10, waits 21 0 6 581;
+resume: its replay: the same, 72 of 72 hashes from tick 0 on, 22 s; at most 120 creatures of the curse, 119 Crystallings linked, 0 Veilstingers linked, 32 coming out of the ground at once; 0 Godsplinters flew
+0 error(s) in the console
+

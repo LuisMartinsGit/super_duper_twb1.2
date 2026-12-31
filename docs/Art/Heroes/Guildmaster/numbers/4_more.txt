@@ -1,0 +1,16 @@
+Guildmaster, phase 4: what the kit does not measure. python tools/blender/heroes/guildmaster/phase4.py
+2026-12-30 16:48
+
+M1 on average, every zone in the view where more of it shows: 46 % where the eye should go (gold 68, head 33, vault 37), 14 % where it should rest (legs 22, feet 6)
+773 triangles that nobody can ever see, in no pose and from no side, are cut away; 16455 are left
+highest gold at level 1: 2.67 m, 105 pixels tall in a match
+highest gold at level 3: 2.92 m, 115 pixels tall in a match
+highest gold at level 6: 3.09 m, 122 pixels tall in a match
+highest gold at level 10: 3.24 m, 128 pixels tall in a match
+M3 for clothes, corners that truly stand on the layer above them and can be seen, 12 pairs of layers in 7 poses: hero: cloak through fur 1; coin throw: cloak through fur 1; restock: cloak through fur 1; seize: robe through fur 2; seize: cloak through fur 1; raise: cloak through fur 1; strike: cloak through fur 1; run: cloak through fur 2
+what the game would leave out, because it draws only the outside of a face: 0.31 % of him, in 4 poses, from 8 sides, from the game's camera and from eye level: cloak 1715, greave_R 318, fur 152, skirt 141, greave_L 134, room 130, robe 120, wreath 109
+the colour checks of phase 3 once more: front: player 12.8 %, glow 0.7 %; back: player 15.0 %, glow 1.9 %; closest players, front: Brown/Maroon 13.8, behind: Brown/Maroon 10.6; the gold leads by 38 steps or more (Green)
+S2 of phase 1 once more, standing: the outline changes by 62% when he turns his back (worst side 46%), with 45 degrees by 40% (worst 28%)
+S2 of phase 1 once more, standing at level 1: the outline changes by 59% when he turns his back (worst side 52%), with 45 degrees by 41% (worst 31%)
+S2 of phase 1 once more, throwing coins: the outline changes by 60% when he turns his back (worst side 46%), with 45 degrees by 38% (worst 29%)
+outline in common with the vault approved in phase 1, eight facings: 96%, 97%, 95%, 97%, 96%, 96%, 95%, 96%; least 95%

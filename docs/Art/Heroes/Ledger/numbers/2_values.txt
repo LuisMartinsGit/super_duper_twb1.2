@@ -1,0 +1,16 @@
+The Ledger, phase 2, 23 December 2026. Average lightness and its spread by zone, 0 black to 100 white.
+
+legs: 21.6 spread 10.2
+feet: 13.0 spread 4.0
+hub: 13.6 spread 5.9
+core: 21.6 spread 19.5
+crystal: 78.8 spread 6.5
+book: 29.8 spread 17.1
+arms: 36.4 spread 20.4
+pages: 18.7 spread 18.1
+LOWER: 19.8 spread 9.9
+UPPER: 28.3 spread 22.2
+
+V2 crystal 79 against pages 19: 60 steps
+V3 every texel between 8.5 and 91.5
+V7 one 2048 sheet, 89% filled, 335 texels a metre, 186 charts (final model)

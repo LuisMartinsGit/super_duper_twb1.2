@@ -1,0 +1,11 @@
+Guildmaster, phase 3: what the kit does not measure. python tools/blender/heroes/guildmaster/phase3.py
+2026-12-30 13:09
+
+the new lines of light changed 0.16 % of the painting of phase 2 by more than one step of lightness
+C1 against the painting of phase 2 itself, outside glow and player's colour: 0.08 steps on average; the lightest faces of the gold lost up to 4, the gold inlay of the lid rose by 20 together with its enamel, the dark beds of the new lines lost up to 9, everything else moved by 3.2 at the most
+the glow #33c6d9 beside the Ledger's holograms #33c6d9: 0.0 apart in Lab, below 2.3 nobody sees a difference
+his gold beside the Treasury's, strength of colour and hue by lightness: 60 to 70: 53 at 71 beside 43 at 73; 70 to 78: 57 at 75 beside 50 at 74; 78 to 85: 55 at 82 beside 53 at 78; 85 to 90: 50 at 90 beside 49 at 87; 90 to 94: 48 at 95 beside 50 at 94; lighter than any gold of the Treasury: 8 %
+the coin throw: 12 m from his hand to where the coins land, 6 times as far as on sheets/2_work.jpg; thrown straight across a 1080p screen that is 475 pixels. The coins of sheets/3_work.jpg are drawn 3 times too large, on its close picture 1.5 times
+player's colour on lid and door: 13.2 % from the front, 15.3 % from behind; closest players, front: Brown/Maroon 13.8, behind: Brown/Maroon 10.9; the gold leads by 39 steps or more (Teal)
+player's colour on door alone: 8.1 % from the front, 7.6 % from behind; closest players, front: Brown/Maroon 12.5, behind: Brown/Maroon 5.5; the gold leads by 43 steps or more (Green)
+player's colour on cloak alone: 8.1 % from the front, 3.9 % from behind; closest players, front: Brown/Maroon 12.4, behind: Brown/Maroon 4.5; the gold leads by 44 steps or more (Black)

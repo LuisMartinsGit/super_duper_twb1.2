@@ -1,0 +1,18 @@
+Guildmaster, phase 6: what the Unity project itself says about the files. 2026-12-30, Unity 6000.0.37f1, URP 17.0.3, Entities 1.3.14
+
+R8 Assets/Refresh in the open editor after the last change: 0 compile errors, new assemblies loaded
+R8 the material wears TWB/Ledger/Body, a shader of the project that this phase does not touch
+R8 two test matches on Forgefall (Curse Look Probe): every gesture standing, running and fighting, three deaths: 0 errors in the console that come from him.
+   One error of the film order itself: "AudioRender.Stop() called while system was not recording."
+
+Author Guildmaster (Temp/guildmaster/author.txt):
+   model imported, 9 clips: Attack, Bounty, Death, Idle, Restock, Run, Seize, Throw, Trade
+   clips keep a turn within 0.02 degrees and a place within 0.02 percent (compression)
+   R2 run after that compression, foot L: slides 0.2 mm while it stands, first and last picture 0.00 mm apart
+   R2 run after that compression, foot R: slides 0.7 mm while it stands, first and last picture 0.00 mm apart
+   layers: Base Layer; Cloak, 9 bones, the same states with slower blends; Left arm, 13 bones; Vault, 7 bones
+   Guildmaster_LOD0 21,758 vertices, 16,496 triangles, 60 bones; Guildmaster_LOD1 9,895 vertices, 6,992 triangles
+   cubes of gold, side in metres: 0.460, 0.275, 0.215, 0.230, 0.202, 0.202, 0.194, 0.160, 0.149
+
+R2 speeds: the game plays Move at ground speed / 4 (UnitAnimationSync.asset), the state itself runs at 4 / 7. Both together play the clip at his ground speed / 7,
+   from 1.6 to 10 m/s. He runs 7 m/s; slowed to half he needs 3.5.

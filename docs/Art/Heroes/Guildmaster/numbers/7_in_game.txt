@@ -1,0 +1,55 @@
+The Guildmaster in running matches, 30 December 2026, Unity 6000.0.37f1.
+Asked and answered through the editor's Curse Look Probe (orders at the top of CurseLookProbe.cs and
+CurseLookProbe.Heroes.cs) and the Replay Check (ReplayCheck.cs, ReplayCheck.Guildmaster.cs).
+
+CONSOLE (G1)
+  Not one error or warning from him or his skills, in any test match or in the Replay Check. The few errors there were
+  came from the test tool: a unit name I had misspelt, and a screenshot that did not come out while the film was starting.
+
+SKILLS (G2)          Forgefall in the late morning; Yiel Lymwerra at noon, at dusk and at midnight
+  Largesse           enemies within 15 m of the coins drop what they do and stay at them for 2 seconds, then carry on
+                     with the orders they had, those queued with Shift too. Nobody at 16 m moves.
+  Bounty             what one death pays, in supplies / iron / veilstone
+                     Runai War Wagon, costs 200 / 160 / 120:   50 at level 3, 50 / 40 at level 6, 50 / 40 / 30 at level 10
+                     Spearman, costs 60 / 20 / 0:              nothing at level 1 and 2, 15 at level 3
+                     Swordsman, costs 100 / 0 / 20:            25 / 0 / 5 at level 10
+                     Nothing for a death farther than 15 m away, for his own soldiers, or for units that cost nothing.
+  Restock            health 25 to 55 for all of his side within 15 m; slowed, condemned and bleeding all gone.
+                     The group outside keeps all of it.
+  Seize              the 20 nearest enemy soldiers within 25 m change owner, colour and stance, and fight for him at once.
+                     The next one after 600 seconds.
+  In a battle        all of it at once at Yiel Lymwerra: pressed among 20 enemies who beat on him, Seize goes through.
+  Computer player    out of its marching wave of 58 he bought 20. Its log: "19 soldier(s) have changed sides and leave
+                     the army's lists". The other 35 marched on.
+
+FRAME TIME (G3)      60 Guildmasters beside 60 Wardens in the same match at Yiel Lymwerra, four rounds, turn about.
+                     The Warden is a hero built of the same kit parts as the old Guildmaster, who is no longer there.
+                     round                      1       2       3       4
+  whole frame, ms    Guildmasters               21.5    21.3    21.8    22.2      (median)
+                     Wardens                    21.6    21.4    22.2    21.7
+  main thread, ms    Guildmasters               17.0    16.6    17.3    16.9
+                     Wardens                    17.1    17.0    17.3    17.0
+  graphics card, ms  Guildmasters 19.2 to 19.6, Wardens 19.3 to 19.9
+  draw calls         Guildmasters 2,570 to 2,574, Wardens 2,772 to 2,784
+  triangles          Guildmasters 7.2 million, Wardens 7.9 to 8.0 million
+  the empty place    15.1 and 14.8 ms
+
+OWNER (G4)           blue, then red, then yellow: vault, cloak and bar change in the same picture. Afterwards the computer
+                     player he was given to leads him.
+
+SIZE (G5)            click box 1.35 x 2.90 x 1.50 m, collision radius 0.55 m (as the other human heroes have)
+                     clicks over 3.3 x 1.3 m of him: 45 of 45, 45 of 45, 43 of 45, 45 of 45 find him
+                     his bar stands a hand's breadth above the gold, seen from the front and from behind,
+                     from 16 and from 37.5 m, at level 1 and at level 10
+
+DEATH (G6)           he falls, the gold breaks off his vault, he lies there for 15 seconds and dissolves within 1.5.
+                     Left behind: the pool of blood that appears under every body on the map.
+                     The Ledger wears the same shader. Killed beside him: his bar sits where it sat, he falls apart as
+                     before, and now he too dissolves in his own colours.
+
+SAME MATCH, SAME RESULT, AND SAVED GAMES
+  see 7_replay.txt   Moatwatch, two computer players with one Guildmaster each, 120 s: the replay gives the same match,
+                     120 of 120 hashes. Saved while coins lay on the ground and loaded again: 420 things compared,
+                     none missing, none new. Its replay the same too, 72 of 72.
+
+PLAY MODE (G8)       off after my last test, 22:21. The editor answers: scene=MainMenu playing=False

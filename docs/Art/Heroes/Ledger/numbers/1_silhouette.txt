@@ -1,0 +1,9 @@
+The Ledger, phase 1. Measured with the scripts of 23 December 2026 (concepts/).
+
+S2 A Orrery: outline that changes when it turns its back 36% (worst side 33%), with 45 degrees 38%
+S2 B Engine: outline that changes when it turns its back 40% (worst side 37%), with 45 degrees 30%
+S2 C Shard: outline that changes when it turns its back 35% (worst side 32%), with 45 degrees 32%
+S2 D Open Ledger: outline that changes when it turns its back 36% (worst side 30%), with 45 degrees 36%
+S2 D before the ribbon was draped backwards: 31%
+S3 D is 3.7 m tall, a soldier 1.8 m
+S6 D, upper body turned in 60 steps of 6 degrees over the legs: at rest, walking, and with all legs lifted 30 cm: blocked at 0 of 60
