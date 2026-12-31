@@ -23,7 +23,7 @@ namespace TheWaningBorder.Core.Commands
     {
         /// <summary>
         /// Drop the unit's economy/support work: gather, build (command AND the
-        /// BuildOrder that outlives it), heal, and the Litharch's internal
+        /// BuildOrder that outlives it), repair, heal, and the Litharch's internal
         /// healing state — that last one is easy to forget, because a Litharch
         /// keeps healing off LitharchState even after HealCommand is gone.
         /// Shared by every order helper.
@@ -36,6 +36,9 @@ namespace TheWaningBorder.Core.Commands
             TheWaningBorder.Entities.PlannedBuildings.ReleaseWorker(em, unit);
             TransientState.Clear<Types.BuildCommand>(em, unit);
             TransientState.Clear<BuildOrder>(em, unit);
+            // The repair too (2026-12-29): a Worker told to go or to attack in the
+            // middle of one was walked back to the building.
+            TransientState.Clear<RepairOrder>(em, unit);
             // A walk into a garrison (2026-10-20) is replaced by any order.
             TheWaningBorder.Entities.WallGarrison.CancelApproach(em, unit);
 

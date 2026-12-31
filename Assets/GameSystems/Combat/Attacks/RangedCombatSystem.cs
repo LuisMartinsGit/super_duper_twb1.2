@@ -120,7 +120,7 @@ namespace TheWaningBorder.Combat
                 Targets = SystemAPI.GetComponentLookup<Target>(true),
                 Archers = SystemAPI.GetComponentLookup<ArcherState>(true),
                 Damages = SystemAPI.GetComponentLookup<Damage>(true),
-                Trebuchets = SystemAPI.GetComponentLookup<TrebuchetState>(true),
+                Cones = SystemAPI.GetComponentLookup<FiringCone>(true),
                 Storage = SystemAPI.GetEntityStorageInfoLookup(),
                 Dt = dt,
                 Plans = plans,
@@ -160,7 +160,7 @@ namespace TheWaningBorder.Combat
             Entity entity, in RangedPlan plan, double time)
         {
             var archer = em.GetComponentData<ArcherState>(entity);
-            // A Cannon preparing or shooting its Rapid Fire (CannonSkillSystem).
+            // A Cannon with the rounds of its Rapid Fire in it (CannonSkillSystem).
             if (TheWaningBorder.Abilities.CannonSkillSystem.Holds(em, entity))
             {
                 archer.IsFiring = 0;

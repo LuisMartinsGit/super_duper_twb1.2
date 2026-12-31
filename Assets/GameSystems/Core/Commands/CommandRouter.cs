@@ -846,17 +846,17 @@ namespace TheWaningBorder.Core.Commands
         {
             if (ShouldDropCommand(source)) return false;
             if (!em.Exists(unit)) return false;
-            if (IsBlockedByNotControllable(em, unit, source)) return false;
             if (!em.HasComponent<TheWaningBorder.Abilities.UnitAbilities>(unit)) return false;
+            var named = slot < 0 ? null : TheWaningBorder.Abilities.AbilityCatalog.Get(
+                em.GetComponentData<TheWaningBorder.Abilities.UnitAbilities>(unit).Get(slot));
+            // The Call and Return to Wagons are always pressed: by a hero below level 10
+            // and by a caravan, which takes no other order (docs/Design/Age_1_Runai.md § 8.1).
+            bool pressed = named != null && named.IsEscortCall;
+            if (!pressed && IsBlockedByNotControllable(em, unit, source)) return false;
             if (!TheWaningBorder.Abilities.AbilityQuery.HasReadyActiveAbility(em, unit)) return false;
-            // A hero's abilities below level 10 cast themselves
+            // A hero's other abilities below level 10 cast themselves
             // (docs/Design/Heroes.md §3): only its game ender takes an order.
-            if (em.HasComponent<HeroLevel>(unit))
-            {
-                var heroCard = slot < 0 ? null : TheWaningBorder.Abilities.AbilityCatalog.Get(
-                    em.GetComponentData<TheWaningBorder.Abilities.UnitAbilities>(unit).Get(slot));
-                if (heroCard == null || !heroCard.IsUltimate) return false;
-            }
+            if (em.HasComponent<HeroLevel>(unit) && !pressed && (named == null || !named.IsUltimate)) return false;
 
             // Under lockstep the aim rides the command and is stamped when it
             // executes, on every peer. Stamping it here would write it on the

@@ -177,6 +177,30 @@ of the save whole (`SnapshotState.OptOut`): the navigation stack, and the fog
 pair `FogOfWarSystem` / `FogVisibilitySyncSystem` (static-layer hash, Unity
 change versions, per-entity show/hide).
 
+### Tables outside the world (2026-12-30)
+
+Some answers are kept in a table that one system writes every so often and
+others read: the road graph (Roads.md §0), whom the curse leaves alone
+(Age_1_Runai.md §5.2). Such a table lies in statics, belongs to no system's
+fields and is in no save, so after a load it is either empty or the one of the
+match played before. **It is dropped when a match begins and made anew from the
+restored world before the first tick of a loaded one**, not when its writer's
+next turn comes: until then Farms walled up openings along the wrong roads, and
+the curse went for caravans it had to leave alone, for as long as that took.
+
+**And nothing a match remembers lies on an entity that a system makes for itself
+in `OnCreate`.** Every world has such an entity of its own, and a load keeps the
+one of the world it loads into and drops the saved one: whoever had fallen before
+the save could not be brought back by Revive after it. It lies on an entity of the
+match instead. The fallen lie on their side's bank (`FallenUnit`), which is saved,
+belongs to one player and ends with the match.
+
+A counter that hands out numbers the world keeps goes into the save with it
+(`SnapshotState.StaticOwners`). The one of the convoys, the formations of one
+march order that wait for each other, did not until the same day: it began anew
+after a load, a march could get the number of one from before the save, and it
+waited for strangers.
+
 Multiplayer saves are out of scope (each peer records its own replay; a
 resumed match would need every peer to load the same snapshot and reconnect).
 
@@ -213,7 +237,7 @@ still load).
 | Pause-menu Save Game | `PauseMenuPanel.SaveGame` |
 | Load Game screen | `Scenes/Menus/MainMenu/SavedGamesScreen.cs`, `LoadGameMenuButton.cs` |
 | Headless verifier | `HeadlessBatch`: `-twbReplay <file>` (exit 0 identical, 42 diverged, 3 unreadable); `-twbSaveAt <s>` (save mid-match); `-twbResume <save> -twbLimit N`; `-twbOracle <save> -twbOracleReplay <replay>` (restore the snapshot, feed the uninterrupted match's commands, compare hashes — measures what a load does not carry) |
-| The same in the editor, without a build (2026-12-28) | `GameSystems/Editor/ReplayCheck.cs`: **Waning Border > Debug > Replay Check** in play mode, orders in `Temp/replay-check/orders.txt` (listed at the top of the file); its matches' logs and replays go to `logs/checks`, so that they never push out a real match's. Plays a match of computer players (`match`), replays it (`verify`), loads a save made in the middle of it and compares **every component of every entity** with what was there when it was saved, then replays the loaded match too (`resume`): all three must be the same. Measured, not judged: `oracle` (paths differ after a load, §3) and `verify shuffle`, which lays the units elsewhere in memory every second and names what goes by the order they lie in. `marches` writes down whether the curse's armies get where they are going, `march` sends some of its creatures from one place to another, `heroes` and `skills` bring in what computer players do not have so early (the four Feraldis sects' heroes; the Siege Yard's skills and the giants' runes), and `closeups` draws the ground and the path round every unit that is on the move and gets nowhere |
+| The same in the editor, without a build (2026-12-28) | `GameSystems/Editor/ReplayCheck.cs`: **Waning Border > Debug > Replay Check** in play mode, orders in `Temp/replay-check/orders.txt` (listed at the top of the file); its matches' logs and replays go to `logs/checks`, so that they never push out a real match's. Plays a match of computer players (`match`), replays it (`verify`), loads a save made in the middle of it and compares **every component of every entity** with what was there when it was saved, then replays the loaded match too (`resume`): all three must be the same. `keep` before the match leaves its save for a built game (`-twbResume`, then `-twbOracle` in a second process): so whatever a check can set up in the editor is proved there too. Measured, not judged: `oracle` (paths differ after a load, §3) and `verify shuffle`, which lays the units elsewhere in memory every second and names what goes by the order they lie in. `marches` writes down whether the curse's armies get where they are going, `march` sends some of its creatures from one place to another, `heroes` and `skills` bring in what computer players do not have so early (the four Feraldis sects' heroes; the Siege Yard's skills and the giants' runes), and `closeups` draws the ground and the path round every unit that is on the move and gets nowhere |
 
 The post-game Game Review screen records every match and every replay on sim
 time: [Muster_Rolls_PostGame.md](Muster_Rolls_PostGame.md).

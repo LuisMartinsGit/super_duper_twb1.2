@@ -132,3 +132,27 @@ public struct BallistaShooterTag : IComponentData { }
 
 /// <summary>Shooter marker: this unit fires TrebuchetStoneTag shots.</summary>
 public struct TrebuchetShooterTag : IComponentData { }
+
+/// <summary>
+/// The cone before a Cannon's muzzle (docs/Design/Combat_Pacing.md § The
+/// Cannon's cone, decision 159). Loaded, it shoots at once at a target inside
+/// it, without aiming; to a target beside it, it turns first. How wide it is
+/// stands on the unit's SO (fireCone).
+/// </summary>
+public struct FiringCone : IComponentData
+{
+    /// <summary>The cosine of half the cone.</summary>
+    public float CosHalf;
+
+    public static FiringCone Of(float degrees)
+        => new FiringCone { CosHalf = math.cos(math.radians(degrees * 0.5f)) };
+
+    /// <summary>Whether <paramref name="at"/> lies in the cone of one who stands at
+    /// <paramref name="from"/> and looks the way <paramref name="looks"/> says.</summary>
+    public bool Holds(quaternion looks, float3 from, float3 at)
+    {
+        float2 way = at.xz - from.xz, ahead = math.mul(looks, new float3(0f, 0f, 1f)).xz;
+        return math.lengthsq(way) < 1e-4f
+            || math.dot(math.normalizesafe(way), math.normalizesafe(ahead, new float2(0f, 1f))) >= CosHalf;
+    }
+}

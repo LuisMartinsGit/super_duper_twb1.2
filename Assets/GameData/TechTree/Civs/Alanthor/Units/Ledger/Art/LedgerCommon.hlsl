@@ -8,7 +8,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _TeamColor;      // linear, set by LedgerRig
     float4 _NeonColor;
     float4 _RimColor;
-    float _Light, _Saturation, _Neon, _Crystal, _CrystalDepth, _Fill, _FlowSpeed, _Power;
+    float _Light, _Saturation, _Neon, _Crystal, _CrystalDepth, _Fill, _FlowSpeed, _Power, _Dissolve;
 CBUFFER_END
 
 TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -23,6 +23,27 @@ struct LedgerSurface
     float3 emission;
     float lit;              // 0 on the crystal, which is painted light and ignores the sun
 };
+
+// A corpse goes as every unit's does (CorpseDissolve.shader), but by its place in the world and not on the sheet:
+// on a sheet of small pieces each piece would go on its own. Returns the glow of the edge that eats it.
+float LedgerHash(float3 p)
+{
+    p = frac(p * float3(.1031, .1030, .0973));
+    p += dot(p, p.yzx + 33.33);
+    return frac((p.x + p.y) * p.z);
+}
+
+float LedgerDissolve(float3 positionWS)
+{
+    if (_Dissolve <= 0.0) return 0.0;
+    float3 p = positionWS * 6.0, i = floor(p), f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float2 e = float2(0.0, 1.0);
+    float n = lerp(lerp(lerp(LedgerHash(i), LedgerHash(i + e.yxx), f.x), lerp(LedgerHash(i + e.xyx), LedgerHash(i + e.yyx), f.x), f.y),
+                   lerp(lerp(LedgerHash(i + e.xxy), LedgerHash(i + e.yxy), f.x), lerp(LedgerHash(i + e.xyy), LedgerHash(i + e.yyy), f.x), f.y), f.z);
+    clip(n - _Dissolve);
+    return 1.0 - smoothstep(_Dissolve, _Dissolve + .08, n);
+}
 
 // Glow map: R neon lines, G soft halo (edge glints inside the crystal), B light the crystal throws on nearby parts.
 // Mask map: R player colour, G what kind of area (1 crystal, .62 tabs and gems, .30 cloth), B how far along the energy line, 0 at the crystal.

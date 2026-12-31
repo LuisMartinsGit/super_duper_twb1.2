@@ -7,7 +7,8 @@
 //
 //   Renewal     Scar Guard (two-handed axe), Surgeon (katana and knife)
 //   Fortitude   Sallyguard (mace, tower shield), Warden (war hammer, gold scutum)
-//   Prosperity  Bounty Hunter (two sickles), Guildmaster (rapier and dagger)
+//   Prosperity  Bounty Hunter (two sickles). The Guildmaster is a model of his own
+//               (GuildmasterHeroAuthor): nothing here may write his prefab.
 //   Antiquity   Artificer (crossbow), Archivist of Hours (crystal staff)
 //   King Lexor  CavalryKit
 //
@@ -141,17 +142,6 @@ namespace TheWaningBorder.EditorTools
                     Paint(Mask("1"), (c, p) => IsRole(c, Role.Cloth) ? Gilt(new Color32(150, 150, 150, 255)) : null) },
                 main = t => new[] { Armed(J + "Weapons/J_SM_Wep_Sickle_01.prefab", t, 1.25f, 0.2f) },
                 off = t => new[] { Armed(J + "Weapons/J_SM_Wep_Sickle_01.prefab", t, 1.25f, 0.2f) },
-            },
-            new Elite
-            {
-                // A merchant prince: the king's coat and mantle, samurai sleeves and legs, a golden laurel.
-                name = "Guildmaster", id = "Sect_Guildmaster", dir = Sects + "Prosperity/Units/Guildmaster/", clips = DuelClips,
-                body = () => new[] { Body(KChr + "King_01.prefab", Zone.Head | Zone.Torso | Zone.Thigh), Body(Samurai1, Zone.UpperArm | Zone.ForeArm), Body(Samurai3, Zone.Shin) },
-                head = () => new[] { Roman("Crown_Leaf_02", null, (c, p) => Gilt(c)) },
-                back = () => new[] { new Part { prefab = KAtt + "King_Cape_01.prefab" } },
-                backScale = 0.95f,
-                main = t => new[] { Armed(K + "Weapons/K_SM_Wep_Sword_13.prefab", t, 0.75f) },
-                off = t => new[] { Armed(K + "Weapons/K_SM_Wep_Dagger_03.prefab", t) },
             },
             new Elite
             {

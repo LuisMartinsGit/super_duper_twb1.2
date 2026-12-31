@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Rapid Fire
   role: Military
   effect: 
-  desc: "Cannon skill: once set up, it gathers its light where everybody can see it, then fires three balls one right after the other. Moving it breaks this off."
+  desc: "Cannon skill: while it reloads it gathers its light where everybody can see it, then fires three balls one right after the other instead of one."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 3
   researchTime: 50

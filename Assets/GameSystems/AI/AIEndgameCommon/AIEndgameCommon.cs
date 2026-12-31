@@ -163,7 +163,7 @@ namespace TheWaningBorder.AI
         {
             if (cls != UnitClass.Melee && cls != UnitClass.Ranged && cls != UnitClass.Siege) return false;
             if (em.HasComponent<UnderConstruction>(u)) return false;
-            if (em.HasComponent<NotControllableTag>(u)) return false;
+            if (em.HasComponent<NotControllableTag>(u) || em.HasComponent<RunaiEscort>(u)) return false;
             if (em.HasComponent<RitualState>(u)) return false;
             if (SimpleAISystem.IsWallPosted(u)) return false;   // a tower / wall post (Game_AI.md § 6s)
             if (TransientState.Active<AttackCommand>(em, u)) return false;

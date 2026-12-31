@@ -32,6 +32,7 @@ namespace TheWaningBorder.Feraldis
         {
             ComponentType.ReadOnly<Health>(),
             ComponentType.ReadOnly<LocalTransform>(),
+            ComponentType.Exclude<ScoutBalloon>(),   // floats above the blast
         };
         static CachedEntityQuery QC_Victims;
 

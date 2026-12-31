@@ -124,16 +124,15 @@ namespace TheWaningBorder.Economy
                                   magnitude: 0.25f, duration: 12f, cooldown: SpellLadder.SectTacticalCooldown, secondary: 0.5f),
                     };
 
-                // Revive — the recently fallen return weakened.
+                // Revive — the fallen of the match return weakened (decision 158).
                 default:
                 {
                     var reach = Grow(level);
                     float frac = level <= 1 ? 0.30f : level == 2 ? 0.40f : 0.50f;
-                    float window = level <= 1 ? 10f : level == 2 ? 15f : 20f;
                     float most = level <= 1 ? 5f : level == 2 ? 10f : 15f;
                     return Spec(SectActivePowerKind.Revive, reach, "Revive",
-                        $"Your units that died in a {SectRadii.Label(reach)} area in the last {window:0}s return at {frac * 100f:0}% HP, at most {most:0}. Heroes excluded.",
-                        magnitude: frac, duration: window, secondary: most,
+                        $"Your units that fell in a {SectRadii.Label(reach)} area since the match began return at {frac * 100f:0}% HP, at most {most:0}, the last to fall first. Heroes excluded. While you aim, green shows where your dead lie: the lighter, the more.",
+                        magnitude: frac, secondary: most,
                         cooldown: SpellLadder.SectWildcardCooldown);
                 }
             }

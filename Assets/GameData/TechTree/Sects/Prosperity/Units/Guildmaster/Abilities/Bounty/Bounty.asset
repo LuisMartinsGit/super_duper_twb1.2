@@ -13,22 +13,27 @@ MonoBehaviour:
   m_Name: Bounty
   m_EditorClassIdentifier: 
   abilityName: "Bounty"
-  activation: 0
-  targeting: 2
+  activation: 1
+  targeting: 3
   affects: 4
   castTime: 0
-  duration: 0
-  cooldown: 45
-  radius: 4
+  duration: -1
+  cooldown: 0
+  radius: 15
   range: 0
   effects:
-  - kind: 57
-    value: 0.5
+  - kind: 78
+    value: 25
+  - kind: 79
+    value: 6
+  - kind: 80
+    value: 10
   aftermath: []
-  unlocksAtLevel: 1
+  unlocksAtLevel: 3
+  requiresAgeUp: 0
   damage: 0
   damageType: 0
-  aimedAtPoint: 1
+  aimedAtPoint: 0
   targetKind: 0
   icon: {fileID: 0}
   vfxPrefab: {fileID: 0}

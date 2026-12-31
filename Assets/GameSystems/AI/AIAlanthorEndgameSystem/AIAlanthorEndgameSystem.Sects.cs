@@ -413,11 +413,13 @@ namespace TheWaningBorder.AI
                     return TryPickFriendlyAtSites(em, faction, spec.Radius, FriendlyNeed.Buff, in skill,
                         out target, out why, out caught);
 
-                // Ultimates: only when the fight is pivotal. Revive returns
-                // the fallen where a fight is going badly.
+                // Revive: where the most of its dead lie, of the whole match.
+                case SectActivePowerKind.Revive:
+                    return TryPickFallen(em, faction, spec, out target, out why, out caught);
+
+                // Ultimates: only when the fight is pivotal.
                 case SectActivePowerKind.DeathWard:
                 case SectActivePowerKind.Invulnerable:
-                case SectActivePowerKind.Revive:
                 case SectActivePowerKind.FinalHour:
                     return TryPickFriendlyAtSites(em, faction, spec.Radius, FriendlyNeed.Pivotal, in skill,
                         out target, out why, out caught);
@@ -483,6 +485,44 @@ namespace TheWaningBorder.AI
                     target = default;
                     return false;
             }
+        }
+
+        /// <summary>
+        /// Where Revive brings back the most (Game_AI.md § 6e): the spot in the
+        /// faction's sight with the most of its dead in the circle, once they fill
+        /// the spell to reviveFullShare. The last to fall are looked at first, for
+        /// they return first. Never among enemies without a soldier of its own
+        /// there: who returns has half of its health at best.
+        /// </summary>
+        private static bool TryPickFallen(EntityManager em, Faction faction, SectActivePowerSpec spec,
+            out float3 target, out string why, out int caught)
+        {
+            target = default; why = null; caught = 0;
+            if (!Fallen.TryGet(em, faction, out var fallen, true)) return false;
+            int most = math.max(1, (int)spec.Secondary);
+            int need = math.max(1, (int)math.ceil(most * Cfg.reviveFullShare));
+            float r2 = spec.Radius * spec.Radius;
+            int tried = 0;
+            for (int i = fallen.Length - 1; i >= 0 && tried < Cfg.reviveSpots && caught < most; i--)
+            {
+                float3 at = fallen[i].Position;
+                if (!FactionSight.CanSee(em, faction, at)) continue;
+                tried++;
+                int n = 0;
+                for (int j = 0; j < fallen.Length; j++)
+                    if (math.distancesq(fallen[j].Position.xz, at.xz) <= r2) n++;
+                if (n <= caught) continue;
+                if (n >= need)
+                {
+                    var there = AIEngagement.Assess(em, faction, at, AITactics.Cfg.powerRadius);
+                    if (there.EnemyPower > 0 && there.MyPower <= 0) continue;
+                }
+                caught = n;
+                target = at;
+            }
+            if (caught >= need) return true;
+            why = $"{caught} of its {fallen.Length} fallen in one circle in sight, needs {need}";
+            return false;
         }
 
         private enum FriendlyNeed : byte { Heal, Buff, Pivotal }

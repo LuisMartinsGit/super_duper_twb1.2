@@ -441,9 +441,13 @@ each one must carry information, or it is noise at zoom:
 | An ability's own effect on its target | the ability landed; timed ones loop for their duration, passive auras loop on the carrier (each ability's `<Name>_Effect.prefab`, `AbilityDefSO.vfxPrefab`) | `AbilityVfxPlayer.asset` |
 | Speed fog on an economy building | the Ledger has automated it (+30 % yield, 30 s) | Ledger `AutomateFacility_Effect` |
 | Gold orbs / gold dome / hearts / slowing fog on King Lexor | King's Call aura / Liquid Courage / Life Cling / Veilshift Withdrawal | KingLexor `Abilities/` |
+| Coins on the ground, and a coin turning over soldiers' heads | a Guildmaster's **Largesse**: whoever wears one is after the coins and neither fights nor obeys | `GuildmasterGold.asset`; §6.16 |
+| The heap of golden cubes on a Guildmaster's back | his hero level: one cube at 1, nine at 10 | `GuildmasterHero`; §6.16 |
+| Small golden cubes flying to him, or from him | a death has paid him; or he restocks or buys whoever they fly to | `GuildmasterGold.asset`; §6.16 |
 | Green healing ring / green dome / leaf poof | Renewal: Hands of Plenty landing (+ regen loop at III) / Second Wind ward / Raise Anew | `SectPowerVfx.asset`, `RenewalVfx.asset` |
 | A wave that runs over the ground from a crystal statue, and a faint edge where it ends | a Litharch's **ward** has just pulsed; the edge is how far it reaches. Its shape and colour say which ward: rings, green arms, a blue beam, gold squares, a toothed ring | §6.8; `WardPulseVfx.asset` |
 | A wall of light along the curse's edge | a Cleansing Ward holds the line there. When it rears up, a pulse is pushing the curse back; a Cleanse Pulse does that once, out from where it lands. The crystal behind it is still cursed | §6.8; `WardPulseVfx.asset` |
+| A green field on the ground and on the minimap, lighter where it is denser | **one's own dead, those who can be brought back**: drawn while Revive is aimed, and for some seconds after The Great Rewind where they stood up. The scale ends at the densest place, so the lightest green is always where most of them lie. Its owner alone sees it, and it never covers units or buildings (2026-12-30, decision 158) | `FallenMap.asset`; [Sects.md](Sects.md) § Sect of Renewal |
 | Loot glow on the ground / flicker on a unit | the Shardroot lies here / this unit carries it (drop and pick-up bursts mark the change) | `ShardrootVfx.asset` |
 
 ### 6.4 The curse veil (2026-09-18)
@@ -1234,7 +1238,7 @@ engine something heavy hangs in the air:
 |---|---|---|
 | **Battering Ram** | its beam hangs in two hoops of runes and touches nothing, below a roof of dark tiles in gold with an eye in its gable | the beam is drawn back before the blow and thrown at the wall in the moment the blow lands; ring, flash and splinters at its head |
 | **Catapult** | two drums of aether wind the arm; the stone floats between the four claws at its end, in a ring of runes | the arm goes over the top and strikes the bar; what lay on it is what flies, and the next one is there when the arm has been drawn back |
-| **Cannon** (`Alanthor_Trebuchet`) | a crystal heart hangs over the breech between claws that do not hold it; a ring of runes turns before the muzzle | the barrel rises when it is set up; a shot breaks out of the muzzle in a burst of light and throws barrel and carriage back |
+| **Cannon** (`Alanthor_Trebuchet`) | a crystal heart hangs over the breech between claws that do not hold it; a ring of runes turns before the muzzle | the barrel sinks after a shot and rises again as the engine reloads: raised, it is loaded; a shot breaks out of the muzzle in a burst of light and throws barrel and carriage back |
 
 **The light is the reload.** It is low after a shot, gathers as the engine reloads,
 and flares when it shoots. What floats turns the faster the more light there is.
@@ -1463,7 +1467,9 @@ clothes. In the age 0 worker, the clothes are tattered and the hair is dishevele
 the Alanthor worker, he has a tailored look and a hat"*. About a first Worker, put together
 from the Scouts' pieces: *"Use blender. These look like rubbish. I expect the same LOD as in
 the ledger"*. About a second, modelled freehand: *"character looks cartoonish. and has swolen
-cheeks/lips, strange ears"*, *"lookup a basic human shape, and model from there"*.
+cheeks/lips, strange ears"*, *"lookup a basic human shape, and model from there"*. About a
+third, a man of true proportions on that basic shape, once he stood among the soldiers:
+*"make it match the spearman"*.
 
 | Unit | Known by | The player's colour |
 |---|---|---|
@@ -1475,19 +1481,28 @@ cheeks/lips, strange ears"*, *"lookup a basic human shape, and model from there"
 
 - **Both Workers are one man** with one hammer and the same movements. **No cowl, no beard, no
   pickaxe.** He builds and digs with the same blow.
-- **He is modelled on a real human figure, with true proportions.** The base is MakeHuman's
-  base mesh (public domain, CC0), shaped into a working man of about thirty-five and brought
-  into the Worker's rest pose with real hands shut round the shaft. His head, forearms and
-  hands (and the Age 0 man's shins) are that mesh; everything he wears is modelled on that
-  body. No larger head, no face drawn freehand: both were tried and both read as a cartoon.
+- **He has the Spearman's build, on a real human figure.** The base is MakeHuman's base mesh
+  (public domain, CC0), shaped by its own targets into a strong working man of about forty,
+  held against `Spearman.fbx` part by part (`tools/blender/worker/measure_both.py`) and
+  brought into the Worker's rest pose with real hands shut round the shaft: a head 1.22 times
+  a real man's, a deep chest carried over his hips, thick arms, large hands and a hammer as
+  heavy as they are, thighs, shins and boots as thick as the Spearman's, his height. His
+  head, forearms and hands (and the Age 0 man's shins) are that mesh; everything he wears is
+  modelled on that body, cut as the soldiers are: thick cloth, heavy edges, large buttons and
+  buckles. **His face is the base mesh's own** (a broad jaw, a strong nose, a low brow): one
+  drawn freehand read as a cartoon. A Worker of true proportions was built before this one;
+  among the soldiers he looked thin and small-headed.
 - **He is as heavy as the Ledger** (`LedgerHeroAuthor.cs`): two meshes under one `LODGroup`, the
-  full one of about 16,400 triangles (Alanthor 16,505, Age 0 16,371) and a second of about
+  full one of about 16,400 triangles (Alanthor 16,521, Age 0 16,414) and a second of about
   6,830, changing at the Ledger's steps (0.7 and 0.005 of the screen's height). Two sheets,
   both with normal maps baked from the sculpture: what is painted once for all players
   (2048) and the player's cloth (1024; every player's dyed copy is 512).
 - **Painted by the Dota 2 character art guide** the developer pointed to: darkest at his
   boots, lightest and strongest in colour high on him, the player's colour on his upper body,
-  detail where it matters and quiet elsewhere.
+  detail where it matters and quiet elsewhere. **And with the Spearman's hand** (measured on
+  `Spearman_L1_Albedo.png`): broad strokes in place of fine thread, a light from above and
+  ahead painted into every surface, deep shade where one piece lies on another, edges rubbed
+  pale; weathered skin, mid-brown leather, steel that leans to blue.
 - **A rider and his horse are one model**, one skeleton with one Animator. Only King Lexor still
   is two (`MountedRider`); he and the Litharch of Age 0 are the last ones mixed from the kits.
 - **Their looks follow the faction** (`UnitAgeKit`):
@@ -1513,6 +1528,72 @@ prefabs, `Render Rider, Litharch and Worker Icons` draws their icons, `Check Rid
 Workers` takes pictures of every look and movement (`Temp/riders/`). The Worker of Age 0 has a
 controller of his own (`WorkerRagged.controller`): `Worker.controller` beside it still drives the
 Slave and the Tinker.
+
+### 6.15 The Runai's Worker and the scouting balloon (2026-12-29)
+
+Developer, about the Runai's Fortress: *"Worker (same as alanthor, different skin)"*, *"Same as
+Alanthor, can send a baloon in one direction to scout"*, *"the scout leaces a baloon behind"*.
+
+| | Known by | The player's colour |
+|---|---|---|
+| **Worker** (Runai) | a cloth wound round his head in the place of the cap, a sash, wide trousers gathered at the calf, the tails of a coat, soft shoes | head cloth, waistcoat, tails |
+| **Scouting balloon** | a tall pointed drop of silk with a scalloped hem and a silver crown, a wicker basket under it with a spyglass and a carpet over its rim | all of the silk |
+
+- **He is the Alanthor's man (§ 6.14), dressed again**: the same face, hands, hammer, movements and
+  weight. What the Runai buildings wear, he wears: the player's cloth with cream piping, teal, a
+  little silver. After Desert Trials he slings a stone with his free left hand; the sling is only
+  seen while he does.
+- **The Scout is the Alanthor's Scout**, in every colour and movement.
+- **The balloon is pointed like the domes of the Runai and never a ball**, so that it is not taken
+  for a Sky Barge. What lifts it is a **sun-stone**, a warm light and no fire. A small light, never
+  neon blue: that means a unit's skill (§ 6.11).
+- **One that hangs is tied to the ground by a rope; one that is on its way has none** and leans
+  into its flight. Shot down, the silk falls together over the basket and it comes down; one
+  whose time is over drifts off upwards. It throws a shadow, by which its place on the ground is read.
+
+Both are made by `tools/blender/runai_units/` (README there), put into the game by `Waning Border >
+Art > Units > Author Runai Worker` and `Author Scouting Balloon`. The balloon has no bones:
+`ScoutBalloonView` moves its three parts by the numbers on `ScoutBalloonView.asset`.
+
+### 6.16 The Guildmaster (2026-12-30)
+
+Developer: *"The Guildmaster is able to turn any battlefield into profit and he can make sure
+that soldiers are equipped to their best"*, *"Alanthor is a medieval/japanese/roman
+artherpunk society. take this into account"*, *"The key as a weapon belongs to kingdom hearts.
+His weapon must be a sword or a walking staff"*. He chose the man with the strongroom on his
+back, and the cyan of the Ledger's holograms for its light.
+
+| | Known by | The player's colour |
+|---|---|---|
+| **Guildmaster** | his Treasury on his back, taller than he is, and on it a heap of golden cubes; a walking staff; a case of arms at his side | cloak, lid and round door of the vault |
+
+- **At first sight a man who does business here**, no soldier, no wizard, no king: a merchant of
+  about forty, laurel on his head, fur and a chain of office, a Roman skirt under a robe that
+  closes the Japanese way, greaves, coins with a square hole on strings at his belt. His clothes
+  are brown and almost black, so that three things stand out: the player's colour, gold, and a
+  thin line of cyan (`#33c6d9`) that frames the gold. **Never a key anywhere on him.**
+- **The gold tells his hero level.** One cube at level 1, more grow out of it, nine at level 10:
+  2.67 m to 3.24 m over the ground. When he falls it breaks off and rolls away.
+- **A real man of a soldier's height** (§ 14), drawn larger as every hero is. As heavy as the Ledger:
+  16,496 triangles and 6,992, one sheet of 2048, `LedgerBody.shader`. A corpse in that shader dissolves in
+  its own colours.
+- **He shows what he does.** A skill below level 10 needs his left arm only, for it comes in the middle
+  of a run or a fight; standing, all of him makes it. He throws with an open hand; the staff strikes the
+  ground, and drawers and blades come out of the vault; its round door opens on the gold.
+- **Whatever is gold in the air is his trade and no magic:**
+
+| What one sees | What it means |
+|---|---|
+| a handful of coins on its way, then on the ground, and a golden ring that runs out from it | **Largesse**: how far the coins draw enemies |
+| a coin that turns over a soldier's head | he is after the coins: he neither fights nor obeys. After **Seize**: he has just been bought |
+| small cubes that spring from a dead soldier into the gold on the vault | **Bounty**: this death has paid |
+| a cyan ring from his staff, and a cube to every soldier round him | **Restock**: who has got something |
+| a wide golden ring, and cubes out of the open vault | **Seize**: who changes sides |
+
+The model, its paint and its movements are made by `tools/blender/heroes/guildmaster/` (every step with
+its pictures: `docs/Art/Heroes/Guildmaster/`) and put into the game by `Waning Border > Art > Units >
+Author Guildmaster`. `GuildmasterHero` moves him, `GuildmasterGold` draws what flies; how large, how
+many and how bright is on `GuildmasterGold.asset`.
 
 ## 7. Fog of war & the void
 

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Swift Wheels II
   role: Economy
   effect: 
-  desc: "Caravans move another 15% faster."
+  desc: "Caravans are another 10% faster."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 45
@@ -24,9 +24,9 @@ MonoBehaviour:
   - Runai_SwiftWheels
   culture: Runai
   cost:
-    Supplies: 260
-    Iron: 100
-    Veilstone: 40
+    Supplies: 550
+    Iron: 200
+    Veilstone: 150
   effects:
     gatherSpeedMult: 0
     meleeAttackSpeedMult: 0

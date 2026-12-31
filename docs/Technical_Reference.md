@@ -195,13 +195,25 @@ produce veilstone / veilsteel (research in
 - A lock timer follows each deposit/withdraw
 - Simple, capped interest (decision 41, 2026-10-05): `StoredAmount += min(Principal, interestPrincipalCap) * rate * dt / 60`. `VaultStorage.Principal` is the stored amount as of the last deposit (`CommandRouter.VaultTransferDirect` re-bases it on deposit, zeroes it on withdraw); interest is never added to it, so nothing compounds, and stored amount above the SO's `interestPrincipalCap` earns nothing
 
-### Trade Economy (Runai)
+### Trade Economy (Runai, 2026-12-30)
 
-- Trade Hubs spawn caravans every 22s (max 3 per route)
-- Base yield: 20 Supplies per caravan delivery
-- Distance bonus: +25% if route > 60 units
-- Caravan armor aura: +1 to nearby caravans
-- 5 TradePatrol escorts per trade lane (uncontrollable)
+Rules: [Age_1_Runai.md § 3](Design/Age_1_Runai.md). Code: `Assets/GameData/TechTree/Civs/Runai/Economy/`,
+numbers on `RunaiTradeSystem.asset` and the caravan's and its soldiers' SOs.
+
+- **State.** `RunaiFleetSlot`, a buffer on the faction's bank entity: one element a caravan (the
+  wagon, the post it drives to, whether the player named it, its cargo from the next loading on,
+  the seconds until a lost one is replaced). `RunaiCaravan` on the wagon is the trip under way,
+  `RunaiEscort` on a soldier names its slot.
+- **`RunaiFleet`** (static): size and speed by research, `Road` / `Pay` / `PerMinute`, the choice of
+  a road (`AutoPost`) and of a cargo (`AutoGood`), the player's orders (`IsValid` / `Execute`) and
+  what the panels show (`TryDescribe`, `TryDescribeRoad`, `ExpectedPerMinute`).
+- **`RunaiTradeSystem`**: the slots, the drive along `RoadGraphSystem`'s paths, loading and pay
+  (`.Caravans.cs`), the soldiers and The Call (`.Escorts.cs`). Whatever has `TradeDriven` is moved
+  and given its targets by this system alone; the targeting system leaves it be.
+- **Orders** (lockstep `CaravanOrder`, `CommandRouter.IssueCaravanOrder`): cargo, post, own road, one
+  more / one fewer on a cargo.
+- **`CaravanLootSystem`**, before `DeathSystem`: an enemy player who destroyed a caravan is paid
+  `lootShare` of its load, in the good it carried.
 
 ### Wall Compartment Income (Alanthor)
 
@@ -353,8 +365,7 @@ Crystalling, Veilstinger and Godsplinter: the numbers are on their SOs (`Border/
 
 | Unit | HP | Speed | Damage | Pop | Behavior |
 |------|----|-------|--------|-----|----------|
-| Caravan | 120 | 5.6 | 0 | 0 | Uncontrollable, auto-trades between posts, drops cargo on death |
-| Trade Patrol | 80 | 5.0 | 8 | 0 | 5 per trade lane, auto-patrols and engages enemies |
+| Caravan and its soldiers | on their SOs | | | 0 | Driven by `RunaiTradeSystem` (Trade Economy, above); half the cargo to an enemy who destroys it |
 
 ---
 
@@ -387,8 +398,6 @@ the building SO in `Assets/GameData/TechTree/Age0/Buildings/<Building>/`.
 | Building | HP | Cost | LoS | Trains | Special |
 |----------|----|------|-----|--------|---------|
 | Thessara's Bazaar | 2700 | 600S+200I+100C | 26 | Spearman, Skirmisher, Raider | Mobile HQ (pack/unpack). 2 training queues. +40 pop |
-| Outpost | 900 | 140S+20I | 22 | - | Trade route anchor, 18-unit vision radius |
-| Trade Hub | 1200 | 240S+40I | 24 | - | Spawns caravans (1/22s, max 3). +25% yield for long routes |
 | Runai Vault | 1100 | 1500S+250I+200C | 20 | - | Banking (3% interest/min) with tariff synergy |
 | Veilsteel Foundry | 1500 | 450S+120I+100C | 20 | - | Veilsteel crafting (20% loss factor) |
 | Siege Workshop | 1100 | 320S+140I+60C | 20 | Sand Ballista | Siege unit training |
@@ -1886,25 +1895,9 @@ Both long-range creatures report their reach to `TargetingSystem` (`AttackReach`
 
 A wave's size counts the links: `CurseTerritorySystem.DraftFromGarrisons` adds up `CombatPowerOf`, times `BorderSettingsSO.CrystallingsTogether` / `VeilstingersTogether` for as many of a kind as march; `SimpleAISystem.CurseUnitPower` uses the same two for what the computer players expect at a curse node.
 
-### Caravan Death System
+### Caravans
 
-Runs BEFORE DeathSystem. On trader death:
-1. Killer receives 50% of trader's current cargo as Supplies
-2. Lane's ActiveTraders decremented
-3. Replacement trader timer reset to 60s (1 minute)
-
-### Trading Post Chain System
-
-| Parameter | Value |
-|-----------|-------|
-| LaneDiscoveryInterval | 2s |
-| SecondTraderDelay | 240s (4 minutes) |
-| MaxTradersPerLane | 2 |
-| PatrolUnitsPerLane | 5 |
-| BaseIncome | 25 Supplies |
-| RouteLengthDivisor | 30 |
-
-**Chain**: Posts numbered sequentially per faction. Lanes: Post N -> Post N+1. First trader spawns immediately. Trader cargo: `25 * (distance / 30)`. 5 patrol units spread evenly along lane on creation.
+See Trade Economy (Runai), above. The trading post chains and their lanes are gone.
 
 ---
 

@@ -368,6 +368,8 @@ namespace TheWaningBorder.UI.Ingame
 
             used += RenderUpgradeSlot(em);
             RenderProgress(em, info);
+            // Thessara's Crossing: who carries what, beside its research (Caravans.cs).
+            RenderTrade(em);
             return used;
         }
 

@@ -313,6 +313,7 @@ function Invoke-Mp {
         # PS 5.1: a conditional inline element evaluates to $null when the
         # switch is off, and Start-Process refuses null ArgumentList items.
         if ($Monkey) { $argList += "-twbMpMonkey" }
+        if ($FactionCulture -ne "") { $argList += @("-twbFactionCulture", (Quote-Arg ($FactionCulture -replace '\s', ''))) }
         if ($Rich)   { $argList += "-twbRich" }
         if ($MaxStart) { $argList += "-twbMaxStart" }
         # THE REPLAY FEED, HOST ONLY. MapTrace.txt is what the report's map

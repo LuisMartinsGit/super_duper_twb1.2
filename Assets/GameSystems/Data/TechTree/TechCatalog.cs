@@ -332,6 +332,8 @@ public static class TechCatalog
             if (u.hp <= 0f)          Warn($"unit '{u.id}' has hp {u.hp} — spawns unkillable-adjacent or instantly dead");
             if (u.lineOfSight <= 0f) Warn($"unit '{u.id}' has lineOfSight {u.lineOfSight} — it will never acquire a target");
             if (u.radius <= 0f)      Warn($"unit '{u.id}' has radius {u.radius} — no collision or selection footprint");
+            if (u.fireCone < 0f || u.fireCone > 360f) Warn($"unit '{u.id}' has fireCone {u.fireCone} — a cone is 0 (none) to 360 degrees");
+            if (u.fireCone > 0f && u.aimTime > 0f) Warn($"unit '{u.id}' has a fireCone and an aimTime of {u.aimTime} — with a cone it never aims, so that time does nothing");
         }
         foreach (var b in _buildingsById.Values)
         {
@@ -980,21 +982,27 @@ public static class TechCatalog
     /// empty field means every culture. The Gatherer's Hut's Alanthor Guild
     /// line and Feraldis Raider Camp line carry their culture on the SO since
     /// 2026-10-03, so the id switch that used to special-case them is gone.
+    /// Its `closedTo` field is the other half: the cultures that leave the tech
+    /// behind when they age up.
     /// </summary>
     public static bool CultureAllows(TechnologyDef tech, byte culture)
     {
         if (tech == null) return true;
 
-        if (!string.IsNullOrEmpty(tech.culture))
-        {
-            switch (tech.culture)
-            {
-                case "Runai":    return culture == Cultures.Runai;
-                case "Alanthor": return culture == Cultures.Alanthor;
-                case "Feraldis": return culture == Cultures.Feraldis;
-            }
-        }
-        return true;
+        if (tech.closedTo != null)
+            foreach (string closed in tech.closedTo)
+                if (CultureOf(closed) is byte c && c == culture) return false;
+
+        return CultureOf(tech.culture) is not byte only || only == culture;
     }
+
+    /// <summary>The culture a tech SO names, or null when it names none.</summary>
+    private static byte? CultureOf(string name) => name switch
+    {
+        "Runai"    => Cultures.Runai,
+        "Alanthor" => Cultures.Alanthor,
+        "Feraldis" => Cultures.Feraldis,
+        _          => (byte?)null,
+    };
 
 }

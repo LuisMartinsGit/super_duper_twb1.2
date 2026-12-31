@@ -446,7 +446,10 @@ namespace TheWaningBorder.Core.Commands.Types
         /// <summary>The group entity and its members' back-references.</summary>
         /// <summary>Convoy numbers. Only compared for equality inside one
         /// match: every peer executes the same orders in the same order, so the
-        /// same orders share a number on every peer whatever its starting value.</summary>
+        /// same orders share a number on every peer whatever its starting value.
+        /// A save carries the counter (SnapshotState): until 2026-12-30 it began
+        /// anew after a load, and a march could get the number of one from
+        /// before the save and wait for strangers.</summary>
         private static int s_convoySeq;
 
         /// <summary>The leader's start. On a map with overpasses it stands at the

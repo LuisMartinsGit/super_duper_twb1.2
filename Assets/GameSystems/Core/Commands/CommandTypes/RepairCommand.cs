@@ -27,6 +27,7 @@ namespace TheWaningBorder.Core.Commands.Types
 
             // Clear conflicting commands
             CommandHelper.ClearAllCommands(em, worker);
+            CommandCleanup.ClearCombat(em, worker);   // as BuildCommandHelper does
 
             // A drafted mining worker must leave the mining state machine —
             // same fix as BuildCommandHelper.Execute (WorkerState kept driving

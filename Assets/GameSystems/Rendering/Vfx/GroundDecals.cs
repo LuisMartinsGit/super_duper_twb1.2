@@ -43,6 +43,15 @@ namespace TheWaningBorder.Rendering
         /// </summary>
         const string SourceMaterial = "TWBTerritoryBorderDecal";
 
+        static readonly int NormalBlendId = Shader.PropertyToID("Normal_Blend");
+
+        /// <summary>
+        /// Light a decal as flat ground. By default it is lit by the shape under
+        /// it, and among the blades of tall grass that is a different one for
+        /// every pixel: a ring or a picture turned to specks there.
+        /// </summary>
+        public static void LightAsFlat(Material m) => m.SetFloat(NormalBlendId, 1f);
+
         static Material _source;
         static Transform _root;
         static int _terrainVersion = -1;
@@ -215,6 +224,26 @@ namespace TheWaningBorder.Rendering
             return tex;
         }
 
+        /// <summary>A band with soft long sides (the width is x): stretched, a line on the ground.</summary>
+        public static Texture2D Band()
+        {
+            const int key = 2_000_000, resolution = 16;
+            if (_shapes.TryGetValue(key, out var cached) && cached != null) return cached;
+
+            var tex = NewShapeTexture(resolution, "GroundDecalBand");
+            var px = new Color32[resolution * resolution];
+            for (int y = 0; y < resolution; y++)
+            for (int x = 0; x < resolution; x++)
+            {
+                int edge = Mathf.Min(x, resolution - 1 - x);
+                px[y * resolution + x] = new Color32(255, 255, 255, (byte)Mathf.Min(255, edge * 85));
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, false);
+            _shapes[key] = tex;
+            return tex;
+        }
+
         // shape + colour -> a texture carrying that colour. Cached: bounded by
         // shapes times the handful of faction colours.
         static readonly Dictionary<(Texture2D, uint), Texture2D> _tinted = new();
@@ -318,6 +347,7 @@ namespace TheWaningBorder.Rendering
             m = new Material(_source) { name = $"GroundDecal_{shape.name}" };
             m.SetTexture("Base_Map", tinted);
             m.SetTexture("_BaseMap", tinted);
+            LightAsFlat(m);
 
             _materials[(shape, key)] = m;
             return m;

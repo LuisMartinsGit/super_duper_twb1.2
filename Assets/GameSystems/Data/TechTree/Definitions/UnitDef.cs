@@ -40,6 +40,11 @@ namespace TheWaningBorder.Data
         /// shot. Was a per-factory DefaultAimTime constant in 16 unit factories
         /// until 2026-08-27.</summary>
         public float aimTime;
+        /// <summary>Degrees of the cone before its muzzle, from side to side
+        /// (a Cannon's, docs/Design/Combat_Pacing.md § The Cannon's cone): loaded,
+        /// it shoots at once at a target inside it and has no aimTime. 0: it has
+        /// no cone and aims.</summary>
+        public float fireCone;
 
         // ==================== Spatial ====================
         /// <summary>Collision / selection radius in metres. Was a per-factory

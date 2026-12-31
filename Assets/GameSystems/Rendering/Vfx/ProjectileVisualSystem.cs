@@ -126,6 +126,7 @@ namespace TheWaningBorder.Rendering
             _ballTemplate = SiegeStoneFx.Ball(_stoneTemplate);
             _cannonTemplate = SiegeStoneFx.Aether(_ballTemplate, Cfg.cannonPaint, Cfg.cannonBall);
             _loadTemplate = SiegeStoneFx.Load(_stoneTemplate);
+            _slingTemplate = SiegeStoneFx.Pebble(_stoneTemplate, Cfg.slingStone);
             AddTrail(_ballTemplate);
             AddTrail(_cannonTemplate);
             AddTrail(_loadTemplate);
@@ -299,6 +300,10 @@ namespace TheWaningBorder.Rendering
                 {
                     template = _laserTemplate;
                 }
+                else if (_slingTemplate != null && FromASling(entity))
+                {
+                    template = _slingTemplate;
+                }
                 else
                 {
                     template = FromACrossbow(entity) ? _boltTemplate : _arrowTemplate;
@@ -329,7 +334,7 @@ namespace TheWaningBorder.Rendering
                 var shot = stone && (template == _ballTemplate || template == _cannonTemplate) ? TheWaningBorder.Audio.Sfx.StoneImpact      // a cannon goes off
                          : stone ? TheWaningBorder.Audio.Sfx.StoneShot
                          : bolt ? TheWaningBorder.Audio.Sfx.BoltShot
-                         : isPlainArrow ? TheWaningBorder.Audio.Sfx.ArrowShot
+                         : isPlainArrow || template == _slingTemplate ? TheWaningBorder.Audio.Sfx.ArrowShot
                          : TheWaningBorder.Audio.Sfx.CrystalShot;
                 TheWaningBorder.Audio.GameSounds.PlayAt(shot, go.transform.position);
 
@@ -381,6 +386,7 @@ namespace TheWaningBorder.Rendering
                         if (pv.Kind != 0) Shines(pv, at, Quaternion.identity);
                         continue;
                     }
+                    if (pv.Template == _slingTemplate) { Slung(pv, at); continue; }
                     pv.Go.transform.SetPositionAndRotation(at, transforms[i].Rotation);
                     var stick = StickOf(pv.Template);
                     if (stick.Long > 0f && !pv.Hidden) Streak(at, pv.Go.transform.forward, pv.Go.transform.localScale.x, stick);
@@ -514,7 +520,7 @@ namespace TheWaningBorder.Rendering
             _pools.Clear();
 
             // The templates live outside the scene: nobody else takes them away.
-            foreach (var template in new[] { _arrowTemplate, _boltTemplate, _ballistaBoltTemplate, _laserTemplate, _fireballTemplate, _stoneTemplate, _stoneImpactTemplate, _ballTemplate, _cannonTemplate, _loadTemplate })
+            foreach (var template in new[] { _arrowTemplate, _boltTemplate, _ballistaBoltTemplate, _laserTemplate, _fireballTemplate, _stoneTemplate, _stoneImpactTemplate, _ballTemplate, _cannonTemplate, _loadTemplate, _slingTemplate })
                 if (template != null) Destroy(template);
             if (_ballistaBolt != null) Destroy(_ballistaBolt);
         }

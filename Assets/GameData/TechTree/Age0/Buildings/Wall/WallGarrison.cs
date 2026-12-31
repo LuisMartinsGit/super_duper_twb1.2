@@ -117,6 +117,7 @@ namespace TheWaningBorder.Entities
         {
             if (!MayEnter(em, unit, module)) return false;
             if (em.HasComponent<WallGarrisonedIn>(unit)) return false;
+            if (em.HasComponent<RunaiEscort>(unit)) return false;   // out on The Call: it walks back in a minute
             if (!HasFreeSlot(em, module)) return false;
             if (em.HasComponent<UnderConstruction>(module)) return false;
             if (!em.HasComponent<FactionTag>(unit) || !em.HasComponent<FactionTag>(module)) return false;

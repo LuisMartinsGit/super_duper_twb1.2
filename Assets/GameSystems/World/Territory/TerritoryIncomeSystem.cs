@@ -230,21 +230,6 @@ namespace TheWaningBorder.World
                 TheWaningBorder.Sects.AlanthorSectEconomy.AddRate(owner,
                     yield.Supplies, yield.Iron, yield.Veilstone);
 
-                // RUNAI (docs/Design/Age_1_Runai.md §3.1): nothing a Runai
-                // territory makes reaches the bank by itself — it becomes the
-                // stock of the depots standing there, and caravans carry it to
-                // a market (RunaiTradeSystem). A territory with no depot pays
-                // nothing. EXCEPT the start territory (2026-10-14): it spawns no
-                // wagons and pays the bank directly, as in Age 0.
-                if (census.CultureOf((Faction)owner) == Cultures.Runai
-                    && !TheWaningBorder.Runai.RunaiTradeSystem.IsHomeGround(t))
-                {
-                    TheWaningBorder.Runai.RunaiTradeSystem.Deposit(em, t, (Faction)owner,
-                        yield.Supplies * minutes, yield.Iron * minutes,
-                        yield.Veilstone * minutes);
-                    continue;
-                }
-
                 // Ledger-tagged as Other: the source split is booked below.
                 FactionEconomy.Add(em, (Faction)owner, new Cost
                 {
@@ -565,9 +550,9 @@ namespace TheWaningBorder.World
 
         /// <summary>
         /// A faction's steady income per minute, by where it comes from.
-        /// PRODUCED is Territory + Buildings. Lumpy income
-        /// (Vault withdrawals, caravans, loot, kill rewards) is not a rate
-        /// and is not in it.
+        /// PRODUCED is Territory + Buildings; the Runai caravans come on top, as
+        /// what they bring in a minute on the roads they drive now. Lumpy income
+        /// (Vault withdrawals, loot, kill rewards) is not a rate and is not in it.
         /// </summary>
         public struct FactionIncome
         {
@@ -600,9 +585,16 @@ namespace TheWaningBorder.World
                 Veilstone = Territory.Veilstone + Buildings.Veilstone,
             };
 
+            /// <summary>What the Runai caravans bring if nobody stops them
+            /// (docs/Design/Age_1_Runai.md §3.3).</summary>
+            public TerritoryYield Caravans;
+
             /// <summary>The faction's steady income per minute. Nothing steady
-            /// spends, so it is what it produces.</summary>
-            public TerritoryYield Net => Produced;
+            /// spends, so it is what it produces and what its caravans bring.</summary>
+            public TerritoryYield Net
+            {
+                get { var y = Produced; Add(ref y, Caravans); return y; }
+            }
         }
 
         private const int IncomeCacheSlots = 16;
@@ -673,6 +665,9 @@ namespace TheWaningBorder.World
             inc.Buildings.Supplies += vaultSupplies;
             inc.Buildings.Iron += vaultIron;
             inc.Buildings.Veilstone += vaultVeilstone;
+
+            TheWaningBorder.Runai.RunaiFleet.ExpectedPerMinute(em, faction,
+                out inc.Caravans.Supplies, out inc.Caravans.Iron, out inc.Caravans.Veilstone);
 
             if (cacheable)
             {
@@ -793,8 +788,12 @@ namespace TheWaningBorder.World
             float veilMult = culture == Cultures.Feraldis ? FeraldisVeilstoneMultiplier : 1f;
             // The Mine research (Deep Shafts / Rich Seams) raises Veilstone Mines
             // exactly as it raises iron Mines (2026-11-09).
-            y.Veilstone = OreSlotYield(em, c.Ore[1], territory, drainMinutes, LadderFor(VeilstoneMineId, culture),
-                                       veilMult, true, MineTechMultiplier(owner), split, 2);
+            // A Runai holds an outcrop for its Sanctuary, which makes religion
+            // points and nothing else (Age_1_Runai.md § 3.1, decision 154): the
+            // node pays nothing and keeps its reserve.
+            if (culture != Cultures.Runai)
+                y.Veilstone = OreSlotYield(em, c.Ore[1], territory, drainMinutes, LadderFor(VeilstoneMineId, culture),
+                                           veilMult, true, MineTechMultiplier(owner), split, 2);
 
             // ── Territory claims ─────────────────────────────────────────
             //
@@ -930,7 +929,7 @@ namespace TheWaningBorder.World
             /// <summary>Per built extractor: the Feraldis crew share of its income (docs/Design/Age_1_Feraldis.md §3.1).</summary>
             private readonly List<float> _builtCrew = new List<float>();
             /// <summary>Each faction's completed culture, read ONCE per census
-            /// (2026-10-15, perf): Yield and the Runai branch asked
+            /// (2026-10-15, perf): Yield asked
             /// GetCompletedCulture — two Hall-array copies — per territory.
             /// Same first-Hall-wins answer, so the tick is bit-identical.</summary>
             public readonly byte[] Culture = new byte[32];

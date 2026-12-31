@@ -102,9 +102,8 @@ namespace TheWaningBorder.Economy
         // value is serialized (PendingSectStrike.Kind, SectPowerVfx.asset).
         TrespassStrike,     // Antiquity "Trespass": full damage inside the caster's
                             // territory, half outside (Magnitude = full damage)
-        Revive,             // Renewal "Revive": recently fallen units return
-                            // (Magnitude = HP fraction, Duration = window s,
-                            //  Secondary = most units)
+        Revive,             // Renewal "Revive": units fallen since the match began
+                            // return (Magnitude = HP fraction, Secondary = most units)
         WardCharge,         // Fortitude "Ward Discharge": arm one own structure
                             // (Magnitude = damage per pulse, Secondary = pulses,
                             //  Duration = seconds between pulses; Radius = trigger)

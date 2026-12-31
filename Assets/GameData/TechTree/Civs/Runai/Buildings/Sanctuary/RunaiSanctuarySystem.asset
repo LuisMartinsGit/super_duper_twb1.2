@@ -20,5 +20,3 @@ MonoBehaviour:
   veilboundIntervalSeconds: 20
   veilboundRadius: 14
   voiceRadius: 40
-  rpPerTrade: 2
-  veilstonePerTrade: 80

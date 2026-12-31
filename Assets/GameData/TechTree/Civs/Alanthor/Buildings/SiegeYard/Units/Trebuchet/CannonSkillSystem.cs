@@ -1,15 +1,19 @@
 // CannonSkillSystem.cs
 // The Cannon's two skills (docs/Design/Age_1_Alanthor.md § The Cannon's skills,
-// 2026-12-28). It uses both by itself, once it has set up, unless its owner has
-// switched one off (UnitSkillSwitches).
+// 2026-12-28). It uses both by itself, unless its owner has switched one off
+// (UnitSkillSwitches).
 //
 //   Shrapnel    a cone of splinters into a formation that has come close: every
 //               enemy unit in it is hurt at once. Buildings are not.
 //   Rapid Fire  a warning everybody sees, then several ordinary balls one right
-//               after the other. A Cannon that packs up or has nobody left to
-//               shoot at during the warning gives it up, and has not spent it.
+//               after the other in place of its next shot. The light gathers while
+//               it reloads, and holds back no shot that is ready; it goes on while
+//               the Cannon moves or aims at somebody else (decision 159). It goes
+//               out when nobody has been in reach for rapidKeeps, and is not spent
+//               unless a round has left.
 //
-// The ordinary shot waits meanwhile (RangedCombatSystem.Fire asks Holds).
+// Its rounds take the place of the ordinary shot (RangedCombatSystem.Fire asks
+// Holds) and go by the same cone before its muzzle.
 //
 // Deterministic: fixed sim step, casters in StableOrder; of two cones that catch
 // as many, the one aimed at the lower network number.
@@ -45,7 +49,7 @@ namespace TheWaningBorder.Abilities
         protected override void OnCreate()
         {
             _cannons = GetEntityQuery(ComponentType.ReadWrite<CannonSkills>(), ComponentType.ReadWrite<ArcherState>(),
-                ComponentType.ReadOnly<TrebuchetState>(), ComponentType.ReadOnly<Target>(), ComponentType.ReadOnly<FactionTag>(),
+                ComponentType.ReadOnly<FiringCone>(), ComponentType.ReadOnly<Target>(), ComponentType.ReadOnly<FactionTag>(),
                 ComponentType.ReadOnly<Health>(), ComponentType.ReadWrite<LocalTransform>(),
                 ComponentType.Exclude<DeathAnimationState>());
             _victims = GetEntityQuery(ComponentType.ReadOnly<UnitTag>(), ComponentType.ReadOnly<Health>(),
@@ -55,9 +59,12 @@ namespace TheWaningBorder.Abilities
             RequireForUpdate<EndSimulationEntityCommandBufferSystem.Singleton>();
         }
 
-        /// <summary>Does <paramref name="shooter"/> keep back its ordinary shot?</summary>
+        /// <summary>Does <paramref name="shooter"/> keep back its ordinary shot? Only for the rounds that take its place.</summary>
         public static bool Holds(EntityManager em, Entity shooter)
-            => em.HasComponent<CannonSkills>(shooter) && em.GetComponentData<CannonSkills>(shooter).Busy;
+            => em.HasComponent<CannonSkills>(shooter) && em.GetComponentData<CannonSkills>(shooter).Rounds > 0;
+
+        /// <summary>The light begins so much earlier, seconds, than it takes: it has gathered when the reload is over.</summary>
+        private const float Early = 0.1f;
 
         protected override void OnUpdate()
         {
@@ -81,65 +88,76 @@ namespace TheWaningBorder.Abilities
                 s.ShrapnelLeft = math.max(0f, s.ShrapnelLeft - dt);
                 s.RapidLeft = math.max(0f, s.RapidLeft - dt);
 
-                bool stands = em.GetComponentData<Health>(e).Value > 0 && em.GetComponentData<TrebuchetState>(e).Deployed != 0
-                    && !TransientState.Active<TempDisarm>(em, e) && !em.HasComponent<Entities.Launched>(e);
-                if (!stands)
-                {
-                    s.Warning = 0f;
-                    s.Rounds = 0;
-                }
-                else if (s.Busy) RapidFire(em, ref ecb, cfg, e, ref s, dt, time);
-                else
+                // Disarmed or thrown into the air it does nothing: what has gathered waits.
+                if (em.GetComponentData<Health>(e).Value > 0 && !TransientState.Active<TempDisarm>(em, e) && !em.HasComponent<Entities.Launched>(e))
                 {
                     var owner = em.GetComponentData<FactionTag>(e).Value;
                     if (look && s.ShrapnelLeft <= 0f && Has(owner, ShrapnelTech) && UnitSkills.IsOn(em, e, UnitSkillId.Shrapnel)) Shrapnel(em, cfg, e, ref s);
-                    // Begun late enough that the warning costs no ordinary shot.
-                    if (s.RapidLeft <= 0f && Has(owner, RapidFireTech) && em.GetComponentData<ArcherState>(e).CooldownTimer <= cfg.rapidWarning
-                        && UnitSkills.IsOn(em, e, UnitSkillId.RapidFire) && InRange(em, e))
-                        s.Warning = cfg.rapidWarning;
+                    RapidFire(em, ref ecb, cfg, e, ref s, Has(owner, RapidFireTech) && UnitSkills.IsOn(em, e, UnitSkillId.RapidFire), dt, time);
                 }
                 em.SetComponentData(e, s);
             }
         }
 
         private static void RapidFire(EntityManager em, ref EntityCommandBuffer ecb, CannonSkillSystemConfig cfg, Entity e,
-            ref CannonSkills s, float dt, float time)
+            ref CannonSkills s, bool on, float dt, float time)
         {
+            bool unspent = s.RapidLeft <= 0f;
+            if (!s.Busy && !(on && unspent)) return;
+            var archer = em.GetComponentData<ArcherState>(e);
+            bool reach = InReach(em, e, in archer, out var target, out float3 at);
+            if (!s.Busy)
+            {
+                if (!reach || archer.CooldownTimer <= 0f || archer.CooldownTimer > cfg.rapidWarning + Early) return;
+                s.Warning = cfg.rapidWarning;
+                s.Alone = 0f;
+                return;
+            }
+
+            s.Alone = reach ? 0f : s.Alone + dt;
+            if (s.Alone > cfg.rapidKeeps || (unspent && !on))
+            {
+                s.Warning = 0f;
+                s.Rounds = 0;
+                return;
+            }
             if (s.Warning > 0f)
             {
-                s.Warning -= dt;
+                s.Warning = math.max(0f, s.Warning - dt);
                 if (s.Warning > 0f) return;
-                s.Warning = 0f;
-                if (!InRange(em, e)) return;                    // nobody left: given up, not spent
                 s.Rounds = (byte)cfg.rapidRounds;
                 s.NextIn = 0f;
-                s.RapidLeft = cfg.rapidCooldown;
             }
-            else s.NextIn -= dt;
-            if (s.NextIn > 0f) return;
-            if (!InRange(em, e)) { s.Rounds = 0; return; }
+            // The first round is its next shot, and waits for the reload like any other.
+            s.NextIn = math.max(0f, s.NextIn - dt);
+            if ((unspent ? archer.CooldownTimer : s.NextIn) > 0f || !reach) return;
+            var xf = em.GetComponentData<LocalTransform>(e);
+            if (!em.GetComponentData<FiringCone>(e).Holds(xf.Rotation, xf.Position, at)) return;
 
-            RangedCombatSystem.SpawnEngineRound(em, ref ecb, e, em.GetComponentData<Target>(e).Value, time, SkillShot.Rapid);
+            RangedCombatSystem.SpawnEngineRound(em, ref ecb, e, target, time, SkillShot.Rapid);
+            if (unspent) s.RapidLeft = cfg.rapidCooldown;
             s.RapidShots++;
             s.Rounds--;
-            s.NextIn += cfg.rapidInterval;
+            s.NextIn = cfg.rapidInterval;
             // It reloads from its last round on.
-            var archer = em.GetComponentData<ArcherState>(e);
             archer.CooldownTimer = em.HasComponent<AttackCooldown>(e) ? em.GetComponentData<AttackCooldown>(e).Cooldown : cfg.rapidInterval;
             archer.AimTimer = 0f;
             em.SetComponentData(e, archer);
         }
 
-        /// <summary>Whom it aims at lives, is hostile and stands where a ball reaches.</summary>
-        private static bool InRange(EntityManager em, Entity e)
+        /// <summary>Whom it aims at lives, is hostile and stands where a ball reaches: and the point it would fly at.</summary>
+        private static bool InReach(EntityManager em, Entity e, in ArcherState archer, out Entity t, out float3 at)
         {
-            var t = em.GetComponentData<Target>(e).Value;
+            at = default;
+            t = em.GetComponentData<Target>(e).Value;
             if (t == Entity.Null || !em.Exists(t) || !em.HasComponent<LocalTransform>(t) || !em.HasComponent<Health>(t)
                 || em.GetComponentData<Health>(t).Value <= 0 || !em.HasComponent<FactionTag>(t)
                 || !Alliances.AreHostile(em.GetComponentData<FactionTag>(e).Value, em.GetComponentData<FactionTag>(t).Value)) return false;
-            var archer = em.GetComponentData<ArcherState>(e);
-            float d = TargetGeometry.SurfaceDistXZ(em, em.GetComponentData<LocalTransform>(e).Position, t);
-            return d >= archer.MinRange && d <= archer.MaxRange;
+            float3 from = em.GetComponentData<LocalTransform>(e).Position;
+            var extent = TargetGeometry.Extent(em, t);
+            at = extent.IsBox ? extent.ApproachPoint(from, 0f) : extent.Center;
+            float d = extent.SurfaceDistXZ(from);
+            return d >= archer.MinRange && d <= archer.MaxRange * HeightAdvantage.Multiplier(from.y, extent.Center.y);
         }
 
         private void Shrapnel(EntityManager em, CannonSkillSystemConfig cfg, Entity e, ref CannonSkills s)

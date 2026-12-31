@@ -24,3 +24,4 @@ MonoBehaviour:
   rapidWarning: 5
   rapidRounds: 3
   rapidInterval: 0.5
+  rapidKeeps: 5

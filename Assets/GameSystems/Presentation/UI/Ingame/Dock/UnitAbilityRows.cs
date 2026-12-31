@@ -38,6 +38,8 @@ namespace TheWaningBorder.UI.Ingame
         public float Left, Total;        // recharging: seconds to go, of how many
         public float Channel;            // 0..1 while it is being cast, else -1
         public System.Action Act;        // something else than casting (the Shardroot's bearer)
+        public string State;             // the words under it, in place of "click to use"
+        public string Badge;             // the same in a corner of a cell: a number, or seconds
     }
 
     internal static class UnitAbilityRows
@@ -70,9 +72,15 @@ namespace TheWaningBorder.UI.Ingame
                 int slot = _slots[i];
                 var card = AbilityCatalog.Get(ua.Get(slot));
                 if (card == null) continue;
-                bool byItself = notControllable || (hero && !card.IsUltimate);
+                // The Call and Return to Wagons are the player's to press, on a
+                // caravan and on a hero alike, and say who would come.
+                bool call = card.IsEscortCall, anybody = true;
+                string state = null, words = null, badge = null;
+                if (call && !CaravanView.Offer(em, unit, card, out anybody, out state, out badge, out words)) continue;
+                bool byItself = !call && (notControllable || (hero && !card.IsUltimate));
                 float left = AbilityQuery.CooldownRemaining(em, unit, slot);
                 bool channel = casting && castSlot == slot;
+                bool theCall = card.HasEffect(AbilityEffectKind.RunaiTheCall);
                 into.Add(new UnitAbilityRow
                 {
                     Name = Loc.T(card.Name),
@@ -80,12 +88,17 @@ namespace TheWaningBorder.UI.Ingame
                     Caster = unit,
                     Slot = slot,
                     ByItself = byItself,
-                    Ready = !byItself && left <= 0f && !channel,
+                    Ready = !byItself && left <= 0f && !channel && anybody,
                     Left = left,
                     Total = Mathf.Max(left, card.EffectiveCooldown),
                     Channel = channel ? castProgress : -1f,
-                    Tooltip = $"<b>{Loc.T(card.Name)}</b>  {SkinText.Tag(Ink.Dim)}{Loc.T("ability")}</color>\n" + Describe(card)
-                        + (byItself ? "\n" + Loc.T("<i>This unit casts it by itself — you cannot trigger it.</i>")
+                    State = state,
+                    Badge = badge,
+                    Act = call ? () => CaravanView.Press(unit, slot, theCall) : (System.Action)null,
+                    Tooltip = $"<b>{Loc.T(card.Name)}</b>  {SkinText.Tag(Ink.Dim)}{Loc.T("ability")}</color>\n"
+                        + (call ? words + "\n" + Loc.T("Cooldown") + " " + Mathf.RoundToInt(card.EffectiveCooldown) + "s" : Describe(card))
+                        + (call && !anybody ? "\n<color=#C08040>" + state + "</color>"
+                         : byItself ? "\n" + Loc.T("<i>This unit casts it by itself — you cannot trigger it.</i>")
                          : channel ? "\n" + string.Format(Loc.T("casting {0:0.0}s"), castLeft)
                          : left > 0f ? "\n" + string.Format(Loc.T("<color=#C08040>Recharging — {0}s.</color>"), Mathf.CeilToInt(left))
                          : "\n" + Loc.T("<color=#7FB069>Ready.</color>")),
@@ -164,9 +177,15 @@ namespace TheWaningBorder.UI.Ingame
                         AbilityEffectKind.HeroStopTheHours => "compass_1",
                         AbilityEffectKind.HeroGreatRewind => "growth",
                         AbilityEffectKind.HeroRealmHolds => "fortress_2",
-                        AbilityEffectKind.SectBounty => "balance_scale",
+                        AbilityEffectKind.GuildLargesse => "Guildmaster_Largesse",
+                        AbilityEffectKind.GuildBounty => "Guildmaster_Bounty",
+                        AbilityEffectKind.GuildRestock => "Guildmaster_Restock",
+                        AbilityEffectKind.GuildSeize => "Guildmaster_Seize",
                         AbilityEffectKind.SectStake or AbilityEffectKind.ResourceYieldPct => "anvil",
                         AbilityEffectKind.RevealFog => "view_on",
+                        AbilityEffectKind.RunaiSendBalloon => "SendBalloon",
+                        AbilityEffectKind.RunaiTheCall => "Runai_TheCall",
+                        AbilityEffectKind.RunaiReturnToWagons => "Runai_ReturnToWagons",
                         AbilityEffectKind.WhipHand or AbilityEffectKind.OpenWounds => "attack",
                         AbilityEffectKind.TheCall => "move_spd",
                         AbilityEffectKind.UpAgain => "growth",
@@ -208,7 +227,8 @@ namespace TheWaningBorder.UI.Ingame
                 AbilityTargeting.SelfCast     => Loc.T("Affects the caster."),
                 AbilityTargeting.SingleTarget => card.IsEntityTargeted
                     ? Loc.T(TargetLine(card.TargetKind)) : Loc.T("Targets one unit."),
-                AbilityTargeting.Area         => Loc.T("Targets an area."),
+                AbilityTargeting.Area         => card.HasEffect(AbilityEffectKind.RunaiSendBalloon)
+                    ? Loc.T("Pick the way it should fly.") : Loc.T("Targets an area."),
                 AbilityTargeting.Aura         => Loc.T("Continuous aura around the caster."),
                 AbilityTargeting.Global       => Loc.T("Affects the whole faction."),
                 _                             => "",
@@ -322,10 +342,15 @@ namespace TheWaningBorder.UI.Ingame
             AbilityEffectKind.HeroCallToTheBanners => string.Format(Loc.T("{0:0} veterans answer around the hero for the duration"), e.Value),
             AbilityEffectKind.HeroForeclosure  => string.Format(Loc.T("takes {0:0}% of every hostile faction's stockpile"), e.Value),
             AbilityEffectKind.HeroStopTheHours => string.Format(Loc.T("every hostile unit on the map is frozen for {0:0}s; enemy heroes' abilities go on cooldown"), e.Value),
-            AbilityEffectKind.HeroGreatRewind  => string.Format(Loc.T("your whole army is healed; up to {0:0} fallen units return"), e.Value),
+            AbilityEffectKind.HeroGreatRewind  => string.Format(Loc.T("your whole army is healed; up to {0:0} of the units you have lost return, the last to fall first"), e.Value),
             AbilityEffectKind.HeroRealmHolds   => string.Format(Loc.T("hostile units on your ground lose {0:0}% of max HP; your buildings cannot be hurt"), e.Value),
             AbilityEffectKind.HeroWindfall     => string.Format(Loc.T("everything that dies near the hero, his own side included, pays you {0:0}% of its cost"), e.Value),
-            AbilityEffectKind.SectBounty       => string.Format(Loc.T("every enemy unit in the circle dies and its owner is refunded its cost; heroes are immune; the circle grows {0:0.#} m a hero level"), e.Value),
+            AbilityEffectKind.GuildLargesse    => Loc.T("throws a handful of coins: enemies round the place where they fall go for them, and neither fight nor obey meanwhile"),
+            AbilityEffectKind.GuildBounty      => string.Format(Loc.T("every enemy unit that dies near him pays you {0:0}% of what it cost: its supplies"), e.Value),
+            AbilityEffectKind.GuildBountyIron  => string.Format(Loc.T("its iron too from hero level {0:0}"), e.Value),
+            AbilityEffectKind.GuildBountyVeilstone => string.Format(Loc.T("its veilstone too from hero level {0:0}"), e.Value),
+            AbilityEffectKind.GuildRestock     => string.Format(Loc.T("your side's units near him get {0:0} health back and lose whatever enemies have put on them"), e.Value),
+            AbilityEffectKind.GuildSeize       => string.Format(Loc.T("the {0:0} enemy soldiers nearest to him are yours for good; no heroes, great units, Workers or Scouts"), e.Value),
             AbilityEffectKind.SectStake        => string.Format(Loc.T("the extractor under the hero pays +{0:0.#}% until it takes damage"), e.Value),
             AbilityEffectKind.WhipHand         => string.Format(Loc.T("your Thralls near him do {0:0}% more damage"), e.Value),
             AbilityEffectKind.TheCall          => string.Format(Loc.T("every Thrall of yours he can see runs to him, {0:0}% faster, and fights on the way"), e.Value),
@@ -343,6 +368,12 @@ namespace TheWaningBorder.UI.Ingame
             AbilityEffectKind.TakeItOn         => string.Format(Loc.T("takes {0:0}% of what a badly hurt great unit or hero near him suffers"), e.Value),
             AbilityEffectKind.GiveBack         => string.Format(Loc.T("one enemy takes all the damage he has suffered lately, {0:0} at most"), e.Value),
             AbilityEffectKind.TheFullAccount   => string.Format(Loc.T("all the damage enemies did to you in the last minute goes back to those who did it, {0:0} each at most"), e.Value),
+            AbilityEffectKind.RunaiSendBalloon => Loc.T("sends a balloon that flies straight on, over everything, to the edge of the map and shows you what lies below it; ranged units, ballistas and buildings that shoot can bring it down"),
+            AbilityEffectKind.RunaiWayfinding  => string.Format(Loc.T("your units near him move {0:0}% faster"), e.Value),
+            AbilityEffectKind.RunaiMirage      => string.Format(Loc.T("{0:0} false riders appear round him: enemies go for them, and they hurt nobody"), e.Value),
+            AbilityEffectKind.RunaiCaravanOfSwords => Loc.T("all your caravans shoot at enemies in reach and take much less damage"),
+            AbilityEffectKind.RunaiExodus      => Loc.T("your whole army crosses the map to the place you choose; Workers and caravans stay at their work"),
+            AbilityEffectKind.RunaiScatter     => Loc.T("your caravans in the circle make for the nearer end of their road; one that comes back to where it loaded is not paid"),
             AbilityEffectKind.CleansePulse     => Loc.T("one strong pulse clears the cursed ground in the circle; leaves no building behind"),
             _ => null,
         };
@@ -388,7 +419,7 @@ namespace TheWaningBorder.UI.Ingame
             var ua = own.GetComponentData<UnitAbilities>(unit);
             var card = AbilityCatalog.Get(ua.Get(slot));
             // A hero's lesser abilities cast themselves (Heroes.md §3).
-            if (card != null && !card.IsUltimate && own.HasComponent<HeroLevel>(unit)) return;
+            if (card != null && !card.IsUltimate && !card.IsEscortCall && own.HasComponent<HeroLevel>(unit)) return;
 
             // An Area ability CENTRED ON SELF takes no aim: Honour thy Pledge
             // forms its ring around the king wherever he stands, so putting up
@@ -544,6 +575,15 @@ namespace TheWaningBorder.UI.Ingame
                     return AbilityTargetRules.AimInSight(em, c, caster, point)
                         ? null
                         : CastTargetRules.Describe(CastTargetRefusal.NotInSight, CastTargetKind.None);
+                },
+                // A balloon flies on past the point, to the edge of the map.
+                !card.HasEffect(AbilityEffectKind.RunaiSendBalloon) ? null : () =>
+                {
+                    var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+                    if (world == null || !world.IsCreated) return null;
+                    var em = world.EntityManager;
+                    if (!em.Exists(caster) || !em.HasComponent<Unity.Transforms.LocalTransform>(caster)) return null;
+                    return em.GetComponentData<Unity.Transforms.LocalTransform>(caster).Position;
                 });
                 return;
             }

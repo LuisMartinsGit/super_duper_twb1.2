@@ -57,6 +57,7 @@ namespace TheWaningBorder.Combat
         private ComponentLookup<CanBuild> _canBuildLk;
         private ComponentLookup<RitualState> _ritualLk;
         private ComponentLookup<CurseSpared> _sparedLk;
+        private ComponentLookup<ScoutBalloon> _balloonLk;
         private ComponentLookup<TheWaningBorder.Core.Multiplayer.NetworkedEntity> _netLk;
 
         // Projectiles are created whole from these archetypes: one
@@ -80,6 +81,7 @@ namespace TheWaningBorder.Combat
             _canBuildLk = state.GetComponentLookup<CanBuild>(true);
             _ritualLk = state.GetComponentLookup<RitualState>(true);
             _sparedLk = state.GetComponentLookup<CurseSpared>(true);
+            _balloonLk = state.GetComponentLookup<ScoutBalloon>(true);
             _netLk = state.GetComponentLookup<TheWaningBorder.Core.Multiplayer.NetworkedEntity>(true);
 
             _sizeQuery = state.GetEntityQuery(ComponentType.ReadOnly<BuildingSize>());
@@ -365,6 +367,7 @@ namespace TheWaningBorder.Combat
                 CanBuildLk = _canBuildLk,
                 RitualLk = _ritualLk,
                 SparedLk = _sparedLk,
+                BalloonLk = _balloonLk,
                 NetLk = _netLk,
                 Towers = towers,
                 Slots = slots,
@@ -465,11 +468,16 @@ namespace TheWaningBorder.Combat
                             FireOrQueue(ref ecb, in this, em, stagger, shotIndex++, entity, myFaction,
                                 nearest.Position, nearest.Entity, 18, time, false, DamageType.Siege, true);
                         }
-                        if ((fd.KeepTechs & FlagTrebuchet) != 0)
+                        // The stone comes down on the ground, under any balloon: it goes
+                        // to the nearest who is none, or else to the wall.
+                        int s = 0;
+                        while (s < distinctTargets && _balloonLk.HasComponent(targets[s].Entity)) s++;
+                        if ((fd.KeepTechs & FlagTrebuchet) != 0 && (s < distinctTargets || haveWall))
                         {
+                            var below = s < distinctTargets ? targets[s] : nearestWall;
                             CreateTrebuchetShot(ref ecb, _shellArch,
-                                BuildingFirePoints.MuzzleFor(em, entity, myFaction, nearest.Position), nearest.Position,
-                                entity, myFaction, 36, time, nearest.Entity);
+                                BuildingFirePoints.MuzzleFor(em, entity, myFaction, below.Position), below.Position,
+                                entity, myFaction, 36, time, below.Entity);
                         }
                     }
 
@@ -617,6 +625,7 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<CanBuild> CanBuildLk;
             [ReadOnly] public ComponentLookup<RitualState> RitualLk;
             [ReadOnly] public ComponentLookup<CurseSpared> SparedLk;
+            [ReadOnly] public ComponentLookup<ScoutBalloon> BalloonLk;
             [ReadOnly] public ComponentLookup<TheWaningBorder.Core.Multiplayer.NetworkedEntity> NetLk;
             public NativeArray<TowerScan> Towers;
             [NativeDisableParallelForRestriction] public NativeArray<TargetCandidate> Slots;
@@ -701,7 +710,7 @@ namespace TheWaningBorder.Combat
                         {
                             if (keepSiege)
                             {
-                                var wc = MakeCandidate(cand, tp, dist, in NetLk);
+                                var wc = MakeCandidate(cand, tp, dist, in NetLk, in BalloonLk);
                                 if (!haveWall || Closer(in wc, in nearestWall))
                                 {
                                     nearestWall = wc;
@@ -726,7 +735,7 @@ namespace TheWaningBorder.Combat
                             && ritual.TargetNode == entity)
                             continue;
 
-                        var candidate = MakeCandidate(cand, tp, dist, in NetLk);
+                        var candidate = MakeCandidate(cand, tp, dist, in NetLk, in BalloonLk);
 
                         if (count < autoSlots)
                         {
@@ -749,6 +758,13 @@ namespace TheWaningBorder.Combat
                         }
                     }
                 }
+
+                // A scouting balloon is shot at while there is nobody else
+                // (docs/Design/Age_1_Runai.md § 6.7): it draws no arrow from an
+                // enemy in range, nor from the target the player has named.
+                if (count > 0 && (Slots[baseSlot].Balloon == 0
+                        || forced != Entity.Null && !BalloonLk.HasComponent(forced)))
+                    while (count > 0 && Slots[baseSlot + count - 1].Balloon != 0) count--;
 
                 tw.Found = count;
                 tw.HaveWall = (byte)(haveWall ? 1 : 0);
@@ -942,6 +958,8 @@ namespace TheWaningBorder.Combat
             /// TargetingSystem orders its spatial hash by.</summary>
             public long NetId;
             public ulong PosKey;
+            /// <summary>1 = a scouting balloon: behind everybody else.</summary>
+            public byte Balloon;
         }
 
         private void RefreshLookups(ref SystemState state)
@@ -953,11 +971,13 @@ namespace TheWaningBorder.Combat
             _canBuildLk.Update(ref state);
             _ritualLk.Update(ref state);
             _sparedLk.Update(ref state);
+            _balloonLk.Update(ref state);
             _netLk.Update(ref state);
         }
 
         private static TargetCandidate MakeCandidate(Entity e, float3 pos, float dist,
-            in ComponentLookup<TheWaningBorder.Core.Multiplayer.NetworkedEntity> netLookup)
+            in ComponentLookup<TheWaningBorder.Core.Multiplayer.NetworkedEntity> netLookup,
+            in ComponentLookup<ScoutBalloon> balloons)
         {
             return new TargetCandidate
             {
@@ -966,13 +986,16 @@ namespace TheWaningBorder.Combat
                 Distance = dist,
                 NetId = netLookup.TryGetComponent(e, out var net) ? net.NetworkId : long.MaxValue,
                 PosKey = ((ulong)math.asuint(pos.x) << 32) | math.asuint(pos.z),
+                Balloon = (byte)(balloons.HasComponent(e) ? 1 : 0),
             };
         }
 
-        /// <summary>The pick order: nearer first, ties broken by NetworkId
-        /// then position bits, so the result never depends on visit order.</summary>
+        /// <summary>The pick order: nearer first, balloons after everybody else,
+        /// ties broken by NetworkId then position bits, so the result never
+        /// depends on visit order.</summary>
         private static bool Closer(in TargetCandidate a, in TargetCandidate b)
         {
+            if (a.Balloon != b.Balloon) return a.Balloon < b.Balloon;
             if (a.Distance != b.Distance) return a.Distance < b.Distance;
             if (a.NetId != b.NetId) return a.NetId < b.NetId;
             return a.PosKey < b.PosKey;

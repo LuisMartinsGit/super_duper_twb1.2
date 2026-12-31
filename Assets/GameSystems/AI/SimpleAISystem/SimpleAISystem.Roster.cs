@@ -140,7 +140,9 @@ namespace TheWaningBorder.AI
                 byte flags = 0;
                 if (em.HasComponent<UnderConstruction>(e)) flags |= RosterUnderConstruction;
                 if (IsVerbUnit(em, e)) flags |= RosterVerb;
-                if (em.HasComponent<NotControllableTag>(e)) flags |= RosterNoControl;
+                // An escort out on The Call takes orders for a minute, but it is its
+                // caravan's: no wave, garrison or detachment drafts it.
+                if (em.HasComponent<NotControllableTag>(e) || em.HasComponent<RunaiEscort>(e)) flags |= RosterNoControl;
                 if (em.HasComponent<PlundererTag>(e)) flags |= RosterPlunderer;
                 r.Add(e, _rAllP[i], flags);
             }

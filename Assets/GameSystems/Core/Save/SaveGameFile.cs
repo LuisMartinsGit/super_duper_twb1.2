@@ -75,7 +75,13 @@ namespace TheWaningBorder.Core.Save
         //   and the trickle's carry — a format-13 snapshot's Vault cannot load.
         // 18 (2026-12-28): FirstStrike.ReachPct and Skill, IncendiaryShot, SectAdoptionState.PendingUnits,
         //   CannonSkills, and the slaves inside the buildings they work.
-        public const int SaveFormatVersion = 18;
+        // 19 (2026-12-30, decisions 153, 154, 158): scouting balloons and slings,
+        //   the Runai's fleet and its escorts, and whom Revive may bring back
+        //   (FallenUnit on each bank; DeathLogTag and RecentDeath are gone);
+        //   and the coins a Guildmaster has thrown (CoinThrow, CoinChaser; decision 155);
+        //   and the Cannon's cone (FiringCone, CannonSkills.Alone; TrebuchetState is
+        //   gone; decision 159).
+        public const int SaveFormatVersion = 19;
 
         /// <summary>Same value; kept for existing callers.</summary>
         public const int CurrentFormat = SaveFormatVersion;

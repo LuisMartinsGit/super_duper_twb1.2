@@ -7,11 +7,12 @@
 // as true damage and is MARKED for MarkSeconds: if it dies while marked —
 // to the strike itself or to anything after it — the CASTER is paid
 // PayShare of its cost (AlanthorSectPowerSystem's death scan pays the mark).
-// Nothing dies outright any more. Three things use it, all through Strike /
+// Nothing dies outright any more. Two things use it, both through Strike /
 // StrikeInRadius here:
 //   * the sect's A power (an area that grows with the chapel level),
-//   * the Bounty Hunter's auto-cast (one target, weaker than the hunter),
-//   * the Guildmaster's L1 Bounty (an area that grows with the hero level).
+//   * the Bounty Hunter's auto-cast (one target, weaker than the hunter).
+// The Guildmaster's skill of the same name is something else since 2026-12-30
+// (GuildmasterBounty: he is paid for whoever dies near him, and strikes nobody).
 //
 // Heroes are immune (they are paid for with levels, not resources), and so
 // is anything a ward or invulnerability already protects (SpellDamage). The
@@ -30,8 +31,7 @@ namespace TheWaningBorder.Sects
 {
     public static class ProsperityBounty
     {
-        /// <summary>The share of maximum health the sect power and the
-        /// Guildmaster's Bounty deal.</summary>
+        /// <summary>The share of maximum health the sect power deals.</summary>
         public const float StrikeShare = 0.40f;
         /// <summary>The share of maximum health the Bounty Hunter's single
         /// strike deals.</summary>

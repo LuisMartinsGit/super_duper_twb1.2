@@ -5,7 +5,8 @@
 //   Ward Discharge  the ward waits; each hostile approach detonates one charge
 //   Overtime        the building boost runs out
 //   Bounty          a marked unit that dies inside the window pays its cost
-//   Revive          every unit death is logged briefly so it can be undone
+//
+// (Who has fallen, for Revive, is written by DeathSystem: Fallen.cs.)
 //
 // Runs after combat and before DeathSystem (the FeraldisRaidIncomeSystem
 // slot), so each death is seen exactly once, before the corpse is handed to
@@ -29,12 +30,6 @@ namespace TheWaningBorder.Sects
     [UpdateBefore(typeof(DeathSystem))]
     public partial class AlanthorSectPowerSystem : SystemBase
     {
-        /// <summary>How long a death stays revivable (The Great Rewind's window).</summary>
-        public const double DeathLogSeconds = 60.0;
-
-        /// <summary>Sim time of the current tick, for Revive's window.</summary>
-        public static double Now { get; private set; }
-
         static readonly ComponentType[] QT_Dying =
         {
             ComponentType.ReadOnly<UnitTag>(),
@@ -77,11 +72,6 @@ namespace TheWaningBorder.Sects
 
         protected override void OnCreate()
         {
-            var log = EntityManager.CreateEntity(typeof(DeathLogTag));
-            EntityManager.AddBuffer<RecentDeath>(log);
-#if UNITY_EDITOR
-            EntityManager.SetName(log, "DeathLog");
-#endif
             _anyBounty = GetEntityQuery(ComponentType.ReadOnly<BountyMarked>());
             _anyOvertime = GetEntityQuery(ComponentType.ReadOnly<OvertimeBoost>());
             _anyWard = GetEntityQuery(ComponentType.ReadOnly<WardDischargeCharge>());
@@ -91,7 +81,6 @@ namespace TheWaningBorder.Sects
         {
             var em = EntityManager;
             float dt = SystemAPI.Time.DeltaTime;
-            Now = SystemAPI.Time.ElapsedTime;
 
             if (_deathEpoch != SimCadence.Epoch)
             {
@@ -99,7 +88,7 @@ namespace TheWaningBorder.Sects
                 _fullDeathScan = true;
             }
 
-            LogDeathsAndPayBounties(em);
+            PayBounties(em);
             var ecb = new EntityCommandBuffer(Allocator.Temp);
             if (!_anyBounty.IsEmpty) TickBounties(em, ecb, dt);
             if (!_anyOvertime.IsEmpty) TickOvertime(em, ecb, dt);
@@ -108,9 +97,9 @@ namespace TheWaningBorder.Sects
             ecb.Dispose();
         }
 
-        // ── Deaths: the Revive log and the Bounty payout ────────────────────
+        // ── Deaths: the Bounty payout ───────────────────────────────────────
 
-        private void LogDeathsAndPayBounties(EntityManager em)
+        private void PayBounties(EntityManager em)
         {
             var q = QC_Dying.Get(em, QT_Dying);
             if (q.IsEmpty) { _fullDeathScan = false; return; }
@@ -120,15 +109,11 @@ namespace TheWaningBorder.Sects
             var entH = GetEntityTypeHandle();
             var hpH = GetComponentTypeHandle<Health>(true);
             var idH = GetComponentTypeHandle<UnitTypeId>(true);
-            var facH = GetComponentTypeHandle<FactionTag>(true);
-            var trH = GetComponentTypeHandle<LocalTransform>(true);
             var deathH = GetComponentTypeHandle<DeathAnimationState>(true);
 
             // The dead rows, in the order ToEntityArray used to give them.
             var deadE = new NativeList<Entity>(4, Allocator.Temp);
             var deadId = new NativeList<UnitTypeId>(4, Allocator.Temp);
-            var deadFac = new NativeList<FactionTag>(4, Allocator.Temp);
-            var deadTr = new NativeList<LocalTransform>(4, Allocator.Temp);
 
             q.CompleteDependency();
             using (var chunks = q.ToArchetypeChunkArray(Allocator.Temp))
@@ -151,8 +136,6 @@ namespace TheWaningBorder.Sects
                         if (hasDeath && chunk.IsComponentEnabled(ref deathH, i)) continue;
                         deadE.Add(chunk.GetNativeArray(entH)[i]);
                         deadId.Add(chunk.GetNativeArray(ref idH)[i]);
-                        deadFac.Add(chunk.GetNativeArray(ref facH)[i]);
-                        deadTr.Add(chunk.GetNativeArray(ref trH)[i]);
                     }
                 }
             }
@@ -160,14 +143,9 @@ namespace TheWaningBorder.Sects
             _fullDeathScan = deadE.Length > 0;
             if (deadE.Length == 0)
             {
-                deadE.Dispose(); deadId.Dispose(); deadFac.Dispose(); deadTr.Dispose();
-                TrimDeathLog(em);
+                deadE.Dispose(); deadId.Dispose();
                 return;
             }
-
-            Entity logEntity = Entity.Null;
-            foreach (var (_, e) in SystemAPI.Query<RefRO<DeathLogTag>>().WithEntityAccess())
-            { logEntity = e; break; }
 
             for (int i = 0; i < deadE.Length; i++)
             {
@@ -182,65 +160,9 @@ namespace TheWaningBorder.Sects
                     if (!pay.IsZero) FactionEconomy.Add(em, mark.ByFaction, pay, IncomeSource.Loot);
                     TransientState.Clear<BountyMarked>(em, e);
                 }
-
-                // The Revive log is NOT written here any more: DeathSystem
-                // calls NoteUnitDeath for every unit it actually kills.
             }
 
-            deadE.Dispose(); deadId.Dispose(); deadFac.Dispose(); deadTr.Dispose();
-            if (logEntity != Entity.Null) TrimLog(em, logEntity);
-        }
-
-        /// <summary>The expiry half of the death log, for a tick with no
-        /// deaths (it ran on every tick the query was non-empty).</summary>
-        private void TrimDeathLog(EntityManager em)
-        {
-            foreach (var (_, e) in SystemAPI.Query<RefRO<DeathLogTag>>().WithEntityAccess())
-            { TrimLog(em, e); return; }
-        }
-
-        static readonly ComponentType[] QT_ReviveLog =
-        {
-            ComponentType.ReadOnly<DeathLogTag>(),
-            ComponentType.ReadWrite<RecentDeath>(),
-        };
-        static CachedEntityQuery QC_ReviveLog;
-
-        /// <summary>
-        /// Record one unit death for Revive (and The Great Rewind). Called by
-        /// DeathSystem for every unit it kills, at the one point that is after
-        /// EVERY damage source in the tick. This system's own scan used to
-        /// write the log, but it only carries [UpdateBefore(DeathSystem)]: a
-        /// unit killed by anything sorted between the two (a sect strike, a
-        /// burn, a bleed, cursed ground) was a corpse before the next scan and
-        /// was never logged, and a unit held at 1 HP by an interceptor was
-        /// logged although it lived. Units only, never heroes.
-        /// <paramref name="time"/> is the simulation clock of the tick.
-        /// </summary>
-        public static void NoteUnitDeath(EntityManager em, Entity dead, double time)
-        {
-            if (!em.HasComponent<UnitTag>(dead) || !em.HasComponent<UnitTypeId>(dead)
-                || !em.HasComponent<FactionTag>(dead) || !em.HasComponent<LocalTransform>(dead)) return;
-            if (em.HasComponent<TheWaningBorder.Abilities.UniqueUnitTag>(dead)) return;
-            if (em.HasComponent<SectHeroTag>(dead)) return;
-            var q = QC_ReviveLog.Get(em, QT_ReviveLog);
-            if (q.IsEmptyIgnoreFilter) return;
-            var log = em.GetBuffer<RecentDeath>(q.GetSingletonEntity());
-            log.Add(new RecentDeath
-            {
-                UnitId = em.GetComponentData<UnitTypeId>(dead).Value,
-                Position = em.GetComponentData<LocalTransform>(dead).Position,
-                Time = time,
-                Faction = em.GetComponentData<FactionTag>(dead).Value,
-            });
-        }
-
-        private static void TrimLog(EntityManager em, Entity logEntity)
-        {
-            var log = em.GetBuffer<RecentDeath>(logEntity);
-            int drop = 0;
-            while (drop < log.Length && Now - log[drop].Time > DeathLogSeconds) drop++;
-            if (drop > 0) log.RemoveRange(0, drop);
+            deadE.Dispose(); deadId.Dispose();
         }
 
         private void TickBounties(EntityManager em, EntityCommandBuffer ecb, float dt)

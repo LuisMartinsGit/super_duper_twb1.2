@@ -146,17 +146,19 @@ namespace TheWaningBorder.Combat
         private const byte FlagWorker = 4;   // WorkerTag or CanBuild (Border's guard rule)
         private const byte FlagHero = 8;     // HeroLevel (TargetPreference "Hero")
         private const byte FlagCivilian = 16; // Runai caravan / escort / trader-warrior (Veiled Pilgrims)
-        private const byte FlagFlying = 32;   // FlyingTag: only ranged units and ballistas may pick it
+        private const byte FlagFlying = 32;   // FlyingTag: of the units only ranged ones and ballistas may pick it
         private const byte FlagWard = 64;     // CleanseWardTag: the curse's preferred target (Territory_Claims.md §6.9.7)
 
         /// <summary>A FLYING target (docs/Design/Age_1_Runai.md §6.4) can be hit
         /// only by ranged units, ballistas and shooting buildings — never melee,
-        /// never a lobbing siege engine.</summary>
+        /// never an engine's stone. An engine whose men shoot arrows is a ranged
+        /// unit here (the War Wagon: it deals no siege damage).</summary>
         public static bool CanHitFlying(EntityManager em, Entity attacker)
         {
             if (em.HasComponent<BuildingTag>(attacker)) return true;
             if (!em.HasComponent<ArcherTag>(attacker)) return false;
-            return !em.HasComponent<SiegeTag>(attacker) || em.HasComponent<BallistaShooterTag>(attacker);
+            return !em.HasComponent<SiegeTag>(attacker) || em.HasComponent<BallistaShooterTag>(attacker)
+                || !CombatDamageHelper.DealsSiege(em, attacker);
         }
 
         /// <summary><see cref="CanHitFlying(EntityManager, Entity)"/> through
@@ -165,7 +167,7 @@ namespace TheWaningBorder.Combat
         {
             if (lk.Building.HasComponent(attacker)) return true;
             if (!lk.Archer.HasComponent(attacker)) return false;
-            return !lk.Siege.HasComponent(attacker) || lk.BallistaShooter.HasComponent(attacker);
+            return !lk.Siege.HasComponent(attacker) || lk.BallistaShooter.HasComponent(attacker) || !lk.DealsSiege(attacker);
         }
 
         // ── Cross-frame cache of the enemy set's peer-stable order ────────

@@ -117,6 +117,7 @@ namespace TheWaningBorder.Bootstrap
                 CooldownRemaining = TheWaningBorder.Core.Config.BorderConstants.GodPowerBaseCooldown,
                 CastCount = 0,
             });
+            em.AddBuffer<FallenUnit>(bank);   // who has died, for Revive (Fallen.cs)
 
             return bank;
         }

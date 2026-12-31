@@ -145,15 +145,3 @@ public struct WardDischargeCharge : IComponentData, IEnableableComponent
     public float Timer;
 }
 
-/// <summary>One recent death, for Revive (Renewal wildcard). Kept on the
-/// DeathLog singleton for a short window; heroes are never logged.</summary>
-public struct RecentDeath : IBufferElementData
-{
-    public Unity.Collections.FixedString64Bytes UnitId;
-    public float3 Position;
-    public double Time;
-    public Faction Faction;
-}
-
-/// <summary>The singleton that holds the RecentDeath buffer.</summary>
-public struct DeathLogTag : IComponentData { }

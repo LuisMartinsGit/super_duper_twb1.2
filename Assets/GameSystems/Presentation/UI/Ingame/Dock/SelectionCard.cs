@@ -272,6 +272,12 @@ namespace TheWaningBorder.UI.Ingame
                 return string.Format(Loc.T("Hero, level {0}"), em.GetComponentData<HeroLevel>(e).Value);
             string owner = Owner(em, e);
             if (owner != null) return owner;
+            if (TheWaningBorder.Runai.RunaiFleet.TryDescribe(em, e, out var cart)) return CaravanView.Doing(cart);
+            if (em.HasComponent<RunaiEscort>(e))
+            {
+                float left = em.GetComponentData<RunaiEscort>(e).Called;
+                return left > 0f ? string.Format(Loc.T("Yours for {0} seconds"), Mathf.CeilToInt(left)) : Loc.T("Guards a caravan");
+            }
             return Id(em, e) is string id && TechCatalog.TryGetUnit(id, out var def)
                 ? Loc.T(EntityActionExtractor.UnitClassLabel(def)) : null;
         }
@@ -300,7 +306,9 @@ namespace TheWaningBorder.UI.Ingame
                 if (cut <= 0 || !_symbols.TryGetValue(name.Substring(0, cut), out sign))
                     _symbols.TryGetValue(unit ? "Unit" : "Building", out sign);
             }
-            Portraits.Seat(_portrait, face, sign, unit, MatchDock.PortraitR + 0.5f, 2f * MatchDock.PortraitR);
+            // A cart has no head to come close to: it is shown whole, like a building.
+            bool near = unit && !TheWaningBorder.Runai.RunaiFleet.IsCaravan(em, e);
+            Portraits.Seat(_portrait, face, sign, near, MatchDock.PortraitR + 0.5f, 2f * MatchDock.PortraitR);
         }
 
         /// <summary>What lies on the map shows what it holds or stands for.</summary>
@@ -310,7 +318,8 @@ namespace TheWaningBorder.UI.Ingame
              : em.HasComponent<SupplyNodeTag>(e) ? UISkins.Piece("res_Supplies")
              : em.HasComponent<ShardrootPickupTag>(e) ? UISkins.Icon("gem_4")
              : em.HasComponent<MonumentState>(e) ? UISkins.Icon("flag")
-             : em.HasComponent<CountingHouseState>(e) ? UISkins.Icon("balance_scale") : null;
+             : em.HasComponent<CountingHouseState>(e) ? UISkins.Icon("balance_scale")
+             : TheWaningBorder.Runai.RunaiFleet.IsCaravan(em, e) ? UISkins.Icon("cart") : null;
 
         private void Health(EntityManager em, Entity e, bool changed, bool unseen)
         {
@@ -349,6 +358,8 @@ namespace TheWaningBorder.UI.Ingame
             }
             else _readyTarget = 0f;
 
+            if (Caravan(em, unit, def)) return;
+
             var type = em.HasComponent<DamageTypeData>(unit) ? em.GetComponentData<DamageTypeData>(unit).Value : DamageType.Melee;
             float damage = em.HasComponent<Damage>(unit) ? em.GetComponentData<Damage>(unit).Value : 0f;
             float speed = em.HasComponent<MoveSpeed>(unit) ? em.GetComponentData<MoveSpeed>(unit).Value : 0f;
@@ -367,6 +378,32 @@ namespace TheWaningBorder.UI.Ingame
             if (em.HasComponent<PopulationCost>(unit) && em.GetComponentData<PopulationCost>(unit).Amount > 1)
                 More(Loc.T("People"), em.GetComponentData<PopulationCost>(unit).Amount.ToString());
             else More(null, null);
+        }
+
+        /// <summary>A Runai caravan of the viewer's shows its business: what it has on
+        /// board, its road, its soldiers (docs/Design/Age_1_Runai.md §3.2-3.4).</summary>
+        private bool Caravan(EntityManager em, Entity unit, UnitDef def)
+        {
+            if (Owner(em, unit) != null || !TheWaningBorder.Runai.RunaiFleet.TryDescribe(em, unit, out var c)) return false;
+            string good = CaravanView.Name(c.Good), key = CaravanView.Key(c.Good);
+            string tip = string.Format(c.Loading ? Loc.T("What this trip will pay on arrival, in {0}. It is being loaded.")
+                                                 : Loc.T("What this trip pays on arrival, in {0}."), good)
+                + "\n" + string.Format(Loc.T("About {0} a minute on this road."), Mathf.RoundToInt(c.PerMinute));
+            if (c.Next != c.Good) tip += "\n" + string.Format(Loc.T("From its next loading on it carries {0}."), CaravanView.Name(c.Next));
+            Show(_stats[0], true, null, "+" + c.Pays, good, 0f, tip);
+            if (key != null) _stats[0].IconSkin.Show("res_" + key);
+            Show(_stats[1], true, "compass_1", Mathf.RoundToInt(c.Road) + " m", Loc.T("Road"), 0f,
+                Loc.T("The length of its road. The longer it is, the more a trip pays.") + "\n"
+                + (c.PostChosen ? Loc.T("You gave it this road. Right-click your Crossing to let it choose again.")
+                                : Loc.T("It chose this road itself. Right-click a Trading Post, a Mine or a Sanctuary to give it another.")));
+            Show(_stats[2], true, "user", c.Soldiers + " / " + c.Squad, Loc.T("Soldiers"), 0f,
+                (c.Called > 0 ? string.Format(Loc.T("{0} of them are called away."), c.Called) + "\n" : "")
+                + Loc.T("The fallen are replaced when it is back at the Crossing."));
+            float speed = em.HasComponent<MoveSpeed>(unit) ? em.GetComponentData<MoveSpeed>(unit).Value : 0f;
+            Show(_stats[3], true, "Charge", Number(speed), Loc.T("Speed"), def != null ? speed - def.speed : 0f, Loc.T("How far it drives in a second, in metres."));
+            Armour(em, unit, def != null ? def.defense : null);
+            More(string.Format(c.Loading ? Loc.T("Next stop: {0}") : Loc.T("Drives to: {0}"), CaravanView.Where(em, c.To)), null);
+            return true;
         }
 
         private static string AttackTip(EntityManager em, Entity unit, DamageType type)
@@ -438,6 +475,11 @@ namespace TheWaningBorder.UI.Ingame
             Income(ref n, supplies, "Supplies");
             Income(ref n, iron, "Iron");
             Income(ref n, veilstone, "Veilstone");
+            // What the road from here is worth to a caravan.
+            if (n < 4 && Owner(em, b) == null && CaravanView.TryRoad(em, b, out float road, out int trip, out int perMinute, out int carts))
+                Show(_stats[n++], true, "compass_1", Mathf.RoundToInt(road) + " m", Loc.T("Road"), 0f,
+                    string.Format(Loc.T("The road to your Crossing. A caravan's trip on it pays {0}, about {1} a minute."), trip, perMinute)
+                    + "\n" + string.Format(Loc.T("Caravans on this road: {0}"), carts));
             for (; n < 4; n++) Hide(_stats[n]);
             Armour(em, b, null);
         }

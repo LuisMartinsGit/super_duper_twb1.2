@@ -5,6 +5,9 @@
 # assets exist, the SOs are the source of truth and this script is not re-run
 # over hand-tuned values (it overwrites).
 #
+# DO NOT RUN IT ANY MORE (2026-12-30): it knows nothing of the economy of decision 154
+# (one fleet of caravans, new techs, new income ladders) and would write the old one back.
+#
 #   python tools/author_runai.py
 #
 # GUIDs are deterministic (md5 of the asset path) so a re-run rewrites the same
@@ -346,11 +349,6 @@ tech(FR, "VeilstoneTools", "Runai_VeilstoneTools", "Veilstone Tools", "Tool tier
      "Fortress", 3, 50, (200, 120, 80, 0), ["Runai_IronTools"], [fx("faction", "BuildSpeed", "Pct", 50)], role="Economy")
 tech(FR, "VeilsteelTools", "Runai_VeilsteelTools", "Veilsteel Tools", "Tool tier 4 - Runai. Workers build faster still.",
      "Fortress", 3, 60, (250, 150, 100, 30), ["Runai_VeilstoneTools"], [fx("faction", "BuildSpeed", "Pct", 75)], role="Economy")
-tech(FR, "PackAnimals", "Runai_PackAnimals", "Pack Animals", "Caravans carry more cargo.",
-     "Fortress", 1, 40, (180, 60, 0, 0), role="Economy")
-tech(FR, "DuneRiders", "Runai_DuneRiders", "Dune Riders", "Scouts ride: faster, and they see further.",
-     "Fortress", 0, 30, (100, 40, 0, 0),
-     effects=[fx("unit:Scout", "Speed", "Pct", 20), fx("unit:Scout", "LineOfSight", "Pct", 20)])
 
 # Thessara's Crossing
 CX = "ThessarasCrossing"

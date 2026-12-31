@@ -41,6 +41,7 @@ namespace TheWaningBorder.Data
         public float researchTime;
         public string[] prerequisites;
         public string culture;
+        public string[] closedTo;
 
         public CostBlock cost = new CostBlock();
 
@@ -62,6 +63,7 @@ namespace TheWaningBorder.Data
                 researchAt       = researchAt ?? "",
                 prerequisites    = CloneArray(prerequisites),
                 culture          = culture ?? "",
+                closedTo         = CloneArray(closedTo),
                 minBuildingLevel = minBuildingLevel,
                 cost             = CloneCost(cost),
                 // A zeroed block means "no fixed effects" -- hand back null rather
@@ -87,6 +89,7 @@ namespace TheWaningBorder.Data
             researchAt       = def.researchAt;
             prerequisites    = CloneArray(def.prerequisites);
             culture          = def.culture;
+            closedTo         = CloneArray(def.closedTo);
             minBuildingLevel = def.minBuildingLevel;
             cost             = CloneCost(def.cost);
             effects          = def.effects != null ? CloneEffects(def.effects) : new TechEffects();

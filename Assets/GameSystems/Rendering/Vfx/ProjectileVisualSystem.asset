@@ -18,6 +18,8 @@ MonoBehaviour:
   boltPaint: {fileID: 2100000, guid: 2ac823ec72a2185469bc43e2125253f4, type: 2}
   ballistaPaint: {fileID: 2100000, guid: 874aca3fb39b42fc9989450b7913fc30, type: 2}
   siegeScale: 1.6
+  slingStone: 0.13
+  slingSeen: 0.0036
   shadowWidth: 0.035
   shadowTimes: 1.2
   shadowFades: 14

@@ -74,20 +74,31 @@ namespace TheWaningBorder.Data
         //                  should have their separate SOs in case I change my
         //                  mind"). Every rule that names the Age 0 unit applies
         //                  to them (BaseUnit), and the units on the field
-        //                  convert in place at age-up (AgeUpUnitSwap).
+        //                  convert in place at age-up (AgeUpUnitSwap). Alanthor
+        //                  replaces all four, the Runai the Worker and the
+        //                  Scout (decision 153).
         //   Feraldis       Worker -> Slave and Spearman -> Feraldis_Spearman are
         //                  units of their own with their own rules; only the
         //                  trainer maps to them.
 
-        static readonly string[] AgeZeroUnits = { "Spearman", "Worker", "Scout", "Litharch" };
+        static readonly string[] AlanthorLooks = { "Spearman", "Worker", "Scout", "Litharch" };
+        // Not the Spearman: "Runai_Spearman" is an older unit of its own.
+        static readonly string[] RunaiLooks = { "Worker", "Scout" };
 
         /// <summary>The look variant of <paramref name="unitId"/> for
         /// <paramref name="factionCulture"/>, or null when it has none.</summary>
         public static string LookVariant(string unitId, byte factionCulture)
         {
-            if (factionCulture != Cultures.Alanthor || string.IsNullOrEmpty(unitId)) return null;
-            for (int i = 0; i < AgeZeroUnits.Length; i++)
-                if (unitId == AgeZeroUnits[i]) return "Alanthor_" + unitId;
+            if (string.IsNullOrEmpty(unitId)) return null;
+            return factionCulture == Cultures.Alanthor ? Look("Alanthor_", AlanthorLooks, unitId)
+                 : factionCulture == Cultures.Runai ? Look("Runai_", RunaiLooks, unitId)
+                 : null;
+        }
+
+        static string Look(string prefix, string[] replaced, string unitId)
+        {
+            for (int i = 0; i < replaced.Length; i++)
+                if (unitId == replaced[i]) return prefix + unitId;
             return null;
         }
 
@@ -99,10 +110,17 @@ namespace TheWaningBorder.Data
         /// </summary>
         public static string BaseUnit(string unitId)
         {
-            if (unitId == null || !unitId.StartsWith("Alanthor_")) return unitId;
-            for (int i = 0; i < AgeZeroUnits.Length; i++)
-                if (unitId.Length == 9 + AgeZeroUnits[i].Length && unitId.EndsWith(AgeZeroUnits[i]))
-                    return AgeZeroUnits[i];
+            if (unitId == null) return null;
+            return unitId.StartsWith("Alanthor_") ? Base("Alanthor_", AlanthorLooks, unitId)
+                 : unitId.StartsWith("Runai_") ? Base("Runai_", RunaiLooks, unitId)
+                 : unitId;
+        }
+
+        static string Base(string prefix, string[] replaced, string unitId)
+        {
+            for (int i = 0; i < replaced.Length; i++)
+                if (unitId.Length == prefix.Length + replaced[i].Length && unitId.EndsWith(replaced[i]))
+                    return replaced[i];
             return unitId;
         }
 
@@ -115,7 +133,8 @@ namespace TheWaningBorder.Data
         ///
         /// Feraldis fields its own Spearman (less HP, more attack -- see
         /// docs/Design/Age_1_Feraldis.md), which supersedes the Age 0 one;
-        /// Alanthor replaces all four Age 0 units with its look variants.
+        /// Alanthor replaces all four Age 0 units with its look variants, the
+        /// Runai the Worker and the Scout.
         /// </summary>
         public static bool IsSupersededByCulture(string unitId, byte factionCulture)
             => (factionCulture == Cultures.Feraldis && (unitId == "Spearman" || unitId == "Worker"))
@@ -125,8 +144,8 @@ namespace TheWaningBorder.Data
         /// The unit a faction of <paramref name="factionCulture"/> actually
         /// trains when <paramref name="unitId"/> is asked for: the culture's
         /// own variant of a superseded unit (Feraldis: Worker → Slave, Spearman
-        /// → Feraldis_Spearman; Alanthor: Worker → Alanthor_Worker, ...), else
-        /// the id unchanged. Applied in TrainCommandDirect and again when the
+        /// → Feraldis_Spearman; Alanthor: Worker → Alanthor_Worker, ...; Runai:
+        /// Worker → Runai_Worker, Scout → Runai_Scout), else the id unchanged. Applied in TrainCommandDirect and again when the
         /// unit leaves the queue, so the AI's floors, a stale order and a unit
         /// queued before the age-up all produce the right unit.
         /// </summary>

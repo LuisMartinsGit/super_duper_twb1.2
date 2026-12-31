@@ -50,8 +50,8 @@ damage also goes through §3. They are not part of this model.
 | `Duration` | seconds the effect lasts (-1 = permanent passive) |
 | `Cooldown` | seconds before a recast, **charged when the cast completes**. 0 = *auto* (§5) |
 | `Radius` / `Range` | area size / cast range. On an aimed card, Range 0 means unlimited |
-| `AimedAtPoint` | **new.** The player picks a ground point with the targeting ring. False for an Area card that forms around the caster wherever he stands (War Horn, Full Gallop, Honour thy Pledge, Choreographed Volleys, Shardbound Fury). True for the ground-aimed cards: Leap, Cleanse (Use Celestar was one until it became a passive, 2026-10-19) |
-| `TargetKind` | **new (2026-10-18).** What a `SingleTarget` card is cast ON: one of *enemy unit*, *own unit*, *friendly unit* (own or team ally), *any unit*, *enemy building*, *own building*, *friendly building*, *any building*, *enemy unit or building*; *None* for every card that is not cast on an entity. Set on Stamp of Record and Lancet (enemy unit), Liquidate (own building, never the capital) and Raze (enemy building, walls and curse structures included). See §6 |
+| `AimedAtPoint` | **new.** The player picks a ground point with the targeting ring. False for an Area card that forms around the caster wherever he stands (War Horn, Full Gallop, Honour thy Pledge, Choreographed Volleys, Shardbound Fury). True for the ground-aimed cards: Leap, Largesse, Cleanse (Use Celestar was one until it became a passive, 2026-10-19) |
+| `TargetKind` | **new (2026-10-18).** What a `SingleTarget` card is cast ON: one of *enemy unit*, *own unit*, *friendly unit* (own or team ally), *any unit*, *enemy building*, *own building*, *friendly building*, *any building*, *enemy unit or building*; *None* for every card that is not cast on an entity. Set on Stamp of Record and Lancet (enemy unit) and Raze (enemy building, walls and curse structures included). See §6 |
 | `Damage` | **new.** Damage per victim (0 = deals none). Shardbound Fury: 60, the landing slam |
 | `DamageType` | **new.** The armor column the damage is measured against. **Magic** unless the design names another type |
 | `Effects[]` | structured effects (`AbilityEffectKind` + value) |
@@ -149,13 +149,17 @@ Ability cards (`CastTime > 0`):
   cooldown, by any of these:
   - a **new order**: a move order to a different point, or an attack order on a
     different target, compared with a snapshot taken when the channel began.
-    An order that simply *ends* (arrival, target dead) does not count.
+    An order that simply *ends* (arrival, target dead) does not count, nor does
+    an enemy the unit turns on by itself, on an attack-move, on patrol or hit on
+    its way ([Stances.md](Stances.md) § 5).
   - a **stun**: being hurled into the air (`Launched`, Shardbound Fury). This
     is the one hard stun in the game.
   - **death**: `Health` at 0, or the death animation running.
 - Silence (Blood Rain) and Blinding Glare III **block new casts** but do
   **not** break a channel that is already in flight. That is unchanged.
-- While a unit is channelling it cannot start another cast.
+- While a unit is channelling it cannot start another cast. A hero's level-10
+  ability, pressed while one that he casts by himself is in his hands (half a
+  second at most), comes right after it.
 - When the channel completes, the effects land and **then** the slot's cooldown
   is charged.
 - Instant casts (`CastTime 0`) charge the cooldown and apply in the same tick.
@@ -221,8 +225,8 @@ wind-up is a dodge window, not a channel, so nothing interrupts it.
   - only what the player can **see** may be picked: an enemy standing in fog
     is not a target;
   - a click on the **ground** or on the **wrong kind** (a unit for a building
-    power, an ally for an enemy power, a wall for Unmake, the capital for
-    Liquidate, a target beyond the card's `Range`) is **refused** with an
+    power, an ally for an enemy power, a wall for Unmake, a target beyond the
+    card's `Range`) is **refused** with an
     on-screen message, **no cooldown is spent**, and the player keeps aiming;
     right-click or Esc cancels;
   - the confirming click belongs to the spell: it does not also select what
@@ -287,10 +291,10 @@ same rule, judged the same way (`AbilityTargetRules.CastInSight`, asked by
 `AbilityLifecycleSystem` before the cooldown is charged; the aiming test is
 `AbilityTargetRules.AimInSight` / `CheckInSight`):
 
-- **Ground-aimed cards** (`AimedAtPoint`: Leap, Cleanse) — the aimed point
+- **Ground-aimed cards** (`AimedAtPoint`: Leap, Largesse, Cleanse) — the aimed point
   must be in sight.
 - **Entity-targeted cards** (`TargetKind`: Stamp of Record, Lancet, Raze) — an
-  enemy target must be in sight; an own or allied target (Liquidate) always is.
+  enemy target must be in sight; an own or allied target always is.
 - **Exempt:** reveals — any card with a `RevealFog` or `LosRampWhileStill`
   effect (Use Celestar, Scout Sight); passives, auras, self-cast and
   caster-centred area cards (War Horn, Honour thy Pledge, ...), which have no
@@ -484,6 +488,9 @@ separated by slashes. "-" = none.
 | Liquid Courage (Lexor) | hero active | auto 11 -> **45** | - | - | 10 (22 % uptime) | - |
 | Veilshift Withdrawal / Life Cling | aftermath | - | - | - | 5 | - |
 | Honour thy Pledge (Lexor, level 4+) | hero ultimate | 90 -> **120** | - | 6 spawn ring | 30-60 by level | - |
+| Largesse (Guildmaster) | hero active, sooner back: it does no damage and holds for 2 s | on the SO | - | 15 | 2 | wind-up, then the coins fly |
+| Restock (Guildmaster) | hero active | on the SO | - | 15 | - | wind-up |
+| Seize (Guildmaster) | level 10, as every hero's | on the SO | - | 25 | for good | 1 s |
 | Shardbound Fury (Lexor + Shardroot) | hero ultimate | 120 | slam 90 -> **60** magic; buildings 600 -> **300** | 22 -> **25** | - | - |
 | Use Celestar (Scout, **passive** since 2026-10-19 — idle Scouts reveal a random patch, [Age_1_Alanthor.md](Age_1_Alanthor.md#scouting-celestarii--the-celestar-passive-2026-10-19)) | passive | on the SO | - | on the SO | on the SO | - |
 | Scout Sight (passive) | - | - | - | - | permanent | - |

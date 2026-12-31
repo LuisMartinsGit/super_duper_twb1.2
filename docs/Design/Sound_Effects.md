@@ -45,6 +45,7 @@ dragged order from becoming noise.
 | Ward raised | A Litharch's ward grows out of the ground: its sect's voice comes in with its first pulse |
 | Ward pulse | At every pulse, a breath and not a bell, for it comes as long as the ward stands. Cleansing: water in a bowl. Healing: a warm chord that is drawn in. Lookout: glass and a counting wheel. Bounty: small gold. Repair: stone and an iron clamp. War Drum: a skin struck softly three times. Ember: coals that breathe and crackle. Rust: iron that groans. Grudge: a breath drawn in, with chains. Wards of one kind pulse together, and only the one nearest to the camera is heard |
 | Bounty paid | A unit has died in the circle of a Bounty Ward, and the ward pays |
+| The Guildmaster | His coins come down: a purse. A death pays him: the Bounty Ward's own sound. His vault hands out: a crate of goods. He buys soldiers: a deal struck |
 | Grudge answered | An enemy killed in the circle of a Grudge Ward, and is hurt for it: a blow and breaking glass |
 | Cleanse Pulse | Where it lands |
 | Curse pushed back | The wall of light of a Cleansing Ward or a Cleanse Pulse sets out against the curse: a low swell that leans into it, and crystal that grinds as it slides. Heard once a pulse, where the curse in its reach is nearest to the camera |
@@ -78,6 +79,6 @@ or swapping one is an edit to the asset. The button click is
 
 The callers: `SelectionSystem` (selection), `SelectionOrders.Confirm` (orders),
 `PlayerNotificationSystem` (notices), `UnitCombatVfx` (hits), `ProjectileVisualSystem`
-(shots), `AbilityVfxPlayer` (abilities), `WardPulseVfx` (wards and Cleanse Pulses), `CurseCreatures` (the curse's creatures; made by `tools/audio/gen_creature_sounds.py`); and from the simulation, `SimSignals.Sound` in
+(shots), `AbilityVfxPlayer` (abilities), `WardPulseVfx` (wards and Cleanse Pulses), `GuildmasterGold` (the Guildmaster's skills), `CurseCreatures` (the curse's creatures; made by `tools/audio/gen_creature_sounds.py`); and from the simulation, `SimSignals.Sound` in
 `BuildingConstructionSystem`, `TrainingSystem`, `FactionResearchState`, `DeathSystem`,
 `NodeCollapse`, `TerritoryClaimSystem` and `CommandRouter.MarketTradeDirect`.

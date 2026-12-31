@@ -238,8 +238,9 @@ namespace TheWaningBorder.Entities
 
     // ── Autonomous ──────────────────────────────────────────────────────
 
-    /// <summary>Runai_Caravan — carries a depot's stock to a market (§3.2).
-    /// No orders, no claim weight, no population. Spawned by RunaiTradeSystem.</summary>
+    /// <summary>Runai_Caravan — a slow, sturdy cart that carries one good between
+    /// the Crossing and a post (§3.2). It drives itself: no orders but its cargo and
+    /// its road, no claim weight, no population. Spawned by RunaiTradeSystem.</summary>
     public static class RunaiCaravanUnit
     {
         public const string Id = "Runai_Caravan";
@@ -248,11 +249,15 @@ namespace TheWaningBorder.Entities
         public static Entity Create(EntityCommandBuffer ecb, float3 p, Faction f) => EntityBuild.Done(Make(new EcbCreator(ecb), p, f));
         private static Entity Make<T>(T c, float3 p, Faction f) where T : struct, IEntityCreator
         {
-            var e = RunaiUnitBody.Base(c, Id, PresentationID, UnitClass.Economy, p, f, DamageType.Melee, ArmorType.InfantryLight, out var def);
+            var e = RunaiUnitBody.Base(c, Id, PresentationID, UnitClass.Economy, p, f, DamageType.Melee, ArmorType.InfantryHeavy, out var def);
             c.AddComponent<CaravanTag>(e);
             c.AddComponent<NotControllableTag>(e);
+            c.AddComponent<TradeDriven>(e);
             c.AddComponent(e, new DesiredDestination { Position = p, Has = 0 });
-            c.AddComponent(e, new RunaiCaravan { Leg = CaravanLeg.Loading, BaseSpeed = def.speed });
+            c.AddComponent(e, new RunaiCaravan { Leg = CaravanLeg.Loading, Outbound = 1, BaseSpeed = def.speed });
+            // The Call, on its own soldiers (§8.1).
+            c.AddComponent(e, AbilityAssignment.Build("The Call", RunaiEscortUnits.ReturnAbility));
+            c.AddComponent(e, default(AbilityCooldowns));
             return e;
         }
     }
@@ -321,7 +326,7 @@ namespace TheWaningBorder.Entities
     }
 
     /// <summary>Runai_SkyBarge — flying siege (§6.4): ignores pathfinding,
-    /// only ranged units and ballistas can hit it.</summary>
+    /// only ranged units, ballistas and buildings that shoot can hit it.</summary>
     public static class RunaiSkyBarge
     {
         public const string Id = "Runai_SkyBarge";
@@ -341,8 +346,8 @@ namespace TheWaningBorder.Entities
 
     // ── Escorts (§3.4) ──────────────────────────────────────────────────
 
-    /// <summary>The three caravan escort units. Spawned by RunaiTradeSystem;
-    /// no orders until The Call makes them an army (§8.1).</summary>
+    /// <summary>The three soldiers of a caravan. Spawned and driven by
+    /// RunaiTradeSystem; the player's own while The Call holds them (§8.1).</summary>
     public static class RunaiEscortUnits
     {
         public const string GuardId = "Runai_EscortGuard";
@@ -377,8 +382,9 @@ namespace TheWaningBorder.Entities
                     break;
             }
             c.AddComponent<NotControllableTag>(e);
+            c.AddComponent<TradeDriven>(e);
             c.AddComponent(e, new DesiredDestination { Position = p, Has = 0 });
-            c.AddComponent(e, new RunaiEscort { Kind = kind });
+            c.AddComponent(e, new RunaiEscort { Slot = -1, Kind = kind });
             c.AddComponent(e, AbilityAssignment.Build(ReturnAbility));
             c.AddComponent(e, default(AbilityCooldowns));
             return e;

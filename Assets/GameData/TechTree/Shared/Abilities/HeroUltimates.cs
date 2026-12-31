@@ -6,11 +6,11 @@
 //   Call to the Banners  (Lexor)        PledgeArmy.SummonBanners
 //   Foreclosure          (Ledger)       a share of every hostile stockpile
 //   Stop the Hours       (Archivist)    every hostile unit frozen, heroes silenced
-//   The Great Rewind     (Surgeon)      army healed, the recently fallen return
+//   The Great Rewind     (Surgeon)      army healed, the fallen of the match return
 //   The Realm Holds      (Warden)       hostiles on your ground hurt, buildings safe
 //
-// Blood Oath (Harkon), Exodus (Wayfinder) and Windfall (Guildmaster,
-// GuildmasterWindfall beside its card) stay with their casters' code.
+// Blood Oath (Harkon), Exodus (Wayfinder) and Seize (Guildmaster,
+// GuildmasterSeize beside its card) stay with their casters' code.
 //
 // They share this file rather than one folder per owner because they are one
 // rule across eight owners, and every one of them is a dozen lines.
@@ -116,8 +116,9 @@ namespace TheWaningBorder.Abilities
         }
 
         /// <summary>The Great Rewind: every unit of yours at full HP; up to
-        /// <paramref name="most"/> units fallen in the card's duration return whole.</summary>
-        public static void GreatRewind(EntityManager em, Entity caster, float window, float most)
+        /// <paramref name="most"/> of those you lost since the match began return
+        /// whole, the last to fall first (Fallen.Raise).</summary>
+        public static void GreatRewind(EntityManager em, Entity caster, float most)
         {
             var me = FactionOf(em, caster);
             var q = QC_Units.Get(em, QT_Units);
@@ -130,7 +131,14 @@ namespace TheWaningBorder.Abilities
                 var h = hps[i]; h.Value = h.Max;
                 em.SetComponentData(ents[i], h);
             }
-            TheWaningBorder.Sects.SectActivePowerHelper.ReviveFallen(em, me, float3.zero, WholeMap, 1f, window, most);
+            if (TheWaningBorder.Sects.Fallen.TryGet(em, me, out var fallen, true) && fallen.Length > 0)
+            {
+                // Shown on the ground and the minimap (FallenMap) before they rise.
+                var fell = new float3[math.min(fallen.Length, (int)most)];
+                for (int i = 0; i < fell.Length; i++) fell[i] = fallen[fallen.Length - 1 - i].Position;
+                SimSignals.Rise(me, fell);
+            }
+            TheWaningBorder.Sects.SectActivePowerHelper.ReviveFallen(em, me, float3.zero, WholeMap, 1f, most);
             Announce(string.Format(Loc.T("{0} REWINDS — the fallen rise and the wounded are whole!"), me), caster, em);
         }
 

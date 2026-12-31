@@ -557,6 +557,21 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b1f72815cf286f8b1cf397331bcb3601, type: 3}
     volume: 1
     minGapSeconds: 0.15
+  - id: GuildCoins
+    clips:
+    - {fileID: 8300000, guid: bc2b7c50c5a842e4d89c3f760588c742, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.3
+  - id: GuildRestocks
+    clips:
+    - {fileID: 8300000, guid: 9cb57210c92a19940b8c016eb007654e, type: 3}
+    volume: 0.75
+    minGapSeconds: 0.5
+  - id: GuildBuys
+    clips:
+    - {fileID: 8300000, guid: 4baf716b1cea17d4cbfebb5c7d3ce3bb, type: 3}
+    volume: 0.9
+    minGapSeconds: 0.5
   interfaceVolume: 0.8
   worldVolume: 0.9
   worldVoices: 14

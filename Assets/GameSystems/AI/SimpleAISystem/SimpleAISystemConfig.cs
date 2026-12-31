@@ -2008,5 +2008,20 @@ namespace TheWaningBorder.AI
         public int veilstoneNoNewMinesAbove;
         /// <summary>Weight on veilstone-costing units while veilstone is hoarded.</summary>
         public float veilstoneGlutLadderScale;
+
+        // Runai caravans (SimpleAISystem.Caravans.cs, Age_1_Runai.md § 9).
+        /// <summary>How often one caravan may be given another cargo.</summary>
+        public float caravanThinkSeconds;
+        /// <summary>A caravan goes over to the resource the bank is emptiest of when
+        /// the fullest one is this many times as full, each measured against its
+        /// market*Short level.</summary>
+        public float caravanCargoRatio;
+        /// <summary>An army whose objective is a caravan is marched again once the
+        /// caravan has driven this far.</summary>
+        public float caravanFollowMeters;
+        /// <summary>What the caravans should bring in a minute (y) by the minute of the
+        /// match (x): the next research that raises it is bought while they bring less.
+        /// It is what the Alanthor AI gets out of its Farms and its Vault.</summary>
+        public Vector2[] caravanIncomeCurve;
     }
 }

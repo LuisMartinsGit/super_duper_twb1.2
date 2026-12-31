@@ -35,6 +35,13 @@ namespace TheWaningBorder.Data
         public string culture;
 
         /// <summary>
+        /// Cultures that no longer research it once they have aged up; before that
+        /// everyone may. Stone Tools and Armed Scouts, for the Runai: their Fortress
+        /// has no cell for them (docs/Design/Age_1_Runai.md § 7.1).
+        /// </summary>
+        public string[] closedTo;
+
+        /// <summary>
         /// Minimum BuildingUpgradeState.Level of the RESEARCH HOST building.
         /// 0 or 1 = no level gate (base buildings count as level 1).
         /// </summary>
@@ -90,7 +97,8 @@ namespace TheWaningBorder.Data
         /// the generic engine skips them and the owning code reads them via
         /// TechCatalog.TechEffect (2026-10-03): "faction" (BuildSpeed — the
         /// tool ladder), "building:&lt;Id&gt;" / "building:*" (TrainSpeed —
-        /// Conscription; BuildingHp — Mason Guild) and "passive" (the charge's
+        /// Conscription; BuildingHp — Mason Guild; BuildingCost — Sandcutting;
+        /// LineOfSight — Wayfinding) and "passive" (the charge's
         /// FirstStrikePct / ChargeSpeedPct / ChargeWindowSeconds /
         /// ChargeRearmSeconds / ChargeReachPct).</summary>
         public string Target;
@@ -99,7 +107,7 @@ namespace TheWaningBorder.Data
         public string Stat;
 
         /// <summary>"Add" (+= Value), "Pct" (*= 1 + Value/100), or "Set" (= Value;
-        /// Damage / AttackCooldown only -- the one op that arms a Damage-0 unit).</summary>
+        /// Damage / AttackCooldown / AttackRange only -- the one op that arms a Damage-0 unit).</summary>
         public string Op;
 
         public float Value;

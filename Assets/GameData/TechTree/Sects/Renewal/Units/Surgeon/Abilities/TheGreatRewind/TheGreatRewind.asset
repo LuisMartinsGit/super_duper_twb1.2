@@ -17,7 +17,7 @@ MonoBehaviour:
   targeting: 0
   affects: 2
   castTime: 0
-  duration: 60
+  duration: 0
   cooldown: 600
   radius: 0
   range: 0

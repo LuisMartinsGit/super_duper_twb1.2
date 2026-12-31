@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f51344f7ddc4623b19c9b68de1a2bd8, type: 3}
+  m_Name: GuildmasterGold
+  m_EditorClassIdentifier: 
+  coin: {fileID: -5216581434543980006, guid: 7a40db620077c1240814eb69017356cf, type: 3}
+  cube: {fileID: -5495902117074765545, guid: 7a40db620077c1240814eb69017356cf, type: 3}
+  coinPaint: {fileID: 2100000, guid: e89dbbc559d1cf346a091206da110738, type: 2}
+  cubePaint: {fileID: 2100000, guid: b78500c15ab61714cb9de07cfea12c78, type: 2}
+  light: {fileID: 2100000, guid: 1c1f996b4b2b5c8428b9f635ab058b15, type: 2}
+  ground: {fileID: 2100000, guid: 61ae74b0c2333b349832a896b4c69b5d, type: 2}
+  shine: {r: 1, g: 0.78, b: 0.32, a: 1}
+  aether: {r: 0.2, g: 0.776, b: 0.852, a: 1}
+  glints: 1
+  rings: 1
+  coins: 16
+  coinSize: 0.17
+  coinArc: 2.4
+  coinSpread: 1.7
+  headCoin: 0.42
+  overHead: 0.9
+  cubeSize: 0.17
+  cubeSeconds: 0.75
+  cubeArc: 1.6
+  payForCube: 15
+  cubesLeast: 2
+  cubesMost: 6
+  cubesToBuy: 3

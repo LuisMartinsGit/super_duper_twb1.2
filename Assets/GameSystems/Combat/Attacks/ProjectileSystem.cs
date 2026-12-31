@@ -140,6 +140,7 @@ namespace TheWaningBorder.Combat
                 GodsplinterBall = SystemAPI.GetComponentLookup<GodsplinterProjectileTag>(true),
                 Health = SystemAPI.GetComponentLookup<Health>(true),
                 Transforms = SystemAPI.GetComponentLookup<LocalTransform>(true),
+                Balloons = SystemAPI.GetComponentLookup<ScoutBalloon>(true),
                 Storage = SystemAPI.GetEntityStorageInfoLookup(),
                 Plans = plans,
             };
@@ -372,7 +373,7 @@ namespace TheWaningBorder.Combat
 
             // What the target stands on: the ground, a bridge, a wall-walk.
             float surfaceAtEnd = TerrainUtility.GetSurfaceHeight(targetPos.x, targetPos.z, targetPos.y);
-            targetPos.y = surfaceAtEnd + (stone ? StoneLandHeight : 1.0f); // Target center above it
+            targetPos.y = surfaceAtEnd + (stone ? StoneLandHeight : 1.0f + plan.Lift); // Target center above it
 
             float3 midpoint = (startPos + targetPos) * 0.5f;
             float horizontalDist = math.length(new float2(targetPos.x - startPos.x, targetPos.z - startPos.z));
@@ -421,6 +422,9 @@ namespace TheWaningBorder.Combat
             public byte Alive;
             /// <summary>Its position then (proj.End when not alive / no transform).</summary>
             public float3 TargetPos;
+            /// <summary>How high over that a scouting balloon floats, also while it
+            /// comes down: a shot already on its way keeps its line.</summary>
+            public float Lift;
         }
 
         [BurstCompile(FloatMode = FloatMode.Deterministic, FloatPrecision = FloatPrecision.High)]
@@ -437,6 +441,7 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<GodsplinterProjectileTag> GodsplinterBall;
             [ReadOnly] public ComponentLookup<Health> Health;
             [ReadOnly] public ComponentLookup<LocalTransform> Transforms;
+            [ReadOnly] public ComponentLookup<ScoutBalloon> Balloons;
             [ReadOnly] public EntityStorageInfoLookup Storage;
             [WriteOnly] public NativeArray<ProjectilePlan> Plans;
 
@@ -465,6 +470,8 @@ namespace TheWaningBorder.Combat
                     p.Alive = 1;
                     if (Transforms.TryGetComponent(t, out var txf)) p.TargetPos = txf.Position;
                 }
+                if (t != Entity.Null && Storage.Exists(t)
+                    && Balloons.TryGetComponent(t, out var balloon)) p.Lift = balloon.Height;
                 Plans[i] = p;
             }
         }
@@ -494,6 +501,8 @@ namespace TheWaningBorder.Combat
                 p.Alive = 1;
                 if (em.HasComponent<LocalTransform>(t)) p.TargetPos = em.GetComponentData<LocalTransform>(t).Position;
             }
+            if (t != Entity.Null && em.Exists(t) && em.HasComponent<ScoutBalloon>(t))
+                p.Lift = em.GetComponentData<ScoutBalloon>(t).Height;
             return p;
         }
 
@@ -874,8 +883,10 @@ namespace TheWaningBorder.Combat
                 if (dx * dx + dz * dz > radius * radius) continue;
 
                 // A blast on the ground passes under a FLYING unit unless the
-                // engine can hit the air (docs/Design/Age_1_Runai.md §6.4).
+                // engine can hit the air (docs/Design/Age_1_Runai.md §6.4), and
+                // under a scouting balloon always: it floats well above it (§6.7).
                 if (!hitsFlying && em.HasComponent<FlyingTag>(victim)) continue;
+                if (em.HasComponent<ScoutBalloon>(victim)) continue;
                 if (em.GetComponentData<Health>(victim).Value <= 0) continue;
 
                 ApplyDamage(em, ecb, proj, victim, true, shooter, time, projectileEntity);

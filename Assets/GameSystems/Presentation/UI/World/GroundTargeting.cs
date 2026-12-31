@@ -31,6 +31,10 @@ namespace TheWaningBorder.UI.World
         /// (RTSInputManager, BuildCommandPannel) must stand down.</summary>
         public static bool IsActive { get; private set; }
 
+        /// <summary>Counts the aims: what is shown for one of them (FallenMap) ends
+        /// with it, also when the next has begun in its place.</summary>
+        public static int Aim { get; private set; }
+
         /// <summary>Aim-point test: null when the point is a legal aim, else
         /// the (English) reason it is not.</summary>
         public delegate string Refusal(float3 point);
@@ -46,6 +50,12 @@ namespace TheWaningBorder.UI.World
         // Swallow the click that pressed the ability button itself.
         private bool _armedThisFrame;
 
+        // For what is sent off in a direction: a line from its sender through the
+        // cursor to the edge of the map, over any height on its way.
+        private const float LineWidth = 0.9f, LineReach = 400f;
+        private Func<float3?> _from;
+        private DecalProjector _line;
+
         /// <summary>
         /// Enter targeting mode: the ring previews <paramref name="radius"/>
         /// (world meters) in <paramref name="color"/>; left-click invokes
@@ -59,13 +69,17 @@ namespace TheWaningBorder.UI.World
         /// test: where <paramref name="refusal"/> returns a reason the ring
         /// turns red and a click explains it and keeps aiming.
         /// </summary>
-        public static void Begin(float radius, Color color, Action<float3> onConfirm, Refusal refusal)
+        /// <remarks><paramref name="from"/>: only for what flies on past the point it is
+        /// aimed at. Where it would start, now; its way is drawn with the ring.</remarks>
+        public static void Begin(float radius, Color color, Action<float3> onConfirm, Refusal refusal,
+            Func<float3?> from = null)
         {
             EntityTargeting.Cancel();
             GroundPlacement.Cancel();
             EnsureInstance();
             _instance._onConfirm = onConfirm;
             _instance._refusal = refusal;
+            _instance._from = from;
             _instance._validColor = color;
             _instance._showingInvalid = false;
             _instance._radius = math.max(0.5f, radius);
@@ -74,6 +88,7 @@ namespace TheWaningBorder.UI.World
             _instance._ring.gameObject.SetActive(true);
             _instance._armedThisFrame = true;
             IsActive = true;
+            Aim++;
         }
 
         public static void Cancel()
@@ -81,7 +96,10 @@ namespace TheWaningBorder.UI.World
             if (_instance == null) return;
             _instance._onConfirm = null;
             _instance._refusal = null;
+            _instance._from = null;
             if (_instance._ring != null) _instance._ring.gameObject.SetActive(false);
+            GroundDecals.Return(_instance._line);
+            _instance._line = null;
             IsActive = false;
         }
 
@@ -129,6 +147,8 @@ namespace TheWaningBorder.UI.World
                 GroundDecals.Place(_ring, new Vector3(ground.x, ground.y, ground.z),
                                    _radius * 2f);
 
+                if (_from != null) ShowWay(ground);
+
                 string refusal = _refusal?.Invoke(ground);
                 bool invalid = refusal != null;
                 if (invalid != _showingInvalid)
@@ -163,6 +183,26 @@ namespace TheWaningBorder.UI.World
             }
 
             _armedThisFrame = false;
+        }
+
+        private void ShowWay(float3 through)
+        {
+            if (_line == null) _line = GroundDecals.Rent(GroundDecals.Band(), _validColor);
+            float3? start = _from();
+            float3 at = start ?? through;
+            float2 way = through.xz - at.xz;
+            bool far = math.lengthsq(way) > 1f;
+            _line.gameObject.SetActive(far);
+            if (!far) return;
+
+            way = math.normalize(way);
+            TerrainUtility.GetPlayableBounds(out var min, out var max);
+            float edgeX = way.x > 0f ? (max.x - at.x) / way.x : way.x < 0f ? (min.x - at.x) / way.x : float.MaxValue;
+            float edgeZ = way.y > 0f ? (max.y - at.z) / way.y : way.y < 0f ? (min.y - at.z) / way.y : float.MaxValue;
+            float length = math.max(1f, math.min(edgeX, edgeZ));
+            GroundDecals.Place(_line, new Vector3(at.x + way.x * length * 0.5f, at.y, at.z + way.y * length * 0.5f),
+                               LineWidth, length, math.degrees(math.atan2(way.x, way.y)));
+            _line.size = new Vector3(LineWidth, length, LineReach);
         }
 
         internal static bool TryGetMouseGround(out float3 point)

@@ -26,13 +26,6 @@ namespace TheWaningBorder.Sects
         };
         static CachedEntityQuery QC_LiveUnits2026;
 
-        static readonly ComponentType[] QT_DeathLog =
-        {
-            ComponentType.ReadOnly<DeathLogTag>(),
-            ComponentType.ReadWrite<RecentDeath>(),
-        };
-        static CachedEntityQuery QC_DeathLog;
-
         // ── Antiquity: Trespass ─────────────────────────────────────────────
 
         /// <summary>Full <paramref name="damage"/> to hostile units standing
@@ -57,53 +50,14 @@ namespace TheWaningBorder.Sects
 
         // ── Renewal: Revive ─────────────────────────────────────────────────
 
-        /// <summary>Bring back up to <paramref name="most"/> of the caster's
-        /// units that died in the circle in the last <paramref name="window"/>
-        /// seconds, at <paramref name="hpFraction"/> of max HP.</summary>
+        /// <summary>Bring back up to <paramref name="most"/> of the caster's units
+        /// that fell in the circle since the match began, at
+        /// <paramref name="hpFraction"/> of max HP (Fallen.Raise), and tell the
+        /// caster: a Revive that finds nobody otherwise looks like a dead button.</summary>
         private static void ApplyRevive(EntityManager em, Faction faction, float3 center,
-            float radius, float hpFraction, float window, float most)
+            float radius, float hpFraction, float most)
         {
-            var q = QC_DeathLog.Get(em, QT_DeathLog);
-            if (q.IsEmpty) return;
-            var logEntity = q.GetSingletonEntity();
-            double now = AlanthorSectPowerSystem.Now;
-            float r2 = radius * radius;
-
-            // Copy the matches out first: creating units is a structural change.
-            var picks = new NativeList<RecentDeath>(8, Allocator.Temp);
-            var log = em.GetBuffer<RecentDeath>(logEntity);
-            int logged = 0, eligible = 0;   // the caster's deaths: in the log / in the circle and window
-            for (int i = log.Length - 1; i >= 0; i--)
-            {
-                var d = log[i];
-                if (d.Faction != faction) continue;
-                logged++;
-                if (now - d.Time > window) continue;
-                if (math.distancesq(d.Position.xz, center.xz) > r2) continue;
-                eligible++;
-                if (picks.Length >= (int)most) continue;
-                picks.Add(d);
-                log.RemoveAt(i);
-            }
-
-            int returned = 0;
-            for (int i = 0; i < picks.Length; i++)
-            {
-                var unit = UnitFactory.Create(em, picks[i].UnitId.ToString(), picks[i].Position, faction);
-                if (unit == Entity.Null || !em.HasComponent<Health>(unit)) continue;
-                // The unit returns as its faction fields it now: the same
-                // research and spawn passives a trained unit gets
-                // (TrainingSystem). It used to come back a bare factory unit.
-                TheWaningBorder.Research.TechEffectSystem.ApplyCompletedTechEffects(em, unit, faction);
-                var hp = em.GetComponentData<Health>(unit);
-                hp.Value = math.max(1, (int)math.round(hp.Max * hpFraction));
-                em.SetComponentData(unit, hp);
-                returned++;
-            }
-            picks.Dispose();
-
-            // The caster is told what the cast did: a Revive that finds nobody
-            // (too late, too far, heroes only) otherwise looks like a dead button.
+            int returned = Fallen.Raise(em, faction, center, radius, hpFraction, (int)most);
             if (faction == GameSettings.LocalPlayerFaction)
             {
                 if (returned > 0)
@@ -113,14 +67,14 @@ namespace TheWaningBorder.Sects
                     SimSignals.NotifyError(
                         TheWaningBorder.Core.Localization.Loc.T("No fallen units of yours to return there"));
             }
-            UnityEngine.Debug.Log($"[Revive] {faction} at ({center.x:F0},{center.z:F0}) r={radius:F0} window={window:F0}s: " +
-                $"{returned} returned (most {(int)most}; {eligible} in the circle and window, {logged} of its deaths in the log)");
+            UnityEngine.Debug.Log($"[Revive] {faction} at ({center.x:F0},{center.z:F0}) r={radius:F0}: "
+                + $"{returned} returned (most {(int)most}, {(Fallen.TryGet(em, faction, out var left, true) ? left.Length : 0)} still on its list)");
         }
 
-        /// <summary>The Great Rewind's door to the same log (Heroes.md §3).</summary>
+        /// <summary>The Great Rewind's door to the same list (Heroes.md §3).</summary>
         public static void ReviveFallen(EntityManager em, Faction faction, float3 center,
-            float radius, float hpFraction, float window, float most)
-            => ApplyRevive(em, faction, center, radius, hpFraction, window, most);
+            float radius, float hpFraction, float most)
+            => ApplyRevive(em, faction, center, radius, hpFraction, most);
 
         // ── Fortitude: Ward Discharge ───────────────────────────────────────
 

@@ -41,5 +41,7 @@ MonoBehaviour:
   firePoints:
   - {x: 0.35, y: 11.8, z: 0.8}
   lineOfSight: 0
-  grantsTechs: []
+  grantsTechs:
+  - Runai_VeilstoneTools
+  - Runai_VeilsteelTools
   prefab: {fileID: 1695288135644010033, guid: 2483947c09170c54b8ab27f9d81680d7, type: 3}

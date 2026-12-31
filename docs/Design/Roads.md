@@ -37,7 +37,7 @@
 > generates points where traffic concentrates in crossroads and forks (never
 > more than 5 paths joining in an intersection) and a minimum distance between
 > intersections and buildings."* The Runai caravans travel it
-> ([Age_1_Runai.md §3.1](Age_1_Runai.md)), so it has to be lockstep state.
+> ([Age_1_Runai.md §3.2](Age_1_Runai.md)), so it has to be lockstep state.
 
 - **One graph for the whole map**, owned by the simulation
   (`RoadGraphSystem`), rebuilt **on the lockstep tick** when a site appears or
@@ -63,6 +63,9 @@
 - **Drawing:** `RoadNetwork` (the renderer) draws the simulation's graph — its
   edges and bend points — instead of building its own; the look rules (§4-§5:
   plazas, earth vs paving, ruts, fades) are unchanged.
+- **It belongs to one match** (2026-12-30). It is thrown away when another begins or is
+  loaded, and its sites are walked by network number, so a loaded game and the replay of
+  it build the same one.
 - Tunables on `RoadGraphSystem.asset`.
 
 ## 1. In one paragraph

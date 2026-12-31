@@ -13,8 +13,11 @@
 // Written once a second by RunaiSanctuarySystem from research state — which
 // is lockstep simulation state — so every peer reads the same table. The
 // tier table lives in a SharedStatic because TargetingSystem's acquire scan is
-// Burst-compiled and Burst cannot read a managed static. A new match epoch
-// clears it the first time the system writes.
+// Burst-compiled and Burst cannot read a managed static. It lies outside the
+// world, so a match that begins clears it (GameBootstrap: Forget) and one that
+// is loaded gets it before its first tick (RunaiSanctuarySystem.AfterLoad). Until
+// 2026-12-30 both went by the table of the match before for up to a second, and
+// the curse went for caravans it had to leave alone.
 
 using Unity.Burst;
 using Unity.Collections;
@@ -104,6 +107,13 @@ public static class RunaiVeilNodes
         for (int i = 0; i < _sleepingCount; i++)
             if (math.distancesq(_sleeping[i], node.xz) <= r2) return true;
         return false;
+    }
+
+    /// <summary>A match begins: nobody has made friends with the curse yet.</summary>
+    public static void Forget()
+    {
+        _epoch = -1;
+        ReSync();
     }
 
     internal static void ReSync()

@@ -444,7 +444,8 @@ namespace TheWaningBorder.AI
             var key = new FixedString64Bytes(unitId);   // no ToString per unit
             // ...and its culture's look variant (decision 121): an AI asks for
             // "Worker", an Alanthor queue holds "Alanthor_Worker".
-            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(unitId, Cultures.Alanthor) ?? unitId);
+            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(
+                unitId, CultureConfig.GetCompletedCulture(em, faction)) ?? unitId);
             int n = 0;
             using (var uids = q.ToComponentDataArray<UnitTypeId>(Allocator.Temp))
             using (var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp))
@@ -526,22 +527,22 @@ namespace TheWaningBorder.AI
         }
 
         /// <summary>
-        /// Runai (docs/Design/Age_1_Runai.md §7.2, §9): the whole economy is the
-        /// haul, so the trade paths come first — more and faster wagons, then
-        /// their escorts and durability — with the curse ladder threaded in at
-        /// the Sanctuary and Scaling Hooks for the siege.
+        /// Runai (docs/Design/Age_1_Runai.md §7.2, §9): the caravans' soldiers and
+        /// durability, the curse ladder of the Sanctuary and Scaling Hooks for the
+        /// siege. Cheaper buildings come early, while there is still much to build
+        /// (decision 153). The Fortress' tools come with its levels, so none are
+        /// listed, and what raises the caravans' income is saved for by itself
+        /// (SimpleAISystem.Caravans.cs).
         /// </summary>
         private static readonly string[] RunaiEconomyResearchLadder =
         {
-            "StoneTools", "ArmedScouts", "Conscription", "StoneWeapons",
-            "Runai_SwiftWheels", "Runai_Caravan2", "Runai_Escort1", "Runai_VeiledPilgrims",
-            "Runai_PackAnimals", "Runai_StrongAxles", "Runai_Caravan3", "Runai_MarketRights",
-            "Runai_HunkerDown", "Runai_Escort2", "Runai_SwiftWheels2", "Runai_IronTools",
-            "Runai_LongHaulTariffs", "Runai_ConsecratedGround", "Runai_HushedVeil",
-            "Runai_WagonArchers", "Runai_Caravan4", "Runai_HardenedEscorts", "Runai_ScalingHooks",
-            "Runai_Escort3", "Runai_Caravan5", "Runai_StrongAxles2", "Runai_HardenedEscorts2",
-            "Runai_Communion", "Runai_RoadMarch", "Runai_EscortDuty", "Runai_VeilstoneTools",
-            "Runai_Veilbound", "Runai_VoiceOfTheVeil", "Runai_VeilsteelTools",
+            "Conscription", "StoneWeapons",
+            "Runai_Sandcutting", "Runai_Escort1", "Runai_VeiledPilgrims", "Runai_StrongAxles",
+            "Runai_ScoutingBalloons", "Runai_WagonArchers", "Runai_Escort2", "Runai_HunkerDown",
+            "Runai_DesertTrials", "Runai_ConsecratedGround", "Runai_HushedVeil", "Runai_Wayfinding",
+            "Runai_HardenedEscorts", "Runai_ScalingHooks", "Runai_Escort3", "Runai_StrongAxles2",
+            "Runai_HardenedEscorts2", "Runai_Communion", "Runai_RoadMarch", "Runai_EscortDuty",
+            "Runai_Veilbound", "Runai_VoiceOfTheVeil",
         };
 
         private void TickEconomy(EntityManager em, Faction faction,
@@ -900,6 +901,8 @@ namespace TheWaningBorder.AI
                         && !research.MeetsPrerequisites(faction, tech.prerequisites)) continue;
 
                     if (!AIPacing.ResearchLevelAllowed(em, faction, tech.minBuildingLevel)) continue;
+                    // Bought in its order and at its time (SimpleAISystem.Caravans.cs).
+                    if (System.Array.IndexOf(CaravanIncomeTechs, techId) >= 0) continue;
 
                     // Check-then-issue, mirroring TryResearchTech — the SPEND
                     // lives in ResearchCommandDirect on every peer

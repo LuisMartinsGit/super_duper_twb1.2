@@ -284,6 +284,8 @@ namespace TheWaningBorder.AI
                 if (watchers.Count > 0)
                     parkOk = TryParkPoint(hallPos, worldMin, worldSize, out parkPos);
 
+                StampBalloons(em, owner, zs, worldMin, worldSize, now);
+
                 for (int i = 0; i < sEnts.Length; i++)
                 {
                     if (sFacs[i].Value != owner) continue;
@@ -326,6 +328,9 @@ namespace TheWaningBorder.AI
                         if (dx0 * dx0 + dz0 * dz0 <= ZoneVisitRadiusSq)
                             zs.LastVisit[hereZone] = now;
                     }
+
+                    // Before any move: what the Scout does next replaces nothing of it.
+                    TrySendBalloon(em, owner, scout, pos, zs, worldMin, worldSize, now);
 
                     _plans.TryGetValue(scout, out var plan);
 

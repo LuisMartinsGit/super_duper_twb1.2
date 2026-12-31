@@ -290,6 +290,7 @@ namespace TheWaningBorder.UI.Ingame
             BuildControls();
             BuildReligionPanel();
             BuildVaultBars();
+            BuildTrade();
             BuildNodeButton();
             SetMode(TrayMode.None);
             Show(false, false);
@@ -359,6 +360,7 @@ namespace TheWaningBorder.UI.Ingame
             // Every frame: it follows the cursor over nodes, not the palette tick.
             UpdateNodeButton();
             UpdateSkillClocks();
+            UpdateCall();
         }
 
         private static EntityManager EM(out bool ok)
@@ -420,7 +422,7 @@ namespace TheWaningBorder.UI.Ingame
 
         // ── what tray B holds ──
 
-        private enum TrayContent { None, Controls, Sects, Vault }
+        private enum TrayContent { None, Controls, Sects, Vault, Trade }
         private TrayContent _tray;
 
         private void ShowB(TrayContent what)
@@ -428,8 +430,10 @@ namespace TheWaningBorder.UI.Ingame
             Kit.SetActive(_controlsRoot, what == TrayContent.Controls);
             Kit.SetActive(_sectsRoot, what == TrayContent.Sects);
             Kit.SetActive(_vaultRoot, what == TrayContent.Vault);
+            Kit.SetActive(_tradeRoot, what == TrayContent.Trade);
             Say(_captionB, what == TrayContent.Controls ? Loc.T("Every unit")
                 : what == TrayContent.Vault ? Loc.T("Vault bars")
+                : what == TrayContent.Trade ? _tradeCaption
                 : what == TrayContent.Sects ? SectsCaption : "");
         }
 

@@ -254,7 +254,8 @@ namespace TheWaningBorder.Buildings
             }
 
             if (lineOfSight > 0f && em.HasComponent<LineOfSight>(building))
-                em.SetComponentData(building, new LineOfSight { Radius = lineOfSight });
+                em.SetComponentData(building, new LineOfSight
+                { Radius = lineOfSight * TheWaningBorder.Entities.WayfindingTech.SightMultiplier(em, building) });
 
             if (attack == null || !attack.enabled) return;
 

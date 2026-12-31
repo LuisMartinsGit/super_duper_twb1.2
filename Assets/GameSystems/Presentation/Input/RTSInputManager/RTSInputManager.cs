@@ -187,6 +187,8 @@ namespace TheWaningBorder.Input
             if (HoveredEntity == Entity.Null || GameSettings.IsSpectating) return;
             string hint = _orders.EnshrineHoverHint(HoveredEntity, out bool ok);
             CursorHint.Say(hint, ok ? EntityTargeting.ValidTint : EntityTargeting.InvalidTint, ok ? "check" : "block");
+            // A caravan selected: what the road to this building would pay.
+            if (hint == null) CursorHint.Say(_orders.CaravanHoverHint(HoveredEntity), EntityTargeting.ValidTint, "compass_1");
         }
 
         #endregion

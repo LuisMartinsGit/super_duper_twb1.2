@@ -22,6 +22,7 @@ MonoBehaviour:
   hazeRests: 0.12
   hazeGathered: 0.3
   barrelRises: 9.5
+  barrelRisesFrom: 0.55
   riseSeconds: 0.35
   barrelBack: 0.38
   barrelJumps: 4

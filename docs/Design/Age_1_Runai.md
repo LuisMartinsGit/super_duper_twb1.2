@@ -1,23 +1,24 @@
 # Age 1 — Runai
 
-> **2026-11-09 ([decision 42](Unification_Decisions_2026-10-03.md)):** veilstone is the only crystal. The Sanctuary sells **veilstone** for religion points (it sold veilsteel); every veilsteel price is veilstone (2 per veilsteel); the tech names read "Shard …" (ids unchanged). Ground no longer decays when its soldiers leave — see Territory_Claims.md § 2.2.
+> **2026-12-30 ([decision 154](Unification_Decisions_2026-10-03.md)):** a new economy (§ 3). Trading Posts and Mines pay the bank themselves, as much as Alanthor's. **One fleet of caravans** drives between Thessara's Crossing and the posts: slow, tough carts with soldiers of their own, **one good each, chosen by the player**, paid by the length of the road. **The Call** is a button on a caravan and on every hero (§ 8.1). Gone: stock and depots, the distance premium, Long-Haul Tariffs, Market Rights, the Waystations' tax and market, and the Sanctuary's sale of veilstone.
+
+> **2026-12-29 ([decision 153](Unification_Decisions_2026-10-03.md)):** the Fortress has a panel of its own (§ 7.1): a Runai Worker and a Runai Scout, the two heroes, and four new techs - **Scouting Balloons, Sandcutting, Wayfinding, Desert Trials**. The Scout sends and leaves **balloons** (§ 6.7). The tool tiers come with the Fortress's levels; Pack Animals and Dune Riders are deleted.
+
+> **2026-11-09 ([decision 42](Unification_Decisions_2026-10-03.md)):** veilstone is the only crystal; every veilsteel price is veilstone (2 per veilsteel); the tech names read "Shard …" (ids unchanged). Ground no longer decays when its soldiers leave — see Territory_Claims.md § 2.2.
 
 > **2026-11-07:** heroes changed. [Heroes.md](Heroes.md) is canon for hero stats, levels, auto-cast (no manual hero abilities below level 10; reach = the hero's line of sight), level-10 abilities, revival at the same level, and who carries the Shardroot. Text here that disagrees is out of date.
 
 > **Nomad traders who hold the curse sacred.** The Runai do not dig the
 > curse's crystal and they do not fight it: they build Sanctuaries over it,
-> pray, and in the end command it. Their wealth is never where it is made —
-> supplies and iron reach the bank only when a **caravan** carries them to a
-> market along the roads, and the roads themselves are taxed for veilstone at
-> the Runai Waystations. Their army fires on the move, climbs walls and flies
-> its siege over them.
+> pray, and in the end command it. Their ground pays like anyone's; their
+> **wealth is on the road**: heavy carts between Thessara's Crossing and their
+> posts, worth the more the longer the way, each with its own soldiers. Their
+> army fires on the move, climbs walls and flies its siege over them.
 >
 > **Doc version: 2026-10-14 — second design pass (developer direction, chat
-> 2026-10-14).** Supersedes the 2026-10-13 version where they disagree:
-> Sanctuaries no longer produce veilstone or veilsteel (religion points only,
-> traded for veilsteel); Waystations are watch towers that tax veilstone;
-> trader-warriors are replaced by per-caravan **escort squads**; the trade
-> research is seven upgrade paths; caravans travel the **road graph**
+> 2026-10-14), its economy replaced on 2026-12-30 (above).** What stands of it:
+> Sanctuaries produce religion points only; Waystations are watch towers; every
+> caravan has an **escort squad**; caravans travel the **road graph**
 > ([Roads.md §0](Roads.md)); four trainers in Alanthor's shape; flying siege;
 > wall scaling; **The Call**. Earlier text is in git history.
 >
@@ -40,9 +41,9 @@
 
 | Aspect | Runai |
 |---|---|
-| Relationship to movement | **Embodies it** — supplies and iron pay only when hauled; the roads pay veilstone |
+| Relationship to movement | **Embodies it** — the wealth is what the caravans carry, and a longer road pays more |
 | Relationship to the curse | **Sacred.** Sanctuaries on veilstone outcrops make religion points; the curse never targets a territory that holds one; the Sanctuary ladder ends in command of the curse (§5) |
-| Economy signature | **Haul and tax** (§3) |
+| Economy signature | **Caravans** (§3) |
 | Combat signature | Fires on the move, scales walls (§6.5), flies its siege (§6.4) |
 | Identity-defining absences | **No walls** (palisades stop at age-up, as for Alanthor) and **no Houses** (full population at age-up; the Hut becomes the Waystation, §4.3) |
 
@@ -88,18 +89,19 @@ building it in Age 0 is the age-up into Runai. It is filed in
 `Age0/Buildings/ThessarasCrossing/` beside the Vault and the Keep; its
 research is post-age-up Runai content and files in
 `Civs/Runai/Buildings/ThessarasCrossing/Research/`. One per faction. It is
-the **grand market** (§3.3) and the home of the trade research (§7.2). The AI
+the **home of the caravans** (§3.2) and of the trade research (§7.2). The AI
 sites it like the Fiendstone Keep — at the base's chokepoint — and ignores
 the wall-ring reservation (the Runai never wall it).
 
 | Age 0 entity | Becomes | Notes |
 |---|---|---|
-| Shelter (`Fortress`) | **Fortress** | a market (§3.3); levels `Civs/Runai/Buildings/Fortress/Fortress_Lvl1..3` |
-| Worker | Worker | builds and repairs; can cast **The Call** (§8.1) |
+| Shelter (`Fortress`) | **Fortress** | takes the caravans in while the Crossing is down (§3.2); levels `Civs/Runai/Buildings/Fortress/Fortress_Lvl1..3` |
+| Worker | **Runai Worker** (`Runai_Worker`) | the Alanthor Worker in the Runai's own dress, with the same numbers: builds and repairs. **Desert Trials** arms it (§7.1). The Workers on the field change at once |
+| Scout | **Runai Scout** (`Runai_Scout`) | the Alanthor Scout, and it can send a balloon (§6.7). Changes at once too |
 | Barracks | **Route Guard** | the infantry trainer |
-| Hut | **Waystation** | standing Houses **collapse** at age-up; a Hut built after it is a watch tower that taxes caravans (§4.3); provides no population |
-| Gatherer's Hut | **Trading Post** | supply depot (§3.1) |
-| Mine | Mine | iron depot (§3.1) |
+| Hut | **Waystation** | standing Houses **collapse** at age-up; a Hut built after it is a watch tower that speeds caravans up (§4.3); provides no population |
+| Gatherer's Hut | **Trading Post** | makes supplies; an end of the caravans' roads (§3.1) |
+| Mine | Mine | makes iron; an end of the caravans' roads (§3.1) |
 | Veilstone Mine | **Sanctuary** | converted in place (§5) |
 | Temple of Ridan | Temple of Ridan | the same building with a look of its own: awnings, drapes, a floating dome and floating tower heads (Art_Direction.md § 6.8) |
 | Palisade | stays timber; no new palisade | as for Alanthor |
@@ -110,78 +112,82 @@ and a Hut built from then on is a Waystation.
 
 ---
 
-## 3. The economy — haul and tax
+## 3. The economy — ground and road
 
-### 3.1 Depots and caravans
+### 3.1 The ground
 
-- **Supply nodes** (Trading Post) and **iron nodes** (Mine) are **depots**.
-  Their output — and the territory's claim income — is **stock**, not bank
-  money: it reaches the bank only when a caravan sells it at a market.
-- A territory's yield goes to its depots of the matching resource; a resource
-  with no matching depot is split over the territory's other depots; a
-  territory with **no depot pays nothing**. Depots hold a few loads at most
-  (`stockCapLoads`).
-- **The start territory hauls nothing** (2026-10-14): its huts and mines are
-  not depots and spawn **no wagons**, and its income reaches the bank directly,
-  as in Age 0. Every other territory follows the rules above.
-- **Every depot keeps caravans** (`Runai_Caravan`) — one, more with the
-  Crossing research (§7.2), from the moment the faction ages up. A dead caravan is replaced
-  after `caravanRespawnSeconds`, free.
-- A caravan **loads**, **drives the road graph** to the market that pays the
-  most per second of round trip ([Roads.md §0](Roads.md)), **sells** — cargo ×
-  (1 + the **distance premium**, by road length, capped) × the market's
-  multiplier — and returns. It has no orders, does not claim ground and costs
-  no population.
-- A caravan has **arrived** when it is near the building — within
-  `arriveSlack` of the footprint edge — never inside it.
-- **A caravan killed by an enemy gives its cargo to the faction that killed it**
-  (2026-10-14, `CaravanLootSystem`); Feraldis pillage pays on top, as on any unit.
-- **Every resource gain on the map shows as a floating "+N [icon]"** where it
-  happens — a Waystation's tax as the wagon passes, a market sale, a wagon's
-  looted cargo, Feraldis plunder (`ResourceGainPopups`, fed by `SimSignals.Gain`).
+- **Trading Posts** (supplies) and **Mines** (iron) pay the bank by themselves, at
+  home and abroad, and as much as Alanthor's Guild and Mine at the same level and
+  for the same price of a level. Held ground pays as for every culture.
+- **A veilstone outcrop pays the Runai no veilstone**, with a Sanctuary on it or
+  without. The Sanctuary makes religion points and nothing else (§5.1).
 
-### 3.2 Waystations tax veilstone
+### 3.2 The fleet
 
-- **Each time a caravan passes a Waystation of its own faction** (within
-  `waystationRadius`) it pays a little **veilstone** to the bank — the road
-  tax. Runai veilstone comes only from this tax: a territory's veilstone and
-  veilsteel income is never stocked or hauled.
-- **Spacing is enforced on the wagon:** a caravan that has paid a tax cannot
-  pay another for `taxCooldownSeconds`, so Waystations built close together
-  earn nothing extra — they must be far apart to tax.
-- **At most 20 Waystations** per faction — the Hut SO's `maxPerFaction`.
+Thessara's Crossing keeps **one fleet of caravans** (`Runai_Caravan`), free: the
+number is `fleetByLevel` on `RunaiTradeSystem.asset`, one step per **Caravans**
+research (§7.2). More posts do not mean more caravans, only longer roads to choose
+from.
 
-### 3.3 Markets
+- **A slow, tough cart**: slower than any soldier, with the health of a small
+  building and heavy armour. It costs no population, claims no ground and takes no
+  orders but the two below.
+- **Its cargo is one good: supplies, iron or veilstone.** The player chooses it,
+  caravan by caravan on the caravan's own panel, or by number at the Crossing (a
+  column per good: plus, how many, minus). The choice counts from the **next
+  loading**. A caravan nobody has chosen for takes what the fewest others carry,
+  veilstone first. It is worth the same number of units whichever good it is.
+- **Its road** runs between the Crossing and one **post**: a finished Trading Post,
+  Mine or Sanctuary of the faction. By itself it takes the one that brings the most in a
+  minute, and every other caravan on a road makes that road a worse choice (`sharePenalty`):
+  the long roads are shared out before anyone takes a short one. **A right-click on another
+  post** sends it there from now on, a right-click on the Crossing leaves the choice to it
+  again.
+- It is **loaded both ways and paid at each end**: it stands for `loadSeconds`, takes
+  its cargo, drives, and is paid when it arrives. What a trip pays is settled when it
+  leaves.
+- **While the Crossing is down the Fortress takes its place** until it is rebuilt.
+  With neither, the caravans wait.
+- **A lost caravan** comes back free after `respawnSeconds`. **Whoever destroys one
+  gets half of what it carries** (`lootShare`).
+- **The cargo shows on the wagon**: sacks for supplies, bars for iron, crystals for
+  veilstone, in up to three heaps, the higher the more it is worth; an empty wagon looks
+  empty.
+- Every payment rises over the place as "+N [icon]" (`ResourceGainPopups`).
 
-| Market | Rule |
-|---|---|
-| **Fortress** (any of the faction's) | pays the base sale |
-| **Thessara's Crossing** | pays × `crossingMarketMultiplier` |
-| **Waystation** | after **Market Rights**; pays × `waystationMarketMultiplier` (below 1) |
+### 3.3 What a trip pays
 
-### 3.4 Escort squads
+`payPerMetre` x road x (1 + road / `bonusLength`) x the load, with the road counted up to
+`roadCap`. So a road twice as long pays more than twice, and more by the minute too, up to
+the cap: beyond it the way only takes longer. The load grows with **Bigger Loads** (§7.2).
+**Swift Wheels** make the same road shorter in time.
 
-Every caravan travels with its **escort squad** — free, no population, no
-claim weight, no orders: they ride with their caravan, fight what threatens
-it, and wait at the depot when it is dead. The squad grows with the **Escort**
-research (§7.2):
+The measure is Alanthor's income beside its extractors: a fresh fleet on short roads earns
+what a pair of Farms earns, a fully researched one on long roads what level 3 Farms and a
+full Vault earn. How long the roads are is up to the player, and so is the danger on them.
 
-| Escort level | Squad per caravan |
-|---|---|
-| 1 | 1 melee |
-| 2 | 1 melee + 2 ranged |
-| 3 | 3 melee + 3 ranged + 2 cavalry |
+### 3.4 The soldiers of a caravan
 
-The escort units are `Runai_EscortGuard` (melee), `Runai_EscortArcher`
-(ranged) and `Runai_EscortRider` (cavalry). They replace the 2026-10-13
-trader-warriors.
+Every caravan has its own **squad** (`escortSquads`), from the first day, free and without
+population. It grows with the **Escort** research (§7.2). They are `Runai_EscortGuard`
+(melee), `Runai_EscortArcher` (ranged) and `Runai_EscortRider` (cavalry).
+
+- They walk beside their caravan and **go for enemy soldiers and creatures of the curse
+  that come within `guardRadius` of it**, not for Workers, Scouts or buildings.
+- **When they or the caravan are attacked they pursue**, up to `chaseRadius` from the
+  caravan. Then they turn round, and take on nobody new before they are back at it.
+- **The caravan waits** while they fight, for `fightWaitSeconds` at most: then it drives on
+  and they follow.
+- The fallen are replaced when the caravan stands at the Crossing again.
+- They are nobody's to command until **The Call** (§8.1).
 
 ### 3.5 Why
 
-Alanthor holds ground and Feraldis raids it; the Runai **haul across it and
-tax the roads**. Their supply and iron are only as good as their roads are
-safe, their veilstone only as good as their Waystation spacing. Feraldis
-hunts the caravans; the AI of every culture targets them (§9).
+Alanthor holds ground and grows rich behind walls, Feraldis raids. The Runai can earn as
+much as Alanthor only by driving far, and what drives far can be cut off. The enemy knows
+where the road leads; the player decides how long it is, what is worth carrying, and when
+to take the soldiers away from it. Feraldis hunts the caravans; the AI of every culture
+targets them (§9).
 
 ---
 
@@ -193,11 +199,11 @@ hunts the caravans; the AI of every culture targets them (§9).
 | **Arrowyard** (`Runai_Arrowyard`) | ranged: 3 tiers, stronger than Alanthor's (§6.2) |
 | **Grazing Grounds** (`Runai_GrazingGrounds`) | cavalry: 2 melee + 1 ranged cavalry (§6.3) |
 | **Wagonworks** (`Runai_SiegeWorkshop`) | siege, flying (§6.4) |
-| **Trading Post** (cultured Gatherer's Hut) | supply depot |
-| Mine | iron depot |
+| **Trading Post** (cultured Gatherer's Hut) | supplies (§3.1) |
+| Mine | iron (§3.1) |
 | **Waystation** (cultured Hut) | §4.3 |
 | **Sanctuary** (`Runai_Sanctuary`) | §5 |
-| **Thessara's Crossing** | landmark, grand market, trade research |
+| **Thessara's Crossing** | landmark, home of the caravans, trade research |
 
 All trainers level L1-L3 (level SOs in their folders). The **Waystation
 levels** too (`Waystation_Lvl1..3`). As for every culture, a level is
@@ -213,9 +219,8 @@ the type, and new ones are built at it
   attack (the authored `attack` on its level SOs).
 - **Caravans within `waystationRadius` move faster** (`waystationSpeedPct`);
   Road March (§7.3) extends that to every Runai unit.
-- It **taxes passing caravans for veilstone** (§3.2).
-- After Market Rights it is a minor market (§3.3).
-- No population.
+- It taxes nothing and is no market (decision 154).
+- No population. **At most 20** per faction (the Hut SO's `maxPerFaction`).
 
 ### 4.7 Retired
 
@@ -236,9 +241,7 @@ trader-warriors (`Runai_TraderWarrior`) and the Runai Catapult.
   node **sleeps** (raises no garrison).
 - It **never drains the outcrop**, and it **produces only religion points**
   (`rpPerMinute`, more on a cursed outcrop).
-- **Trade RP for veilsteel** at the Sanctuary: an action that spends
-  `rpPerTrade` religion points for `veilsteelPerTrade` veilsteel. It is the
-  Runai's only veilsteel.
+- It sells nothing (decision 154): the Runai's veilstone comes on their caravans (§3.2).
 - **The curse never targets a territory that holds a Runai Sanctuary** — no
   curse wave, raid or conquest is sent at it.
 - Levels L1-L3 (`Sanctuary_Lvl1..3`); the ladder below is gated on them.
@@ -299,11 +302,13 @@ and a weight tag ([Combat_Pacing.md](Combat_Pacing.md)).
 | Siege Caravan (`Runai_SiegeCaravan`) | L3 | Siege, Heavy | Building | long-range building killer |
 
 **Flying units** (`FlyingTag`) **ignore pathfinding** — they move in a straight
-line over walls, cliffs, water and forests — and **can be targeted only by
-ranged units** (damage type Ranged: archers, skirmishers, the Horse Archer…)
-**and ballistas** (the Alanthor Ballista, the emplaced ballista, a tower's
-ballista bolt). Melee units, splash siege and building arrows cannot touch
-them.
+line over walls, cliffs, water and forests — and **can be hit only by
+ranged units** (damage type Ranged: archers, skirmishers, the Horse Archer…,
+the War Wagon with the squad that shoots from it: decision 160),
+**ballistas** (the Alanthor Ballista, the emplaced ballista, a tower's
+ballista bolt) **and buildings that shoot** arrows or bolts (2026-12-30,
+decision 157). Melee units cannot touch them, and neither can anything thrown
+at the ground: a Cannon, a catapult, the Keep's Trebuchet, any splash.
 
 ### 6.5 Wall scaling
 
@@ -315,6 +320,27 @@ siege and workers cannot.
 ### 6.6 Autonomous
 
 `Runai_Caravan` and the escort units (§3.4).
+
+### 6.7 The Scout and its balloons
+
+A **balloon** sees, and does nothing else. It takes no orders and no population, holds
+no ground, and counts neither as an army nor as a loss: not for the score, not for
+defeat, not for religion points or experience.
+
+- **Send Balloon** (every Runai Scout, on order): the player points, and a balloon
+  leaves the Scout in that direction. It flies in a straight line over walls, cliffs,
+  water and forests until it reaches the edge of the map, and is gone there. The click
+  only gives the direction: it may lie in the dark, and no distance is too far.
+- **Scouting Balloons** (Fortress research, §7.1): on its way a Scout leaves a balloon
+  behind every `dropSeconds`. It hangs where it was left for `hangSeconds`. A Scout that
+  stands still leaves no second one while its last one still hangs over it.
+- It **can be shot down**, by the same ones that hit a Sky Barge (§6.4): ranged units,
+  ballistas and buildings that shoot. Melee units cannot reach it, and a blast on the
+  ground passes under it. **A building goes for it last** (2026-12-30, decision 157): a
+  balloon only sees, so whoever else is in reach comes first, unless its owner tells it
+  to shoot the balloon.
+- Its health, sight and speed are on its own SO (`Runai_ScoutBalloon`); the two times are on
+  `ScoutBalloonSystem.asset`.
 
 ---
 
@@ -329,27 +355,59 @@ weapon ladder, a veterancy ladder and — in place of an armour ladder — a
 **Supply Survey I-III** (2026-10-20, gated Trading Post L1 / L2 / L3): every
 Trading Post also produces supplies a minute, drawn from no node
 ([Veilstone_Economy.md §5.2](Veilstone_Economy.md); the surveys were cut on 2026-11-09, and
-nodes never run out since [decision 55](Unification_Decisions_2026-10-03.md), so there is nothing to outlive). Outside the home
-territory it goes to the post's depot, like all Runai supply (§3.1).
+nodes never run out since [decision 55](Unification_Decisions_2026-10-03.md), so there is nothing to outlive). It is paid to the bank like all
+the post makes.
 
 ### 7.1 Fortress
 
-Iron / Veilstone / Veilsteel Tools · **Pack Animals** (caravans carry more) ·
-**Dune Riders** (faster, farther-seeing Scouts).
+The panel (developer, 2026-12-29), four cells a row:
 
-### 7.2 Thessara's Crossing — the seven trade paths
+| | | | |
+|---|---|---|---|
+| Worker | Scout | Caravan Master · L2 | Wayfinder · L3 |
+| **Scouting Balloons** | **Sandcutting** | **Wayfinding** | **Desert Trials** |
+| Field Intelligence · L3 | | | |
+| | | | level up |
 
-| Path | Techs | Effect |
-|---|---|---|
-| **Speed** | Swift Wheels I-II | caravans move faster |
-| **Retaliating Fire** | Wagon Archers | a caravan shoots back at what attacks it |
-| **Escort** | Escort I / II / III | the escort squad (§3.4) |
-| **Caravan Durability** | Strong Axles I-II | caravans are tougher |
-| **Escort Durability** | Hardened Escorts I-II | escorts are tougher and hit harder |
-| **Caravans per Building** | Second … Fifth Caravan | +1 caravan per depot each, to five |
-| **Hunker Down** | Hunker Down | automatic: a caravan that falls to **half health stops** and gains **+80 % armour for 15 s** |
+- **Scouting Balloons**: Scouts leave balloons behind them (§6.7).
+- **Sandcutting**: every building costs less, by the share on its SO. It is the price of
+  placing one: a repair follows the lower price, a cancelled or demolished building gives
+  back what was really paid, and raising a building's level costs what it did.
+- **Wayfinding**: every building of the faction sees further, by the share on its SO: the
+  standing ones at once, new ones when they are finished. (The Wayfinder's first ability
+  has the same name, §8.2. They have nothing to do with each other.)
+- **Desert Trials**: Workers have twice the health and a modest ranged attack. An armed
+  Worker shoots what it is told to shoot. With nothing to do it also shoots an enemy that
+  comes within its reach, but it never runs after one and never leaves its work for one.
+  Sent on an attack-move it fights its way along like a soldier.
+- **Field Intelligence** is every culture's ([Territory_Claims.md §7.4](Territory_Claims.md)).
+- **The tool tiers come with the level**, as for Alanthor (decision 53): Iron Tools at L2,
+  Veilstone and Shard Tools at L3. They are never researched.
+- **Stone Tools and Armed Scouts have no cell**: they belong to the Shelter. A Runai side
+  researches them before it ages up or not at all, the computer like a player (`closedTo` on
+  their SOs).
+- **Pack Animals and Dune Riders are deleted** (decision 153): they have no cell.
 
-Plus **Long-Haul Tariffs** (distance premium) and **Market Rights** (§3.3).
+### 7.2 Thessara's Crossing
+
+The panel (developer, 2026-12-30), four cells a row, and beside it a column per good with
+plus, the number of caravans that carry it, and minus (§3.2):
+
+| | | | |
+|---|---|---|---|
+| **Caravans** I-III | **Bigger Loads** I-III | **Swift Wheels** I-II | |
+| **Strong Axles** I-II | **Wagon Archers** | **Hunker Down** | |
+| **Escort** I-III | **Hardened Escorts** I-II | | |
+
+- **Caravans**: the fleet grows, a step each (§3.2).
+- **Bigger Loads**: every trip pays more (`loadMultipliers`).
+- **Swift Wheels**: caravans drive faster.
+- **Strong Axles**: caravans have more health, then more armour.
+- **Wagon Archers**: a caravan shoots back at what attacks it.
+- **Hunker Down**: a caravan that falls to half its health stops and is hard to hurt for a
+  while, by itself, once until it is mended above half again.
+- **Escort**: the squad of every caravan grows (§3.4).
+- **Hardened Escorts**: its soldiers are tougher and hit harder.
 
 ### 7.3 Route Guard
 
@@ -378,40 +436,58 @@ Munitions, plating, crews; **Wagon Laager**.
 
 ### 8.1 The Call
 
-Castable by **Litharchs, Workers and heroes** of a Runai faction. Every
-**escort** of the faction's caravans in the caster's territory **and the
-territories bordering it** is **teleported to the caster** and becomes a
-**controllable army for one minute** (`callSeconds`). The caster may dismiss
-it early. When it ends, the escorts **do not teleport back** — they walk to
-their wagons. **Their caravans travel unescorted for the whole Call and the
-walk back** — that is the price of an extra army. Long cooldown (at least
-3 minutes, on the ability SO).
+It takes the soldiers of the caravans and makes them the player's own for `callSeconds`. They
+take orders like any unit and cost no population. Two places have the button:
+
+- **A caravan**: its own squad, where it stands. The caravan drives on alone. With several
+  caravans selected, all their squads.
+- **A hero**, and the Caravan Master: every squad in the hero's territory **and in the
+  territories bordering it** appears beside the hero.
+
+The player presses it. It is the one ability below level 10 a hero of a player's does not cast
+by itself ([Heroes.md](Heroes.md) §3), because it leaves the caravans without soldiers. **Return to
+Wagons** sends them back early: on the caravan its own, on the called soldiers all of them.
+Then, or when the time is up, they walk back to their caravans; nobody guards those until
+they are there. That is the price of an extra army. Its cooldown is long and on the ability's SO;
+pressed where nobody can come, it costs none. A called soldier rides in no War Wagon and mans
+no wall.
+
+Workers and Litharchs do not have it any more (decision 154).
 
 ### 8.2 The Wayfinder
 
 `Runai_Wayfinder`, Fortress L3, one per faction, levels 1-10 from kills:
-Wayfinding (1), Mirage (3), Caravan of Swords (5), Exodus (10). Also casts
-The Call.
+Wayfinding (1), Mirage (3), Caravan of Swords (5), Exodus (10). Has
+The Call (§8.1).
 
 ### 8.3 The Caravan Master
 
 `Runai_CaravanMaster`, Fortress L2, one per faction: caravans near him are
-faster and carry more; **Scatter**.
+faster, and one that leaves while he stands by carries more. **Scatter** turns
+every caravan in reach back to the nearer end of its road; one that comes back to
+where it loaded is not paid. Has The Call (§8.1).
 
 ---
 
 ## 9. AI
 
-- **Every AI targets caravans**: caravan wagons are preferred targets of AI
-  armies and raids.
+- **Every AI goes for caravans**: an army takes one it sees for its objective and follows it
+  as long as it sees it, and soldiers break off for one that passes. There are no
+  parties sent out for them alone: a wave is the whole army
+  ([decision 111](Unification_Decisions_2026-10-03.md)).
 - The Runai AI: chooses Thessara's Crossing, builds the four trainers, levels
   them, trains every tier, builds Sanctuaries and Waystations, researches
-  the trade paths and the curse ladder, casts The Call when its caravans are
-  attacked.
+  the caravans, their soldiers and the curse ladder. It researches the four Fortress
+  techs, and its Scouts send their balloons over ground it has not seen for long.
+- **Its caravans** ([Game_AI.md § 7e](Game_AI.md)): it loads them with what it lacks, lets them
+  choose their roads, buys what raises their income step by step so that it earns what the
+  Alanthor AI gets out of its Farms and its Vault at the same minute, and presses The Call
+  when a hero of its is in a fight that can go either way. Its army count leaves the
+  caravans' soldiers out.
 
 ---
 
 ## 10. Open items
 
-- The art pass (§1.1).
+- The art of the wagons, their cargo, the soldiers and the Crossing: stand-ins (§3.2, decision 154).
 - Every number (all placeholders).

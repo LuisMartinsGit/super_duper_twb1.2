@@ -7,8 +7,8 @@
 //   Archivist of Hours  L1 Catalogued   L3 Stamp of Record   L6 Recall
 //   Surgeon             L1 Cauterize    L3 Bloodletting      L6 Lancet
 //   Warden              L1 Drillmaster  L3 Sally Forth       L6 Challenge
-//   Guildmaster         L1 Bounty       L3 Stake             L6 Liquidate
-//                       (L10 Windfall: GuildmasterWindfall, beside its card)
+//   (The Guildmaster's skills are beside their cards since 2026-12-30: Units/Guildmaster/Abilities/.
+//    Stake and Liquidate below were his before, and nobody has them now.)
 //
 // Ability casts arrive through the lockstep command path, so every handler
 // here runs on every peer with the same inputs.
@@ -287,26 +287,6 @@ namespace TheWaningBorder.Sects
         }
 
         // ── Guildmaster ─────────────────────────────────────────────────────
-
-        /// <summary>L1 Bounty: every hostile non-hero unit in a circle round
-        /// the aim point takes 40% of its maximum health and is marked; each
-        /// that dies within 10 s pays the caster half its cost (decision 59,
-        /// ProsperityBounty). The circle is the card's Radius at level 1 and
-        /// grows <paramref name="perLevel"/> m with each hero level above it.</summary>
-        public static void Bounty(EntityManager em, Entity caster, AbilityCard card, float perLevel)
-        {
-            float radius = BountyRadius(em, caster, card, perLevel);
-            if (radius <= 0f) return;
-            ProsperityBounty.StrikeInRadius(em, FactionOf(em, caster), AimOf(em, caster), radius,
-                ProsperityBounty.StrikeShare);
-        }
-
-        /// <summary>Bounty's circle for this caster's current hero level.</summary>
-        public static float BountyRadius(EntityManager em, Entity caster, AbilityCard card, float perLevel)
-        {
-            int level = em.HasComponent<HeroLevel>(caster) ? math.max(1, (int)em.GetComponentData<HeroLevel>(caster).Value) : 1;
-            return card.Radius + perLevel * (level - 1);
-        }
 
         /// <summary>An extractor Stake can take: the Gatherer's Hut line, the
         /// Mine and the Veilstone Mine.</summary>

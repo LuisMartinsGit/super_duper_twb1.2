@@ -1,6 +1,7 @@
 // BuildingActionLayouts.cs
 // Fixed 4x4 ACTIONS-panel layouts for buildings that want an authored grid
-// (Fortress, Hut/House, Gatherer's Hut/Guild, Barracks/Garrison — Alanthor).
+// (Fortress, Hut/House, Gatherer's Hut/Guild, Barracks/Garrison — Alanthor;
+// Fortress — Runai).
 // EVERY building's menu is the same 4 x 4 grid (2026-11-18, developer: "all
 // buildings should preserve the 4x4 action grid"; ActionsPanelPrefabBinder),
 // so each layout is 16 slots, row-major, 4 per row:
@@ -39,9 +40,10 @@
 // single tech's slot goes blank, a chain advances to the next tier. Cancelling
 // a queued tech un-consumes it, so the button returns.
 //
-// Layouts apply to Alanthor culture (and culture-None pre-culture, where only
-// the Age-0 slots show). Other cultures fall back to the panel's generic
-// layout (units in row 0, research from row 1) - on the same 4 x 4 grid.
+// _layouts applies to Alanthor culture (and culture-None pre-culture, where only
+// the Age-0 slots show), _runaiLayouts to the Runai. Whatever has no layout of
+// its own falls back to the panel's generic one (units in row 0, research from
+// row 1) - on the same 4 x 4 grid.
 
 using TheWaningBorder.Core.Localization;
 using System.Collections.Generic;
@@ -218,9 +220,71 @@ namespace TheWaningBorder.UI.Data
             },
         };
 
+        /// <summary>The Runai's own grids, keyed the same way.</summary>
+        private static readonly Dictionary<string, ActionSlot[]> _runaiLayouts = new()
+        {
+            // FORTRESS (developer, 2026-12-29; docs/Design/Age_1_Runai.md § 7.1).
+            //  row 0  Worker, Scout, Caravan Master (L2), Wayfinder (L3): the
+            //         Fortress SO's trains[], like every training row
+            //  row 1  the four techs of the Runai
+            //  row 2  Field Intelligence (L3), every culture's
+            //  row 3  the level-up in slot 15
+            // The tool tiers come with the levels; Stone Tools and Armed Scouts
+            // are the Shelter's, before the age-up.
+            ["Fortress"] = new[]
+            {
+                ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,
+
+                ActionSlot.Tech("Runai_ScoutingBalloons"),
+                ActionSlot.Tech("Runai_Sandcutting"),
+                ActionSlot.Tech("Runai_Wayfinding"),
+                ActionSlot.Tech("Runai_DesertTrials"),
+
+                ActionSlot.Tech("FieldIntelligence"),
+                ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,
+
+                ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,
+                ActionSlot.Empty,   // slot 15: the level-up
+            },
+
+            // THESSARA'S CROSSING (developer, 2026-12-30; docs/Design/Age_1_Runai.md
+            // § 7.2). It trains nobody: its grid is the caravans' research, and who
+            // carries what stands beside it (ActionsPanelPrefabBinder.Caravans.cs).
+            //  row 0  how much they bring: how many, how full, how fast
+            //  row 1  the wagon itself: its health, its archers, Hunker Down
+            //  row 2  its soldiers: who and how many, how good
+            ["ThessarasCrossing"] = new[]
+            {
+                ActionSlot.ChainOf("Runai_Caravans1", "Runai_Caravans2", "Runai_Caravans3"),
+                ActionSlot.ChainOf("Runai_Loads1", "Runai_Loads2", "Runai_Loads3"),
+                ActionSlot.ChainOf("Runai_SwiftWheels", "Runai_SwiftWheels2"),
+                ActionSlot.Empty,
+
+                ActionSlot.ChainOf("Runai_StrongAxles", "Runai_StrongAxles2"),
+                ActionSlot.Tech("Runai_WagonArchers"),
+                ActionSlot.Tech("Runai_HunkerDown"),
+                ActionSlot.Empty,
+
+                ActionSlot.ChainOf("Runai_Escort1", "Runai_Escort2", "Runai_Escort3"),
+                ActionSlot.ChainOf("Runai_HardenedEscorts", "Runai_HardenedEscorts2"),
+                ActionSlot.Empty, ActionSlot.Empty,
+
+                ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty, ActionSlot.Empty,
+            },
+        };
+
+        /// <summary>The grid of a building for a culture, or null when the panel's
+        /// generic one is used (a building without a layout, and all of Feraldis).</summary>
+        private static ActionSlot[] LayoutOf(string buildingId, byte culture)
+        {
+            var layouts = culture == Cultures.None || culture == Cultures.Alanthor ? _layouts
+                : culture == Cultures.Runai ? _runaiLayouts : null;
+            return layouts != null && layouts.TryGetValue(buildingId, out var slots) ? slots : null;
+        }
+
         /// <summary>Layouts whose Train slots are authored in the grid: their
         /// top row is not filled from the building SO's trains[].</summary>
-        private static readonly HashSet<string> AuthoredTraining = new HashSet<string> { "Barracks", "Alanthor_SiegeYard" };
+        private static readonly HashSet<string> AuthoredTraining = new HashSet<string> { "Barracks", "Alanthor_SiegeYard", "ThessarasCrossing" };
 
         public static bool HasLayout(string buildingId) =>
             buildingId != null && _layouts.ContainsKey(buildingId);
@@ -234,21 +298,21 @@ namespace TheWaningBorder.UI.Data
         /// <summary>
         /// Resolve a building's authored layout into 16 render-ready slots.
         /// Returns false (caller falls back to the classic panel) when the
-        /// building has no layout or its culture isn't Alanthor / None.
+        /// building has no layout in its culture.
         /// </summary>
         public static bool TryResolve(Entity entity, EntityManager em, out ResolvedSlot[] resolved)
         {
             resolved = null;
             string buildingId = EntityActionExtractor.GetBuildingIdPublic(entity, em);
-            if (buildingId == null || !_layouts.TryGetValue(buildingId, out var slots)) return false;
-            if (!TechCatalog.IsReady) return false;
+            if (buildingId == null || !TechCatalog.IsReady) return false;
 
             Faction faction = GameSettings.LocalPlayerFaction;
             if (em.HasComponent<FactionTag>(entity))
                 faction = em.GetComponentData<FactionTag>(entity).Value;
 
             byte culture = GetFactionCulture(em, faction);
-            if (culture != Cultures.None && culture != Cultures.Alanthor) return false;
+            var slots = LayoutOf(buildingId, culture);
+            if (slots == null) return false;
 
             // The Temple's research level is the highest adopted sect level
             // (decision 77); every other host's is its own level.

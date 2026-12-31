@@ -2674,6 +2674,12 @@ prioritise targets that are good against its composition. Rules:
   is pivotal (enemy power at or past the tier's pivotal ratio over ours).
   Sect powers aim only at FIGHTS — the ones the armies report, plus the base
   while it is under attack — and Bulwark / Cleanse only while the base is.
+  **Revive goes by the dead, not by the fight** (2026-12-30, decision 158):
+  where, in the faction's sight, the most of its fallen of the whole match lie
+  in one circle, once they are `reviveFullShare` of the most it can bring back
+  (`AIAlanthorEndgameSystem.asset`; the last to fall are weighed first), and
+  never among enemies without a soldier of its own there, because who returns
+  has half of its health at best.
   Two casters never spend the same area card over the same ground at once.
   A held ability logs why.
 
@@ -3963,6 +3969,14 @@ after it has been healed in between. Nothing at home need heal it: a
 wounded scout used to turn round at 25 m from its capital for the rest of the
 match, and its side saw nothing any more.
 
+**Runai Scouts send their balloons (2026-12-29).** A balloon flies straight on to the
+edge of the map ([Age_1_Runai.md § 6.7](Age_1_Runai.md)). A Scout that has one ready
+sends it the way where the zones have not been seen for the longest, all of them
+together, and keeps it while that is less than `balloonMinUnseenSeconds`
+(`ScoutDirectorSystem.asset`). It walks on meanwhile. A zone a balloon has passed, or
+hangs over, counts as seen. One that a balloon or a Scout has just been sent to counts as
+taken care of, so the next balloon goes another way.
+
 **The Outrider stands in when the scouts are dead (2026-09-12).**
 Scouting must never stop because the scouts died. When a faction has no
 living `UnitClass.Scout`, the director drafts light cavalry instead — the
@@ -4070,6 +4084,38 @@ raider economy, so the Feraldis AI (`AIFeraldisEndgameSystem`, partial
   (Chains, Berserk, Bellows, War Smithing, weapons…); the AI research-host
   switch knows the Hall of Axes, Rig Yard, Engine Works and Great Forge.
 - The Corruptor verb is retired (wells are gone).
+
+## 7e. The Runai AI and its caravans (2026-12-30, decision 154)
+
+The caravans ([Age_1_Runai.md § 3](Age_1_Runai.md)) are what Farms and Vault are to Alanthor.
+`SimpleAISystem.Caravans.cs`, numbers on `SimpleAISystem.asset`:
+
+- **What they carry.** Every `caravanThinkSeconds` one caravan goes over from the resource
+  the bank is fullest of to the one it is emptiest of, when the first is
+  `caravanCargoRatio` times as full, each measured against the level below which the AI
+  counts as short of it (`market*Short`). A resource the army was just refused for counts
+  as half as full.
+- **When it buys more.** The eight steps that raise the caravans' income are taken in one
+  order (`CaravanIncomeTechs`), and the next only while the caravans bring less than
+  `caravanIncomeCurve` asks for at this minute. The curve is what the Alanthor AI got out
+  of its Farms and its Vault in recorded matches, on Expert; a lower tier asks for less, by
+  the same share that leaves an Alanthor AI fewer Farms. Without it a rich Runai AI has bought
+  the whole list by minute fifteen and earns several times what its rival does. An open
+  step is **saved for**, like Alanthor's next Farm: its price is a strict goal and comes out
+  of the bank, not out of a wallet. It is asked for again every second, so that the money
+  goes to it the moment it is there; it waits for the savings pot (§ 6ad) as a Farm does,
+  but never for its own savings. What protects the caravans is on the research ladder with
+  everything else.
+- **Where they drive** they choose themselves (Age_1_Runai.md § 3.2).
+- **Their soldiers are no army.** They take no population and go back to their wagon, so
+  they count neither towards its own army (it stopped training for the rest of the
+  match) nor, for an enemy, as a field army; and nobody drafts them while they are out on
+  The Call.
+- **The Call** is pressed by a hero in a fight that can go either way, with at least three
+  soldiers to call (`AITacticsMicroSystem`).
+- **Hunting** (every culture): an army whose objective is a caravan is marched again
+  whenever it has driven `caravanFollowMeters`, as long as somebody sees it; out of sight,
+  the place where it was last seen is the objective, and arriving there ends it.
 
 ## 6ad. Saving for objectives (2026-11-15)
 

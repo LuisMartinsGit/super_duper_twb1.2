@@ -355,9 +355,9 @@ namespace TheWaningBorder.Core.Localization
             t["A great army of veterans gathers round the king and fights for a time."] = "Um grande exército de veteranos junta-se à volta do rei e luta durante algum tempo.";
             t["A large share of every enemy's stores becomes yours."] = "Uma grande parte das reservas de cada inimigo passa a ser tua.";
             t["Every enemy on the map stands frozen, and enemy heroes lose their abilities for a while."] = "Todos os inimigos do mapa ficam imóveis, e os heróis inimigos perdem as habilidades por algum tempo.";
-            t["Your whole army is healed, and those who have just fallen come back."] = "Todo o teu exército é curado, e os que acabaram de cair regressam.";
+            t["Your whole army is healed, and those who fell since the match began come back."] = "Todo o teu exército é curado, e os que caíram desde o início da partida regressam.";
             t["Enemies on your ground lose most of their health, and nothing can hurt your buildings for a time."] = "Os inimigos no teu terreno perdem quase toda a vida, e nada pode danificar os teus edifícios durante algum tempo.";
-            t["For a time every death near him pays you a part of its price, his own side's too."] = "Durante algum tempo, cada morte perto dele paga-te uma parte do seu preço, mesmo as do seu lado.";
+            t["The twenty enemy soldiers nearest to him change sides for good."] = "Os vinte soldados inimigos mais próximos dele mudam de lado para sempre.";
             t["For a time your whole army fights in a frenzy and cannot die."] = "Durante algum tempo todo o teu exército luta em frenesim e não pode morrer.";
             t["Your whole army crosses the map to the place you choose."] = "Todo o teu exército atravessa o mapa até ao lugar que escolheres.";
 

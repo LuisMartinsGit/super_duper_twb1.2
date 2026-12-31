@@ -223,17 +223,29 @@ namespace TheWaningBorder.Core.Localization
                 "convoca um exército temporário que cresce com o nível do herói";
             t["hurls every enemy in the radius into the air; enemy buildings take heavy damage"] =
                 "projeta pelo ar todos os inimigos no raio; os edifícios inimigos sofrem dano pesado";
-            // The Guildmaster's 2026-11-10 kit (Sects.md § Sect of Prosperity).
-            t["every enemy unit in the circle dies and its owner is refunded its cost; heroes are immune; the circle grows {0:0.#} m a hero level"] =
-                "todas as unidades inimigas no círculo morrem e o dono é reembolsado do seu custo; os heróis são imunes; o círculo cresce {0:0.#} m por nível do herói";
+            // The Guildmaster's 2026-12-30 kit (Sects.md § Sect of Prosperity, decision 155).
+            t["Largesse"] = "Largueza";
+            t["Restock"] = "Reabastecer";
+            t["Seize"] = "Arrematar";
+            t["throws a handful of coins: enemies round the place where they fall go for them, and neither fight nor obey meanwhile"] =
+                "atira um punhado de moedas: os inimigos à volta do sítio onde caem vão atrás delas e, entretanto, não lutam nem obedecem";
+            t["every enemy unit that dies near him pays you {0:0}% of what it cost: its supplies"] =
+                "cada unidade inimiga que morre perto dele paga-te {0:0}% do que custou: os mantimentos";
+            t["its iron too from hero level {0:0}"] = "também o ferro a partir do nível de herói {0:0}";
+            t["its veilstone too from hero level {0:0}"] = "também a veilstone a partir do nível de herói {0:0}";
+            t["your side's units near him get {0:0} health back and lose whatever enemies have put on them"] =
+                "as unidades do teu lado perto dele recuperam {0:0} de vida e livram-se do que os inimigos lhes fizeram";
+            t["the {0:0} enemy soldiers nearest to him are yours for good; no heroes, great units, Workers or Scouts"] =
+                "os {0:0} soldados inimigos mais próximos dele passam a ser teus para sempre; heróis, grandes unidades, trabalhadores e batedores não";
+            t["{0} OPENS THE VAULT — {1} enemy soldiers change sides!"] =
+                "{0} ABRE O COFRE — {1} soldados inimigos mudam de lado!";
+            // His kit of 2026-11-10: Stake and Windfall, which nobody has any more.
             t["the extractor under the hero pays +{0:0.#}% until it takes damage"] =
                 "o extrator sob o herói rende +{0:0.#}% até sofrer dano";
             t["everything that dies near the hero, his own side included, pays you {0:0}% of its cost"] =
                 "tudo o que morre perto do herói, incluindo o seu próprio lado, paga-te {0:0}% do seu custo";
             t["{0} calls a WINDFALL — every death near the Guildmaster pays!"] =
                 "{0} invoca uma MARÉ DE SORTE — cada morte perto do Mestre da Guilda paga!";
-            t["Guildmaster — L1 Bounty: enemy units in a small aimed circle die and their owners are refunded; the circle grows with his level. L3 Stake: the extractor under him pays 5% more until it takes damage. L6 Liquidate: demolish one of your buildings for half of everything put into it. L10 Windfall: for 40s everything that dies near him, his own side included, pays you 10% of its cost."] =
-                "Mestre da Guilda — N1 Recompensa: as unidades inimigas num pequeno círculo apontado morrem e os donos são reembolsados; o círculo cresce com o nível dele. N3 Participação: o extrator sob ele rende mais 5% até sofrer dano. N6 Liquidar: demole um dos teus edifícios por metade de tudo o que lá investiste. N10 Maré de Sorte: durante 40s, tudo o que morre perto dele, incluindo o seu próprio lado, paga-te 10% do seu custo.";
             t["casting {0:0.0}s"] = "a lançar {0:0.0}s";
             t["melee"] = "corpo a corpo";
             t["ranged"] = "à distância";
@@ -447,8 +459,6 @@ namespace TheWaningBorder.Core.Localization
             t["Shard-Tipped Javelins"] = "Dardos com Ponta de Estilhaço";
             t["Shard Lances"] = "Lanças de Estilhaço";
             t["Runai Foundry"] = "Fundição Runai";
-            t["Trade for Veilstone"] = "Trocar por Veilstone";
-            t["Spend {0} religion points for {1} veilstone. You have {2}."] = "Gasta {0} pontos de religião por {1} veilstone. Tens {2}.";
             t["Idle — its node is spent, cursed, or not in your ground."] = "Inativo — o seu nó está esgotado, amaldiçoado ou fora do teu território.";
             t["per minute, never drawn from its node"] = "por minuto, sem nunca gastar o nó";
             t["Holds its node: the node stops at its last unit and this post keeps paying."] = "Segura o seu nó: o nó pára na última unidade e este posto continua a render.";

@@ -508,17 +508,28 @@ shot: flat and fast, like the one of the cannon on the wall, instead of high and
 slow. It still lands where it was aimed ([Combat_Pacing.md](Combat_Pacing.md)),
 but there is little time to walk out of it.
 
+**The Cannon's cone** (2026-12-30, developer; [decision 159](Unification_Decisions_2026-10-03.md)). The
+Cannon does not set up and does not aim. Before its muzzle lies a cone of 15 degrees (`fireCone` on the
+SO, the whole width): loaded, it shoots at once at a target inside it, and turns to one beside it until
+it is inside. It reloads once after each shot, and the reload runs on whatever happens: while it drives,
+turns, changes its target or has none. It stands still to shoot, as before. The cannon on the wall
+follows the same rule.
+
 **The Cannon's skills** (2026-12-28, developer; [decision 146](Unification_Decisions_2026-10-03.md)).
-Both are researched at the Yard, need a Cannon that is set up, cast themselves, and can be switched off on
-the unit's panel like any other skill. Numbers: `CannonSkillSystem.asset`.
+Both are researched at the Yard, cast themselves, and can be switched off on the unit's panel like any
+other skill. Numbers: `CannonSkillSystem.asset`.
 
 - **Shrapnel**: a cone of splinters into a formation that has come close. Very
   high damage to every enemy unit in it, less toward its far end, none to
   buildings. It is kept for a group, and turns the Cannon only a little.
-- **Rapid Fire**: with something in range the Cannon gathers its light for a few
-  seconds, where everybody can see it, and then fires several rounds in quick
-  succession. Moved or packed up while it gathers, it gives up without having
-  spent the skill.
+- **Rapid Fire**: while it reloads, with somebody within reach, the Cannon gathers
+  its light for a few seconds, where everybody can see it. The next time it is
+  loaded it fires several rounds in quick succession instead of one, each by the
+  rule of the cone. The light holds back no ordinary shot that is ready, and goes
+  on gathering while the Cannon drives or aims at somebody else. Rounds that are
+  left when a target falls go to the next. Only when nobody has been within reach
+  for some seconds does the light go out; if no round has left, the skill is not
+  spent.
 
 The cannon on the wall has neither: it is an engine of the wall, not a unit.
 
@@ -1606,7 +1617,8 @@ the **Militia** (peasant, straw hat) and, below, of the sect units and the heroe
   models since 2026-12-29 (`RiderAndWorkerAuthor.cs`, made by
   `tools/blender/riders_and_workers/` and, the Worker, by `tools/blender/worker/`;
   [Art_Direction.md § 6.14](Art_Direction.md)). The Worker is sculpted on a real human
-  base, as heavy as the Ledger: two meshes under a `LODGroup`, sheets with normal maps.
+  base with the Spearman's build (developer: "make it match the spearman"), as heavy as the
+  Ledger: two meshes under a `LODGroup`, sheets with normal maps.
   The Outrider's armour follows the Royal Stable's level; lances follow the lance
   techs and the horses' armour the barding techs.
 - **The siege engines** are the project's own models since 2026-12-26

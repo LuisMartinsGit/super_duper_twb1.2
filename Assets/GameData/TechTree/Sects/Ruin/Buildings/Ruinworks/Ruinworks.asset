@@ -61,7 +61,7 @@ MonoBehaviour:
   - Debris
   minEra: 1
   cost:
-    Supplies: 280
+    Supplies: 300
     Iron: 160
     Veilstone: 0
   tags:

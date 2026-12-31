@@ -16,7 +16,7 @@ beneath this one.
 | [Tech_Tree.md](Tech_Tree.md) | At-a-glance Mermaid charts — buildings, units, techs across Age 0 and all three cultures |
 | [Age_0.md](Age_0.md) | Pre-culture starting age — buildings, units, tech |
 | [Age_1_Alanthor.md](Age_1_Alanthor.md) | Alanthor cultured tree (defense focus) |
-| [Age_1_Runai.md](Age_1_Runai.md) | Runai — **full redesign 2026-10-13**: stock and haul (depots, caravans, markets, the road graph), escort squads and The Call, Waystation towers and the veilstone road tax, RP-only Sanctuaries and the curse ladder, Arrowyard / flying Sky Barge / Scaling Hooks |
+| [Age_1_Runai.md](Age_1_Runai.md) | Runai — **a new economy 2026-12-30** (extractors that pay the bank, one fleet of caravans with a good each, paid by the length of the road) on the redesign of 2026-10-13: soldiers with every caravan and The Call, Waystation towers, RP-only Sanctuaries and the curse ladder, Arrowyard / flying Sky Barge / Scaling Hooks |
 | [Age_1_Feraldis.md](Age_1_Feraldis.md) | Feraldis cultured tree (military focus) — *first-pass; many spec gaps* |
 | [Combat_Pacing.md](Combat_Pacing.md) | The five meta beats, the counter table (`bonusVsTags` truth source), the siege-only wall rule |
 | [Sect_Units.md](Sect_Units.md) | Sect chapel units — the rule, the live roster (Scar Guard / Judicator / Warbreaker), caps |
@@ -70,7 +70,7 @@ movement?"*.
 |---------|--------------------------|--------------------------|
 | **Alanthor** | **Denies** movement | …holding ground — income is the territory it owns and what it builds on it ([Territory_Claims.md](Territory_Claims.md), [Veilstone_Economy.md](Veilstone_Economy.md)); walls and towers are how it keeps that ground. *(The old "closed wall compartments yield supplies" income was removed 2026-07-06; workers no longer gather.)* |
 | **Feraldis** | **Preys on** movement | …inflicting damage (enemy / Border kills generate supplies) |
-| **Runai** | **Embodies** movement | …hauling: every resource is depot stock until a caravan sells it at a market, and longer hauls pay more ([Age_1_Runai.md §3](Age_1_Runai.md)) |
+| **Runai** | **Embodies** movement | …the road: caravans between Thessara's Crossing and the Runai's posts, one good each, worth the more the longer the way ([Age_1_Runai.md §3](Age_1_Runai.md)) |
 
 Three corollary rules fall out of this axis:
 
@@ -80,8 +80,8 @@ Three corollary rules fall out of this axis:
    Feraldis's floor is **Veilstone
    Border creatures / nodes count as damage targets** (so an isolated
    Feraldis player can always farm income from the border); Runai's floor is
-   their escorted caravans hauling supplies and iron along their own
-   roads regardless of who they meet.
+   its Trading Posts and Mines, which pay it like anyone's, and a fleet of
+   caravans that is free and comes back free.
 2. **Asymmetric matchups are built into the triangle**: Feraldis preys on
    movement, Runai depends on movement, Alanthor denies movement. A
    Feraldis-vs-Runai match is a chase economy; a Feraldis-vs-Alanthor match
@@ -207,22 +207,21 @@ decisions stay relevant.
 |---------|---------------------|-----------------------------|
 | **Alanthor** | The **Guild** — each Gatherer's Hut keeps its place and its supply income and gains the Guild's level ladder and research (Surveys, reinforcement). *(The per-hut Wall Hub / Watch Tower conversion prompt was retired 2026-07-08; stone walls and Watch Towers are built directly — see [Age_1_Alanthor.md](Age_1_Alanthor.md).)* | Every Guild arrives at level 1 for free at age-up, and the Guild Surveys let Alanthor huts produce iron, veilstone and veilsteel — the only huts in the game that do |
 | **Feraldis** | A **raider unit** that auto-patrols outward seeking targets | Roaming raiders that start generating damage-income immediately |
-| **Runai** | A **mobile caravan-wagon** the player deploys outward to plant the first trade post | Wagons output **full income while in transit** — age-up is Runai's peak income moment |
+| **Runai** | The **Trading Post** — each Gatherer's Hut keeps its place and pays supplies as the Guild does | **Thessara's Crossing**, the building that ages a Runai side up, brings the first caravans with it, free, and every post is an end for their roads |
 
 These transformations are the *only* free-territory bursts each faction
 gets. Every trade post / wall / raid party built after age-up costs workers
-+ resources at the normal rate. Lose a transformation (e.g. a Runai wagon
-killed in transit) and the player loses both:
++ resources at the normal rate. Lose a transformation (e.g. a Guild razed
+right after age-up) and the player loses both:
 
 - **Material cost** — equivalent to one Gatherer's Hut.
 - **Tempo cost** — they must now establish that piece of map the slow way
   (send a worker, build a wall, recruit a unit manually).
 
 > **Playtest heuristic** for tuning Feraldis vs Runai aggression: in a 1v1,
-> the Runai player should land roughly **70–80 %** of their age-up wagons
-> at destination with reasonable escort. Lower than that, Feraldis is too
-> punishing on the transition; near 100 %, escorting doesn't matter and
-> the mechanic becomes decorative.
+> roughly **70–80 %** of the Runai player's trips should arrive with a
+> reasonable escort. Lower than that, Feraldis is too punishing; near
+> 100 %, escorting doesn't matter and the mechanic becomes decorative.
 
 Per-faction mechanics and behaviors are in [Age_1_Alanthor.md](Age_1_Alanthor.md), [Age_1_Feraldis.md](Age_1_Feraldis.md), and [Age_1_Runai.md](Age_1_Runai.md); costs are on the SOs.
 
@@ -238,7 +237,7 @@ is determined by its category, not by faction:**
 | **Economy** | **Single entity** per unit | Worker, Scout |
 | **Player-trained military** | **Battalion** of N soldiers (predefined size — some sizes still TBD) controlled as one | Spearman, Swordsman, Sentinel, Archer, Crossbowman, Berserker, Hunter, Skirmisher, … |
 | **Heroes** | **Single entity** per unit | King Lexor; every sect unit is a hero ([Religion.md](Religion.md) §4, [Heroes.md](Heroes.md)) |
-| **Building-spawned units** | **Single entity** per unit. **Usually uncontrolled** by the player (auto-patrol / auto-trade / auto-fight). | Runai Caravan, Runai Escort, Runai Trader-Warrior ⚠, Feraldis hut-raider ⚠ |
+| **Building-spawned units** | **Single entity** per unit. **Usually uncontrolled** by the player (auto-patrol / auto-trade / auto-fight). | Runai Caravan and its soldiers (theirs until The Call), Feraldis hut-raider ⚠ |
 
 Stat values for battalion units live on their SOs. Whether an SO's stat is
 the battalion's pooled value or a per-soldier value needs an explicit
@@ -569,27 +568,20 @@ SOs are priced to.
 
 ---
 
-## Caravan kills feed Feraldis (cross-faction synergy)
+## A destroyed caravan pays its destroyer
 
-When a Runai **caravan** is killed, the 50 % cargo drop is awarded
-**only** to the killer if the killer is **Feraldis** (the cargo converts
-to supplies for the Feraldis player). Alanthor and Runai killers gain
-nothing — the cargo is destroyed.
+(2026-12-30, [decision 154](Unification_Decisions_2026-10-03.md). It paid only Feraldis before.)
 
-| Killer | Cargo outcome |
-|--------|---------------|
-| Feraldis unit | **50 % of cargo → killer's supplies** |
-| Alanthor unit | destroyed |
-| Runai unit (friendly-fire / PvE) | destroyed |
-| Border creature | destroyed |
+**An enemy player who destroys a Runai caravan gets a share of what it carries**
+(`lootShare` on `RunaiTradeSystem.asset`), in the good it carried. The rest is gone,
+and all of it when the curse destroys it.
 
-This is a deliberate **asymmetric synergy with Feraldis's damage-as-income
-economy**: their kill-economy mechanic already rewards killing
-non-military units (via Pillage), and caravan kills feed the same loop
-with bigger payouts. Runai players will need to escort caravans or
-re-route them around known Feraldis patrol zones.
+It suits Feraldis best, whose income is the harm they do: their Pillage already
+pays for units that do not fight, and a caravan is the largest of them. But a road
+is worth cutting for everyone. The Runai player answers with the soldiers of the
+caravan, a safer road, or a shorter one.
 
-> **Cross-link:** see [Age_1_Feraldis.md § Pillage](Age_1_Feraldis.md#culture-identity) (the Pillage tech scope) and [Age_1_Runai.md § Caravan](Age_1_Runai.md#runai-caravan--civilian-trade-uncontrollable) (caravan death rules).
+> **Cross-link:** see [Age_1_Feraldis.md § Pillage](Age_1_Feraldis.md#culture-identity) (the Pillage tech scope) and [Age_1_Runai.md §3.2](Age_1_Runai.md) (what becomes of a lost caravan).
 
 ---
 

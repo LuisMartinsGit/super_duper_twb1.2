@@ -45,5 +45,10 @@ namespace TheWaningBorder.AI
         // a watcher within this many metres of its post counts as parked
         public float celestarWatchArriveRadius;
 
+        // A Runai Scout sends its balloon a way only if the zones on it have not been
+        // seen for this many seconds, all of them together (one never seen counts as
+        // neverVisitedBonus).
+        public float balloonMinUnseenSeconds;
+
     }
 }

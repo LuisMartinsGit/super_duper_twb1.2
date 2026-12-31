@@ -267,6 +267,58 @@ namespace TheWaningBorder.Core.Commands.Issuing
         }
 
         /// <summary>
+        /// Runai caravans (docs/Design/Age_1_Runai.md §3.2): a right-click on a
+        /// Trading Post, a Mine or a Sanctuary of theirs is their road from now on;
+        /// on Thessara's Crossing (or the Fortress, while that is home) they look for
+        /// their own roads again. True when nobody else in the selection is left to
+        /// take the click.
+        /// </summary>
+        public bool TryCaravanOrder(Entity target)
+        {
+            var op = CaravanOpAt(target);
+            if (op == TheWaningBorder.Runai.CaravanOp.None) return false;
+            bool any = false, others = false;
+            foreach (var e in CurrentSelection)
+            {
+                if (!_em.Exists(e) || !IsOwnedByLocalPlayer(e)) continue;
+                if (!TheWaningBorder.Runai.RunaiFleet.IsCaravan(_em, e)) { others = true; continue; }
+                any |= CommandRouter.IssueCaravanOrder(_em, e,
+                    op == TheWaningBorder.Runai.CaravanOp.Post ? target : Entity.Null, op, 0, CommandSource.LocalPlayer);
+            }
+            return any && !others;
+        }
+
+        /// <summary>What a right-click there would tell a caravan of the local player.</summary>
+        private TheWaningBorder.Runai.CaravanOp CaravanOpAt(Entity target)
+        {
+            var me = GameSettings.LocalPlayerFaction;
+            if (!_em.Exists(target) || !_em.HasComponent<FactionTag>(target)) return TheWaningBorder.Runai.CaravanOp.None;
+            if (TheWaningBorder.Runai.RunaiFleet.IsPost(_em, target, me)) return TheWaningBorder.Runai.CaravanOp.Post;
+            return (_em.HasComponent<ThessarasCrossingTag>(target) || _em.HasComponent<HallTag>(target))
+                   && TheWaningBorder.Runai.RunaiFleet.HomeOf(_em, me) == target
+                ? TheWaningBorder.Runai.CaravanOp.OwnRoad : TheWaningBorder.Runai.CaravanOp.None;
+        }
+
+        /// <summary>The words under the cursor while a caravan is selected: what that
+        /// road would pay. Null when there is nothing to say.</summary>
+        public string CaravanHoverHint(Entity target)
+        {
+            var sel = CurrentSelection;
+            if (sel == null) return null;
+            bool any = false;
+            for (int i = 0; i < sel.Count && !any; i++)
+                any = TheWaningBorder.Runai.RunaiFleet.IsCaravan(_em, sel[i]) && IsOwnedByLocalPlayer(sel[i]);
+            if (!any) return null;
+            var op = CaravanOpAt(target);
+            if (op == TheWaningBorder.Runai.CaravanOp.OwnRoad) return TheWaningBorder.Core.Localization.Loc.T("Let it choose its own road");
+            if (op != TheWaningBorder.Runai.CaravanOp.Post
+                || !TheWaningBorder.Runai.RunaiFleet.TryDescribeRoad(_em, GameSettings.LocalPlayerFaction, target,
+                    out float road, out int trip, out int perMinute)) return null;
+            return string.Format(TheWaningBorder.Core.Localization.Loc.T("Drive here: {0} m, {1} a trip, about {2} a minute"),
+                Mathf.RoundToInt(road), trip, perMinute);
+        }
+
+        /// <summary>
         /// ENSHRINE (Curse_And_Shardroot.md § 3.1d, 2026-10-20): a right-click
         /// on a Temple of Ridan with the Shardroot's bearer in the selection
         /// sends the bearer to enshrine it there. Returns false when nobody in

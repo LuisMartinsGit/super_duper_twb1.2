@@ -424,6 +424,15 @@ minimum range (`AcquireRules.MinRange`, the unit's own `minAttackRange` from its
 SO); with none, it stands and leaves the close enemy to its escort. Siege is the
 spearhead the army protects, not a unit that fends for itself.
 
+**The Cannon's cone** (2026-12-30, decision 159). Every other shooter takes its
+`aimTime` with each new target. A Cannon, the Siege Yard's and the wall's, has a
+cone before its muzzle instead (`fireCone` on its SO, 15 degrees from side to
+side): loaded, it shoots at once at a target inside it, and it turns to a target
+beside it at the speed at which every unit turns. The reload follows each shot
+once and runs on through movement and a change of target. Where it aims at a
+building, the cone goes by the point of its wall that the ball flies at.
+Code: `FiringCone`, `RangedCombatSystem.Jobs.cs`.
+
 Note for anyone re-authoring this: **`minAttackRange: 0` used to mean 10 m.**
 `RangedCombatSystem` applied a `DefaultMinRange` of 10 whenever the unit's own
 value was zero, so the data could not express "no dead zone" at all. Zero is

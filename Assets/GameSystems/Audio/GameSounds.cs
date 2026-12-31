@@ -53,6 +53,8 @@ namespace TheWaningBorder.Audio
         CreatureRises, CreatureSlash, CreatureShatters, CreatureDart, CreaturePoint, CreatureLeap,
         CreatureGathers, CreatureGreat, CreatureGreatLands, CreatureHorn, CreatureWeight,
         CreatureWings, CreatureFlies, CreatureSmash,
+        // The Guildmaster (GuildmasterGold): his coins come down, his vault hands out, he buys soldiers
+        GuildCoins, GuildRestocks, GuildBuys,
     }
 
     public partial class GameSounds : MonoBehaviour

@@ -219,7 +219,7 @@ expensive thing in the game**:
 | Cost | on the `Fortress` SO. **Rule:** it must stay the most expensive building and above the age-up landmark's price |
 | Limit | **one per player, ever** (decision 69, 2026-11-17; it was one per territory) |
 | Placement | only in a territory you own (the ordinary build gate, §5) |
-| Hosts | trains Worker and Scout (Alanthor adds the Ledger and King Lexor), researches Stone Tools / Armed Scouts (Alanthor adds the tool ladder, Mason Guild and Scouting Celestarii — all `researchAt: Fortress`), banks resources |
+| Hosts | trains Worker and Scout (Alanthor adds the Ledger and King Lexor), researches Stone Tools / Armed Scouts (the Runai only before the age-up; Alanthor adds the tool ladder, Mason Guild and Scouting Celestarii — all `researchAt: Fortress`), banks resources |
 
 **There is no Hall, no King's Court and no Town Hall** (deleted 2026-10-03).
 Their roster and research belong to the capital — the Shelter in Age 0, the

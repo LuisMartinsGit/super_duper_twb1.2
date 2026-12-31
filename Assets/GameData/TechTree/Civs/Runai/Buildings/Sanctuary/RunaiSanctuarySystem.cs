@@ -3,8 +3,8 @@
 //
 // Once a second, on every peer:
 //   * each finished Sanctuary pays its religion trickle — its ONLY output
-//     (more on a Cursed outcrop). It never drains the outcrop. Veilstone is
-//     bought here with those points (Trade, §5.1);
+//     (more on a Cursed outcrop). It never drains the outcrop and sells
+//     nothing (decision 154): the Runai's veilstone comes on caravans;
 //   * the Sanctuaries standing on Cursed outcrops are published to RunaiVeil
 //     so the curse raises no garrison at those nodes (the node sleeps);
 //   * each faction's ladder tier is recomputed from research and published to
@@ -101,6 +101,23 @@ namespace TheWaningBorder.Runai
             order.Dispose();
         }
 
+        /// <summary>What the curse goes by lies in tables outside the world (RunaiVeil,
+        /// Alliances), and no save holds them: a loaded game gets them here, before its
+        /// first tick, not when this system's next second is up.</summary>
+        public static void AfterLoad(EntityManager em)
+        {
+            UpdateTiers(em);
+            var sleeping = new List<float2>();
+            var q = QC_Sanctuaries.Get(em, QT_Sanctuaries);
+            using var sts = q.ToComponentDataArray<SanctuaryState>(Allocator.Temp);
+            using var lts = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            for (int i = 0; i < sts.Length; i++)
+                if (sts[i].Outcrop != Entity.Null && em.Exists(sts[i].Outcrop)
+                    && VeilstoneNodeStateSystem.KindOf(em, sts[i].Outcrop) == VeilstoneNodeKind.Cursed)
+                    sleeping.Add(lts[i].Position.xz);
+            RunaiVeilNodes.SetSleepingNodes(sleeping);
+        }
+
         // ── the ladder ─────────────────────────────────────────────────
 
         private static readonly byte[] _tiers = new byte[Alliances.MaxFactions];
@@ -163,29 +180,6 @@ namespace TheWaningBorder.Runai
                 FactionReligionPointsHelper.Grant(em, f, whole);
             }
             em.SetComponentData(s, st);
-        }
-
-        // ── Trade RP for veilstone (§5.1) ───────────────────────────────
-
-        /// <summary>True when <paramref name="sanctuary"/> is a finished Runai
-        /// Sanctuary whose faction holds enough religion points for one trade.</summary>
-        public static bool CanTrade(EntityManager em, Entity sanctuary)
-        {
-            if (!em.Exists(sanctuary) || !em.HasComponent<RunaiSanctuaryTag>(sanctuary)) return false;
-            if (em.HasComponent<UnderConstruction>(sanctuary) || !em.HasComponent<FactionTag>(sanctuary)) return false;
-            var f = em.GetComponentData<FactionTag>(sanctuary).Value;
-            return FactionReligionPointsHelper.CanAfford(em, f, math.max(1, Cfg.rpPerTrade));
-        }
-
-        /// <summary>Spend rpPerTrade religion points for veilstonePerTrade
-        /// veilstone (it sold veilsteel until 2026-11-09). Runs on every peer
-        /// from the lockstep order.</summary>
-        public static void Trade(EntityManager em, Entity sanctuary)
-        {
-            if (!CanTrade(em, sanctuary)) return;
-            var f = em.GetComponentData<FactionTag>(sanctuary).Value;
-            if (!FactionReligionPointsHelper.TrySpend(em, f, math.max(1, Cfg.rpPerTrade))) return;
-            FactionEconomy.Add(em, f, new Cost { Veilstone = Cfg.veilstonePerTrade }, IncomeSource.Trade);
         }
 
         // ── Communion ──────────────────────────────────────────────────

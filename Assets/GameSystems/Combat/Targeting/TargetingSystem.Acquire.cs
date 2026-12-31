@@ -139,7 +139,9 @@ namespace TheWaningBorder.Combat
         /// 3. Support class -- only what is attacking it and inside its reach,
         ///    never moves (even on attack-move: a healer never runs into melee).
         /// 4. Aggressive, attack-move or patrol -- anything in line of sight,
-        ///    chased up to the Aggressive leash.
+        ///    chased up to the Aggressive leash. The armed Worker (Desert
+        ///    Trials, Age_1_Runai.md § 7.1), Aggressive like everybody, keeps to
+        ///    its reach and never chases unless it was told to attack-move.
         /// 5. Defensive -- only what is attacking it and inside its reach,
         ///    never moves.
         /// </summary>
@@ -212,6 +214,11 @@ namespace TheWaningBorder.Combat
             }
             // The 1.5x line-of-sight acquire bonus is GONE: a unit no longer
             // notices enemies it cannot see.
+            if (!scanner && stance == UnitStanceMode.Aggressive && em.HasComponent<WorkerTag>(e))
+            {
+                r.ScanRadius = reach;
+                return r;
+            }
             if (scanner || stance == UnitStanceMode.Aggressive)
             {
                 r.ScanRadius = los;
@@ -247,18 +254,40 @@ namespace TheWaningBorder.Combat
                 .WithAllRW<UnitEngagement>()
                 .WithNone<DeathAnimationState, TheWaningBorder.Entities.Launched, AttackCommand>()
                 .WithNone<PassiveWorkerTag, BuildCommand, SectVeiled>()
-                .WithNone<WorkerTag, RitualState>()
+                // TradeDriven: caravans and their soldiers get their targets from
+                // RunaiTradeSystem alone (docs/Design/Age_1_Runai.md § 3.4).
+                .WithNone<WorkerTag, RitualState, TradeDriven>()
                 .Build();
             var guardQuery = SystemAPI.QueryBuilder()
                 .WithAll<LocalTransform, GuardPoint, FactionTag, LineOfSight, Target>()
                 .WithAllRW<UnitEngagement>()
                 .WithAll<UnitTag>()
                 .WithNone<AttackCommand, UserMoveOrder, HealCommand>()
-                .WithNone<PassiveWorkerTag, BuildCommand, WorkerTag, RitualState>()
+                .WithNone<PassiveWorkerTag, BuildCommand, WorkerTag, RitualState, TradeDriven>()
                 .Build();
 
-            using var acquireUnits = acquireQuery.ToEntityArray(Allocator.TempJob);
-            using var guardUnits = guardQuery.ToEntityArray(Allocator.TempJob);
+            // THE ARMED WORKER (Desert Trials, docs/Design/Age_1_Runai.md § 7.1): with
+            // nothing to do it shoots what comes within reach of where it stands; sent on
+            // an attack-move it fights its way like a soldier. Behind the soldiers in both
+            // lists, which stay as they are; nobody is in these two before the tech.
+            var armedWorkerQuery = SystemAPI.QueryBuilder()
+                .WithAll<LocalTransform, FactionTag, LineOfSight, Target, UnitTag, Damage>()
+                .WithAllRW<UnitEngagement>()
+                .WithAll<WorkerTag, ArcherTag>()
+                .WithNone<DeathAnimationState, TheWaningBorder.Entities.Launched, AttackCommand>()
+                .WithNone<BuildCommand, BuildOrder, RepairOrder>()
+                .WithNone<SectVeiled, RitualState>()
+                .Build();
+            var armedWorkerMarchQuery = SystemAPI.QueryBuilder()
+                .WithAll<LocalTransform, GuardPoint, FactionTag, LineOfSight, Target>()
+                .WithAllRW<UnitEngagement>()
+                .WithAll<UnitTag, WorkerTag, ArcherTag, AttackMoveTag>()
+                .WithNone<AttackCommand, UserMoveOrder, HealCommand>()
+                .WithNone<BuildCommand, BuildOrder, RepairOrder, RitualState>()
+                .Build();
+
+            using var acquireUnits = SoldiersThenWorkers(acquireQuery, armedWorkerQuery);
+            using var guardUnits = SoldiersThenWorkers(guardQuery, armedWorkerMarchQuery);
             using var acquirePlans = new NativeArray<UnitPlan>(acquireUnits.Length, Allocator.TempJob,
                 NativeArrayOptions.UninitializedMemory);
             using var guardPlans = new NativeArray<UnitPlan>(guardUnits.Length, Allocator.TempJob,
@@ -392,6 +421,19 @@ namespace TheWaningBorder.Combat
                     engRW[entity] = e;
                 }
             }
+        }
+
+        /// <summary>The units of the first query, then those of the second.</summary>
+        private static NativeArray<Entity> SoldiersThenWorkers(EntityQuery soldiers, EntityQuery workers)
+        {
+            if (workers.IsEmpty) return soldiers.ToEntityArray(Allocator.TempJob);
+            using var first = soldiers.ToEntityArray(Allocator.Temp);
+            using var then = workers.ToEntityArray(Allocator.Temp);
+            var all = new NativeArray<Entity>(first.Length + then.Length, Allocator.TempJob,
+                NativeArrayOptions.UninitializedMemory);
+            for (int i = 0; i < first.Length; i++) all[i] = first[i];
+            for (int i = 0; i < then.Length; i++) all[first.Length + i] = then[i];
+            return all;
         }
 
         /// <summary>
@@ -678,6 +720,32 @@ namespace TheWaningBorder.Combat
                 {
                     e.AutoTarget = Entity.Null;
                     continue;
+                }
+
+                // A WORKER'S WORK COMES FIRST: one that shoots at what came near
+                // and finds something to do, or is sent somewhere, lets go at once
+                // (Age_1_Runai.md § 7.1). A shooter with a target in reach stands
+                // still, so it would never get there otherwise.
+                if (em.HasComponent<WorkerTag>(entity))
+                {
+                    bool leaves = TransientState.Active<BuildCommand>(em, entity)
+                        || TransientState.Active<BuildOrder>(em, entity)
+                        || TransientState.Active<RepairOrder>(em, entity)
+                        || (!TransientState.Active<AttackMoveTag>(em, entity)
+                            && em.HasComponent<DesiredDestination>(entity)
+                            && em.GetComponentData<DesiredDestination>(entity).Has != 0);
+                    if (leaves)
+                    {
+                        target.ValueRW = new Target { Value = Entity.Null };
+                        e.AutoTarget = Entity.Null;
+                        if (TransientState.Active<AttackCommand>(em, entity))
+                        {
+                            TransientState.Clear<AttackCommand>(em, ecb, entity);
+                            // Over the target that command wrote this very tick.
+                            ecb.SetComponent(entity, new Target { Value = Entity.Null });
+                        }
+                        continue;
+                    }
                 }
 
                 // The curse's units are wave-driven and guard their wells on

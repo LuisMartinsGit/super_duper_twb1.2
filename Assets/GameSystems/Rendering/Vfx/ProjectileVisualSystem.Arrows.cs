@@ -72,6 +72,24 @@ namespace TheWaningBorder.Rendering
             return !_em.HasComponent<SkillShot>(shot) || _em.GetComponentData<SkillShot>(shot).Kind != SkillShot.Shower;
         }
 
+        private GameObject _slingTemplate;      // the stone from a Worker's sling
+
+        /// <summary>A Worker shoots with nothing else (Desert Trials, docs/Design/Age_1_Runai.md § 7.1).</summary>
+        private bool FromASling(Entity shot)
+        {
+            var shooter = _em.GetComponentData<ArrowProjectile>(shot).Shooter;
+            return shooter != Entity.Null && _em.Exists(shooter) && _em.HasComponent<WorkerTag>(shooter);
+        }
+
+        /// <summary>A slung stone in flight: it turns, and from afar it is drawn larger. It has no light and no trail: it is
+        /// no skill.</summary>
+        private void Slung(PooledVisual stone, Vector3 at)
+        {
+            stone.Go.transform.position = at;
+            stone.Go.transform.localScale = stone.RestScale * Mathf.Max(1f, Cfg.slingSeen * SeenHigh(at) / Cfg.slingStone);
+            SiegeStoneFx.Tumble(stone.Go, Time.deltaTime);
+        }
+
         private static ProjectileVisualSystemConfig.Shine Of(byte kind) => kind switch
         {
             SkillShot.Double => Cfg.doubleShot,

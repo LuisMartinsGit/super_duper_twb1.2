@@ -36,6 +36,11 @@ namespace TheWaningBorder.Entities
         public const string VeilstoneTools = "VeilstoneTools";
         public const string VeilsteelTools = "VeilsteelTools";
 
+        // The Runai's own three upper tiers. They come with the Fortress's levels
+        // (docs/Design/Age_1_Runai.md § 7.1; Civs/Runai/Buildings/Fortress/Research/).
+        // Nothing read them before 2026-12-29: they were bought and did nothing.
+        const string Runai = "Runai_";
+
         /// <summary>
         /// The effectsList stat each tier's TechDefSO carries its build speed
         /// in, as a percent (StoneTools.asset: BuildSpeed Pct 15 — Iron 30,
@@ -55,11 +60,19 @@ namespace TheWaningBorder.Entities
             var research = FactionResearchState.Instance;
             if (research == null) return 1f;
 
-            if (research.HasResearched(faction, VeilsteelTools)) return Multiplier(VeilsteelTools);
-            if (research.HasResearched(faction, VeilstoneTools)) return Multiplier(VeilstoneTools);
-            if (research.HasResearched(faction, IronTools)) return Multiplier(IronTools);
-            if (research.HasResearched(faction, StoneTools)) return Multiplier(StoneTools);
-            return 1f;
+            if (Has(research, faction, VeilsteelTools, out float m)
+                || Has(research, faction, VeilstoneTools, out m)
+                || Has(research, faction, IronTools, out m)) return m;
+            return research.HasResearched(faction, StoneTools) ? Multiplier(StoneTools) : 1f;
+        }
+
+        /// <summary>Has the faction this tier, its own or the Runai's of the same name?</summary>
+        private static bool Has(FactionResearchState research, Faction faction, string tier, out float multiplier)
+        {
+            string id = research.HasResearched(faction, tier) ? tier
+                : research.HasResearched(faction, Runai + tier) ? Runai + tier : null;
+            multiplier = id != null ? Multiplier(id) : 1f;
+            return id != null;
         }
 
         /// <summary>A tier's build-speed multiplier from its SO (1 + pct / 100).</summary>

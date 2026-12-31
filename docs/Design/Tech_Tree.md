@@ -375,30 +375,51 @@ flowchart TB
 ## 4 — Runai (Age 1)
 
 Economy / movement culture. **No walls. No Houses** — full pop unlocked at
-age-up. The trade-lane network *is* the economy + army + territory.
+age-up. Its extractors pay it as Alanthor's do; the rest of its income is on the
+road, with the caravans of Thessara's Crossing
+([Age_1_Runai.md § 3](Age_1_Runai.md)).
 *(Plus Choice buildings: Vault −30 %, Temple +30 %, Keep neutral.)*
 
 ```mermaid
 flowchart TB
-    subgraph TrH_R["Trader's Hall (cultured Shelter)"]
+    subgraph TrH_R["Fortress L1-L3 (the Shelter after age-up)"]
         direction TB
-        r_w(["Worker"])
-        r_s(["Scout"])
-        r_t1{{"Stone tools"}}
-        r_t2{{"Iron tools ⚠"}}
-        r_t3{{"Veilstone tools ⚠"}}
-        r_t4{{"Veilsteel tools ⚠"}}
-        r_t5{{"Wheel cart equiv ⚠"}}
-        r_t6{{"Cranes equiv ⚠"}}
-        r_tcn{{"Border-neutrality ⚠<br/>(-20% wave aggro)"}}
-        r_t1 --> r_t2 --> r_t3 --> r_t4
+        r_w(["Runai Worker"])
+        r_s(["Runai Scout<br/>(sends a balloon)"])
+        r_cm(["Caravan Master · L2<br/>(hero)"])
+        r_wf(["Wayfinder · L3<br/>(hero)"])
+        r_t1{{"Scouting Balloons"}}
+        r_t2{{"Sandcutting"}}
+        r_t3{{"Wayfinding"}}
+        r_t4{{"Desert Trials"}}
+        r_t5{{"Field Intelligence · L3 (all)"}}
+        r_f_L2[/"L2 grants: Iron Tools"/]
+        r_f_L3[/"L3 grants: Veilstone Tools, Shard Tools"/]
+        r_f_L2 --> r_f_L3
     end
 
-    subgraph TB_R["Thessara's Bazaar ⚠<br/>(repurposed — trade-lane upgrades only)"]
+    subgraph TC_R["Thessara's Crossing (the caravans)"]
         direction TB
-        tb_t1{{"LongHaulTariffs"}}
-        tb_t2{{"EscortedCaravans"}}
-        tb_note["(does NOT train units;<br/>PackBazaar retired)"]
+        tc_car(["Caravans, free<br/>(supplies, iron or veilstone each)"])
+        tc_esc(["Their soldiers, free<br/>(The Call makes them the player's for a while)"])
+        tc_f1{{"Caravans I"}} --> tc_f2{{"Caravans II"}} --> tc_f3{{"Caravans III"}}
+        tc_l1{{"Bigger Loads I"}} --> tc_l2{{"Bigger Loads II"}} --> tc_l3{{"Bigger Loads III"}}
+        tc_w1{{"Swift Wheels I"}} --> tc_w2{{"Swift Wheels II"}}
+        tc_a1{{"Strong Axles I"}} --> tc_a2{{"Strong Axles II"}}
+        tc_ar{{"Wagon Archers"}}
+        tc_hd{{"Hunker Down"}}
+        tc_e1{{"Escort I"}} --> tc_e2{{"Escort II"}} --> tc_e3{{"Escort III"}}
+        tc_h1{{"Hardened Escorts I"}} --> tc_h2{{"Hardened Escorts II"}}
+    end
+
+    subgraph RE_R["Trading Post · Mine · Sanctuary L1-L3"]
+        direction TB
+        re_n["(supplies · iron · religion points;<br/>each is an end for a caravan's road)"]
+    end
+
+    subgraph WS_R["Waystation (cultured Watch Tower)"]
+        direction TB
+        ws_n["(shoots; caravans that pass it are faster)"]
     end
 
     subgraph RG_R["Route Guard (cultured Barracks)"]
@@ -443,23 +464,6 @@ flowchart TB
         gg_rd -.->|"L2 unlock"| gg_ca -.->|"L3 unlock"| gg_l3
     end
 
-    subgraph OP_R["Runai Outpost"]
-        direction TB
-        op_note["(trade-route anchor +<br/>vision pylon)"]
-    end
-
-    subgraph THub_R["Runai Trade Hub"]
-        direction TB
-        r_car(["Caravan (uncontrollable)<br/>cargo on death → Feraldis killer"])
-        r_esc(["Escort (uncontrollable)<br/>w/ EscortedCaravans"])
-        r_tw(["Trader-Warrior ⚠<br/>(uncontrollable patrol;<br/>global cap = +1 / soldier trained)"])
-    end
-
-    subgraph VF_R["Veilsteel Foundry (R)"]
-        direction TB
-        r_vf_note["(forges Veilsteel<br/>from Iron + Veilstone —<br/>same rate as Alanthor)"]
-    end
-
     subgraph SW_R["Siege Workshop (R)"]
         direction TB
         r_sb(["SandBallista"])
@@ -471,9 +475,7 @@ flowchart TB
         r_aco(["Acolyte — at L3<br/>(game-ender tier)"])
     end
 
-    %% Age-up power-spike chain
-    Wagon_R["Wagon ⚠<br/>(from age-up huts —<br/>4-min linear decay)"] -.->|"plant"| OP_R
-    OP_R -.->|"enables"| THub_R
+    RE_R -.->|"roads"| TC_R
 
     %% No House, no Walls
     NoHouse_R["(no House — instant 200 pop at age-up)"]

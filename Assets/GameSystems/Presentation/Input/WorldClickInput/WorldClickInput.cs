@@ -295,6 +295,10 @@ namespace TheWaningBorder.Input
                     // below would sacrifice a courier carrying the artifact.
                     if (_orders.TryEnshrineOrder(target)) break;
 
+                    // Runai caravans: this post is their road from now on
+                    // (docs/Design/Age_1_Runai.md §3.2).
+                    if (_orders.TryCaravanOrder(target)) break;
+
                     // A REINFORCED wall has two slots per module: the men walk
                     // into it rather than onto it
                     // (docs/Design/Age_1_Alanthor.md § Garrison slots). Tried

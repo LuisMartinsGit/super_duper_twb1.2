@@ -301,11 +301,13 @@ namespace TheWaningBorder.Abilities
                         TheWaningBorder.Runai.RunaiAbilities.Scatter(em, caster, card);
                         break;
                     case AbilityEffectKind.RunaiTheCall:
-                        TheWaningBorder.Runai.RunaiTradeSystem.Call(em, caster);
+                        TheWaningBorder.Runai.RunaiTradeSystem.Call(em, caster, dur);
                         break;
                     case AbilityEffectKind.RunaiReturnToWagons:
-                        if (em.HasComponent<FactionTag>(caster))
-                            TheWaningBorder.Runai.RunaiTradeSystem.DismissCall(em, em.GetComponentData<FactionTag>(caster).Value);
+                        TheWaningBorder.Runai.RunaiTradeSystem.Dismiss(em, caster);
+                        break;
+                    case AbilityEffectKind.RunaiSendBalloon:
+                        TheWaningBorder.Entities.RunaiScoutBalloon.Send(em, caster);
                         break;
 
                     // The Alanthor sect heroes (docs/Design/Sects.md §4).
@@ -330,8 +332,19 @@ namespace TheWaningBorder.Abilities
                     case AbilityEffectKind.SectStake:
                         TheWaningBorder.Sects.SectHeroAbilities.Stake(em, caster, e.Value);
                         break;
-                    case AbilityEffectKind.SectBounty:
-                        TheWaningBorder.Sects.SectHeroAbilities.Bounty(em, caster, card, e.Value);
+                    // The Guildmaster (decision 155). His Bounty is always on: GuildmasterBountySystem.
+                    case AbilityEffectKind.GuildLargesse:
+                        TheWaningBorder.Sects.GuildmasterLargesse.Throw(em, caster, card, e.Value, dur);
+                        break;
+                    case AbilityEffectKind.GuildRestock:
+                        TheWaningBorder.Sects.GuildmasterRestock.Apply(em, caster, card, e.Value);
+                        break;
+                    case AbilityEffectKind.GuildSeize:
+                        TheWaningBorder.Sects.GuildmasterSeize.Take(em, caster, card, (int)e.Value);
+                        break;
+                    case AbilityEffectKind.GuildBounty:
+                    case AbilityEffectKind.GuildBountyIron:
+                    case AbilityEffectKind.GuildBountyVeilstone:
                         break;
                     case AbilityEffectKind.SectLiquidate:
                         TheWaningBorder.Sects.SectHeroAbilities.Liquidate(em, caster, card, e.Value, target);
@@ -354,7 +367,7 @@ namespace TheWaningBorder.Abilities
                         HeroUltimates.StopTheHours(em, caster, card, e.Value);
                         break;
                     case AbilityEffectKind.HeroGreatRewind:
-                        HeroUltimates.GreatRewind(em, caster, dur, e.Value);
+                        HeroUltimates.GreatRewind(em, caster, e.Value);
                         break;
                     case AbilityEffectKind.HeroRealmHolds:
                         HeroUltimates.RealmHolds(em, caster, e.Value, dur);

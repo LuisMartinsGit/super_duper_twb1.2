@@ -1,13 +1,15 @@
 // RiderAndWorkerAuthor.cs
 // Builds the riders of the Royal Stable (Outrider, Cataphract), the Alanthor's Litharch and both
 // Workers, the ragged one of Age 0 and the tailored one of the Alanthor (docs/Design/Art_Direction.md
-// § 6.14), from the files in their Art/ folders, inside the prefabs the unit SOs already point at.
-// The riders' and the Litharch's files are tools/blender/riders_and_workers', the Workers'
-// tools/blender/worker's. They took the place of the kit mixes CavalryKit and CivilianKit used to write.
+// § 6.14), and the Runai's Worker, from the files in their Art/ folders, inside the prefabs the unit SOs
+// already point at. The riders' and the Litharch's files are tools/blender/riders_and_workers', the Workers'
+// tools/blender/worker's, the Runai Worker's tools/blender/runai_units/worker's. They took the place of the
+// kit mixes CavalryKit and CivilianKit used to write.
 //
 //   Waning Border > Art > Units > Author Riders, Litharch and Workers         after a new export
 //   Waning Border > Art > Units > Render Rider, Litharch and Worker Icons     Resources/UI/Icons/Units
 //   Waning Border > Art > Units > Check Riders, Litharch and Workers          Temp/riders: numbers and pictures
+//   Waning Border > Art > Units > Author Runai Worker                         all three, for him alone
 //
 // The two Workers are one man, sculpted (tools/blender/worker): each file holds him twice, <File>_LOD0
 // and <File>_LOD1, as many triangles as the Ledger's two (LedgerHeroAuthor), under one LODGroup. He wears
@@ -69,6 +71,10 @@ namespace TheWaningBorder.EditorTools
             public bool rides;
             public bool sculpted;                                           // two meshes under a LODGroup, two sheets with bumps
             public Bounds box;                                              // of his meshes: also what a click must hit
+            /// <summary>He has a weapon that shoots, too: seconds into his file's take "Attack" at which the shot leaves (UnitShotClip); 0 = he has none.</summary>
+            public float release;
+            public int dyed = 512, dyedBumps = 1024;                        // import sizes of the sheets a player has a copy of
+            public bool Shoots => release > 0f;
             public string Art => dir + "Art/";
             public string File => file ?? name;
             public string Sheet => Art + File;
@@ -109,16 +115,35 @@ namespace TheWaningBorder.EditorTools
             name = "Worker", file = "WorkerRagged", dir = "Assets/GameData/TechTree/Age0/Buildings/Fortress/Units/Worker/", id = "Worker", sculpted = true, runs = 3.2f, strike = "Build", from = 8, to = 32,
             box = Worker.box,
         };
-        static readonly Look[] All = { Outrider, Cataphract, Litharch, Worker, RaggedWorker };
+        /// <summary>The same man in the Runai's dress. He strikes with his hammer until Desert Trials puts a sling in his other hand;
+        /// his cloth is a sheet twice as wide as high.</summary>
+        static readonly Look RunaiWorker = new Look
+        {
+            name = "Worker", file = "RunaiWorker", dir = "Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Worker/", id = "Runai_Worker", sculpted = true, runs = 3.2f, strike = "Build", from = 8, to = 32,
+            release = 28f / 30f, dyed = 1024, dyedBumps = 2048,
+            box = Worker.box,
+        };
+        static readonly Look[] All = { Outrider, Cataphract, Litharch, Worker, RaggedWorker, RunaiWorker };
 
         [MenuItem("Waning Border/Art/Units/Author Riders, Litharch and Workers")]
-        public static void Author()
+        public static void Author() => Author(All);
+
+        /// <summary>What is his and nothing else: no other prefab is saved again.</summary>
+        [MenuItem("Waning Border/Art/Units/Author Runai Worker")]
+        public static void AuthorRunaiWorker()
+        {
+            Author(new[] { RunaiWorker });
+            RenderIcons(new[] { RunaiWorker });
+            Check(new[] { RunaiWorker });
+        }
+
+        static void Author(Look[] who)
         {
             var log = new StringBuilder();
             try
             {
-                ImportSheets(log);
-                foreach (var l in All) Build(l, log);
+                ImportSheets(who, log);
+                foreach (var l in who) Build(l, log);
                 AssetDatabase.SaveAssets();
                 log.AppendLine("done");
             }
@@ -163,7 +188,7 @@ namespace TheWaningBorder.EditorTools
             {
                 for (int i = root.transform.childCount - 1; i >= 0; i--) Object.DestroyImmediate(root.transform.GetChild(i).gameObject);
                 foreach (var old in root.GetComponents<MonoBehaviour>())
-                    if (old != null && !(old is UnitAgeKit) && !(old is UnitPlayerColor)) { log.AppendLine("took off " + old.GetType().Name); Object.DestroyImmediate(old); }
+                    if (old != null && !(old is UnitAgeKit) && !(old is UnitPlayerColor) && !(l.Shoots && old is UnitShotClip)) { log.AppendLine("took off " + old.GetType().Name); Object.DestroyImmediate(old); }
                 root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 root.transform.localScale = Vector3.one;
 
@@ -232,6 +257,8 @@ namespace TheWaningBorder.EditorTools
                 colour.clothDye = null;
                 colour.clothDyes = new[] { dye };
 
+                if (l.Shoots) S.Get<UnitShotClip>(root).releaseSeconds = l.release;
+
                 root.transform.localScale = Vector3.one * l.scale;
                 var saved = PrefabUtility.SaveAsPrefabAsset(root, l.Prefab);
                 if (saved == null) throw new InvalidOperationException("not saved: " + l.Prefab);
@@ -259,6 +286,8 @@ namespace TheWaningBorder.EditorTools
         }
 
         // ── movement ──────────────────────────────────────────────────────
+
+        const string Shot = "Shot";         // the clip of a weapon that shoots (Look.release)
 
         static Dictionary<string, AnimationClip> Clips(Look l) => AssetDatabase.LoadAllAssetsAtPath(l.Model).OfType<AnimationClip>()
             .Where(c => !c.name.StartsWith("__preview__")).ToDictionary(c => c.name);
@@ -303,10 +332,20 @@ namespace TheWaningBorder.EditorTools
             float pace = AssetDatabase.LoadAssetAtPath<UnitAnimationSyncConfig>(SyncConfig).moveClipReferenceSpeed / (l.runs * l.scale);
             var idle = State("Idle", "Idle", 260, 60);
             var move = State("Move", "Run", 520, 60);
-            var attack = State("Attack", "Attack", 390, 200);
+            // UnitAnimationSync starts "Attack" by its name where he shoots: the blow has another there.
+            var attack = State(l.Shoots ? "Strike" : "Attack", "Attack", 390, 200);
             var death = State("Death", "Death", 390, -80);
             sm.defaultState = idle;
             move.speed = pace;
+            if (l.Shoots)
+            {
+                // Started so that the shot leaves on its tick; it runs to its end and gives way only to his legs.
+                var shot = State("Attack", Shot, 130, 200);
+                Link(shot, move, 0.12f, "IsMoving");
+                var rest = Link(shot, idle, 0.16f);
+                rest.hasExitTime = true;
+                rest.exitTime = 1f - 0.16f / clips[Shot].length;
+            }
             attack.speedParameter = "AttackSpeed";
             attack.speedParameterActive = true;
             Link(idle, move, run, "IsMoving");
@@ -363,7 +402,7 @@ namespace TheWaningBorder.EditorTools
 
         /// <summary>masked: the sheet says what of it is steel (red: metal, green: open, alpha: how smooth).
         /// bumps: it has a normal map beside it, baked from the sculpture.</summary>
-        static Material Painted(string sheet, bool masked, bool bumps)
+        internal static Material Painted(string sheet, bool masked, bool bumps)
         {
             var m = S.Mat(sheet + ".mat", "Universal Render Pipeline/Lit");
             m.SetTexture("_BaseMap", S.Tex(sheet + "_Albedo.png"));
@@ -394,7 +433,7 @@ namespace TheWaningBorder.EditorTools
             return S.Save(m);
         }
 
-        static Material Dye(string sheet)
+        internal static Material Dye(string sheet)
         {
             var m = S.Mat(sheet + "_Dye.mat", "Hidden/TWB/UnitCoatDye");
             m.SetTexture("_MainTex", S.Tex(sheet + "_Albedo.png"));
@@ -407,63 +446,69 @@ namespace TheWaningBorder.EditorTools
 
         // ── files ─────────────────────────────────────────────────────────
 
-        static void ImportSheets(StringBuilder log)
+        static void ImportSheets(Look[] who, StringBuilder log)
         {
             int changed = 0;
-            void Set(string path, bool colour, bool alpha, int size)
-            {
-                var t = S.Texture(path);
-                var source = alpha ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
-                if (t.textureType == TextureImporterType.Default && t.sRGBTexture == colour && t.alphaSource == source && t.maxTextureSize == size && t.anisoLevel == 4
-                    && t.filterMode == FilterMode.Trilinear && t.wrapMode == TextureWrapMode.Clamp && t.textureCompression == TextureImporterCompression.CompressedHQ) return;
-                t.textureType = TextureImporterType.Default;
-                t.sRGBTexture = colour; t.alphaSource = source; t.alphaIsTransparency = false;
-                t.mipmapEnabled = true;
-                t.wrapMode = TextureWrapMode.Clamp;
-                t.filterMode = FilterMode.Trilinear;
-                t.anisoLevel = 4;
-                t.maxTextureSize = size;
-                t.textureCompression = TextureImporterCompression.CompressedHQ;
-                t.SaveAndReimport();
-                changed++;
-            }
-            void Bumps(string path, int size)
-            {
-                var t = S.Texture(path);
-                if (t.textureType == TextureImporterType.NormalMap && t.maxTextureSize == size && t.anisoLevel == 4 && t.filterMode == FilterMode.Trilinear
-                    && t.wrapMode == TextureWrapMode.Clamp && t.textureCompression == TextureImporterCompression.CompressedHQ) return;
-                t.textureType = TextureImporterType.NormalMap;
-                t.mipmapEnabled = true;
-                t.wrapMode = TextureWrapMode.Clamp;
-                t.filterMode = FilterMode.Trilinear;
-                t.anisoLevel = 4;
-                t.maxTextureSize = size;
-                t.textureCompression = TextureImporterCompression.CompressedHQ;
-                t.SaveAndReimport();
-                changed++;
-            }
+            void Set(string path, bool colour, bool alpha, int size) { if (Sheet(path, colour, alpha, size)) changed++; }
+            void Bumps(string path, int size) { if (BumpSheet(path, size)) changed++; }
             AssetDatabase.StartAssetEditing();
             try
             {
-                foreach (var l in All)
+                foreach (var l in who)
                 {
                     // Only ever read to print a player's copy, which is no larger (UnitPlayerColor).
-                    Set(l.Dyed + "_Albedo.png", true, false, 512); Set(l.Dyed + "_Emission.png", true, false, 512); Set(l.Dyed + "_Cloth.png", false, true, 512);
+                    Set(l.Dyed + "_Albedo.png", true, false, l.dyed); Set(l.Dyed + "_Emission.png", true, false, l.dyed); Set(l.Dyed + "_Cloth.png", false, true, l.dyed);
                     if (l.rides) { Set(l.Sheet + "_Albedo.png", true, false, 1024); Set(l.Sheet + "_Emission.png", true, false, 1024); Set(l.Sheet + "_Mask.png", false, true, 1024); }
                     if (l.sculpted)
                     {
                         // As large as the Ledger's sheets; the cloth's bumps as large as its own sheet is made.
                         Set(l.Sheet + "_Albedo.png", true, false, 2048); Set(l.Sheet + "_Emission.png", true, false, 2048); Set(l.Sheet + "_Mask.png", false, true, 2048);
-                        Bumps(l.Sheet + "_Normal.png", 2048); Bumps(l.Dyed + "_Normal.png", 1024);
+                        Bumps(l.Sheet + "_Normal.png", 2048); Bumps(l.Dyed + "_Normal.png", l.dyedBumps);
                     }
                 }
-                Set(Gear + "_Albedo.png", true, false, 1024); Set(Gear + "_Emission.png", true, false, 1024); Set(Gear + "_Mask.png", false, true, 1024);
+                if (who.Any(l => l.rides)) { Set(Gear + "_Albedo.png", true, false, 1024); Set(Gear + "_Emission.png", true, false, 1024); Set(Gear + "_Mask.png", false, true, 1024); }
             }
             finally { AssetDatabase.StopAssetEditing(); }
             log.AppendLine($"{changed} textures given their import settings");
         }
 
-        static ModelImporter Plain(string path)
+        /// <summary>Import settings of a painted sheet; false when it had them. alpha: its fourth channel says something, too.</summary>
+        internal static bool Sheet(string path, bool colour, bool alpha, int size)
+        {
+            var t = S.Texture(path);
+            var source = alpha ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            if (t.textureType == TextureImporterType.Default && t.sRGBTexture == colour && t.alphaSource == source && t.maxTextureSize == size && t.anisoLevel == 4
+                && t.filterMode == FilterMode.Trilinear && t.wrapMode == TextureWrapMode.Clamp && t.textureCompression == TextureImporterCompression.CompressedHQ) return false;
+            t.textureType = TextureImporterType.Default;
+            t.sRGBTexture = colour; t.alphaSource = source; t.alphaIsTransparency = false;
+            t.mipmapEnabled = true;
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.filterMode = FilterMode.Trilinear;
+            t.anisoLevel = 4;
+            t.maxTextureSize = size;
+            t.textureCompression = TextureImporterCompression.CompressedHQ;
+            t.SaveAndReimport();
+            return true;
+        }
+
+        /// <summary>The same for a sheet of bumps.</summary>
+        internal static bool BumpSheet(string path, int size)
+        {
+            var t = S.Texture(path);
+            if (t.textureType == TextureImporterType.NormalMap && t.maxTextureSize == size && t.anisoLevel == 4 && t.filterMode == FilterMode.Trilinear
+                && t.wrapMode == TextureWrapMode.Clamp && t.textureCompression == TextureImporterCompression.CompressedHQ) return false;
+            t.textureType = TextureImporterType.NormalMap;
+            t.mipmapEnabled = true;
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.filterMode = FilterMode.Trilinear;
+            t.anisoLevel = 4;
+            t.maxTextureSize = size;
+            t.textureCompression = TextureImporterCompression.CompressedHQ;
+            t.SaveAndReimport();
+            return true;
+        }
+
+        internal static ModelImporter Plain(string path)
         {
             var m = AssetImporter.GetAtPath(path) as ModelImporter ?? throw new FileNotFoundException(path);
             m.globalScale = 1f; m.useFileScale = true; m.bakeAxisConversion = false;
@@ -476,7 +521,7 @@ namespace TheWaningBorder.EditorTools
 
         /// <summary>Imports a file twice: first with its own materials, only for their names, which say what sheet each
         /// place of a mesh wears; then as the game gets it.</summary>
-        static Dictionary<string, string[]> Places(ModelImporter m)
+        internal static Dictionary<string, string[]> Places(ModelImporter m)
         {
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             m.materialLocation = ModelImporterMaterialLocation.InPrefab;
@@ -517,6 +562,7 @@ namespace TheWaningBorder.EditorTools
             {
                 c.name = c.takeName.Substring(c.takeName.LastIndexOf('|') + 1);
                 c.loopTime = c.name != "Death" && c.name != "Attack";
+                if (l.Shoots && c.name == "Attack") c.name = Shot;          // UnitAnimationSync takes the clip named so for his blow
             }
             // The simulation deals a blow the moment it begins: the clip starts where the arm is already up.
             var whole = clips.First(c => c.name == l.strike);
@@ -534,6 +580,9 @@ namespace TheWaningBorder.EditorTools
         // Cloth that is the player's colour in a match is drawn neutral on a button, as on every other unit's.
         static readonly Color Neutral = new Color(0.78f, 0.74f, 0.66f);
 
+        /// <summary>The clip a state plays.</summary>
+        static string Take(Look l, string state) => state == "Move" ? "Run" : state == "Strike" && l.Shoots ? "Attack" : state == "Attack" && l.Shoots ? Shot : state;
+
         /// <summary>One of them in one instant of a clip, as plain meshes (the editor skins once a frame, not per picture).</summary>
         static GameObject Posed(Look l, int level, int lance, int barding, string state, float seconds, Color player)
         {
@@ -549,17 +598,19 @@ namespace TheWaningBorder.EditorTools
             var a = go.GetComponentInChildren<Animator>();
             a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             a.Rebind();
-            a.Play(state, 0, seconds / Clips(l)[state == "Move" ? "Run" : state].length);
+            a.Play(state, 0, seconds / Clips(l)[Take(l, state)].length);
             a.Update(0f);
             UnitGearIcons.Bake(go);
             return go;
         }
 
         [MenuItem("Waning Border/Art/Units/Render Rider, Litharch and Worker Icons")]
-        public static void RenderIcons()
+        public static void RenderIcons() => RenderIcons(All);
+
+        static void RenderIcons(Look[] who)
         {
             bool warm = false;
-            foreach (var l in All)
+            foreach (var l in who)
                 for (int n = 1; n <= (l.levels != null ? 3 : 1); n++)
                 {
                     // Its upgrades come with the stable's level, as they do in most matches.
@@ -598,13 +649,15 @@ namespace TheWaningBorder.EditorTools
         }
 
         [MenuItem("Waning Border/Art/Units/Check Riders, Litharch and Workers")]
-        public static void Check()
+        public static void Check() => Check(All);
+
+        static void Check(Look[] who)
         {
             var log = new StringBuilder();
             try
             {
                 Directory.CreateDirectory(Temp);
-                foreach (var l in All)
+                foreach (var l in who)
                 {
                     CheckMovement(l, log);
                     var worn = new List<(int, int, int, string, float)>();
@@ -615,8 +668,8 @@ namespace TheWaningBorder.EditorTools
                     int top = l.rides ? 3 : 0;
                     void Moves(string state, params float[] at) { foreach (float t in at) moves.Add((Mathf.Max(1, top), top, top, state, t)); }
                     var clips = Clips(l);
-                    foreach (var state in new[] { "Move", "Charge", "Heal", "Build", "Attack" })
-                        if (clips.TryGetValue(state == "Move" ? "Run" : state, out var c)) Moves(state, c.length * 0.1f, c.length * 0.45f, c.length * 0.8f);
+                    foreach (var state in new[] { "Move", "Charge", "Heal", "Build", "Strike", "Attack" })
+                        if (clips.TryGetValue(Take(l, state), out var c)) Moves(state, c.length * 0.1f, c.length * 0.45f, c.length * 0.8f);
                     Moves("Death", 0.4f, 0.8f, clips["Death"].length - 0.01f);
                     Row(l, moves, FactionColors.ColorPool[1], "moves");
                     if (l.sculpted) Close(l);
@@ -636,7 +689,8 @@ namespace TheWaningBorder.EditorTools
                     UnitGearIcons.Bake(soldier);
                     Stand(soldier, 1.7f);
                     Stand(Posed(RaggedWorker, 1, 0, 0, "Idle", 0f, FactionColors.ColorPool[0]), 1.7f);
-                    Stand(Posed(Worker, 1, 0, 0, "Idle", 0f, FactionColors.ColorPool[0]), 1.9f);
+                    Stand(Posed(Worker, 1, 0, 0, "Idle", 0f, FactionColors.ColorPool[0]), 1.7f);
+                    Stand(Posed(RunaiWorker, 1, 0, 0, "Idle", 0f, FactionColors.ColorPool[0]), 1.9f);
                     Stand(Posed(Litharch, 1, 0, 0, "Idle", 0f, FactionColors.ColorPool[0]), 2.6f);
                     Stand(Posed(Outrider, 1, 0, 0, "Idle", 0f, FactionColors.ColorPool[0]), 2.8f);
                     Stand(Posed(Cataphract, 1, 0, 0, "Idle", 0f, FactionColors.ColorPool[0]), 0f);
@@ -694,7 +748,7 @@ namespace TheWaningBorder.EditorTools
                 var a = go.GetComponentInChildren<Animator>();
                 a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 a.Rebind();
-                var states = new[] { "Idle", "Move", "Attack", "Charge", "Heal", "Build", "Death" };
+                var states = new[] { "Idle", "Move", "Attack", "Strike", "Charge", "Heal", "Build", "Death" };
                 void Step(string what, float seconds)
                 {
                     for (float t = 0f; t < seconds - 1e-4f; t += 1f / 60f) a.Update(1f / 60f);
@@ -710,6 +764,12 @@ namespace TheWaningBorder.EditorTools
                     if (Has(p)) { a.SetBool(p, true); Step(p, 1.5f); a.SetBool(p, false); Step("done", 0.6f); }
                 a.SetBool("IsAttacking", true); Step("striking", 0.4f); Step("still striking", 0.6f);
                 a.SetBool("IsAttacking", false); Step("after the strike", 0.5f);
+                if (l.Shoots)
+                {
+                    a.CrossFadeInFixedTime("Attack", 0.08f, 0, 0f); Step("0.5 s into a shot", 0.5f); Step("after the shot", 1.4f);
+                    a.CrossFadeInFixedTime("Attack", 0.08f, 0, 0f); Step("0.5 s into a shot", 0.5f);
+                    a.SetBool("IsMoving", true); Step("called away", 0.3f); a.SetBool("IsMoving", false); Step("standing", 1f);
+                }
                 a.SetTrigger("IsDead"); Step("0.3 s into dying", 0.3f); Step("dead", 2f);
             }
             finally { Object.DestroyImmediate(go); }

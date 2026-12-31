@@ -360,7 +360,8 @@ namespace TheWaningBorder.AI
             var key = new FixedString64Bytes(unitId);
             // ...and its culture's look variant (decision 121): an AI asks for
             // "Worker", an Alanthor queue holds "Alanthor_Worker".
-            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(unitId, Cultures.Alanthor) ?? unitId);
+            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(
+                unitId, CultureConfig.GetCompletedCulture(em, faction)) ?? unitId);
             var q = _trainQueueQuery.Get(em, TrainQueueTypes);
             using var ents = q.ToEntityArray(Allocator.Temp);
             using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);
@@ -388,7 +389,8 @@ namespace TheWaningBorder.AI
             var key = new FixedString64Bytes(unitId);
             // ...and its culture's look variant (decision 121): an AI asks for
             // "Worker", an Alanthor queue holds "Alanthor_Worker".
-            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(unitId, Cultures.Alanthor) ?? unitId);
+            var alt = new FixedString64Bytes(TheWaningBorder.Data.CultureGate.LookVariant(
+                unitId, CultureConfig.GetCompletedCulture(em, faction)) ?? unitId);
             var q = _trainQueueQuery.Get(em, TrainQueueTypes);
             using var ents = q.ToEntityArray(Allocator.Temp);
             using var facs = q.ToComponentDataArray<FactionTag>(Allocator.Temp);

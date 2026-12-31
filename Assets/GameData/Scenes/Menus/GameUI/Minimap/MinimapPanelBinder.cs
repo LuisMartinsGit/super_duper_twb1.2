@@ -464,6 +464,7 @@ namespace TheWaningBorder.UI.Ingame
         {
             if (!_layersReady) return;
             UpdateCameraViewRect();
+            ShowFallen();
         }
 
         // ── Camera view rectangle ──────────────────────────────────────────

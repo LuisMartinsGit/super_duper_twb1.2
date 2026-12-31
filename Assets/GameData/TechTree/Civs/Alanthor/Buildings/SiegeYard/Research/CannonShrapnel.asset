@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Shrapnel
   role: Military
   effect: 
-  desc: "Cannon skill: once set up, it fires a cone of splinters into a formation that has come close. Very high damage to every enemy unit in it, none to buildings."
+  desc: "Cannon skill: it fires a cone of splinters into a formation that has come close. Very high damage to every enemy unit in it, none to buildings."
   researchAt: Alanthor_SiegeYard
   minBuildingLevel: 3
   researchTime: 40

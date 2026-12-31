@@ -9,6 +9,90 @@ Standing rules (user):
 - Remove code-side stat tables wherever an SO holds the value.
 
 ## Decisions
+160. **A War Wagon shoots at whatever flies (2026-12-30, developer).** Its squad shoots arrows, which reach a
+     Sky Barge and a balloon, but it counted as an engine and went for neither unless it was told to: "Fix
+     the three above". It now picks them by itself like every ranged unit; what throws stones still cannot.
+     See [Age_1_Runai.md](Age_1_Runai.md) § 6.4.
+159. **A Cannon shoots at once at whoever stands in its cone (2026-12-30, developer).** "Cannons that switch
+     target often end up not shooting at all. Add a 15 degree cone in front of each cannon. The cannon can
+     shoot instantly at a target within the cone. Reload happens after each shot only once. It does not stop
+     on movement or on target change." Read so: both Cannons have it, the Siege Yard's and the wall's, and
+     the 15 degrees go from side to side; the angle is `fireCone` on the unit's SO. Setting up and aiming
+     are gone. Both began anew with every target and every step, so a Cannon whose targets died within four
+     seconds never shot at all. Loaded, it shoots the moment its target is within reach and in the cone; it
+     turns to whoever stands beside the cone. It still stands still to shoot, and still lets go of whoever
+     is too near. Its skills follow: neither waits for it to be set up, and the light of Rapid Fire gathers
+     while it reloads, holds back no shot that is ready, and goes on when it moves or aims at somebody else.
+     Catapult and Ballista aim as before. See [Age_1_Alanthor.md](Age_1_Alanthor.md) § Siege Yard,
+     [Combat_Pacing.md](Combat_Pacing.md) § The Cannon's cone, [Art_Direction.md](Art_Direction.md) § 6.10.
+158. **Revive and The Great Rewind reach every soldier lost in the match (2026-12-30, developer).** Neither
+     could bring back who fell before the save once a game was loaded: "this needs correcting. Also. These
+     should encompass units dead since game start (show a density map on spell cast)." Read so: each side's
+     own dead are remembered from the first moment of the match until they are brought back, and nobody
+     else's. How many a cast brings back, with how much health and in what area stays as it was, and so
+     does the rule that one has to see the place. Whoever fell last returns first, as his side fields him
+     now: in the dress of its culture, with everything researched since. Not remembered: heroes and the
+     Caravan Master, who are trained again at the capital, and whoever was lent or belongs to something
+     else (summoned soldiers, caravans and their soldiers, engines on walls, great units). The map is green
+     on the ground and on the minimap while Revive is aimed, the lighter the more, and shows for some
+     seconds after The Great Rewind where they stood up; only its owner sees it. The AI picks its place for
+     Revive by the same list. See [Sects.md](Sects.md) § Sect of Renewal, [Heroes.md](Heroes.md) § 3,
+     [Art_Direction.md](Art_Direction.md) § 6.3, [Game_AI.md](Game_AI.md) § 6e.
+157. **Buildings shoot at whatever flies (2026-12-30, developer).** "Buildings should shoot barges and
+     baloons." This lifts "Buildings do not shoot at it" of decision 153, and § 6.4 of the Runai, which
+     spared the Sky Barge too. Read so: every building that shoots arrows or bolts hits both. A balloon only
+     sees, so a building goes for it last, when nobody else is in reach, or at once when its owner tells it
+     to. Stones still fly at the ground: the Keep's Trebuchet and a Cannon on a wall reach nothing in the
+     air, and a blast passes under it. A Ballista on a wall is a unit and takes whoever is nearest, a
+     balloon like any other. See [Age_1_Runai.md](Age_1_Runai.md) § 6.4, § 6.7.
+156. **The four Feraldis sect buildings have their price (2026-12-30, developer).** They cost nothing:
+     "match the cost of Alanthor sect buildings". Read so: each costs exactly what one of the Alanthor's
+     four costs, the dearest what the dearest does: the Ruinworks as the Stonehold, the Muster Yard as the
+     Reliquary, the Chain Altar as the Treasury, the Ash Pyre as the Mending Hall. The numbers are on the
+     buildings' own SOs. See [Sects.md](Sects.md) § 6.
+155. **The Guildmaster is a new man with new skills (2026-12-30, developer).** "The Guildmaster is able to
+     turn any battlefield into profit and he can make sure that soldiers are equipped to their best."
+     Level 1: "he can throw coins to a point in his vicinity. Enemies are forcefully moved to the last point
+     for 2 seconds"; about how far: "farther away". Level 3: "bounty - kills around the Guildmaster earn
+     supplies (then iron, then veilstone)". Level 6: "restock - replenishes 30 HP and removes de buffs".
+     Level 10: "sieze - take control of 20 enemy units." Called Largesse, Bounty, Restock and Seize; they
+     replace Bounty (the strike), Stake, Liquidate and Windfall of decision 47. Read so: the first three cast
+     themselves like every hero's skills below level 10; the coins carry 12 m, as far as the Litharch's
+     Cleanse, and draw whoever stands within a Medium circle of where they fall; who has been drawn goes on
+     afterwards with what he was told. Bounty pays a quarter of what the dead cost, whoever struck them,
+     supplies from the level it unlocks at, iron too from 6, veilstone too from 10: the levels at which the
+     gold on his vault grows. Restock reaches his side's units round him, not only himself. Seize takes the 20
+     soldiers nearest to him for good, past the population cap if need be. Heroes, great units, the curse's
+     creatures, Workers, Scouts, caravans and summoned soldiers are not for sale.
+     See [Sects.md](Sects.md) § Sect of Prosperity, [Heroes.md](Heroes.md) § 3.
+154. **The Runai live off caravans again: one fleet, one good each, paid by the way (2026-12-30,
+     developer).** "Veilstone sites (sanctuaries) yield religion points and not veilstone. Resource
+     extractors (for supplies and stone) yield as much as Alanthor's. Trade caravans should yield all
+     resources, and be upgradeable until they match the income level of Alanthor's vault + farms. Slow
+     robust carts that have a retinue of soldiers escorting them. These soldiers fight military units in
+     pursuit range and pursuit of they (or the caravan) are attacked. They don't pursue too far. Player
+     can take control of them by pressing the 'the call' button on the caravan UI or by doing it in one of
+     their heroes." "One resource per caravan, selected by the player. Caravans must have a cargo
+     showing." "Yield depends on the distance." The plan was approved ("Yes"). Read so: stone is iron;
+     Trading Posts and Mines pay the bank themselves, nothing is stocked and hauled any more. Goes with
+     it: the depots' stock, the distance premium, Long-Haul Tariffs, Market Rights, the Waystations' tax
+     and market, the Sanctuary's sale of veilstone, and The Call of Workers and Litharchs. Decided while
+     building: a caravan is loaded both ways and paid at each end; whoever destroys one gets half of
+     what it carries; it waits for its soldiers while they fight, but not for ever. Wagons, buildings
+     and soldiers are stand-ins for now (developer). See [Age_1_Runai.md](Age_1_Runai.md) § 3, § 7.2, § 8.1.
+153. **The Runai Fortress has its panel (2026-12-29, developer).** "Row 1 - Worker (same as alanthor,
+     different skin), scout (Same as Alanthor, can send a baloon in one direction to scout until it hits
+     the edge of the map.), Hero 1 (L2), Hero 2 (L3). Row 2 - Scouting Baloons, Sandcutting, Wayfinding,
+     Desert trials. Row 3 - Field Inteligence. Row 4 - Level up building. Scouting baloons - (every 15
+     seconds, the scout leaces a baloon behind, which has LOS for 60 seconds, can be destroyed by ranged
+     units). Sandcutting - Reduces all buildings cost by 25%. Wayfinding - Increase building LOS by +5%.
+     Desert trials - Workers Have double HP and get a modest ranged attack." Read so: Hero 1 and Hero 2
+     are the Caravan Master and the Wayfinder, who had those levels already. The Runai have a Worker and
+     a Scout of their own, and those on the field change at the age-up. A balloon is no unit: no
+     population, no army, no loss. Buildings do not shoot at it. Sandcutting is the price of placing a
+     building (a repair follows it, a level-up does not). The four techs have no level gate. What has no
+     cell goes: Pack Animals and Dune Riders are deleted, and the three tool tiers come with the
+     Fortress's levels, as for Alanthor (decision 53). See [Age_1_Runai.md](Age_1_Runai.md) § 6.7, § 7.1.
 152. **Cannons hit less hard, the wall's reaches less far (2026-12-29, developer).** "Reduce wall canon
      range by 20% and all cannon attack by 30%." Read so: attack is everything a cannon deals, the
      Siege Yard's and the wall's alike: its damage, its bonus against buildings, and Shrapnel. Rapid

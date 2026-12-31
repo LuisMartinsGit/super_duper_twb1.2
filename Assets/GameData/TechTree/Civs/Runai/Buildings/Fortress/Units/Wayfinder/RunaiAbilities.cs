@@ -23,13 +23,6 @@ namespace TheWaningBorder.Runai
         };
         static CachedEntityQuery QC_Units;
 
-        static readonly ComponentType[] QT_Markets =
-        {
-            ComponentType.ReadOnly<BuildingTag>(), ComponentType.ReadOnly<LocalTransform>(),
-            ComponentType.ReadOnly<FactionTag>(), ComponentType.Exclude<UnderConstruction>(),
-        };
-        static CachedEntityQuery QC_Markets;
-
         /// <summary>Wayfinding: allies near the Wayfinder move faster (value = percent).</summary>
         public static void Wayfinding(EntityManager em, Entity caster, AbilityCard card, float duration)
         {
@@ -71,7 +64,7 @@ namespace TheWaningBorder.Runai
         /// <summary>
         /// Exodus, the Wayfinder's level-10 game ender (Heroes.md §3): after its
         /// cast the whole army, wherever it stands, crosses the map to the aimed
-        /// point. Workers and caravans stay at their work.
+        /// point. Workers and caravans, with their soldiers, stay at their work.
         /// </summary>
         public static void Exodus(EntityManager em, Entity caster, AbilityCard card)
         {
@@ -80,7 +73,7 @@ namespace TheWaningBorder.Runai
             int k = 0;
             ForAllies(em, caster, WholeMap, u =>
             {
-                if (em.HasComponent<BuildingTag>(u) || em.HasComponent<CaravanTag>(u)) return;
+                if (em.HasComponent<BuildingTag>(u) || em.HasComponent<TradeDriven>(u)) return;
                 var cls = em.GetComponentData<UnitTag>(u).Class;
                 if (cls == UnitClass.Worker || cls == UnitClass.Economy) return;
                 float a = k++ * 2.39996f;
@@ -103,7 +96,7 @@ namespace TheWaningBorder.Runai
 
         private const float WholeMap = 100000f;
 
-        /// <summary>Scatter (the Caravan Master): every caravan in the radius runs to the nearest market.</summary>
+        /// <summary>Scatter (the Caravan Master): every caravan in the radius makes for the nearer end of its road.</summary>
         public static void Scatter(EntityManager em, Entity caster, AbilityCard card)
         {
             if (!em.HasComponent<LocalTransform>(caster) || !em.HasComponent<FactionTag>(caster)) return;

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce57188c91d90864989bb2cfbbb5c7ba, type: 3}
+  m_Name: FallenMap
+  m_EditorClassIdentifier:
+  reach: 7
+  faint: {r: 0.08, g: 0.62, b: 0.3, a: 0.58}
+  strong: {r: 0.78, g: 1, b: 0.74, a: 0.88}
+  leastTop: 5
+  softEdge: 0.35
+  groundTexels: 1024
+  minimapTexels: 192
+  minimapLeastShare: 0.02
+  minimapVeil: 0.4
+  rewindSeconds: 6
+  fadeInSeconds: 0.25
+  fadeOutSeconds: 1.2
+  repaintSeconds: 0.25

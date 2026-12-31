@@ -26,7 +26,7 @@ namespace TheWaningBorder.Rendering
     [DisallowMultipleComponent]
     [RequireComponent(typeof(LedgerRig))]
     [DefaultExecutionOrder(190)]   // before LedgerRig (200), which poses from what this sets
-    public sealed class LedgerHero : MonoBehaviour
+    public sealed class LedgerHero : MonoBehaviour, IBarHeight
     {
         // The model at scale 1, in metres.
         private const float Height = 4.5f;                                          // over the page tips, where its bar goes

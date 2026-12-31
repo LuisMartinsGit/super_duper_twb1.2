@@ -299,6 +299,9 @@ namespace TheWaningBorder.Bootstrap
             // Per-faction ranging-shot cooldowns, same shape: a static table
             // that ticked down during the last match and was never cleared.
             TheWaningBorder.Abilities.AlanthorActiveHelper.ResetAll();
+            // Whom the curse leaves alone: written once a second, so the first
+            // second of a match went by what the last one's Runai had researched.
+            RunaiVeilNodes.Forget();
 
             RecreateECSWorld();
             Trace("after RecreateECSWorld");
@@ -691,7 +694,7 @@ namespace TheWaningBorder.Bootstrap
             managersGO.AddComponent<TheWaningBorder.Rendering.TorchThrowVisual>(); // thrown torches at buildings (decision 82)
             managersGO.AddComponent<BuildingEffectSystem>();    // Construction dust + collapse effects
             managersGO.AddComponent<RitualBeamSystem>();         // Ritual broadcast beams (spec §5.1)
-            managersGO.AddComponent<CaravanVisualSystem>();       // Procedural desert-traveler visual (spec refinement #3)
+            managersGO.AddComponent<CaravanVisualSystem>();       // The cargo on the Runai caravans' wagons
             managersGO.AddComponent<UnitVisualOverlaySystem>();   // equipment shield bars
             // GathererHutGrassPainter (yellow farm-field quads around huts)
             // REMOVED entirely (2026-07-15, user request).

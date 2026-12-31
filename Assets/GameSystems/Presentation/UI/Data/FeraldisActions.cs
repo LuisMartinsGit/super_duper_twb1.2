@@ -300,30 +300,6 @@ namespace TheWaningBorder.UI.Data
             };
         }
 
-        private const string SanctuaryTradeId = "SanctuaryTrade";
-
-        /// <summary>The Runai Sanctuary's RP-for-veilstone trade (Age_1_Runai.md §5.1),
-        /// or null when <paramref name="e"/> is not an owned, finished Sanctuary.
-        /// It rides the same order channel as the Feraldis buttons.</summary>
-        public static List<ActionButton> SanctuaryButtons(EntityManager em, Entity e)
-        {
-            if (!em.HasComponent<RunaiSanctuaryTag>(e) || em.HasComponent<UnderConstruction>(e) || !Owned(em, e)) return null;
-            var cfg = TheWaningBorder.Runai.RunaiSanctuarySystem.Cfg;
-            int have = FactionReligionPointsHelper.GetBalance(em, GameSettings.LocalPlayerFaction);
-            return new List<ActionButton>
-            {
-                new ActionButton
-                {
-                    Id = SanctuaryTradeId,
-                    Label = Loc.T("Trade for Veilstone"),
-                    Tooltip = string.Format(Loc.T("Spend {0} religion points for {1} veilstone. You have {2}."),
-                                            cfg.rpPerTrade, cfg.veilstonePerTrade, have),
-                    Enabled = true,
-                    CanAfford = TheWaningBorder.Runai.RunaiSanctuarySystem.CanTrade(em, e),
-                },
-            };
-        }
-
         /// <summary>Run a Feraldis button. True when the id was one of ours.</summary>
         public static bool TryExecute(EntityManager em, Entity e, string id)
         {
@@ -344,11 +320,6 @@ namespace TheWaningBorder.UI.Data
                 if (Drove.CanCrew(em, e))
                     CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, FeraldisOp.CrewWanted,
                         System.Math.Max(0, em.GetComponentData<ExtractorCrew>(e).Wanted + (id == CrewMoreId ? 1 : -1)));
-                return true;
-            }
-            if (id == SanctuaryTradeId)
-            {
-                CommandRouter.IssueFeraldisOrder(em, e, Entity.Null, FeraldisOp.SanctuaryTrade);
                 return true;
             }
             if (id.StartsWith(BayPrefix, System.StringComparison.Ordinal)

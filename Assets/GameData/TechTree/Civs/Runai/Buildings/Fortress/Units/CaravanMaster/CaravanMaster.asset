@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Runai_CaravanMaster
   displayName: Caravan Master
   unitClass: human_melee
-  description: "One per player. Caravans near him move faster and carry more. Scatter sends nearby caravans running to the nearest market."
+  description: "One per player. Caravans near him move faster and carry more. Scatter turns nearby caravans back to the nearer end of their road."
   hp: 220
   speed: 6.5
   trainingTime: 30

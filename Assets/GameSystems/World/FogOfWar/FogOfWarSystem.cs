@@ -52,7 +52,7 @@ namespace TheWaningBorder.World.FogOfWar
 
         private EntityQuery _staticQuery;
         private EntityQuery _mobileQuery;
-        private EntityQuery _eagleQuery;
+        private EntityQuery _flyerQuery;   // eagles and scouting balloons: they move, and are no units
         private EntityQuery _shardrootQuery;
         private EntityQuery _embeddedQuery;
         private EntityQuery _revealQuery;
@@ -77,21 +77,27 @@ namespace TheWaningBorder.World.FogOfWar
             // faction layers, 4x a second, for as long as one eagle flew
             // (2026-10-16). It is stamped with the units now. Which set a
             // stamp goes in never changes the grids (max is commutative, see
-            // FogOfWarManager.StampPass), so this is result-identical.
+            // FogOfWarManager.StampPass), so this is result-identical. A Runai
+            // Scout's balloon is no unit either and goes the same way.
             _staticQuery = GetEntityQuery(
                 ComponentType.ReadOnly<LineOfSight>(),
                 ComponentType.ReadOnly<LocalTransform>(),
                 ComponentType.ReadOnly<FactionTag>(),
                 ComponentType.Exclude<BorderTag>(),
                 ComponentType.Exclude<UnitTag>(),
-                ComponentType.Exclude<EagleCompanion>());
-            _eagleQuery = GetEntityQuery(
-                ComponentType.ReadOnly<LineOfSight>(),
-                ComponentType.ReadOnly<LocalTransform>(),
-                ComponentType.ReadOnly<FactionTag>(),
-                ComponentType.ReadOnly<EagleCompanion>(),
-                ComponentType.Exclude<BorderTag>(),
-                ComponentType.Exclude<UnitTag>());
+                ComponentType.Exclude<EagleCompanion>(),
+                ComponentType.Exclude<ScoutBalloon>());
+            _flyerQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[]
+                {
+                    ComponentType.ReadOnly<LineOfSight>(),
+                    ComponentType.ReadOnly<LocalTransform>(),
+                    ComponentType.ReadOnly<FactionTag>(),
+                },
+                Any = new[] { ComponentType.ReadOnly<EagleCompanion>(), ComponentType.ReadOnly<ScoutBalloon>() },
+                None = new[] { ComponentType.ReadOnly<BorderTag>(), ComponentType.ReadOnly<UnitTag>() },
+            });
             _mobileQuery = GetEntityQuery(
                 ComponentType.ReadOnly<LineOfSight>(),
                 ComponentType.ReadOnly<LocalTransform>(),
@@ -123,20 +129,20 @@ namespace TheWaningBorder.World.FogOfWar
             double t0 = UnityEngine.Time.realtimeSinceStartupAsDouble;
 
             // LIVE SIGHT, EVERY TICK (2026-10-16): the moving sight sources
-            // (units, eagles, the Shardroot) go to the overlay's GPU layer on
+            // (units, eagles, balloons, the Shardroot) go to the overlay's GPU layer on
             // every tick, so the displayed fog edge keeps up with the unit.
             // The grid below — what gameplay reads — is still stamped at the
             // 4 Hz cadence, from this same list.
             var mobiles = BuildCommands(_mobileQuery, unit: true, out _);
-            if (!_eagleQuery.IsEmptyIgnoreFilter)
+            if (!_flyerQuery.IsEmptyIgnoreFilter)
             {
-                var eagles = BuildCommands(_eagleQuery, unit: true, out _);
+                var flyers = BuildCommands(_flyerQuery, unit: true, out _);
                 var grown = new NativeArray<FogOfWarManager.StampCommand>(
-                    mobiles.Length + eagles.Length, Allocator.TempJob);
+                    mobiles.Length + flyers.Length, Allocator.TempJob);
                 NativeArray<FogOfWarManager.StampCommand>.Copy(mobiles, 0, grown, 0, mobiles.Length);
-                NativeArray<FogOfWarManager.StampCommand>.Copy(eagles, 0, grown, mobiles.Length, eagles.Length);
+                NativeArray<FogOfWarManager.StampCommand>.Copy(flyers, 0, grown, mobiles.Length, flyers.Length);
                 mobiles.Dispose();
-                eagles.Dispose();
+                flyers.Dispose();
                 mobiles = grown;
             }
             AppendShardrootReveal(ref mobiles);
@@ -727,6 +733,7 @@ namespace TheWaningBorder.World.FogOfWar
             var buildingHandle = GetComponentTypeHandle<BuildingTag>(true);
             var planHandle = GetComponentTypeHandle<PlannedBuilding>(true);
             var unitHandle = GetComponentTypeHandle<UnitTag>(true);
+            var balloonHandle = GetComponentTypeHandle<ScoutBalloon>(true);
             var stealthHandle = GetComponentTypeHandle<StealthTag>(true);
             var revealedHandle = GetComponentTypeHandle<CurseRevealed>(true);
             var viewTagHandle = GetComponentTypeHandle<PresentationViewSpawned>(true);
@@ -747,7 +754,9 @@ namespace TheWaningBorder.World.FogOfWar
                 bool isStealth = chunk.Has(ref stealthHandle);
                 // An army the curse seized is seen by every player (§ 6.10).
                 bool revealedToAll = chunk.Has(ref revealedHandle);
-                bool mobile = isUnit && !isBuilding;
+                // A scouting balloon moves like a unit and is seen like one: only
+                // while in sight, never as last seen.
+                bool mobile = (isUnit || chunk.Has(ref balloonHandle)) && !isBuilding;
 
                 // Verify = consult the real GameObject for every row of the
                 // chunk, as the old pass did for all of them.

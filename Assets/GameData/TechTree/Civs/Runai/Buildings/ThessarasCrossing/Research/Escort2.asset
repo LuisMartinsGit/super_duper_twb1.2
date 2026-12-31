@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Escort II
   role: Economy
   effect: 
-  desc: "Each caravan's escort grows to 1 melee guard and 2 archers."
+  desc: "Every caravan has 3 guards and 3 archers."
   researchAt: ThessarasCrossing
   minBuildingLevel: 0
   researchTime: 60

@@ -14,6 +14,7 @@ using TheWaningBorder.Data;
 using TheWaningBorder.Data.AI;
 using TheWaningBorder.Economy;
 using TheWaningBorder.Entities;
+using TheWaningBorder.Runai;
 using TheWaningBorder.World.FogOfWar;
 using TheWaningBorder.World.Terrain;
 using UnityEngine;
@@ -1603,18 +1604,23 @@ namespace TheWaningBorder.AI
             TryBuildBuildingBudgeted(em, faction, "Hut", AIBudgetCategory.EconomyExpansion);
         }
 
-        static readonly ComponentType[] QT_RunaiDepots =
+        // ── Waystations stand on the roads its caravans drive ──────────
+
+        private static readonly List<Entity> _roadPosts = new();
+
+        /// <summary>The posts the faction's caravans drive to now, each once, in the
+        /// order of the caravans.</summary>
+        private static List<Entity> CaravanPosts(EntityManager em, Faction faction)
         {
-            ComponentType.ReadOnly<RunaiDepot>(), ComponentType.ReadOnly<FactionTag>(),
-            ComponentType.ReadOnly<LocalTransform>(),
-        };
-        static CachedEntityQuery QC_RunaiDepots;
-        static readonly ComponentType[] QT_RunaiMarkets =
-        {
-            ComponentType.ReadOnly<HallTag>(), ComponentType.ReadOnly<FactionTag>(),
-            ComponentType.ReadOnly<LocalTransform>(),
-        };
-        static CachedEntityQuery QC_RunaiMarkets;
+            _roadPosts.Clear();
+            if (!RunaiFleet.TryGetSlots(em, faction, out var slots)) return _roadPosts;
+            for (int i = 0; i < slots.Length; i++)
+                if (RunaiFleet.Stands(em, slots[i].Post) && !_roadPosts.Contains(slots[i].Post)) _roadPosts.Add(slots[i].Post);
+            return _roadPosts;
+        }
+
+        private static int CaravanRoads(EntityManager em, Faction faction) => CaravanPosts(em, faction).Count;
+
         static readonly ComponentType[] QT_OwnHuts =
         {
             ComponentType.ReadOnly<HutTag>(), ComponentType.ReadOnly<FactionTag>(),
@@ -1622,37 +1628,27 @@ namespace TheWaningBorder.AI
         };
         static CachedEntityQuery QC_OwnHuts;
 
-        /// <summary>Where the next Waystation goes: the midpoint of the depot →
-        /// nearest-market line with the fewest of the faction's Waystations
-        /// near it (depots in entity order; ties keep the first).</summary>
+        /// <summary>Where the next Waystation goes: half way along the road of a caravan,
+        /// the one with the fewest of the faction's Waystations near that place (roads
+        /// in the order of the caravans; ties keep the first).</summary>
         private static float3 WaystationAnchor(EntityManager em, Faction faction, float3 fallback)
         {
-            using var dE = QC_RunaiDepots.Get(em, QT_RunaiDepots).ToEntityArray(Allocator.Temp);
-            using var dF = QC_RunaiDepots.Get(em, QT_RunaiDepots).ToComponentDataArray<FactionTag>(Allocator.Temp);
-            using var dX = QC_RunaiDepots.Get(em, QT_RunaiDepots).ToComponentDataArray<LocalTransform>(Allocator.Temp);
-            using var mF = QC_RunaiMarkets.Get(em, QT_RunaiMarkets).ToComponentDataArray<FactionTag>(Allocator.Temp);
-            using var mX = QC_RunaiMarkets.Get(em, QT_RunaiMarkets).ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            var home = RunaiFleet.HomeOf(em, faction);
+            if (home == Entity.Null) return fallback;
+            float3 h0 = em.GetComponentData<LocalTransform>(home).Position;
+            var posts = CaravanPosts(em, faction);
             using var hF = QC_OwnHuts.Get(em, QT_OwnHuts).ToComponentDataArray<FactionTag>(Allocator.Temp);
             using var hX = QC_OwnHuts.Get(em, QT_OwnHuts).ToComponentDataArray<LocalTransform>(Allocator.Temp);
-            float3 best = fallback; int bestCount = int.MaxValue; int bestIdx = int.MaxValue;
-            for (int i = 0; i < dE.Length; i++)
+            float3 best = fallback; int bestCount = int.MaxValue;
+            for (int i = 0; i < posts.Count; i++)
             {
-                if (dF[i].Value != faction) continue;
-                float3 d = dX[i].Position;
-                float md = float.MaxValue; float3 m = default;
-                for (int k = 0; k < mX.Length; k++)
-                {
-                    if (mF[k].Value != faction) continue;
-                    float dd = math.distancesq(mX[k].Position.xz, d.xz);
-                    if (dd < md) { md = dd; m = mX[k].Position; }
-                }
-                if (md == float.MaxValue || md < 40f * 40f) continue;   // a route too short to need one
-                float3 mid = (d + m) * 0.5f;
+                float3 d = em.GetComponentData<LocalTransform>(posts[i]).Position;
+                if (math.distancesq(h0.xz, d.xz) < 40f * 40f) continue;   // a road too short to need one
+                float3 mid = (d + h0) * 0.5f;
                 int count = 0;
                 for (int h = 0; h < hX.Length; h++)
                     if (hF[h].Value == faction && math.distancesq(hX[h].Position.xz, mid.xz) < 30f * 30f) count++;
-                if (count < bestCount || (count == bestCount && dE[i].Index < bestIdx))
-                { bestCount = count; bestIdx = dE[i].Index; best = mid; }
+                if (count < bestCount) { bestCount = count; best = mid; }
             }
             return best;
         }

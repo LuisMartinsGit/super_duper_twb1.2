@@ -2,7 +2,7 @@
 // Thessara's Crossing — the Runai landmark (docs/Design/Age_1_Runai.md §2).
 // Building it in Age 0 IS the age-up into Runai (LandmarkAgeUp), exactly as
 // the Vault ages into Alanthor and the Keep into Feraldis. After age-up it is
-// the grand caravan market (§3.3) and the home of the trade research (§7.2).
+// the home of the caravans (§3.2) and of their research (§7.2).
 // One per faction. Filed in Age0/ because it is BUILT in Age 0; its research
 // is post-age-up Runai content and lives in Civs/Runai/Buildings/ThessarasCrossing/.
 

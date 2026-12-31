@@ -115,7 +115,7 @@ namespace TheWaningBorder.Multiplayer
 
         public int WorkTarget;           // build site / assigned deposit, -1 = none
         public uint WorkA, WorkB;        // progress pair (see LockstepTrace.Format)
-        public byte WorkKind;            // 0 none, 1 construction, 2 training, 3 mining
+        public byte WorkKind;            // 0 none, 1 construction, 2 training, 3 mining, 4 caravan, 5 its escort
 
         // GUARD POINT AND FORMATION SPEED (2026-09-11). Both feed the Nav
         // hash and NEITHER was recorded, so neither was printed: the
@@ -308,6 +308,35 @@ namespace TheWaningBorder.Multiplayer
                     Mix(ref bh, (uint)bank.Veilstone);
                     total += bh;
                     Mix(ref hBank, bh);
+
+                    // The Runai fleet lives on the bank too (Age_1_Runai.md § 3.2):
+                    // what each caravan is to carry and where, chosen by the player.
+                    if (TheWaningBorder.Economy.FactionEconomy.TryGetBank(em, (Faction)f, out var fleetBank)
+                        && em.HasBuffer<RunaiFleetSlot>(fleetBank))
+                    {
+                        var fleet = em.GetBuffer<RunaiFleetSlot>(fleetBank, true);
+                        Mix(ref hWork, (uint)f);
+                        for (int si = 0; si < fleet.Length; si++)
+                        {
+                            Mix(ref hWork, (uint)NetIdOf(em, fleet[si].Caravan));
+                            Mix(ref hWork, (uint)NetIdOf(em, fleet[si].Post));
+                            Mix(ref hWork, (uint)fleet[si].Good | (uint)fleet[si].PostChosen << 8);
+                            Mix(ref hWork, math.asuint(fleet[si].Timer));
+                        }
+                    }
+
+                    // Whom Revive may bring back lies there as well: how many, and
+                    // who fell last.
+                    if (TheWaningBorder.Sects.Fallen.TryGet(em, (Faction)f, out var fallen, true) && fallen.Length > 0)
+                    {
+                        var last = fallen[fallen.Length - 1];
+                        Mix(ref hWork, (uint)f);
+                        Mix(ref hWork, (uint)fallen.Length);
+                        Mix(ref hWork, (uint)last.Step);
+                        Mix(ref hWork, (uint)last.NetworkId);
+                        Mix(ref hWork, math.asuint(last.Position.x));
+                        Mix(ref hWork, math.asuint(last.Position.z));
+                    }
 
                     // Sect adoption rides on the same bank entity. Twelve
                     // sects x five lever levels decide what a faction's units
@@ -569,6 +598,28 @@ namespace TheWaningBorder.Multiplayer
                 Mix(ref hWork, snap.WorkA); Mix(ref hWork, snap.WorkB);
                 Mix(ref hWork, (uint)snap.WorkTarget);
             }
+            else if (em.HasComponent<RunaiCaravan>(e))
+            {
+                var car = em.GetComponentData<RunaiCaravan>(e);
+                snap.WorkKind = 4;
+                snap.WorkA = math.asuint(car.Waited);
+                snap.WorkB = (uint)car.Load;
+                snap.WorkTarget = NetIdOf(em, car.To);
+                Mix(ref hWork, (uint)networkId);
+                Mix(ref hWork, snap.WorkA); Mix(ref hWork, snap.WorkB);
+                Mix(ref hWork, (uint)snap.WorkTarget);
+                Mix(ref hWork, (uint)car.Good | (uint)car.Leg << 8 | (uint)car.Outbound << 16 | (uint)car.Halted << 24);
+                Mix(ref hWork, math.asuint(car.Road));
+            }
+            else if (em.HasComponent<RunaiEscort>(e))
+            {
+                var guard = em.GetComponentData<RunaiEscort>(e);
+                snap.WorkKind = 5;
+                snap.WorkA = math.asuint(guard.Called);
+                snap.WorkB = (uint)guard.Slot | (uint)guard.Returning << 8 | (uint)guard.Pursuing << 16;
+                Mix(ref hWork, (uint)networkId);
+                Mix(ref hWork, snap.WorkA); Mix(ref hWork, snap.WorkB);
+            }
 
             if (TransientState.Active<BuildOrder>(em, e))
             {
@@ -581,6 +632,10 @@ namespace TheWaningBorder.Multiplayer
                 Mix(ref hWork, (uint)snap.WorkTarget);
             }
         }
+
+        private static int NetIdOf(EntityManager em, Entity e)
+            => e != Entity.Null && em.Exists(e) && em.HasComponent<NetworkedEntity>(e)
+                ? em.GetComponentData<NetworkedEntity>(e).NetworkId : -1;
 
         /// <summary>
         /// Research and THE queue.

@@ -175,6 +175,18 @@ namespace TheWaningBorder.Rendering
             return light;
         }
 
+        /// <summary>The stone from a Worker's sling: the same rock, so many metres across.</summary>
+        public static GameObject Pebble(GameObject stone, float size)
+        {
+            var pebble = Clear(stone, "SlingStoneTemplate");
+            var rock = pebble != null ? pebble.transform.Find("Rock") : null;
+            if (rock == null) return pebble;
+            var box = rock.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh != null ? f.sharedMesh.bounds.size : Vector3.one;
+            rock.localScale = Vector3.one * (size / Mathf.Max(0.01f, Mathf.Max(box.x, Mathf.Max(box.y, box.z))));
+            if (rock.TryGetComponent<MeshRenderer>(out var r)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return pebble;
+        }
+
         private const string LoadName = "Load";
 
         /// <summary>What a Catapult of the Siege Yard throws: whatever lies on its arm

@@ -29,4 +29,6 @@ MonoBehaviour:
   thinkInterval: 5
   maxTrainQueue: 5
   combatSiteReach: 30
+  reviveFullShare: 0.8
+  reviveSpots: 60
   wallLossCellMeters: 8

@@ -226,6 +226,7 @@ namespace TheWaningBorder.UI.Ingame
             Line(sb, Loc.T("Territory"), Part(PC));
             Line(sb, Loc.T("Unworked nodes"), Part(PE));
             Line(sb, Loc.T("Other buildings"), otherBuildings);
+            Line(sb, Loc.T("Caravans"), Pick(_income.Caravans, r));
             // One-off income of the last minute, by source — only the sources
             // that actually paid, so a faction never sees one it cannot have.
             if (_lumpyKnown)

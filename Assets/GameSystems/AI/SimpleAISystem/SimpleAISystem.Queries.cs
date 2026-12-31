@@ -435,6 +435,11 @@ namespace TheWaningBorder.AI
                 // standing army this floor is sizing, and it cannot be sent
                 // anywhere, so it must not suppress recruitment.
                 if (em.HasComponent<FeraldisRaiderTag>(ents[i])) continue;
+                // THE FOURTH: a Runai caravan's escort (Age_1_Runai.md § 4) takes
+                // no population, is never trained and goes back to its wagon. A
+                // computer Runai with ten caravans counted 461 soldiers at 59
+                // population, and stopped training for the rest of the match.
+                if (em.HasComponent<RunaiEscort>(ents[i])) continue;
                 // Nor is the culture ritualist a soldier: counting the
                 // Scholar/Acolyte/Corruptor here would let a single 300-supply
                 // caster satisfy part of the army floor.

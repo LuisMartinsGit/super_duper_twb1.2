@@ -307,10 +307,10 @@ namespace TheWaningBorder.AI
             // Housing is 80 supplies for 30 population and it is what every
             // later unit is bought WITH. It goes first.
             // RUNAI: the Hut is the Waystation (Age_1_Runai.md §4.3, §9) —
-            // no population; two per depot route, up to the Hut cap.
+            // no population; two on every road its caravans drive, up to the Hut cap.
             if (aged && FactionCultureOf(em, faction) == Cultures.Runai)
             {
-                int routes = CountFactionBuildings<RunaiDepot>(em, faction);
+                int routes = CaravanRoads(em, faction);
                 int cap = TechCatalog.Building("Hut").maxPerFaction;
                 int want = math.min(cap > 0 ? cap : 20, routes * 2);
                 if (want > 0)

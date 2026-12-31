@@ -67,6 +67,13 @@ namespace TheWaningBorder.Data
             { "ThessarasBazaar",            Cost.Of(supplies: 600, iron: 200, veilstone: 100) },
             { "Runai_SiegeWorkshop",     Cost.Of(supplies: 320, iron: 140, veilstone: 60) },
             { "Runai_Vault",             Cost.Of(supplies: 1500, iron: 250, veilstone: 200) },
+            // Rows that only make the id known; SyncFromTechTree fills them from the
+            // SOs (2026-12-29: without a row these four were built for nothing, while
+            // the panel showed a price).
+            { "ThessarasCrossing",       default },
+            { "Runai_Arrowyard",         default },
+            { "Runai_GrazingGrounds",    default },
+            { "Runai_Sanctuary",         default },
 
             // Feraldis Culture Buildings
             { "Feraldis_BeastPen",       Cost.Of(supplies: 150, iron: 30) },
@@ -135,6 +142,13 @@ namespace TheWaningBorder.Data
             // pays for that in iron rather than being the cheapest wall available.
             { "Sect_Stonehold",          Cost.Of(supplies: 280, iron: 160, veilstone: 30) },
             { "Sect_Treasury",          Cost.Of(supplies: 300, iron: 110, veilstone: 60) },
+            // The Burning Hours' four. Rows that only make the id known;
+            // SyncFromTechTree fills them from the SOs (2026-12-30, decision 156:
+            // without a row they were built for nothing).
+            { "Sect_MusterYard",         default },
+            { "Sect_AshPyre",            default },
+            { "Sect_Ruinworks",          default },
+            { "Sect_ChainAltar",         default },
 
             // task-063 phase 1: 12 old Sect_<UniqueBuilding> cost entries
             // removed alongside their creators. Phase 2 reintroduces sect-
@@ -174,7 +188,8 @@ namespace TheWaningBorder.Data
         /// hopping"): base x (1 + step x N), N = the faction's live +
         /// under-construction Halls not counting the starting Fortress, step
         /// from TerritoryOwnership.asset;</item>
-        /// <item>Deep Foundations (Fortitude): defensive structures -20%.</item>
+        /// <item>Deep Foundations (Fortitude): defensive structures -20%;</item>
+        /// <item>Sandcutting (Runai): every building, by the tech's own number.</item>
         /// </list>
         /// Reads replicated simulation state only, so every lockstep peer
         /// prices the same order identically at its execution tick. An id
@@ -211,6 +226,9 @@ namespace TheWaningBorder.Data
                     supplies:  (int)(cost.Supplies  * buildMult),
                     iron:      (int)(cost.Iron      * buildMult),
                     veilstone: (int)(cost.Veilstone * buildMult));
+
+            float sand = TheWaningBorder.Entities.Sandcutting.CostMultiplier(faction);
+            if (sand != 1f) cost = Scale(cost, sand);
             return cost;
         }
 
@@ -307,6 +325,9 @@ namespace TheWaningBorder.Data
             if (em.HasComponent<TradeHubTag>(entity)) return "Runai_TradeHub";
             if (em.HasComponent<BazaarTag>(entity)) return "ThessarasBazaar";
             if (em.HasComponent<SiegeWorkshopTag>(entity)) return "Runai_SiegeWorkshop";
+            if (em.HasComponent<ArrowyardTag>(entity)) return "Runai_Arrowyard";
+            if (em.HasComponent<GrazingGroundsTag>(entity)) return "Runai_GrazingGrounds";
+            if (em.HasComponent<RunaiSanctuaryTag>(entity)) return "Runai_Sanctuary";
 
             // Alanthor
             if (em.HasComponent<ReliquaryTag>(entity)) return "Sect_Reliquary";

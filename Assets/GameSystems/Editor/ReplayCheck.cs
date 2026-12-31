@@ -19,10 +19,13 @@
 //                                was made, and is what follows, saved once more in the middle of it, the
 //                                same in its own replay
 //         resume <seconds> stay  the same, but it ends in the loaded match, to look at it
+//         resume <seconds> quick its replay begins with the load, not with the match that was saved
 //         oracle                 the save, and from there the rest of the first match's replay. It
 //                                NEED NOT be the same: paths are found anew after a load (§ 3)
-//         use <replay> <save>    those of an earlier run (of the same code) in place of a match;
-//                                they are left where they are
+//         use <replay> [save]    those of an earlier run (of the same code) in place of a match, or
+//                                a match somebody has played; they are left where they are
+//         books                  who hit whom with what and who died by whose hand, written down
+//                                while a replay is watched (ReplayCheck.Books.cs)
 //         curse <field>=<value> ...     numbers of BorderSettings, until the run ends;
 //                                army=<c>,<v>,<g>: every army of Crystallings, Veilstingers and
 //                                Godsplinters in this proportion, whatever the minute
@@ -30,9 +33,17 @@
 //         heroes <s>             those of the four Feraldis sects take part (ReplayCheck.Heroes.cs)
 //         skills <s>             the Siege Yard's skills and the giants' runes do (ReplayCheck.Skills.cs)
 //         towers <s>             Watch Towers into Battle Towers, a Vault by the fifth (ReplayCheck.Towers.cs)
-//         keep                   leaves the replay and the save where they are
+//         runai <s>              the Runai's Fortress: balloons, Workers with a sling (ReplayCheck.Runai.cs)
+//         fallen <s>             Revive, The Great Rewind and the list of the dead (ReplayCheck.Fallen.cs)
+//         guild <s>              two Guildmasters, one against the other (ReplayCheck.Guildmaster.cs)
+//         trade <s>              the Runai's caravans in a computer player's hands: every s seconds what
+//                                each side earns, and with what (ReplayCheck.Trade.cs)
+//         keep                   leaves the replay and the save where they are. Given before a match, a built
+//                                game can play its save on (-twbResume), and a second one can check that
+//                                (-twbOracle). The two never match the editor's own run to the last decimal
 //         stop                   leaves play mode
-//       and writes Temp/replay-check/done.txt when it is through (progress.txt until then).
+//       and writes Temp/replay-check/done.txt when it is through (progress.txt until then), and every
+//       thing that was not the same where two runs parted into parted.txt.
 //       The matches' logs are in logs/checks.
 
 using System.Collections;
@@ -128,6 +139,11 @@ namespace TheWaningBorder.EditorTools
             // A check must not push out a real replay, or the logs of a real match.
             MatchLogSession.Under = "checks";
             _back.Add(() => MatchLogSession.Under = null);
+            // The Profiler, when its window records, reads back every object that a frame makes. On the
+            // frame in which a large save was loaded that took the whole editor down (2026-12-30).
+            bool profiled = UnityEditorInternal.ProfilerDriver.enabled;
+            UnityEditorInternal.ProfilerDriver.enabled = false;
+            _back.Add(() => UnityEditorInternal.ProfilerDriver.enabled = profiled);
             var recorder = ReplayRecorderConfig.I;
             int kept = recorder.replaysKept;
             bool suppressed = ReplayRecorder.Suppressed;
@@ -137,6 +153,7 @@ namespace TheWaningBorder.EditorTools
             _replay = _save = null;
             _saved = null;
             _marches = _closeUps = 0f;
+            _books = false;
             _sent.Clear();
 
             _seconds.Clear();
@@ -150,15 +167,20 @@ namespace TheWaningBorder.EditorTools
                 if (p[0] == "match") doing = Match(p[1], (int)F(p[2]), (int)F(p[3]), F(p[4]), F(p[5]), p.Length > 6 ? F(p[6]) : 0f);
                 else if (p[0] == "verify") doing = Watch(order, _replay, null, p.Length > 1 && p[1] != "shuffle" ? (int)F(p[1]) : 0, p.Length > 1 && p[1] == "shuffle");
                 else if (p[0] == "oracle") doing = Watch("oracle", _replay, _save);
-                else if (p[0] == "resume") doing = Resume(F(p[1]), p.Length > 2);
+                else if (p[0] == "resume") doing = Resume(F(p[1]), p.Length > 2 && p[2] == "stay", p.Length > 2 && p[2] == "quick");
                 else if (p[0] == "curse") Curse(p);
-                else if (p[0] == "use") { _replay = Path.GetFullPath(p[1]); _save = Path.GetFullPath(p[2]); keep = true; }
+                else if (p[0] == "use") { _replay = Path.GetFullPath(p[1]); _save = p.Length > 2 ? Path.GetFullPath(p[2]) : null; keep = true; }
+                else if (p[0] == "books") _books = true;
                 else if (p[0] == "marches") { _marches = F(p[1]); File.Delete(Dir + "/marches.txt"); }
                 else if (p[0] == "closeups") { _closeUps = F(p[1]); _within = p.Length > 2 ? F(p[2]) : 0.7f; _told = 0; File.Delete(Dir + "/closeups.txt"); }
                 else if (p[0] == "march") March_(p);
                 else if (p[0] == "heroes") Heroes(F(p[1]));
                 else if (p[0] == "skills") Skills(F(p[1]));
                 else if (p[0] == "towers") Towers(F(p[1]));
+                else if (p[0] == "runai") Runai(F(p[1]));
+                else if (p[0] == "trade") Trade(F(p[1]));
+                else if (p[0] == "fallen") FallenMen(F(p[1]));
+                else if (p[0] == "guild") Guild(F(p[1]));
                 else if (p[0] == "keep") keep = true;
                 else if (p[0] == "stop") stop = true;
                 else Say("? " + order);
@@ -224,8 +246,8 @@ namespace TheWaningBorder.EditorTools
             GameSettings.IsObserver = true;
             GameSettings.StartAge = SkirmishStartAge.Age2;
             GameSettings.StartCulture = Cultures.Alanthor;
-            GameSettings.PerFactionStartCulture = _heroesAt > 0f || _skillsAt > 0f;
-            for (int i = 0; i < GameSettings.FactionStartCulture.Length; i++) GameSettings.FactionStartCulture[i] = i == (int)Ours ? Cultures.Feraldis : Cultures.Alanthor;
+            GameSettings.PerFactionStartCulture = _heroesAt > 0f || _skillsAt > 0f || _runaiAt > 0f || _tradeEvery > 0f;
+            for (int i = 0; i < GameSettings.FactionStartCulture.Length; i++) GameSettings.FactionStartCulture[i] = i != (int)Ours ? Cultures.Alanthor : _runaiAt > 0f || _tradeEvery > 0f ? Cultures.Runai : Cultures.Feraldis;
             LoadingScreen.Show(scene);
             for (var wait = Begins(); wait.MoveNext();) yield return null;
 
@@ -247,9 +269,10 @@ namespace TheWaningBorder.EditorTools
                 }
                 WatchMarches();
                 // In the middle of something: that is what a save has to keep.
-                bool busy = _skillsAt > 0f ? Announced() : _towersAt > 0f ? Converting() : seen.Busy || _heroesAt > 0f;
+                bool busy = _guildAt > 0f ? CoinsLie() : _skillsAt > 0f ? Announced() : _towersAt > 0f ? Converting() : _runaiAt > 0f ? InTheAir() : seen.Busy || _heroesAt > 0f || _fallenAt > 0f;
                 if (saveAt > 0f && _save == null && SimClock.Now >= saveAt && (busy || SimClock.Now >= saveAt + 90f))
                 {
+                    ForABuiltGame();
                     if (SaveGameWriter.Save("replay check, first", out string first, out string error) && SaveGameWriter.Save("replay check", out string path, out error)) { File.Delete(first); _save = path; _saved = new Snap(); Say($"saved twice at {SimClock.Now:F1} s with {seen.Now}"); }
                     else { saveAt = 0f; Say("could not save: " + error); }
                 }
@@ -263,16 +286,28 @@ namespace TheWaningBorder.EditorTools
             Say($"replay {_replay}, closed {!ReplayRecorder.IsRecording}");
         }
 
+        /// <summary>Unity's physics keeps a thing in the editor's world that a built game does not know: with it in the
+        /// save, a built game loads an empty world. So a save that was kept (keep) can be played on there: -twbResume.</summary>
+        static void ForABuiltGame()
+        {
+            var type = System.Type.GetType("Unity.Physics.PhysicsAnalyticsSingleton, Unity.Physics") ?? System.Type.GetType("Unity.Physics.Systems.PhysicsAnalyticsSingleton, Unity.Physics");
+            if (type == null) return;
+            var em = Unity.Entities.World.DefaultGameObjectInjectionWorld.EntityManager;
+            using var query = em.CreateEntityQuery(ComponentType.ReadOnly(type));
+            em.DestroyEntity(query);
+        }
+
         /// <summary>The replay from its beginning, or from a save made in the middle of it.</summary>
-        static IEnumerator Watch(string what, string replay, string save, int saveAt = 0, bool shuffle = false)
+        static IEnumerator Watch(string what, string replay, string save, int saveAt = 0, bool shuffle = false, bool kept = false, int begin = 0)
         {
             for (var back = Menu(); back.MoveNext();) yield return null;
             bool ready = save == null ? ReplaySession.Prepare(replay, ReplayMode.Watch, out string error) : ReplaySession.PrepareWatchFromSave(save, replay, out error);
             if (!ready) { Say($"{what}: could not begin: {error}"); yield break; }
+            if (begin > 0) ReplaySession.SeekAfterRestart = begin;   // as somebody does who jumps there
             ReplaySession.Unthrottled = true;
-            int from = ReplaySession.StartTick;
+            int from = begin > 0 ? begin : ReplaySession.StartTick;
             LoadingScreen.Show(GameSettings.SelectedMapScene);
-            _parted = replay != _replay || saveAt > 0;
+            _parted = (replay != _replay && !kept) || saveAt > 0;
             LockstepManager.Hashed += Hold;
             if (saveAt > 0) { _seconds.Clear(); LockstepManager.Hashed += Keep; }
             if (shuffle) LockstepManager.Hashed += Shuffle;
@@ -280,6 +315,7 @@ namespace TheWaningBorder.EditorTools
             float began = Time.realtimeSinceStartup;
             var seen = new Seen();
             MarchesBegin();
+            BooksBegin();
             while (!ReplaySession.Ended && Time.realtimeSinceStartup - began < 1800f)
             {
                 // Tick by tick up to the one asked for, and while somebody is watched; flat out it does many in a frame.
@@ -298,6 +334,7 @@ namespace TheWaningBorder.EditorTools
                 File.WriteAllText(Dir + "/progress.txt", _log + $"{what}: tick {ReplaySession.CurrentTick} of {ReplaySession.StopTick}, {ReplaySession.HashesVerified} as they were, diverged {ReplaySession.Diverged}\n");
                 yield return null;
             }
+            BooksEnd();
             // Its end screen has to come up here: in the menu the same signal is a timer that
             // leads back to the menu, out of whatever has begun by then (SimSignalPump).
             for (int i = 0; i < 90; i++) yield return null;
@@ -310,7 +347,7 @@ namespace TheWaningBorder.EditorTools
             for (var back = Menu(); back.MoveNext();) yield return null;
         }
 
-        static IEnumerator Resume(float seconds, bool stay)
+        static IEnumerator Resume(float seconds, bool stay, bool quick)
         {
             for (var back = Menu(); back.MoveNext();) yield return null;
             if (!ReplaySession.Prepare(_save, ReplayMode.Resume, out string error)) { Say("resume: could not begin: " + error); yield break; }
@@ -329,6 +366,9 @@ namespace TheWaningBorder.EditorTools
             seen.Look();
             Say($"resume: loaded at {SimClock.Now:F1} s with {seen.Now}\n{same}");
             MarchesBegin();
+            _seconds.Clear();
+            LockstepManager.Hashed += Keep;
+            int loadedAt = LockstepManager.Instance.CurrentTick;
             float until = SimClock.Now + seconds, saveAt = SimClock.Now + seconds * 0.5f;
             while (SimClock.Now < until && !MatchLifecycle.MatchDecided)
             {
@@ -343,13 +383,14 @@ namespace TheWaningBorder.EditorTools
                 seen.Look();
                 yield return null;
             }
+            LockstepManager.Hashed -= Keep;
             Say($"resume: on to {SimClock.Now:F0} s; {seen}{(WallWalks.Any ? "; walls with a walk on them" : "")}");
             // It goes on recording, in a replay of its own.
             string more = ReplayRecorder.LastPath;
             if (stay) yield break;
             for (var back = Menu(); back.MoveNext();) yield return null;
             if (more == before || more == _replay || !File.Exists(more)) { Say("resume: it left no replay"); yield break; }
-            for (var again = Watch("resume: its replay", more, null); again.MoveNext();) yield return null;
+            for (var again = Watch("resume: its replay", more, null, kept: true, begin: quick ? loadedAt : 0); again.MoveNext();) yield return null;
             File.Delete(more);
         }
 
@@ -400,25 +441,27 @@ namespace TheWaningBorder.EditorTools
             using (var r = new StreamReader(new GZipStream(new MemoryStream(kept), System.IO.Compression.CompressionMode.Decompress))) was = r.ReadToEnd();
             var before = new SortedDictionary<string, string>(System.StringComparer.Ordinal);
             foreach (string row in was.Split('\n')) if (row.Length > 1) before[Key(row)] = row.Trim();
-            var to = new StringBuilder($"  they part between tick {_same} and {tick}. In the match -> in the replay:");
-            int others = 0;
+            var others = new List<string>();
             foreach (string row in Rows(tick).Split('\n'))
             {
                 if (row.Length < 2) continue;
                 string key = Key(row);
-                if (!before.TryGetValue(key, out string a)) { if (others++ < 15) to.Append("\n    only in the replay: ").Append(row.Trim()); continue; }
+                if (!before.TryGetValue(key, out string a)) { others.Add("only in the replay: " + row.Trim()); continue; }
                 before.Remove(key);
-                if (a == row.Trim() || others++ >= 15) continue;
+                if (a == row.Trim()) continue;
                 string[] x = a.Split(' '), y = row.Trim().Split(' ');
-                to.Append("\n    ").Append(key);
+                var to = new StringBuilder(key);
                 for (int i = 0; i < Mathf.Max(x.Length, y.Length); i++)
                 {
                     string p = i < x.Length ? x[i] : "-", q = i < y.Length ? y[i] : "-";
                     if (p != q) to.Append("  ").Append(p).Append(" -> ").Append(q);
                 }
+                others.Add(to.ToString());
             }
-            foreach (string row in before.Values) if (others++ < 15) to.Append("\n    only in the match: ").Append(row);
-            Say(to.Append($"\n    {others} row(s) in all").ToString());
+            foreach (string row in before.Values) others.Add("only in the match: " + row);
+            File.WriteAllLines(Dir + "/parted.txt", others);
+            Say($"  they part between tick {_same} and {tick}. In the match -> in the replay ({others.Count} rows, all of them in parted.txt):\n    "
+                + string.Join("\n    ", others.GetRange(0, Mathf.Min(15, others.Count))));
         }
 
         struct Shuffled : IComponentData { }

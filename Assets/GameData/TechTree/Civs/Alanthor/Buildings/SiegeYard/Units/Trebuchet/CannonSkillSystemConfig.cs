@@ -36,5 +36,7 @@ namespace TheWaningBorder.Abilities
         public int rapidRounds;
         /// <summary>Seconds between two rounds.</summary>
         public float rapidInterval;
+        /// <summary>Seconds without anybody in reach after which the light goes out again.</summary>
+        public float rapidKeeps;
     }
 }

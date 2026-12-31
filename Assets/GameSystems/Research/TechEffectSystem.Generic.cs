@@ -80,7 +80,9 @@ namespace TheWaningBorder.Research
         /// "type:Cavalry" matches ArmorType.Cavalry (the King's Call
         /// convention — Outrider/Cataphract deal Melee damage);
         /// "type:Siege" matches UnitTag.Class; "unit:X" matches the
-        /// UnitTypeId stamp with Alanthor_ prefix aliasing tolerance.
+        /// UnitTypeId stamp with Alanthor_ prefix aliasing tolerance, and the
+        /// unit a culture has in the place of an Age 0 one ("unit:Scout" is
+        /// the Runai Scout too: CultureGate.BaseUnit).
         /// </summary>
         private static bool MatchesTarget(EntityManager em, Entity unit, string target)
         {
@@ -122,7 +124,8 @@ namespace TheWaningBorder.Research
                 // "Alanthor_Swordsman" and vice versa.
                 return actual == wanted
                     || actual == "Alanthor_" + wanted
-                    || wanted == "Alanthor_" + actual;
+                    || wanted == "Alanthor_" + actual
+                    || CultureGate.BaseUnit(actual) == wanted;
             }
 
             return false;
@@ -135,10 +138,10 @@ namespace TheWaningBorder.Research
         /// Destructive in-place stat write for one effectsList entry.
         /// Components the entity lacks are silently skipped. Ops:
         /// "Add" (+= Value), "Pct" (*= 1 + Value/100), and "Set" (= Value) on
-        /// Damage and AttackCooldown only. "Set" is the one op that may ARM a
-        /// disarmed (Damage 0) unit -- Warrior Priests giving the Litharch its
-        /// attack (docs/Design/Age_0.md) -- so the value lives in the tech's
-        /// SO, not in code.
+        /// Damage, AttackCooldown and AttackRange only. "Set" is the one op that
+        /// may ARM a disarmed (Damage 0) unit -- Warrior Priests giving the
+        /// Litharch its attack (docs/Design/Age_0.md), Desert Trials the Runai
+        /// Worker its sling -- so the value lives in the tech's SO, not in code.
         /// </summary>
         private static void ApplyStatWrite(EntityManager em, Entity unit, string stat, string op, float v)
         {
@@ -247,7 +250,7 @@ namespace TheWaningBorder.Research
                     // Battering Ram) have no range field and are skipped.
                     if (!em.HasComponent<ArcherState>(unit)) return;
                     var ast = em.GetComponentData<ArcherState>(unit);
-                    ast.MaxRange = pct ? ast.MaxRange * mult : ast.MaxRange + v;
+                    ast.MaxRange = set ? v : pct ? ast.MaxRange * mult : ast.MaxRange + v;
                     em.SetComponentData(unit, ast);
                     return;
                 }
@@ -331,6 +334,10 @@ namespace TheWaningBorder.Research
                 TheWaningBorder.Abilities.AlanthorActiveHelper.ApplySpawnPassives(
                     em, unit, faction, em.GetComponentData<UnitTypeId>(unit).Value.ToString());
             }
+            // A Runai Worker trained after Desert Trials gets its sling first; the
+            // tech's numbers below then find it.
+            if (researchState.HasResearched(faction, TheWaningBorder.Entities.DesertTrials.Tech))
+                TheWaningBorder.Entities.DesertTrials.Arm(em, unit);
 
             bool hasWorkerState = em.HasComponent<WorkerState>(unit);
             bool hasAttackCooldown = em.HasComponent<AttackCooldown>(unit);

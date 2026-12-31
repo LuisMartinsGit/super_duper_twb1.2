@@ -40,6 +40,7 @@ namespace TheWaningBorder.AI
             ComponentType.ReadOnly<FactionTag>(),
             ComponentType.ReadOnly<LocalTransform>(),
             ComponentType.ReadOnly<Health>(),
+            ComponentType.Exclude<ScoutBalloon>(),   // no army and no base
         };
         static CachedEntityQuery QC_FactionTagLocalTransformHealth;
 
@@ -216,7 +217,8 @@ namespace TheWaningBorder.AI
                         }
                         if (rec.Category == IntelCategory.Hall) bases++;
                         if (rec.Category == IntelCategory.MilitaryUnit
-                            && now - rec.LastSeenTime < 90f)
+                            && now - rec.LastSeenTime < 90f
+                            && !em.HasComponent<RunaiEscort>(rec.Enemy))   // a wagon's guards are no army
                             enemyStr += rec.EstStrength;
                     }
                     if (latest > float.MinValue)

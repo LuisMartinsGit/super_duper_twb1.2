@@ -1,7 +1,7 @@
 // CaravanLootSystem.cs
-// A Runai wagon killed by an enemy gives its cargo to the faction that killed
-// it (docs/Design/Age_1_Runai.md §3.1, 2026-10-14) — the reward for raiding
-// a trade road. Shown as a floating "+N" where the wagon fell.
+// A caravan killed by an enemy gives a part of its cargo (lootShare) to the
+// faction that killed it (docs/Design/Age_1_Runai.md §3.2, decision 154), the
+// reward for raiding a trade road. Shown as a floating "+N" where the wagon fell.
 //
 // Same death hook as FeraldisRaidIncomeSystem: runs before DeathSystem and
 // skips corpses already in their death animation, so each wagon pays once.
@@ -51,15 +51,12 @@ namespace TheWaningBorder.Runai
                 if (killer == owner || killer == Faction.Border || !Alliances.AreHostile(killer, owner)) continue;
 
                 var c = em.GetComponentData<RunaiCaravan>(e);
-                var loot = new Cost
-                {
-                    Supplies = (int)math.floor(c.Supplies), Iron = (int)math.floor(c.Iron),
-                    Veilstone = (int)math.floor(c.Veilstone),
-                };
+                int part = (int)math.floor(c.Load * RunaiTradeSystem.Cfg.lootShare);
+                var loot = RunaiFleet.CostOf(c.Good, part);
                 // Paid once: the cargo leaves the wagon with the loot.
-                c.Supplies = c.Iron = c.Veilstone = 0f;
+                c.Load = 0; c.Good = CaravanGood.None;
                 em.SetComponentData(e, c);
-                if (loot.Supplies + loot.Iron + loot.Veilstone <= 0) continue;
+                if (part <= 0 || loot.IsZero) continue;
                 FactionEconomy.Add(em, killer, loot, IncomeSource.Loot);
                 SimSignals.Gain(em.GetComponentData<LocalTransform>(e).Position, killer, loot);
             }

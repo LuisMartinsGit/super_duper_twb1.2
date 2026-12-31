@@ -27,7 +27,7 @@ and ordered like any soldier, one of each per faction.
 | Archivist of Hours | Reliquary | Ranged magic; shuts down enemy heroes and casters |
 | Surgeon | Mending Hall | Fights on cursed ground and through attrition |
 | Warden | Stonehold | Holds home ground, kills siege |
-| Guildmaster | Treasury | Fast raider who makes fights pay |
+| Guildmaster | Treasury | Merchant: makes a fight pay, keeps his soldiers going |
 | Drovemaster | Muster Yard | Leads Thralls and puts fallen giants back on their feet |
 | Cinderwife | Ash Pyre | Ranged magic; every fire is worse near her |
 | Wrecker | Ruinworks | Silences and breaks buildings |
@@ -71,7 +71,9 @@ number. It shows wherever the hero itself is visible; fog still hides it.
 Each hero has one ability per tier, unlocked at the level on its SO, and the last at
 **level 10** (five slots: the four tiers and The Call a Runai hero is granted). Below its level an ability is not castable and not shown.
 
-**Everything below level 10 casts itself.** The player never presses these. They fire
+**Everything below level 10 casts itself.** The player never presses these (but The Call, a
+Runai hero's: it takes the soldiers away from the caravans, so the player decides when,
+[Age_1_Runai.md § 8.1](Age_1_Runai.md)). They fire
 from `HeroAutoCastSystem`, a simulation system every lockstep peer runs identically,
 on a rule per effect. Their reach is limited to **the hero's own line of sight**: a
 target or aim point outside it is refused (`AbilityTargetRules`), and the AI uses the
@@ -82,9 +84,9 @@ same system.
 | Lexor | King's Call, Liquid Courage | | L4 Honour thy Pledge | **Call to the Banners:** a great temporary army around Lexor |
 | Ledger | Automate Facility | Iron Frame | L6 Accounts Settled | **Foreclosure:** takes a large share of every hostile faction's stockpile |
 | Archivist | Catalogued | Stamp of Record | L6 Recall | **Stop the Hours:** every hostile unit on the map is frozen; enemy heroes' abilities go on cooldown |
-| Surgeon | Cauterize | Bloodletting | L6 Lancet | **The Great Rewind:** your whole army healed and the recently fallen return |
+| Surgeon | Cauterize | Bloodletting | L6 Lancet | **The Great Rewind:** your whole army healed, and the fallen of the whole match return, the last to fall first (2026-12-30, decision 158; `TheGreatRewind.asset` holds how many at most). Who counts, and the map of where they lay: [Sects.md § Sect of Renewal](Sects.md) |
 | Warden | Drillmaster | Sally Forth | L6 Challenge | **The Realm Holds:** hostile units on your ground lose most of their HP; your buildings cannot be hurt for a time |
-| Guildmaster | Bounty (area grows with level) | Stake (+5 % until damaged) | L6 Liquidate | **Windfall:** for 40 s every death near him, his own included, pays 10 % of its cost (2026-11-10, decision 47) |
+| Guildmaster | Largesse | Bounty (pays more kinds with his level) | L6 Restock | **Seize:** the 20 enemy soldiers nearest to him change sides for good (2026-12-30, decision 155) |
 | Drovemaster | Whip Hand | Come to Heel | L6 Up Again | **The Last Levy:** up to 60 Slaves fight as Warbreakers for a minute, then die |
 | Cinderwife | Coalbearer | Furrow | L6 Kindle | **The World Alight:** every enemy unit on the map burns, and all blood catches |
 | Wrecker | Loose Stones | Stay Down | L6 Breach | **Let It Fall:** every enemy building within L of a point crumbles; keystones lose half |
@@ -106,12 +108,14 @@ When they cast themselves:
   in sight, a hero first. **Challenge:** enemies inside its radius.
 - **Recall:** badly hurt with enemies in sight. **Leap:** at an enemy in sight not yet
   in reach. **Raze:** the nearest enemy building in sight.
-- **The Call** (a Wayfinder or other Runai hero): enemies in sight and escorts to call.
+- **The Call** (any Runai hero): not by itself for a player's hero. The AI's presses it in a
+  fight that can go either way, with at least three soldiers to call.
 - **Automate Facility:** the nearest eligible own economy building in sight. The Ledger
-  no longer roams; it goes where it is sent. **Stake:** standing at an own extractor with
-  no enemy in sight, and only extractors qualify.
-- **Liquidate:** an own building in sight about to fall (never the capital), which
-  denies the attacker the kill and pays the refund.
+  no longer roams; it goes where it is sent.
+- **Largesse:** at least three enemies near him who would go for the coins. He throws over
+  their heads, away from his own side.
+- **Restock:** at least three units of his side round him who miss as much health as it gives,
+  or carry something it takes off them.
 - **The Feraldis sect heroes** ([Sects.md](Sects.md) § 6): Come to Heel with Thralls to bring and an enemy in
   sight; Furrow at three enemies and never over own units; Kindle at an enemy in blood; Stay Down and
   Breach with a building in reach; Take It On when a giant or hero near him is below half health; Give
@@ -120,10 +124,9 @@ When they cast themselves:
 **Anything that moves a unit lands it on walkable ground** (Recall, Exodus, Leap, the
 Banners), or that unit stays put.
 
-Two kits changed to make this safe. **Bloodletting** no longer cuts allies' HP: own
+One kit changed to make this safe. **Bloodletting** no longer cuts allies' HP: own
 units in its radius attack faster and take more damage for its duration. A trigger
 that drops your army to a fraction of its health is not one to fire by itself.
-**Liquidate** fires only on a building about to fall, as above.
 
 ## 4. The Shardroot: only heroes, Ascended while they carry it
 

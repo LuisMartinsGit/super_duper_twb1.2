@@ -35,6 +35,7 @@ namespace TheWaningBorder.Combat
             ComponentType.ReadOnly<LocalTransform>(),
             ComponentType.ReadOnly<FactionTag>(),
             ComponentType.ReadWrite<Health>(),
+            ComponentType.Exclude<ScoutBalloon>(),   // floats above the blast, and does not set it off
         };
 
         private static CachedEntityQuery _victimQuery;

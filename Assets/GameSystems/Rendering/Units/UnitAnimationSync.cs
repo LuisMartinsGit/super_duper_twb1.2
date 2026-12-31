@@ -440,8 +440,13 @@ namespace TheWaningBorder.Rendering
             {
                 bool isAttacking = false;
 
+                // A Runai Worker has both, the blow of his hammer and the shot of
+                // the sling he may be given: UpdateShot plays the shot, and one
+                // who has the sling no longer strikes.
+                bool shoots = _shotRelease > 0f && _em.HasComponent<ArcherState>(LinkedEntity);
+
                 // Ranged: check ArcherState.IsFiring
-                if (_em.HasComponent<ArcherState>(LinkedEntity))
+                if (!shoots && _em.HasComponent<ArcherState>(LinkedEntity))
                 {
                     var archer = _em.GetComponentData<ArcherState>(LinkedEntity);
                     isAttacking = archer.IsFiring == 1;
@@ -453,7 +458,7 @@ namespace TheWaningBorder.Rendering
                 // order gave it, yet MeleeCombatSystem skips it outright, so
                 // reading the target alone played the attack clip in place
                 // forever. It idles instead.
-                if (!isAttacking && _em.HasComponent<Target>(LinkedEntity)
+                if (!shoots && !isAttacking && _em.HasComponent<Target>(LinkedEntity)
                     && !(_em.HasComponent<Damage>(LinkedEntity)
                          && _em.GetComponentData<Damage>(LinkedEntity).Value <= 0))
                 {

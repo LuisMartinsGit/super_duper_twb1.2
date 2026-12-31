@@ -469,6 +469,9 @@ namespace TheWaningBorder.UI.Data
                 601 => "Scout",
                 602 => "Litharch",
                 603 => "Spearman",
+                // The Runai's own (decision 153)
+                484 => "Worker",
+                485 => "Scouting Balloon",
                 210 => "Berserker",
                 // Veilstone units
                 320 => "Crystalling",

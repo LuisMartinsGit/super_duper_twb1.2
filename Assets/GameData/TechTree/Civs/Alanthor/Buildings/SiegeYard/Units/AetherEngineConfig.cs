@@ -29,8 +29,9 @@ namespace TheWaningBorder.Rendering
         public float haze, hazeRests, hazeGathered;
 
         // ── The cannon ──
-        /// <summary>Degrees its barrel rises when it is set up, and how long that takes to be seen.</summary>
-        public float barrelRises, riseSeconds;
+        /// <summary>Degrees its barrel is raised when it is loaded; the share of the reload after which it
+        /// begins to rise; how fast it follows, seconds from bottom to top.</summary>
+        public float barrelRises, barrelRisesFrom, riseSeconds;
         /// <summary>A shot: metres the barrel is thrown back, degrees its muzzle jumps, seconds until it is forward again.</summary>
         public float barrelBack, barrelJumps, backSeconds;
         /// <summary>And its carriage: metres, degrees.</summary>

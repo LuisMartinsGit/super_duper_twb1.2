@@ -2,7 +2,7 @@
 // Plays through what the list of 2026-12-28 changed and measures it in a running match.
 //
 //   Waning Border > Debug > Backlog Check: Launch   (play mode first; Temp/backlog/launch.txt:
-//       <culture> <map> [start age 0..4] [fog])
+//       <culture> <map> [start age 0..4] [fog] [nocurse] [expert] [pt])
 //   Waning Border > Debug > Backlog Check: Run      (Temp/backlog/orders.txt, one order a line;
 //       what it found is in Temp/backlog/done.txt, pictures beside it)
 //
@@ -16,18 +16,25 @@
 //                                the pointer on the nearest free node, the button over it pressed
 //   select <id> [all]            go <right> <ahead> [zoom] [yaw]      screen <name>    ui on|off
 //   wait <s>                     speed <x>       face <id> <right> <ahead>
+//   lang <en|pt>                 not kept        skillcells   what the hints of the selected unit's skills say
+//   heroxp <id> <experience>
 //   hover <id|off>               the pointer rests on it              hour <0..24|off> [clear|cloudy|overcast|rain]
 //   charge <unit> <tech> <from>  how near a charge begins, and whether the blow still lands in it
 //   ram <building> <from> [off]  the same for a Battering Ram's run-up, and what its blows take off the walls; off: without the skill
 //   ramwall <level> [look]       from which sides a Ram gets to strike a wall's hub, its stretches and its gate; 0: a palisade;
 //                                look: only pictures of a stretch, a gate and a pack along the map's axis
 //   cannon <seconds>             what the Cannon's two skills do to a crowd
+//   cannons <seconds> ...        how often Cannons shoot while their targets change (BacklogCheck.Cannons.cs)
 //   vault <seconds>              the rate shown against what the bank gets
 //   income <seconds>             the same for everything that comes in
 //   faith                        kills into points, points into the next sect
 //   giants <seconds>             which skills each great unit uses by itself
 //   picks <name>                 what is seen at each point of the screen against what a click there finds
 //   coffers, tower, tip          the Vault by the fifth, Watch Towers into Battle Towers (BacklogCheck.VaultAndTower.cs)
+//   cells, runai <what>          the panel's sixteen buttons; the Runai's Fortress (BacklogCheck.RunaiFortress.cs)
+//   trade <what>                 the Runai's caravans (BacklogCheck.RunaiTrade.cs)
+//   fallen <what>                Revive, The Great Rewind, their map; the price of Feraldis sect buildings (BacklogCheck.Fallen.cs)
+//   noai, foetech, duel, fight   groups of units against each other (BacklogCheck.Duels.cs)
 //   errors                       is told at the end anyway
 
 using System.Collections;
@@ -93,13 +100,13 @@ namespace TheWaningBorder.EditorTools
             LobbyConfig.Slots[0].TeamIndex = global::Alliances.NoTeam;
             LobbyConfig.Slots[0].StartIndex = 0;
             LobbyConfig.Slots[1].Type = SlotType.AI;
-            LobbyConfig.Slots[1].AIDifficulty = LobbyAIDifficulty.Easy;
+            LobbyConfig.Slots[1].AIDifficulty = a.Contains("expert") ? LobbyAIDifficulty.Expert : LobbyAIDifficulty.Easy;
             LobbyConfig.Slots[1].TeamIndex = global::Alliances.NoTeam;
             LobbyConfig.Slots[1].StartIndex = 1;
             GameSettings.SelectedMapScene = a[1];
             GameSettings.SpawnSeed = 20261228;
             GameSettings.FogOfWarEnabled = a.Contains("fog");
-            GameSettings.BorderEnabled = true;
+            GameSettings.BorderEnabled = !a.Contains("nocurse");
             GameSettings.IsObserver = false;
             GameSettings.LocalPlayerFaction = Faction.Blue;
             GameSettings.TutorialActive = false;
@@ -107,6 +114,7 @@ namespace TheWaningBorder.EditorTools
             GameSettings.PerFactionStartCulture = false;
             GameSettings.StartCulture = a[0] == "Feraldis" ? Cultures.Feraldis : a[0] == "Runai" ? Cultures.Runai : Cultures.Alanthor;
             LobbyConfig.ApplyColorSelections();
+            if (a.Contains("pt")) Language("pt");
             File.WriteAllText(Dir + "/launch-done.txt", "launching");
             LoadingScreen.Show(GameSettings.SelectedMapScene);
         }
@@ -117,6 +125,7 @@ namespace TheWaningBorder.EditorTools
             Directory.CreateDirectory(Dir);
             File.Delete(Dir + "/done.txt");
             _log = new StringBuilder();
+            _tries.Clear();
             _errors.Clear();
             var rig = Object.FindFirstObjectByType<CameraController>();
             if (!EditorApplication.isPlaying || rig == null) { _log.AppendLine("needs a running match"); Finish(); return; }
@@ -205,6 +214,9 @@ namespace TheWaningBorder.EditorTools
                 case "go": Hold(F(a[1]), F(a[2]), a.Length > 3 ? F(a[3]) : 37.5f, a.Length > 4 ? F(a[4]) : 45f); return null;
                 case "look": { var e = Named(em, a[1], Me).First(); HoldAt(Pos(em, e), a.Length > 2 ? F(a[2]) : 37.5f, a.Length > 3 ? F(a[3]) : 45f); return "at " + Pos(em, e); }
                 case "ui": Ui(a[1] != "off"); return null;
+                case "lang": Language(a[1]); return null;
+                case "heroxp": em.SetComponentData(Named(em, a[1], Me).First(), new HeroExperience { Xp = int.Parse(a[2]) }); return null;
+                case "skillcells": return string.Concat(Enumerable.Range(0, 8).Select(i => Hint("Skill" + i)).Where(h => h != "").Select(h => "\n    " + h.Replace("\n", " | ")));
                 case "speed": Time.timeScale = F(a[1]); return null;
                 case "wait": long_ = Wait(F(a[1])); return null;
                 case "screen": long_ = Screenshot(a[1]); return null;
@@ -212,11 +224,22 @@ namespace TheWaningBorder.EditorTools
                 case "ram": long_ = Ram(em, a[1], F(a[2]), a.Length < 4); return null;
                 case "ramwall": long_ = RamWall(em, (byte)F(a[1]), a.Length > 2); return null;
                 case "cannon": long_ = Cannon(em, F(a[1])); return null;
+                case "cannons": long_ = Cannons(em, a); return null;
                 case "vault": long_ = Vault(em, F(a[1])); return null;
                 case "income": long_ = Income(em, F(a[1])); return null;
                 case "coffers": long_ = Coffers(em, F(a[1])); return null;
                 case "tower": long_ = Tower(em, a.Length < 2); return null;
                 case "tip": return Tip(a[1]);
+                case "cells": return Cells();
+                case "runai": long_ = RunaiFortress(em, a); return null;
+                case "trade": long_ = Trade(em, a); return null;
+                case "fallen": long_ = FallenCheck(em, a); return null;
+                case "noai": return NoAi(em);
+                case "foetech": return FoeTech(a);
+                case "try": return Try(a);
+                case "trytech": return TryTech(a);
+                case "duel": return DuelOf(a);
+                case "fight": long_ = Fight(em, F(a[1])); return null;
                 case "press": return Press(a[1]);
                 case "faith": long_ = Faith(em); return null;
                 case "giants": long_ = Giants(em, F(a[1])); return null;
@@ -383,6 +406,14 @@ namespace TheWaningBorder.EditorTools
         {
             foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (c.isRootCanvas && c.renderMode != RenderMode.WorldSpace) c.enabled = on;
+        }
+
+        /// <summary>The interface in one language, without keeping it as the player's choice.</summary>
+        static void Language(string code)
+        {
+            var hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+            typeof(TheWaningBorder.Core.Localization.Loc).GetField("_language", hidden).SetValue(null, code);
+            (typeof(TheWaningBorder.Core.Localization.Loc).GetField("LanguageChanged", hidden).GetValue(null) as System.Action)?.Invoke();
         }
 
         static IEnumerator Screenshot(string name)
@@ -642,6 +673,7 @@ namespace TheWaningBorder.EditorTools
                 {
                     brought = true;                          // a crowd comes close: Shrapnel is for it
                     var near = Spawn(em, "Alanthor_Spearman", 14, Faction.Red, 0f, 13f);
+                    foreach (var f in near) hp[f] = em.GetComponentData<Health>(f).Value;
                     foreach (var f in near) CommandRouter.IssueAttack(em, f, guns[0], CommandSource.AI);
                 }
                 if (brought && foes.Count(f => em.GetComponentData<Health>(f).Value > 0) < 4)

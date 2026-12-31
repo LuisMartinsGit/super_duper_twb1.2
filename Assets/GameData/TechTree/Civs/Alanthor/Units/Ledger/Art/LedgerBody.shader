@@ -22,6 +22,7 @@ Shader "TWB/Ledger/Body"
         _Power ("Power (0 off, 1 on)", Range(0, 1)) = 1
         _Fill ("Painted light kept in shade", Range(0, 1)) = .15
         _RimColor ("Rim light", Color) = (.25, .28, .31, 1)
+        [HideInInspector] _Dissolve ("Gone (CorpseDissolver)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -98,6 +99,7 @@ Shader "TWB/Ledger/Body"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                float burns = LedgerDissolve(i.positionWS);
                 LedgerSurface s = SampleLedger(i.uv, _Time.y);
                 float3 n = normalize(i.normalWS), view = normalize(GetWorldSpaceViewDir(i.positionWS));
 
@@ -131,6 +133,7 @@ Shader "TWB/Ledger/Body"
 
                 float edge = pow(1.0 - saturate(abs(dot(n, view))), 2.5) * smoothstep(.5, 1.5, i.heightFog.x);      // none on the feet: they must stay dark
                 float3 colour = s.albedo * (ambient + direct + _Fill) * _Light + s.emission + _RimColor.rgb * edge * s.lit;
+                colour = lerp(colour, float3(4.0, 1.2, .25), burns);
                 target = half4(MixFog(colour, i.heightFog.y), 1);
                 #ifdef _WRITE_RENDERING_LAYERS
                     layers = float4(EncodeMeshRenderingLayer(GetMeshRenderingLayer()), 0, 0, 0);

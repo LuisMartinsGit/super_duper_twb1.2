@@ -346,6 +346,9 @@ MonoBehaviour:
     - field: "culture"
       header: 
       tooltip: "Culture this tech is restricted to (Alanthor / Runai / Feraldis). Empty = available to every culture."
+    - field: "closedTo"
+      header: 
+      tooltip: "Cultures (Alanthor / Runai / Feraldis) that no longer research it once they have aged up. Empty = none."
     - field: "cost"
       header: "Economy"
       tooltip: 
@@ -384,6 +387,9 @@ MonoBehaviour:
     - field: "aimTime"
       header: 
       tooltip: "Wind-up seconds between acquiring a target and releasing the shot."
+    - field: "fireCone"
+      header: 
+      tooltip: "Degrees of the cone before the muzzle, from side to side (Cannons). Loaded, it shoots at once at a target inside it; it needs no aimTime. 0 = no cone, it aims."
     - field: "radius"
       header: "Spatial"
       tooltip: "Collision / selection radius in metres."

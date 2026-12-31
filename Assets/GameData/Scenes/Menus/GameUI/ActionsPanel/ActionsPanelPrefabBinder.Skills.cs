@@ -279,6 +279,20 @@ namespace TheWaningBorder.UI.Ingame
             CollectKinds(em, sel);
             if (_kinds.Count == 0) return false;
 
+            // Runai caravans: their cargo and The Call, on the grid (Caravans.cs).
+            // No orders tray beside them: nobody walks a caravan about.
+            if (RenderCaravanGrid(em))
+            {
+                SetMode(TrayMode.Palette);
+                Kit.SetActive(_side, false);
+                Say(_captionA, Loc.T("Cargo and escort"));
+                bool army = _kinds.Count > 1;
+                if (army) RenderControls(em, sel);
+                ShowB(army ? TrayContent.Controls : TrayContent.None);
+                Show(true, army);
+                return true;
+            }
+
             // A Feraldis great unit has its runes: they use the grid (Runes.cs).
             if (RenderUnitGrid(em, sel))
             {
@@ -513,7 +527,7 @@ namespace TheWaningBorder.UI.Ingame
             if (channel) { c.Sweep.fillAmount = 1f - a.Channel; c.Clock = false; }
             Say(c.Name, a.Name);
             Say(c.State, channel ? Loc.T("casting") : a.Left > 0f ? string.Format(Loc.T("{0} seconds"), Mathf.CeilToInt(a.Left))
-                : a.ByItself ? Loc.T("ready") : Loc.T("click to use"));
+                : a.State ?? (a.ByItself ? Loc.T("ready") : Loc.T("click to use")));
         }
 
         private void SetSkillIcon(SkillCell c, string key, bool dim)

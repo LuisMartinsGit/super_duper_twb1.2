@@ -159,6 +159,16 @@ namespace TheWaningBorder.Combat
                         continue;
                     }
 
+                    // A scouting balloon (Age_1_Runai.md § 6.7) is no unit
+                    // either: nobody's kill, nobody's loss, no blood. It stops
+                    // seeing and is given the time to come down.
+                    if (state.EntityManager.HasComponent<ScoutBalloon>(dead))
+                    {
+                        TransientState.Set(ecb, dead, new DeathAnimationState { Timer = DeathAnimationDuration });
+                        ecb.SetComponent(dead, new LineOfSight { Radius = 0f });
+                        continue;
+                    }
+
                     // Units get a death animation delay; buildings are destroyed immediately
                     bool isBuilding = state.EntityManager.HasComponent<BuildingTag>(dead);
 
@@ -256,11 +266,10 @@ namespace TheWaningBorder.Combat
                     {
                         TransientState.Set(ecb, dead, new DeathAnimationState { Timer = DeathAnimationDuration });
 
-                        // The Revive log (docs/Design/Sects.md, Sect of Renewal):
+                        // Who may be brought back (docs/Design/Sects.md, Revive):
                         // written here, where every unit dies exactly once
-                        // whatever killed it. See NoteUnitDeath.
-                        TheWaningBorder.Sects.AlanthorSectPowerSystem.NoteUnitDeath(
-                            state.EntityManager, dead, SystemAPI.Time.ElapsedTime);
+                        // whatever killed it. See Fallen.Note.
+                        TheWaningBorder.Sects.Fallen.Note(state.EntityManager, dead);
 
                         // Cancel movement immediately on death so the corpse
                         // doesn't slide while the death animation plays. The

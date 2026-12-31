@@ -244,8 +244,8 @@ attack that has already begun. The Alanthor kits below are meant to BITE BACK.
 > each has a partner ("pairs with") and no two do the same job.
 
 > **2026-11-07:** hero kits, level-10 abilities, auto-casting and hero stats are
-> [Heroes.md](Heroes.md). Bloodletting no longer drops allies' HP, and Liquidate fires on a
-> falling building. Sect line units: [Religion.md](Religion.md) §4.
+> [Heroes.md](Heroes.md). Bloodletting no longer drops allies' HP.
+> Sect line units: [Religion.md](Religion.md) §4.
 
 ### Sect of Antiquity — *the Registry*
 Surveyors, engineers and bureaucrats who license every process and study the
@@ -319,9 +319,23 @@ reaches (2026-10-24, developer: "Healing spell removes Friendly fire").
 drop below 1 HP for **6 / 12 / 12 s**; at
 III survivors heal 25 % when it ends. **S / S / M**.
 
-**[★] Revive** — your units that died in the area in the last
-**10 / 15 / 20 s** return at **30 % / 40 % / 50 %** HP, at most
-**5 / 10 / 15**. Heroes are excluded. **S / M / L**.
+**[★] Revive** — your units that died in the area return at
+**30 % / 40 % / 50 %** HP, at most **5 / 10 / 15**. **S / M / L**.
+- **Everybody who fell since the match began** (2026-12-30, decision 158; it
+  was the last 10 / 15 / 20 s). Whoever fell last returns first, and a death can
+  be undone once.
+- They return where they fell, on open ground beside whatever was built there
+  since, as their side fields them now: in the dress of its culture, with all
+  its research. They take their population, past the cap if need be.
+- **Not:** heroes and the Caravan Master, who are trained again at the capital;
+  and whoever was lent or belongs to something else (summoned soldiers,
+  caravans and their soldiers, engines on walls, great units).
+- **While the power is aimed, a green map shows where one's dead lie**, on the
+  ground and on the minimap, the lighter the more
+  ([Art_Direction.md § 6.3](Art_Direction.md)). Its owner alone sees it.
+- The dead lie in a list on their side's bank (`Fallen`,
+  `Sects/Renewal/Abilities/Revive/`), which a saved game keeps. The Surgeon's
+  The Great Rewind draws on the same one ([Heroes.md § 3](Heroes.md)).
 
 **[BUILDING] Mending Hall** — damaged units inside heal over time; while it
 stands, your buildings slowly repair themselves out of combat.
@@ -442,7 +456,9 @@ run faster inside a workshop.
 > **Reworked 2026-11-10 (developer; [Unification decision 47](Unification_Decisions_2026-10-03.md)).**
 > Bounty is a buy-out, not a strike; Overtime is an area; Plenty raises a
 > capturable Counting House; the Collector is the Bounty Hunter; the Treasury
-> pays less; the Guildmaster's kit is new. The text below is the rule.
+> pays less. The text below is the rule.
+> **2026-12-30 (developer; [decision 155](Unification_Decisions_2026-10-03.md)):** the
+> Guildmaster is a new man with new skills.
 
 **Bounty (the sect's signature; reworked 2026-11-15, [decision 59](Unification_Decisions_2026-10-03.md)).**
 Developer: "instantly wiping out an army is not fun"; "units that die pay YOU half
@@ -485,17 +501,28 @@ casts Bounty on one hostile unit near it **with less HP than the hunter has**
 marked like the power's (decision 59). Weak to heavy infantry. Pairs with the Artificer and
 the Guildmaster.
 
-**[HERO] Guildmaster**
-- **L1 Bounty** — Bounty (40 %, marked) in a small area round an aimed point; the
-  area grows with the hero's level.
-- **L3 Stake** — on the extractor under him: it pays **5 % more until the
-  building takes damage** (he need not stay). 90 s cooldown.
-- **L6 Liquidate** — demolish one of your buildings at once for 50 % of
-  everything invested in it, levels included; the enemy gets no raze bounty
-  or kill credit.
-- **L10 Windfall** — for 40 s, everything that dies near the Guildmaster —
-  his own side's units and buildings included — pays his player 10 % of its
-  cost. 300 s cooldown.
+**[HERO] Guildmaster** — a merchant who goes to war to do business, the firm's
+strongroom on his back. He turns a battlefield into profit and keeps his soldiers
+going ([Art_Direction.md § 6.16](Art_Direction.md): how he looks, and what his gold tells).
+- **L1 Largesse** — he throws a handful of coins, 12 m far. Enemies within **Medium**
+  of where they fall drop what they are doing and go for them for **2 s**; then
+  they go on with what they were told. Of two throws the last one counts. Nobody
+  goes who cannot: who stands on a wall, serves an engine there, flies, or is Ascended.
+- **L3 Bounty** — always on: every enemy unit that dies within **Medium** of him pays
+  his player **a quarter of what it cost**, whoever struck it. Supplies from
+  level 3, iron too from level 6, veilstone too from level 10. What cost nothing
+  (summoned soldiers, the curse's creatures) pays nothing. Not the sect's Bounty
+  above: it strikes nobody and marks nobody, and a unit that power has marked pays both.
+- **L6 Restock** — his side's units within **Medium**, he among them, get **30 health**
+  back and are rid of everything an enemy has put on them: slowness, bleeding,
+  fire, marks, chains, a taunt, blindness, frozen cooldowns, Friendly Fire, coins
+  of another Guildmaster.
+- **L10 Seize** — he opens the vault, and the **20 enemy soldiers** nearest to him within
+  **Large** are his player's for good, with the health they have. What their weapons
+  and armour are worth goes by his player's research from then on. They may go past
+  the population cap. Not for sale: heroes, great units, the
+  curse's creatures, Workers and Scouts, caravans and their guards, summoned
+  soldiers, and who stands on a wall. With nobody there to buy it costs nothing.
 
 ---
 
@@ -661,6 +688,10 @@ needs a standing Temple, one research, one unit (20 at most), one ward and one h
 building does while it stands is the sect's passive; there is no other.** Its numbers, the
 research's and the unit traits' are on `Sects/Cultures/Feraldis/FeraldisSects.asset`, prices and
 health on each SO. Rules in `FeraldisSects.cs` and `FeraldisSectSystem.cs`.
+
+**Each building costs what one of the Alanthor's four costs** (2026-12-30, decision 156): the
+Ruinworks as the Stonehold, the Muster Yard as the Reliquary, the Chain Altar as the Treasury, the
+Ash Pyre as the Mending Hall. Whoever changes a price on one side changes it on the other.
 
 | Sect | In one line | Weak at |
 |---|---|---|

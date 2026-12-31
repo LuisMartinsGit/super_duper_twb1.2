@@ -65,6 +65,8 @@ MonoBehaviour:
   - Feraldis_Slave
   - Feraldis_Overseer
   - Feraldis_HarkonFiend
+  - Runai_Worker
+  - Runai_Scout
   - Runai_CaravanMaster
   - Runai_Wayfinder
   research: []

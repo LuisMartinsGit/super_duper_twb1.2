@@ -43,6 +43,7 @@
 //         errors                             compile messages of the shaders involved
 //         clearing, settings, duel, stand, clear, prove, creatures, tune     the creatures of the curse at it: CurseLookProbe.Fights.cs
 //         film, cut, roll, cam, raise, send ...      a film of all that: CurseLookProbe.Film.cs
+//         paint, level, cast, ready, hush, book      heroes: CurseLookProbe.Heroes.cs
 //         stop                               leave play mode
 //       and writes Temp/curse-look/done.txt when it is through.
 
@@ -154,6 +155,7 @@ namespace TheWaningBorder.EditorTools
             SettingsBack();
             TheWaningBorder.World.DayNightCycle.Release();
             Untune();
+            Unpaint();
             EndFilm();
             foreach (var held in Object.FindObjectsByType<CameraController>(FindObjectsSortMode.None)) held.enabled = true;
             foreach (var held in Object.FindObjectsByType<TheWaningBorder.Input.RTSInputManager>(FindObjectsSortMode.None)) held.enabled = true;
@@ -233,6 +235,7 @@ namespace TheWaningBorder.EditorTools
                 else if (p[0] == "errors") ShaderErrors();
                 else if (IsFight(p[0])) yield return Fight(p);
                 else if (IsFilm(p[0])) yield return Film(p);
+                else if (IsHero(p[0])) Hero(p);
                 else if (p[0] == "stop") stop = true;
                 else _log.AppendLine("? " + order);
             }

@@ -38,6 +38,8 @@
 //                           tick T. The run MUST then report a desync; a
 //                           clean result means the detector is broken.
 //     -twbMpInjectPeer N    which peer injects (default: the last)
+//     -twbFactionCulture    as in HeadlessBatch: Blue=Alanthor,Red=Runai. The monkey
+//                           of a Runai side also orders its caravans about.
 //     -twbTrace             write MapTrace.txt: every unit's position AND
 //                           state (moving / in formation / fighting) plus
 //                           building footprints, regions and nodes. The feed
@@ -384,6 +386,14 @@ namespace TheWaningBorder.Bootstrap
             for (int i = 0; i < total; i++)
                 LobbyConfig.Slots[i].Type = i < _peers ? SlotType.Human : SlotType.AI;
             LobbyConfig.ApplyColorSelections();
+            // The AI of a side that ages up in the match goes by the forced culture, a
+            // side that starts aged up by its start culture.
+            HeadlessBatch.ApplyCulture(Environment.GetCommandLineArgs());
+            foreach (var forced in TheWaningBorder.AI.AICultureChoice.Forced)
+            {
+                GameSettings.PerFactionStartCulture = true;
+                GameSettings.FactionStartCulture[(int)forced.Key] = forced.Value;
+            }
 
             GameSettings.FactionToPlayerMapping.Clear();
             for (int i = 0; i < _peers; i++)
@@ -544,7 +554,8 @@ namespace TheWaningBorder.Bootstrap
                           $"warm={(_warmUntilWall > 0 ? 1 : 0)} " +
                           $"monkey={(s_monkey ? 1 : 0)} chaos={(s_noChaos ? 0 : 1)} " +
                           $"deterministic={(_loose ? 0 : 1)} rich={(_rich ? 1 : 0)} " +
-                          $"seed={_seed} limit={(int)_limit}");
+                          $"seed={_seed} limit={(int)_limit} cultures=" + string.Join(",",
+                              TheWaningBorder.AI.AICultureChoice.Forced));
                 Debug.Log($"[HeadlessMp] AI brains ready for the {_peers} peer factions " +
                           $"({made} created this pass, epoch {MatchLifecycle.MatchEpoch}) " +
                           "— driven host-side, commands ride the lockstep stream");
@@ -685,6 +696,49 @@ namespace TheWaningBorder.Bootstrap
         private Unity.Entities.EntityQuery _mkUnits, _mkBuildings;
         private bool _mkReady;
 
+        private const int MonkeyBeats = 22;
+
+        /// <summary>The Runai's own orders (docs/Design/Age_1_Runai.md § 3.2): a good for a
+        /// caravan, a post for it, one more of a good at the Crossing, and The Call, sent
+        /// back before its minute is over.</summary>
+        private static void IssueCaravanBeat(Unity.Entities.EntityManager em, Faction my, int beat,
+            TheWaningBorder.Core.Commands.CommandSource src)
+        {
+            if (!TheWaningBorder.Runai.RunaiFleet.TryGetSlots(em, my, out var slots) || slots.Length == 0) return;
+            int round = beat / MonkeyBeats;
+            var cart = slots[round % slots.Length].Caravan;
+            var home = TheWaningBorder.Runai.RunaiFleet.HomeOf(em, my);
+            var good = 1 + round % 3;
+            bool ok = false;
+            string what = "";
+            if (beat % MonkeyBeats == 19 && cart != Unity.Entities.Entity.Null)
+            {
+                what = $"good {good} for a caravan";
+                ok = TheWaningBorder.Core.Commands.CommandRouter.IssueCaravanOrder(em, cart, Unity.Entities.Entity.Null,
+                    TheWaningBorder.Runai.CaravanOp.Good, good, src);
+                var posts = new List<Unity.Entities.Entity>();
+                TheWaningBorder.Runai.RunaiFleet.PostsOf(em, my, posts);
+                if (posts.Count > 0)
+                {
+                    what += $", post {round % posts.Count} of {posts.Count}";
+                    ok &= TheWaningBorder.Core.Commands.CommandRouter.IssueCaravanOrder(em, cart, posts[round % posts.Count],
+                        TheWaningBorder.Runai.CaravanOp.Post, 0, src);
+                }
+            }
+            else if (beat % MonkeyBeats == 20 && home != Unity.Entities.Entity.Null)
+            {
+                what = $"one more of good {good}";
+                ok = TheWaningBorder.Core.Commands.CommandRouter.IssueCaravanOrder(em, home, Unity.Entities.Entity.Null,
+                    TheWaningBorder.Runai.CaravanOp.OneMore, good, src);
+            }
+            else if (beat % MonkeyBeats == 21 && cart != Unity.Entities.Entity.Null)
+            {
+                what = "The Call or the way back";
+                ok = TheWaningBorder.Core.Commands.CommandRouter.IssueUnitAbilitySlot(em, cart, 0, source: src);
+            }
+            if (what != "") Debug.Log($"[HeadlessMp] monkey: {what}: {(ok ? "given" : "refused")}, {SimClock.Now:F0} s");
+        }
+
         private void IssueMonkeyBeat()
         {
             var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
@@ -772,7 +826,7 @@ namespace TheWaningBorder.Bootstrap
                 (u0p.x + (haveEnemyHall ? enemyHallPos.x : 0f)) * 0.5f, 0f,
                 (u0p.z + (haveEnemyHall ? enemyHallPos.z : 0f)) * 0.5f);
 
-            switch (beat % 19)
+            switch (beat % MonkeyBeats)
             {
                 case 0:
                     TheWaningBorder.Core.Commands.CommandRouter.IssueMove(em, u0, mid, src);
@@ -802,7 +856,7 @@ namespace TheWaningBorder.Bootstrap
                 case 7:
                     // A Watch Tower every other time round; case 10 makes a
                     // Battle Tower of it (decision 150).
-                    if (ownHall != Unity.Entities.Entity.Null && beat % 38 < 19)
+                    if (ownHall != Unity.Entities.Entity.Null && beat % (2 * MonkeyBeats) < MonkeyBeats)
                     {
                         for (int i = 0; i < 24; i++)
                         {
@@ -852,7 +906,7 @@ namespace TheWaningBorder.Bootstrap
                     for (int i = 0; i < ownUnits.Count && squad.Count < 8; i++) squad.Add(ownUnits[i].e);
                     if (squad.Count >= 2)
                     {
-                        if (beat % 19 == 11)
+                        if (beat % MonkeyBeats == 11)
                             TheWaningBorder.Core.Commands.CommandRouter.IssueFormationMove(
                                 em, squad, mid, FormationShape.Line, src);
                         else if (haveEnemyHall)
@@ -917,6 +971,11 @@ namespace TheWaningBorder.Bootstrap
                     hubQ.Dispose();
                     break;
                 }
+                case 19:
+                case 20:
+                case 21:
+                    IssueCaravanBeat(em, my, beat, src);
+                    break;
             }
         }
 

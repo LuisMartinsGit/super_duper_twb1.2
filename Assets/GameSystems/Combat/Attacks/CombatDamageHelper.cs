@@ -485,16 +485,19 @@ namespace TheWaningBorder.Combat
                 var tf = em.GetComponentData<FactionTag>(target).Value;
                 if (!Alliances.AreHostile(af, tf)) return 0;
 
+                // Shooting at a scouting balloon is no battle: no horn, no war theme.
+                bool battle = !em.HasComponent<ScoutBalloon>(target);
+
                 // Presentation: the horn when something of the local player's is hit.
                 // A queue the sim only writes (docs/Design/Alert_Sounds.md).
-                if (tf == GameSettings.LocalPlayerFaction && em.HasComponent<Unity.Transforms.LocalTransform>(target))
+                if (battle && tf == GameSettings.LocalPlayerFaction && em.HasComponent<Unity.Transforms.LocalTransform>(target))
                     TheWaningBorder.Core.SimSignals.UnderAttack(
                         em.GetComponentData<Unity.Transforms.LocalTransform>(target).Position,
                         em.HasComponent<BuildingTag>(target));
 
                 // Presentation: the music's "in combat" count, hits given and taken
                 // (docs/Design/Music.md). Written only, as the horn above.
-                if (tf == GameSettings.LocalPlayerFaction || af == GameSettings.LocalPlayerFaction)
+                if (battle && (tf == GameSettings.LocalPlayerFaction || af == GameSettings.LocalPlayerFaction))
                     TheWaningBorder.Core.SimSignals.Fight();
             }
 

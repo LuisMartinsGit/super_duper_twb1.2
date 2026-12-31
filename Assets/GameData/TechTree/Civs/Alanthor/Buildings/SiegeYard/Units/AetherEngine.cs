@@ -10,8 +10,8 @@
 //             before a blow and thrown at the wall in the moment the blow lands.
 //   Catapult  the arm goes over the top and strikes the bar; what is laid on it is
 //             gone until it has been drawn back.
-//   Cannon    the barrel rises while the engine is set up, and is thrown back by a
-//             shot, the carriage with it.
+//   Cannon    the barrel is thrown back by a shot, the carriage with it, sinks, and
+//             rises again as the engine reloads: raised, it is loaded.
 // The wheels roll over the ground they cover, the outer ones faster in a turn.
 //
 // Presentation only: it reads the simulation and writes nothing.
@@ -288,12 +288,7 @@ namespace TheWaningBorder.Rendering
         private void Barrel(AetherEngineConfig cfg, float dt)
         {
             if (mover == null) return;
-            float want = 0f;
-            if (_em.HasComponent<TrebuchetState>(_entity))
-            {
-                var set = _em.GetComponentData<TrebuchetState>(_entity);
-                want = set.Deployed != 0 ? 1f : Mathf.Clamp01(set.Timer / TrebuchetDeploySystem.DeployTime);
-            }
+            float want = _warns > 0f || _left <= 0f ? 1f : Mathf.InverseLerp(cfg.barrelRisesFrom, 1f, 1f - _left / Mathf.Max(0.1f, _reload));
             _raised = Mathf.MoveTowards(_raised, want, dt / Mathf.Max(0.05f, cfg.riseSeconds));
             float back = Back(_since, cfg.backSeconds), up = cfg.barrelRises * Mathf.SmoothStep(0f, 1f, _raised);
             mover.localRotation = Quaternion.Euler(-up - cfg.barrelJumps * back, 0f, 0f) * _moverTurn;

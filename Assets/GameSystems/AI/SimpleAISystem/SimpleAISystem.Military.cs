@@ -1611,6 +1611,7 @@ namespace TheWaningBorder.AI
                 if (!Alliances.AreHostile(faction, srec.OwnerFaction)) continue;
                 if (simNow - srec.LastSeenTime > maxAge) continue;
                 if (srec.Enemy == Entity.Null || !em.Exists(srec.Enemy)) continue;
+                if (em.HasComponent<RunaiEscort>(srec.Enemy)) continue;   // it guards a wagon, it fields no army
                 sums[o] += math.max(0, srec.EstStrength);
             }
             int best = 0;
@@ -3057,6 +3058,8 @@ namespace TheWaningBorder.AI
                         TickColumnFollow(em, faction, mission, columnMain, columnAt, now);
                     }
                 }
+
+                FollowCaravan(em, faction, missions, mission, ref aiState);
 
                 // A location march (Target == Null) is 'down' only on
                 // ARRIVAL — the point of marching at a memory is finding out

@@ -94,6 +94,7 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<LineOfSight> Los;
             [ReadOnly] public ComponentLookup<Target> Target;
             [ReadOnly] public ComponentLookup<UnitTag> Unit;
+            [ReadOnly] public ComponentLookup<WorkerTag> Worker;
             [ReadOnly] public ComponentLookup<Damage> Damage;
             [ReadOnly] public ComponentLookup<UnitEngagement> Engagement;
             [ReadOnly] public ComponentLookup<AttackMoveTag> AttackMove;
@@ -146,7 +147,8 @@ namespace TheWaningBorder.Combat
             {
                 if (Building.HasComponent(e)) return true;
                 if (!Archer.HasComponent(e)) return false;
-                return !Siege.HasComponent(e) || Ballista.HasComponent(e);
+                return !Siege.HasComponent(e) || Ballista.HasComponent(e)
+                    || !DmgType.TryGetComponent(e, out var dt) || dt.Value != DamageType.Siege;
             }
 
             public bool IsOnRampart(Entity e)
@@ -224,6 +226,12 @@ namespace TheWaningBorder.Combat
                     r.ThreatsOnly = 1;
                     return r;
                 }
+                // The armed Worker keeps to its place: what is in reach, no chase.
+                if (!scanner && stance == UnitStanceMode.Aggressive && Worker.HasComponent(e))
+                {
+                    r.ScanRadius = reach;
+                    return r;
+                }
                 if (scanner || stance == UnitStanceMode.Aggressive)
                 {
                     r.ScanRadius = los;
@@ -243,6 +251,7 @@ namespace TheWaningBorder.Combat
             Los = SystemAPI.GetComponentLookup<LineOfSight>(true),
             Target = SystemAPI.GetComponentLookup<Target>(true),
             Unit = SystemAPI.GetComponentLookup<UnitTag>(true),
+            Worker = SystemAPI.GetComponentLookup<WorkerTag>(true),
             Damage = SystemAPI.GetComponentLookup<Damage>(true),
             Engagement = SystemAPI.GetComponentLookup<UnitEngagement>(true),
             AttackMove = SystemAPI.GetComponentLookup<AttackMoveTag>(true),
@@ -538,7 +547,10 @@ namespace TheWaningBorder.Combat
                 if (eng.AutoTarget != Entity.Null) return;
 
                 var cls = Lk.Unit[entity].Class;
-                if (cls == UnitClass.Scout || cls == UnitClass.Economy || cls == UnitClass.Worker)
+                // Of the Workers only the armed ones are in the list (Desert Trials).
+                bool armedWorker = Lk.Worker.HasComponent(entity);
+                if (!armedWorker
+                    && (cls == UnitClass.Scout || cls == UnitClass.Economy || cls == UnitClass.Worker))
                     return;
                 if (Lk.Damage[entity].Value <= 0) return;
                 if (((Tick + eng.ScanPhase) & (AcquireStagger - 1)) != 0) return;
@@ -570,6 +582,9 @@ namespace TheWaningBorder.Combat
                 // ignored on the move.
                 if (!isActiveScanner && (hasUserMoveOrder || (hasDest && dd.Has != 0)))
                 {
+                    // A Worker walks where it is sent and stops for nobody.
+                    if (armedWorker) return;
+
                     // ARRIVING IS ARRIVED (2026-12-12). A unit inside
                     // arriveEngageMetres of its ordered point has made its
                     // move: it engages by its stance like a standing unit and
@@ -623,8 +638,9 @@ namespace TheWaningBorder.Combat
                     if (engage > 0f && engage < rules.ScanRadius) rules.ScanRadius = engage;
                 }
 
+                // (A Worker has no post: its guard point is wherever it was made.)
                 float3 anchor = myPos;
-                if (!isActiveScanner && stance != UnitStanceMode.Hold
+                if (!isActiveScanner && !armedWorker && stance != UnitStanceMode.Hold
                     && !Lk.IsFixedMount(entity)
                     && UnitLookups.On(in Lk.Guard, entity))
                 {
@@ -647,9 +663,10 @@ namespace TheWaningBorder.Combat
                 // ASSIST (Stances.md §1c): an idle Aggressive / Defensive
                 // soldier goes for the attacker of a struck friend beside it,
                 // before its own stance pick. Hold already returned (Acquire
-                // 0); fixed mounts, wall-walk men, support units and the
-                // curse's units never assist.
+                // 0); fixed mounts, wall-walk men, support units, Workers and
+                // the curse's units never assist.
                 if (!isActiveScanner
+                    && !armedWorker
                     && cls != UnitClass.Support
                     && myFaction != Faction.Border
                     && !Lk.IsFixedMount(entity)

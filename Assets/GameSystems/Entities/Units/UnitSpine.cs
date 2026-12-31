@@ -88,13 +88,14 @@ namespace TheWaningBorder.Entities
         }
 
         /// <summary>The ranged attack loop (<see cref="ArcherTag"/> + <see cref="ArcherState"/>):
-        /// range and aim time from the SO, the projectile profile from
+        /// range, aim time and cone from the SO, the projectile profile from
         /// <see cref="Shot"/> or as given.</summary>
         public static void Ranged<TCreator>(TCreator c, Entity e, UnitDef def, byte trajectory, float projectileSpeed)
             where TCreator : struct, IEntityCreator
         {
             c.AddComponent<ArcherTag>(e);
             c.AddComponent(e, RangedState(def, trajectory, projectileSpeed));
+            if (def.fireCone > 0f) c.AddComponent(e, FiringCone.Of(def.fireCone));
         }
 
         /// <summary>The ranged attack loop with the SO's projectile profile

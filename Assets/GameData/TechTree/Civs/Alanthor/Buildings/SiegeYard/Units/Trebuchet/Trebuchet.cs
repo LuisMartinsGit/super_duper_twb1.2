@@ -6,14 +6,12 @@ namespace TheWaningBorder.Entities
 {
     /// <summary>
     /// The Siege Yard's CANNON (the Trebuchet's successor since 2026-12-26,
-    /// decision 138; the id, this class and TrebuchetState keep the old
-    /// name, as the cannon on the wall does). It outranges every other engine
+    /// decision 138; the id and this class keep the old name, as the cannon
+    /// on the wall does). It outranges every other engine
     /// and every tower and fires ONE fast, flat ball that bursts over an area
-    /// (AOEShooterData) and hits buildings hardest, but it MUST SET UP first:
-    /// TrebuchetState (co-located TrebuchetComponents.cs) starts packed,
-    /// TrebuchetDeploySystem flips Deployed once it has stood long enough with
-    /// a live target, and RangedCombatSystem refuses to aim or fire while
-    /// Deployed == 0. Any movement packs it again.
+    /// (AOEShooterData) and hits buildings hardest. It neither sets up nor
+    /// aims (decision 159): loaded, it shoots at once at a target in the cone
+    /// before its muzzle (FiringCone, the SO's fireCone).
     ///
     /// CatapultTag keeps the single-AOE-ball fire path (the non-catapult
     /// siege branch is a 3-bolt pierce volley); a FLAT trajectory flies the
@@ -52,9 +50,6 @@ namespace TheWaningBorder.Entities
             // AOEProjectile (the old Catapult pattern).
             creator.AddComponent(entity, new AOEShooterData { Radius = def.aoeRadius });
 
-            // Deploy state: spawns PACKED — TrebuchetDeploySystem runs the
-            // set-up once it stands with a live target.
-            creator.AddComponent(entity, new TrebuchetState { Deployed = 0, Timer = 0f });
             // The clocks of Shrapnel and Rapid Fire (CannonSkillSystem).
             creator.AddComponent(entity, new TheWaningBorder.Abilities.CannonSkills());
 

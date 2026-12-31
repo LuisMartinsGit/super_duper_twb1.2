@@ -91,6 +91,11 @@ namespace TheWaningBorder.Entities
             r[AlanthorScout.Id]    = new UnitRecipe(AlanthorScout.Create, AlanthorScout.Create, UnitClass.Scout, AlanthorScout.PresentationID);
             r[AlanthorSpearman.Id] = new UnitRecipe(AlanthorSpearman.Create, AlanthorSpearman.Create, UnitClass.Melee, AlanthorSpearman.PresentationID);
             r[AlanthorLitharch.Id] = new UnitRecipe(AlanthorLitharch.Create, AlanthorLitharch.Create, UnitClass.Support, AlanthorLitharch.PresentationID);
+            // The Runai's (decision 153). The balloon is no unit (ScoutBalloon.cs); it is
+            // made here for its network number and the names and tags of its SO.
+            r[RunaiWorker.Id]       = new UnitRecipe(RunaiWorker.Create, RunaiWorker.Create, UnitClass.Economy, RunaiWorker.PresentationID);
+            r[RunaiScout.Id]        = new UnitRecipe(RunaiScout.Create, RunaiScout.Create, UnitClass.Scout, RunaiScout.PresentationID);
+            r[RunaiScoutBalloon.Id] = new UnitRecipe(RunaiScoutBalloon.Create, RunaiScoutBalloon.Create, UnitClass.Scout, RunaiScoutBalloon.PresentationID);
 
             var berserker = new UnitRecipe(Berserker.Create, Berserker.Create, UnitClass.Melee, 210);
             r["Berserker"] = r["Feraldis_Berserker"] = berserker;

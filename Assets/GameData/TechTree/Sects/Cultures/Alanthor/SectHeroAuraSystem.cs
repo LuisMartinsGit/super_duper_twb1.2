@@ -7,7 +7,7 @@
 //   Cauterize    (Surgeon L1)      allies near it are immune to damage over time
 //   Lancet       (Surgeon L6)      the bleed, and no healing while it lasts
 //   Challenge    (Warden L6)       taunted units keep attacking the Warden
-//   Stake        (Guildmaster L3)  the staked extractor loses its stake when it takes damage
+//   Stake        (nobody's since 2026-12-30)  the staked extractor loses its stake when it takes damage
 //
 // Auras refresh short transients every pulse; leaving the radius lets them
 // lapse. Sim time and replicated state only.

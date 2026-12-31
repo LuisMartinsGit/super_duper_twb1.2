@@ -104,6 +104,12 @@ namespace TheWaningBorder.AI
         /// this many metres marks a fight site there.</summary>
         public float combatSiteReach;
 
+        /// <summary>Revive is cast where at least this share of the most it can
+        /// bring back lies in one circle (Game_AI.md § 6e).</summary>
+        public float reviveFullShare;
+        /// <summary>How many places are weighed for it, the last to fall first.</summary>
+        public int reviveSpots;
+
         /// <summary>Cell size (m) wall losses are remembered by across plan
         /// redraws, so the rebuild cap survives a redraw (Game_AI.md 2e).</summary>
         public float wallLossCellMeters;

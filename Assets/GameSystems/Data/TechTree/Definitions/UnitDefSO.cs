@@ -39,6 +39,8 @@ namespace TheWaningBorder.Data
         public float minAttackRange;
         public float lineOfSight = 20f;
         public float aimTime;
+        /// <summary>A Cannon's cone, degrees: see UnitDef.</summary>
+        public float fireCone;
 
         public float radius = 0.5f;
 
@@ -114,6 +116,7 @@ namespace TheWaningBorder.Data
             def.minAttackRange = minAttackRange;
             def.lineOfSight    = lineOfSight;
             def.aimTime        = aimTime;
+            def.fireCone       = fireCone;
             def.radius         = radius;
             def.trajectory     = trajectory ?? "";
             def.projectileSpeed = projectileSpeed;
@@ -157,6 +160,7 @@ namespace TheWaningBorder.Data
             minAttackRange = def.minAttackRange;
             lineOfSight    = def.lineOfSight;
             aimTime        = def.aimTime;
+            fireCone       = def.fireCone;
             radius         = def.radius;
             trajectory     = def.trajectory ?? "";
             projectileSpeed = def.projectileSpeed;

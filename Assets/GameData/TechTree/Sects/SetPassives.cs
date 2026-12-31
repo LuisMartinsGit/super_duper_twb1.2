@@ -40,6 +40,7 @@ namespace TheWaningBorder.Economy
             ComponentType.ReadOnly<LocalTransform>(),
             ComponentType.ReadOnly<FactionTag>(),
             ComponentType.ReadOnly<Health>(),
+            ComponentType.Exclude<ScoutBalloon>(),   // no unit and no building
         };
         static CachedEntityQuery QC_Targets;
 

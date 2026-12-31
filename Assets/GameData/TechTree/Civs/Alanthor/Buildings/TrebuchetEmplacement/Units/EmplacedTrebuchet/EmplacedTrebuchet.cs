@@ -68,11 +68,11 @@ namespace TheWaningBorder.Entities
                 Siege = def.defense.siege, Magic = def.defense.magic,
             });
             EntityBuild.Add(em, entity, UnitTagParse.Bonus(def.bonusVsTags));
-            // Lobbed stone with a splash — the mobile engine's AOE, without
-            // its pack/unpack cycle: a bolted-down trebuchet is always set up.
+            // A ball that bursts, and the cone before its muzzle, as the Siege
+            // Yard's has them.
             if (def.aoeRadius > 0f)
                 EntityBuild.Add(em, entity, new AOEShooterData { Radius = def.aoeRadius });
-            EntityBuild.Add(em, entity, new TrebuchetState { Deployed = 1, Timer = 999f });
+            if (def.fireCone > 0f) EntityBuild.Add(em, entity, FiringCone.Of(def.fireCone));
             EntityBuild.Add(em, entity, new NetworkedEntity
             {
                 NetworkId = NetworkIdGenerator.GetNextId(),

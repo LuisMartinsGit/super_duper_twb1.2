@@ -22,6 +22,8 @@ MonoBehaviour:
   researchTime: 30
   prerequisites: []
   culture: 
+  closedTo:
+  - Runai
   cost:
     Supplies: 90
     Iron: 30

@@ -46,6 +46,8 @@ namespace TheWaningBorder.AI
             ComponentType.ReadOnly<FactionTag>(),
             ComponentType.ReadOnly<LocalTransform>(),
             ComponentType.ReadOnly<Health>(),
+            // A Runai Worker with a sling (Desert Trials) stays at its work.
+            ComponentType.Exclude<WorkerTag>(),
         };
         static CachedEntityQuery QC_Shooters;
 
@@ -186,7 +188,6 @@ namespace TheWaningBorder.AI
                     _abilityPass = true;
                     _unitCursor = 0;
                     _sectCursor = 0;
-                    for (int f = 0; f < MaxF; f++) _callable[f] = -1;
                 }
             }
 
@@ -576,17 +577,6 @@ namespace TheWaningBorder.AI
         // ─────────────────────────────────────────────────────────────────
 
         private readonly int[] _slots = new int[UnitAbilities.Count];
-        /// <summary>The Call's callable escorts per faction, counted at most
-        /// once per pass (-1 = not counted yet): the count walks every escort
-        /// of the map, and every Worker of a Runai AI carries the card.</summary>
-        private readonly int[] _callable = new int[MaxF];
-
-        private int CallableEscorts(EntityManager em, int fi, Faction faction)
-        {
-            if (_callable[fi] < 0) _callable[fi] = TheWaningBorder.Runai.RunaiTradeSystem.CallableEscorts(em, faction);
-            return _callable[fi];
-        }
-
         /// <summary>One slice of the ability pass; true when done (false =
         /// out of time, resumes at <see cref="_unitCursor"/>).</summary>
         private bool TickUnitAbilities(EntityManager em)
@@ -597,7 +587,6 @@ namespace TheWaningBorder.AI
             // Bulk Health, and the cheap host-side tests first (2026-10-15
             // perf) — AND-joined, side-effect-free filters: same answers.
             using var hps = q.ToComponentDataArray<Health>(Allocator.Temp);
-            // (_callable is reset when the pass starts, not per slice.)
 
             for (int i = _unitCursor; i < ents.Length; i++)
             {
@@ -607,6 +596,7 @@ namespace TheWaningBorder.AI
                 var e = ents[i];
                 if (CastPending(e)) continue;
                 if (!em.HasComponent<UnitTag>(e)) continue;   // buildings / Ledger targets
+                if (em.HasComponent<CaravanTag>(e)) continue; // its soldiers fight for it without The Call
                 if (TransientState.Active<AbilityCastState>(em, e) || TransientState.Active<AbilityActivated>(em, e)
                     || em.HasComponent<Launched>(e)) continue;
 
@@ -742,6 +732,9 @@ namespace TheWaningBorder.AI
             float3 pos = em.GetComponentData<LocalTransform>(e).Position;
             float3? aim = null;
             if (!TheWaningBorder.Sects.FeraldisHeroes.WorthCasting(em, e, card)) return false;
+            // Seize buys soldiers: heroes, Workers and the curse's creatures round him are nothing to buy.
+            if (card.HasEffect(AbilityEffectKind.GuildSeize)
+                && TheWaningBorder.Sects.GuildmasterSeize.HowMany(em, e, card) < Cfg.heroUltimateMinEnemies) return false;
             if (card.IsAimed)
             {
                 if (!AIShardroot.TryNearestHostileCapital(em, faction, pos, out float3 capital)) return false;
@@ -907,7 +900,7 @@ namespace TheWaningBorder.AI
                         if (wantWhy) why = $"fight not pivotal (power {ctx.EnemyPower} vs {ctx.AllyPower})";
                         return Verdict.Hold;
                     }
-                    int callable = CallableEscorts(em, fi, faction);
+                    int callable = TheWaningBorder.Runai.RunaiTradeSystem.CallableAt(em, faction, ctx.Pos);
                     if (callable < 3) { if (wantWhy) why = $"only {callable} escorts to call"; return Verdict.Hold; }
                     return Verdict.Cast;
                 }

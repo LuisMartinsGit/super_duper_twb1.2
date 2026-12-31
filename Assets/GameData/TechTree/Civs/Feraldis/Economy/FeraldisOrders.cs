@@ -23,9 +23,6 @@ namespace TheWaningBorder.Feraldis
             var faction = em.GetComponentData<FactionTag>(actor).Value;
             // The rig orders are not Feraldis-only: the Runai War Wagon rides the
             // same boarding machinery (docs/Design/Age_1_Runai.md §6.4).
-            // So is the Sanctuary trade, which is Runai's alone.
-            if (op == FeraldisOp.SanctuaryTrade)
-                return TheWaningBorder.Runai.RunaiSanctuarySystem.CanTrade(em, actor);
             bool rigOp = op == FeraldisOp.RigLoad || op == FeraldisOp.RigUnload;
             if (!rigOp && !FeraldisEconomy.IsFeraldis(em, faction)) return false;
             switch (op)
@@ -99,7 +96,6 @@ namespace TheWaningBorder.Feraldis
                 case FeraldisOp.RigLoad:         WarRig.Load(em, actor, target); break;
                 case FeraldisOp.RigUnload:       WarRig.Unload(em, actor); break;
                 case FeraldisOp.Overcharge:      FeraldisCombatSystems.Overcharge(em, actor); break;
-                case FeraldisOp.SanctuaryTrade:  TheWaningBorder.Runai.RunaiSanctuarySystem.Trade(em, actor); break;
             }
         }
 

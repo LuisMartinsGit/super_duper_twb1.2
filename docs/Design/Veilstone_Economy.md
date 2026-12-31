@@ -1,8 +1,8 @@
 # Veilstone Economy
 
 > **2026-11-16 ([decision 68](Unification_Decisions_2026-10-03.md)): supply nodes hold half
-> as much** (`supplyNodeReserve`, `TerritoryIncomeSystem.asset`) **and a player keeps at most
-> four Farms** (`Farm.asset`).
+> as much** (`supplyNodeReserve`, `TerritoryIncomeSystem.asset`) **and a player keeps only so
+> many Farms** (`maxPerFaction` on `Farm.asset`).
 
 > **2026-11-16 ([decision 67](Unification_Decisions_2026-10-03.md)): the Market trades for
 > veilstone.** Veilstone is the Market's money: supplies and iron are bought with it and
@@ -186,18 +186,18 @@ Toggle it again to resume. Delete still works, and is the other way to stop.
 
 ### 3.3 Runai
 
-(2026-10-13 — rules in [Age_1_Runai.md §5](Age_1_Runai.md).)
+(2026-12-30, [decision 154](Unification_Decisions_2026-10-03.md); rules in
+[Age_1_Runai.md §3 and §5](Age_1_Runai.md).)
 
 - **The Runai never mine veilstone.** Their Age 0 Veilstone Mines become
   **Sanctuaries** in place at age-up, and they can build no new Veilstone Mine.
 - **Sanctuary** atop an Inactive outcrop, or — with **Consecrated Ground** —
   a **Cursed** one (allowed even in ground the curse holds; the curse node
   under it sleeps and raises no garrison). It never drains the outcrop and
-  **produces only religion points** (more on a cursed outcrop).
-- **Veilstone is bought at the Sanctuary with religion points** (the trade
-  action, `RunaiSanctuarySystem.asset`; it sold veilsteel until 2026-11-09); **veilstone** comes only from the
-  **Waystation road tax** paid by passing caravans (Age_1_Runai.md §3.2).
-  A territory's veilstone / veilsteel income is not hauled.
+  **produces only religion points** (more on a cursed outcrop). It sells nothing.
+- **Veilstone comes on the road**: a caravan carries supplies, iron or veilstone, whichever
+  the player chooses, for the same number of units (Age_1_Runai.md §3.2). The
+  Waystations' road tax is gone.
 - The Sanctuary hosts the curse ladder (Veiled Pilgrims → Voice of the Veil).
 
 ### 3.4 The curse
@@ -319,8 +319,7 @@ dry and its owner stalled. Two changes:
   makes **every hut** of the faction in a held territory pay a flat supply
   trickle a minute, scaled by the hut's level — the same shape as the Guild
   surveys (§ 5.1). It is **drawn from no node**, so a **depleted** hut keeps
-  paying it: the floor that outlives the nodes. Runai supply from outside the
-  home territory goes to the depot as all its supply does (Age_1_Runai.md).
+  paying it: the floor that outlives the nodes.
   **Feraldis has no Supply Survey**: its late-game supplies are raiding
   (Age_1_Feraldis.md § 3.5). The per-tier rate is `supplySurveyPerTier` on
   `TerritoryIncomeSystem.asset`, scaled by `guildSurveyLevelScale`; costs and
@@ -396,6 +395,5 @@ Implemented:
   `TerritoryIncomeSystem.ComputeYieldForDisplay` / `BuildingYieldForDisplay` —
   the same arithmetic the income tick pays.
 
-Not yet implemented: Runai Sanctuary and caravan feeding, Feraldis raiding,
-per-culture religion income. Veilsteel deposit **markers** still sit in five
+Not yet implemented: Feraldis raiding, per-culture religion income. Veilsteel deposit **markers** still sit in five
 map scenes (inert: nothing spawns from them); strip them on the next re-bake.

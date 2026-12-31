@@ -350,6 +350,14 @@ namespace TheWaningBorder.Work
                 if (TransientState.Active<TheWaningBorder.Core.Commands.Types.BuildCommand>(em, entity))
                     continue;
 
+                // Told to attack, or on its way with an attack-move, it is not
+                // idle either (2026-12-29).
+                if (TransientState.Active<TheWaningBorder.Core.Commands.Types.AttackCommand>(em, entity)
+                    || (TransientState.Active<AttackMoveTag>(em, entity)
+                        && em.HasComponent<DesiredDestination>(entity)
+                        && em.GetComponentData<DesiredDestination>(entity).Has != 0))
+                    continue;
+
                 // A VILLAGER MID-JOB IS NOT IDLE. A worker that is mining
                 // carries none of the build-order components excluded above —
                 // its job lives in WorkerState / GatherCommand — so this pass

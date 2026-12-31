@@ -121,6 +121,15 @@ namespace TheWaningBorder.Core
         public SimShake(float3 position, float how, float within) { Position = position; How = how; Within = within; }
     }
 
+    /// <summary>The dead of a whole map are back at once (The Great Rewind):
+    /// where each of them had fallen.</summary>
+    public readonly struct SimRising
+    {
+        public readonly Faction Faction;
+        public readonly float3[] Fell;
+        public SimRising(Faction faction, float3[] fell) { Faction = faction; Fell = fell; }
+    }
+
     /// <summary>A hostile hit on something of the local player's: where, and
     /// whether it was a building (the base) or a unit (the troops).</summary>
     public readonly struct SimAttack
@@ -296,6 +305,20 @@ namespace TheWaningBorder.Core
             return true;
         }
 
+        private static SimRising _rising;
+
+        /// <summary>The Great Rewind was cast: FallenMap shows where they rise. Only
+        /// the last one is kept.</summary>
+        public static void Rise(Faction faction, float3[] fell) => _rising = new SimRising(faction, fell);
+
+        /// <summary>Presentation only: see TryDrainNotice.</summary>
+        public static bool TryDrainRising(out SimRising rising)
+        {
+            rising = _rising;
+            _rising = default;
+            return rising.Fell != null;
+        }
+
         private static int _fights;
 
         /// <summary>A hostile weapon hit was given or taken by the local player:
@@ -430,6 +453,7 @@ namespace TheWaningBorder.Core
             _sounds.Clear();
             _wards.Clear();
             _shakes.Clear();
+            _rising = default;
         }
     }
 }

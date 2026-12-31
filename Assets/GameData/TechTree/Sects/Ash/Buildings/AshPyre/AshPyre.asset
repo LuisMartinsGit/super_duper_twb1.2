@@ -62,8 +62,8 @@ MonoBehaviour:
   - Everburning
   minEra: 1
   cost:
-    Supplies: 290
-    Iron: 120
+    Supplies: 280
+    Iron: 90
     Veilstone: 0
   tags:
   - Building

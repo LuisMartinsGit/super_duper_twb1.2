@@ -328,9 +328,12 @@ namespace TheWaningBorder.Input
 
         #region Click Selection
 
+        private System.Func<Entity, bool> _isBalloon;
+
         private void ClickSelect()
         {
-            var e = ScreenPick.EntityUnderMouse(clickMask, _em);
+            // A scouting balloon cannot be selected: the click is for what is below it.
+            var e = ScreenPick.EntityUnderMouse(clickMask, _em, _isBalloon ??= x => _em.HasComponent<ScoutBalloon>(x));
             float now = Time.time;
 
             // Check for double-click on a unit of the same type

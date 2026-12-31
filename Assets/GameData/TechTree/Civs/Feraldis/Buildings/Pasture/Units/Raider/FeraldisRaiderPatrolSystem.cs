@@ -145,6 +145,7 @@ namespace TheWaningBorder.AI
             ComponentType.ReadOnly<FactionTag>(),
             ComponentType.ReadOnly<LocalTransform>(),
             ComponentType.ReadOnly<Health>(),
+            ComponentType.Exclude<ScoutBalloon>(),   // out of a raider's reach
         };
         private static TheWaningBorder.Core.CachedEntityQuery QC_Enemies;
 

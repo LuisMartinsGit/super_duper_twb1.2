@@ -134,8 +134,8 @@ effects and gates are on the tech SOs.
 
 | Tech | Who | Effect (rule) |
 |------|-----|---------------|
-| **Stone Tools** (`StoneTools`) | everyone, Age 0 | workers **build faster** |
-| **Armed Scouts** (`ArmedScouts`) | everyone, Age 0 | **arms Scouts**: sets their damage, for Scouts already on the field **and every Scout trained afterwards** (decision 13). Until then Scouts are unarmed and vision-only |
+| **Stone Tools** (`StoneTools`) | everyone, Age 0; not the Runai after age-up | workers **build faster** |
+| **Armed Scouts** (`ArmedScouts`) | everyone, Age 0; not the Runai after age-up | **arms Scouts**: sets their damage, for Scouts already on the field **and every Scout trained afterwards** (decision 13). Until then Scouts are unarmed and vision-only |
 | **Iron / Veilstone / Veilsteel Tools** | Alanthor | further **build speed** tiers ([Age_1_Alanthor.md](Age_1_Alanthor.md)) |
 | **Mason Guild** | Alanthor | faction-wide building HP |
 | **Scouting Celestarii** | Alanthor | `ScoutingCelestarii` — the Celestar passive: idle Scouts reveal random patches of the map (2026-10-19, [Age_1_Alanthor.md](Age_1_Alanthor.md#scouting-celestarii--the-celestar-passive-2026-10-19)) |
@@ -804,7 +804,8 @@ The Worker is one man in two dresses, with the same hammer
 | Hammer | black iron | steel bound in brass |
 | The player's colour | the tunic, faded and grimed | waistcoat and cap |
 
-He is a sculpted figure on a real human base, as heavy as the Ledger (two meshes, normal maps).
+He is a sculpted figure on a real human base with the Spearman's build, as heavy as the Ledger
+(two meshes, normal maps).
 
 The Alanthor's Litharch is the healing and cleansing priest: a tall white mitre, cope and stole
 in the player's colour, a staff with a crystal in a stone arch.

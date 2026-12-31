@@ -93,6 +93,7 @@ namespace TheWaningBorder.Abilities
                 foreach (var e in acts)
                 {
                     var act = em.GetComponentData<AbilityActivated>(e);
+                    if (WaitsForHisOwn(em, e, act)) continue;
                     var target = act.Target;
                     var slots = em.GetComponentData<UnitAbilities>(e);
 
@@ -142,6 +143,12 @@ namespace TheWaningBorder.Abilities
                     // gather: the authoritative test must not depend on a
                     // cache warmed differently on this peer.
                     if (!AbilityTargetRules.CastInSight(em, card, e, target, fresh: true)) continue;
+                    // The Call with no soldier near enough to hear it costs nothing.
+                    if (card.HasEffect(AbilityEffectKind.RunaiTheCall)
+                        && TheWaningBorder.Runai.RunaiTradeSystem.CallableBy(em, e) == 0) continue;
+                    // Nor does Seize with nobody there to buy.
+                    if (card.HasEffect(AbilityEffectKind.GuildSeize)
+                        && !TheWaningBorder.Sects.GuildmasterSeize.AnybodyNear(em, e, card)) continue;
 
                     // Channelled: the cooldown waits for the channel to land
                     // (section 3). Instant: charged now, then applied.
@@ -286,6 +293,22 @@ namespace TheWaningBorder.Abilities
             return card != null && card.HasEffect(AbilityEffectKind.CurseVeilOffering);
         }
 
+        /// <summary>A hero's game ender, pressed in the very moment an ability he
+        /// casts by himself is in his hands (the Guildmaster's gestures take a
+        /// third of a second): it comes right after it, and the press is not lost.</summary>
+        private static bool WaitsForHisOwn(EntityManager em, Entity e, in AbilityActivated act)
+        {
+            if (act.Slot < 0 || act.Slot >= UnitAbilities.Count) return false;
+            if (!TransientState.Active<AbilityCastState>(em, e) || IsInterrupted(em, e)) return false;
+            var running = em.GetComponentData<AbilityCastState>(e);
+            if (running.Slot == act.Slot || running.CastTotal > OwnCastMost) return false;
+            var asked = AbilityCatalog.Get(em.GetComponentData<UnitAbilities>(e).Get(act.Slot));
+            return asked != null && asked.IsUltimate;
+        }
+
+        /// <summary>No press waits for a cast longer than this, in seconds.</summary>
+        private const float OwnCastMost = 0.5f;
+
         /// <summary>Record the move / attack order live when the channel began,
         /// so a later DIFFERENT order can be told from the one the caster was
         /// already carrying out.</summary>
@@ -307,7 +330,9 @@ namespace TheWaningBorder.Abilities
         /// True when the caster has been given a new move or attack order since
         /// the channel began -- the player (or AI) changed its mind, and the
         /// cast is abandoned. An order that merely ENDED (arrival, target dead)
-        /// is not a new one.
+        /// is not a new one. Nor is an enemy the unit turned on by itself, on an
+        /// attack-move, on patrol or hit on its way: that goes through an
+        /// AttackCommand too, but with the target on its own record (Stances.md §5).
         /// </summary>
         private static bool HasNewOrder(EntityManager em, Entity e, in AbilityCastState cast)
         {
@@ -319,8 +344,11 @@ namespace TheWaningBorder.Abilities
             }
             if (TransientState.Active<AttackCommand>(em, e))
             {
+                var prey = em.GetComponentData<AttackCommand>(e).Target;
+                if (TransientState.Active<UnitEngagement>(em, e)
+                    && em.GetComponentData<UnitEngagement>(e).AutoTarget == prey) return false;
                 if (cast.HadAttack == 0) return true;
-                if (em.GetComponentData<AttackCommand>(e).Target != cast.AttackTarget) return true;
+                if (prey != cast.AttackTarget) return true;
             }
             return false;
         }

@@ -85,6 +85,10 @@ namespace TheWaningBorder.UI.Common
             while (SimSignals.TryDrainUnderAttack(out var hit))
                 if (!silent && !GameSettings.IsSpectating) AlertSounds.UnderAttack(hit.Position, hit.Building);
 
+            // The Great Rewind: where the viewer's dead rise.
+            if (SimSignals.TryDrainRising(out var rising) && !silent && rising.Faction == GameSettings.ViewFactionOrLocal)
+                FallenMap.Rise(rising.Fell);
+
             if (SimSignals.TryDrainMatchEnd(out var end))
                 ShowMatchEnd(end);
         }

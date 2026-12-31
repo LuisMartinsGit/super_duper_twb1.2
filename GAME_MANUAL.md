@@ -185,6 +185,7 @@ Right-click does whatever makes sense for the target:
 | Your own Battle Tower (foot units) | Garrison: they walk there and go inside on arrival (up to 4). |
 | Your own finished Farm (Workers, Alanthor) | Put them to work: they walk there and go inside on arrival (up to 5); each one inside pays supplies every minute. A damaged Farm is repaired instead. |
 | Overpass bridge deck | Send the selection OVER the bridge — any unit type; they climb a ramp, cross the deck, and descend the far side. Units not ordered onto the deck simply walk UNDER the span. |
+| Your own Trading Post, Mine or Sanctuary, with caravans selected | Drive there from now on. The Crossing: choose your own roads again. |
 | Enemy unit / building | Attack. |
 | Friendly damaged building | Repair (with workers). |
 | Friendly under-construction building | Resume building (with workers). |
@@ -255,7 +256,7 @@ the camera.
 | **The dock: who is selected** | Bottom-left, beside the stores | To be read, nothing to press: portrait (the light running round it is the next blow, or a building's work), name, how many of how many, health, attack, range, speed, sight and the four armours. Green is better than what the unit is trained with, red worse. |
 | **The dock: middle tray** | Beside it | What the selection does of its own. **Units:** their skills. **A building:** what it is making, in a column (a click takes the last one out and gives its price back; the skull below demolishes the building), beside a 4 x 4 grid: units it trains (or its own commands) on the top row, research below, the building's level-up in the bottom-right cell; a page button at the start of the bottom row when there is more. **Workers:** the build menu. |
 | **The dock: right tray** | Beside it | What every unit can be told: **orders** (attack-move, patrol, stop, delete), **formation** and **stance**, with their keys. The one that is on is lit and named; "mixed" means the units do not agree, and each hint counts them. **Workers:** the landmarks, and later the Temple's and the sects' buildings. **The Vault:** its four bars. |
-| **Power column** | Left edge | One row per adopted sect: its powers with their cooldown time in large type, flashing twice when ready. Click a power, or use **F1–F6** (Shift / Ctrl for the second and third). |
+| **Power column** | Left edge | One row per adopted sect: its powers with their cooldown time in large type, flashing twice when ready. Click a power, or use **F1–F6** (Shift / Ctrl for the second and third). While you aim the Sect of Renewal's **Revive**, green on the ground and on the minimap shows where your dead of the whole match lie: the lighter, the more. |
 | **Minimap** | Bottom-right | Terrain, fog of war, ally / enemy markers; click to pan. The three ping buttons stand in its ring. |
 
 **The interface wears your side's look**: hide and scratched stone in Age 0, your
@@ -336,6 +337,35 @@ When you queue a building it follows the cursor as a ghost:
   sees. The **Battle Tower** (Alanthor) shoots. Alanthor can upgrade a Watch
   Tower into a Battle Tower in territory they own, for the difference in price:
   select it and press the button at the bottom right.
+
+### The Runai's caravans
+
+A Runai's Trading Posts and Mines pay it as an Alanthor's Guild and Mine do. **The
+rest of its income drives on the road.** Thessara's Crossing keeps a fleet of
+**caravans**, free: slow, tough carts that go back and forth between the Crossing
+and your Trading Posts, Mines and Sanctuaries, and pay you every time they arrive.
+
+- **The longer the road, the more a trip pays**, and the more it pays by the
+  minute, up to about 300 m. Longer roads are also easier to cut off.
+- **You choose the cargo**: supplies, iron or veilstone. Select a caravan and press
+  one of the three, or use the plus and minus of the three columns at Thessara's
+  Crossing. It counts from the next loading. The cargo shows on the cart.
+- **You may choose the road**: with caravans selected, right-click a Trading Post, a
+  Mine or a Sanctuary. Right-click the Crossing and they look for their own again.
+- **Every caravan has its own soldiers.** They go for enemy soldiers who come close,
+  follow whoever attacked them a little way, and come back. The fallen are replaced
+  at the Crossing.
+- **The Call** makes those soldiers yours for a minute. On a caravan's panel it takes
+  that caravan's own; on a hero, those of every caravan in the hero's territory and
+  the ones around it, and they appear at the hero. The caravans drive on alone
+  meanwhile. **Return to Wagons** ends it early.
+- **A lost caravan** comes back free after a minute, and whoever destroyed it keeps
+  half of what it carried.
+- More caravans, bigger loads, faster wheels and more soldiers are researched at
+  Thessara's Crossing. If it falls, the caravans use your Fortress until it stands
+  again.
+
+Rules in full: [Age_1_Runai.md § 3](docs/Design/Age_1_Runai.md).
 
 ### Alanthor buildings with their own rules
 
@@ -432,6 +462,10 @@ Defensive was called Hold Position; the keys did not change.)
   not Defensive) go for the attacker, then walk back to their post. Units that
   are fighting or that you sent somewhere carry on; workers, scouts and
   healers stay put; allies' units do not join in.
+- **Workers do not fight, except the Runai's after Desert Trials**
+  (Fortress research): those have a sling. Right-click an enemy and they shoot
+  it. With nothing to build they also shoot whatever comes within their reach, but
+  they never run after it and never leave their work for it.
 - **Shooting gives a shooter away.** When an arrow, bolt or siege shot hits
   one of your units, you see the shooter for a few seconds, even in the fog
   (stealthed units excepted). It works both ways.
@@ -515,8 +549,11 @@ light.
   damage from ranged attacks while it stands still) and **Iron-Shod Ram** (it rolls up
   faster and its first blow hits twice as hard). Catapult: **Ranging Shot** (double
   damage) and **Incendiary Shot** (burning ground, which burns your own soldiers too).
-  Cannon, once set up: **Shrapnel**, a cone of splinters into a formation that came close, and **Rapid
+  Cannon: **Shrapnel**, a cone of splinters into a formation that came close, and **Rapid
   Fire**, a warning everybody can see and then a few shots in quick succession.
+- **A loaded Cannon shoots at once** at a target in the narrow cone before its muzzle, and
+  turns to a target beside it first. It reloads once after each shot, also while it drives or
+  when you give it another target: move it between two shots if you like. Raised barrel: loaded.
 - **Only siege damages walls.** Ordering anything else onto a wall piece does
   nothing ("Only siege can damage walls").
 - **Melee soldiers throw torches** at other buildings from a short distance,
@@ -558,6 +595,17 @@ waits out a cooldown. Each Scout does this on its own, so a few Scouts
 parked at home keep flashing glimpses of the map. There is no button and no
 hotkey: it is a passive (shown on the Scout's ability panel). Radius,
 duration and cooldown are on the `UseCelestar` ability SO.
+
+**Balloons (Runai).** Every Runai Scout can **Send a Balloon**: press the skill
+and click where it should fly. It goes that way in a straight line, over walls,
+cliffs and water, sees whatever it passes, and is gone at the edge of the map.
+The click only gives the direction, so it may lie in the dark. Once **Scouting
+Balloons** is researched at the Fortress, a Scout on its way also leaves a balloon
+behind every few seconds, which hangs there and keeps watch for a while. **Ranged
+units, ballistas and buildings that shoot can bring a balloon down**; melee units
+cannot reach it. A building goes for it last, when nobody else is in reach, or at
+once when you tell it to: select the building and right-click the balloon
+([Age_1_Runai.md § 6.7](docs/Design/Age_1_Runai.md)).
 
 ### Death
 
@@ -686,7 +734,8 @@ Heroes are stronger than any other unit, trained at a building, one of each.
 They level from kills, and their level and progress show on a small bar anyone
 can see; each level adds health and damage. A fallen hero trains again **at
 the same level**, for more money and time the higher it stood. **Every ability
-below level 10 casts itself** within the hero's line of sight. The **level-10
+below level 10 casts itself** within the hero's line of sight, except the Runai
+heroes' **The Call** ([§4](#the-runais-caravans)), which is yours to press. The **level-10
 ability is yours to cast**, on a very long cooldown, and can end the game
 ([Heroes.md](docs/Design/Heroes.md)).
 

@@ -19,7 +19,8 @@ namespace TheWaningBorder.Rendering
     ///      on its final pose,
     ///   2. lingers <see cref="LingerSeconds"/> seconds in that pose,
     ///   3. swaps every renderer to a URP dissolve-shader instance (keeping the
-    ///      original faction-recoloured albedo) and ramps _Dissolve 0→1 over
+    ///      original faction-recoloured albedo; a body whose own shader can
+    ///      dissolve keeps it) and ramps _Dissolve 0→1 over
     ///      <see cref="DissolveSeconds"/>, then destroys the GameObject.
     ///
     /// Once handed off the corpse is fully decoupled from ECS — its entity is
@@ -152,6 +153,17 @@ namespace TheWaningBorder.Rendering
                 for (int s = 0; s < src.Length; s++)
                 {
                     var srcMat = src[s];
+                    // The painted heroes' shader dissolves by itself: it knows the player's
+                    // colour and the light, which the common one does not.
+                    if (srcMat.HasProperty(DissolveID))
+                    {
+                        srcMat.SetShaderPassEnabled("ShadowCaster", false);
+                        srcMat.SetShaderPassEnabled("DepthOnly", false);
+                        srcMat.SetShaderPassEnabled("DepthNormals", false);
+                        dst[s] = srcMat;
+                        _ownedMaterials.Add(srcMat);
+                        continue;
+                    }
                     var dm = new Material(master);
 
                     // Asked by name only where the shader has it: mainTexture on a

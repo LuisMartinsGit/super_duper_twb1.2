@@ -226,10 +226,11 @@ namespace TheWaningBorder.Abilities
         // aiming UI, the AI and AbilityLifecycleSystem agree on every peer.
 
         /// <summary>A reveal looks INTO the fog; gating it on sight would make
-        /// it pointless (Use Celestar, Scout Sight, any RevealFog card).</summary>
+        /// it pointless (Use Celestar, Scout Sight, Send Balloon, any RevealFog card).</summary>
         public static bool IsReveal(AbilityCard card)
             => card != null && (card.HasEffect(AbilityEffectKind.RevealFog)
-                                || card.HasEffect(AbilityEffectKind.LosRampWhileStill));
+                                || card.HasEffect(AbilityEffectKind.LosRampWhileStill)
+                                || card.HasEffect(AbilityEffectKind.RunaiSendBalloon));
 
         /// <summary>
         /// Does a cast of <paramref name="card"/> need sight at all? Only an

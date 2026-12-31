@@ -4,7 +4,8 @@
 // sight; while it carries UnderConstruction its LineOfSight is held at
 // half the footprint's diagonal, sqrt(width^2 + depth^2) / 2 metres, and the finished
 // radius is kept aside in SiteSight. When construction ends (UnderConstruction
-// removed, by whichever system completes it) the finished radius goes back.
+// removed, by whichever system completes it) the finished radius goes back, with
+// what the owner's Wayfinding adds to it (Runai, WayfindingTech.cs).
 //
 // Anything that writes a NEW radius while the site stands — a level applied
 // at age-up, say — is taken as the new finished radius, so nothing written
@@ -100,7 +101,8 @@ namespace TheWaningBorder.Work
                     var e = ents[i];
                     float built = em.GetComponentData<SiteSight>(e).BuiltRadius;
                     if (em.HasComponent<LineOfSight>(e))
-                        em.SetComponentData(e, new LineOfSight { Radius = built });
+                        em.SetComponentData(e, new LineOfSight
+                        { Radius = built * TheWaningBorder.Entities.WayfindingTech.SightMultiplier(em, e) });
                     em.RemoveComponent<SiteSight>(e);
                 }
             }

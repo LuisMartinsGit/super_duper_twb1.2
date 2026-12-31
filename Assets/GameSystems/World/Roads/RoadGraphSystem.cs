@@ -4,11 +4,13 @@
 // forks and crossroads where routes converge, winding bends, and the
 // shortest-road-path queries the Runai caravans walk.
 //
-// Deterministic by construction: sites are sorted by entity index, the graph
+// Deterministic by construction: sites are sorted by network number, the graph
 // is a pure function of the site set, and the rebuild is triggered from a
-// lockstep system (RunaiTradeSystem) by a content hash — so every peer holds
-// the same graph whatever else (a renderer) asks for it, and a loaded game
-// rebuilds the same one on its first tick.
+// lockstep system (RoadGraphRefreshSystem) by a content hash — so every peer
+// holds the same graph whatever else (a renderer) asks for it, and a loaded
+// game rebuilds the same one on its first tick (2026-12-30: until then the
+// roads of the match played before counted as built for up to ten seconds, and
+// sites went by their place in memory, which a save changes).
 
 using System.Collections.Generic;
 using TheWaningBorder.Core;
@@ -36,7 +38,9 @@ namespace TheWaningBorder.World.Roads
         public static int NodeCount => _pos.Count;
         /// <summary>Changes whenever the graph does; part of every path id.</summary>
         public static int Version { get; private set; }
-        public static bool Built => _pos.Count > 0;
+        /// <summary>The roads of THIS match stand. The statics outlive a match, so
+        /// a graph left by the one before is none.</summary>
+        public static bool Built => _pos.Count > 0 && _epoch == MatchLifecycle.MatchEpoch;
 
         private static ulong _hash;
         private static int _epoch = -1;
@@ -60,7 +64,9 @@ namespace TheWaningBorder.World.Roads
         static readonly ComponentType[] QT_Supply    = { ComponentType.ReadOnly<SupplyNodeTag>(),          ComponentType.ReadOnly<LocalTransform>() };
         static CachedEntityQuery QC_Buildings, QC_Veilstone, QC_Iron, QC_Supply;
 
-        private struct SiteIn { public Entity E; public float2 P; public float R; }
+        /// <summary>N: the network number, or the largest there is for a thing
+        /// without one (then its place on the map decides).</summary>
+        private struct SiteIn { public Entity E; public float2 P; public float R; public long N; }
         /// <summary>Per node: how far from its centre counts as reached —
         /// a building's half-extent (its centre is inside its footprint), a
         /// node's cell, 0 for a junction.</summary>
@@ -80,14 +86,14 @@ namespace TheWaningBorder.World.Roads
             Gather(em, QC_Veilstone.Get(em, QT_Veilstone));
             Gather(em, QC_Iron.Get(em, QT_Iron));
             Gather(em, QC_Supply.Get(em, QT_Supply));
-            _sites.Sort((a, b) => a.E.Index != b.E.Index ? a.E.Index.CompareTo(b.E.Index) : a.E.Version.CompareTo(b.E.Version));
+            _sites.Sort((a, b) => a.N != b.N ? a.N.CompareTo(b.N)
+                                : a.P.x != b.P.x ? a.P.x.CompareTo(b.P.x) : a.P.y.CompareTo(b.P.y));
 
             ulong h = 1469598103934665603UL;
             for (int i = 0; i < _sites.Count; i++)
             {
                 var s = _sites[i];
-                h = (h ^ (ulong)(uint)s.E.Index) * 1099511628211UL;
-                h = (h ^ (ulong)(uint)s.E.Version) * 1099511628211UL;
+                h = (h ^ (ulong)s.N) * 1099511628211UL;
                 h = (h ^ (ulong)(uint)(int)math.round(s.P.x * 4f)) * 1099511628211UL;
                 h = (h ^ (ulong)(uint)(int)math.round(s.P.y * 4f)) * 1099511628211UL;
             }
@@ -103,8 +109,12 @@ namespace TheWaningBorder.World.Roads
             using var ents = q.ToEntityArray(Allocator.Temp);
             using var xfs = q.ToComponentDataArray<LocalTransform>(Allocator.Temp);
             for (int i = 0; i < ents.Length; i++)
-                _sites.Add(new SiteIn { E = ents[i], P = xfs[i].Position.xz, R = Cfg.nodeRadius });
+                _sites.Add(new SiteIn { E = ents[i], P = xfs[i].Position.xz, R = Cfg.nodeRadius, N = NumberOf(em, ents[i]) });
         }
+
+        private static long NumberOf(EntityManager em, Entity e)
+            => em.HasComponent<TheWaningBorder.Core.Multiplayer.NetworkedEntity>(e)
+                ? em.GetComponentData<TheWaningBorder.Core.Multiplayer.NetworkedEntity>(e).NetworkId : long.MaxValue;
 
         private static void GatherBuildings(EntityManager em, EntityQuery q)
         {
@@ -114,7 +124,7 @@ namespace TheWaningBorder.World.Roads
             for (int i = 0; i < ents.Length; i++)
                 _sites.Add(new SiteIn
                 {
-                    E = ents[i], P = xfs[i].Position.xz,
+                    E = ents[i], P = xfs[i].Position.xz, N = NumberOf(em, ents[i]),
                     // BuildingSize is in build cells; the radius is metres.
                     R = math.max(sizes[i].Width, sizes[i].Height) * BuildGrid.CellSize * 0.5f,
                 });

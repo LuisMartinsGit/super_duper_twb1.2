@@ -69,6 +69,7 @@ namespace TheWaningBorder.Core.Diagnostics
         {
             ComponentType.ReadOnly<UnitTypeId>(),
             ComponentType.ReadOnly<FactionTag>(),
+            ComponentType.Exclude<ScoutBalloon>(),   // no unit
         };
         static CachedEntityQuery QC_UnitTypeIdFactionTag;
         static readonly ComponentType[] QT_UnitTypeIdFactionTagLocalTransform =
@@ -76,6 +77,7 @@ namespace TheWaningBorder.Core.Diagnostics
             ComponentType.ReadOnly<UnitTypeId>(),
             ComponentType.ReadOnly<FactionTag>(),
             ComponentType.ReadOnly<LocalTransform>(),
+            ComponentType.Exclude<ScoutBalloon>(),
         };
         static CachedEntityQuery QC_UnitTypeIdFactionTagLocalTransform;
         static readonly ComponentType[] QT_Walkers =

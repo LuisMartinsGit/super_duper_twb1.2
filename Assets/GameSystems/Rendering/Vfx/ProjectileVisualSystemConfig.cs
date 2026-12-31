@@ -36,6 +36,9 @@ namespace TheWaningBorder.Rendering
         public Material arrowPaint, boltPaint, ballistaPaint;
         /// <summary>An arrow that hits like an engine's shot (a tower's) is so many times as large.</summary>
         public float siegeScale;
+        /// <summary>The stone from a Worker's sling: metres across, and at least such a share of the picture's height, that it
+        /// is seen from afar as an arrow is.</summary>
+        public float slingStone, slingSeen;
 
         /// <summary>The streak on the ground: metres wide at least, and so many times as wide as the arrow is drawn.</summary>
         public float shadowWidth, shadowTimes;

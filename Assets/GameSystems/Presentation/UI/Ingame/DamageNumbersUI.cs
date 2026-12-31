@@ -202,7 +202,8 @@ namespace TheWaningBorder.UI.Ingame
                     bool isOwn = _em.HasComponent<FactionTag>(e)
                         && _em.GetComponentData<FactionTag>(e).Value == local;
                     float yOff = _em.HasComponent<BuildingTag>(e) ? buildingYOffset
-                        : TheWaningBorder.Rendering.CurseCreatureView.TryTop(e, out float top) ? top + 0.65f
+                        : TheWaningBorder.Rendering.CurseCreatureView.TryTop(e, out float top)
+                          || TheWaningBorder.Rendering.ScoutBalloonView.TryTop(e, out top) ? top + 0.65f
                         : yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value;
 
                     if (!_pending.TryGetValue(e, out var p))

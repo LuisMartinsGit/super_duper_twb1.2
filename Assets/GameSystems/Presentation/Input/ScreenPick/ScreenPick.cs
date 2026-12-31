@@ -79,6 +79,7 @@ namespace TheWaningBorder.Input
                     if (link != null && em.Exists(link.Entity))
                     {
                         if (skip != null && skip(link.Entity)) break;
+                        if (FriendlyBalloon(em, link.Entity)) break;
                         bool building = em.HasComponent<BuildingTag>(link.Entity);
                         bool unit = !building && em.HasComponent<UnitTag>(link.Entity);
                         if (unit && !UnitBodyShape.Of(link.gameObject).Meets(ray, cfg.unitBodyThickness, cfg.unitPartSlack, ref d))
@@ -137,8 +138,8 @@ namespace TheWaningBorder.Input
         /// <summary>
         /// The place in the world a point of the screen shows, for an order or an
         /// aim: the ground (or a deck) under it, or the building it lies on. Units
-        /// stand on the ground that is meant and are looked through, and so is the
-        /// air beside a building.
+        /// stand on the ground that is meant and are looked through, and so are
+        /// balloons and the air beside a building.
         /// </summary>
         public static bool PointAt(Vector3 screen, float reach, LayerMask mask, EntityManager em, out Vector3 point)
         {
@@ -157,6 +158,7 @@ namespace TheWaningBorder.Input
                 if (link != null && em.Exists(link.Entity))
                 {
                     if (em.HasComponent<UnitTag>(link.Entity) && !em.HasComponent<BuildingTag>(link.Entity)) continue;
+                    if (em.HasComponent<ScoutBalloon>(link.Entity)) continue;
                     if (em.HasComponent<BuildingTag>(link.Entity) && !MeetsShape(link, ray, cfg.buildingShapeSlack, ref d, out _)) continue;
                 }
                 if (d < near) near = d;
@@ -165,6 +167,12 @@ namespace TheWaningBorder.Input
             point = ray.GetPoint(near);
             return true;
         }
+
+        /// <summary>One's own scouting balloon, or an ally's, takes no order and hangs
+        /// over what is meant: every pick looks through it. A hostile one can be shot at.</summary>
+        private static bool FriendlyBalloon(EntityManager em, Entity e)
+            => em.HasComponent<ScoutBalloon>(e) && em.HasComponent<FactionTag>(e)
+               && !Alliances.AreHostile(em.GetComponentData<FactionTag>(e).Value, GameSettings.LocalPlayerFaction);
 
         /// <summary>How far from a unit's feet the ray comes down, 1 being the ring that is drawn round them.</summary>
         private static float RingOff(EntityReference link, Ray ray, EntityManager em)

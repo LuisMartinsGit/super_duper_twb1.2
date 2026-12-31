@@ -22,6 +22,8 @@ namespace TheWaningBorder.Abilities
         /// <summary>Rounds of the burst still to be shot, and seconds until the next.</summary>
         public byte Rounds;
         public float NextIn;
+        /// <summary>Seconds since somebody was last within reach, while it gathers or has rounds in it.</summary>
+        public float Alone;
 
         /// <summary>How many of its shots the skills have made so far: the look
         /// goes by the change (AetherEngine). No rule reads them.</summary>
@@ -29,7 +31,8 @@ namespace TheWaningBorder.Abilities
         /// <summary>Which way the last Shrapnel went.</summary>
         public float3 ShrapnelWay;
 
-        /// <summary>Its ordinary shot waits while Rapid Fire is prepared or fired.</summary>
+        /// <summary>Its light gathers, or the rounds are in it. The ordinary shot
+        /// waits only for the rounds (CannonSkillSystem.Holds).</summary>
         public bool Busy => Warning > 0f || Rounds > 0;
     }
 }

@@ -171,6 +171,14 @@ namespace TheWaningBorder.Research
                     GrantPassiveToUnits(em, faction, AlanthorPassiveTarget.Catapult,
                         (e) => AddOrSet(em, e, TheWaningBorder.Abilities.IncendiaryShot.FromTech()));
                     break;
+                // The Runai Workers' sling; its numbers are the tech's effectsList,
+                // applied by ApplyGenericEffects below.
+                case TheWaningBorder.Entities.DesertTrials.Tech:
+                    TheWaningBorder.Entities.DesertTrials.ArmFaction(em, faction);
+                    break;
+                case TheWaningBorder.Entities.WayfindingTech.Tech:
+                    TheWaningBorder.Entities.WayfindingTech.Apply(em, faction);
+                    break;
                 case "FieldHospital":
                     // RETIRED (decision 125): the Healing Ward is no longer
                     // researched. A Litharch that serves the Sect of Renewal

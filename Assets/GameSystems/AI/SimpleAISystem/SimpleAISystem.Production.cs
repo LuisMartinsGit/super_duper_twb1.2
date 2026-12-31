@@ -476,7 +476,7 @@ namespace TheWaningBorder.AI
         /// which hid a 57-minute survey-line stall in the 2026-08-11 match
         /// (no Iron Surveying all game, map iron ran dry, total freeze).</summary>
         private static bool TryResearchTechWithReason(EntityManager em, Faction faction,
-            string techId, out string blockReason)
+            string techId, out string blockReason, bool isTheGoal = false)
         {
             blockReason = null;
             if (!TechCatalog.IsReady) { blockReason = "catalog not ready"; return false; }
@@ -557,7 +557,8 @@ namespace TheWaningBorder.AI
             // only when the tech spends a resource the save is short on
             // (resource-aware, 2026-10-03).
             var cost = AICommon.ToCost(def.cost);
-            if (TheWaningBorder.AI.AIPivotalReserve.ShouldHold(em, faction, cost))
+            // What the faction saves FOR does not wait for its own savings.
+            if (!isTheGoal && TheWaningBorder.AI.AIPivotalReserve.ShouldHold(em, faction, cost))
             { blockReason = "pivotal hold (saving)"; return false; }
 
             // The army's veilstone earmark is not research money

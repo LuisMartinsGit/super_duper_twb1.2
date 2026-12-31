@@ -243,6 +243,8 @@ namespace TheWaningBorder.AI
 
                 while (true)
                 {
+                    // Before a think, and before the armies' part of it (6-9): who has changed sides is led no more.
+                    if (step == 1 || step == 6) ForgetLost(em, brain.Owner);
                     // The site-search budgets are per old STAGE (territory &
                     // economy / armies & defence / strategy & production), so
                     // a think searches exactly as much as it did before.
@@ -366,6 +368,8 @@ namespace TheWaningBorder.AI
                     TickEconomyDrive(em, brain.Owner, aiState.Posture, profile, now);
                     // Alanthor Farms and the Market (decision 55, SimpleAISystem.Farms.cs).
                     TickFarmsAndMarket(em, brain.Owner, now);
+                    // Runai caravans: what they carry (SimpleAISystem.Caravans.cs).
+                    TickCaravans(em, brain.Owner, now);
                     break;
                 }
                 case 6:

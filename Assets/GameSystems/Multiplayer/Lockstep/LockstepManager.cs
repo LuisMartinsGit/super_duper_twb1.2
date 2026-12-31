@@ -1858,6 +1858,17 @@ namespace TheWaningBorder.Multiplayer
                     if (LogCommands) TWBLog.Log($"[Lockstep] Executed MarketTrade from player {cmd.PlayerIndex}");
                     break;
 
+                case LockstepCommandType.CaravanOrder:
+                    // EntityNetworkId: the caravan or Thessara's Crossing. TargetEntityId:
+                    // the post, 0 = none. SecondaryTargetId: what, and its argument
+                    // (decision 154).
+                    if (entity != Entity.Null)
+                        CommandRouter.CaravanOrderDirect(em, entity,
+                            cmd.TargetEntityId > 0 ? FindEntityByNetworkId(cmd.TargetEntityId) : Entity.Null,
+                            cmd.SecondaryTargetId);
+                    if (LogCommands) TWBLog.Log($"[Lockstep] Executed CaravanOrder from player {cmd.PlayerIndex}");
+                    break;
+
                 case LockstepCommandType.RetiredSetMarketRate:
                 case LockstepCommandType.RetiredSetMarketSurplus:
                     // The Market's rates and surplus mode were removed

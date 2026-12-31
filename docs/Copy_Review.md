@@ -5,7 +5,7 @@
 > keys its Portuguese table by the exact English text, so changing English here
 > also means updating the matching entry in `Assets/GameSystems/Core/Localization/Loc.Pt.*.cs`.
 
-Totals: 52 loading tips, 904 name/description fields on content assets, 22 authored labels, 3110 unique strings in code (of which 239 flagged *Unrouted?*).
+Totals: 52 loading tips, 972 name/description fields on content assets, 22 authored labels, 3312 unique strings in code (of which 255 flagged *Unrouted?*).
 
 **Columns.** *PT* = `yes` when the Portuguese table has an entry for that exact text. In code tables, *Kind* is `UI` (rendered through `Loc.T`, or a known table key), `Notice` (an in-match message posted from the simulation), `UI (interpolated - cannot translate)` (a `Loc.T($"...")` call, which can never match the table), or `Unrouted?` (prose-looking text that does not visibly pass through `Loc.T` - may be copy that is never translated, or may be a false positive such as a debug label). Text in `{braces}` is a runtime value. Tags such as `<b>` or `<color=...>` are TextMeshPro rich text.
 
@@ -38,7 +38,7 @@ Source: `Assets/Resources/UI/LoadingTips.json` (shown one at a time, ~5 s each, 
 | 14 | At age-up the Shelter becomes the Fortress, your Age 0 units become Alanthor units, and each building's first level is free. | yes |
 | 15 | Right-click a Farm with Workers to put them to work inside. A Farm that isn't full slowly gains a Worker of its own. | yes |
 | 16 | The Market trades supplies and iron for veilstone. Every player shares its prices: buying raises them, selling lowers them. | yes |
-| 17 | A Vault bar stores iron or veilstone, whichever you pay in first. A full bar pays you a trickle of it. | yes |
+| 17 | A Vault bar stores iron or veilstone, whichever you pay in first. Every fifth of a bar you fill pays you a trickle of it. | yes |
 | 18 | Right-click your Shielded Wall with foot soldiers to send them up onto the wall-walk. | yes |
 | 19 | Right-click a Battle Tower with foot soldiers to garrison it. | yes |
 | 20 | Select your Fortress or a tower and right-click an enemy to focus its fire on that target. | yes |
@@ -106,7 +106,7 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Alanthor_Outrider | displayName | Outrider | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/Units/Outrider/Outrider.asset` |
 | Alanthor_BatteringRam | displayName | Battering Ram | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Units/BatteringRam/BatteringRam.asset` |
 | Alanthor_Catapult | displayName | Catapult | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Units/Catapult/Catapult.asset` |
-| Alanthor_Trebuchet | displayName | Trebuchet | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Units/Trebuchet/Trebuchet.asset` |
+| Alanthor_Trebuchet | displayName | Cannon | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Units/Trebuchet/Trebuchet.asset` |
 | Alanthor_Litharch | displayName | Litharch |  | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/TempleOfRidan/Units/Litharch/Litharch.asset` |
 | Alanthor_EmplacedTrebuchet | displayName | Emplaced Cannon | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/TrebuchetEmplacement/Units/EmplacedTrebuchet/EmplacedTrebuchet.asset` |
 | King Lexor | displayName | King Lexor | yes | `Assets/GameData/TechTree/Civs/Alanthor/Units/KingLexor/KingLexor.asset` |
@@ -117,28 +117,31 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Id | Field | Text | PT | Asset |
 |----|-------|------|----|-------|
 | Feraldis_BarrowReaver | displayName | Barrow Reaver | yes | `Assets/GameData/TechTree/Civs/Feraldis/Bound/BarrowReaver/BarrowReaver.asset` |
-| Feraldis_SpecialGiant | displayName | Special Giant | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/FiendstoneKeep/Units/SpecialGiant/SpecialGiant.asset` |
+| Feraldis_SpecialGiant | displayName | The Crowned | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/FiendstoneKeep/Units/SpecialGiant/SpecialGiant.asset` |
 | Feraldis_HarkonFiend | displayName | Harkon Fiend | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Units/HarkonFiend/HarkonFiend.asset` |
 | Feraldis_Overseer | displayName | Overseer | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Units/Overseer/Overseer.asset` |
 | Feraldis_Slave | displayName | Slave | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Units/Slave/Slave.asset` |
 | Feraldis_Archer | displayName | Archer | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Units/Archer/Archer.asset` |
-| Feraldis_ArrowEngine | displayName | Arrow Engine | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Units/ArrowEngine/ArrowEngine.asset` |
+| Feraldis_ArrowEngine | displayName | Hailbringer | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Units/ArrowEngine/ArrowEngine.asset` |
 | Feraldis_Firethrower | displayName | Firethrower | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Units/Firethrower/Firethrower.asset` |
 | Feraldis_Hunter | displayName | Axe Thrower | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Units/Hunter/Hunter.asset` |
+| Feraldis_ThrallHurler | displayName | Thrall Hurler | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Units/ThrallHurler/ThrallHurler.asset` |
 | Feraldis_Berserker | displayName | Berserker | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Longhouse/Units/Berserker/Berserker.asset` |
-| Feraldis_MechanicalChariot | displayName | Mechanical Chariot | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Units/MechanicalChariot/MechanicalChariot.asset` |
+| Feraldis_MechanicalChariot | displayName | Trampler | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Units/MechanicalChariot/MechanicalChariot.asset` |
 | Feraldis_Raider | displayName | Raider | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Units/Raider/Raider.asset` |
+| Feraldis_ThrallRider | displayName | Thrall Rider | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Units/ThrallRider/ThrallRider.asset` |
 | Feraldis_WarChariot | displayName | War Chariot | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Units/WarChariot/WarChariot.asset` |
 | Feraldis_CorpseEngine | displayName | Corpse Engine | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/CorpseEngine/CorpseEngine.asset` |
 | Feraldis_HarpoonRig | displayName | Harpoon Rig | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/HarpoonRig/HarpoonRig.asset` |
 | Feraldis_RamRig | displayName | Ram Rig | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/RamRig/RamRig.asset` |
-| Feraldis_SiegeEngine | displayName | Siege Engine | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/SiegeEngine/SiegeEngine.asset` |
+| Feraldis_SiegeEngine | displayName | Wallbreaker | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/SiegeEngine/SiegeEngine.asset` |
 | Feraldis_SiegeRam | displayName | Siege Ram | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/SiegeRam/SiegeRam.asset` |
+| Feraldis_ThrallHauler | displayName | Thrall Hauler | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/ThrallHauler/ThrallHauler.asset` |
 | Feraldis_WarRig | displayName | War Rig | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/WarRig/WarRig.asset` |
 | Feraldis_Bloodletter | displayName | Bloodletter | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Units/Bloodletter/Bloodletter.asset` |
 | Feraldis_Spearman | displayName | Thrall | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Units/Spearman/Spearman.asset` |
 | Feraldis_Suicidal | displayName | Suicidal | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Units/Suicidal/Suicidal.asset` |
-| Feraldis_UndeadBerserker | displayName | Undead Berserker | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Units/UndeadBerserker/UndeadBerserker.asset` |
+| Feraldis_UndeadBerserker | displayName | Reaver | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Units/UndeadBerserker/UndeadBerserker.asset` |
 | Feraldis_Iconoclast | displayName | Corruptor | yes | `Assets/GameData/TechTree/Civs/Feraldis/Units/Iconoclast/Iconoclast.asset` |
 | 'Feraldis_Plunderer' | displayName | Plunderer | yes | `Assets/GameData/TechTree/Civs/Feraldis/Units/Plunderer/Plunderer.asset` |
 | 'Feraldis_WarboarRider' | displayName | Warboar Rider | yes | `Assets/GameData/TechTree/Civs/Feraldis/Units/WarboarRider/WarboarRider.asset` |
@@ -151,8 +154,11 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Runai_Slinger | displayName | Slinger | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Arrowyard/Units/Slinger/Slinger.asset` |
 | Runai_SunArcher | displayName | Sun Archer | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Arrowyard/Units/SunArcher/SunArcher.asset` |
 | Runai_CaravanMaster | displayName | Caravan Master | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/CaravanMaster/CaravanMaster.asset` |
+| Runai_ScoutBalloon | displayName | Scouting Balloon | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Scout/Balloon/ScoutBalloon.asset` |
+| Runai_Scout | displayName | Scout | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Scout/Scout.asset` |
 | Runai_MirageRider | displayName | Mirage Rider | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/Mirage/MirageRider.asset` |
 | Runai_Wayfinder | displayName | The Wayfinder | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Wayfinder.asset` |
+| Runai_Worker | displayName | Worker | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Worker/Worker.asset` |
 | Runai_CamelLancer | displayName | Camel Lancer | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/GrazingGrounds/Units/CamelLancer/CamelLancer.asset` |
 | Runai_HorseArcher | displayName | Horse Archer | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/GrazingGrounds/Units/HorseArcher/HorseArcher.asset` |
 | Runai_Raider | displayName | Raider | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/GrazingGrounds/Units/Raider/Raider.asset` |
@@ -179,6 +185,7 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Sect_ArchivistOfHours | displayName | Archivist of Hours | yes | `Assets/GameData/TechTree/Sects/Antiquity/Units/ArchivistOfHours/ArchivistOfHours.asset` |
 | Sect_Artificer | displayName | Artificer | yes | `Assets/GameData/TechTree/Sects/Antiquity/Units/Artificer/Artificer.asset` |
 | Sect_Ashblade | displayName | Ashblade | yes | `Assets/GameData/TechTree/Sects/Ash/Units/Ashblade/Ashblade.asset` |
+| Sect_Cinderwife | displayName | Cinderwife | yes | `Assets/GameData/TechTree/Sects/Ash/Units/Cinderwife/Cinderwife.asset` |
 | Sect_Sallyguard | displayName | Sallyguard | yes | `Assets/GameData/TechTree/Sects/Fortitude/Units/Sallyguard/Sallyguard.asset` |
 | Sect_Warden | displayName | Warden | yes | `Assets/GameData/TechTree/Sects/Fortitude/Units/Warden/Warden.asset` |
 | Sect_Inquisitor | displayName | Inquisitor | yes | `Assets/GameData/TechTree/Sects/Justice/Units/Inquisitor/Inquisitor.asset` |
@@ -191,18 +198,21 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Sect_Brandbreaker | displayName | Brandbreaker | yes | `Assets/GameData/TechTree/Sects/Retired/Units/Brandbreaker/Brandbreaker.asset` |
 | Sect_FlameWarden | displayName | Flame Warden | yes | `Assets/GameData/TechTree/Sects/Retired/Units/FlameWarden/FlameWarden.asset` |
 | Sect_Nullblade | displayName | Nullblade | yes | `Assets/GameData/TechTree/Sects/Ruin/Units/Nullblade/Nullblade.asset` |
+| Sect_Wrecker | displayName | Wrecker | yes | `Assets/GameData/TechTree/Sects/Ruin/Units/Wrecker/Wrecker.asset` |
 | Sect_ArchivistAdept | displayName | Archivist Adept | yes | `Assets/GameData/TechTree/Sects/Silence/Units/ArchivistAdept/ArchivistAdept.asset` |
 | Sect_VaultKeeper | displayName | Vault Keeper | yes | `Assets/GameData/TechTree/Sects/Veneration/Units/VaultKeeper/VaultKeeper.asset` |
+| Sect_Drovemaster | displayName | Drovemaster | yes | `Assets/GameData/TechTree/Sects/War/Units/Drovemaster/Drovemaster.asset` |
 | Sect_Warbreaker | displayName | Warbreaker | yes | `Assets/GameData/TechTree/Sects/War/Units/Warbreaker/Warbreaker.asset` |
 | Sect_GlassmarkArcanist | displayName | Glassmark Arcanist | yes | `Assets/GameData/TechTree/Sects/Witness/Units/GlassmarkArcanist/GlassmarkArcanist.asset` |
 | Sect_Chaincaster | displayName | Chaincaster | yes | `Assets/GameData/TechTree/Sects/Wrath/Units/Chaincaster/Chaincaster.asset` |
+| Sect_Penitent | displayName | Penitent | yes | `Assets/GameData/TechTree/Sects/Wrath/Units/Penitent/Penitent.asset` |
 
 #### Units - The curse
 
 | Id | Field | Text | PT | Asset |
 |----|-------|------|----|-------|
 | Crystalling | displayName | Crystalling |  | `Assets/GameData/TechTree/Border/Units/Crystalling/Crystalling.asset` |
-| 'Godsplinter' | displayName | Godsplinter |  | `Assets/GameData/TechTree/Border/Units/Godsplinter/Godsplinter.asset` |
+| Godsplinter | displayName | Godsplinter |  | `Assets/GameData/TechTree/Border/Units/Godsplinter/Godsplinter.asset` |
 | Veilstinger | displayName | Veilstinger |  | `Assets/GameData/TechTree/Border/Units/Veilstinger/Veilstinger.asset` |
 
 ### Buildings
@@ -215,8 +225,8 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | role | Trains infantry; becomes the Garrison at age-up | yes |  |
 |  | description | Trains the Militia in Age 0. At age-up it becomes your culture's infantry hall, whose levels unlock stronger infantry, and it researches the infantry upgrades. | yes |  |
 | FiendstoneKeep | displayName | Fiendstone Keep | yes | `Assets/GameData/TechTree/Age0/Buildings/FiendstoneKeep/FiendstoneKeep.asset` |
-|  | role | Feraldis landmark: ages you up, draws the Special Giant |  |  |
-|  | description | The Feraldis age-up landmark, one per player and one of your keystones. It shoots volleys at attackers, and slaves sacrificed here draw the Special Giant, which falls if the Keep does. | yes |  |
+|  | role | Feraldis landmark: ages you up, draws the Crowned | yes |  |
+|  | description | The Feraldis age-up landmark, one per player and one of your keystones. It shoots volleys at attackers, researches upgrades for every great unit, and draws the Crowned for lives. The Crowned falls if the Keep does. | yes |  |
 | Fortress | displayName | Shelter | yes | `Assets/GameData/TechTree/Age0/Buildings/Fortress/Fortress.asset` |
 |  | role | Your capital: trains Workers and Scouts, earns supplies | yes |  |
 |  | description | The Shelter in Age 0, the Fortress from age-up - you only ever have one. It earns supplies, holds its territory while it stands and falls only to siege. If it falls, rebuild it from its rubble. | yes |  |
@@ -228,7 +238,7 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | description | Each one raises your population cap. For Alanthor it becomes the House, whose levels house more. | yes |  |
 | Lookout | displayName | Watch Tower | yes | `Assets/GameData/TechTree/Age0/Buildings/Lookout/Lookout.asset` |
 |  | role | Sees far, does not fight | yes |  |
-|  | description | A cheap timber lookout every culture can raise in any age. It sees far and does nothing else - no attack, no garrison, no levels. | yes |  |
+|  | description | A cheap timber lookout every culture can raise in any age. It sees far and does nothing else. Alanthor can upgrade it into a Battle Tower in territory they own. | yes |  |
 | Mine | displayName | Mine | yes | `Assets/GameData/TechTree/Age0/Buildings/Mine/Mine.asset` |
 |  | role | Iron extractor - built on an iron node | yes |  |
 |  | description | Built on an iron node in your territory; pays iron until the node runs dry, then keeps paying a small share. Its levels raise the yield. Researches Deep Shafts and Rich Seams. | yes |  |
@@ -241,11 +251,11 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | role | Religion: trains Litharchs, heals allies around it | yes |  |
 |  | description | One per player and one of your keystones. Trains Litharchs, slowly heals allied units around it, and researches the Litharch upgrades as your sects grow. | yes |  |
 | ThessarasCrossing | displayName | Thessara's Crossing | yes | `Assets/GameData/TechTree/Age0/Buildings/ThessarasCrossing/ThessarasCrossing.asset` |
-|  | role | Runai landmark - ages you into the Runai; the grand caravan market | yes |  |
-|  | description | Building it ages you into the Runai. Caravans that sell here are paid more than at a Fortress, and every trade research - caravans, escorts, tariffs - is studied here. | yes |  |
+|  | role | Runai landmark - ages you into the Runai; the home of the caravans | yes |  |
+|  | description | Building it ages you into the Runai. Your caravans, free, drive between it and your Trading Posts, Mines and Sanctuaries, and everything about them is researched here. | yes |  |
 | VaultOfAlmierra | displayName | Vault of Almiérra | yes | `Assets/GameData/TechTree/Age0/Buildings/VaultOfAlmierra/VaultOfAlmierra.asset` |
 |  | role | Alanthor landmark - a bank of income bars | yes |  |
-|  | description | The Alanthor age-up landmark, one per player and one of your keystones. Pay resources into its bars; each full bar pays its own income every minute. The Coffers open more bars. | yes |  |
+|  | description | The Alanthor age-up landmark, one per player and one of your keystones. Pay resources into its bars; every fifth of a bar you fill pays income each minute. The Coffers open more bars. | yes |  |
 | VeilstoneMine | displayName | Veilstone Mine | yes | `Assets/GameData/TechTree/Age0/Buildings/VeilstoneMine/VeilstoneMine.asset` |
 |  | role | Veilstone extractor - built on a veilstone outcrop | yes |  |
 |  | description | Built on a veilstone outcrop in your territory; pays veilstone until the seam runs dry. Its levels raise the yield steeply. | yes |  |
@@ -274,7 +284,7 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | description | Trains Outriders, and Cataphracts from level 3. Researches horse speed, lances, barding, the charge and the gallop. | yes |  |
 | Alanthor_SiegeYard | displayName | Siege Yard | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/SiegeYard.asset` |
 |  | role | Trains siege engines | yes |  |
-|  | description | Trains Battering Rams, Catapults from level 2 and Trebuchets from level 3, and researches their range, shot, plating and skills. | yes |  |
+|  | description | Trains Battering Rams, Catapults from level 2 and Cannons from level 3, and researches their range, shot, plating and skills. | yes |  |
 | Alanthor_Wall | displayName | Stone Wall | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/StoneWall/WallHub.asset` |
 |  | role | Alanthor's stone wall - upgraded at its hubs, walkable at its last level | yes |  |
 |  | description | Drawn hub to hub like the palisade but far tougher. Battlements and Shielded Ramparts raise every wall you own, and your troops can walk on a Shielded Wall; sections become gates, towers and emplacements. | yes |  |
@@ -284,7 +294,7 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | role | A wall section turned into a tower that shoots | yes |  |
 | Alanthor_Tower | displayName | Battle Tower | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/Tower/Tower.asset` |
 |  | role | Defensive tower with long range | yes |  |
-|  | description | A stand-alone tower that shoots at enemies in range. Its levels make it tougher and hit harder. | yes |  |
+|  | description | A stand-alone tower that shoots at enemies in range. Its levels make it tougher and hit harder. A Watch Tower can be upgraded into one. | yes |  |
 | Alanthor_TrebuchetEmplacement | displayName | Cannon Emplacement | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/TrebuchetEmplacement/TrebuchetEmplacement.asset` |
 |  | role | Wall-mounted cannon - needs a Shielded wall | yes |  |
 |  | description | Converted from a wall section. Its Emplaced Cannon hits an area very far away, but cannot hit what is close. | yes |  |
@@ -294,17 +304,17 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Id | Field | Text | PT | Asset |
 |----|-------|------|----|-------|
 | Feraldis_BloodPool | displayName | Blood Pool | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/BloodPool/BloodPool.asset` |
-|  | role | Stores spilled blood and refuels great units |  |  |
-|  | description | Draws in the blood spilled around it and gives it to the great units beside it as Glow. Slaves thrown in fill it faster. | yes |  |
+|  | role | Stores blood for your rituals | yes |  |
+|  | description | Holds blood for your rituals: the lives thrown in and what is spilled around it. While it is full, every great unit regains Glow faster. | yes |  |
 | 'Feraldis_Foundry' | displayName | Fiend Foundry | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Foundry/Foundry.asset` |
 |  | role | Retired forge; not buildable in this build | yes |  |
 |  | description | Replaced by the Great Forge. | yes |  |
 | Feraldis_GreatForge | displayName | Great Forge | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/GreatForge/GreatForge.asset` |
-|  | role | Bays turn slaves and iron into veilstone, and veilstone into iron | yes |  |
-|  | description | One per faction. Buy up to four bays, each running one recipe: Soulforge (slaves to veilstone), Smelt (iron to veilstone) or Arms Export (veilstone to iron). Slaves crewing it speed every bay. | yes |  |
+|  | role | Bays turn slaves into veilstone, and veilstone into iron | yes |  |
+|  | description | One per faction. Buy up to four bays, each running one recipe: Soulforge (slaves to veilstone) or Arms Export (veilstone to iron). It works only as hard as its crew of slaves is full. | yes |  |
 | Feraldis_HallOfAxes | displayName | Hall of Arrows | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/HallOfAxes.asset` |
-|  | role | Ritual building: draws the Arrow Engine |  |  |
-|  | description | Sacrifice slaves here to draw an Arrow Engine, which shoots ten enemies at once. The building carries its path: rate of fire, bleed or fire. If it falls, the engine falls with it. | yes |  |
+|  | role | Draws the Hailbringer and trains Thrall Hurlers | yes |  |
+|  | description | Give it lives to draw the Hailbringer, which shoots ten enemies at once. The building carries its path: rate of fire, bleed or fire. If it falls, the Hailbringer falls with it. | yes |  |
 | Feraldis_HuntingLodge | displayName | Hunting Lodge | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HuntingLodge/HuntingLodge.asset` |
 |  | role | Retired; not buildable in this build | yes |  |
 |  | description | An old hut upgrade with no role in the current game. | yes |  |
@@ -315,11 +325,11 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | role | Retired; your Barracks becomes the Longhouse at age-up | yes |  |
 |  | description | Not buildable. Feraldis melee, the Berserker included, trains at the Longhouse your Barracks becomes. | yes |  |
 | Feraldis_Pasture | displayName | Hall of Wheels | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Pasture.asset` |
-|  | role | Ritual building: draws the Mechanical Chariot |  |  |
-|  | description | Sacrifice slaves here to draw a Mechanical Chariot, which tramples what it drives over. The building carries its path: war banner, dread or juggernaut. If it falls, the chariot falls with it. | yes |  |
+|  | role | Draws the Trampler and trains Thrall Riders | yes |  |
+|  | description | Give it lives to draw the Trampler, which crushes what it drives over. The building carries its path: war banner, dread or juggernaut. If it falls, the Trampler falls with it. | yes |  |
 | Feraldis_SiegeYard | displayName | Hall of Stones | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/SiegeYard.asset` |
-|  | role | Ritual building: draws the Siege Engine |  |  |
-|  | description | Sacrifice slaves here to draw a Siege Engine, which throws one enormous stone very slowly. The building carries its path: walls or armies. If it falls, the engine falls with it. | yes |  |
+|  | role | Draws the Wallbreaker and trains Thrall Haulers | yes |  |
+|  | description | Give it lives to draw the Wallbreaker, which throws one enormous stone very slowly. The building carries its path: walls or armies. If it falls, the Wallbreaker falls with it. | yes |  |
 | 'Feraldis_Tower' | displayName | Totem Tower | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Tower/Tower.asset` |
 |  | role | Retired defensive tower; not buildable in this build | yes |  |
 |  | description | No longer part of the Feraldis defences; walls carry their own towers. | yes |  |
@@ -369,6 +379,12 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Sect_Reliquary | displayName | Reliquary | yes | `Assets/GameData/TechTree/Sects/Antiquity/Buildings/Reliquary/Reliquary.asset` |
 |  | role | Antiquity sect building; your sect powers recharge faster | yes |  |
 |  | description | While it stands your sect powers recharge 15% faster. Trains the Artificer and the hero Archivist of Hours, and researches Cartography. One per player. | yes |  |
+| Ash_EmberWard | displayName | Ember Ward | yes | `Assets/GameData/TechTree/Sects/Ash/Abilities/EmberWard/AshEmberWard.asset` |
+|  | role | Ash Litharch ward; enemy units near it lose health | yes |  |
+|  | description | Planted by a Litharch who serves Ash. Enemy units in its circle lose 3 health every 2 seconds. It is no fire and lights nothing. Breaks at one blow; up to 4 per team. | yes |  |
+| Sect_AshPyre | displayName | Ash Pyre | yes | `Assets/GameData/TechTree/Sects/Ash/Buildings/AshPyre/AshPyre.asset` |
+|  | role | Ash sect building; trains the Ashblade | yes |  |
+|  | description | While it stands, fire does half damage to your units and your great units drink burning blood as if it did not burn. Enemies close to it burn in its heat. Trains the Ashblade and researches Everburning. | yes |  |
 | Fortitude_RepairWard | displayName | Repair Ward | yes | `Assets/GameData/TechTree/Sects/Fortitude/Abilities/RepairWard/FortitudeRepairWard.asset` |
 |  | role | Fortitude Litharch ward; repairs allied buildings around it | yes |  |
 |  | description | Planted by a Litharch who serves Fortitude. Every 2s it repairs each damaged, finished allied building in its circle by 4 HP. Breaks at one blow; up to 4 per team. | yes |  |
@@ -396,9 +412,24 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Sect_MendingHall | displayName | Mending Hall | yes | `Assets/GameData/TechTree/Sects/Renewal/Buildings/MendingHall/MendingHall.asset` |
 |  | role | Renewal sect building; heals damaged units standing in it | yes |  |
 |  | description | Damaged allied units standing in it heal 4% of their health per second, and while it stands your buildings repair themselves out of combat. Trains the Scar Guard and the hero Surgeon. | yes |  |
+| Ruin_RustWard | displayName | Rust Ward | yes | `Assets/GameData/TechTree/Sects/Ruin/Abilities/RustWard/RuinRustWard.asset` |
+|  | role | Ruin Litharch ward; enemy buildings near it cannot be repaired | yes |  |
+|  | description | Planted by a Litharch who serves Ruin. Enemy buildings in its circle cannot be repaired. Breaks at one blow; up to 4 per team. | yes |  |
+| Sect_Ruinworks | displayName | Ruinworks | yes | `Assets/GameData/TechTree/Sects/Ruin/Buildings/Ruinworks/Ruinworks.asset` |
+|  | role | Ruin sect building; trains the Nullblade | yes |  |
+|  | description | While it stands, your units do 20% more damage to buildings. Walls still fall only to siege. Trains the Nullblade and researches Debris. | yes |  |
+| War_WarDrum | displayName | War Drum | yes | `Assets/GameData/TechTree/Sects/War/Abilities/WarDrum/WarWarDrum.asset` |
+|  | role | War Litharch ward; allied units near it attack faster | yes |  |
+|  | description | Planted by a Litharch who serves War. Allied units in its circle attack 10% faster. Breaks at one blow; up to 4 per team. | yes |  |
 | Sect_MusterYard | displayName | Muster Yard | yes | `Assets/GameData/TechTree/Sects/War/Buildings/MusterYard/MusterYard.asset` |
 |  | role | War sect building; trains the Warbreaker | yes |  |
-|  | description | While it stands your equipment upgrades cost 50% less. Trains the Warbreaker and researches Endless Muster. | yes |  |
+|  | description | While it stands, rituals and revivals cost a fifth fewer lives. Trains the Warbreaker and researches Endless Muster. | yes |  |
+| Wrath_GrudgeWard | displayName | Grudge Ward | yes | `Assets/GameData/TechTree/Sects/Wrath/Abilities/GrudgeWard/WrathGrudgeWard.asset` |
+|  | role | Wrath Litharch ward; whoever kills your units near it is hurt | yes |  |
+|  | description | Planted by a Litharch who serves Wrath. An enemy unit that kills one of yours in its circle takes 40 damage. Breaks at one blow; up to 4 per team. | yes |  |
+| Sect_ChainAltar | displayName | Chain Altar | yes | `Assets/GameData/TechTree/Sects/Wrath/Buildings/ChainAltar/ChainAltar.asset` |
+|  | role | Wrath sect building; trains the Chaincaster | yes |  |
+|  | description | While it stands, each of your units an enemy kills raises your army's damage by 1%, up to 12%. All of it is lost 20 seconds after the last death. Trains the Chaincaster and researches Blood Debt. | yes |  |
 
 ### Building levels
 
@@ -467,8 +498,11 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Feraldis_SiegeYard L2 | displayName | Hall of Stones | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/EngineWorks_Lvl2.asset` |
 | Feraldis_SiegeYard L3 | displayName | Hall of Stones | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/EngineWorks_Lvl3.asset` |
 | Hut L1 | displayName | Hut | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SlavePens/SlavePens_Lvl1.asset` |
-| Hut L2 | displayName | Slave Pens | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SlavePens/SlavePens_Lvl2.asset` |
-| Hut L3 | displayName | Slave Pens | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SlavePens/SlavePens_Lvl3.asset` |
+| Hut L2 | displayName | Hut | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SlavePens/SlavePens_Lvl2.asset` |
+| Hut L3 | displayName | Hut | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SlavePens/SlavePens_Lvl3.asset` |
+| VeilstoneMine L1 | displayName | Veilstone Mine | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/VeilstoneMine/Fer_VeilstoneMine_Lvl1.asset` |
+| VeilstoneMine L2 | displayName | Veilstone Mine | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/VeilstoneMine/Fer_VeilstoneMine_Lvl2.asset` |
+| VeilstoneMine L3 | displayName | Veilstone Mine | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/VeilstoneMine/Fer_VeilstoneMine_Lvl3.asset` |
 | Barracks L1 | displayName | Hall of Blood | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/WarHall_Lvl1.asset` |
 | Barracks L2 | displayName | Hall of Blood | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/WarHall_Lvl2.asset` |
 | Barracks L3 | displayName | Hall of Blood | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/WarHall_Lvl3.asset` |
@@ -578,7 +612,7 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Id | Field | Text | PT | Asset |
 |----|-------|------|----|-------|
 | ArrowShower | displayName | Arrow Shower | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/Research/ArrowShower.asset` |
-|  | desc | Archer skill, cast by itself: 10 arrows fall over 5 s on the area round his target, each past armour. 50 s cooldown. | yes |  |
+|  | desc | Archer skill, cast by itself: a circle marks the area round his target for 1 s, then 10 arrows fall on it over 5 s, each past armour. 50 s cooldown. | yes |  |
 | ChargedShot | displayName | Charged Shot | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/Research/ChargedShot.asset` |
 |  | desc | Crossbowman skill, used by itself: every 15 s one shot takes twice as long to loose, hits 30% harder and passes through up to 3 enemies in a line. | yes |  |
 | ChoreographedVolleys | displayName | Choreographed Volleys | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/Research/ChoreographedVolleys.asset` |
@@ -685,34 +719,36 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | desc | Gives your cavalry the War Horn: riders within 15 m hit harder on their next charge in the following 20 s. 60 s cooldown. | yes |  |
 | WarhorseLine | displayName | Warhorse Line | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/RoyalStable/Research/WarhorseLine.asset` |
 |  | desc | +0.24 m/s speed for every rider. | yes |  |
-| CounterweightTuning | displayName | Counterweight Tuning | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/CounterweightTuning.asset` |
-|  | desc | +2 m range for the Catapult and the Trebuchet. | yes |  |
+| CannonRapidFire | displayName | Rapid Fire | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/CannonRapidFire.asset` |
+|  | desc | Cannon skill: while it reloads it gathers its light where everybody can see it, then fires three balls one right after the other instead of one. | yes |  |
+| CannonShrapnel | displayName | Shrapnel | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/CannonShrapnel.asset` |
+|  | desc | Cannon skill: it fires a cone of splinters into a formation that has come close. Very high damage to every enemy unit in it, none to buildings. | yes |  |
+| CounterweightTuning | displayName | Focusing Rings | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/CounterweightTuning.asset` |
+|  | desc | +2 m range for the Catapult and the Cannon. | yes |  |
 | EliteCrews | displayName | Siege Yard Level 3 | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/EliteCrews.asset` |
 |  | desc | Every siege engine: +15 health, +3 bonus damage. Comes with the Siege Yard's level 3. | yes |  |
 | FieldRepair | displayName | Field Repair | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/FieldRepair.asset` |
 |  | desc | Your siege engines repair themselves, 2 health a second. | yes |  |
 | IncendiaryShot | displayName | Incendiary Shot | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/IncendiaryShot.asset` |
-|  | desc | Catapult skill: its stones leave burning ground. Not active in this build. | yes |  |
+|  | desc | Catapult skill: its stones leave the ground burning for 5 s. The fire burns everybody who stands in it, your own soldiers too. | yes |  |
 | IronPlating | displayName | Iron Plating | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/IronPlating.asset` |
 |  | desc | Siege engines: +1 ranged armour, and +1 melee armour for all but the Battering Ram. | yes |  |
 | IronShodRam | displayName | Iron-Shod Ram | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/IronShodRam.asset` |
-|  | desc | Battering Ram: +60 health. | yes |  |
+|  | desc | Battering Ram skill: it rolls the last stretch up to a building at +50% speed, and that first blow deals double damage. Ready again after 5 s without a target. | yes |  |
 | IronShotEngines | displayName | Iron Shot | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/IronShotEngines.asset` |
 |  | desc | +5 damage for every siege engine. | yes |  |
 | RangingMarks | displayName | Ranging Marks | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/RangingMarks.asset` |
-|  | desc | +2 m range for the Catapult and the Trebuchet. | yes |  |
+|  | desc | +2 m range for the Catapult and the Cannon. | yes |  |
 | RangingShot | displayName | Ranging Shot | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/RangingShot.asset` |
-|  | desc | Your siege engines' next shot deals double damage. Cast by itself; one cast puts every engine on a 60 s cooldown. | yes |  |
-| RapidDeployment | displayName | Rapid Deployment | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/RapidDeployment.asset` |
-|  | desc | Trebuchet skill: packs and unpacks in half the time. Not active in this build. | yes |  |
+|  | desc | Catapult skill: the next shot deals double damage. Cast by itself; one cast puts every Catapult on a 60 s cooldown. | yes |  |
 | ReinforcedPlating | displayName | Reinforced Plating | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/ReinforcedPlating.asset` |
 |  | desc | Siege engines: +1 ranged armour, and +1 melee armour for all but the Battering Ram. | yes |  |
 | SiegeScreens | displayName | Siege Screens | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/SiegeScreens.asset` |
-|  | desc | Siege engines that stand still take 50% less from ranged attacks; lost as soon as they move. | yes |  |
+|  | desc | Battering Ram skill: standing still, it takes 50% less from ranged attacks; lost as soon as it moves. | yes |  |
 | StoneShotEngines | displayName | Stone Shot | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/StoneShotEngines.asset` |
 |  | desc | +5 damage for every siege engine. | yes |  |
 | TorsionArms | displayName | Torsion Arms | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/TorsionArms.asset` |
-|  | desc | +2 m range for the Catapult and the Trebuchet. | yes |  |
+|  | desc | +2 m range for the Catapult and the Cannon. | yes |  |
 | VeilstonePlating | displayName | Veilstone Plating | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/VeilstonePlating.asset` |
 |  | desc | Siege engines: +1 ranged armour, and +1 melee armour for all but the Battering Ram. | yes |  |
 | VeilstoneShot | displayName | Veilstone Shot | yes | `Assets/GameData/TechTree/Civs/Alanthor/Buildings/SiegeYard/Research/VeilstoneShot.asset` |
@@ -728,28 +764,36 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 
 | Id | Field | Text | PT | Asset |
 |----|-------|------|----|-------|
+| Feraldis_Bonesetters | displayName | Bonesetters | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/FiendstoneKeep/Research/Bonesetters.asset` |
+|  | desc | Great units mend half again as fast at their own building. | yes |  |
+| Feraldis_DeepVeins | displayName | Deep Veins | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/FiendstoneKeep/Research/DeepVeins.asset` |
+|  | desc | Great units hold 25 more Glow. | yes |  |
+| Feraldis_LongReach | displayName | Long Reach | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/FiendstoneKeep/Research/LongReach.asset` |
+|  | desc | Great units drink blood from 2 m further away. | yes |  |
+| Feraldis_OldThirst | displayName | Old Thirst | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/FiendstoneKeep/Research/OldThirst.asset` |
+|  | desc | Great units draw 25% more Glow from blood. | yes |  |
+| Feraldis_SlowBurn | displayName | Slow Burn | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/FiendstoneKeep/Research/SlowBurn.asset` |
+|  | desc | Great units regain 0.2 more Glow a second. | yes |  |
+| Feraldis_StubbornDead | displayName | Stubborn Dead | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/FiendstoneKeep/Research/StubbornDead.asset` |
+|  | desc | Great units can spend 300 health on fighting without Glow, instead of 150. | yes |  |
 | Feraldis_Bloodsight | displayName | Bloodsight | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Research/Bloodsight.asset` |
 |  | desc | Your Scouts reveal bleeding enemies near them through the fog. | yes |  |
 | Feraldis_IronChains | displayName | Iron Chains | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Research/IronChains.asset` |
 |  | desc | Slaves work 10% harder: Mines and Labor Camps earn more. | yes |  |
-| Feraldis_PenExpansion | displayName | Pen Expansion | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Research/PenExpansion.asset` |
-|  | desc | Each Slave Pens building holds 2 more slaves. | yes |  |
 | Feraldis_VeilsteelChains | displayName | Shard Chains | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Research/VeilsteelChains.asset` |
 |  | desc | Slaves work a further 15% harder: Mines and Labor Camps earn more. | yes |  |
 | Feraldis_VeilstoneChains | displayName | Veilstone Chains | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Research/VeilstoneChains.asset` |
 |  | desc | Slaves work a further 10% harder: Mines and Labor Camps earn more. | yes |  |
 | Feraldis_Bellows1 | displayName | Bellows I | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/GreatForge/Research/Bellows1.asset` |
-|  | desc | Smelt and Arms Export bays use 20% less input for the same output. | yes |  |
+|  | desc | Every Forge bay works 10% faster. | yes |  |
 | Feraldis_Bellows2 | displayName | Bellows II | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/GreatForge/Research/Bellows2.asset` |
-|  | desc | Smelt and Arms Export bays use 45% less input for the same output. | yes |  |
+|  | desc | Every Forge bay works 20% faster in all. | yes |  |
 | Feraldis_Bellows3 | displayName | Bellows III | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/GreatForge/Research/Bellows3.asset` |
-|  | desc | Smelt and Arms Export bays use 75% less input for the same output. | yes |  |
-| Feraldis_DraughtFurnaces | displayName | Draught Furnaces | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/GreatForge/Research/DraughtFurnaces.asset` |
-|  | desc | Every Forge bay works 30% faster. | yes |  |
+|  | desc | Every Forge bay works 30% faster in all. | yes |  |
 | Feraldis_WarSmithing1 | displayName | War Smithing I | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/GreatForge/Research/WarSmithing1.asset` |
-|  | desc | Unlocks the Veilstone weapon upgrades at the Longhouse, Hall of Axes, Rig Yard and Engine Works. | yes |  |
+|  | desc | Unlocks the Veilstone weapon upgrades at the Halls of Arrows, Wheels and Stones. | yes |  |
 | Feraldis_WarSmithing2 | displayName | War Smithing II | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/GreatForge/Research/WarSmithing2.asset` |
-|  | desc | Unlocks the Shard weapon upgrades at the Longhouse, Hall of Axes, Rig Yard and Engine Works. | yes |  |
+|  | desc | Unlocks the Shard weapon upgrades at the Halls of Arrows, Wheels and Stones. | yes |  |
 | Feraldis_BarbedHeads | displayName | Barbed Heads | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Research/BarbedHeads.asset` |
 |  | desc | Every bleed your units inflict lasts 50% longer. | yes |  |
 | Feraldis_BloodritesRanged1 | displayName | Bloodrites I (Ranged) | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Research/BloodritesRanged1.asset` |
@@ -761,9 +805,9 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Feraldis_IronAxeheads | displayName | Iron Axeheads | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Research/IronAxeheads.asset` |
 |  | desc | Ranged units deal +15% damage. | yes |  |
 | Feraldis_PitchPots | displayName | Pitch Pots | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Research/PitchPots.asset` |
-|  | desc | Blood fires lit by Firethrowers burn 40% longer and spread 40% wider. | yes |  |
+|  | desc | Blood your army sets alight burns 40% longer and spreads 40% wider. | yes |  |
 | Feraldis_QuickHands | displayName | Quick Hands | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Research/QuickHands.asset` |
-|  | desc | Archers, Axe Throwers and Firethrowers attack 15% faster. | yes |  |
+|  | desc | Thrall Hurlers attack 15% faster. | yes |  |
 | Feraldis_VeilsteelAxeheads | displayName | Shard Axeheads | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Research/VeilsteelAxeheads.asset` |
 |  | desc | Ranged units deal a further +15% damage. | yes |  |
 | Feraldis_VeilstoneAxeheads | displayName | Veilstone Axeheads | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/HallOfAxes/Research/VeilstoneAxeheads.asset` |
@@ -779,23 +823,17 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Feraldis_IronBlades | displayName | Iron Blades | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Research/IronBlades.asset` |
 |  | desc | Cavalry deal +15% damage. | yes |  |
 | Feraldis_RideBy | displayName | Ride-By | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Research/RideBy.asset` |
-|  | desc | Raiders attack while riding, without stopping. | yes |  |
+|  | desc | Thrall Riders attack while riding, without stopping. | yes |  |
 | Feraldis_SpikedWheels | displayName | Spiked Wheels | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Research/SpikedWheels.asset` |
-|  | desc | War Chariot wheels deal 75% more damage to the infantry they drive through. | yes |  |
+|  | desc | The Trampler deals 75% more damage to what it drives over. | yes |  |
 | Feraldis_VeilsteelBlades | displayName | Shard Blades | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Research/VeilsteelBlades.asset` |
 |  | desc | Cavalry deal a further +15% damage. | yes |  |
 | Feraldis_VeilstoneBlades | displayName | Veilstone Blades | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/Pasture/Research/VeilstoneBlades.asset` |
 |  | desc | Cavalry deal a further +15% damage. | yes |  |
-| Feraldis_BarbedCoils | displayName | Barbed Coils | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Research/BarbedCoils.asset` |
-|  | desc | The Harpoon Rig's barbed wire stands 60% longer. | yes |  |
 | Feraldis_BloodBoilers | displayName | Blood Boilers | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Research/BloodBoilers.asset` |
 |  | desc | Siege engines move 20% faster while frenzied on blood. | yes |  |
-| Feraldis_FireOnTheMove | displayName | Fire on the Move | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Research/FireOnTheMove.asset` |
-|  | desc | Corpse Engines and Harpoon Rigs fire while driving. | yes |  |
 | Feraldis_IronShot | displayName | Iron Shot | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Research/IronShot.asset` |
 |  | desc | Siege engines deal +15% damage. | yes |  |
-| Feraldis_Overcharge | displayName | Overcharge | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Research/Overcharge.asset` |
-|  | desc | War Rigs gain Overcharge: double cannon damage for 6 s, at the cost of a tenth of the rig's health. | yes |  |
 | Feraldis_RunePlating1 | displayName | Rune Plating I | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Research/RunePlating1.asset` |
 |  | desc | Siege engines gain +2 armour. | yes |  |
 | Feraldis_RunePlating2 | displayName | Rune Plating II | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Research/RunePlating2.asset` |
@@ -806,12 +844,8 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | desc | Siege engines deal a further +15% damage. | yes |  |
 | Feraldis_VeilstoneShot | displayName | Veilstone Shot | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Research/VeilstoneShot.asset` |
 |  | desc | Siege engines deal a further +15% damage. | yes |  |
-| Feraldis_AlteredSelfPerception | displayName | Altered Self-Perception | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/AlteredSelfPerception.asset` |
-|  | desc | At 1 HP a Berserker becomes invulnerable for 10 s, then dies unless healed above a tenth of its health. | yes |  |
-| Feraldis_Berserk | displayName | Berserk | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/Berserk.asset` |
-|  | desc | Berserkers below a quarter of their health deal 50% more damage and move 20% faster. | yes |  |
 | Feraldis_Blooded | displayName | Blooded | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/Blooded.asset` |
-|  | desc | Thralls gain +10% HP. | yes |  |
+|  | desc | Every kind of Thrall gains +10% HP. | yes |  |
 | Feraldis_BloodritesInfantry1 | displayName | Bloodrites I (Infantry) | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/BloodritesInfantry1.asset` |
 |  | desc | Frenzied infantry deal +5% damage, and their frenzy lingers 0.5 s longer after they leave blood. | yes |  |
 | Feraldis_BloodritesInfantry2 | displayName | Bloodrites II (Infantry) | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/BloodritesInfantry2.asset` |
@@ -819,15 +853,15 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Feraldis_BloodritesInfantry3 | displayName | Bloodrites III (Infantry) | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/BloodritesInfantry3.asset` |
 |  | desc | Frenzied infantry deal +15% damage, and their frenzy lingers 1.5 s longer after they leave blood. | yes |  |
 | Feraldis_Chosen | displayName | Chosen | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/Chosen.asset` |
-|  | desc | Thralls gain a further +10% HP. | yes |  |
+|  | desc | Every kind of Thrall gains a further +10% HP. | yes |  |
 | Feraldis_Hamstring | displayName | Hamstring | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/Hamstring.asset` |
 |  | desc | Feraldis melee hits slow their target by 25% for 2 s. | yes |  |
 | Feraldis_IronWeapons | displayName | Iron Weapons | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/IronWeapons.asset` |
 |  | desc | Melee units deal +15% damage. | yes |  |
 | Feraldis_NoRetreat | displayName | No Retreat | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/NoRetreat.asset` |
 |  | desc | Frenzied Feraldis units cannot be slowed. | yes |  |
-| Feraldis_Reaver | displayName | Reaver | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/Reaver.asset` |
-|  | desc | Thralls gain a further +10% HP. | yes |  |
+| Feraldis_Reaver | displayName | Scarred | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/Reaver.asset` |
+|  | desc | Every kind of Thrall gains a further +10% HP. | yes |  |
 | Feraldis_VeilsteelWeapons | displayName | Shard Weapons | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/VeilsteelWeapons.asset` |
 |  | desc | Melee units deal a further +15% damage. | yes |  |
 | Feraldis_VeilstoneWeapons | displayName | Veilstone Weapons | yes | `Assets/GameData/TechTree/Civs/Feraldis/Buildings/WarHall/Research/VeilstoneWeapons.asset` |
@@ -859,16 +893,20 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | desc | Arrowyard units deal 18% more damage. | yes |  |
 | Runai_VeteranArchers | displayName | Veteran Archers | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Arrowyard/Research/VeteranArchers.asset` |
 |  | desc | Arrowyard units gain 15% health. | yes |  |
-| Runai_DuneRiders | displayName | Dune Riders | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/DuneRiders.asset` |
-|  | desc | Scouts ride: 20% faster, and they see 20% further. | yes |  |
+| Runai_DesertTrials | displayName | Desert Trials | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/DesertTrials.asset` |
+|  | desc | Your Workers have twice the health and a sling: they shoot enemies in reach when they have nothing to build. | yes |  |
 | Runai_IronTools | displayName | Iron Tools | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/IronTools.asset` |
 |  | desc | Workers build 30% faster. | yes |  |
-| Runai_PackAnimals | displayName | Pack Animals | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/PackAnimals.asset` |
-|  | desc | Caravans carry 40% more cargo. | yes |  |
+| Runai_Sandcutting | displayName | Sandcutting | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/Sandcutting.asset` |
+|  | desc | All your buildings cost 25% less. | yes |  |
+| Runai_ScoutingBalloons | displayName | Scouting Balloons | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/ScoutingBalloons.asset` |
+|  | desc | Your Scouts leave a balloon behind every 15 seconds. It hangs there and sees for 60 seconds. Ranged units and buildings that shoot can bring it down. | yes |  |
 | Runai_VeilsteelTools | displayName | Shard Tools | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/VeilsteelTools.asset` |
 |  | desc | Workers build faster still. | yes |  |
 | Runai_VeilstoneTools | displayName | Veilstone Tools | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/VeilstoneTools.asset` |
 |  | desc | Workers build faster again. | yes |  |
+| Runai_Wayfinding | displayName | Wayfinding | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Research/Wayfinding.asset` |
+|  | desc | All your buildings see 5% further. | yes |  |
 | Runai_EliteRiders | displayName | Elite Riders | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/GrazingGrounds/Research/EliteRiders.asset` |
 |  | desc | Grazing Grounds units gain 20% health. | yes |  |
 | Runai_FeignedRetreat | displayName | Feigned Retreat | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/GrazingGrounds/Research/FeignedRetreat.asset` |
@@ -951,38 +989,38 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |  | desc | Siege engines gain 15% health. | yes |  |
 | Runai_WagonLaager | displayName | Wagon Laager | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/SiegeWorkshop/Research/WagonLaager.asset` |
 |  | desc | A War Wagon that stands still for a few seconds gains armour. | yes |  |
+| Runai_Loads1 | displayName | Bigger Loads I | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/BiggerLoads1.asset` |
+|  | desc | A caravan's trip pays 1.7 times as much. | yes |  |
+| Runai_Loads2 | displayName | Bigger Loads II | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/BiggerLoads2.asset` |
+|  | desc | A caravan's trip pays 2.3 times as much as without Bigger Loads. | yes |  |
+| Runai_Loads3 | displayName | Bigger Loads III | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/BiggerLoads3.asset` |
+|  | desc | A caravan's trip pays 3.35 times as much as without Bigger Loads. | yes |  |
+| Runai_Caravans1 | displayName | Caravans I | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/Caravans1.asset` |
+|  | desc | Thessara's Crossing keeps 6 caravans. | yes |  |
+| Runai_Caravans2 | displayName | Caravans II | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/Caravans2.asset` |
+|  | desc | Thessara's Crossing keeps 8 caravans. | yes |  |
+| Runai_Caravans3 | displayName | Caravans III | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/Caravans3.asset` |
+|  | desc | Thessara's Crossing keeps 10 caravans. | yes |  |
 | Runai_Escort1 | displayName | Escort I | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/Escort1.asset` |
-|  | desc | Every caravan travels with an escort of 1 melee guard. | yes |  |
+|  | desc | Every caravan has 2 guards and 2 archers. | yes |  |
 | Runai_Escort2 | displayName | Escort II | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/Escort2.asset` |
-|  | desc | Each caravan's escort grows to 1 melee guard and 2 archers. | yes |  |
+|  | desc | Every caravan has 3 guards and 3 archers. | yes |  |
 | Runai_Escort3 | displayName | Escort III | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/Escort3.asset` |
-|  | desc | Each caravan's escort grows to 3 melee guards, 3 archers and 2 riders. | yes |  |
-| Runai_Caravan5 | displayName | Fifth Caravan | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/FifthCaravan.asset` |
-|  | desc | Every depot keeps one more caravan, up to five. | yes |  |
-| Runai_Caravan4 | displayName | Fourth Caravan | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/FourthCaravan.asset` |
-|  | desc | Every depot keeps one more caravan. | yes |  |
+|  | desc | Every caravan has 3 guards, 3 archers and 2 riders. | yes |  |
 | Runai_HardenedEscorts | displayName | Hardened Escorts I | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/HardenedEscorts.asset` |
 |  | desc | Escorts gain 30% health and deal 20% more damage. | yes |  |
 | Runai_HardenedEscorts2 | displayName | Hardened Escorts II | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/HardenedEscorts2.asset` |
 |  | desc | Escorts gain another 30% health and +1 armour. | yes |  |
 | Runai_HunkerDown | displayName | Hunker Down | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/HunkerDown.asset` |
 |  | desc | A caravan that falls to half health stops and gains 80% armour for 15 seconds. | yes |  |
-| Runai_LongHaulTariffs | displayName | Long-Haul Tariffs | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/LongHaulTariffs.asset` |
-|  | desc | Long trips pay a bigger distance bonus, with a higher cap on it. | yes |  |
-| Runai_MarketRights | displayName | Market Rights | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/MarketRights.asset` |
-|  | desc | Waystations become markets: a shorter, safer trip that pays less than a Fortress. | yes |  |
-| Runai_Caravan2 | displayName | Second Caravan | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/SecondCaravan.asset` |
-|  | desc | Every depot keeps a second caravan. | yes |  |
 | Runai_StrongAxles | displayName | Strong Axles I | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/StrongAxles.asset` |
 |  | desc | Caravans gain 40% health. | yes |  |
 | Runai_StrongAxles2 | displayName | Strong Axles II | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/StrongAxles2.asset` |
 |  | desc | Caravans gain +2 armour. | yes |  |
 | Runai_SwiftWheels | displayName | Swift Wheels I | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/SwiftWheels.asset` |
-|  | desc | Caravans move 20% faster. | yes |  |
+|  | desc | Caravans are 10% faster. | yes |  |
 | Runai_SwiftWheels2 | displayName | Swift Wheels II | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/SwiftWheels2.asset` |
-|  | desc | Caravans move another 15% faster. | yes |  |
-| Runai_Caravan3 | displayName | Third Caravan | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/ThirdCaravan.asset` |
-|  | desc | Every depot keeps one more caravan. | yes |  |
+|  | desc | Caravans are another 10% faster. | yes |  |
 | Runai_WagonArchers | displayName | Wagon Archers | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/ThessarasCrossing/Research/WagonArchers.asset` |
 |  | desc | Caravans shoot back at whatever attacks them. | yes |  |
 
@@ -992,14 +1030,20 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 |----|-------|------|----|-------|
 | Cartography | displayName | Cartography | yes | `Assets/GameData/TechTree/Sects/Antiquity/Buildings/Reliquary/Research/Cartography.asset` |
 |  | desc | Every territory you hold is fully visible to you; ground you lose falls back to explored. | yes |  |
+| Everburning | displayName | Everburning | yes | `Assets/GameData/TechTree/Sects/Ash/Buildings/AshPyre/Research/Everburning.asset` |
+|  | desc | Your fires burn 50% longer and hurt 25% more. They hurt your own units more as well. | yes |  |
 | DeepFoundations | displayName | Deep Foundations | yes | `Assets/GameData/TechTree/Sects/Fortitude/Buildings/Stonehold/Research/DeepFoundations.asset` |
 |  | desc | Walls, gates, towers and the Stonehold cost 20% less and build 30% faster. | yes |  |
 | CharterOfWorks | displayName | Charter of Works | yes | `Assets/GameData/TechTree/Sects/Prosperity/Buildings/Treasury/Research/CharterOfWorks.asset` |
 |  | desc | Gatherer's Huts, Mines and Veilstone Mines cost 20% less to build and to level up. | yes |  |
 | FieldHospital | displayName | Healing Ward | yes | `Assets/GameData/TechTree/Sects/Renewal/Buildings/MendingHall/Research/FieldHospital.asset` |
 |  | desc | No longer researched: a Litharch who serves the Sect of Renewal plants the Healing Ward. | yes |  |
+| Debris | displayName | Debris | yes | `Assets/GameData/TechTree/Sects/Ruin/Buildings/Ruinworks/Research/Debris.asset` |
+|  | desc | An enemy building that falls to you bursts: 60 damage to enemy units close to it, and 15% of its full health to the enemy buildings beside it. Walls neither burst nor are hurt. | yes |  |
 | EndlessMuster | displayName | Endless Muster | yes | `Assets/GameData/TechTree/Sects/War/Buildings/MusterYard/Research/EndlessMuster.asset` |
-|  | desc | Each building trains the first two units in its queue at once. Queue length is unchanged. | yes |  |
+|  | desc | Each hall trains the first two Thralls in its queue at once. Queue length is unchanged. | yes |  |
+| BloodDebt | displayName | Blood Debt | yes | `Assets/GameData/TechTree/Sects/Wrath/Buildings/ChainAltar/Research/BloodDebt.asset` |
+|  | desc | When an enemy kills one of your units, its full health is shared out among your wounded within 25 m of it. | yes |  |
 
 #### Research - Monuments
 
@@ -1065,13 +1109,14 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 
 | Id | Field | Text | PT | Asset |
 |----|-------|------|----|-------|
-| Scatter | abilityName | Scatter |  | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/CaravanMaster/Abilities/Scatter/Scatter.asset` |
-| CaravanOfSwords | abilityName | Caravan of Swords |  | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/CaravanOfSwords/CaravanOfSwords.asset` |
-| Exodus | abilityName | Exodus |  | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/Exodus/Exodus.asset` |
-| Mirage | abilityName | Mirage |  | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/Mirage/Mirage.asset` |
-| Wayfinding | abilityName | Wayfinding |  | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/Wayfinding/Wayfinding.asset` |
+| Scatter | abilityName | Scatter | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/CaravanMaster/Abilities/Scatter/Scatter.asset` |
+| SendBalloon | abilityName | Send Balloon | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Scout/Abilities/SendBalloon/SendBalloon.asset` |
+| CaravanOfSwords | abilityName | Caravan of Swords | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/CaravanOfSwords/CaravanOfSwords.asset` |
+| Exodus | abilityName | Exodus | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/Exodus/Exodus.asset` |
+| Mirage | abilityName | Mirage | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/Mirage/Mirage.asset` |
+| Wayfinding | abilityName | Wayfinding | yes | `Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/Abilities/Wayfinding/Wayfinding.asset` |
 | ReturnToWagons | abilityName | Return to Wagons | yes | `Assets/GameData/TechTree/Civs/Runai/Units/Escort/Abilities/ReturnToWagons/ReturnToWagons.asset` |
-| TheCall | abilityName | The Call |  | `Assets/GameData/TechTree/Civs/Runai/Units/Escort/Abilities/TheCall/TheCall.asset` |
+| TheCall | abilityName | The Call | yes | `Assets/GameData/TechTree/Civs/Runai/Units/Escort/Abilities/TheCall/TheCall.asset` |
 
 #### Abilities - Sects
 
@@ -1082,6 +1127,11 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Recall | abilityName | Recall |  | `Assets/GameData/TechTree/Sects/Antiquity/Units/ArchivistOfHours/Abilities/Recall/Recall.asset` |
 | StampOfRecord | abilityName | Stamp of Record |  | `Assets/GameData/TechTree/Sects/Antiquity/Units/ArchivistOfHours/Abilities/StampOfRecord/StampOfRecord.asset` |
 | StopTheHours | abilityName | Stop the Hours | yes | `Assets/GameData/TechTree/Sects/Antiquity/Units/ArchivistOfHours/Abilities/StopTheHours/StopTheHours.asset` |
+| EmberWard | abilityName | Ember Ward | yes | `Assets/GameData/TechTree/Sects/Ash/Abilities/EmberWard/EmberWard.asset` |
+| Coalbearer | abilityName | Coalbearer | yes | `Assets/GameData/TechTree/Sects/Ash/Units/Cinderwife/Abilities/Coalbearer/Coalbearer.asset` |
+| Furrow | abilityName | Furrow | yes | `Assets/GameData/TechTree/Sects/Ash/Units/Cinderwife/Abilities/Furrow/Furrow.asset` |
+| Kindle | abilityName | Kindle | yes | `Assets/GameData/TechTree/Sects/Ash/Units/Cinderwife/Abilities/Kindle/Kindle.asset` |
+| TheWorldAlight | abilityName | The World Alight | yes | `Assets/GameData/TechTree/Sects/Ash/Units/Cinderwife/Abilities/TheWorldAlight/TheWorldAlight.asset` |
 | RepairWard | abilityName | Repair Ward | yes | `Assets/GameData/TechTree/Sects/Fortitude/Abilities/RepairWard/RepairWard.asset` |
 | Challenge | abilityName | Challenge |  | `Assets/GameData/TechTree/Sects/Fortitude/Units/Warden/Abilities/Challenge/Challenge.asset` |
 | Drillmaster | abilityName | Drillmaster |  | `Assets/GameData/TechTree/Sects/Fortitude/Units/Warden/Abilities/Drillmaster/Drillmaster.asset` |
@@ -1089,7 +1139,10 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | TheRealmHolds | abilityName | The Realm Holds | yes | `Assets/GameData/TechTree/Sects/Fortitude/Units/Warden/Abilities/TheRealmHolds/TheRealmHolds.asset` |
 | BountyWard | abilityName | Bounty Ward | yes | `Assets/GameData/TechTree/Sects/Prosperity/Abilities/BountyWard/BountyWard.asset` |
 | Bounty | abilityName | Bounty | yes | `Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Bounty/Bounty.asset` |
+| Largesse | abilityName | Largesse | yes | `Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Largesse/Largesse.asset` |
 | Liquidate | abilityName | Liquidate | yes | `Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Liquidate/Liquidate.asset` |
+| Restock | abilityName | Restock | yes | `Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Restock/Restock.asset` |
+| Seize | abilityName | Seize | yes | `Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Seize/Seize.asset` |
 | Stake | abilityName | Stake | yes | `Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Stake/Stake.asset` |
 | Windfall | abilityName | Windfall | yes | `Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Windfall/Windfall.asset` |
 | HealingWard | abilityName | Healing Ward | yes | `Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/HealingWard.asset` |
@@ -1097,6 +1150,21 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Cauterize | abilityName | Cauterize |  | `Assets/GameData/TechTree/Sects/Renewal/Units/Surgeon/Abilities/Cauterize/Cauterize.asset` |
 | Lancet | abilityName | Lancet |  | `Assets/GameData/TechTree/Sects/Renewal/Units/Surgeon/Abilities/Lancet/Lancet.asset` |
 | TheGreatRewind | abilityName | The Great Rewind | yes | `Assets/GameData/TechTree/Sects/Renewal/Units/Surgeon/Abilities/TheGreatRewind/TheGreatRewind.asset` |
+| RustWard | abilityName | Rust Ward | yes | `Assets/GameData/TechTree/Sects/Ruin/Abilities/RustWard/RustWard.asset` |
+| Breach | abilityName | Breach | yes | `Assets/GameData/TechTree/Sects/Ruin/Units/Wrecker/Abilities/Breach/Breach.asset` |
+| LetItFall | abilityName | Let It Fall | yes | `Assets/GameData/TechTree/Sects/Ruin/Units/Wrecker/Abilities/LetItFall/LetItFall.asset` |
+| LooseStones | abilityName | Loose Stones | yes | `Assets/GameData/TechTree/Sects/Ruin/Units/Wrecker/Abilities/LooseStones/LooseStones.asset` |
+| StayDown | abilityName | Stay Down | yes | `Assets/GameData/TechTree/Sects/Ruin/Units/Wrecker/Abilities/StayDown/StayDown.asset` |
+| WarDrum | abilityName | War Drum | yes | `Assets/GameData/TechTree/Sects/War/Abilities/WarDrum/WarDrum.asset` |
+| ComeToHeel | abilityName | Come to Heel | yes | `Assets/GameData/TechTree/Sects/War/Units/Drovemaster/Abilities/ComeToHeel/ComeToHeel.asset` |
+| TheLastLevy | abilityName | The Last Levy | yes | `Assets/GameData/TechTree/Sects/War/Units/Drovemaster/Abilities/TheLastLevy/TheLastLevy.asset` |
+| UpAgain | abilityName | Up Again | yes | `Assets/GameData/TechTree/Sects/War/Units/Drovemaster/Abilities/UpAgain/UpAgain.asset` |
+| WhipHand | abilityName | Whip Hand | yes | `Assets/GameData/TechTree/Sects/War/Units/Drovemaster/Abilities/WhipHand/WhipHand.asset` |
+| GrudgeWard | abilityName | Grudge Ward | yes | `Assets/GameData/TechTree/Sects/Wrath/Abilities/GrudgeWard/GrudgeWard.asset` |
+| GiveBack | abilityName | Give Back | yes | `Assets/GameData/TechTree/Sects/Wrath/Units/Penitent/Abilities/GiveBack/GiveBack.asset` |
+| OpenWounds | abilityName | Open Wounds | yes | `Assets/GameData/TechTree/Sects/Wrath/Units/Penitent/Abilities/OpenWounds/OpenWounds.asset` |
+| TakeItOn | abilityName | Take It On | yes | `Assets/GameData/TechTree/Sects/Wrath/Units/Penitent/Abilities/TakeItOn/TakeItOn.asset` |
+| TheFullAccount | abilityName | The Full Account | yes | `Assets/GameData/TechTree/Sects/Wrath/Units/Penitent/Abilities/TheFullAccount/TheFullAccount.asset` |
 
 #### Abilities - The curse
 
@@ -1112,16 +1180,16 @@ Read from the ScriptableObjects (units, buildings, building levels, research, ab
 | Id | Field | Text | PT | Asset |
 |----|-------|------|----|-------|
 | BrokenOath | DisplayName | Broken Oath |  | `Assets/GameData/Scenes/Maps/Broken Oath/Broken Oath MapInfo.asset` |
-| Redmarch | DisplayName | Redmarch |  | `Assets/GameData/Scenes/Maps/Redmarch/Redmarch MapInfo.asset` |
 | FiendstonePass | DisplayName | Fiendstone Pass |  | `Assets/GameData/Scenes/Maps/Fiendstone Pass/Fiendstone Pass MapInfo.asset` |
-| Petalford | DisplayName | Petalford |  | `Assets/GameData/Scenes/Maps/Petalford/Petalford MapInfo.asset` |
+| Forgefall | DisplayName | Forgefall |  | `Assets/GameData/Scenes/Maps/Forgefall/Forgefall MapInfo.asset` |
 | Highfold | DisplayName | Highfold |  | `Assets/GameData/Scenes/Maps/Highfold/Highfold MapInfo.asset` |
-| Palecap | DisplayName | Palecap |  | `Assets/GameData/Scenes/Maps/Palecap/Palecap MapInfo.asset` |
 | Moatwatch | DisplayName | Moatwatch |  | `Assets/GameData/Scenes/Maps/Moatwatch/Moatwatch MapInfo.asset` |
+| Palecap | DisplayName | Palecap |  | `Assets/GameData/Scenes/Maps/Palecap/Palecap MapInfo.asset` |
+| Petalford | DisplayName | Petalford |  | `Assets/GameData/Scenes/Maps/Petalford/Petalford MapInfo.asset` |
+| Redmarch | DisplayName | Redmarch |  | `Assets/GameData/Scenes/Maps/Redmarch/Redmarch MapInfo.asset` |
 | Sallowmere | DisplayName | Sallowmere |  | `Assets/GameData/Scenes/Maps/Sallowmere/Sallowmere MapInfo.asset` |
 | Stillspan | DisplayName | Stillspan |  | `Assets/GameData/Scenes/Maps/Stillspan/Stillspan MapInfo.asset` |
 | TrineHollow | DisplayName | Trine Hollow |  | `Assets/GameData/Scenes/Maps/Trine Hollow/Trine Hollow MapInfo.asset` |
-| Forgefall | DisplayName | Forgefall |  | `Assets/GameData/Scenes/Maps/Forgefall/Forgefall MapInfo.asset` |
 | YielLymwerra | DisplayName | Yiel Lymwérra |  | `Assets/GameData/Scenes/Maps/Yiel Lymwerra/Yiel Lymwerra MapInfo.asset` |
 
 ### Scenarios
@@ -1387,48 +1455,52 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Always | UI | 99 | yes |
-| Own | UI | 99 | yes |
-| Friendly | UI | 99 | yes |
-| Smart | UI | 99 | yes |
-| None | UI | 99 | yes |
-| Economy | UI | 104 | yes |
-| Military | UI | 104 | yes |
-| Off | UI | 104 | yes |
-| Settings | UI | 129 | yes |
-| Main Menu | UI | 131 | yes |
-| Apply | UI | 132 | yes |
-| General | UI | 138, 141 | yes |
-| Keys | UI | 139, 176 | yes |
-| You | UI | 146 | yes |
-| Name | UI | 147 | yes |
-| Shown to other players. | UI | 147 | yes |
-| Picture | UI | 150 | yes |
-| Quality | UI | 151 | yes |
-| Higher looks better and costs frames. | UI | 151 | yes |
-| Resolution | UI | 152 | yes |
-| The one that fills your screen. | UI | 152 | yes |
-| Full screen | UI | 153 | yes |
-| Without a frame, or in a window. | UI | 153 | yes |
-| Ink outlines | UI | 154 | yes |
-| Pencil lines drawn round the world. | UI | 154 | yes |
-| Language | UI | 156 | yes |
-| Sound | UI | 166 | yes |
-| Everything | UI | 167 | yes |
-| Music | UI | 168 | yes |
-| Effects | UI | 169 | yes |
-| Clicks, voices, weapons and the world. | UI | 169 | yes |
-| In a match | UI | 171 | yes |
-| Health bars | UI | 172 | yes |
-| Whose health you see without pointing at them. | UI | 172 | yes |
-| Drag selection | UI | 173 | yes |
-| What a box keeps when it catches soldiers and workers. Ctrl or Alt: everything. | UI | 173 | yes |
-| Interface size | UI | 174 | yes |
-| How large the interface of a match is. From the next match on. | UI | 174 | yes |
-| {Mathf.RoundToInt(HudScaleValues[i] * 100f)}% | Unrouted? | 257 |  |
-| {r.width} × {r.height}   {Aspect(r)} | Unrouted? | 302 |  |
-| {r.width / a}:{r.height / a} | Unrouted? | 337 |  |
-| Settings applied! | UI | 400 | yes |
+| Always | UI | 101 | yes |
+| Own | UI | 101 | yes |
+| Friendly | UI | 101 | yes |
+| Smart | UI | 101 | yes |
+| None | UI | 101 | yes |
+| Economy | UI | 106 | yes |
+| Military | UI | 106 | yes |
+| Off | UI | 106 | yes |
+| Settings | UI | 131 | yes |
+| Main Menu | UI | 133 | yes |
+| Apply | UI | 134 | yes |
+| General | UI | 140, 143 | yes |
+| Keys | UI | 141, 181 | yes |
+| You | UI | 148 | yes |
+| Name | UI | 149 | yes |
+| Shown to other players. | UI | 149 | yes |
+| Picture | UI | 152 | yes |
+| Quality | UI | 153 | yes |
+| Higher looks better and costs frames. | UI | 153 | yes |
+| Resolution | UI | 154 | yes |
+| The one that fills your screen. | UI | 154 | yes |
+| Full screen | UI | 155 | yes |
+| Without a frame, or in a window. | UI | 155 | yes |
+| Ink outlines | UI | 156 | yes |
+| Pencil lines drawn round the world. | UI | 156 | yes |
+| Mist | UI | 158 | yes |
+| Over low ground and water. | UI | 158 | yes |
+| Weather effects | UI | 159 | yes |
+| Rain, snow, and what the wind carries. | UI | 159 | yes |
+| Language | UI | 161 | yes |
+| Sound | UI | 171 | yes |
+| Everything | UI | 172 | yes |
+| Music | UI | 173 | yes |
+| Effects | UI | 174 | yes |
+| Clicks, voices, weapons and the world. | UI | 174 | yes |
+| In a match | UI | 176 | yes |
+| Health bars | UI | 177 | yes |
+| Whose health you see without pointing at them. | UI | 177 | yes |
+| Drag selection | UI | 178 | yes |
+| What a box keeps when it catches soldiers and workers. Ctrl or Alt: everything. | UI | 178 | yes |
+| Interface size | UI | 179 | yes |
+| How large the interface of a match is. From the next match on. | UI | 179 | yes |
+| {Mathf.RoundToInt(HudScaleValues[i] * 100f)}% | Unrouted? | 262 |  |
+| {r.width} × {r.height}   {Aspect(r)} | Unrouted? | 309 |  |
+| {r.width / a}:{r.height / a} | Unrouted? | 344 |  |
+| Settings applied! | UI | 411 | yes |
 
 **`Assets/GameData/Scenes/Menus/Shared/BriefingList.cs`**
 
@@ -1520,7 +1592,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| OPEN | UI | 37 | yes |
+| OPEN | UI | 28 | yes |
 
 **`Assets/GameData/Scenes/Menus/Shared/MenuStage.cs`**
 
@@ -1570,6 +1642,25 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 ### In-match panels
 
+**`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Caravans.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| This is what the caravan carries. | UI | 68 | yes |
+| This is what they all carry. | UI | 68 | yes |
+| Carry this from the next loading on. What is on board now is still delivered. | UI | 69 | yes |
+| On its road of {0} m a trip pays {1}, whichever it carries: about {2} a minute. | UI | 71 | yes |
+| Back | UI | 92 | yes |
+| Back to everyone selected. | UI | 92 | yes |
+| a minute | UI | 158 | yes |
+| Caravans {0} / {1} | UI | 170 | yes |
+| One more caravan on {0} | UI | 185 | yes |
+| It is taken from the resource most of them carry, and changes at its next loading. | UI | 186 | yes |
+| {0} of {1} caravans carry it. | UI | 191 | yes |
+| A trip pays by the length of its road, and the same whichever it carries. Select a caravan and right-click a Trading Post, a Mine or a Sanctuary to give it that road. | UI | 192 | yes |
+| One caravan fewer on {0} | UI | 198 | yes |
+| It goes to the resource the fewest of them carry, from its next loading on. | UI | 199 | yes |
+
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Controls.cs`**
 
 | Text | Kind | Lines | PT |
@@ -1594,15 +1685,30 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Plan | UI | 82 | yes |
 | mixed | UI | 205 | yes |
 
+**`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Crews.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| {0} slaves stand idle. | UI | 35 | yes |
+| {0} of {1} slaves at work, {2} wanted. | UI | 37 | yes |
+| Each slave brings in an equal share. Idle slaves walk in by themselves and replace the dead. | UI | 39 | yes |
+| This building's crew | UI | 41 | yes |
+| One more slave | UI | 43 | yes |
+| One slave fewer | UI | 44 | yes |
+| {0} slaves on {1}, {2} places in all. | UI | 51 | yes |
+| Send a crew to {0} | UI | 54 | yes |
+| The nearest idle slaves go; if none are idle, the nearest from the resource with the most. | UI | 55 | yes |
+| Take a crew off {0} | UI | 57 | yes |
+
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Execute.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Maximum 5 Reliquaries | UI | 139 | yes |
-| No planted siege engine ready | UI | 175 | yes |
-| A wing is already under construction | UI | 215 | yes |
-| Training queue full | UI | 250 | yes |
-| Production queue full | UI | 277 | yes |
+| Maximum 5 Reliquaries | UI | 142 | yes |
+| No Catapult ready | UI | 178 | yes |
+| A wing is already under construction | UI | 218 | yes |
+| Training queue full | UI | 253 | yes |
+| Production queue full | UI | 280 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Market.cs`**
 
@@ -1629,22 +1735,21 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | Queue | UI | 43, 48 | yes |
-| Unit | UI | 131 | yes |
-| Building | UI | 131 | yes |
-| In production. | UI | 141 | yes |
-| In the queue. Click to take one out and get its price back. | UI | 142 | yes |
+| Unit | UI | 134 | yes |
+| Building | UI | 134 | yes |
+| In production. | UI | 144 | yes |
+| In the queue. Click to take one out and get its price back. | UI | 145 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.ReligionPanel.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Sect | UI | 88 | yes |
-| Landmarks | UI | 93 | yes |
-| Sect buildings | UI | 93 | yes |
-| Sect of {0} | UI | 186 | yes |
-| Unavailable in this edition. | UI | 188 | yes |
-| This sect has no building yet. | UI | 190 | yes |
-| Not available. | UI | 191 | yes |
+| Sect | UI | 87 | yes |
+| Landmarks | UI | 92 | yes |
+| Sect buildings | UI | 92 | yes |
+| Sect of {0} | UI | 184 | yes |
+| This sect has no building yet. | UI | 186 | yes |
+| Not available. | UI | 187 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Render.cs`**
 
@@ -1660,9 +1765,9 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Drop | UI | 249 | yes |
 | Drop the Shardroot | UI | 255 | yes |
 | Set it down here, safely. The hero loses its power and any hero may take it. | UI | 256 | yes |
-| Page {0}/{1} | UI | 450 | yes |
-| Page {0} of {1} | UI | 451 | yes |
-| This building has more actions than one grid holds. Click for the next page. | UI | 452 | yes |
+| Page {0}/{1} | UI | 455 | yes |
+| Page {0} of {1} | UI | 456 | yes |
+| This building has more actions than one grid holds. Click for the next page. | UI | 457 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Runes.cs`**
 
@@ -1684,42 +1789,44 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | No rune in this slot. | UI | 148 | yes |
 | Click to choose a rune for this slot. | UI | 149 | yes |
 | Runes are bought while you own a Great Forge. | UI | 150 | yes |
+| It casts this by itself in a fight, when it is of use. A click casts it now. | UI | 171 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Skills.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Skills | UI | 134 | yes |
-| used by itself | UI | 138 | yes |
-| Click to read this kind of unit on the left. | UI | 150 | yes |
-| None | UI | 154 | yes |
-| Passive | UI | 156 | yes |
-| Runes | UI | 286 | yes |
-| No skills of its own | UI | 308 | yes |
-| Unit | UI | 368 | yes |
-| Name | UI | 407 | yes |
-| Ranging Shot is not ready | UI | 459 | yes |
-| {0} is not ready | UI | 463 | yes |
-| at work | UI | 493 | yes |
-| {0} more blows | UI | 495 | yes |
-| {0} seconds | UI | 496, 514 | yes |
-| click to use | UI | 497, 515 | yes |
-| switched off | UI | 497 | yes |
-| ready | UI | 497, 515 | yes |
-| casting | UI | 514 | yes |
-| Charge | UI | 580 | yes |
-| automatic skill | UI | 586 | yes |
-| In effect. | UI | 596 | yes |
-| {0} more swings. | UI | 600 | yes |
-| Recharging - {0}s. | UI | 601 | yes |
-| &lt;color=#7FB069>Ready.&lt;/color> | UI | 605 | yes |
-| Automatic use: ON | UI | 611 | yes |
-| Right-click to turn it off. | UI | 612 | yes |
-| Automatic use: OFF | UI | 614 | yes |
-| Right-click to turn it on. | UI | 615 | yes |
-| Automatic use: ON for {0} of {1} | UI | 618 | yes |
-| Right-click to turn it on for all. | UI | 619 | yes |
-| Left-click to use it now. | UI | 620 | yes |
+| Skills | UI | 135 | yes |
+| used by itself | UI | 139 | yes |
+| Click to read this kind of unit on the left. | UI | 151 | yes |
+| None | UI | 155 | yes |
+| Passive | UI | 157 | yes |
+| Cargo and escort | UI | 288 | yes |
+| Runes | UI | 301 | yes |
+| No skills of its own | UI | 323 | yes |
+| Unit | UI | 383 | yes |
+| Name | UI | 422 | yes |
+| Ranging Shot is not ready | UI | 474 | yes |
+| {0} is not ready | UI | 478 | yes |
+| at work | UI | 508 | yes |
+| {0} more blows | UI | 510 | yes |
+| {0} seconds | UI | 511, 529 | yes |
+| click to use | UI | 512, 530 | yes |
+| switched off | UI | 512 | yes |
+| ready | UI | 512, 530 | yes |
+| casting | UI | 529 | yes |
+| Charge | UI | 598 | yes |
+| automatic skill | UI | 604 | yes |
+| In effect. | UI | 614 | yes |
+| {0} more swings. | UI | 618 | yes |
+| Recharging - {0}s. | UI | 619 | yes |
+| &lt;color=#7FB069>Ready.&lt;/color> | UI | 623 | yes |
+| Automatic use: ON | UI | 629 | yes |
+| Right-click to turn it off. | UI | 630 | yes |
+| Automatic use: OFF | UI | 632 | yes |
+| Right-click to turn it on. | UI | 633 | yes |
+| Automatic use: ON for {0} of {1} | UI | 636 | yes |
+| Right-click to turn it on for all. | UI | 637 | yes |
+| Left-click to use it now. | UI | 638 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.Slots.cs`**
 
@@ -1742,28 +1849,27 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| You have no {0}. | UI | 128 | yes |
-| A bar stores iron or veilstone, whichever is first paid into it. A FULL bar pays its own amount of that resource every minute; a bar that is not full pays nothing. Only the last bar also takes supplies. A withdrawal gives everything back and empties every bar. | UI | 130 | yes |
-| Deposit {0} {1} | UI | 139 | yes |
-| Deposit all the {0} that fits ({1}) | UI | 154 | yes |
-| The Vault's full {0} bars pay {1} {0} a minute now. | UI | 155 | yes |
-| Withdraw All ({0}) | UI | 170 | yes |
-| Gives back everything paid in. Every bar empties and stops paying. | UI | 171 | yes |
-| Only bar {0} takes supplies. It is locked: research {1} | UI | 188 | yes |
-| Bar {0} holds another resource, or is full | UI | 190 | yes |
-| No open bar takes {0}. Bar {1} is locked: research {2} | UI | 192 | yes |
-| No bar takes more {0} | UI | 194 | yes |
-| Bonus | UI | 256 | yes |
-| Any resource | UI | 277 | yes |
-| Iron or veilstone | UI | 277 | yes |
-| Locked | UI | 288 | yes |
-| Bar {0} is locked. Research {1} at the Vault to open it. It holds {2} iron or veilstone and pays {3} a minute when full. | UI | 291 | yes |
-| Bar {0} is empty: it takes {1}, whichever is paid in first, up to {2}.<br>Full, it pays {3} of it a minute. | UI | 302 | yes |
-| supplies, iron or veilstone | UI | 303 | yes |
-| iron or veilstone | UI | 303 | yes |
-| Bar {0} holds {1}: {2} / {3} stored.<br>It pays {4} {1} a minute when full{5}. | UI | 304 | yes |
-|  (paying now) | UI | 305 | yes |
-|  (not full: nothing yet) | UI | 305 | yes |
+| You have no {0}. | UI | 130 | yes |
+| A bar stores iron or veilstone, whichever is first paid into it. It is cut into {0} parts, and every part you fill pays its share of the bar's income of that resource, every minute. Only the last bar also takes supplies. A withdrawal gives everything back and empties every bar. | UI | 132 | yes |
+| Deposit {0} {1} | UI | 141 | yes |
+| Deposit all the {0} that fits ({1}) | UI | 156 | yes |
+| The Vault's {0} bars pay {1} {0} a minute now. | UI | 157 | yes |
+| Withdraw All ({0}) | UI | 172 | yes |
+| Gives back everything paid in. Every bar empties and stops paying. | UI | 173 | yes |
+| Only bar {0} takes supplies. It is locked: research {1} | UI | 190 | yes |
+| Bar {0} holds another resource, or is full | UI | 192 | yes |
+| No open bar takes {0}. Bar {1} is locked: research {2} | UI | 194 | yes |
+| No bar takes more {0} | UI | 196 | yes |
+| Bonus | UI | 258 | yes |
+| Any resource | UI | 280 | yes |
+| Iron or veilstone | UI | 280 | yes |
+| Locked | UI | 291 | yes |
+| Bar {0} is locked. Research {1} at the Vault to open it. It holds {2} iron or veilstone and pays {3} a minute when full. | UI | 294 | yes |
+| Bar {0} is empty: it takes {1}, whichever is paid in first, up to {2}.<br>Full, it pays {3} of it a minute. Each of its {4} parts pays its share, {5}, as soon as it is filled. | UI | 306 | yes |
+| supplies, iron or veilstone | UI | 307 | yes |
+| iron or veilstone | UI | 307 | yes |
+| Bar {0} holds {1}: {2} / {3} stored.<br>It is full and pays {4} {1} a minute. | UI | 310 | yes |
+| Bar {0} holds {1}: {2} / {3} stored.<br>It pays {4} {1} a minute now, {5} when full.<br>{6} more {1} fill the next part: +{7} a minute. | UI | 312 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/ActionsPanel/ActionsPanelPrefabBinder.cs`**
 
@@ -1775,20 +1881,20 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Fortress | UI | 107, 141 | yes |
 | Barracks | UI | 133 | yes |
 | Actions | UI | 268 | yes |
-| Queue | UI | 318 | yes |
-| Build | UI | 319 | yes |
-| Train and research | UI | 320 | yes |
-| Skills | UI | 321 | yes |
-| Every unit | UI | 431 | yes |
-| Vault bars | UI | 432 | yes |
-| Box | UI | 436 | yes |
-| Line | UI | 436 | yes |
-| Wedge | UI | 436 | yes |
-| Stagger | UI | 436 | yes |
-| &lt;b>Box&lt;/b><br>Compact rectangle. The all-round default — good for moving a mixed group without exposing a flank. | UI | 445 | yes |
-| &lt;b>Line&lt;/b><br>Wide, shallow rank. Maximises how many units can shoot or engage at once; fragile if hit from the side. | UI | 447 | yes |
-| &lt;b>Wedge&lt;/b><br>Arrowhead. Concentrates the leading edge for a charge that punches through a line. | UI | 449 | yes |
-| &lt;b>Stagger&lt;/b><br>Offset rows. Spreads the group out so area damage and siege hit fewer units at a time. | UI | 451 | yes |
+| Queue | UI | 319 | yes |
+| Build | UI | 320 | yes |
+| Train and research | UI | 321 | yes |
+| Skills | UI | 322 | yes |
+| Every unit | UI | 434 | yes |
+| Vault bars | UI | 435 | yes |
+| Box | UI | 440 | yes |
+| Line | UI | 440 | yes |
+| Wedge | UI | 440 | yes |
+| Stagger | UI | 440 | yes |
+| &lt;b>Box&lt;/b><br>Compact rectangle. The all-round default — good for moving a mixed group without exposing a flank. | UI | 449 | yes |
+| &lt;b>Line&lt;/b><br>Wide, shallow rank. Maximises how many units can shoot or engage at once; fragile if hit from the side. | UI | 451 | yes |
+| &lt;b>Wedge&lt;/b><br>Arrowhead. Concentrates the leading edge for a charge that punches through a line. | UI | 453 | yes |
+| &lt;b>Stagger&lt;/b><br>Offset rows. Spreads the group out so area damage and siege hit fewer units at a time. | UI | 455 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/HeroBar/HeroBarWidget.cs`**
 
@@ -1821,25 +1927,25 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Adopt a sect | UI | 69 | yes |
-| Culture | UI | 80 | yes |
-| Own | UI | 81 | yes |
-| Every sect grows in the same order: first power, second power, level II and its hero, strongest power, level III. | UI | 93 | yes |
-| Glow | UI | 104 | yes |
-| Name | UI | 113 | yes |
-| Build a Temple of Ridan to adopt sects | UI | 155, 233 | yes |
-| It is free, and it is for good. | UI | 173 | yes |
-| Every point you earn makes it grow. | UI | 174 | yes |
-| Each point you earn is shared by {0} sects; with one more, by {1}. | UI | 175 | yes |
-| {0} of {1} adopted | UI | 176 | yes |
-| your culture | UI | 182 | yes |
-| completes {0} | UI | 206 | yes |
-| adopted | UI | 208 | yes |
-| Not enough Religion Points | UI | 230 | yes |
-| All six sect slots are used | UI | 231 | yes |
-| Sect already adopted | UI | 232 | yes |
-| Cannot adopt this sect | UI | 234 | yes |
-| Sect of | UI | 242 | yes |
+| Adopt a sect | UI | 65 | yes |
+| Culture | UI | 75 | yes |
+| Own | UI | 76 | yes |
+| Every sect grows in the same order: first power, second power, level II and its hero, strongest power, level III. | UI | 86 | yes |
+| Glow | UI | 97 | yes |
+| Name | UI | 106 | yes |
+| Build a Temple of Ridan to adopt sects | UI | 148, 226 | yes |
+| It is free, and it is for good. | UI | 166 | yes |
+| Every point you earn makes it grow. | UI | 167 | yes |
+| Each point you earn is shared by {0} sects; with one more, by {1}. | UI | 168 | yes |
+| {0} of {1} adopted | UI | 169 | yes |
+| your culture | UI | 175 | yes |
+| completes {0} | UI | 199 | yes |
+| adopted | UI | 201 | yes |
+| Not enough Religion Points | UI | 223 | yes |
+| All six sect slots are used | UI | 224 | yes |
+| Sect already adopted | UI | 225 | yes |
+| Cannot adopt this sect | UI | 227 | yes |
+| Sect of | UI | 235 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/Religion/ReligionPanelBinder.Menu.cs`**
 
@@ -1896,8 +2002,8 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | That purchase is no longer available | UI | 428 | yes |
 | Adopt {0} more of these sects to complete it | UI | 476 | yes |
 | Adopt {0} to complete the set | UI | 483 | yes |
-| two sects of each culture | UI | 497 | yes |
-| four sects of one culture | UI | 497 | yes |
+| two sects of each culture | UI | 496 | yes |
+| four sects of one culture | UI | 496 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/Religion/ReligionPanelBinder.cs`**
 
@@ -1912,28 +2018,28 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | researched | UI | 270 | yes |
 | Rebuild the Temple to cast sect powers | UI | 305 | yes |
 | Not ready yet | UI | 308 | yes |
-| Sect buildings need a standing Temple of Ridan | UI | 382 | yes |
-| Raise the {0} first | UI | 397 | yes |
-| sect building | UI | 398 | yes |
-| Select Workers and use the button over the Temple's rubble to rebuild it. | UI | 438 | yes |
-| Religion unlocks in Age 1. | UI | 457 | yes |
-| Build a Temple of Ridan to unlock religion. | UI | 458 | yes |
-| First power | UI | 483 | yes |
-| Second power | UI | 483 | yes |
-| Strongest power | UI | 483 | yes |
-| Sect of | UI | 490 | yes |
-| Sect level {0}. Every unlocked power of the sect is cast at this level. | UI | 499 | yes |
-| Concord: cast one level higher, up to III. | UI | 501 | yes |
-| Level | UI | 513 | yes |
-| Reach | UI | 515 | yes |
-| Cooldown | UI | 516 | yes |
-| Cast | UI | 518 | yes |
-| Not yet. It comes by itself with the points you earn. | UI | 520 | yes |
-| cast from the column on the left | UI | 523 | yes |
-| Needs a standing Temple to build or rebuild. | UI | 537 | yes |
-| The hero comes with level II. | UI | 548 | yes |
-| Recruit at the sect building: {0} RP + resources. Unique. | UI | 550 | yes |
-| Revive at the sect building for its resources. Unique. | UI | 551 | yes |
+| Sect buildings need a standing Temple of Ridan | UI | 384 | yes |
+| Raise the {0} first | UI | 399 | yes |
+| sect building | UI | 400 | yes |
+| Select Workers and use the button over the Temple's rubble to rebuild it. | UI | 440 | yes |
+| Religion unlocks in Age 1. | UI | 459 | yes |
+| Build a Temple of Ridan to unlock religion. | UI | 460 | yes |
+| First power | UI | 485 | yes |
+| Second power | UI | 485 | yes |
+| Strongest power | UI | 485 | yes |
+| Sect of | UI | 492 | yes |
+| Sect level {0}. Every unlocked power of the sect is cast at this level. | UI | 501 | yes |
+| Concord: cast one level higher, up to III. | UI | 503 | yes |
+| Level | UI | 515 | yes |
+| Reach | UI | 517 | yes |
+| Cooldown | UI | 518 | yes |
+| Cast | UI | 520 | yes |
+| Not yet. It comes by itself with the points you earn. | UI | 522 | yes |
+| cast from the column on the left | UI | 525 | yes |
+| Needs a standing Temple to build or rebuild. | UI | 539 | yes |
+| The hero comes with level II. | UI | 550 | yes |
+| Recruit at the sect building: {0} RP + resources. Unique. | UI | 552 | yes |
+| Revive at the sect building for its resources. Unique. | UI | 553 | yes |
 
 **`Assets/GameData/Scenes/Menus/GameUI/SelectionBox/SelectionBoxBinder.cs`**
 
@@ -1948,31 +2054,38 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Upgrading<br>{0}% | UI | 77, 114 | yes |
-| Upgrade in progress | UI | 78 | yes |
-| {0}% complete | UI | 79 | yes |
-| Upgrade<br>queued | UI | 91, 116 | yes |
-| Upgrade queued | UI | 92 | yes |
-| It starts when this building finishes what it is working on. Right-click its slot in the queue to cancel and refund. | UI | 93 |  |
-| Upgrading at another building of this type | UI | 117 | yes |
-| A level-up raises every building of this type you own, so only one runs at a time. This one rises with it. | UI | 118 |  |
-| Upgrade<br>Lv {0} | UI | 136 | yes |
-| Upgrade to Level {0} | UI | 139 | yes |
-| Raises this building's stats and unlocks its next tier of units and research. | UI | 142 | yes |
-| Applies to all {0} buildings of this type you own, and every one you build later. | UI | 145 | yes |
-| Cost:  | UI | 147 | yes |
-| &lt;color=#C08040>Not enough resources.&lt;/color> | UI | 149 | yes |
-| Grants:  | UI | 167 | yes |
-| Range {0:0} m, fires every {1:0.0} s | UI | 194 | yes |
-| sight {0:0} m | UI | 196 | yes |
-| Shoots {0} targets at once | UI | 198 | yes |
-| Shoots one target | UI | 199 | yes |
-| + a ballista bolt ({0} siege damage) | UI | 201 | yes |
-| Not enough resources to upgrade | UI | 216 | yes |
-| Choose a culture before upgrading buildings | UI | 220 | yes |
-| Building is already at max level | UI | 224 | yes |
-| Production queue full | UI | 227 | yes |
-| Another building of this type is already upgrading | UI | 231 | yes |
+| Upgrading<br>{0}% | UI | 88, 127 | yes |
+| Upgrade in progress | UI | 89 | yes |
+| {0}% complete | UI | 90 | yes |
+| Upgrade<br>queued | UI | 102, 129 | yes |
+| Upgrade queued | UI | 103 | yes |
+| It starts when this building finishes what it is working on. Right-click its slot in the queue to cancel and refund. | UI | 104 |  |
+| Upgrading at another building of this type | UI | 130 | yes |
+| A level-up raises every building of this type you own, so only one runs at a time. This one rises with it. | UI | 131 |  |
+| Upgrade<br>Lv {0} | UI | 149 | yes |
+| Upgrade to Level {0} | UI | 152 | yes |
+| Raises this building's stats and unlocks its next tier of units and research. | UI | 155 | yes |
+| Applies to all {0} buildings of this type you own, and every one you build later. | UI | 158 | yes |
+| Cost:  | UI | 160, 196 | yes |
+| &lt;color=#C08040>Not enough resources.&lt;/color> | UI | 162, 199 | yes |
+| Upgrade to {0} | UI | 189 | yes |
+| Room for {0} foot soldiers, who shoot from inside | UI | 192 | yes |
+| It stands at level {0} at once, like those you have. | UI | 193 | yes |
+| Done in {0:0} s, without a Worker. It keeps watch meanwhile. | UI | 194 | yes |
+| &lt;color=#C08040>Only in territory you own.&lt;/color> | UI | 198 | yes |
+| Grants:  | UI | 217 | yes |
+| Range {0:0} m, fires every {1:0.0} s | UI | 251 | yes |
+| sight {0:0} m | UI | 253 | yes |
+| Shoots {0} targets at once | UI | 255 | yes |
+| Shoots one target | UI | 256 | yes |
+| + a ballista bolt ({0} siege damage) | UI | 258 | yes |
+| Not enough resources for all of them: {0} of {1} are being upgraded | UI | 293 | yes |
+| You can only build in your own territory | UI | 295 | yes |
+| Not enough resources to upgrade | UI | 309 | yes |
+| Choose a culture before upgrading buildings | UI | 313 | yes |
+| Building is already at max level | UI | 317 | yes |
+| Production queue full | UI | 320 | yes |
+| Another building of this type is already upgrading | UI | 324 | yes |
 
 ### In-match interface (UI / input)
 
@@ -2026,15 +2139,15 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| You have no Litharch | UI | 481 | yes |
-| You have no military units | UI | 519 | yes |
+| You have no Litharch | UI | 484 | yes |
+| You have no military units | UI | 522 | yes |
 
 **`Assets/GameSystems/Presentation/Input/WorldClickInput/WorldClickInput.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Only siege can damage walls | UI | 360 | yes |
-| Cannot fire on that target | UI | 373 | yes |
+| Only siege can damage walls | UI | 369 | yes |
+| Cannot fire on that target | UI | 382 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Common/ResourceIcons.cs`**
 
@@ -2048,7 +2161,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-|  —  | Notice | 104 |  |
+|  —  | Notice | 111 |  |
 
 **`Assets/GameSystems/Presentation/UI/Common/UIHelpers.cs`**
 
@@ -2080,21 +2193,21 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Fortress | UI | 110 | yes |
-| Hut | UI | 134 | yes |
-| Barracks | UI | 167, 195 | yes |
-| Conscription | UI | 170 | yes |
-| Drill | UI | 173 | yes |
-| Spearman | UI | 176 | yes |
-| Charge | UI | 178 | yes |
-| Brace | UI | 179 | yes |
-| Parry | UI | 183 | yes |
-| Requires Lv {0} | UI | 333, 371 | yes |
-| TempleOfRidan | UI | 370 |  |
-| Requires sect level {0} | UI | 371 | yes |
-| Requires {0} | UI | 379 | yes |
-| Time: {0}s | UI | 446 | yes |
-| Cost:  | UI | 447 | yes |
+| Fortress | UI | 112, 234 | yes |
+| Hut | UI | 136 | yes |
+| Barracks | UI | 169, 287 | yes |
+| Conscription | UI | 172 | yes |
+| Drill | UI | 175 | yes |
+| Spearman | UI | 178 | yes |
+| Charge | UI | 180 | yes |
+| Brace | UI | 181 | yes |
+| Parry | UI | 185 | yes |
+| Requires Lv {0} | UI | 425, 463 | yes |
+| TempleOfRidan | UI | 462 |  |
+| Requires sect level {0} | UI | 463 | yes |
+| Requires {0} | UI | 471 | yes |
+| Time: {0}s | UI | 538 | yes |
+| Cost:  | UI | 539 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Data/EntityExtractors.Buildings.cs`**
 
@@ -2124,18 +2237,14 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Mine | UI | 411 | yes |
 | Fortress | UI | 415 | yes |
 | Palisade | UI | 419 | yes |
-| Unavailable in this edition. | UI | 579, 751 | yes |
-| Already built - one Temple per faction. | UI | 583 | yes |
-| Limit reached - {0} per faction. | UI | 590, 617 | yes |
-| Adopt the Sect of {0} first (Religion menu, R). | UI | 611 | yes |
-| Needs a standing Temple of Ridan. | UI | 614 | yes |
-| Requires: Era {0} | UI | 663 | yes |
-| Costs {0} Religion Point — earned by drawing blood: kills and sacrifices | UI | 676 | yes |
-| Costs {0} Religion Point — earned by killing curse units | UI | 677 | yes |
-| Price shown is per hub. Each 3 m of wall costs {0} more. | UI | 690 | yes |
-| Vault of Almiérra | UI | 767 | yes |
-| Fiendstone Keep | UI | 768 | yes |
-| Thessara's Crossing | UI | 769 | yes |
+| Already built - one Temple per faction. | UI | 586 | yes |
+| Limit reached - {0} per faction. | UI | 593, 615 | yes |
+| Adopt the Sect of {0} first (Religion menu, R). | UI | 609 | yes |
+| Needs a standing Temple of Ridan. | UI | 612 | yes |
+| Requires: Era {0} | UI | 661 | yes |
+| Costs {0} Religion Point — earned by drawing blood: kills and sacrifices | UI | 674 | yes |
+| Costs {0} Religion Point — earned by killing curse units | UI | 675 | yes |
+| Price shown is per hub. Each 3 m of wall costs {0} more. | UI | 688 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Data/EntityExtractors.Names.cs`**
 
@@ -2184,7 +2293,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Trade Hub | UI | 363 | yes |
 | Trading Post | UI | 364 | yes |
 | Thessara's Bazaar | UI | 365 | yes |
-| Bazaar Wagon | UI | 366, 510 | yes |
+| Bazaar Wagon | UI | 366, 513 | yes |
 | Wagonworks | UI | 367 | yes |
 | Battle Tower | UI | 369 | yes |
 | Siege Yard | UI | 370, 384 | yes |
@@ -2209,88 +2318,90 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Unit | UI | 443 | yes |
 | Longbowman | UI | 463 | yes |
 | Militia | UI | 466 | yes |
-| Spearman | UI | 471, 478 | yes |
-| Berserker | UI | 472 | yes |
-| Skirmisher | UI | 479 | yes |
-| Raider | UI | 480, 498 | yes |
-| Catapult | UI | 481 | yes |
-| Crossbowman | UI | 488 | yes |
-| Cataphract | UI | 489 | yes |
-| Ballista | UI | 490 | yes |
-| Battering Ram | UI | 491 | yes |
-| Trebuchet | UI | 492 | yes |
-| Outrider | UI | 493 | yes |
-| Hunter | UI | 495 | yes |
-| Warboar Rider | UI | 496 | yes |
-| Siege Ram | UI | 497 | yes |
-| Ledger | UI | 500 | yes |
-| King Lexor | UI | 501 | yes |
-| Acolyte | UI | 503 | yes |
-| Iconoclast | UI | 504 | yes |
-| Lorekeeper | UI | 506 | yes |
-| Tinker | UI | 507 | yes |
-| Inquisitor | UI | 508 | yes |
-| Warbreaker | UI | 509 | yes |
-| Scar Guard | UI | 512 | yes |
-| Golem Autark | UI | 513 | yes |
-| Stone Warden | UI | 514 | yes |
-| Archivist Adept | UI | 515 | yes |
-| Flame Warden | UI | 516 | yes |
-| Vault Keeper | UI | 517 | yes |
-| Glassmark Arcanist | UI | 518 | yes |
-| Judicator | UI | 519 | yes |
-| Ashblade | UI | 520 | yes |
-| Brandbreaker | UI | 521 | yes |
-| Chaincaster | UI | 522 | yes |
-| Nullblade | UI | 523 | yes |
+| Spearman | UI | 471, 481 | yes |
+| Scouting Balloon | UI | 474 | yes |
+| Berserker | UI | 475 | yes |
+| Skirmisher | UI | 482 | yes |
+| Raider | UI | 483, 501 | yes |
+| Catapult | UI | 484 | yes |
+| Crossbowman | UI | 491 | yes |
+| Cataphract | UI | 492 | yes |
+| Ballista | UI | 493 | yes |
+| Battering Ram | UI | 494 | yes |
+| Cannon | UI | 495 | yes |
+| Outrider | UI | 496 | yes |
+| Hunter | UI | 498 | yes |
+| Warboar Rider | UI | 499 | yes |
+| Siege Ram | UI | 500 | yes |
+| Ledger | UI | 503 | yes |
+| King Lexor | UI | 504 | yes |
+| Acolyte | UI | 506 | yes |
+| Iconoclast | UI | 507 | yes |
+| Lorekeeper | UI | 509 | yes |
+| Tinker | UI | 510 | yes |
+| Inquisitor | UI | 511 | yes |
+| Warbreaker | UI | 512 | yes |
+| Scar Guard | UI | 515 | yes |
+| Golem Autark | UI | 516 | yes |
+| Stone Warden | UI | 517 | yes |
+| Archivist Adept | UI | 518 | yes |
+| Flame Warden | UI | 519 | yes |
+| Vault Keeper | UI | 520 | yes |
+| Glassmark Arcanist | UI | 521 | yes |
+| Judicator | UI | 522 | yes |
+| Ashblade | UI | 523 | yes |
+| Brandbreaker | UI | 524 | yes |
+| Chaincaster | UI | 525 | yes |
+| Nullblade | UI | 526 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Data/EntityExtractors.Research.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| You have {0} Religion Points. | UI | 42 | yes |
-| {0}<br>+{1} for 1 RP | UI | 48 | yes |
-| Ask the Petriarchy to support your cause: 1 Religion Point for {0} {1}. | UI | 49 | yes |
-| Army<br>{0} RP | UI | 54 | yes |
-| The Petriarchy's Army: {0} Religion Points call {1} sect units to the Temple. | UI | 55 | yes |
-| Supplies | UI | 58 | yes |
-| Iron | UI | 59 | yes |
-| Veilstone | UI | 60 | yes |
-| Ranging Shot | UI | 93 | yes |
-| Planted siege engines load an aimed shot: +100% damage on their next shot. | UI | 94 | yes |
-| Fortress | UI | 103 | yes |
-| Requires: {0} | UI | 164 | yes |
-| Requires sect level {0} | UI | 171 | yes |
-| Requires Lv {0} {1} | UI | 172 | yes |
-| {0}  (Lv {1}) | UI | 190 | yes |
-| All three wing slots are used | UI | 226 | yes |
-| A wing is already under construction | UI | 227 | yes |
-| Build {0} | UI | 240 | yes |
-| Recharging: {0}s | UI | 271 | yes |
-| Upgrade to Level {0} (every building of this type) | UI | 395 | yes |
+| You have {0} Religion Points. | UI | 43 | yes |
+| {0}<br>+{1} for 1 RP | UI | 49 | yes |
+| Ask the Petriarchy to support your cause: 1 Religion Point for {0} {1}. | UI | 50 | yes |
+| Army<br>{0} RP | UI | 55 | yes |
+| The Petriarchy's Army: {0} Religion Points call {1} sect units to the Temple. | UI | 56 | yes |
+| Supplies | UI | 59 | yes |
+| Iron | UI | 60 | yes |
+| Veilstone | UI | 61 | yes |
+| Ranging Shot | UI | 94 | yes |
+| Your Catapults load an aimed shot: +100% damage on their next shot. | UI | 95 | yes |
+| Fortress | UI | 104 | yes |
+| Requires: {0} | UI | 165 | yes |
+| Requires sect level {0} | UI | 172 | yes |
+| Requires Lv {0} {1} | UI | 173 | yes |
+| {0}  (Lv {1}) | UI | 191 | yes |
+| All three wing slots are used | UI | 227 | yes |
+| A wing is already under construction | UI | 228 | yes |
+| Build {0} | UI | 241 | yes |
+| Recharging: {0}s | UI | 272 | yes |
+| Upgrade to Level {0} (every building of this type) | UI | 396 | yes |
+| Upgrade to {0} | UI | 400 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Data/EntityExtractors.Training.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Power: {0} | UI | 114 | yes |
-| Requires Lv {0} {1} | UI | 117 | yes |
-| Returns at level {0}, with everything it had earned. | UI | 130 | yes |
-| Also costs {0} Religion Point(s) | UI | 135 | yes |
-| {0}  (Lv {1}) | UI | 141 | yes |
-| (Requires Reliquary lever Lv II) | UI | 239 | yes |
-| Scry | UI | 246 | yes |
-| Scry — reveal a distant area of the map ({0}m for {1}s). | UI | 247 | yes |
-| Lockout | UI | 250 | yes |
-| Ability Lockout — enemy attack & ability cooldowns in the target circle stop recovering for {0}s. | UI | 251 | yes |
-| Vision | UI | 253 | yes |
-| Vision Aura — a wide reveal around the Reliquary ({0}m for {1}s). | UI | 254 | yes |
-| Cost:  | UI | 328 | yes |
-| {0} Supplies, {1} Iron | UI | 329 | yes |
-| Inquisitor | UI | 364 | yes |
-| Inquisitor — Justice support caster. Periodically cleanses a debuff (such as a Codex freeze) from a nearby ally. | Unrouted? | 366 |  |
-| Warbreaker | UI | 370 | yes |
-| Warbreaker — War's heavy elite. A slow, hard-hitting frontline bruiser. | UI | 372 | yes |
+| Power: {0} | UI | 115 | yes |
+| Requires Lv {0} {1} | UI | 118 | yes |
+| Returns at level {0}, with everything it had earned. | UI | 131 | yes |
+| Also costs {0} Religion Point(s) | UI | 136 | yes |
+| {0}  (Lv {1}) | UI | 142 | yes |
+| (Requires Reliquary lever Lv II) | UI | 240 | yes |
+| Scry | UI | 247 | yes |
+| Scry — reveal a distant area of the map ({0}m for {1}s). | UI | 248 | yes |
+| Lockout | UI | 251 | yes |
+| Ability Lockout — enemy attack & ability cooldowns in the target circle stop recovering for {0}s. | UI | 252 | yes |
+| Vision | UI | 254 | yes |
+| Vision Aura — a wide reveal around the Reliquary ({0}m for {1}s). | UI | 255 | yes |
+| Cost:  | UI | 329 | yes |
+| {0} Supplies, {1} Iron | UI | 330 | yes |
+| Inquisitor | UI | 365 | yes |
+| Inquisitor — Justice support caster. Periodically cleanses a debuff (such as a Codex freeze) from a nearby ally. | Unrouted? | 367 |  |
+| Warbreaker | UI | 371 | yes |
+| Warbreaker — War's heavy elite. A slow, hard-hitting frontline bruiser. | UI | 373 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Data/EntityExtractors.cs`**
 
@@ -2343,44 +2454,44 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Close Gate | UI | 763 | yes |
 | Hand the gate back to its garrison: it opens for friendly units that come near and closes behind them. | UI | 765 | yes |
 | Bar the gate. It stays shut to your own units too — nothing routes through it while it is sealed. | UI | 766 | yes |
-| Empty ({0}/{1}) | UI | 805 | yes |
-| The Workers in this Farm step back out beside it. An empty Farm pays nothing. | UI | 807 | yes |
-| The men in this tower step back out beside it. | UI | 809 | yes |
-| The men in this wall section step back down on the friendly side. | UI | 810 | yes |
-| Unpack | UI | 868 | yes |
-| Unpack wagon back into Thessara's Bazaar | UI | 869 | yes |
-| Explore the Ruins | UI | 903 | yes |
-| Already explored: {0} | UI | 905 | yes |
-| Explore the ruins to activate this monument's buff, for good. It may also show you where the Shardroot lies. | UI | 907 | yes |
-| Pack | UI | 950 | yes |
-| Pack Bazaar into a mobile wagon | UI | 951 | yes |
-| supplies | UI | 991 | yes |
-| iron | UI | 992 | yes |
-| veilstone | UI | 993 | yes |
-| Walls are being upgraded. Wall actions return when the upgrade finishes or is cancelled. | UI | 1085 | yes |
-| Upgrading: {0} ({1}%) | UI | 1108 | yes |
-| Cancel Upgrade | UI | 1119 | yes |
-| Stop the wall upgrade and refund its cost. Wall actions unlock again. | UI | 1120 | yes |
-| Hero | UI | 1170, 1170 | yes |
-| Siege | UI | 1171 | yes |
-| Siege engine | UI | 1171 | yes |
-| Scout | UI | 1172 | yes |
-| Worker | UI | 1173, 1173 | yes |
-| Builder | UI | 1173 | yes |
-| Priest | UI | 1174 | yes |
-| Cavalry | UI | 1175 | yes |
-| Heavy | UI | 1175, 1178 | yes |
-| Heavy cavalry | UI | 1175 | yes |
-| Light cavalry | UI | 1175 | yes |
-| magic | UI | 1176 | yes |
-| Religious | UI | 1176 | yes |
-| Caster | UI | 1176 | yes |
-| Ranged | UI | 1177, 1177 | yes |
-| Infantry | UI | 1178 | yes |
-| Heavy infantry | UI | 1178 | yes |
-| Light infantry | UI | 1178 | yes |
-| Cost:  | UI | 1206 | yes |
-| Time: {0}s | UI | 1211 | yes |
+| Empty ({0}/{1}) | UI | 804 | yes |
+| The Workers in this Farm step back out beside it. An empty Farm pays nothing. | UI | 806 | yes |
+| The men in this tower step back out beside it. | UI | 808 | yes |
+| The men in this wall section step back down on the friendly side. | UI | 809 | yes |
+| Unpack | UI | 867 | yes |
+| Unpack wagon back into Thessara's Bazaar | UI | 868 | yes |
+| Explore the Ruins | UI | 902 | yes |
+| Already explored: {0} | UI | 904 | yes |
+| Explore the ruins to activate this monument's buff, for good. It may also show you where the Shardroot lies. | UI | 906 | yes |
+| Pack | UI | 949 | yes |
+| Pack Bazaar into a mobile wagon | UI | 950 | yes |
+| supplies | UI | 990 | yes |
+| iron | UI | 991 | yes |
+| veilstone | UI | 992 | yes |
+| Walls are being upgraded. Wall actions return when the upgrade finishes or is cancelled. | UI | 1084 | yes |
+| Upgrading: {0} ({1}%) | UI | 1107 | yes |
+| Cancel Upgrade | UI | 1118 | yes |
+| Stop the wall upgrade and refund its cost. Wall actions unlock again. | UI | 1119 | yes |
+| Hero | UI | 1169, 1169 | yes |
+| Siege | UI | 1170 | yes |
+| Siege engine | UI | 1170 | yes |
+| Scout | UI | 1171 | yes |
+| Worker | UI | 1172, 1172 | yes |
+| Builder | UI | 1172 | yes |
+| Priest | UI | 1173 | yes |
+| Cavalry | UI | 1174 | yes |
+| Heavy | UI | 1174, 1177 | yes |
+| Heavy cavalry | UI | 1174 | yes |
+| Light cavalry | UI | 1174 | yes |
+| magic | UI | 1175 | yes |
+| Religious | UI | 1175 | yes |
+| Caster | UI | 1175 | yes |
+| Ranged | UI | 1176, 1176 | yes |
+| Infantry | UI | 1177 | yes |
+| Heavy infantry | UI | 1177 | yes |
+| Light infantry | UI | 1177 | yes |
+| Cost:  | UI | 1205 | yes |
+| Time: {0}s | UI | 1210 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Data/FeraldisActions.cs`**
 
@@ -2396,42 +2507,50 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Build another bay — each one costs more than the last. | UI | 69 | yes |
 | Upgrade Bay {0} | UI | 78 | yes |
 | Raise the bay's level: it works faster. | UI | 79 | yes |
-| {0} — tier {1}. Stored blood {2:0}, drunk in all {3:0}. | UI | 93 | yes |
-| Costs {0:0} stored blood. | UI | 102 | yes |
-| Needs a tier {0} totem. | UI | 103 | yes |
-| Running. | UI | 104 | yes |
-| Ready in {0:0} s. | UI | 105 | yes |
-| Blood {0}/{1} | UI | 140 | yes |
-| Rising in {0:0} s | UI | 141 | yes |
-| Blood comes out of your Blood Pools as they fill. Idle slaves walk in by themselves, and slaves or Thralls right-clicked onto this building count too. | UI | 143 | yes |
-| The ritual is under way. | UI | 144 | yes |
-| Click: call it off. The price comes back, the dead do not. | UI | 145 | yes |
-| Click: stop calling slaves. Those already given still count. | UI | 146 | yes |
-| Revive {0} {1}/{2} | UI | 153 | yes |
-| {0} is dead. {1} blood and {2:0} seconds of ritual bring it back with everything built onto this building. It costs no resources. | UI | 154 | yes |
-| Your Blood Pools hold {0}. | UI | 156 | yes |
-| Click: take the blood from your pools and call every idle slave still needed. Or right-click this building with slaves or Thralls. | UI | 157 | yes |
-| {0} stands | UI | 167 | yes |
-| Draw {0} | UI | 168 | yes |
-| Blood {0} | UI | 168 | yes |
-| Costs its price and {0} blood, then {1:0} seconds of ritual. Your Blood Pools hold {2}; what is missing is taken as the pools fill, or from slaves and Thralls sent here. One for each building; if the building falls, it falls too. | UI | 170 | yes |
-| Its great unit still stands | UI | 172 | yes |
-| Complete | UI | 193 | yes |
-| This building takes one path only. To change it, demolish the building. | UI | 194 | yes |
-| The unit puts it on at this building, out of a fight. | UI | 195 | yes |
-| Choose it before the giant is drawn. | UI | 211 | yes |
-| Blood {0:0.#}/{1:0} | UI | 236 | yes |
-| Holds the blood of sacrifices. Rituals spend it before they call slaves, and while it is full every great unit regains Glow faster. Blood spilled nearby runs in. Right-click it with slaves or Thralls to throw them in. | UI | 237 | yes |
-| Trade for Veilstone | UI | 258 | yes |
-| Spend {0} religion points for {1} veilstone. You have {2}. | UI | 259 | yes |
-| Allies in range attack faster. | UI | 319 | yes |
-| Allies in range heal over time. | UI | 320 | yes |
-| Allies in range cannot drop below 1 HP. | UI | 321 | yes |
-| The whole radius counts as blood. | UI | 322 | yes |
-| supplies | UI | 333 | yes |
-| iron | UI | 334 | yes |
-| veilstone | UI | 335 | yes |
-| nothing | UI | 336 | yes |
+| Supplies | UI | 92 | yes |
+| Iron | UI | 104 | yes |
+| Veilstone | UI | 104 | yes |
+| Brings in {0:0} {1} a minute with the slaves inside now. | UI | 119 | yes |
+| {0} of {1} slaves at work, {2} wanted. | UI | 128 | yes |
+| The Forge works only as hard as its crew is full. | UI | 130 | yes |
+| One more slave | UI | 134 | yes |
+| One slave fewer | UI | 139 | yes |
+| {0} — tier {1}. Stored blood {2:0}, drunk in all {3:0}. | UI | 150 | yes |
+| Costs {0:0} stored blood. | UI | 159 | yes |
+| Needs a tier {0} totem. | UI | 160 | yes |
+| Running. | UI | 161 | yes |
+| Ready in {0:0} s. | UI | 162 | yes |
+| Blood {0}/{1} | UI | 197 | yes |
+| Rising in {0:0} s | UI | 198 | yes |
+| Blood comes out of your Blood Pools as they fill. Idle slaves walk in by themselves, and slaves or Thralls right-clicked onto this building count too. | UI | 200 | yes |
+| The ritual is under way. | UI | 201 | yes |
+| Click: call it off. The price comes back, the dead do not. | UI | 202 | yes |
+| Click: stop calling slaves. Those already given still count. | UI | 203 | yes |
+| Revive {0} {1}/{2} | UI | 210 | yes |
+| {0} is dead. {1} blood and {2:0} seconds of ritual bring it back with everything built onto this building. It costs no resources. | UI | 211 | yes |
+| Your Blood Pools hold {0}. | UI | 213 | yes |
+| Click: take the blood from your pools and call every idle slave still needed. Or right-click this building with slaves or Thralls. | UI | 214 | yes |
+| {0} stands | UI | 226 | yes |
+| Draw {0} | UI | 227 | yes |
+| Blood {0} | UI | 227 | yes |
+| Costs its price and {0} blood, then {1:0} seconds of ritual. Your Blood Pools hold {2}; what is missing is taken as the pools fill, or from slaves and Thralls sent here. One for each building; if the building falls, it falls too. | UI | 229 | yes |
+| It takes {0} population, and keeps it while it lies dead. | UI | 231 | yes |
+| Its great unit still stands | UI | 232 | yes |
+| Not enough room in the population for its great unit | UI | 232 | yes |
+| Complete | UI | 253 | yes |
+| This building takes one path only. To change it, demolish the building. | UI | 254 | yes |
+| The unit puts it on at this building, out of a fight. | UI | 255 | yes |
+| Choose it before the giant is drawn. | UI | 271 | yes |
+| Blood {0:0.#}/{1:0} | UI | 296 | yes |
+| Holds the blood of sacrifices. Rituals spend it before they call slaves, and while it is full every great unit regains Glow faster. Blood spilled nearby runs in. Right-click it with slaves or Thralls to throw them in. | UI | 297 | yes |
+| Allies in range attack faster. | UI | 357 | yes |
+| Allies in range heal over time. | UI | 358 | yes |
+| Allies in range cannot drop below 1 HP. | UI | 359 | yes |
+| The whole radius counts as blood. | UI | 360 | yes |
+| supplies | UI | 371 | yes |
+| iron | UI | 372 | yes |
+| veilstone | UI | 373 | yes |
+| nothing | UI | 374 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Ingame/AIBudgetWindow.cs`**
 
@@ -2485,6 +2604,27 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Picture | UI | 117 | yes |
 | Line | UI | 122 | yes |
 
+**`Assets/GameSystems/Presentation/UI/Ingame/Dock/CaravanView.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Supplies | UI | 28 | yes |
+| Iron | UI | 29 | yes |
+| Veilstone | UI | 30 | yes |
+| Loading {0} | UI | 39 | yes |
+| Carrying {0} | UI | 40 | yes |
+| Nothing on board | UI | 40 | yes |
+| nowhere yet | UI | 46 | yes |
+| {0} seconds left | UI | 106 | yes |
+| nobody is called | UI | 106 | yes |
+| Its soldiers walk back to the caravan before their time is up. | UI | 108 | yes |
+| All called soldiers walk back to their caravans before their time is up. | UI | 109 | yes |
+| {0} soldiers | UI | 116 | yes |
+| called | UI | 117 | yes |
+| no soldiers near | UI | 117 | yes |
+| Its soldiers are yours to command for {0} seconds. The caravan drives on alone. | UI | 120 | yes |
+| The soldiers of your caravans in this territory and the ones around it come to the hero and are yours to command for {0} seconds. Their caravans drive on alone. | UI | 121 | yes |
+
 **`Assets/GameSystems/Presentation/UI/Ingame/Dock/SectSigns.cs`**
 
 | Text | Kind | Lines | PT |
@@ -2525,15 +2665,18 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Spy Network | UI | 35 | yes |
 | Blinding Glare | UI | 35 | yes |
 | Nowhere to Hide | UI | 35 | yes |
-| Blood Rain | UI | 37 | yes |
-| Call to Arms | UI | 37 | yes |
 | Bloodfury | UI | 37 | yes |
+| Blood Levy | UI | 37 | yes |
+| Blood Rain | UI | 37 | yes |
+| Ashen Veil | UI | 38 | yes |
 | Pyre | UI | 38 | yes |
+| Walk the Pyre | UI | 38 | yes |
+| Sunder | UI | 39 | yes |
 | Unmake | UI | 39 | yes |
-| Profane Strike | UI | 39 | yes |
+| Seizure | UI | 39 | yes |
 | Final Hour | UI | 40 | yes |
 | Spite | UI | 40 | yes |
-| Wrathfire | UI | 40 | yes |
+| One Chain | UI | 40 | yes |
 | Stops and confuses the enemy | UI | 46 | yes |
 | Heals, and brings back the fallen | UI | 46 | yes |
 | Strengthens buildings and walls | UI | 47 | yes |
@@ -2542,10 +2685,10 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Marks those who kill, and punishes them | UI | 48 | yes |
 | Makes every kill count for more | UI | 49 | yes |
 | Sees what others hide | UI | 49 | yes |
-| More soldiers, sooner | UI | 50 | yes |
-| Burns the ground they stand on | UI | 50 | yes |
-| Breaks buildings | UI | 51 | yes |
-| Hits harder the closer it is to death | UI | 51 | yes |
+| Keeps the great units on their feet | UI | 50 | yes |
+| Makes fire safe for you alone | UI | 50 | yes |
+| Breaks buildings, or takes them | UI | 51 | yes |
+| Grows stronger as your own fall | UI | 51 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Ingame/Dock/SelectionCard.cs`**
 
@@ -2570,35 +2713,53 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Under construction | UI | 254 | yes |
 | Planned | UI | 255 | yes |
 | Hero, level {0} | UI | 272 | yes |
-| Unit | UI | 301 | yes |
-| Building | UI | 301 | yes |
-| Attack | UI | 359, 430 | yes |
-| Range | UI | 360, 431 | yes |
-| How far it strikes, in metres. | UI | 360, 431 | yes |
-| Charge | UI | 361 | yes |
-| Speed | UI | 361 | yes |
-| How far it walks in a second, in metres. | UI | 361 | yes |
-| Sight | UI | 362, 434 | yes |
-| How far it sees, in metres. | UI | 362, 434 | yes |
-| People | UI | 368 | yes |
-| ranged | UI | 377 | yes |
-| siege | UI | 377 | yes |
-| magic | UI | 378 | yes |
-| true | UI | 378 | yes |
-| melee | UI | 378 | yes |
-| Damage of a blow ({0}). | UI | 380 | yes |
-| One every {0} seconds. | UI | 382 | yes |
-| Built | UI | 406 | yes |
-| Damage of a shot. | UI | 430 | yes |
-| Housing | UI | 436 | yes |
-| How many people it gives a home. | UI | 436 | yes |
-| Supplies | UI | 438 | yes |
-| Iron | UI | 439 | yes |
-| Veilstone | UI | 440 | yes |
-| What it brings in a minute: {0}. | UI | 449 | yes |
-| This is how one of yours last saw it. It may have changed since. | UI | 484 | yes |
-| Only you can see it. It becomes a site when a Worker breaks ground. | UI | 490 | yes |
-| Delete cancels it and gives back the whole price. | UI | 491 | yes |
+| Yours for {0} seconds | UI | 279 | yes |
+| Guards a caravan | UI | 279 | yes |
+| Unit | UI | 307 | yes |
+| Building | UI | 307 | yes |
+| Attack | UI | 370, 467 | yes |
+| Range | UI | 371, 468 | yes |
+| How far it strikes, in metres. | UI | 371, 468 | yes |
+| Charge | UI | 372, 403 | yes |
+| Speed | UI | 372, 403 | yes |
+| How far it walks in a second, in metres. | UI | 372 | yes |
+| Sight | UI | 373, 471 | yes |
+| How far it sees, in metres. | UI | 373, 471 | yes |
+| People | UI | 379 | yes |
+| What this trip will pay on arrival, in {0}. It is being loaded. | UI | 389 | yes |
+| What this trip pays on arrival, in {0}. | UI | 390 | yes |
+| About {0} a minute on this road. | UI | 391 | yes |
+| From its next loading on it carries {0}. | UI | 392 | yes |
+| Road | UI | 395, 480 | yes |
+| The length of its road. The longer it is, the more a trip pays. | UI | 396 | yes |
+| You gave it this road. Right-click your Crossing to let it choose again. | UI | 397 | yes |
+| It chose this road itself. Right-click a Trading Post, a Mine or a Sanctuary to give it another. | UI | 398 | yes |
+| Soldiers | UI | 399 | yes |
+| {0} of them are called away. | UI | 400 | yes |
+| The fallen are replaced when it is back at the Crossing. | UI | 401 | yes |
+| How far it drives in a second, in metres. | UI | 403 | yes |
+| Next stop: {0} | UI | 405 | yes |
+| Drives to: {0} | UI | 405 | yes |
+| ranged | UI | 414 | yes |
+| siege | UI | 414 | yes |
+| magic | UI | 415 | yes |
+| true | UI | 415 | yes |
+| melee | UI | 415 | yes |
+| Damage of a blow ({0}). | UI | 417 | yes |
+| One every {0} seconds. | UI | 419 | yes |
+| Built | UI | 443 | yes |
+| Damage of a shot. | UI | 467 | yes |
+| Housing | UI | 473 | yes |
+| How many people it gives a home. | UI | 473 | yes |
+| Supplies | UI | 475, 505 | yes |
+| Iron | UI | 476, 506 | yes |
+| Veilstone | UI | 477 | yes |
+| The road to your Crossing. A caravan's trip on it pays {0}, about {1} a minute. | UI | 481 | yes |
+| Caravans on this road: {0} | UI | 482 | yes |
+| What it brings in a minute: {0}. | UI | 491 | yes |
+| This is how one of yours last saw it. It may have changed since. | UI | 532 | yes |
+| Only you can see it. It becomes a site when a Worker breaks ground. | UI | 538 | yes |
+| Delete cancels it and gives back the whole price. | UI | 539 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Ingame/Dock/SelectionDelete.cs`**
 
@@ -2623,83 +2784,115 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| ability | UI | 87 | yes |
-| &lt;i>This unit casts it by itself — you cannot trigger it.&lt;/i> | UI | 88 | yes |
-| casting {0:0.0}s | UI | 89 | yes |
-| &lt;color=#C08040>Recharging — {0}s.&lt;/color> | UI | 90 | yes |
-| &lt;color=#7FB069>Ready.&lt;/color> | UI | 91 | yes |
-| Serve {0} | UI | 97 | yes |
-| &lt;color=#C08040>This choice is for this Litharch's life: it will never plant another sect's ward.&lt;/color> | UI | 108 | yes |
-| passive | UI | 124 | yes |
-| Passive: {0} | UI | 128 | yes |
-| Serves {0} | UI | 133 | yes |
-| &lt;i>For life: this Litharch cannot plant another sect's ward.&lt;/i> | UI | 135 | yes |
-| Affects the caster. | UI | 192 | yes |
-| Targets one unit. | UI | 194, 269 | yes |
-| Targets an area. | UI | 195 | yes |
-| Continuous aura around the caster. | UI | 196 | yes |
-| Affects the whole faction. | UI | 197 | yes |
-| Allies of your culture. | UI | 206 | yes |
-| All allies. | UI | 207 | yes |
-| Allied cavalry. | UI | 208 | yes |
-| Enemies. | UI | 209 | yes |
-| Allied economy buildings. | UI | 210 | yes |
-| Allied ranged units. | UI | 211 | yes |
-| deals {0:0} {1} damage | UI | 217 | yes |
-| while idle: a random patch anywhere on the map | UI | 227 | yes |
-| Radius | UI | 230 | yes |
-| Range | UI | 232 | yes |
-| Lasts | UI | 235 | yes |
-| Always on | UI | 237 | yes |
-| Cooldown | UI | 241, 246 | yes |
-| Channel {0:0.#}s -- a new order, a stun or death interrupts it. | UI | 250 | yes |
-| Cast on one enemy unit. | UI | 260 | yes |
-| Cast on one of your units. | UI | 261 | yes |
-| Cast on one friendly unit. | UI | 262 | yes |
-| Cast on one unit. | UI | 263 | yes |
-| Cast on one enemy building. | UI | 264 | yes |
-| Cast on one of your buildings. | UI | 265 | yes |
-| Cast on one friendly building. | UI | 266 | yes |
-| Cast on one building. | UI | 267 | yes |
-| Cast on one enemy unit or building. | UI | 268 | yes |
-| % damage dealt | UI | 274 | yes |
-| % armour | UI | 275 | yes |
-|  armour | UI | 276 | yes |
-| % damage taken | UI | 277 | yes |
-| % move speed | UI | 278 | yes |
-| costs {0:0.#}% of max HP over the duration | UI | 280 | yes |
-| cannot drop below {0:0.#} HP | UI | 282 | yes |
-|  charge damage | UI | 283 | yes |
-| reveals fog of war | UI | 284 | yes |
-| % resource yield | UI | 285 | yes |
-| blocks further automation | UI | 286 | yes |
-| sight grows while standing still | UI | 287 | yes |
-| % damage on the next charge | UI | 288 | yes |
-| cannot attack while it lasts | UI | 289 | yes |
-| plants a Healing Ward that slowly heals nearby allies until it is destroyed (one blow breaks it) | UI | 290 | yes |
-| plants a Celestar Lookout: now and then it reveals enemy units in the territories that border the one it stands in, until it is destroyed (one blow breaks it) | UI | 293 | yes |
-| plants a Bounty Ward: an allied unit that dies inside its circle pays back part of its price, until the ward is destroyed (one blow breaks it) | UI | 294 | yes |
-| plants a Repair Ward that slowly repairs allied buildings around it until it is destroyed (one blow breaks it) | UI | 295 | yes |
-| plants a ward | UI | 296 | yes |
-| % fire rate | UI | 298 | yes |
-| calls in a temporary army that grows with the hero's level | UI | 299 | yes |
-| hurls every enemy in the radius into the air; enemy buildings take heavy damage | UI | 300 | yes |
-| places a Cleansing Ward that clears cursed ground in a growing circle until it is destroyed | UI | 301 | yes |
-| {0:0} veterans answer around the hero for the duration | UI | 302 | yes |
-| takes {0:0}% of every hostile faction's stockpile | UI | 303 | yes |
-| every hostile unit on the map is frozen for {0:0}s; enemy heroes' abilities go on cooldown | UI | 304 | yes |
-| your whole army is healed; up to {0:0} fallen units return | UI | 305 | yes |
-| hostile units on your ground lose {0:0}% of max HP; your buildings cannot be hurt | UI | 306 | yes |
-| everything that dies near the hero, his own side included, pays you {0:0}% of its cost | UI | 307 | yes |
-| every enemy unit in the circle dies and its owner is refunded its cost; heroes are immune; the circle grows {0:0.#} m a hero level | UI | 308 | yes |
-| the extractor under the hero pays +{0:0.#}% until it takes damage | UI | 309 | yes |
-| one strong pulse clears the cursed ground in the circle; leaves no building behind | UI | 310 | yes |
-| melee | UI | 316 | yes |
-| ranged | UI | 317 | yes |
-| siege | UI | 318 | yes |
-| true | UI | 319 | yes |
-| magic | UI | 320 | yes |
-| The caster is gone | UI | 375, 419, 467, 507 | yes |
+| ability | UI | 98 | yes |
+| Cooldown | UI | 99, 277, 282 | yes |
+| &lt;i>This unit casts it by itself — you cannot trigger it.&lt;/i> | UI | 101 | yes |
+| casting {0:0.0}s | UI | 102 | yes |
+| &lt;color=#C08040>Recharging — {0}s.&lt;/color> | UI | 103 | yes |
+| &lt;color=#7FB069>Ready.&lt;/color> | UI | 104 | yes |
+| Serve {0} | UI | 110 | yes |
+| &lt;color=#C08040>This choice is for this Litharch's life: it will never plant another sect's ward.&lt;/color> | UI | 121 | yes |
+| passive | UI | 137 | yes |
+| Passive: {0} | UI | 141 | yes |
+| Serves {0} | UI | 146 | yes |
+| &lt;i>For life: this Litharch cannot plant another sect's ward.&lt;/i> | UI | 148 | yes |
+| Affects the caster. | UI | 227 | yes |
+| Targets one unit. | UI | 229, 305 | yes |
+| Pick the way it should fly. | UI | 231 | yes |
+| Targets an area. | UI | 231 | yes |
+| Continuous aura around the caster. | UI | 232 | yes |
+| Affects the whole faction. | UI | 233 | yes |
+| Allies of your culture. | UI | 242 | yes |
+| All allies. | UI | 243 | yes |
+| Allied cavalry. | UI | 244 | yes |
+| Enemies. | UI | 245 | yes |
+| Allied economy buildings. | UI | 246 | yes |
+| Allied ranged units. | UI | 247 | yes |
+| deals {0:0} {1} damage | UI | 253 | yes |
+| while idle: a random patch anywhere on the map | UI | 263 | yes |
+| Radius | UI | 266 | yes |
+| Range | UI | 268 | yes |
+| Lasts | UI | 271 | yes |
+| Always on | UI | 273 | yes |
+| Channel {0:0.#}s -- a new order, a stun or death interrupts it. | UI | 286 | yes |
+| Cast on one enemy unit. | UI | 296 | yes |
+| Cast on one of your units. | UI | 297 | yes |
+| Cast on one friendly unit. | UI | 298 | yes |
+| Cast on one unit. | UI | 299 | yes |
+| Cast on one enemy building. | UI | 300 | yes |
+| Cast on one of your buildings. | UI | 301 | yes |
+| Cast on one friendly building. | UI | 302 | yes |
+| Cast on one building. | UI | 303 | yes |
+| Cast on one enemy unit or building. | UI | 304 | yes |
+| % damage dealt | UI | 310 | yes |
+| % armour | UI | 311 | yes |
+|  armour | UI | 312 | yes |
+| % damage taken | UI | 313 | yes |
+| % move speed | UI | 314 | yes |
+| costs {0:0.#}% of max HP over the duration | UI | 316 | yes |
+| cannot drop below {0:0.#} HP | UI | 318 | yes |
+|  charge damage | UI | 319 | yes |
+| reveals fog of war | UI | 320 | yes |
+| % resource yield | UI | 321 | yes |
+| blocks further automation | UI | 322 | yes |
+| sight grows while standing still | UI | 323 | yes |
+| % damage on the next charge | UI | 324 | yes |
+| cannot attack while it lasts | UI | 325 | yes |
+| plants a Healing Ward that slowly heals nearby allies until it is destroyed (one blow breaks it) | UI | 326 | yes |
+| plants a Celestar Lookout: now and then it reveals enemy units in the territories that border the one it stands in, until it is destroyed (one blow breaks it) | UI | 329 | yes |
+| plants a Bounty Ward: an allied unit that dies inside its circle pays back part of its price, until the ward is destroyed (one blow breaks it) | UI | 330 | yes |
+| plants a Repair Ward that slowly repairs allied buildings around it until it is destroyed (one blow breaks it) | UI | 331 | yes |
+| plants a War Drum: allied units in its circle attack faster, until it is destroyed (one blow breaks it) | UI | 332 | yes |
+| plants an Ember Ward: enemy units in its circle lose health all the time, until it is destroyed (one blow breaks it) | UI | 333 | yes |
+| plants a Rust Ward: enemy buildings in its circle cannot be repaired, until it is destroyed (one blow breaks it) | UI | 334 | yes |
+| plants a Grudge Ward: an enemy unit that kills one of yours in its circle is hurt, until the ward is destroyed (one blow breaks it) | UI | 335 | yes |
+| plants a ward | UI | 336 | yes |
+| % fire rate | UI | 338 | yes |
+| calls in a temporary army that grows with the hero's level | UI | 339 | yes |
+| hurls every enemy in the radius into the air; enemy buildings take heavy damage | UI | 340 | yes |
+| places a Cleansing Ward that clears cursed ground in a growing circle until it is destroyed | UI | 341 | yes |
+| {0:0} veterans answer around the hero for the duration | UI | 342 | yes |
+| takes {0:0}% of every hostile faction's stockpile | UI | 343 | yes |
+| every hostile unit on the map is frozen for {0:0}s; enemy heroes' abilities go on cooldown | UI | 344 | yes |
+| your whole army is healed; up to {0:0} of the units you have lost return, the last to fall first | UI | 345 | yes |
+| hostile units on your ground lose {0:0}% of max HP; your buildings cannot be hurt | UI | 346 | yes |
+| everything that dies near the hero, his own side included, pays you {0:0}% of its cost | UI | 347 | yes |
+| throws a handful of coins: enemies round the place where they fall go for them, and neither fight nor obey meanwhile | UI | 348 | yes |
+| every enemy unit that dies near him pays you {0:0}% of what it cost: its supplies | UI | 349 | yes |
+| its iron too from hero level {0:0} | UI | 350 | yes |
+| its veilstone too from hero level {0:0} | UI | 351 | yes |
+| your side's units near him get {0:0} health back and lose whatever enemies have put on them | UI | 352 | yes |
+| the {0:0} enemy soldiers nearest to him are yours for good; no heroes, great units, Workers or Scouts | UI | 353 | yes |
+| the extractor under the hero pays +{0:0.#}% until it takes damage | UI | 354 | yes |
+| your Thralls near him do {0:0}% more damage | UI | 355 | yes |
+| every Thrall of yours he can see runs to him, {0:0}% faster, and fights on the way | UI | 356 | yes |
+| the next great unit of yours to fall near him rises at once with {0:0}% of its health | UI | 357 | yes |
+| up to {0:0} of your Slaves become Warbreakers wherever they work; when it is over the survivors die | UI | 358 | yes |
+| no fire hurts her; fire near her does {0:0}% more to enemy units and buildings | UI | 359 | yes |
+| draws a burning line where it catches {0:0} enemies or more, never across her own side | UI | 360 | yes |
+| the blood round an enemy who stands in it catches fire | UI | 361 | yes |
+| every enemy unit on the map burns for {0:0} damage and all blood catches fire | UI | 362 | yes |
+| enemy buildings near him lose {0:0}% of their armour | UI | 363 | yes |
+| the nearest enemy building that shoots or trains does neither for a time | UI | 364 | yes |
+| pulls down the nearest enemy wall section | UI | 365 | yes |
+| every enemy building in the circle crumbles; a capital, a landmark or a Temple loses {0:0}% of the health it has left | UI | 366 | yes |
+| the lower his health, the harder he hits: up to {0:0}% more | UI | 367 | yes |
+| takes {0:0}% of what a badly hurt great unit or hero near him suffers | UI | 368 | yes |
+| one enemy takes all the damage he has suffered lately, {0:0} at most | UI | 369 | yes |
+| all the damage enemies did to you in the last minute goes back to those who did it, {0:0} each at most | UI | 370 | yes |
+| sends a balloon that flies straight on, over everything, to the edge of the map and shows you what lies below it; ranged units, ballistas and buildings that shoot can bring it down | UI | 371 | yes |
+| your units near him move {0:0}% faster | UI | 372 | yes |
+| {0:0} false riders appear round him: enemies go for them, and they hurt nobody | UI | 373 | yes |
+| all your caravans shoot at enemies in reach and take much less damage | UI | 374 | yes |
+| your whole army crosses the map to the place you choose; Workers and caravans stay at their work | UI | 375 | yes |
+| your caravans in the circle make for the nearer end of their road; one that comes back to where it loaded is not paid | UI | 376 | yes |
+| one strong pulse clears the cursed ground in the circle; leaves no building behind | UI | 377 | yes |
+| melee | UI | 383 | yes |
+| ranged | UI | 384 | yes |
+| siege | UI | 385 | yes |
+| true | UI | 386 | yes |
+| magic | UI | 387 | yes |
+| The caster is gone | UI | 442, 486, 534, 574 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Ingame/FieldGuide/FieldGuidePages.Game.cs`**
 
@@ -2708,43 +2901,50 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Fortress | UI | 22, 24 | yes |
 | Barracks | UI | 22, 24 | yes |
 | Mine | UI | 22, 25 | yes |
-| Hut | UI | 23, 70 | yes |
+| Hut | UI | 23, 72 | yes |
 | Palisade | UI | 23 | yes |
-| Outrider | UI | 52 | yes |
-| Cataphract | UI | 52 | yes |
-| Other buildings | UI | 70 | yes |
-| The way to Age 1 | UI | 73 | yes |
-| Age 0 | UI | 78 | yes |
-| Everyone begins with these. | UI | 78 | yes |
-| Level {0} | UI | 90, 101, 135 | yes |
-| {0}: soldiers | UI | 93 | yes |
-| Who is trained where, and from which level of the building on. | UI | 93 | yes |
-| {0}: research for the army | UI | 94 | yes |
-| What each building has to teach, level by level. | UI | 94 | yes |
-| Sects at level {0} | UI | 101 | yes |
-| {0}: the other research | UI | 104 | yes |
-| Economy, walls and faith. | UI | 104 | yes |
-| Research | UI | 166, 245 | yes |
-| The sects of {0} | UI | 212 | yes |
-| The four sects of {0}, and who serves them. | UI | 213 | yes |
-| Powers | UI | 235 | yes |
-| Building | UI | 237 | yes |
-| Soldiers | UI | 238 | yes |
-| Hero | UI | 239 | yes |
-| Call to the Banners | UI | 261 | yes |
-| A great army of veterans gathers round the king and fights for a time. | UI | 261 | yes |
-| Foreclosure | UI | 262 | yes |
-| A large share of every enemy's stores becomes yours. | UI | 262 | yes |
-| Stop the Hours | UI | 263 | yes |
-| Every enemy on the map stands frozen, and enemy heroes lose their abilities for a while. | UI | 263 | yes |
-| The Great Rewind | UI | 264 | yes |
-| Your whole army is healed, and those who have just fallen come back. | UI | 264 | yes |
-| The Realm Holds | UI | 265 | yes |
-| Enemies on your ground lose most of their health, and nothing can hurt your buildings for a time. | UI | 265 | yes |
-| Windfall | UI | 266 | yes |
-| For a time every death near him pays you a part of its price, his own side's too. | UI | 266 | yes |
-| For a time your whole army fights in a frenzy and cannot die. | UI | 267 | yes |
-| Your whole army crosses the map to the place you choose. | UI | 268 | yes |
+| Other buildings | UI | 72 | yes |
+| The way to Age 1 | UI | 75 | yes |
+| Age 0 | UI | 80 | yes |
+| Everyone begins with these. | UI | 80 | yes |
+| Level {0} | UI | 92, 103, 137 | yes |
+| {0}: soldiers | UI | 95 | yes |
+| Who is trained where, and from which level of the building on. | UI | 95 | yes |
+| {0}: research for the army | UI | 96 | yes |
+| What each building has to teach, level by level. | UI | 96 | yes |
+| Sects at level {0} | UI | 103 | yes |
+| {0}: the other research | UI | 106 | yes |
+| Economy, walls and faith. | UI | 106 | yes |
+| Research | UI | 168, 246 | yes |
+| The sects of {0} | UI | 213 | yes |
+| The four sects of {0}, and who serves them. | UI | 214 | yes |
+| Powers | UI | 236 | yes |
+| Building | UI | 238 | yes |
+| Soldiers | UI | 239 | yes |
+| Hero | UI | 240 | yes |
+| Call to the Banners | UI | 262 | yes |
+| A great army of veterans gathers round the king and fights for a time. | UI | 262 | yes |
+| Foreclosure | UI | 263 | yes |
+| A large share of every enemy's stores becomes yours. | UI | 263 | yes |
+| Stop the Hours | UI | 264 | yes |
+| Every enemy on the map stands frozen, and enemy heroes lose their abilities for a while. | UI | 264 | yes |
+| The Great Rewind | UI | 265 | yes |
+| Your whole army is healed, and those who fell since the match began come back. | UI | 265 | yes |
+| The Realm Holds | UI | 266 | yes |
+| Enemies on your ground lose most of their health, and nothing can hurt your buildings for a time. | UI | 266 | yes |
+| Seize | UI | 267 | yes |
+| The twenty enemy soldiers nearest to him change sides for good. | UI | 267 | yes |
+| For a time your whole army fights in a frenzy and cannot die. | UI | 268 | yes |
+| The Last Levy | UI | 269 | yes |
+| Every Slave takes up arms where it stands and fights for a minute; those who live to the end of it die. | UI | 269 | yes |
+| The World Alight | UI | 270 | yes |
+| Every enemy unit on the map burns, and all spilt blood catches fire. | UI | 270 | yes |
+| Let It Fall | UI | 271 | yes |
+| Every enemy building in a wide circle crumbles; a capital, a landmark or a Temple loses half of what it has left. | UI | 271 | yes |
+| The Full Account | UI | 272 | yes |
+| All the damage your enemies did to you in the last minute goes back to those who did it. | UI | 272 | yes |
+| Exodus | UI | 273 | yes |
+| Your whole army crosses the map to the place you choose. | UI | 273 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Ingame/FieldGuide/FieldGuidePages.cs`**
 
@@ -2865,7 +3065,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Market | UI | 229 | yes |
 | Trades supplies and iron for veilstone. Every player shares its prices: buying raises them, selling lowers them. | UI | 229 | yes |
 | Vault of Almiérra | UI | 230 | yes |
-| Fill a bar with iron or with veilstone. While it is full, it pays you every minute. | UI | 230 | yes |
+| Fill a bar with iron or with veilstone. Every fifth of it that is full pays you every minute. | UI | 230 | yes |
 | A Farm grows its own hands | UI | 232 | yes |
 | One that is not full raises a new Worker inside now and then. | UI | 232 | yes |
 | One of each | UI | 233 | yes |
@@ -2904,7 +3104,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Up to three. One level-up raises every building of that kind, and opens units and research. | UI | 261 | yes |
 | Research | UI | 262 | yes |
 | For good, and for every unit it names: those you have and those still to come. | UI | 262 | yes |
-| Heroes | UI | 263, 411 | yes |
+| Heroes | UI | 263, 410 | yes |
 | The only units that grow by fighting. | UI | 263 | yes |
 | The first level is free | UI | 265 | yes |
 | Every building gets it at age-up, and so does each one you build later. | UI | 265 | yes |
@@ -2921,7 +3121,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Scouts | UI | 274 | yes |
 | They see far, and take no ground. | UI | 274 | yes |
 | Watch Tower | UI | 275 | yes |
-| Cheap, and open to every culture from the first minute. It only looks. | UI | 275 | yes |
+| Cheap, and open to every culture from the first minute. It only looks, until Alanthor upgrade it into a Battle Tower. | UI | 275 | yes |
 | A shot gives the archer away | UI | 276 | yes |
 | When one of yours is hit, you see for a moment who shot. | UI | 276 | yes |
 | Field Intelligence | UI | 277 | yes |
@@ -2940,167 +3140,166 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Walls, towers and long bows. It holds what it has, trades, and grows stronger with time. | UI | 294 | yes |
 | Raiders with dark rites. Slaves do the work, and blood raises giants. | UI | 295 | yes |
 | Caravans on long roads. It lives from trade, moves fast, and can make peace with the curse. | UI | 296 | yes |
-| in a later edition | UI | 303 | yes |
-| Ground belongs to whoever stands on it | UI | 310 | yes |
-| From Age 1 your soldiers take a territory by standing in it. | UI | 310 | yes |
-| Who counts | UI | 312 | yes |
-| Soldiers, riders, engines and heroes. Workers and Scouts do not. | UI | 312 | yes |
-| Where | UI | 313 | yes |
-| Only next to territory that is linked to your Fortress. | UI | 313 | yes |
-| Cursed ground | UI | 314, 357 | yes |
-| Nobody can take a territory while any of it is cursed. | UI | 314 | yes |
-| How much | UI | 315 | yes |
-| As much as you can defend. There is no limit. | UI | 315 | yes |
-| Hold it, lock it, lose it | UI | 317 | yes |
-| Ground is lost to an army, or to the curse. | UI | 317 | yes |
-| Held | UI | 319 | yes |
-| Yours, also when your soldiers have left. An enemy army standing there takes it from you. | UI | 319 | yes |
-| Locked | UI | 320 | yes |
-| With a building on a node, or a Fortress, nobody can take the ground until that is razed. | UI | 320 | yes |
-| Lost | UI | 321 | yes |
-| Every building you have there collapses. | UI | 321 | yes |
-| To take locked ground, raze what locks it. The game shows you those buildings through the fog. | UI | 322 | yes |
-| No two territories are alike | UI | 324 | yes |
-| What kind it is decides which nodes it has. | UI | 324 | yes |
-| Home | UI | 326 | yes |
-| Supplies, iron and an outcrop of veilstone, all of them pure. | UI | 326 | yes |
-| Ordinary ground | UI | 327 | yes |
-| Supplies, and often iron or veilstone. | UI | 327 | yes |
-| Rich in iron | UI | 328 | yes |
-| Iron, and nothing else. | UI | 328 | yes |
-| Rich in veilstone | UI | 329 | yes |
-| The most of it on the map, with the curse on it from the start. | UI | 329 | yes |
-| Sanctum | UI | 330 | yes |
-| No nodes. It pays religion points and veilstone, and your sect powers recharge faster. | UI | 330 | yes |
-| Empty ground | UI | 331 | yes |
-| Room to build, and a way through. | UI | 331 | yes |
-| A Sanctum is taken by a large army that stands there a while with no enemy in it. It needs no link to your Fortress. | UI | 332 | yes |
-| Walls and gates | UI | 334 | yes |
-| Draw them, and only siege can break them. | UI | 334 | yes |
-| Palisade | UI | 336, 336 | yes |
-| Timber, for every culture, from the first minute. | UI | 336 | yes |
-| Stone Wall | UI | 337 | yes |
-| Alanthor's own. Research at any Wall Hub raises all of it at once. | UI | 337 | yes |
-| Shielded Wall | UI | 338 | yes |
-| Its highest level. Foot soldiers can go up and fight from the top. | UI | 338 | yes |
-| Drawing one | UI | 340 | yes |
-| Press, and drag along the line. Going back over it takes it away again. | UI | 340 | yes |
-| Gates and towers | UI | 341 | yes |
-| Turn a piece of the wall into one. Your own pass; an enemy has to break it. | UI | 341 | yes |
-| Engines on the wall | UI | 342 | yes |
-| From its second level a stone wall carries engines, which shoot by themselves. | UI | 342 | yes |
-| Where it breaks | UI | 343 | yes |
-| It falls piece by piece, and anyone can climb over the rubble. | UI | 343 | yes |
-| What the curse does | UI | 350 | yes |
-| Nobody plays it. It takes ground, and it wants the Shardroot. | UI | 350 | yes |
-| Its nodes | UI | 352, 375 | yes |
-| They rise on resource nodes, lock the territory, and keep a guard that grows. | UI | 352 | yes |
-| Its waves | UI | 353 | yes |
-| It marches on the players, and hunts whoever carries the Shardroot. | UI | 353 | yes |
-| What you gain | UI | 354 | yes |
-| Its dead pay religion points, a destroyed node a whole one, and the ground can be taken again. | UI | 354 | yes |
-| It is never gone for good. With no node left, it raises another. | UI | 355 | yes |
-| Where the crystal grows, nothing of yours is safe. | UI | 357 | yes |
-| Units | UI | 359 | yes |
-| They are slowed and hurt for as long as they stand on it. | UI | 359 | yes |
-| Buildings | UI | 360 | yes |
-| They crumble, suffer more from every hit, and work slowly. | UI | 360 | yes |
-| Cleansing Ward | UI | 361 | yes |
-| A Litharch plants it. It clears a circle that keeps growing, and the curse attacks it first: guard it. | UI | 361 | yes |
-| Cleanse Pulse | UI | 362 | yes |
-| One strong burst. It clears the ground at once, and leaves nothing standing. | UI | 362 | yes |
-| Ground you hold | UI | 363 | yes |
-| In the territory of Alanthor and Feraldis the curse fades from its edge, except round a living node. | UI | 363 | yes |
-| It pays | UI | 364 | yes |
-| Cleared ground earns religion points. | UI | 364 | yes |
-| Where religion points come from | UI | 372 | yes |
-| What you earn makes your sects grow. What you save pays for sect soldiers and heroes. | UI | 372 | yes |
-| The curse's dead | UI | 374 | yes |
-| Whoever strikes last is paid. The bigger the creature, the more. | UI | 374 | yes |
-| A whole point for each one you destroy. | UI | 375 | yes |
-| Cleansing | UI | 376 | yes |
-| For every patch of cursed ground you clear. | UI | 376 | yes |
-| Enemy soldiers | UI | 377 | yes |
-| Less than the curse pays, but it adds up. | UI | 377 | yes |
-| The Temple | UI | 378 | yes |
-| A little while it stands, and more for each curse kill. | UI | 378 | yes |
-| Monuments | UI | 379, 420 | yes |
-| A steady trickle while you hold them. | UI | 379 | yes |
-| Sanctums | UI | 380 | yes |
-| Each one pays for as long as it is yours. | UI | 380 | yes |
-| Sect soldiers | UI | 381 | yes |
-| By the damage they do. | UI | 381 | yes |
-| You can also buy a point in the religion menu ({0}). Each one costs more than the last. | UI | 382 | yes |
-| Adopting a sect | UI | 384 | yes |
-| Nothing to pay and nothing to research: adopt it, and earn points. | UI | 384 | yes |
-| Temple of Ridan | UI | 386 | yes |
-| Without it you adopt nothing and cast nothing. | UI | 386 | yes |
-| Adopt | UI | 387 | yes |
-| Free, at once, and for good. There is room for six. | UI | 387 | yes |
-| It grows | UI | 388 | yes |
-| First power, second power, level II and its hero, strongest power, level III. | UI | 388 | yes |
-| One or many | UI | 390 | yes |
-| Every point is shared by the sects that still grow. One climbs at full speed, three at a third of it. | UI | 390 | yes |
-| Sets | UI | 391 | yes |
-| All four sects of one culture, or two of each, bring a gift of their own. | UI | 391 | yes |
-| Casting | UI | 392 | yes |
-| From the column on the left edge, or with F1 to F6. Shift and Ctrl give the second and the third power. | UI | 392 | yes |
-| The menu ({0}) | UI | 393 | yes |
-| For every sect, what comes next and in how many points. | UI | 393 | yes |
-| What a sect gives you | UI | 395 | yes |
-| Each is a small army, and a way to play. | UI | 395 | yes |
-| Powers | UI | 397 | yes |
-| Up to three, each stronger with the level of the sect. | UI | 397 | yes |
-| Its building | UI | 398 | yes |
-| Workers raise it. It helps by standing there, trains the sect's people and sells its research. | UI | 398 | yes |
-| Its soldiers | UI | 399 | yes |
-| Far stronger than others. Each costs religion points besides its price. | UI | 399 | yes |
-| Its hero | UI | 400 | yes |
-| One, once the sect has reached level II. | UI | 400 | yes |
-| Its ward | UI | 401 | yes |
-| A Litharch can serve one sect for life, and then plants the ward of that sect. | UI | 401 | yes |
-| The Petriarchy | UI | 402 | yes |
-| At the Temple a religion point also buys resources, and several buy an army of sect soldiers. | UI | 402 | yes |
-| The strongest units there are. One of each, and they never lose a level. | UI | 411 | yes |
-| Stronger | UI | 413 | yes |
-| Any hero beats any other unit alone, and is a match for any other hero. | UI | 413 | yes |
-| They grow | UI | 414 | yes |
-| From kills, up to level 10: more health, more damage, new abilities. | UI | 414 | yes |
-| They come back | UI | 415 | yes |
-| A fallen hero is trained again at the level it had. The higher that was, the more it costs. | UI | 415 | yes |
-| They act by themselves | UI | 416 | yes |
-| Abilities cast themselves within the hero's sight. Only the one of level 10 waits for you. | UI | 416 | yes |
-| Level 10 | UI | 418 | yes |
-| The one ability of a hero that you cast yourself. It can end a match. | UI | 418 | yes |
-| They pay from the first minute, and everyone wants them. | UI | 420 | yes |
-| Stand in the circle | UI | 422 | yes |
-| Any unit takes it, a Worker too. While enemies share the circle, nobody does. | UI | 422 | yes |
-| Hold it | UI | 423 | yes |
-| It pays religion points, in Age 0 already. | UI | 423 | yes |
-| Explore the ruins | UI | 424 | yes |
-| You pay once, and get one of six blessings for good. | UI | 424 | yes |
-| One monument knows where the Shardroot lies. Whoever explores it is told, and nobody else. | UI | 425 | yes |
-| The Shardroot | UI | 427, 436 | yes |
-| Hidden from the start. Only a hero can take it, and then everyone comes for it. | UI | 427 | yes |
-| Carry it | UI | 429 | yes |
-| The hero is Ascended: very hard to kill, and it throws crowds into the air. If it dies, everything near it dies too. | UI | 429 | yes |
-| Set it down | UI | 430 | yes |
-| Nothing explodes. The power is gone, and any hero can pick it up. | UI | 430 | yes |
-| Enshrine it | UI | 431 | yes |
-| Very dear. Your army grows stronger, and a countdown to victory begins. If the Temple falls, it explodes. | UI | 431 | yes |
-| Ways to win | UI | 433 | yes |
-| A match ends in one of three ways. | UI | 433 | yes |
-| The last one standing | UI | 435 | yes |
-| A player is out when the last keystone falls: Fortress, Temple, landmark and sect buildings. | UI | 435 | yes |
-| Keep it in your Temple until the countdown ends. | UI | 436 | yes |
-| The Sanctums | UI | 437 | yes |
-| Hold them all until the countdown ends. Where there are three or more, all but one is enough. | UI | 437 | yes |
-| Nobody is taken by surprise | UI | 439 | yes |
-| Every countdown stands beside the clock, for everyone to see. | UI | 439 | yes |
-| Rubble | UI | 440 | yes |
-| While another keystone stands, a fallen one can be raised again on its rubble for part of its price. | UI | 440 | yes |
-| After the match | UI | 441 | yes |
-| The Game Review shows who did what, and the whole match on the map. | UI | 441 | yes |
+| Ground belongs to whoever stands on it | UI | 309 | yes |
+| From Age 1 your soldiers take a territory by standing in it. | UI | 309 | yes |
+| Who counts | UI | 311 | yes |
+| Soldiers, riders, engines and heroes. Workers and Scouts do not. | UI | 311 | yes |
+| Where | UI | 312 | yes |
+| Only next to territory that is linked to your Fortress. | UI | 312 | yes |
+| Cursed ground | UI | 313, 356 | yes |
+| Nobody can take a territory while any of it is cursed. | UI | 313 | yes |
+| How much | UI | 314 | yes |
+| As much as you can defend. There is no limit. | UI | 314 | yes |
+| Hold it, lock it, lose it | UI | 316 | yes |
+| Ground is lost to an army, or to the curse. | UI | 316 | yes |
+| Held | UI | 318 | yes |
+| Yours, also when your soldiers have left. An enemy army standing there takes it from you. | UI | 318 | yes |
+| Locked | UI | 319 | yes |
+| With a building on a node, or a Fortress, nobody can take the ground until that is razed. | UI | 319 | yes |
+| Lost | UI | 320 | yes |
+| Every building you have there collapses. | UI | 320 | yes |
+| To take locked ground, raze what locks it. The game shows you those buildings through the fog. | UI | 321 | yes |
+| No two territories are alike | UI | 323 | yes |
+| What kind it is decides which nodes it has. | UI | 323 | yes |
+| Home | UI | 325 | yes |
+| Supplies, iron and an outcrop of veilstone, all of them pure. | UI | 325 | yes |
+| Ordinary ground | UI | 326 | yes |
+| Supplies, and often iron or veilstone. | UI | 326 | yes |
+| Rich in iron | UI | 327 | yes |
+| Iron, and nothing else. | UI | 327 | yes |
+| Rich in veilstone | UI | 328 | yes |
+| The most of it on the map, with the curse on it from the start. | UI | 328 | yes |
+| Sanctum | UI | 329 | yes |
+| No nodes. It pays religion points and veilstone, and your sect powers recharge faster. | UI | 329 | yes |
+| Empty ground | UI | 330 | yes |
+| Room to build, and a way through. | UI | 330 | yes |
+| A Sanctum is taken by a large army that stands there a while with no enemy in it. It needs no link to your Fortress. | UI | 331 | yes |
+| Walls and gates | UI | 333 | yes |
+| Draw them, and only siege can break them. | UI | 333 | yes |
+| Palisade | UI | 335, 335 | yes |
+| Timber, for every culture, from the first minute. | UI | 335 | yes |
+| Stone Wall | UI | 336 | yes |
+| Alanthor's own. Research at any Wall Hub raises all of it at once. | UI | 336 | yes |
+| Shielded Wall | UI | 337 | yes |
+| Its highest level. Foot soldiers can go up and fight from the top. | UI | 337 | yes |
+| Drawing one | UI | 339 | yes |
+| Press, and drag along the line. Going back over it takes it away again. | UI | 339 | yes |
+| Gates and towers | UI | 340 | yes |
+| Turn a piece of the wall into one. Your own pass; an enemy has to break it. | UI | 340 | yes |
+| Engines on the wall | UI | 341 | yes |
+| From its second level a stone wall carries engines, which shoot by themselves. | UI | 341 | yes |
+| Where it breaks | UI | 342 | yes |
+| It falls piece by piece, and anyone can climb over the rubble. | UI | 342 | yes |
+| What the curse does | UI | 349 | yes |
+| Nobody plays it. It takes ground, and it wants the Shardroot. | UI | 349 | yes |
+| Its nodes | UI | 351, 374 | yes |
+| They rise on resource nodes, lock the territory, and keep a guard that grows. | UI | 351 | yes |
+| Its waves | UI | 352 | yes |
+| It marches on the players, and hunts whoever carries the Shardroot. | UI | 352 | yes |
+| What you gain | UI | 353 | yes |
+| Its dead pay religion points, a destroyed node a whole one, and the ground can be taken again. | UI | 353 | yes |
+| It is never gone for good. With no node left, it raises another. | UI | 354 | yes |
+| Where the crystal grows, nothing of yours is safe. | UI | 356 | yes |
+| Units | UI | 358 | yes |
+| They are slowed and hurt for as long as they stand on it. | UI | 358 | yes |
+| Buildings | UI | 359 | yes |
+| They crumble, suffer more from every hit, and work slowly. | UI | 359 | yes |
+| Cleansing Ward | UI | 360 | yes |
+| A Litharch plants it. It clears a circle that keeps growing, and the curse attacks it first: guard it. | UI | 360 | yes |
+| Cleanse Pulse | UI | 361 | yes |
+| One strong burst. It clears the ground at once, and leaves nothing standing. | UI | 361 | yes |
+| Ground you hold | UI | 362 | yes |
+| In the territory of Alanthor and Feraldis the curse fades from its edge, except round a living node. | UI | 362 | yes |
+| It pays | UI | 363 | yes |
+| Cleared ground earns religion points. | UI | 363 | yes |
+| Where religion points come from | UI | 371 | yes |
+| What you earn makes your sects grow. What you save pays for sect soldiers and heroes. | UI | 371 | yes |
+| The curse's dead | UI | 373 | yes |
+| Whoever strikes last is paid. The bigger the creature, the more. | UI | 373 | yes |
+| A whole point for each one you destroy. | UI | 374 | yes |
+| Cleansing | UI | 375 | yes |
+| For every patch of cursed ground you clear. | UI | 375 | yes |
+| Enemy soldiers | UI | 376 | yes |
+| Less than the curse pays, but it adds up. | UI | 376 | yes |
+| The Temple | UI | 377 | yes |
+| A little while it stands, and more for each curse kill. | UI | 377 | yes |
+| Monuments | UI | 378, 419 | yes |
+| A steady trickle while you hold them. | UI | 378 | yes |
+| Sanctums | UI | 379 | yes |
+| Each one pays for as long as it is yours. | UI | 379 | yes |
+| Sect soldiers | UI | 380 | yes |
+| By the damage they do. | UI | 380 | yes |
+| You can also buy a point in the religion menu ({0}). Each one costs more than the last. | UI | 381 | yes |
+| Adopting a sect | UI | 383 | yes |
+| Nothing to pay and nothing to research: adopt it, and earn points. | UI | 383 | yes |
+| Temple of Ridan | UI | 385 | yes |
+| Without it you adopt nothing and cast nothing. | UI | 385 | yes |
+| Adopt | UI | 386 | yes |
+| Free, at once, and for good. There is room for six. | UI | 386 | yes |
+| It grows | UI | 387 | yes |
+| First power, second power, level II and its hero, strongest power, level III. | UI | 387 | yes |
+| One or many | UI | 389 | yes |
+| Every point is shared by the sects that still grow. One climbs at full speed, three at a third of it. | UI | 389 | yes |
+| Sets | UI | 390 | yes |
+| All four sects of one culture, or two of each, bring a gift of their own. | UI | 390 | yes |
+| Casting | UI | 391 | yes |
+| From the column on the left edge, or with F1 to F6. Shift and Ctrl give the second and the third power. | UI | 391 | yes |
+| The menu ({0}) | UI | 392 | yes |
+| For every sect, what comes next and in how many points. | UI | 392 | yes |
+| What a sect gives you | UI | 394 | yes |
+| Each is a small army, and a way to play. | UI | 394 | yes |
+| Powers | UI | 396 | yes |
+| Up to three, each stronger with the level of the sect. | UI | 396 | yes |
+| Its building | UI | 397 | yes |
+| Workers raise it. It helps by standing there, trains the sect's people and sells its research. | UI | 397 | yes |
+| Its soldiers | UI | 398 | yes |
+| Far stronger than others. Each costs religion points besides its price. | UI | 398 | yes |
+| Its hero | UI | 399 | yes |
+| One, once the sect has reached level II. | UI | 399 | yes |
+| Its ward | UI | 400 | yes |
+| A Litharch can serve one sect for life, and then plants the ward of that sect. | UI | 400 | yes |
+| The Petriarchy | UI | 401 | yes |
+| At the Temple a religion point also buys resources, and several buy an army of sect soldiers. | UI | 401 | yes |
+| The strongest units there are. One of each, and they never lose a level. | UI | 410 | yes |
+| Stronger | UI | 412 | yes |
+| Any hero beats any other unit alone, and is a match for any other hero. | UI | 412 | yes |
+| They grow | UI | 413 | yes |
+| From kills, up to level 10: more health, more damage, new abilities. | UI | 413 | yes |
+| They come back | UI | 414 | yes |
+| A fallen hero is trained again at the level it had. The higher that was, the more it costs. | UI | 414 | yes |
+| They act by themselves | UI | 415 | yes |
+| Abilities cast themselves within the hero's sight. Only the one of level 10 waits for you. | UI | 415 | yes |
+| Level 10 | UI | 417 | yes |
+| The one ability of a hero that you cast yourself. It can end a match. | UI | 417 | yes |
+| They pay from the first minute, and everyone wants them. | UI | 419 | yes |
+| Stand in the circle | UI | 421 | yes |
+| Any unit takes it, a Worker too. While enemies share the circle, nobody does. | UI | 421 | yes |
+| Hold it | UI | 422 | yes |
+| It pays religion points, in Age 0 already. | UI | 422 | yes |
+| Explore the ruins | UI | 423 | yes |
+| You pay once, and get one of six blessings for good. | UI | 423 | yes |
+| One monument knows where the Shardroot lies. Whoever explores it is told, and nobody else. | UI | 424 | yes |
+| The Shardroot | UI | 426, 435 | yes |
+| Hidden from the start. Only a hero can take it, and then everyone comes for it. | UI | 426 | yes |
+| Carry it | UI | 428 | yes |
+| The hero is Ascended: very hard to kill, and it throws crowds into the air. If it dies, everything near it dies too. | UI | 428 | yes |
+| Set it down | UI | 429 | yes |
+| Nothing explodes. The power is gone, and any hero can pick it up. | UI | 429 | yes |
+| Enshrine it | UI | 430 | yes |
+| Very dear. Your army grows stronger, and a countdown to victory begins. If the Temple falls, it explodes. | UI | 430 | yes |
+| Ways to win | UI | 432 | yes |
+| A match ends in one of three ways. | UI | 432 | yes |
+| The last one standing | UI | 434 | yes |
+| A player is out when the last keystone falls: Fortress, Temple, landmark and sect buildings. | UI | 434 | yes |
+| Keep it in your Temple until the countdown ends. | UI | 435 | yes |
+| The Sanctums | UI | 436 | yes |
+| Hold them all until the countdown ends. Where there are three or more, all but one is enough. | UI | 436 | yes |
+| Nobody is taken by surprise | UI | 438 | yes |
+| Every countdown stands beside the clock, for everyone to see. | UI | 438 | yes |
+| Rubble | UI | 439 | yes |
+| While another keystone stands, a fallen one can be raised again on its rubble for part of its price. | UI | 439 | yes |
+| After the match | UI | 440 | yes |
+| The Game Review shows who did what, and the whole match on the map. | UI | 440 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Ingame/FieldGuide/FieldGuidePanel.Draw.cs`**
 
@@ -3155,23 +3354,24 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Loot | UI | 137 | yes |
 | Curse kills | UI | 137 | yes |
 | Mine | UI | 214 | yes |
-| /min | UI | 222, 316 | yes |
-| Fortress | UI | 223, 272 | yes |
+| /min | UI | 222, 317 | yes |
+| Fortress | UI | 223, 273 | yes |
 | Guild surveys | UI | 225 | yes |
 | Territory | UI | 226 | yes |
 | Unworked nodes | UI | 227 | yes |
 | Other buildings | UI | 228 | yes |
-| (last minute) | UI | 237 | yes |
-| Shelter | UI | 272 | yes |
-| Religion Points | UI | 314 | yes |
-| Temple of Ridan | UI | 319 | yes |
-| {0} points/min | UI | 320, 323 | yes |
-| Monuments held ({0}) | UI | 322 | yes |
-| Sanctums held ({0}) | UI | 325 | yes |
-| {0} RP/min | UI | 326 | yes |
-| Drawing blood pays points: every kill and every slave sacrificed. {0}/{1} toward the next Religion Point. | UI | 328 | yes |
-| Killing curse units and other players' units, and clearing cursed ground, pay points — {0}/{1} toward the next Religion Point. | UI | 329 | yes |
-| Spent on sect units, sect heroes and the Temple's trades. | UI | 331 | yes |
+| Caravans | UI | 229 | yes |
+| (last minute) | UI | 238 | yes |
+| Shelter | UI | 273 | yes |
+| Religion Points | UI | 315 | yes |
+| Temple of Ridan | UI | 320 | yes |
+| {0} points/min | UI | 321, 324 | yes |
+| Monuments held ({0}) | UI | 323 | yes |
+| Sanctums held ({0}) | UI | 326 | yes |
+| {0} RP/min | UI | 327 | yes |
+| Drawing blood pays points: every kill and every slave sacrificed. {0}/{1} toward the next Religion Point. | UI | 329 | yes |
+| Killing curse units and other players' units, and clearing cursed ground, pay points — {0}/{1} toward the next Religion Point. | UI | 330 | yes |
+| Spent on sect units, sect heroes and the Temple's trades. | UI | 332 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Ingame/GameUIManager.cs`**
 
@@ -3382,9 +3582,9 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Alanthor | UI | 114 | yes |
 | Runai | UI | 114 | yes |
 | Feraldis | UI | 114 | yes |
-| ON | UI | 407 | yes |
-| OFF | UI | 407 | yes |
-| King Lexor | UI | 481 | yes |
+| ON | UI | 408 | yes |
+| OFF | UI | 408 | yes |
+| King Lexor | UI | 482 | yes |
 
 **`Assets/GameSystems/Presentation/UI/Ingame/StatsBoardHUD.cs`**
 
@@ -3444,7 +3644,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Hold it, or lose it | UI | 353 | yes |
 | Ground you claim &lt;b>stays yours&lt;/b> when your soldiers leave: only an enemy army standing on it can take it.<br>The one exception is the curse: while it holds &lt;b>two or more nodes&lt;/b> in a territory, that ground decays back to nobody.<br>An &lt;b>extractor on a node&lt;/b>, or a &lt;b>Fortress&lt;/b>, &lt;b>locks&lt;/b> it: the meter cannot be drained at all while one stands. To take locked ground, raze every lock first.<br>Lose a territory and &lt;b>every building you had in it collapses&lt;/b>. | UI | 356 | yes |
 | Walls and gates | UI | 368 | yes |
-| Alanthor holds ground with stone. Every culture starts with a timber &lt;b>Palisade&lt;/b>; yours becomes a &lt;b>Stone Wall&lt;/b> you can level up.<br>Draw walls, convert a piece into a &lt;b>gate&lt;/b> or a &lt;b>tower&lt;/b>, and put soldiers on top. &lt;b>Only siege can break a wall.&lt;/b> | UI | 371 | yes |
+| Alanthor holds ground with stone. Every culture starts with a timber &lt;b>Palisade&lt;/b>; yours becomes a &lt;b>Stone Wall&lt;/b> you can level up.<br>Draw walls, convert a piece into a &lt;b>gate&lt;/b> or a &lt;b>tower&lt;/b>, and at &lt;b>level 3&lt;/b> put soldiers on top. &lt;b>Only siege can break a wall.&lt;/b> | UI | 371 | yes |
 | The curse | UI | 384 | yes |
 | The curse claims ground the same way you do — by standing on it. It raises &lt;b>curse nodes&lt;/b> on resource nodes, and each one &lt;b>locks&lt;/b> its territory and fields a garrison that grows over time.<br>The purple around a node is &lt;b>cursed ground&lt;/b>: it slows and burns anything that stands in it, and wears down buildings. A &lt;b>Litharch&lt;/b> can clear it.<br>The minimap is pinging the nearest node now. | UI | 388 | yes |
 | Kill curse creatures | UI | 399 | yes |
@@ -3613,7 +3813,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Back | UI | 211 | yes |
+| Back | UI | 241 | yes |
 
 **`Assets/GameSystems/Presentation/UI/World/MapPings/MapPings.cs`**
 
@@ -3790,10 +3990,10 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| None | UI | 40 | yes |
-| Supplies | UI | 40 | yes |
-| Iron | UI | 40 | yes |
-| Veilstone | UI | 40 | yes |
+| None | UI | 43 | yes |
+| Supplies | UI | 43 | yes |
+| Iron | UI | 43 | yes |
+| Veilstone | UI | 43 | yes |
 
 **`Assets/GameData/TechTree/Age0/Buildings/Wall/AlanthorWall.cs`**
 
@@ -3835,8 +4035,8 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Medium | UI | 628 | yes |
-| Very large | Unrouted? | 631 |  |
+| Medium | UI | 718 | yes |
+| Very large | Unrouted? | 721 |  |
 
 **`Assets/GameData/TechTree/Border/CurseTerritorySystem.ArmyConversion.cs`**
 
@@ -3859,7 +4059,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | {s.claimGraceSeconds:F0}s; {_scratchCandidates.Count} unclaimed candidate(s) left. | Unrouted? | 795 |  |
 | player ground | Unrouted? | 896 |  |
 | unclaimed ground | Unrouted? | 896 |  |
-| The curse has taken a territory! | UI | 1513 | yes |
+| The curse has taken a territory! | UI | 1524 | yes |
 
 **`Assets/GameData/TechTree/Border/CurseTerritorySystem.Waves.cs`**
 
@@ -3942,29 +4142,35 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 |------|------|-------|----|
 | Veil Offering | UI | 23 | yes |
 
+**`Assets/GameData/TechTree/Border/Units/CreatureLook/CurseCreaturePoses.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Curse Creature Poses | Unrouted? | 129 |  |
+
 **`Assets/GameData/TechTree/Civs/Alanthor/Buildings/AlanthorActiveHelper.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Spearman | UI | 133 | yes |
-| Swordsman | UI | 134 | yes |
-| Parry | UI | 139, 188 | yes |
-| Archer | UI | 154 | yes |
-| Alanthor_Crossbowman | UI | 154 | yes |
-| Alanthor_Cataphract | UI | 161 | yes |
-| Outrider | UI | 162 | yes |
-| Cataphract | UI | 162 | yes |
-| Charge | UI | 181, 182 | yes |
+| Spearman | UI | 126 | yes |
+| Swordsman | UI | 127 | yes |
+| Parry | UI | 132, 180 | yes |
+| Archer | UI | 147 | yes |
+| Alanthor_Crossbowman | UI | 147 | yes |
+| Alanthor_Cataphract | UI | 153 | yes |
+| Outrider | UI | 154 | yes |
+| Cataphract | UI | 154 | yes |
+| Charge | UI | 173, 174 | yes |
 
 **`Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/Abilities/ArcherySkills/ArcherySkills.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Pavise | UI | 36 | yes |
-| Archer | UI | 41 | yes |
-| Alanthor_Crossbowman | UI | 42 | yes |
-| Crossbowman | UI | 42 | yes |
-| Longbowman | UI | 43 | yes |
+| Pavise | UI | 38 | yes |
+| Archer | UI | 43 | yes |
+| Alanthor_Crossbowman | UI | 44 | yes |
+| Crossbowman | UI | 44 | yes |
+| Longbowman | UI | 45 | yes |
 
 **`Assets/GameData/TechTree/Civs/Alanthor/Buildings/ArcheryRange/Abilities/DeployStakes/StakesVfx.cs`**
 
@@ -3982,7 +4188,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Low stone wall | Unrouted? | 338 |  |
+| Low stone wall | Unrouted? | 334 |  |
 
 **`Assets/GameData/TechTree/Civs/Alanthor/Buildings/Farm/FarmSystem.cs`**
 
@@ -4082,7 +4288,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Building | UI | 204 | yes |
+| Building | UI | 224 | yes |
 
 **`Assets/GameData/TechTree/Civs/Feraldis/Buildings/Fortress/Units/HarkonFiend/HarkonAbilities.cs`**
 
@@ -4095,12 +4301,6 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | Field Sacrifice | UI | 54 | yes |
-
-**`Assets/GameData/TechTree/Civs/Feraldis/Buildings/GreatForge/GreatForge.cs`**
-
-| Text | Kind | Lines | PT |
-|------|------|-------|----|
-| Smelt | UI | 148 | yes |
 
 **`Assets/GameData/TechTree/Civs/Feraldis/Buildings/SiegeYard/Units/SiegeRam/SiegeRam.cs`**
 
@@ -4125,14 +4325,15 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | Blood-Burners | UI | 20 | yes |
-| Overcharge | UI | 71 | yes |
+| Overcharge | UI | 68 | yes |
 
 **`Assets/GameData/TechTree/Civs/Feraldis/Economy/FeraldisEconomy.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | You already have an Overseer | UI | 97 | yes |
-| Harkon Fiend already leads your warband | UI | 99 | yes |
+| You own as many slaves as you can hold | UI | 99 | yes |
+| Harkon Fiend already leads your warband | UI | 101 | yes |
 
 **`Assets/GameData/TechTree/Civs/Feraldis/Economy/FeraldisSacrifice.cs`**
 
@@ -4161,27 +4362,28 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| {0} has fallen. Sacrifice at its building to revive it | UI | 127 | yes |
-| {0} will rise again by its rune | UI | 137 | yes |
-| {0} rises | UI | 169 | yes |
-| A ritual building has fallen, and its great unit with it | UI | 227 | yes |
+| {0} has fallen. Sacrifice at its building to revive it | UI | 125 | yes |
+| {0} will rise again by its rune | UI | 135 | yes |
+| {0} rises | UI | 168 | yes |
+| A ritual building has fallen, and its great unit with it | UI | 226 | yes |
 
 **`Assets/GameData/TechTree/Civs/Feraldis/Ritual/Rituals.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | Barracks | UI | 64 | yes |
-| Not a ritual building | UI | 138, 192 | yes |
-| Fixed while its giant stands | UI | 143 | yes |
-| Chosen | UI | 144 | yes |
-| No such path | UI | 146, 150 | yes |
-| Build this path onto its own ritual building first | UI | 148 | yes |
-| Already building | UI | 151 | yes |
-| This building follows another path. Demolish it to change | UI | 152 | yes |
-| Complete | UI | 153 | yes |
-| Not enough resources | UI | 154, 197 | yes |
-| The ritual has begun | UI | 194 | yes |
-| Its great unit still stands | UI | 195 | yes |
+| Not a ritual building | UI | 146, 200 | yes |
+| Fixed while its giant stands | UI | 151 | yes |
+| Chosen | UI | 152 | yes |
+| No such path | UI | 154, 158 | yes |
+| Build this path onto its own ritual building first | UI | 156 | yes |
+| Already building | UI | 159 | yes |
+| This building follows another path. Demolish it to change | UI | 160 | yes |
+| Complete | UI | 161 | yes |
+| Not enough resources | UI | 162, 207 | yes |
+| The ritual has begun | UI | 202 | yes |
+| Its great unit still stands | UI | 203 | yes |
+| Not enough room in the population for its great unit | UI | 206 | yes |
 
 **`Assets/GameData/TechTree/Civs/Feraldis/Units/Corruptor/CorruptionRitualSystem.cs`**
 
@@ -4219,17 +4421,30 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 |------|------|-------|----|
 | Feraldis_WarboarRider | UI | 31 | yes |
 
+**`Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Scout/RunaiScout.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Send Balloon | UI | 22 | yes |
+
 **`Assets/GameData/TechTree/Civs/Runai/Buildings/Fortress/Units/Wayfinder/RunaiAbilities.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| {0} calls the EXODUS — its army crosses the map! | UI | 101 | yes |
+| {0} calls the EXODUS — its army crosses the map! | UI | 94 | yes |
 
 **`Assets/GameData/TechTree/Civs/Runai/Buildings/Sanctuary/RunaiSanctuarySystem.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| A curse creature is Veilbound to you | UI | 261 | yes |
+| A curse creature is Veilbound to you | UI | 246 | yes |
+
+**`Assets/GameData/TechTree/Civs/Runai/Economy/RunaiTradeSystem.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| A caravan is lost. Another one is made ready. | UI | 288 | yes |
+| The Call | UI | 385 | yes |
 
 **`Assets/GameData/TechTree/Civs/Runai/RunaiRules.cs`**
 
@@ -4244,20 +4459,15 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 |------|------|-------|----|
 | Runai_Skirmisher | UI | 87 | yes |
 | Runai_Raider | UI | 126 | yes |
-| Runai_Caravan | UI | 245 | yes |
-| Return to Wagons | UI | 352 | yes |
+| Runai_Caravan | UI | 246 | yes |
+| The Call | UI | 259 | yes |
+| Return to Wagons | UI | 357 | yes |
 
 **`Assets/GameData/TechTree/Civs/Runai/Units/Acolyte/Acolyte.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | Runai_Acolyte | UI | 25 | yes |
-
-**`Assets/GameData/TechTree/Civs/Runai/Units/Caravan/CaravanVisualSystem.cs`**
-
-| Text | Kind | Lines | PT |
-|------|------|-------|----|
-| Standard | UI | 171 | yes |
 
 **`Assets/GameData/TechTree/Monument/Monument.cs`**
 
@@ -4280,7 +4490,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| {clear.name} ({look.Weather} {look.Step}/{Steps}) | Unrouted? | 126 |  |
+| {clear.name} ({look.Weather} {look.Step}/{Steps}) | Unrouted? | 177 |  |
 
 **`Assets/GameData/TechTree/ResourceNodes/SanctumCrystal/SanctumCrystal.cs`**
 
@@ -4306,8 +4516,8 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| {0} of your fallen units return | UI | 111 | yes |
-| No fallen units of yours to return there | UI | 114 | yes |
+| {0} of your fallen units return | UI | 65 | yes |
+| No fallen units of yours to return there | UI | 68 | yes |
 
 **`Assets/GameData/TechTree/Sects/Cultures/Alanthor/SectLeverEffects.Alanthor.cs`**
 
@@ -4329,44 +4539,110 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Your units in a small area take 50% less damage and cannot drop below 1 HP for 6s. | UI | 117 | yes |
 | Your units in a small area take 50% less damage and cannot drop below 1 HP for 12s. | UI | 120 | yes |
 | Medium area, 12s: 50% less damage taken, cannot drop below 1 HP; survivors heal 25% when it ends. | UI | 123 | yes |
-| Revive | UI | 134 | yes |
-| Your units that died in a {SectRadii.Label(reach)} area in the last {window:0}s return at {frac * 100f:0}% HP, at most {most:0}. Heroes excluded. | Unrouted? | 135 |  |
-| Ward Discharge | UI | 172 | yes |
-| Ward one of your buildings for {minutes:0} min with {charges:0} charge(s), seen as wisps circling it. Each time an enemy unit comes within {SectRadii.Metres(reach):0} m, one charge detonates for {dmg:0} damage to every enemy unit in range. Unused charges vanish when the time runs out. | Unrouted? | 173 |  |
-| Emergency Repairs | UI | 182, 185, 188 | yes |
-| One building gains +100% HP for 15s. | UI | 183 | yes |
-| Your buildings in a small area gain +100% HP for 15s. | UI | 186 | yes |
-| Your buildings in a medium area gain +100% HP for 15s and reflect 20% of melee damage. | UI | 189 | yes |
-| Fortify | UI | 199, 202, 205 | yes |
-| Raise a permanent, complete Fortified Tower. | UI | 200 | yes |
-| Raise a permanent, complete Fortification. | UI | 203 | yes |
-| Raise a permanent, complete Fortified Keep. | UI | 206 | yes |
-| Bounty | UI | 231 | yes |
-| Every enemy unit in a {r:0}m circle takes {TheWaningBorder.Sects.ProsperityBounty.StrikeShare * 100f:0}% of its health and is marked for {TheWaningBorder.Sects.ProsperityBounty.MarkSeconds:0}s; each marked unit that dies pays you {TheWaningBorder.Sects.ProsperityBounty.PayShare * 100f:0}% of its cost. Heroes are immune. | Unrouted? | 232 |  |
-| Overtime | UI | 243 | yes |
-| Your buildings in a {SectRadii.Label(reach)} area train, research and produce {(mult - 1f) * 100f:0}% faster for 20s. | Unrouted? | 244 |  |
-| supplies and iron | Unrouted? | 252 |  |
-| supplies, iron and veilstone | Unrouted? | 252 |  |
-| supplies, iron, veilstone and religion points | Unrouted? | 252 |  |
-| Plenty | UI | 253 | yes |
-| Raise a Counting House that slowly pays its holder {pays}. Anyone can capture it, like a monument. | Unrouted? | 254 |  |
+| Revive | UI | 133 | yes |
+| Your units that fell in a {SectRadii.Label(reach)} area since the match began return at {frac * 100f:0}% HP, at most {most:0}, the last to fall first. Heroes excluded. While you aim, green shows where your dead lie: the lighter, the more. | Unrouted? | 134 |  |
+| Ward Discharge | UI | 171 | yes |
+| Ward one of your buildings for {minutes:0} min with {charges:0} charge(s), seen as wisps circling it. Each time an enemy unit comes within {SectRadii.Metres(reach):0} m, one charge detonates for {dmg:0} damage to every enemy unit in range. Unused charges vanish when the time runs out. | Unrouted? | 172 |  |
+| Emergency Repairs | UI | 181, 184, 187 | yes |
+| One building gains +100% HP for 15s. | UI | 182 | yes |
+| Your buildings in a small area gain +100% HP for 15s. | UI | 185 | yes |
+| Your buildings in a medium area gain +100% HP for 15s and reflect 20% of melee damage. | UI | 188 | yes |
+| Fortify | UI | 198, 201, 204 | yes |
+| Raise a permanent, complete Fortified Tower. | UI | 199 | yes |
+| Raise a permanent, complete Fortification. | UI | 202 | yes |
+| Raise a permanent, complete Fortified Keep. | UI | 205 | yes |
+| Bounty | UI | 230 | yes |
+| Every enemy unit in a {r:0}m circle takes {TheWaningBorder.Sects.ProsperityBounty.StrikeShare * 100f:0}% of its health and is marked for {TheWaningBorder.Sects.ProsperityBounty.MarkSeconds:0}s; each marked unit that dies pays you {TheWaningBorder.Sects.ProsperityBounty.PayShare * 100f:0}% of its cost. Heroes are immune. | Unrouted? | 231 |  |
+| Overtime | UI | 242 | yes |
+| Your buildings in a {SectRadii.Label(reach)} area train, research and produce {(mult - 1f) * 100f:0}% faster for 20s. | Unrouted? | 243 |  |
+| supplies and iron | Unrouted? | 251 |  |
+| supplies, iron and veilstone | Unrouted? | 251 |  |
+| supplies, iron, veilstone and religion points | Unrouted? | 251 |  |
+| Plenty | UI | 252 | yes |
+| Raise a Counting House that slowly pays its holder {pays}. Anyone can capture it, like a monument. | Unrouted? | 253 |  |
+
+**`Assets/GameData/TechTree/Sects/Cultures/Feraldis/FeraldisHeroes.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Whip Hand | UI | 114 | yes |
+| Open Wounds | UI | 120 | yes |
+| Coalbearer | UI | 129 | yes |
+| {0} calls THE LAST LEVY: every Slave takes up arms! | UI | 237 | yes |
+| {0} is on its feet again | UI | 337 | yes |
+| Kindle | UI | 532 | yes |
+| {0} sets THE WORLD ALIGHT! | UI | 534 | yes |
+| Loose Stones | UI | 553 | yes |
+| {0} LETS IT FALL! | UI | 636 | yes |
+| {0} presents THE FULL ACCOUNT! | UI | 720 | yes |
+
+**`Assets/GameData/TechTree/Sects/Cultures/Feraldis/FeraldisSectsVfx.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| One Chain link | Unrouted? | 272 |  |
 
 **`Assets/GameData/TechTree/Sects/Cultures/Feraldis/SectLeverEffects.Feraldis.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Blood Rain | UI | 63, 66, 69 | yes |
-| Blood falls, leaving a small pool. For 10s every unit on the map attacks 5% faster and no ability or sect power can be cast anywhere. | UI | 64 | yes |
-| A medium pool. For 20s every unit on the map attacks 10% faster and no ability or sect power can be cast anywhere. | UI | 67 | yes |
-| A large pool. For 30s every unit on the map attacks 15% faster and no ability or sect power can be cast anywhere. | UI | 70 | yes |
-| Call to Arms | UI | 80, 83, 86 | yes |
-| One military building trains units 50% cheaper for 15s. | UI | 81 | yes |
-| Military buildings in a small area train 50% cheaper for 30s. | UI | 84 | yes |
-| Military buildings in a medium area train 50% cheaper AND at double speed for 30s. | UI | 87 | yes |
-| Bloodfury | UI | 96, 99, 102 | yes |
-| Allies in a small area deal +25% attack damage for 8s. | UI | 97 | yes |
-| Allies in a medium area deal +25% attack damage for 12s. | UI | 100 | yes |
-| Allies in a large area deal +25% attack damage and gain +5 armor for 12s. | UI | 103 | yes |
+| Bloodfury | UI | 35, 38, 41 | yes |
+| Allies in a small area do 25% more damage for 8s, and giants among them burn no Glow. | UI | 36 | yes |
+| Allies in a medium area do 25% more damage for 12s, and giants among them burn no Glow. | UI | 39 | yes |
+| Allies in a large area do 25% more damage and gain 5 armour for 12s, and giants among them burn no Glow. | UI | 42 | yes |
+| Blood Levy | UI | 50, 53, 56 | yes |
+| Your units in a small area mend 20% of their health. Each giant mended costs the life of one Slave or Thrall in the area; without one it is not mended. | UI | 51 | yes |
+| Your units in a medium area mend 30% of their health. Each giant mended costs the life of one Slave or Thrall in the area; without one it is not mended. | UI | 54 | yes |
+| Your units in a large area mend 40% of their health. Each giant mended costs the life of one Slave or Thrall in the area; without one it is not mended. | UI | 57 | yes |
+| Blood Rain | UI | 65, 68, 71 | yes |
+| Blood falls on a small area. For 10s every unit on the map attacks 5% faster and nobody can use an ability or a sect power. | UI | 66 | yes |
+| Blood falls on a medium area. For 20s every unit on the map attacks 10% faster and nobody can use an ability or a sect power. | UI | 69 | yes |
+| Blood falls on a large area. For 30s every unit on the map attacks 15% faster and nobody can use an ability or a sect power. | UI | 72 | yes |
+| Ashen Veil | UI | 87, 90, 93 | yes |
+| Smoke covers a small area for 10s. Arrows and bolts at anyone in it miss 30% of the time, yours too. | UI | 88 | yes |
+| Smoke covers a medium area for 15s. Arrows and bolts at anyone in it miss 30% of the time, yours too. | UI | 91 | yes |
+| Smoke covers a large area for 15s. Arrows and bolts at anyone in it miss 50% of the time, yours too. | UI | 94 | yes |
+| Pyre | UI | 102, 105, 108 | yes |
+| The ground in a small area burns for 15s: 6 damage a second to everyone in it, your own units too. | UI | 103 | yes |
+| The ground in a medium area burns for 30s: 6 damage a second to everyone in it, your own units too. | UI | 106 | yes |
+| The ground in a large area burns for 30s: 6 damage a second to everyone in it, your own units too. | UI | 109 | yes |
+| Walk the Pyre | UI | 117, 120, 123 | yes |
+| For 10s fire cannot hurt your units in a small area, and they mend 6 health a second while they stand in fire. | UI | 118 | yes |
+| For 15s fire cannot hurt your units in a medium area, and they mend 6 health a second while they stand in fire. | UI | 121 | yes |
+| For 20s fire cannot hurt your units in a large area, and they mend 6 health a second while they stand in fire. | UI | 124 | yes |
+| Sunder | UI | 139, 142, 145 | yes |
+| One enemy building loses all armour for 20s. | UI | 140 | yes |
+| Enemy buildings in a small area lose all armour for 20s. | UI | 143 | yes |
+| Enemy buildings in a medium area lose all armour for 20s, and siege does half as much again to them. | UI | 146 | yes |
+| Unmake | UI | 154, 157, 160 | yes |
+| One enemy building loses 40% of the health it has left. | UI | 155 | yes |
+| One enemy building loses 60% of the health it has left. | UI | 158 | yes |
+| One enemy building loses 80% of the health it has left. Others in a small area around it lose 25%. | UI | 161 | yes |
+| Seizure | UI | 169, 172, 175 | yes |
+| One enemy building with 25% of its health or less becomes yours. On ground that is not yours it stands for 60s: claim the territory by then, or it falls and pays you its bounty. Never a capital, a landmark, a Temple, a sect building or a wall. | UI | 170 | yes |
+| One enemy building with 35% of its health or less becomes yours. On ground that is not yours it stands for 60s: claim the territory by then, or it falls and pays you its bounty. Never a capital, a landmark, a Temple, a sect building or a wall. | UI | 173 | yes |
+| One enemy building with 50% of its health or less becomes yours. On ground that is not yours it stands for 60s: claim the territory by then, or it falls and pays you its bounty. Never a capital, a landmark, a Temple, a sect building or a wall. | UI | 176 | yes |
+| Final Hour | UI | 191, 194, 197 | yes |
+| For 12s allies in a small area cannot fall. Whoever has less than 10% of its health when it ends dies and bursts for 60 damage to the enemies around it. | UI | 192 | yes |
+| For 15s allies in a medium area cannot fall. Whoever has less than 10% of its health when it ends dies and bursts for 60 damage to the enemies around it. | UI | 195 | yes |
+| For 15s allies in a large area cannot fall. Whoever has less than 10% of its health when it ends dies and bursts for 60 damage to the enemies around it, and leaves blood. | UI | 198 | yes |
+| Spite | UI | 206, 209, 212 | yes |
+| All the damage the enemies in a small area have done this match is shared out among them, at most 120 each. | UI | 207 | yes |
+| All the damage the enemies in a medium area have done this match is shared out among them, at most 120 each. | UI | 210 | yes |
+| All the damage the enemies in a large area have done this match is shared out among them, at most 120 each. | UI | 213 | yes |
+| One Chain | UI | 221, 224, 227 | yes |
+| Enemies in a small area are chained for 8s: 30% of what one suffers each of the others suffers too, at most 60 each in all. | UI | 222 | yes |
+| Enemies in a medium area are chained for 10s: 30% of what one suffers each of the others suffers too, at most 60 each in all. | UI | 225 | yes |
+| Enemies in a large area are chained for 12s: 30% of what one suffers each of the others suffers too, at most 60 each in all. | UI | 228 | yes |
+
+**`Assets/GameData/TechTree/Sects/Cultures/Feraldis/SeizureSystem.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| {0} seized | UI | 94 | yes |
+| {0} seized. Claim its ground within {1} s or it falls | UI | 95 | yes |
+| The enemy has seized your {0} | UI | 96 | yes |
+| A seized building could not be held | UI | 121 | yes |
 
 **`Assets/GameData/TechTree/Sects/Cultures/Runai/SectLeverEffects.Runai.cs`**
 
@@ -4392,11 +4668,28 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | You took a Counting House. It pays you now. | UI | 124 | yes |
 | You lost a Counting House. | UI | 126 | yes |
 
+**`Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Seize/GuildmasterSeize.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| {0} OPENS THE VAULT — {1} enemy soldiers change sides! | UI | 61 | yes |
+
 **`Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/Abilities/Windfall/GuildmasterWindfall.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | {0} calls a WINDFALL — every death near the Guildmaster pays! | UI | 56 | yes |
+
+**`Assets/GameData/TechTree/Sects/Prosperity/Units/Guildmaster/GuildmasterHero.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Bounty | UI | 73 | yes |
+| Restock | UI | 74 | yes |
+| Seize | UI | 75 | yes |
+| Left arm | Unrouted? | 79 |  |
+| Idle | UI | 106 | yes |
+| Guildmaster's gold | Unrouted? | 361 |  |
 
 **`Assets/GameData/TechTree/Sects/Renewal/Abilities/HealingWard/HealingWard.cs`**
 
@@ -4412,16 +4705,16 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| {0}: {1} unlocked | UI | 258 | yes |
-| {0}: its powers are now level {1} | UI | 259 | yes |
+| {0}: {1} unlocked | UI | 278 | yes |
+| {0}: its powers are now level {1} | UI | 279 | yes |
 
 **`Assets/GameData/TechTree/Sects/SectConfig.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| House of Vaelith | UI | 218 | yes |
-| Runai | UI | 219 | yes |
-| Feraldis | UI | 220 | yes |
+| House of Vaelith | UI | 225 | yes |
+| Runai | UI | 226 | yes |
+| the Burning Hours | UI | 227 | yes |
 
 **`Assets/GameData/TechTree/Sects/SectInfo.cs`**
 
@@ -4448,11 +4741,11 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Marked for Sentence — any unit that kills one of yours takes bonus damage from your army. | UI | 60 | yes |
 | Fervor — your unit kills grant a stacking damage and attack-rate buff. | UI | 61 | yes |
 | All-Seeing — your Scout units gain extended vision. | UI | 62 | yes |
-| Forged in Battle — your military units cost 10% less and train 20% faster. | UI | 63 | yes |
-| Pyre's Promise — your units leave a burning patch on death. | UI | 64 | yes |
-| Profane Hands — your units deal bonus damage vs buildings and refund cost when one falls to them. | UI | 65 | yes |
-| Spite of the Forsaken — your wounded units deal more damage the lower their HP. | UI | 66 | yes |
-| Reach: {0}. Cooldown: {1}s. | UI | 84, 217 | yes |
+| While a Muster Yard stands, rituals and revivals cost a fifth fewer lives. | UI | 63 | yes |
+| While an Ash Pyre stands, fire does half damage to your units and your great units drink burning blood. | UI | 64 | yes |
+| While a Ruinworks stands, your units do 20% more damage to buildings. | UI | 65 | yes |
+| While a Chain Altar stands, each of your units an enemy kills raises your army's damage by 1%, up to 12%. | UI | 66 | yes |
+| Reach: {0}. Cooldown: {1}s. | UI | 84, 213 | yes |
 | Recall the Codex — enemy attack & ability cooldowns in a {0}m circle stop recovering for {1}s (Lv III also inflates their current cooldowns +50%). | UI | 99 | yes |
 | Heal Circle — restores {0} HP to all allied units within {1}m. | UI | 100 | yes |
 | Bulwark — allied units in {0}m gain +{1} armor for {2}s. | UI | 101 | yes |
@@ -4461,143 +4754,139 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Eye of the Law — reveals fog of war in a {0}m circle for {1}s. | UI | 104 | yes |
 | Litany — allied units in {0}m gain x{1} damage for {2}s. | UI | 105 | yes |
 | All-Seeing Gaze — reveals fog of war in a {0}m radius for {1}s. | UI | 106 | yes |
-| War March — allied units in {0}m gain x{1} move speed for {2}s. | UI | 107 | yes |
-| Burning Ground — covers a {0}m circle in flame, dealing {1} dmg/s for {2}s. | UI | 108 | yes |
-| Unmake — the nearest enemy building within {0}m loses {1}% of its current HP. One building only. | UI | 109 | yes |
-| Spite — enemies within {0}m pool the damage they have dealt this match, and the pool is split back over them. | UI | 110 | yes |
-| Cooldown: {0}s. | UI | 113, 241 | yes |
-| melee | UI | 129 | yes |
-| ranged | UI | 130 | yes |
-| siege | UI | 131 | yes |
-| true | UI | 132 | yes |
-| magic | UI | 133 | yes |
-| Eye of the Law | UI | 157 | yes |
-| Sentence | UI | 158 | yes |
-| Final Sentence | UI | 159 | yes |
-| Heal Circle | UI | 160 | yes |
-| Mason's Blessing | UI | 161 | yes |
-| Reckoning of the Rebuilt | UI | 162 | yes |
-| War March | UI | 163 | yes |
-| Bloodfury | UI | 164 | yes |
-| Annihilation | UI | 165 | yes |
-| Recall the Codex | UI | 170 | yes |
-| Deepen the Codex | UI | 171 | yes |
-| Seal the Codex | UI | 172 | yes |
-| Bulwark | UI | 173 | yes |
-| Stoneveil | UI | 174 | yes |
-| Unbroken Oath | UI | 175 | yes |
-| Bounty | UI | 176 | yes |
-| Wider Bounty | UI | 177 | yes |
-| Great Bounty | UI | 178 | yes |
-| Whisper-Wind | UI | 179 | yes |
-| Hush | UI | 180 | yes |
-| Entomb | UI | 181 | yes |
-| Litany | UI | 182 | yes |
-| Crystal Communion | UI | 183 | yes |
-| Greater Communion | UI | 184 | yes |
-| Spy Network | UI | 187 | yes |
-| Blinding Glare | UI | 188 | yes |
-| Nowhere to Hide | UI | 189 | yes |
-| Burning Ground | UI | 190 | yes |
-| Pyre | UI | 191 | yes |
-| Ashfall | UI | 192 | yes |
-| Profane Strike | UI | 193 | yes |
-| Unmake | UI | 194 | yes |
-| Undoing | UI | 195 | yes |
-| Spawn Pyre | UI | 196 | yes |
-| Wrathfire | UI | 197 | yes |
-| Final Hour | UI | 198 | yes |
-| Active Power | UI | 200 | yes |
-| Locked | UI | 200 | yes |
-| Sentence — burst {0} divine damage in a {1}m circle. | UI | 233 | yes |
-| Final Sentence — massive {0} divine damage in a {1}m circle. The ultimate verdict. | UI | 234 | yes |
-| Mason's Blessing — allied units in {0}m gain +{1} armor for {2}s. | UI | 235 | yes |
-| Reckoning of the Rebuilt — {0} crushing damage to enemies in a {1}m circle. | UI | 236 | yes |
-| Bloodfury — allied units in {0}m gain x{1} damage for {2}s. | UI | 237 | yes |
-| Annihilation — {0} devastating damage to everything hostile in a {1}m circle. | UI | 238 | yes |
-| Reliquary — a vault for recovered Old Empire artifacts. While it stands your sect powers recharge 15% faster. One per player. Trains the Artificer, recruits the Archivist of Hours, researches Cartography. | UI | 258 | yes |
-| Mending Hall — an open-sided infirmary. Damaged units standing in it heal; while it stands your buildings repair themselves out of combat. One per player. Trains the Scar Guard and recruits the Surgeon. | UI | 262 | yes |
-| Stonehold — a windowless blockhouse. While it stands your walls and towers shoot 20% further and hit 25% harder. One per player. Trains the Sallyguard, recruits the Warden, researches Deep Foundations. | UI | 266 | yes |
-| Treasury — while it stands your extractors earn 15% more. One per player. Trains the Bounty Hunter, recruits the Guildmaster, researches Charter of Works. | UI | 270 | yes |
-| Muster Yard — a stockade of training posts and armourers' racks. While it stands your equipment upgrades cost 50% less. One per player. Trains the Warbreaker, researches Endless Muster. | UI | 274 | yes |
-| Hush Vault — a sunken stone cell. Enemy sect powers cast within its footprint cost their caster extra cooldown. Limit 5. | UI | 286 | yes |
-| Tribunal — a raised court platform. Marked enemies that die anywhere on the map refund a little of its research cost. Limit 5. | UI | 289 | yes |
-| Choir Hall — a resonating hall. Friendly units passing through gain a short Fervor bonus. Limit 5. | UI | 292 | yes |
-| Glass Spire — a thin mirrored tower that sees further than any other building. Cannot be built inside another Spire's sight. Limit 5. | UI | 295 | yes |
-| Ash Pyre — a permanently burning pyre. Enemies adjacent to it take burn damage. Limit 5. | UI | 298 | yes |
-| Ruinworks — a scaffold of breaking-tools. Siege units built while it stands deal extra damage to structures. Limit 5. | UI | 301 | yes |
-| Chain Altar — an altar strung with iron links. Enemies killed near it feed a faction-wide damage stack that decays. Limit 5. | UI | 304 | yes |
-| Your all units gain  | UI | 323 | yes |
-| Your melee units gain  | UI | 324 | yes |
-| Your ranged units gain  | UI | 325 | yes |
-| Your siege units gain  | UI | 326 | yes |
-| Your workers gain  | UI | 327 | yes |
-| Your scouts gain  | UI | 328 | yes |
-| Your select units gain  | UI | 329 | yes |
-| +{0}% damage | UI | 335 | yes |
-| +{0} armor | UI | 336 | yes |
-| +{0}% HP | UI | 337 | yes |
-| a minor blessing | UI | 338 | yes |
-| More names in the tally — stronger relics, sharper memory. | UI | 352 | yes |
-| Deeper communion — walls knit faster, men return from death. | UI | 353 | yes |
-| Heavier hymns — stone grows thicker, melee endure longer. | UI | 354 | yes |
-| Deeper ledgers — every fight is bought out, every crossing pays. | UI | 355 | yes |
-| Longer vigil — archers strike harder while still. | UI | 356 | yes |
-| Harsher verdict — sentence falls heavier, faster. | UI | 357 | yes |
-| Higher fervor — kills bless your army with deeper rage. | UI | 358 | yes |
-| Farther sight — scouts see the whole map's edges. | UI | 359 | yes |
-| Hotter forges — barracks pay less and pour out faster. | UI | 360 | yes |
-| Brighter pyres — corpses burn longer and wider. | UI | 361 | yes |
-| Sharper hands — siege strips faction walls to dust. | UI | 362 | yes |
-| Deeper spite — the bleeding wound deals the killing blow. | UI | 363 | yes |
-| Deeper devotion improves every lever this sect grants. | UI | 364 | yes |
-| This sect sells no research of its own.  {0} | UI | 366 | yes |
-| Artificer — long-range marksman. Stasis Bolt: every hit slows its target's movement and attacks for 3s. Weak to cavalry and fast melee. | UI | 375 | yes |
-| Scar Guard — heavy melee shock. Borrowed Breath: more damage the lower its HP. Weak to ranged focus fire. | UI | 376 | yes |
-| Sallyguard — halberdier. Stored Strike: charges out of combat; the first blow after deals double. Weak to archers. | UI | 377 | yes |
-| Bounty Hunter — fast melee. Every 30 seconds it casts Bounty on one nearby enemy unit weaker than itself: the target takes 60% of its health, and if it dies within 10s you are paid half its cost. Weak to heavy infantry. | UI | 378 | yes |
-| Archivist of Hours — L1 Catalogued: slowed enemies near it take +20% damage. L3 Stamp of Record: one enemy's abilities go on cooldown. L6 Recall: it and nearby allies jump back to where they stood 5s ago. L10 Stop the Hours: every enemy unit on the map is frozen and enemy heroes' abilities go on cooldown. | UI | 384 | yes |
-| Surgeon — L1 Cauterize: allies nearby are immune to damage over time. L3 Bloodletting: your units nearby attack faster but take more damage for a time. L6 Lancet: one enemy bleeds and cannot be healed for 10s. L10 The Great Rewind: your whole army is healed and the recently fallen return. | UI | 385 | yes |
-| Warden — L1 Drillmaster: Sallyguards nearby charge twice as fast. L3 Sally Forth: allies gain speed and Sallyguards are fully charged. L6 Challenge: enemies nearby, siege included, must attack the Warden for 6s. L10 The Realm Holds: hostile units on your ground lose most of their health and your buildings cannot be hurt for a time. | UI | 386 | yes |
-| Guildmaster — L1 Bounty: enemy units in a small aimed circle take 40% of their health, and each that dies within 10s pays you half its cost; the circle grows with his level. L3 Stake: the extractor under him pays 5% more until it takes damage. L6 Liquidate: demolish one of your buildings for half of everything put into it. L10 Windfall: for 40s everything that dies near him, his own side included, pays you 10% of its cost. | UI | 387 | yes |
-| Celestar Lookout — now and then reveals enemy units in the territories that border the one it stands in. | UI | 395 | yes |
-| Healing Ward — slowly heals allied units around it. | UI | 396 | yes |
-| Repair Ward — slowly repairs allied buildings around it. | UI | 397 | yes |
-| Bounty Ward — an allied unit that dies inside its circle pays its owner back 30% of its price. | UI | 398 | yes |
-| Cartography — every territory you hold is fully visible. | UI | 404 | yes |
-| Deep Foundations — walls, gates, towers and the Stonehold cost 20% less and build 30% faster. | UI | 408 | yes |
-| Charter of Works — Gatherer's Huts, Mines and Veilstone Mines cost 20% less to build and to level up. | UI | 409 | yes |
+| Cooldown: {0}s. | UI | 109, 237 | yes |
+| melee | UI | 125 | yes |
+| ranged | UI | 126 | yes |
+| siege | UI | 127 | yes |
+| true | UI | 128 | yes |
+| magic | UI | 129 | yes |
+| Eye of the Law | UI | 153 | yes |
+| Sentence | UI | 154 | yes |
+| Final Sentence | UI | 155 | yes |
+| Heal Circle | UI | 156 | yes |
+| Mason's Blessing | UI | 157 | yes |
+| Reckoning of the Rebuilt | UI | 158 | yes |
+| War March | UI | 159 | yes |
+| Bloodfury | UI | 160 | yes |
+| Annihilation | UI | 161 | yes |
+| Recall the Codex | UI | 166 | yes |
+| Deepen the Codex | UI | 167 | yes |
+| Seal the Codex | UI | 168 | yes |
+| Bulwark | UI | 169 | yes |
+| Stoneveil | UI | 170 | yes |
+| Unbroken Oath | UI | 171 | yes |
+| Bounty | UI | 172 | yes |
+| Wider Bounty | UI | 173 | yes |
+| Great Bounty | UI | 174 | yes |
+| Whisper-Wind | UI | 175 | yes |
+| Hush | UI | 176 | yes |
+| Entomb | UI | 177 | yes |
+| Litany | UI | 178 | yes |
+| Crystal Communion | UI | 179 | yes |
+| Greater Communion | UI | 180 | yes |
+| Spy Network | UI | 183 | yes |
+| Blinding Glare | UI | 184 | yes |
+| Nowhere to Hide | UI | 185 | yes |
+| Burning Ground | UI | 186 | yes |
+| Pyre | UI | 187 | yes |
+| Ashfall | UI | 188 | yes |
+| Profane Strike | UI | 189 | yes |
+| Unmake | UI | 190 | yes |
+| Undoing | UI | 191 | yes |
+| Spawn Pyre | UI | 192 | yes |
+| Wrathfire | UI | 193 | yes |
+| Final Hour | UI | 194 | yes |
+| Active Power | UI | 196 | yes |
+| Locked | UI | 196 | yes |
+| Sentence — burst {0} divine damage in a {1}m circle. | UI | 229 | yes |
+| Final Sentence — massive {0} divine damage in a {1}m circle. The ultimate verdict. | UI | 230 | yes |
+| Mason's Blessing — allied units in {0}m gain +{1} armor for {2}s. | UI | 231 | yes |
+| Reckoning of the Rebuilt — {0} crushing damage to enemies in a {1}m circle. | UI | 232 | yes |
+| Bloodfury — allied units in {0}m gain x{1} damage for {2}s. | UI | 233 | yes |
+| Annihilation — {0} devastating damage to everything hostile in a {1}m circle. | UI | 234 | yes |
+| Reliquary — a vault for recovered Old Empire artifacts. While it stands your sect powers recharge 15% faster. One per player. Trains the Artificer, recruits the Archivist of Hours, researches Cartography. | UI | 254 | yes |
+| Mending Hall — an open-sided infirmary. Damaged units standing in it heal; while it stands your buildings repair themselves out of combat. One per player. Trains the Scar Guard and recruits the Surgeon. | UI | 258 | yes |
+| Stonehold — a windowless blockhouse. While it stands your walls and towers shoot 20% further and hit 25% harder. One per player. Trains the Sallyguard, recruits the Warden, researches Deep Foundations. | UI | 262 | yes |
+| Treasury — while it stands your extractors earn 15% more. One per player. Trains the Bounty Hunter, recruits the Guildmaster, researches Charter of Works. | UI | 266 | yes |
+| Muster Yard — an arena of dark stone and chains. While it stands, rituals and revivals cost a fifth fewer lives. One per player. Trains the Warbreaker, recruits the Drovemaster, researches Endless Muster. | UI | 270 | yes |
+| Ash Pyre — a pyre that never goes out. While it stands, fire does half damage to your units and your great units drink burning blood as if it did not burn. Enemies close to it burn in its heat. One per player. Trains the Ashblade, recruits the Cinderwife, researches Everburning. | UI | 272 | yes |
+| Ruinworks — a broken arch and the tools that broke it. While it stands, your units do 20% more damage to buildings; walls still fall only to siege. One per player. Trains the Nullblade, recruits the Wrecker, researches Debris. | UI | 274 | yes |
+| Chain Altar — an altar hung with chains. While it stands, each of your units an enemy kills raises your army's damage by 1%, up to 12%; all of it is lost 20 seconds after the last death. One per player. Trains the Chaincaster, recruits the Penitent, researches Blood Debt. | UI | 276 | yes |
+| Hush Vault — a sunken stone cell. Enemy sect powers cast within its footprint cost their caster extra cooldown. Limit 5. | UI | 285 | yes |
+| Tribunal — a raised court platform. Marked enemies that die anywhere on the map refund a little of its research cost. Limit 5. | UI | 288 | yes |
+| Choir Hall — a resonating hall. Friendly units passing through gain a short Fervor bonus. Limit 5. | UI | 291 | yes |
+| Glass Spire — a thin mirrored tower that sees further than any other building. Cannot be built inside another Spire's sight. Limit 5. | UI | 294 | yes |
+| Your all units gain  | UI | 313 | yes |
+| Your melee units gain  | UI | 314 | yes |
+| Your ranged units gain  | UI | 315 | yes |
+| Your siege units gain  | UI | 316 | yes |
+| Your workers gain  | UI | 317 | yes |
+| Your scouts gain  | UI | 318 | yes |
+| Your select units gain  | UI | 319 | yes |
+| +{0}% damage | UI | 325 | yes |
+| +{0} armor | UI | 326 | yes |
+| +{0}% HP | UI | 327 | yes |
+| a minor blessing | UI | 328 | yes |
+| More names in the tally — stronger relics, sharper memory. | UI | 342 | yes |
+| Deeper communion — walls knit faster, men return from death. | UI | 343 | yes |
+| Heavier hymns — stone grows thicker, melee endure longer. | UI | 344 | yes |
+| Deeper ledgers — every fight is bought out, every crossing pays. | UI | 345 | yes |
+| Longer vigil — archers strike harder while still. | UI | 346 | yes |
+| Harsher verdict — sentence falls heavier, faster. | UI | 347 | yes |
+| Higher fervor — kills bless your army with deeper rage. | UI | 348 | yes |
+| Farther sight — scouts see the whole map's edges. | UI | 349 | yes |
+| Deeper devotion improves every lever this sect grants. | UI | 350 | yes |
+| This sect sells no research of its own.  {0} | UI | 352 | yes |
+| Artificer — long-range marksman. Stasis Bolt: every hit slows its target's movement and attacks for 3s. Weak to cavalry and fast melee. | UI | 361 | yes |
+| Scar Guard — heavy melee shock. Borrowed Breath: more damage the lower its HP. Weak to ranged focus fire. | UI | 362 | yes |
+| Sallyguard — halberdier. Stored Strike: charges out of combat; the first blow after deals double. Weak to archers. | UI | 363 | yes |
+| Bounty Hunter — fast melee. Every 30 seconds it casts Bounty on one nearby enemy unit weaker than itself: the target takes 60% of its health, and if it dies within 10s you are paid half its cost. Weak to heavy infantry. | UI | 364 | yes |
+| Warbreaker — heavy infantry. Does 4% more damage for each ally close to it, up to 20%. Weak when it is alone. | UI | 365 | yes |
+| Ashblade — fast swordsman. Whoever it strikes burns for 3 damage a second over 4 seconds. Weak to heavy infantry. | UI | 366 | yes |
+| Nullblade — takes buildings apart: their armour does not stop it and it does 15 more damage to them. Weak against an army. | UI | 367 | yes |
+| Chaincaster — roots an enemy for 3 seconds, never a hero or a great unit; 30% of its damage passes to the two enemies nearest its target. Weak to fast melee. | UI | 368 | yes |
+| Archivist of Hours — L1 Catalogued: slowed enemies near it take +20% damage. L3 Stamp of Record: one enemy's abilities go on cooldown. L6 Recall: it and nearby allies jump back to where they stood 5s ago. L10 Stop the Hours: every enemy unit on the map is frozen and enemy heroes' abilities go on cooldown. | UI | 374 | yes |
+| Surgeon — L1 Cauterize: allies nearby are immune to damage over time. L3 Bloodletting: your units nearby attack faster but take more damage for a time. L6 Lancet: one enemy bleeds and cannot be healed for 10s. L10 The Great Rewind: your whole army is healed and those lost since the match began return. | UI | 375 | yes |
+| Warden — L1 Drillmaster: Sallyguards nearby charge twice as fast. L3 Sally Forth: allies gain speed and Sallyguards are fully charged. L6 Challenge: enemies nearby, siege included, must attack the Warden for 6s. L10 The Realm Holds: hostile units on your ground lose most of their health and your buildings cannot be hurt for a time. | UI | 376 | yes |
+| Guildmaster — L1 Largesse: throws coins up to 12m; enemies round them drop everything and go for them for 2s. L3 Bounty: every enemy unit that dies near him pays you a quarter of its cost: supplies, later iron, in the end veilstone too. L6 Restock: your side's units near him get 30 health back and lose whatever enemies have put on them. L10 Seize: the 20 enemy soldiers nearest to him are yours for good. | UI | 377 | yes |
+| Drovemaster — L1 Whip Hand: your Thralls near him do 25% more damage. L3 Come to Heel: Thralls in his sight run to him. L6 Up Again: the next great unit to fall near him rises at once with a quarter of its health. L10 The Last Levy: up to 60 Slaves become Warbreakers for a minute, then die. | UI | 378 | yes |
+| Cinderwife — L1 Coalbearer: no fire hurts her, and fire near her does 50% more to enemies. L3 Furrow: draws a burning line through three enemies or more. L6 Kindle: the blood round an enemy who stands in it catches fire. L10 The World Alight: every enemy unit on the map burns and all blood catches fire. | UI | 379 | yes |
+| Wrecker — L1 Loose Stones: enemy buildings near him lose half their armour. L3 Stay Down: the nearest enemy building neither shoots nor trains for 20s. L6 Breach: pulls down a wall section. L10 Let It Fall: every enemy building in a wide circle crumbles; a capital, a landmark or a Temple loses half of what it has left. | UI | 380 | yes |
+| Penitent — L1 Open Wounds: the lower his health, the harder he hits, up to 40% more. L3 Take It On: takes half of what a badly hurt great unit or hero near him suffers. L6 Give Back: one enemy takes all the damage he suffered in the last 10s. L10 The Full Account: all the damage enemies did to you in the last minute goes back to those who did it. | UI | 381 | yes |
+| Celestar Lookout — now and then reveals enemy units in the territories that border the one it stands in. | UI | 389 | yes |
+| Healing Ward — slowly heals allied units around it. | UI | 390 | yes |
+| Repair Ward — slowly repairs allied buildings around it. | UI | 391 | yes |
+| Bounty Ward — an allied unit that dies inside its circle pays its owner back 30% of its price. | UI | 392 | yes |
+| War Drum — allied units in its circle attack 10% faster. | UI | 393 | yes |
+| Ember Ward — enemy units in its circle lose 3 health every 2 seconds. It is no fire and lights nothing. | UI | 394 | yes |
+| Rust Ward — enemy buildings in its circle cannot be repaired. | UI | 395 | yes |
+| Grudge Ward — an enemy unit that kills one of yours in its circle takes 40 damage. | UI | 396 | yes |
+| Cartography — every territory you hold is fully visible. | UI | 402 | yes |
+| Deep Foundations — walls, gates, towers and the Stonehold cost 20% less and build 30% faster. | UI | 406 | yes |
+| Charter of Works — Gatherer's Huts, Mines and Veilstone Mines cost 20% less to build and to level up. | UI | 407 | yes |
+| Endless Muster — each hall trains the first two Thralls in its queue at once. | UI | 408 | yes |
+| Everburning — your fires burn 50% longer and hurt 25% more, your own units included. | UI | 409 | yes |
+| Debris — an enemy building that falls to you bursts: 60 damage to enemy units close to it and 15% of its full health to the enemy buildings beside it. | UI | 410 | yes |
+| Blood Debt — when an enemy kills one of your units, its full health is shared out among your wounded near it. | UI | 411 | yes |
 
 **`Assets/GameData/TechTree/Sects/SectLeverEffects.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Whisper-Wind | UI | 387, 390, 393 | yes |
-| Allies in a small area move 20% faster for 8s. | UI | 388 | yes |
-| Allies in a medium area move 20% faster for 12s. | UI | 391 | yes |
-| Allies in a large area move 20% faster for 12s. | UI | 394 | yes |
-| Eye of the Law | UI | 403 | yes |
-| Reveal a medium area for 10s. | UI | 404 | yes |
-| Sentence | UI | 406 | yes |
-| One enemy takes 120 true damage after a 3s telegraph. | UI | 407 | yes |
-| Final Sentence | UI | 410 | yes |
-| Enemies in a medium area take 80 true damage after a 3s telegraph. | UI | 411 | yes |
-| Litany | UI | 421, 424, 427 | yes |
-| Allies in a small area deal +20% damage for 10s. | UI | 422 | yes |
-| Allies in a medium area deal +20% damage for 15s. | UI | 425 | yes |
-| Allies in a large area deal +50% damage for 15s. | UI | 428 | yes |
-| Pyre | UI | 438, 442, 446 | yes |
-| Ignite a small area for 15s: 6 damage per second to anyone standing in it. | UI | 439 | yes |
-| Ignite a medium area for 30s: 6 damage per second to anyone standing in it. | UI | 443 | yes |
-| Ignite a large area for 30s: 6 damage per second to anyone standing in it. | UI | 447 | yes |
-| Unmake | UI | 461, 464, 467 | yes |
-| The nearest enemy building in a small area loses 40% of its current HP after a 3s telegraph. | UI | 462 | yes |
-| The nearest enemy building in a small area loses 60% of its current HP after a 3s telegraph. | UI | 465 | yes |
-| The nearest enemy building in a small area loses 80% of its current HP; other buildings in a small area around it lose 25%. | UI | 468 | yes |
-| Spite | UI | 478, 482, 486 | yes |
-| Enemies in a small area pool the damage they have dealt this match and split it back over themselves, at most 120 each. | UI | 479 | yes |
-| Enemies in a medium area pool the damage they have dealt and split it back, at most 120 each. | UI | 483 | yes |
-| Enemies in a large area pool the damage they have dealt and split it back, at most 120 each. | UI | 487 | yes |
+| Whisper-Wind | UI | 394, 397, 400 | yes |
+| Allies in a small area move 20% faster for 8s. | UI | 395 | yes |
+| Allies in a medium area move 20% faster for 12s. | UI | 398 | yes |
+| Allies in a large area move 20% faster for 12s. | UI | 401 | yes |
+| Eye of the Law | UI | 410 | yes |
+| Reveal a medium area for 10s. | UI | 411 | yes |
+| Sentence | UI | 413 | yes |
+| One enemy takes 120 true damage after a 3s telegraph. | UI | 414 | yes |
+| Final Sentence | UI | 417 | yes |
+| Enemies in a medium area take 80 true damage after a 3s telegraph. | UI | 418 | yes |
+| Litany | UI | 428, 431, 434 | yes |
+| Allies in a small area deal +20% damage for 10s. | UI | 429 | yes |
+| Allies in a medium area deal +20% damage for 15s. | UI | 432 | yes |
+| Allies in a large area deal +50% damage for 15s. | UI | 435 | yes |
 
 **`Assets/GameData/TechTree/Sects/SectRadii.cs`**
 
@@ -4613,21 +4902,23 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | Cartography | UI | 26 | yes |
-| Wall | UI | 100 | yes |
-| Mine | UI | 112 | yes |
+| Everburning | UI | 32 | yes |
+| Debris | UI | 33 | yes |
+| Wall | UI | 104 | yes |
+| Mine | UI | 116 | yes |
 
 **`Assets/GameData/TechTree/Sects/SetPassives.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Sovereign Hour | UI | 158 | yes |
-| The Breaking Hour | UI | 159 | yes |
-| Foreknown | UI | 160 | yes |
-| Concord | UI | 161 | yes |
-| Inside your territory your units attack 15% faster and enemy units move 10% slower. | UI | 167 | yes |
-| When an enemy building or a curse node falls to you, your units nearby attack and move 20% faster for 15 s. | UI | 168 | yes |
-| Hostile sect powers aimed at your units or buildings take twice as long to wind up. | UI | 169 | yes |
-| Every power of your six sects is cast one level higher, up to III. | UI | 170 | yes |
+| Sovereign Hour | UI | 148 | yes |
+| The Breaking Hour | UI | 149 | yes |
+| Foreknown | UI | 150 | yes |
+| Concord | UI | 151 | yes |
+| Inside your territory your units attack 15% faster and enemy units move 10% slower. | UI | 157 | yes |
+| When an enemy building or a curse node falls to you, your units nearby attack and move 20% faster for 15 s. | UI | 158 | yes |
+| Hostile sect powers aimed at your units or buildings take twice as long to wind up. | UI | 159 | yes |
+| Every power of your six sects is cast one level higher, up to III. | UI | 160 | yes |
 
 **`Assets/GameData/TechTree/Sects/Shared/LitharchWards/LitharchService.cs`**
 
@@ -4642,14 +4933,30 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Celestar Lookout | UI | 58 | yes |
-| Bounty Ward | UI | 58 | yes |
-| Repair Ward | UI | 58 | yes |
-| Too close to another {0} (keep {1} m apart). | UI | 112 | yes |
-| Your team already has {0} of these standing ({1}). | UI | 119 | yes |
-| The caster is gone | UI | 132 | yes |
-| This Litharch does not serve that sect | UI | 134 | yes |
-| Out of the Litharch's reach | UI | 139 | yes |
+| Celestar Lookout | UI | 70 | yes |
+| Bounty Ward | UI | 70 | yes |
+| Repair Ward | UI | 70 | yes |
+| War Drum | UI | 71 | yes |
+| Ember Ward | UI | 71 | yes |
+| Rust Ward | UI | 71 | yes |
+| Grudge Ward | UI | 71 | yes |
+| Too close to another {0} (keep {1} m apart). | UI | 125 | yes |
+| Your team already has {0} of these standing ({1}). | UI | 132 | yes |
+| The caster is gone | UI | 145 | yes |
+| This Litharch does not serve that sect | UI | 147 | yes |
+| Out of the Litharch's reach | UI | 152 | yes |
+
+**`Assets/GameData/TechTree/Sects/Shared/LitharchWards/WardPulseVfx.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Ward Wave | Unrouted? | 574 |  |
+| On Water | Unrouted? | 587 |  |
+| Wall | UI | 593 | yes |
+| Ward Crystals | Unrouted? | 777 |  |
+| Ward Cubes | Unrouted? | 778 |  |
+| Ward Sheet | Unrouted? | 799 |  |
+| Ward Wall | Unrouted? | 822 |  |
 
 **`Assets/GameData/TechTree/Shared/Abilities/AbilityCatalog.cs`**
 
@@ -4675,8 +4982,8 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 |------|------|-------|----|
 | {0} FORECLOSES — the realm's debts are called in! | UI | 74 | yes |
 | {0} STOPS THE HOURS — the enemy stands frozen! | UI | 115 | yes |
-| {0} REWINDS — the fallen rise and the wounded are whole! | UI | 134 | yes |
-| {0}'s REALM HOLDS — the ground itself turns on the invader! | UI | 161 | yes |
+| {0} REWINDS — the fallen rise and the wounded are whole! | UI | 142 | yes |
+| {0}'s REALM HOLDS — the ground itself turns on the invader! | UI | 169 | yes |
 
 **`Assets/GameData/TechTree/Shared/Buildings/BuildingUpgradeSystem.cs`**
 
@@ -4715,8 +5022,8 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Worker | UI | 784 | yes |
-| Hut | UI | 795 | yes |
+| Worker | UI | 850 | yes |
+| Hut | UI | 876 | yes |
 
 **`Assets/GameData/Bootstrap/Headless/HeadlessTutorial.Advanced.cs`**
 
@@ -4740,12 +5047,14 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Loading Buildings... | UI | 45 | yes |
-| Warmed {loaded} prefab(s) | Unrouted? | 131 |  |
-| Barracks | UI | 145 | yes |
-| Hut | UI | 146 | yes |
-| House | UI | 148 | yes |
-| Warming up dissolve effect… | UI | 254 | yes |
+| Loading Buildings... | UI | 49 | yes |
+| Warmed {loaded} prefab(s) | Unrouted? | 140 |  |
+| Barracks | UI | 154 | yes |
+| Hut | UI | 155 | yes |
+| House | UI | 157 | yes |
+| Loading Units And Effects... | Unrouted? | 276 |  |
+| Prewarm Materials | Unrouted? | 345 |  |
+| Warming up dissolve effect… | UI | 397 | yes |
 
 **`Assets/GameData/Bootstrap/Match/GameBootstrap.cs`**
 
@@ -4754,13 +5063,13 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Map: {GameSettings.SelectedMapScene}  Mode: {GameSettings.Mode}  Seed: {GameSettings.SpawnSeed}<br>Players: {GameSettings.TotalPlayers}  Local: {GameSettings.LocalPlayerFaction}  Culture: {GameSettings.StartCulture}  Age: {GameSettings.StartAge}  Fog: {GameSettings.FogOfWarEnabled}  Curse: {GameSettings.BorderEnabled} | Unrouted? | 116 |  |
 | <br>Role: {GameSettings.NetworkRole}  Instance: {LogPaths.InstanceSlot}  Deterministic: {GameSettings.DeterministicLockstep}  Tick: {TheWaningBorder.Core.Multiplayer.LockstepTiming.TicksPerSecond} Hz  Cell: {GameSettings.PathfindingCellSize}<br>Build fingerprint: {TheWaningBorder.Core.Multiplayer.MatchSettingsSync.Fingerprint} ({TheWaningBorder.Core.Multiplayer.MatchSettingsSync.BuildLabel}) | Unrouted? | 126 |  |
 | Initialising world… | UI | 267 | yes |
-| Loading tech tree… | UI | 344 | yes |
-| Setting up camera… | UI | 350 | yes |
-| Spawning managers… | UI | 356 | yes |
-| Building world… | UI | 364 | yes |
-| Generating terrain… | UI | 472 | yes |
-| BOOT PHASE:  | Unrouted? | 529 |  |
-| Default World | Unrouted? | 552 |  |
+| Loading tech tree… | UI | 347 | yes |
+| Setting up camera… | UI | 353 | yes |
+| Spawning managers… | UI | 359 | yes |
+| Building world… | UI | 367 | yes |
+| Generating terrain… | UI | 475 | yes |
+| BOOT PHASE:  | Unrouted? | 532 |  |
+| Default World | Unrouted? | 555 |  |
 
 **`Assets/GameData/Bootstrap/Match/PlayerSpawnSystem.cs`**
 
@@ -4818,52 +5127,65 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Pick an enemy unit | UI | 139 | yes |
-| Pick one of your units | UI | 140 | yes |
-| Pick a friendly unit | UI | 141 | yes |
-| Pick a unit | UI | 142 | yes |
-| Pick an enemy building | UI | 143 | yes |
-| Pick one of your buildings | UI | 144 | yes |
-| Pick a friendly building | UI | 145 | yes |
-| Pick a building | UI | 146 | yes |
-| Pick an enemy unit or building | UI | 147 | yes |
-| Pick a target | UI | 148 | yes |
-| That target is dead | UI | 158 | yes |
-| That target is gone | UI | 159 | yes |
-| That target cannot be seen | UI | 160 | yes |
-| Walls cannot be targeted | UI | 161 | yes |
-| Curse structures cannot be targeted | UI | 162 | yes |
-| Not on your capital | UI | 163 | yes |
-| That building is not finished | UI | 164 | yes |
-| That target is already affected | UI | 165 | yes |
-| That building trains nothing | UI | 166 | yes |
-| Out of range | UI | 167 | yes |
+| Pick an enemy unit | UI | 141 | yes |
+| Pick one of your units | UI | 142 | yes |
+| Pick a friendly unit | UI | 143 | yes |
+| Pick a unit | UI | 144 | yes |
+| Pick an enemy building | UI | 145 | yes |
+| Pick one of your buildings | UI | 146 | yes |
+| Pick a friendly building | UI | 147 | yes |
+| Pick a building | UI | 148 | yes |
+| Pick an enemy unit or building | UI | 149 | yes |
+| Pick a target | UI | 150 | yes |
+| That target is dead | UI | 160 | yes |
+| That target is gone | UI | 161 | yes |
+| That target cannot be seen | UI | 162 | yes |
+| Walls cannot be targeted | UI | 163 | yes |
+| Curse structures cannot be targeted | UI | 164 | yes |
+| Not on your capital | UI | 165 | yes |
+| That building is not finished | UI | 166 | yes |
+| That target is already affected | UI | 167 | yes |
+| That building trains nothing | UI | 168 | yes |
+| That building has too much health left | UI | 169 | yes |
+| That building cannot be seized | UI | 170 | yes |
+| Out of range | UI | 171 | yes |
+
+**`Assets/GameSystems/Abilities/UnitSkills/UnitSkillVfx/UnitSkillVfx.Moments.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Unit Skill Circles | Unrouted? | 184 |  |
 
 **`Assets/GameSystems/Abilities/UnitSkills/UnitSkillVfx/UnitSkillVfx.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Standard | UI | 393 | yes |
+| not running | Unrouted? | 392 |  |
+| {_live._carried.Count} carried, {_live._moments.Count} moments, {_live._circles.Count} circles, {_live._showers.Count} showers, {SkillLight.LastAdded} shapes in the last frame | Unrouted? | 392 |  |
 
 **`Assets/GameSystems/Abilities/UnitSkills/UnitSkills.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Choreographed Volleys | UI | 93 | yes |
-| War Horn | UI | 94 | yes |
-| Full Gallop | UI | 95 | yes |
-| Charge | UI | 188, 188 | yes |
-| Shield Wall | UI | 204 | yes |
-| Parry | UI | 216, 216 | yes |
-| Reckless Attack | UI | 227 | yes |
-| Deploy Stakes | UI | 246 | yes |
-| Siege Screens | UI | 259 | yes |
-| Galloping | UI | 272 | yes |
-| Double Shot | UI | 287 | yes |
-| Arrow Shower | UI | 300 | yes |
-| Pavise | UI | 316, 316 | yes |
-| Charged Shot | UI | 329 | yes |
-| Ranging Shot | UI | 347 | yes |
+| Choreographed Volleys | UI | 97 | yes |
+| War Horn | UI | 98 | yes |
+| Full Gallop | UI | 99 | yes |
+| Iron-Shod Ram | UI | 193 | yes |
+| Charge | UI | 194, 194 | yes |
+| Shield Wall | UI | 210 | yes |
+| Parry | UI | 222, 222 | yes |
+| Reckless Attack | UI | 233 | yes |
+| Deploy Stakes | UI | 252 | yes |
+| Siege Screens | UI | 265 | yes |
+| Galloping | UI | 278 | yes |
+| Double Shot | UI | 293 | yes |
+| Arrow Shower | UI | 306 | yes |
+| Pavise | UI | 322, 322 | yes |
+| Charged Shot | UI | 335 | yes |
+| Incendiary Shot | UI | 346 | yes |
+| Shrapnel | UI | 354 | yes |
+| Rapid Fire | UI | 361 | yes |
+| Ranging Shot | UI | 383 | yes |
 
 **`Assets/GameSystems/Abilities/Vfx/SpellShowcaseDriver.cs`**
 
@@ -4992,21 +5314,21 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | at ({em.GetComponentData&lt;Unity.Transforms.LocalTransform>(target).Position.x:0},{em.GetComponentData&lt;Unity.Transforms.LocalTransform>(target).Position.z:0}) | Unrouted? | 154 |  |
 | The well resists all arms — only Feraldis may break it | UI | 181 | yes |
 | The well is sealed — an Iconoclast must crack it open first | UI | 188 | yes |
-| Requires Lv {0} {1} | UI | 938 | yes |
-| Building | UI | 1531 | yes |
-| Fortress | UI | 1569, 2073, 2193, 2519 | yes |
-| Barracks | UI | 1570 | yes |
-| That unit is not available | UI | 1667 | yes |
-| King Lexor already serves your realm | UI | 1683 | yes |
-| Your court already employs a Ledger | UI | 1715 | yes |
-| Sect units are not available in this build | UI | 1725 | yes |
-| Adopt this sect first | UI | 1733, 1764 | yes |
-| At most {0} of this unit | UI | 1741 | yes |
-| Not enough Religion Points | UI | 1749, 1783 | yes |
-| This sect's hero answers once its powers reach level II | UI | 1770 | yes |
-| This sect's hero already serves you | UI | 1776 | yes |
-| Production queue full | UI | 1791 | yes |
-| Not enough resources | UI | 1823 | yes |
+| Requires Lv {0} {1} | UI | 934 | yes |
+| Building | UI | 1515 | yes |
+| Fortress | UI | 1553, 2056, 2176, 2500 | yes |
+| Barracks | UI | 1554 | yes |
+| That unit is not available | UI | 1652 | yes |
+| King Lexor already serves your realm | UI | 1668 | yes |
+| Your court already employs a Ledger | UI | 1700 | yes |
+| Sect units are not available in this build | UI | 1710 | yes |
+| Adopt this sect first | UI | 1718, 1749 | yes |
+| At most {0} of this unit | UI | 1726 | yes |
+| Not enough Religion Points | UI | 1734, 1768 | yes |
+| This sect's hero answers once its powers reach level II | UI | 1755 | yes |
+| This sect's hero already serves you | UI | 1761 | yes |
+| Production queue full | UI | 1776 | yes |
+| Not enough resources | UI | 1803 | yes |
 
 **`Assets/GameSystems/Core/Commands/CommandTypes/BuildSiteSnapshot.cs`**
 
@@ -5020,18 +5342,20 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Hut | UI | 267, 280 | yes |
-| Fortress | UI | 277 | yes |
-| Barracks | UI | 278 | yes |
-| Mine | UI | 285 | yes |
+| Fortress | UI | 285 | yes |
+| Barracks | UI | 286 | yes |
+| Hut | UI | 288 | yes |
+| Mine | UI | 295 | yes |
 
 **`Assets/GameSystems/Core/Commands/Issuing/SelectionOrders.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Enshrine the Shardroot | UI | 322 | yes |
-| You have no finished Temple of Ridan to enshrine the Shardroot in | UI | 360 | yes |
-| Command queue full — at most 15 queued actions | UI | 962 | yes |
+| Let it choose its own road | UI | 313 | yes |
+| Drive here: {0} m, {1} a trip, about {2} a minute | UI | 317 | yes |
+| Enshrine the Shardroot | UI | 374 | yes |
+| You have no finished Temple of Ridan to enshrine the Shardroot in | UI | 412 | yes |
+| Command queue full — at most 15 queued actions | UI | 1015 | yes |
 
 **`Assets/GameSystems/Core/Diagnostics/DebugLogOverlay.cs`**
 
@@ -5044,15 +5368,15 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| iron | UI | 222 | yes |
-| veilstone | UI | 223 | yes |
-| Border | UI | 496 | yes |
+| iron | UI | 223 | yes |
+| veilstone | UI | 224 | yes |
+| Border | UI | 497 | yes |
 
 **`Assets/GameSystems/Core/Diagnostics/MatchLogSession.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Map | UI | 195 | yes |
+| Map | UI | 203 | yes |
 
 **`Assets/GameSystems/Core/Diagnostics/MatchRecording/MatchRecorder.cs`**
 
@@ -5071,7 +5395,13 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Yiel Lymwérra | Unrouted? | 263 |  |
+| Yiel Lymwérra | Unrouted? | 271 |  |
+
+**`Assets/GameSystems/Core/MatchLifecycle.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| (not started) | Unrouted? | 44 |  |
 
 **`Assets/GameSystems/Core/Match/EliminationSystem.cs`**
 
@@ -5110,12 +5440,6 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | DEFEAT — {0} node win | UI | 586 | yes |
 | {0} node victory — winner: {1} | UI | 601 | yes |
 
-**`Assets/GameSystems/Core/MatchLifecycle.cs`**
-
-| Text | Kind | Lines | PT |
-|------|------|-------|----|
-| (not started) | Unrouted? | 44 |  |
-
 **`Assets/GameSystems/Core/Multiplayer/LobbyTypes.cs`**
 
 | Text | Kind | Lines | PT |
@@ -5139,13 +5463,13 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| This save was made with a different version of the game ({0}) and can't be loaded in this version. | UI | 83 | yes |
-| This save was made with a different version of the game and can't be loaded in this version. | UI | 84 | yes |
-| This replay was recorded with a different version of the game ({0}) and can't be played in this version. | UI | 86 | yes |
-| This replay was recorded with a different version of the game and can't be played in this version. | UI | 87 | yes |
-| players | UI | 197, 221 | yes |
-| Not a replay this version of the game can read. | UI | 311 | yes |
-| Could not read the file:  | UI | 318 | yes |
+| This save was made with a different version of the game ({0}) and can't be loaded in this version. | UI | 85 | yes |
+| This save was made with a different version of the game and can't be loaded in this version. | UI | 86 | yes |
+| This replay was recorded with a different version of the game ({0}) and can't be played in this version. | UI | 88 | yes |
+| This replay was recorded with a different version of the game and can't be played in this version. | UI | 89 | yes |
+| players | UI | 199, 223 | yes |
+| Not a replay this version of the game can read. | UI | 320 | yes |
+| Could not read the file:  | UI | 327 | yes |
 
 **`Assets/GameSystems/Core/Replay/ReplaySession.cs`**
 
@@ -5164,13 +5488,13 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Could not read the save:  | UI | 156, 199, 313 | yes |
-| The save has no world snapshot. | UI | 187 | yes |
-| Not a saved game this version of the game can read. | UI | 194 | yes |
-| This save was made with a newer version of the game ({0}) and can't be loaded in this version. | UI | 276 | yes |
-| This save was made with a newer version of the game and can't be loaded in this version. | UI | 277 | yes |
-| This save was made with an older version of the game ({0}) and can't be loaded in this version. | UI | 279 | yes |
-| This save was made with an older version of the game and can't be loaded in this version. | UI | 280 | yes |
+| Could not read the save:  | UI | 164, 207, 321 | yes |
+| The save has no world snapshot. | UI | 195 | yes |
+| Not a saved game this version of the game can read. | UI | 202 | yes |
+| This save was made with a newer version of the game ({0}) and can't be loaded in this version. | UI | 284 | yes |
+| This save was made with a newer version of the game and can't be loaded in this version. | UI | 285 | yes |
+| This save was made with an older version of the game ({0}) and can't be loaded in this version. | UI | 287 | yes |
+| This save was made with an older version of the game and can't be loaded in this version. | UI | 288 | yes |
 
 **`Assets/GameSystems/Core/Save/SaveGameWriter.cs`**
 
@@ -5178,7 +5502,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 |------|------|-------|----|
 | This match cannot be saved right now. | UI | 66 | yes |
 | There is no match to save. | UI | 73 | yes |
-| The save could not be written:  | Unrouted? | 109 |  |
+| The save could not be written:  | Unrouted? | 112 |  |
 
 **`Assets/GameSystems/Core/Save/SnapshotCodec.cs`**
 
@@ -5190,17 +5514,17 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| {systems} systems, {StaticOwners.Length} static owners, {_ext.Count} extension section(s) | Unrouted? | 132 |  |
-| {systems} systems, {fields} fields restored | Unrouted? | 206 |  |
-| , {codec.Skipped.Count} lifecycle field(s) left to their owners | Unrouted? | 207 |  |
+| {systems} systems, {StaticOwners.Length} static owners, {_ext.Count} extension section(s) | Unrouted? | 133 |  |
+| {systems} systems, {fields} fields restored | Unrouted? | 207 |  |
+| , {codec.Skipped.Count} lifecycle field(s) left to their owners | Unrouted? | 208 |  |
 
 **`Assets/GameSystems/Core/Save/WorldSnapshot.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| TWB Save Staging | Unrouted? | 54 |  |
-| TWB Load Staging | Unrouted? | 93 |  |
-| dropped in favour of the booted world's own singletons. | Unrouted? | 129 |  |
+| TWB Save Staging | Unrouted? | 97 |  |
+| TWB Load Staging | Unrouted? | 110 |  |
+| dropped in favour of the booted world's own singletons. | Unrouted? | 146 |  |
 
 **`Assets/GameSystems/Core/Scenarios/ScenarioDefinition.cs`**
 
@@ -5316,19 +5640,19 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 |------|------|-------|----|
 | Ledger | UI | 49 | yes |
 | King Lexor | UI | 49 | yes |
-| Spearman | UI | 82, 121 | yes |
-| Worker | UI | 82, 121, 138 | yes |
-| Scout | UI | 82 | yes |
+| Spearman | UI | 84, 140 | yes |
+| Worker | UI | 84, 86, 140, 157 | yes |
+| Scout | UI | 84, 86 | yes |
 
 **`Assets/GameSystems/Data/TechTree/BuildingCosts.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Fortress | UI | 45, 297 | yes |
-| Hut | UI | 46, 298 | yes |
-| Barracks | UI | 48, 300 | yes |
-| Mine | UI | 97, 340 | yes |
-| Palisade | UI | 102, 353 | yes |
+| Fortress | UI | 45, 311 | yes |
+| Hut | UI | 46, 312 | yes |
+| Barracks | UI | 48, 314 | yes |
+| Mine | UI | 104, 360 | yes |
+| Palisade | UI | 109, 373 | yes |
 
 **`Assets/GameSystems/Data/TechTree/Definitions/BuildingDefSO.cs`**
 
@@ -5346,62 +5670,61 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| melee | UI | 166 | yes |
-| ranged | UI | 167 | yes |
-| siege | UI | 168 | yes |
-| magic | UI | 169 | yes |
+| melee | UI | 174 | yes |
+| ranged | UI | 175 | yes |
+| siege | UI | 176 | yes |
+| magic | UI | 177 | yes |
 
 **`Assets/GameSystems/Data/TechTree/Definitions/UnitDef.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| melee | UI | 108, 109 | yes |
-| ranged | UI | 114, 115 | yes |
-| siege | UI | 126, 127 | yes |
+| melee | UI | 124, 125 | yes |
+| ranged | UI | 130, 131 | yes |
+| siege | UI | 142, 143 | yes |
 
 **`Assets/GameSystems/Data/TechTree/Definitions/UnitDefSO.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| melee | UI | 33, 104 | yes |
+| melee | UI | 33, 111 | yes |
 
 **`Assets/GameSystems/Data/TechTree/TechCatalog.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Barracks | UI | 280 | yes |
-| Fortress | UI | 280 | yes |
-| Hut | UI | 280 | yes |
-| Mine | UI | 280, 419, 443 | yes |
-| Temple of Ridan | UI | 821, 827 | yes |
-| Reliquary | UI | 843 | yes |
-| Cartography | UI | 844 | yes |
-| Mending Hall | UI | 845 | yes |
-| Stonehold | UI | 847 | yes |
-| Treasury | UI | 849 | yes |
-| Muster Yard | UI | 851 | yes |
-| Ledger | UI | 882, 882 | yes |
-| melee | UI | 884, 891, 893, 907, 909, 917 ... | yes |
-| Automate Facility | UI | 887 | yes |
-| King Lexor | UI | 891, 891 | yes |
-| King's Call | UI | 897 | yes |
-| Liquid Courage | UI | 897 | yes |
-| Scar Guard | UI | 907 | yes |
-| Judicator | UI | 917 | yes |
-| Warbreaker | UI | 927 | yes |
-| Lorekeeper | UI | 939 | yes |
-| Stone Warden | UI | 940 | yes |
-| Golem Autark | UI | 941 | yes |
-| magic | UI | 941, 942, 944, 947, 960, 960 | yes |
-| Archivist Adept | UI | 942 | yes |
-| Vault Keeper | UI | 943 | yes |
-| Glassmark Arcanist | UI | 944 | yes |
-| Ashblade | UI | 945 | yes |
-| Nullblade | UI | 946 | yes |
-| Chaincaster | UI | 947 | yes |
-| Runai | UI | 1015 | yes |
-| Alanthor | UI | 1016 | yes |
-| Feraldis | UI | 1017 | yes |
+| Barracks | UI | 231 | yes |
+| Fortress | UI | 231 | yes |
+| Hut | UI | 231 | yes |
+| Mine | UI | 231, 382, 406 | yes |
+| Temple of Ridan | UI | 802, 808 | yes |
+| Reliquary | UI | 824 | yes |
+| Cartography | UI | 825 | yes |
+| Mending Hall | UI | 826 | yes |
+| Stonehold | UI | 828 | yes |
+| Treasury | UI | 830 | yes |
+| Ledger | UI | 861, 861 | yes |
+| melee | UI | 863, 870, 872, 886, 888, 896 ... | yes |
+| Automate Facility | UI | 866 | yes |
+| King Lexor | UI | 870, 870 | yes |
+| King's Call | UI | 876 | yes |
+| Liquid Courage | UI | 876 | yes |
+| Scar Guard | UI | 886 | yes |
+| Judicator | UI | 896 | yes |
+| Warbreaker | UI | 906 | yes |
+| Lorekeeper | UI | 918 | yes |
+| Stone Warden | UI | 919 | yes |
+| Golem Autark | UI | 920 | yes |
+| magic | UI | 920, 921, 923, 926, 939, 939 | yes |
+| Archivist Adept | UI | 921 | yes |
+| Vault Keeper | UI | 922 | yes |
+| Glassmark Arcanist | UI | 923 | yes |
+| Ashblade | UI | 924 | yes |
+| Nullblade | UI | 925 | yes |
+| Chaincaster | UI | 926 | yes |
+| Runai | UI | 1002 | yes |
+| Alanthor | UI | 1003 | yes |
+| Feraldis | UI | 1004 | yes |
 
 **`Assets/GameSystems/Economy/CurseKillReligionSystem.cs`**
 
@@ -5449,9 +5772,9 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Fortress | UI | 87, 294, 437 | yes |
-| Hut | UI | 88, 421 | yes |
-| Barracks | UI | 90, 295 | yes |
+| Fortress | UI | 87, 310, 457 | yes |
+| Hut | UI | 88, 437 | yes |
+| Barracks | UI | 90, 311 | yes |
 | Palisade | UI | 98 | yes |
 | Mine | UI | 145 | yes |
 
@@ -5462,8 +5785,8 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Fortress | UI | 27 | yes |
 | Barracks | UI | 28 | yes |
 | Hut | UI | 31 | yes |
-| Mine | UI | 74 | yes |
-| Palisade | UI | 89 | yes |
+| Mine | UI | 77 | yes |
+| Palisade | UI | 92 | yes |
 
 **`Assets/GameSystems/Entities/Buildings/PlannedBuildings.cs`**
 
@@ -5473,33 +5796,33 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Barracks | UI | 201 | yes |
 | Hut | UI | 204 | yes |
 | Mine | UI | 206 | yes |
-| [Plans] {0} {1} at ({2:0},{3:0}) cancelled after {4:0}s: {5} | Unrouted? | 427 |  |
-| Another player started building there | UI | 437 | yes |
-| Planned {0} cancelled — {1} | UI | 464 | yes |
+| [Plans] {0} {1} at ({2:0},{3:0}) cancelled after {4:0}s: {5} | Unrouted? | 430 |  |
+| Another player started building there | UI | 440 | yes |
+| Planned {0} cancelled — {1} | UI | 467 | yes |
 
 **`Assets/GameSystems/Entities/Units/UnitFactory.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Worker | UI | 62 | yes |
-| Spearman | UI | 70 | yes |
-| Archer | UI | 75 | yes |
-| Crossbowman | UI | 79 | yes |
-| Longbowman | UI | 80 | yes |
-| Scout | UI | 81 | yes |
-| Berserker | UI | 90 | yes |
-| Runai_Spearman | UI | 98 | yes |
-| Runai_Skirmisher | UI | 100 | yes |
-| Runai_Raider | UI | 101 | yes |
-| Runai_Acolyte | UI | 120 | yes |
-| Runai_Caravan | UI | 124 | yes |
-| Alanthor_Crossbowman | UI | 131 | yes |
-| Alanthor_Cataphract | UI | 136 | yes |
-| Ledger | UI | 148 | yes |
-| King Lexor | UI | 150 | yes |
-| Feraldis_WarboarRider | UI | 174 | yes |
-| Feraldis_SiegeRam | UI | 175 | yes |
-| Feraldis_Iconoclast | UI | 176 | yes |
+| Worker | UI | 68 | yes |
+| Spearman | UI | 76 | yes |
+| Archer | UI | 81 | yes |
+| Crossbowman | UI | 85 | yes |
+| Longbowman | UI | 86 | yes |
+| Scout | UI | 87 | yes |
+| Berserker | UI | 101 | yes |
+| Runai_Spearman | UI | 109 | yes |
+| Runai_Skirmisher | UI | 111 | yes |
+| Runai_Raider | UI | 112 | yes |
+| Runai_Acolyte | UI | 131 | yes |
+| Runai_Caravan | UI | 135 | yes |
+| Alanthor_Crossbowman | UI | 142 | yes |
+| Alanthor_Cataphract | UI | 147 | yes |
+| Ledger | UI | 159 | yes |
+| King Lexor | UI | 161 | yes |
+| Feraldis_WarboarRider | UI | 185 | yes |
+| Feraldis_SiegeRam | UI | 186 | yes |
+| Feraldis_Iconoclast | UI | 187 | yes |
 
 **`Assets/GameSystems/Influence/InfluenceMaskTexture.cs`**
 
@@ -5527,9 +5850,9 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | MATCH ENDED | UI | 907 | yes |
 | {0} disconnected | UI | 909 | yes |
 | Player {0} | UI | 934 | yes |
-| REPLAY ENDED | UI | 1195 | yes |
-| The recording stops here. | UI | 1197 | yes |
-| Health | UI | 2311 | yes |
+| REPLAY ENDED | UI | 1200 | yes |
+| The recording stops here. | UI | 1202 | yes |
+| Health | UI | 2332 | yes |
 
 **`Assets/GameSystems/Multiplayer/Lockstep/NetworkStatusOverlay.cs`**
 
@@ -5545,13 +5868,13 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Training waits: population cap reached{0} - build more housing | UI | 568 | yes |
+| Training waits: population cap reached{0} - build more housing | UI | 594 | yes |
 
 **`Assets/GameSystems/Rendering/Border/ProceduralBorderParticleGenerator.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Standard | UI | 166 | yes |
+| Standard | UI | 169 | yes |
 
 **`Assets/GameSystems/Rendering/Border/RitualBeamSystem.cs`**
 
@@ -5563,7 +5886,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Standard | UI | 624, 753 | yes |
+| Standard | UI | 627, 763 | yes |
 
 **`Assets/GameSystems/Rendering/Buildings/BuildingVariantVisual.cs`**
 
@@ -5577,7 +5900,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Curse | UI | 53 | yes |
+| Curse | UI | 183 | yes |
 
 **`Assets/GameSystems/Rendering/PaintedBuildings/PaintedBuildingArtConfig.cs`**
 
@@ -5601,8 +5924,8 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Attack | UI | 222, 634 | yes |
-| Idle | UI | 633 | yes |
+| Attack | UI | 225, 653 | yes |
+| Idle | UI | 652 | yes |
 
 **`Assets/GameSystems/Rendering/Units/UnitVisualOverlaySystem.cs`**
 
@@ -5621,7 +5944,13 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Standard | UI | 539, 554, 592 | yes |
+| Standard | UI | 440, 455, 493 | yes |
+
+**`Assets/GameSystems/Rendering/Vfx/SiegeStoneFx.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Load | UI | 190 | yes |
 
 **`Assets/GameSystems/Rendering/Vfx/TorchThrowVisual.cs`**
 
@@ -5633,7 +5962,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Standard | UI | 88 | yes |
+| Standard | UI | 91 | yes |
 
 **`Assets/GameSystems/Research/TechEffectSystem.Appliers.cs`**
 
@@ -5644,20 +5973,18 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Archer | UI | 310 | yes |
 | Crossbowman | UI | 310 | yes |
 | Longbowman | UI | 311 | yes |
-| Ballista | UI | 313 | yes |
-| Trebuchet | UI | 314 | yes |
-| Outrider | UI | 316 | yes |
-| Cataphract | UI | 316 | yes |
-| Use Celestar | UI | 393 | yes |
+| Outrider | UI | 318 | yes |
+| Cataphract | UI | 318 | yes |
+| Use Celestar | UI | 395 | yes |
 
 **`Assets/GameSystems/Research/TechEffectSystem.Generic.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Ranged | UI | 101 | yes |
-| Cavalry | UI | 105 | yes |
-| Siege | UI | 108 | yes |
-| Speed | UI | 192 | yes |
+| Ranged | UI | 103 | yes |
+| Cavalry | UI | 107 | yes |
+| Siege | UI | 110 | yes |
+| Speed | UI | 195 | yes |
 
 **`Assets/GameSystems/Research/TechEffectSystem.cs`**
 
@@ -5680,22 +6007,29 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Repair stopped - not enough resources | UI | 178 | yes |
+| An enemy Rust Ward keeps this building from being repaired - destroy the ward first | UI | 127 | yes |
+| Repair stopped - not enough resources | UI | 192 | yes |
 
 **`Assets/GameSystems/Work/PlannedBuildingSystem.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| no worker was free to build it | Unrouted? | 323 |  |
-| the worker who was to build it is gone | Unrouted? | 324 |  |
+| no worker was free to build it | Unrouted? | 337 |  |
+| the worker who was to build it is gone | Unrouted? | 338 |  |
+
+**`Assets/GameSystems/World/DayNightCycle.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Cloud Shadows | Unrouted? | 321, 419 |  |
 
 **`Assets/GameSystems/World/FogOfWar/FogOfWarSystem.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| live {(tStatic0 - t0) * 1000.0:0.0} \| statics {(tStamp0 - tStatic0) * 1000.0:0.0} ({(staticReused ? "reused" : staticCount + " cmds")}) | Unrouted? | 214 |  |
-|  \| stamp {(tPush0 - tStamp0) * 1000.0:0.0}{(rebuilt ? " +rebuild" : "")} | Unrouted? | 216 |  |
-|  \| push {(tEnd - tPush0) * 1000.0:0.0} \| units {unitCount} | Unrouted? | 217 |  |
+| live {(tStatic0 - t0) * 1000.0:0.0} \| statics {(tStamp0 - tStatic0) * 1000.0:0.0} ({(staticReused ? "reused" : staticCount + " cmds")}) | Unrouted? | 220 |  |
+|  \| stamp {(tPush0 - tStamp0) * 1000.0:0.0}{(rebuilt ? " +rebuild" : "")} | Unrouted? | 222 |  |
+|  \| push {(tEnd - tPush0) * 1000.0:0.0} \| units {unitCount} | Unrouted? | 223 |  |
 
 **`Assets/GameSystems/World/MapMarkers/RegionSeedMarker.cs`**
 
@@ -5837,7 +6171,7 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
 | Hut | UI | 133 | yes |
-| RELIGION | UI | 298 | yes |
+| RELIGION | UI | 297 | yes |
 
 **`Assets/GameSystems/AI/AIFeraldisEndgameSystem/AIFeraldisEndgameSystem.Verb.cs`**
 
@@ -5861,23 +6195,29 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| ABILITY | UI | 638, 725, 978, 988, 1103 | yes |
+| ABILITY | UI | 628, 715, 972, 982, 1097 | yes |
 
 **`Assets/GameSystems/AI/ScoutDirectorSystem/ScoutDirectorSystem.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Outrider | UI | 158 | yes |
+| Outrider | UI | 162 | yes |
 
 **`Assets/GameSystems/AI/SimpleAISystem/SimpleAISystem.Building.cs`**
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Palisade | UI | 147 | yes |
-| Fortress | UI | 458, 909, 982, 988 | yes |
-| Hut | UI | 463, 902, 930, 1595, 1603 | yes |
-| Barracks | UI | 473, 533 | yes |
-| Worker | UI | 796 | yes |
+| Palisade | UI | 148 | yes |
+| Fortress | UI | 459, 910, 983, 989 | yes |
+| Hut | UI | 464, 903, 931, 1596, 1604 | yes |
+| Barracks | UI | 474, 534 | yes |
+| Worker | UI | 797 | yes |
+
+**`Assets/GameSystems/AI/SimpleAISystem/SimpleAISystem.Caravans.cs`**
+
+| Text | Kind | Lines | PT |
+|------|------|-------|----|
+| Caravans | UI | 113 | yes |
 
 **`Assets/GameSystems/AI/SimpleAISystem/SimpleAISystem.Cleanse.cs`**
 
@@ -5900,15 +6240,15 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 
 | Text | Kind | Lines | PT |
 |------|------|-------|----|
-| Barracks | UI | 147, 1041 | yes |
+| Barracks | UI | 147, 1038 | yes |
 | Fortress | UI | 170 | yes |
 | Ledger | UI | 170, 171, 173, 175 | yes |
 | King Lexor | UI | 177, 179 | yes |
 | Scout | UI | 195, 196 | yes |
-| Conscription | UI | 476, 542 | yes |
-| Fletching | UI | 479 | yes |
-| Worker | UI | 700, 709 | yes |
-| Spearman | UI | 730 | yes |
+| Conscription | UI | 477, 539 | yes |
+| Fletching | UI | 480 | yes |
+| Worker | UI | 695, 704 | yes |
+| Spearman | UI | 725 | yes |
 
 **`Assets/GameSystems/AI/SimpleAISystem/SimpleAISystem.EconomyDefence.cs`**
 
@@ -5978,17 +6318,17 @@ Button text, tooltips, panel text, notices and everything else written as a C# l
 | Ledger | UI | 208, 350, 409, 451 | yes |
 | Scout | UI | 217, 283, 284, 289, 301, 345 ... | yes |
 | King Lexor | UI | 351, 410, 452 | yes |
-| Spearman | UI | 354, 413, 455, 826, 829, 847 ... | yes |
+| Spearman | UI | 354, 413, 455, 830, 833, 851 ... | yes |
 | Swordsman | UI | 355, 414, 456 | yes |
 | Archer | UI | 358, 417, 458 | yes |
-| Alanthor_Crossbowman | UI | 359, 418, 1135, 1289 | yes |
-| Alanthor_Cataphract | UI | 361, 420, 1175 | yes |
+| Alanthor_Crossbowman | UI | 359, 418, 1139, 1293 | yes |
+| Alanthor_Cataphract | UI | 361, 420, 1179 | yes |
 | Fortress | UI | 375, 430, 508, 514 | yes |
 | Barracks | UI | 376, 416, 431, 431, 511 | yes |
 | Mine | UI | 517 | yes |
 | Hut | UI | 518 | yes |
-| Runai_Skirmisher | UI | 1127 | yes |
-| Runai_Raider | UI | 1184 | yes |
+| Runai_Skirmisher | UI | 1131 | yes |
+| Runai_Raider | UI | 1188 | yes |
 
 **`Assets/GameSystems/AI/SimpleAISystem/SimpleAISystem.Queries.cs`**
 

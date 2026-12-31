@@ -130,6 +130,9 @@ namespace TheWaningBorder.Core.Commands.Types
             // releases them (PlannedBuildings.ReleaseWorker) — but the
             // replace branch above already did, keeping the target.
             CommandHelper.ClearAllCommands(em, worker);
+            // It breaks off its fight as well (a move does): its target would
+            // have kept it where it was.
+            CommandCleanup.ClearCombat(em, worker);
 
             // A drafted mining worker must LEAVE the mining state machine —
             // ClearAllCommands strips the GatherCommand but WorkerState.State

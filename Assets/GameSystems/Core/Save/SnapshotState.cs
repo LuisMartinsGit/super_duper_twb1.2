@@ -46,6 +46,7 @@ namespace TheWaningBorder.Core.Save
             typeof(TheWaningBorder.Abilities.AlanthorActiveHelper),
             typeof(FactionColors),
             typeof(TheWaningBorder.Core.Commands.Issuing.SelectionOrders),
+            typeof(TheWaningBorder.Core.Commands.Types.FormationMoveCommandHelper),   // the convoys' numbers
             typeof(TheWaningBorder.Core.Diagnostics.MatchScore),
             typeof(TheWaningBorder.Economy.EconomyLedger),
             typeof(SimClock),

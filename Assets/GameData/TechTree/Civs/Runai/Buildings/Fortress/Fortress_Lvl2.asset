@@ -41,5 +41,6 @@ MonoBehaviour:
   firePoints:
   - {x: 0.35, y: 8.8, z: 0.8}
   lineOfSight: 0
-  grantsTechs: []
+  grantsTechs:
+  - Runai_IronTools
   prefab: {fileID: 6057324254189603072, guid: d38dc44d73ad3394ea657db925c9e028, type: 3}

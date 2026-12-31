@@ -184,9 +184,9 @@ namespace TheWaningBorder.UI.Ingame
                 if (hps[i].Max <= 0 || hps[i].Value <= 0 || !IsVisible(ents[i])) continue;
                 var wp = xfs[i].Position;
                 float barY = wp.y + yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value;
-                // The Ledger stands more than twice as tall as a man.
+                // Some are taller than a man, or carry more: the Ledger, the Guildmaster.
                 if (TheWaningBorder.Rendering.EntityViewManager.Instance.TryGetView(ents[i], out var view)
-                    && view.TryGetComponent<TheWaningBorder.Rendering.LedgerHero>(out var ledger)) barY = ledger.BarHeight;
+                    && view.TryGetComponent<TheWaningBorder.Rendering.IBarHeight>(out var tall)) barY = tall.BarHeight;
                 Vector3 sp = cam.WorldToScreenPoint(new Vector3(wp.x, barY, wp.z));
                 if (sp.z < 0f) continue;
                 while (_heroBars.Count <= used)
@@ -247,6 +247,7 @@ namespace TheWaningBorder.UI.Ingame
             // A Farm's low stone wall piece (Age_1_Alanthor.md § The level-3
             // wall) is not a building but shows its bar as one: when damaged.
             var farmWallHandle = _em.GetComponentTypeHandle<FarmWallPiece>(true);
+            var balloonHandle = _em.GetComponentTypeHandle<ScoutBalloon>(true);
 
             int budget = MaxUnpromptedBars;
             using var chunks = q.ToArchetypeChunkArray(Unity.Collections.Allocator.Temp);
@@ -255,7 +256,7 @@ namespace TheWaningBorder.UI.Ingame
                 var chunk = chunks[c];
                 bool isBuilding = chunk.Has(ref buildingHandle) || chunk.Has(ref farmWallHandle);
                 if (mode != HealthBarMode.Smart && isBuilding) continue;
-                if (!isBuilding && !chunk.Has(ref unitHandle)) continue;
+                if (!isBuilding && !chunk.Has(ref unitHandle) && !chunk.Has(ref balloonHandle)) continue;
 
                 var ents = chunk.GetNativeArray(entityHandle);
                 var hps = chunk.GetNativeArray(ref hpHandle);
@@ -364,12 +365,13 @@ namespace TheWaningBorder.UI.Ingame
         }
 
         /// <summary>Where the bar of a thing hangs. A curse node's over its heart: it stands a cell beside its own place.
-        /// A creature's of the curse over its back: they are as low as a dog and as high as a house.</summary>
+        /// A creature's of the curse over its back: they are as low as a dog and as high as a house. A balloon's over the balloon.</summary>
         private Vector3 Over(Entity e, Vector3 at, bool isBuilding)
         {
             if (!isBuilding)
             {
                 float high = TheWaningBorder.Rendering.CurseCreatureView.TryTop(e, out float top)
+                             || TheWaningBorder.Rendering.ScoutBalloonView.TryTop(e, out top)
                     ? top + 0.35f : yOffsetAboveEntity * TheWaningBorder.Rendering.UnitWorldScale.Value;
                 return at + Vector3.up * high;
             }

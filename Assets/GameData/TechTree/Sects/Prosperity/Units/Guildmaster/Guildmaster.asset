@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Sect_Guildmaster
   displayName: Guildmaster
   unitClass: melee
-  description: "Prosperity's hero, a fast raider who makes fights pay: Bounty, Stake and Liquidate. Windfall (level 10) pays you for every death near him."
+  description: "Prosperity's hero, a merchant with his vault on his back. His coins draw enemies away, every enemy who falls near him pays you, he patches up your soldiers, and at level 10 he buys 20 enemy soldiers."
   hp: 640
   speed: 7
   trainingTime: 45
@@ -56,10 +56,10 @@ MonoBehaviour:
   torchDamage: 25
   preferTargets: []
   abilities:
+  - Largesse
   - Bounty
-  - Stake
-  - Liquidate
-  - Windfall
+  - Restock
+  - Seize
   prefab: {fileID: 106665676314668881, guid: 1f8f28fe15702b742b051bbe94345174, type: 3}
   presentationId: 453
   animatorController: {fileID: 9100000, guid: ffa5bea302f1c3e4f94b189b3e711208, type: 2}

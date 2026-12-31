@@ -68,7 +68,7 @@ namespace TheWaningBorder.Combat
             [ReadOnly] public ComponentLookup<Target> Targets;
             [ReadOnly] public ComponentLookup<ArcherState> Archers;
             [ReadOnly] public ComponentLookup<Damage> Damages;
-            [ReadOnly] public ComponentLookup<TrebuchetState> Trebuchets;
+            [ReadOnly] public ComponentLookup<FiringCone> Cones;
             [ReadOnly] public EntityStorageInfoLookup Storage;
             public float Dt;
             [WriteOnly] public NativeArray<RangedPlan> Plans;
@@ -104,7 +104,10 @@ namespace TheWaningBorder.Combat
                 if (tgt == Entity.Null || !Storage.Exists(tgt)
                     || !Lk.Health.TryGetComponent(tgt, out var targetHealth)
                     || targetHealth.Value <= 0
-                    || (Lk.Wall.HasComponent(tgt) && !Lk.DealsSiege(entity)))
+                    || (Lk.Wall.HasComponent(tgt) && !Lk.DealsSiege(entity))
+                    // Nothing that flies is hit by an engine's stone, on order either;
+                    // a ballista's bolt may (docs/Design/Age_1_Runai.md § 6.4).
+                    || (Lk.Flying.HasComponent(tgt) && Lk.DealsSiege(entity) && !Lk.BallistaShooter.HasComponent(entity)))
                 {
                     Drop(entity, ref p);
                     p.Archer = archer;
@@ -156,12 +159,15 @@ namespace TheWaningBorder.Combat
                     archer.IsRetreating = 0;
 
                     bool firesOnMove = Lk.FiresOnMove.HasComponent(entity);
+                    bool coned = Cones.TryGetComponent(entity, out var cone);
+                    // Where the shot goes: of a building, the point of its wall nearest to us.
+                    float3 aimPos = extent.IsBox ? extent.ApproachPoint(myPos, 0f) : targetPos;
                     quaternion rot = myXf.Rotation;
                     if (!firesOnMove)
                     {
                         // TargetGeometry.StopAndFace.
                         if (p.HasDest != 0) p.DestKind = DestStop;
-                        var turned = TurnTowardXZ(myXf.Rotation, myXf.Position, targetPos, Dt, DefaultTurnSpeed);
+                        var turned = TurnTowardXZ(myXf.Rotation, myXf.Position, coned ? aimPos : targetPos, Dt, DefaultTurnSpeed);
                         if (!turned.Equals(myXf.Rotation))
                         {
                             p.Turn = 1;
@@ -170,22 +176,25 @@ namespace TheWaningBorder.Combat
                         }
                     }
 
-                    if (isMoving && !firesOnMove) { p.Archer = archer; return; }
+                    // A CANNON DOES NOT AIM (decision 159, Combat_Pacing.md § The
+                    // Cannon's cone). It used to set up for three seconds and
+                    // aim for one, both anew with every target and every step,
+                    // and never shot in a fight whose men fell faster than
+                    // that. Loaded, it shoots in the step in which its target
+                    // is in the cone, the one in which it comes to a halt too.
+                    if (isMoving && !firesOnMove && !coned) { p.Archer = archer; return; }
                     if (CombatLookups.Active(in Lk.TempDisarm, entity)) { p.Archer = archer; return; }
-
-                    if (Trebuchets.TryGetComponent(entity, out var treb) && treb.Deployed == 0)
-                    {
-                        archer.AimTimer = 0;
-                        archer.IsFiring = 0;
-                        p.Archer = archer;
-                        return;
-                    }
 
                     archer.AimTimer += Dt;
                     float effectiveAimRequired = archer.AimTimeRequired;
 
                     bool isSiege = Lk.Siege.HasComponent(entity);
-                    if (isSiege)
+                    if (coned)
+                    {
+                        effectiveAimRequired = 0f;
+                        if (!cone.Holds(rot, myPos, aimPos)) { p.Archer = archer; return; }
+                    }
+                    else if (isSiege)
                     {
                         float3 toTarget = targetPos - myPos;
                         toTarget.y = 0;
@@ -210,7 +219,7 @@ namespace TheWaningBorder.Combat
                         p.IsSiege = (byte)(isSiege ? 1 : 0);
                         p.MyPos = myPos;
                         p.TargetPos = targetPos;
-                        p.AimPos = extent.IsBox ? extent.ApproachPoint(myPos, 0f) : targetPos;
+                        p.AimPos = aimPos;
                         p.AimDist = isSiege ? math.distance(myPos, p.AimPos) : dist;
                     }
                     p.Archer = archer;

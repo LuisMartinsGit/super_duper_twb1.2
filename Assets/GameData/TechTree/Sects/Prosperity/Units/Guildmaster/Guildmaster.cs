@@ -2,7 +2,8 @@
 // Unique; recruited at the sect building for RP + resources. Body from the SO
 // through SectUnitSpine, hero kit (levels 1-10, abilities at L1 / L3 / L6)
 // through SectUnitSpine.AddHeroKit. The abilities are the SO's list:
-// L1 Bounty, L3 Stake, L6 Liquidate, L10 Windfall (Sects.md § Sect of Prosperity).
+// L1 Largesse, L3 Bounty, L6 Restock, L10 Seize (Sects.md § Sect of Prosperity),
+// each with its code beside its card in Abilities/.
 
 using Unity.Entities;
 using Unity.Mathematics;

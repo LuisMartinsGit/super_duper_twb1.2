@@ -87,7 +87,7 @@ public enum FeraldisOp : byte
     RigLoad = 9,         // actor: infantry unit, target: War Rig
     RigUnload = 10,      // actor: War Rig
     Overcharge = 11,     // actor: War Rig (with the Overcharge tech)
-    SanctuaryTrade = 12, // actor: Runai Sanctuary — RP for veilstone (Age_1_Runai.md §5.1)
+    SanctuaryTrade = 12, // retired 2026-12-30 (decision 154), never valid
     RitualDraw = 13,     // actor: ritual building — begin drawing its great unit
     RitualCancel = 14,   // actor: ritual building
     RitualPath = 15,     // actor: ritual building, arg: path byte (Rituals)

@@ -60,8 +60,8 @@ MonoBehaviour:
   - EndlessMuster
   minEra: 1
   cost:
-    Supplies: 270
-    Iron: 150
+    Supplies: 327
+    Iron: 120
     Veilstone: 0
   tags:
   - Building

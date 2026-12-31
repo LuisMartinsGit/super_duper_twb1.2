@@ -8,7 +8,8 @@
 // UnitTypeId, PresentationId and DisplayName). That is sound because a look
 // variant has the Age 0 unit's numbers today (CultureGate.LookVariant). If a
 // variant's SO ever gets numbers of its own, this is where they must be
-// applied to the units that convert.
+// applied to the units that convert. What a variant HAS and the Age 0 unit has
+// not (the Runai Scout's balloons) is put on it here.
 //
 // The new look is the presentation's: it rebuilds those views, with the
 // dissolve, on its next frame (PresentationSpawnSystem.RequestViewRebuild).
@@ -48,6 +49,7 @@ namespace TheWaningBorder.Work
                     em.SetComponentData(e, new PresentationId { Id = TheWaningBorder.Entities.UnitFactory.GetPresentationId(look) });
                 if (em.HasComponent<DisplayName>(e))
                     em.SetComponentData(e, new DisplayName { Value = DisplayNames.ForUnitFixed(look) });
+                if (look == TheWaningBorder.Entities.RunaiScout.Id) TheWaningBorder.Entities.RunaiScout.Outfit(em, e);
                 PresentationSpawnSystem.RequestViewRebuild(e);
                 n++;
             }

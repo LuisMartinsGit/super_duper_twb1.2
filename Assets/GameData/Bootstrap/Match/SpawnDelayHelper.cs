@@ -330,6 +330,9 @@ namespace TheWaningBorder.Bootstrap
                 }
             shardQ.Dispose();
 
+            // Whom the curse leaves alone (Age_1_Runai.md §5.2) lies outside the world.
+            TheWaningBorder.Runai.RunaiSanctuarySystem.AfterLoad(em);
+
             LoadingScreen.SetProgress(0.70f);
             yield return null;
 

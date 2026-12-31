@@ -11,7 +11,9 @@
 //   * the Life Cling / Second Wind HP floors, which push HP back up while the
 //     unit is being hit — a unit under either keeps its baseline moving
 //     silently;
-//   * trickles under minHealFraction (rank regen).
+//   * trickles under minHealFraction (rank regen);
+//   * what is seen already: whoever heals with a look of his own says so, Shown
+//     (the Guildmaster's Restock: his gold would be lost in the green of twenty men).
 // Presentation only.
 
 using System.Collections.Generic;
@@ -36,6 +38,15 @@ namespace TheWaningBorder.Rendering
         private float _nextPoll;
         private EntityQuery _units;
         private EntityManager _queryOwner;
+        private static UnitHealVfx _one;
+
+        void Awake() => _one = this;
+
+        /// <summary>Whoever heals this one just now shows it himself.</summary>
+        public static void Shown(Entity unit)
+        {
+            if (_one != null && Cfg != null) _one._nextAllowed[unit] = Time.time + Cfg.cooldownSeconds;
+        }
 
         void Update()
         {

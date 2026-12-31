@@ -367,6 +367,8 @@ namespace TheWaningBorder.UI.Ingame
                         TheWaningBorder.Abilities.CastTargetRefusal.NotInSight,
                         TheWaningBorder.Abilities.CastTargetKind.None);
             });
+            // Revive is aimed by where the dead lie.
+            if (aimKind == SectActivePowerKind.Revive) FallenMap.WhileAiming(faction);
         }
 
         private void ClickBuilding(int rowIndex)

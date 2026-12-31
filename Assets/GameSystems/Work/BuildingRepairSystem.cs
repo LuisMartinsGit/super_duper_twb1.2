@@ -224,7 +224,7 @@ namespace TheWaningBorder.Work
 
         /// <summary>
         /// Pay for <paramref name="hpAdded"/> repaired HP: repairCostShare of
-        /// the building's price per max HP, with the fractions of a resource
+        /// the building's price (Sandcutting included) per max HP, with the fractions of a resource
         /// carried on the order. False - and nothing spent - when the faction
         /// cannot pay.
         /// </summary>
@@ -240,7 +240,8 @@ namespace TheWaningBorder.Work
                 || !TechCatalog.TryGetBuilding(buildingId, out var def) || def.cost == null)
                 return true;   // no price on record: the repair is free
 
-            float perHp = cfg.repairCostShare / hpMax;
+            float perHp = cfg.repairCostShare / hpMax
+                * TheWaningBorder.Entities.Sandcutting.CostMultiplier(faction);
             float cs = order.CostCarryS + def.cost.Supplies * perHp * hpAdded;
             float ci = order.CostCarryI + def.cost.Iron * perHp * hpAdded;
             float cv = order.CostCarryV + def.cost.Veilstone * perHp * hpAdded;

@@ -33,8 +33,6 @@ namespace TheWaningBorder.Abilities
         private const int PledgeEnemies = 3;
         /// <summary>Challenge: at least this many enemies inside its radius.</summary>
         private const int ChallengeEnemies = 2;
-        /// <summary>Bounty: at least this many takeable enemy units inside its circle.</summary>
-        private const int BountyEnemies = 2;
         /// <summary>Leap: only at an enemy further than this; closer, it simply fights.</summary>
         private const float LeapMinMetres = 6f;
 
@@ -63,7 +61,6 @@ namespace TheWaningBorder.Abilities
         static CachedEntityQuery QC_Buildings;
 
         private readonly List<(Entity E, float3 P, int Hp)> _enemies = new List<(Entity, float3, int)>(32);
-        private readonly List<(Entity E, float3 P, int Hp)> _takeable = new List<(Entity, float3, int)>(32);
 
         protected override void OnUpdate()
         {
@@ -129,8 +126,12 @@ namespace TheWaningBorder.Abilities
             if (TheWaningBorder.Sects.FeraldisHeroes.Decide(em, hero, card, _enemies.Count > 0, out bool now, out target, out aim))
                 return now;
 
+            // The Call is pressed (docs/Design/Heroes.md § 3): by itself a hero casts it
+            // for the computer only. Sending the soldiers back is never the hero's idea.
+            if (card.HasEffect(AbilityEffectKind.RunaiReturnToWagons)) return false;
             if (card.HasEffect(AbilityEffectKind.RunaiTheCall))
-                return _enemies.Count > 0 && TheWaningBorder.Runai.RunaiTradeSystem.CallableEscorts(em, fac) > 0;
+                return _enemies.Count > 0 && !GameSettings.IsFactionHumanControlled(fac)
+                       && TheWaningBorder.Runai.RunaiTradeSystem.CallableBy(em, hero) > 0;
             if (card.HasEffect(AbilityEffectKind.SectStampOfRecord)) return PickEnemy(em, pos, requireAbilities: true, out target);
             if (card.HasEffect(AbilityEffectKind.SectLancet)) return PickStrongest(em, out target);
             if (card.HasEffect(AbilityEffectKind.FeraldisRaze)) return PickBuilding(em, fac, pos, los, hostile: true, out target);
@@ -143,9 +144,12 @@ namespace TheWaningBorder.Abilities
                 var node = TheWaningBorder.Sects.SectHeroAbilities.StakeTarget(em, hero);
                 return node != Entity.Null && !em.HasComponent<StakedExtractor>(node);
             }
-            // Bounty: at the densest clump of takeable enemy units in sight.
-            if (card.HasEffect(AbilityEffectKind.SectBounty))
-                return PickBountyClump(em, hero, card, fac, out aim);
+            // Largesse: over the heads of the enemies near him, away from his own side.
+            if (card.HasEffect(AbilityEffectKind.GuildLargesse))
+                return TheWaningBorder.Sects.GuildmasterLargesse.PickPoint(em, hero, card, out aim);
+            // Restock: enough of his side round him are hurt or suffer from something.
+            if (card.HasEffect(AbilityEffectKind.GuildRestock))
+                return TheWaningBorder.Sects.GuildmasterRestock.Needed(em, hero, card);
             if (card.HasEffect(AbilityEffectKind.FeraldisLeap))
             {
                 float best = float.MaxValue;
@@ -165,35 +169,6 @@ namespace TheWaningBorder.Abilities
                 return frac <= HurtFraction && EnemiesWithin(pos, CloseMetres) > 0;
             // Everything else helps the fight in front of the hero.
             return _enemies.Count > 0;
-        }
-
-        /// <summary>Bounty's aim: the enemy whose circle (at the hero's current
-        /// Bounty radius) holds the most units Bounty can take, at least
-        /// <see cref="BountyEnemies"/>; ties to the lower entity index.</summary>
-        private bool PickBountyClump(EntityManager em, Entity hero, AbilityCard card, Faction fac, out float3? aim)
-        {
-            aim = null;
-            float radius = TheWaningBorder.Sects.SectHeroAbilities.BountyRadius(em, hero, card,
-                card.EffectValue(AbilityEffectKind.SectBounty));
-            if (radius <= 0f) return false;
-            _takeable.Clear();
-            for (int i = 0; i < _enemies.Count; i++)
-                if (TheWaningBorder.Sects.ProsperityBounty.CanTake(em, fac, _enemies[i].E))
-                    _takeable.Add(_enemies[i]);
-            if (_takeable.Count < BountyEnemies) return false;
-            float r2 = radius * radius;
-            int best = BountyEnemies - 1;
-            Entity bestE = Entity.Null;
-            for (int i = 0; i < _takeable.Count; i++)
-            {
-                var c = _takeable[i];
-                int n = 0;
-                for (int j = 0; j < _takeable.Count; j++)
-                    if (math.distancesq(_takeable[j].P.xz, c.P.xz) <= r2) n++;
-                if (n > best || (n == best && bestE != Entity.Null && c.E.Index < bestE.Index))
-                { best = n; bestE = c.E; aim = c.P; }
-            }
-            return aim.HasValue;
         }
 
         private int EnemiesWithin(float3 pos, float radius)

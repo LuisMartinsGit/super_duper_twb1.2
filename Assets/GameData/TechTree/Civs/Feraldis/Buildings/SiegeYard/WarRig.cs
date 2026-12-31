@@ -22,6 +22,7 @@ namespace TheWaningBorder.Feraldis
             if (!em.HasBuffer<WarRigPassenger>(rig)) return false;
             if (!em.HasComponent<UnitTag>(unit) || em.HasComponent<RidingWarRig>(unit)) return false;
             if (em.HasComponent<SiegeTag>(unit) || em.HasComponent<CanBuild>(unit)) return false;
+            if (em.HasComponent<RunaiEscort>(unit)) return false;   // out on The Call: it walks back in a minute
             if (em.HasComponent<UnitTagsData>(unit)
                 && (em.GetComponentData<UnitTagsData>(unit).Mask & UnitTagParse.Tag("infantry")) == 0) return false;
             return Count(em, rig) < FeraldisCombat.Cfg.warRigCapacity;

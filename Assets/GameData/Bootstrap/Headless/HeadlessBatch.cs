@@ -462,7 +462,7 @@ namespace TheWaningBorder.Bootstrap
         }
 
         /// <summary>-twbFactionCulture Blue=Alanthor,Red=Feraldis,Green=Runai.</summary>
-        private static void ApplyCulture(string[] args)
+        internal static void ApplyCulture(string[] args)
         {
             TheWaningBorder.AI.AICultureChoice.Forced.Clear();
             string spec = CommandLine.Str(args, "-twbFactionCulture");

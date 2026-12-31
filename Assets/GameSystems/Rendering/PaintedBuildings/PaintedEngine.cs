@@ -37,7 +37,7 @@ namespace TheWaningBorder.Rendering
         /// <summary>How far up it looks as it was made, degrees.</summary>
         public float looksUp;
 
-        private const float LookEvery = 0.15f, TurnsBy = 150f, LiftsBy = 40f;      // seconds; degrees a second
+        private const float LookEvery = 0.15f, TurnsBy = 150f, LiftsBy = 40f, FollowsBy = 600f;      // seconds; degrees a second
         private const float DoorIs = 10f;                                          // degrees its muzzle rises when its "door" opens
         private const float Lowest = -7f, Highest = 24f;
         private const float BackIn = 1.5f, SmokesFor = 2.4f;
@@ -136,6 +136,14 @@ namespace TheWaningBorder.Rendering
         private void Aim(float dt)
         {
             float lift = looksUp;
+            // A Cannon shoots the moment its target is in the cone before its muzzle: it is
+            // drawn the way it stands. A Ballista turns while it takes its aim.
+            bool coned = _em.HasComponent<FiringCone>(_entity);
+            if (coned)
+            {
+                Vector3 looks = _em.GetComponentData<LocalTransform>(_entity).Forward();
+                _yaw = Mathf.MoveTowardsAngle(_yaw, Mathf.Atan2(looks.x, looks.z) * Mathf.Rad2Deg, _unseen ? 360f : FollowsBy * dt);
+            }
             if (_em.HasComponent<Target>(_entity))
             {
                 var at = _em.GetComponentData<Target>(_entity).Value;
@@ -145,7 +153,7 @@ namespace TheWaningBorder.Rendering
                     float flat = new Vector2(way.x, way.z).magnitude;
                     if (flat > 0.5f)
                     {
-                        _yaw = Mathf.MoveTowardsAngle(_yaw, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, _unseen ? 360f : TurnsBy * dt);
+                        if (!coned) _yaw = Mathf.MoveTowardsAngle(_yaw, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, _unseen ? 360f : TurnsBy * dt);
                         lift = Mathf.Clamp(Mathf.Atan2(way.y, flat) * Mathf.Rad2Deg, Lowest, Highest);
                     }
                 }

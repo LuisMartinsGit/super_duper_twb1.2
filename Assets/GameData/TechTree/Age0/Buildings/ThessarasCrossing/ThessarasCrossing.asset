@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: ThessarasCrossing
   displayName: Thessara's Crossing
-  role: Runai landmark - ages you into the Runai; the grand caravan market
-  description: Building it ages you into the Runai. Caravans that sell here are paid
-    more than at a Fortress, and every trade research - caravans, escorts, tariffs
-    - is studied here.
+  role: Runai landmark - ages you into the Runai; the home of the caravans
+  description: Building it ages you into the Runai. Your caravans, free, drive between
+    it and your Trading Posts, Mines and Sanctuaries, and everything about them is
+    researched here.
   hp: 3000
   armorType: structure_human
   defense:

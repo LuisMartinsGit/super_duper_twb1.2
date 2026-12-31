@@ -663,7 +663,7 @@ namespace TheWaningBorder.Sects
                     ApplyTrespass(em, faction, pos, radius, magnitude, dmgType);
                     break;
                 case SectActivePowerKind.Revive:
-                    ApplyRevive(em, faction, pos, radius, magnitude, duration, secondary);
+                    ApplyRevive(em, faction, pos, radius, magnitude, secondary);
                     break;
                 case SectActivePowerKind.WardCharge:
                     ApplyWardCharge(em, faction, pos, radius, magnitude, duration, secondary);

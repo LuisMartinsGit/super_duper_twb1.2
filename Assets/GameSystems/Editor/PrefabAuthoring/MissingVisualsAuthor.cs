@@ -86,7 +86,6 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             WarChariot();
             BakedRider("Feraldis_Raider", TT + "Civs/Feraldis/Buildings/Pasture/Units/Raider/",       "Raider", new Color(0.30f, 0.16f, 0.14f), 0.55f, 341);
             BakedRider("Runai_Raider",    TT + "Civs/Runai/Buildings/ThessarasBazaar/Units/Raider/",  "Raider", new Color(0.92f, 0.78f, 0.52f), 0.45f, 332);
-            Caravan();
             BazaarWagon();
 
             // ───────────── UNITS: re-points only ─────────────
@@ -416,21 +415,6 @@ namespace TheWaningBorder.EditorTools.PrefabAuthoring
             }
             foreach (var col in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(col);
             return go;
-        }
-
-        static void Caravan()
-        {
-            string f = TT + "Civs/Runai/Units/Caravan/";
-            try
-            {
-                var root = new GameObject("Caravan");
-                Add(root, "Vehicles/K_SM_Veh_TraderWagon_01.prefab", Vector3.zero, 0, 0.7f);
-                Add(root, "Props/K_SM_Prop_Sack_Stack_01.prefab", new Vector3(0, 1.75f, -0.4f), 0, 0.6f);
-                Add(root, "Props/Banners/K_SM_Prop_Flag_09.prefab", new Vector3(0.6f, 1.7f, -1.4f), 0, 0.5f);
-                var prefab = Save(root, f + "Caravan.prefab");
-                WireSo(f + "Caravan.asset", prefab, 432, null, "Runai_Caravan");
-            }
-            catch (Exception e) { Fail("Runai_Caravan", e.ToString()); }
         }
 
         static void BazaarWagon()

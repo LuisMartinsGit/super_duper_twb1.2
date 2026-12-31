@@ -95,10 +95,11 @@ namespace TheWaningBorder.Abilities
         RunaiWayfinding = 26,      // allies in Radius move Value% faster for the duration
         RunaiMirage = 27,          // Value decoy riders appear around the caster for the duration
         RunaiCaravanOfSwords = 28, // every caravan of the faction is armed and toughened for the duration
-        RunaiExodus = 29,          // after the cast, allies in Radius are carried to the nearest market
-        RunaiScatter = 30,         // caravans in Radius run to the nearest market
-        RunaiTheCall = 31,         // escorts of the caster's and bordering territories come to the caster (§8.1)
-        RunaiReturnToWagons = 32,  // the faction's called escorts walk back to their caravans
+        RunaiExodus = 29,          // after the cast the whole army crosses to the aimed point
+        RunaiScatter = 30,         // caravans in Radius make for the nearer end of their road
+        RunaiTheCall = 31,         // the caravans' soldiers are the player's for the card's duration (§8.1)
+        RunaiReturnToWagons = 32,  // they walk back to their caravans before that
+        RunaiSendBalloon = 76,     // a balloon flies from the caster towards the aimed point and on to the edge of the map (the Scout, § 6.7)
         // The Alanthor sect heroes (docs/Design/Sects.md §4, 2026-10-15) —
         // SectHeroAbilities. Auras (Passive) run in SectHeroAuraSystem.
         SectCatalogued = 33,       // aura: slowed enemies in Radius take +Value% damage (Archivist L1)
@@ -126,12 +127,20 @@ namespace TheWaningBorder.Abilities
         HeroCallToTheBanners = 51, // Value soldiers answer around the caster for the card's duration
         HeroForeclosure = 52,      // Value% of every hostile stockpile moves to the caster's bank
         HeroStopTheHours = 53,     // every hostile unit is frozen for Value seconds
-        HeroGreatRewind = 54,      // army healed; up to Value units fallen within the duration return
+        HeroGreatRewind = 54,      // army healed; up to Value of the match's fallen return
         HeroRealmHolds = 55,       // hostiles on your ground lose Value% max HP; your buildings safe for the duration
         // 56 was HeroBuyOut (Guildmaster L10), replaced by HeroWindfall (2026-11-10).
         CleansePulse = 50,         // one burst: the aimed Radius circle is cleared and a CleanseFalloff band thinned; no ward is left (2026-11-06)
-        // The Guildmaster's 2026-11-10 kit (docs/Design/Sects.md § Sect of Prosperity, decision 47).
-        SectBounty = 57,           // every hostile non-hero unit in the aimed circle takes 40% of its max HP and is marked (its death within 10 s pays the caster half its cost, decision 59); circle = Radius + Value m per hero level above 1 (Guildmaster L1)
+        // 57 was SectBounty (Guildmaster L1: a strike that marks), replaced by GuildBounty (2026-12-30).
+        // The Guildmaster's 2026-12-30 kit (docs/Design/Sects.md § Sect of Prosperity, decision 155), each
+        // beside its card in Units/Guildmaster/Abilities/. GuildBountyIron and GuildBountyVeilstone are read
+        // off the Bounty card and do nothing on their own.
+        GuildLargesse = 77,        // coins fly to the aimed point for Value seconds; enemies in Radius go for them for the duration (L1)
+        GuildBounty = 78,          // always: an enemy unit's death in Radius pays Value% of its supplies (L3)
+        GuildBountyIron = 79,      // and of its iron, from hero level Value
+        GuildBountyVeilstone = 80, // and of its veilstone, from hero level Value
+        GuildRestock = 81,         // allied units in Radius get Value health back and lose what an enemy has put on them (L6)
+        GuildSeize = 82,           // the Value enemy soldiers nearest to the caster within Radius change sides for good (L10)
         // The Feraldis sect heroes (docs/Design/Sects.md § 6, 2026-12-27) — FeraldisHeroes.
         WhipHand = 60,             // always: Thralls in Radius do Value% more damage (Drovemaster L1)
         TheCall = 61,              // Thralls in sight run to the caster, Value% faster: Come to Heel (Drovemaster L3)
@@ -259,6 +268,11 @@ namespace TheWaningBorder.Abilities
         /// <summary>A hero's level-10 game ender: cast by hand, not limited to
         /// the hero's line of sight (docs/Design/Heroes.md §3).</summary>
         public bool IsUltimate => UnlocksAtLevel >= 10;
+
+        /// <summary>The Call or Return to Wagons: always pressed, by a caravan and by a
+        /// hero alike (docs/Design/Age_1_Runai.md §8.1).</summary>
+        public bool IsEscortCall => HasEffect(AbilityEffectKind.RunaiTheCall)
+                                    || HasEffect(AbilityEffectKind.RunaiReturnToWagons);
 
         public bool HasEffect(AbilityEffectKind kind)
         {
