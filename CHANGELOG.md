@@ -9,6 +9,50 @@ build always name the same number.
 
 ---
 
+## [Unreleased]
+
+## [0.0.114] — 2026-12-30
+
+### Runai
+- **Caravans bring your income again.** Thessara's Crossing keeps a fleet of slow, tough carts that cost you nothing. They drive between the Crossing and your Trading Posts, Mines and Sanctuaries and pay you every time they arrive. The longer the road, the more a trip pays, and the easier it is to cut off.
+- **You choose what they carry:** supplies, iron or veilstone, on a caravan's own panel or at the Crossing. You see the cargo on the cart. With caravans selected, right-click one of those buildings to choose the road as well.
+- **Every caravan has its own soldiers.** They go for enemies who come close, follow an attacker a little way and come back. **The Call** makes them yours for a minute: on a caravan's panel that caravan's own, on a hero those of the caravans around him.
+- **A lost caravan comes back free after a minute.** Whoever destroyed it keeps half of what it carried.
+- **Trading Posts and Mines pay by themselves,** as much as the Alanthor's Guild and Mine. A Sanctuary makes religion points and nothing else.
+- **New research at Thessara's Crossing:** more caravans, bigger loads, faster wheels, tougher carts, archers on the cart, more and better soldiers.
+- **The Fortress has a panel of its own:** the Runai's own Worker and Scout, the Caravan Master from level 2, the Wayfinder from level 3, and four new techs. **Scouting Balloons**; **Sandcutting:** all your buildings cost 25% less; **Wayfinding:** they see 5% further; **Desert Trials:** your Workers have twice the health and a sling.
+- **Scouts send balloons.** Press the skill and click a direction: the balloon flies that way over everything, shows you what lies below it and is gone at the edge of the map. With Scouting Balloons a Scout also leaves one behind every 15 seconds that keeps watch for a minute.
+- Caravans, their soldiers and some buildings still wear borrowed models. Their own come later.
+
+### Alanthor: the Guildmaster
+- **He is a new man.** A merchant with his strongroom on his back and a staff in his hand. The gold on top of the vault grows with his hero level, so you can see from afar how strong he is.
+- **He has four new skills.** The old ones, Bounty as a strike, Stake, Liquidate and Windfall, are gone.
+  - **Largesse (level 1):** he throws a handful of coins up to 12 m. Enemies within 15 m of where they fall drop everything and go for them for 2 seconds. A coin turns over the head of everybody who does.
+  - **Bounty (level 3):** every enemy unit that dies within 15 m of him pays you a quarter of what it cost, whoever struck it. Supplies at first, iron too from level 6, veilstone too from level 10.
+  - **Restock (level 6):** your side's units within 15 m get 30 health back and lose everything an enemy has put on them.
+  - **Seize (level 10):** the 20 enemy soldiers nearest to him, within 25 m, are yours for good. Not heroes, great units, Workers, Scouts, caravans or soldiers on a wall.
+- He casts the first and the third by himself, like every hero. Seize is yours to press.
+
+### Alanthor: Cannons
+- **A loaded Cannon shoots at once** at an enemy in the narrow cone before its muzzle, and turns to one beside it. It no longer sets up and aims. That began anew with every target, so a Cannon that changed targets often never shot at all.
+- **It reloads once after each shot,** also while it drives or when you give it another target. It still stands still to shoot. The Cannon on a wall follows the same rule.
+- **Rapid Fire** gathers its light while the Cannon reloads, and no longer breaks off when the Cannon moves.
+
+### Sects
+- **Revive and The Great Rewind reach everybody you have lost since the match began,** the last to fall first. They no longer forget who fell before you saved. While you aim Revive, green on the ground and on the minimap shows where your dead lie: the lighter, the more.
+- **The four Feraldis sect buildings have their price,** the same as the Alanthor's four. They used to cost nothing.
+
+### Battle
+- **Buildings that shoot, and War Wagons, hit whatever flies:** Sky Barges and balloons. A building takes a balloon last, or at once when you tell it to.
+- **An ability that takes a moment is no longer lost in a fight.** It used to break off when the hero turned on his next enemy by himself. Now only your own order, a stun or his death breaks it.
+
+### Units
+- **Both Workers are as tall and broad as the Spearman now.**
+
+### Saved games
+- **A loaded game goes on where it was.** Farms no longer wall up the wrong openings after it, and armies on the march no longer wait for soldiers who are not there.
+- Saves and replays from earlier versions do not load in this one.
+
 ## [0.0.113] — 2026-12-29
 
 ### Alanthor
