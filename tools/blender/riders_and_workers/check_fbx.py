@@ -1,9 +1,8 @@
-"""check_fbx.py <out folder> - reads the files make.py wrote back in and lays every clip over the source."""
+"""check_fbx.py <out folder> - reads the files make_riders.py wrote back in and lays every clip over the source."""
 import sys
 import bpy
 from looks import *
-import tailor,ragged,w_fall,l_fall,r_fall
-from dress import slim
+import l_fall,r_fall
 OUT=sys.argv[1]+"/Assets/GameData/TechTree/";G=OUT+"Civs/Alanthor/Buildings/"
 def scale_of(p):
     import re
@@ -31,8 +30,6 @@ def check(path,u,objs,clips):
                 o=sc.objects[name].evaluated_get(dg);me=o.to_mesh();v=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get("co",v);M=A(o.matrix_world);v=v.reshape(-1,3)@M[:3,:3].T+M[:3,3];v=np.stack([v[:,0],v[:,2],-v[:,1]],1)
                 want=u.skinned(c,[f%c.n],Mesh.join(*[m for _,m in parts]) if len(parts)>1 else parts[0][1])[0];assert len(v)==len(want),(len(v),len(want));err=max(err,np.abs(v-want).max());o.to_mesh_clear()
         print(f"   {k}: pictures {a.frame_range[1]-a.frame_range[0]+1:.0f} of {n}, largest error {err*1000:.2f} mm")
-for path,mod,name in((G+"Fortress/Units/Worker/Art/Worker.fbx",tailor,"Worker"),(OUT+"Age0/Buildings/Fortress/Units/Worker/Art/WorkerRagged.fbx",ragged,"WorkerRagged")):
-    w,_=mod.dressed(lambda *a:None);w.clips["fall"]=w_fall.worker_fall(w);slim(w);check(path,w,{"Body":[(name,w.mesh)]},{"Idle":w.clips["idle"],"Run":w.clips["move"],"Build":w.clips["mine"],"Death":w.clips["fall"]})
 l=Unit(ART+"litharch.json");l.clips["fall"]=l_fall.litharch_fall(l);check(G+"TempleOfRidan/Units/Litharch/Art/Litharch.fbx",l,{"Body":[("Litharch",l.mesh)]},{"Idle":l.clips["idle"],"Run":l.clips["move"],"Heal":l.clips["heal"],"Attack":l.clips["strike"],"Death":l.clips["fall"]})
 for n,drop in (("outrider",[0,1,2,4,8,18]),("cataphract",[0,2,3,14,1,6,7,13,18])):
     import to_sheets as TS

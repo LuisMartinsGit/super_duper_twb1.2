@@ -1,0 +1,35 @@
+"""check_one.py - an exported FBX read back by Blender and held against the unit it was written from."""
+import sys
+import numpy as np
+import bpy
+import wpaths as paths
+import unit as U
+
+
+def scale_of(p):
+    from io_scene_fbx import parse_fbx
+    root, ver = parse_fbx.parse(p); out = {}
+    def walk(e, d=0):
+        if e.id == b"P" and e.props and e.props[0] in (b"UnitScaleFactor", b"UpAxis", b"FrontAxis", b"CoordAxis"): out[e.props[0].decode()] = e.props[4]
+        for c in e.elems:
+            if d < 3: walk(c, d + 1)
+    walk(root); return out
+
+
+def check(path, u, objs, clips):
+    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=path, use_anim=True); sc = bpy.context.scene; arm = [o for o in sc.objects if o.type == "ARMATURE"][0]
+    bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode="EDIT")
+    for b in arm.data.edit_bones: b.use_connect = False
+    bpy.ops.object.mode_set(mode="OBJECT"); print(path.split("/")[-1], scale_of(path), "takes", sorted(a.name for a in bpy.data.actions), "objects", sorted((o.name, [m.name for m in o.data.materials] if o.type == "MESH" else "") for o in sc.objects))
+    for a in bpy.data.actions:
+        k = a.name.split("|")[-1]
+        if k not in clips: print("   unknown take", a.name); continue
+        c = clips[k]; arm.animation_data_create(); arm.animation_data.action = a
+        if a.slots: arm.animation_data.action_slot = a.slots[0]
+        n = c.n + (1 if c.loop else 0); err = 0
+        for f in (0, c.n // 3, c.n - 1, n - 1):
+            sc.frame_set(f + int(a.frame_range[0])); dg = bpy.context.evaluated_depsgraph_get()
+            for name, parts in objs.items():
+                o = sc.objects[name].evaluated_get(dg); me = o.to_mesh(); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); M = np.array(o.matrix_world); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; v = np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1)
+                want = u.skinned(c, [f % c.n], U.Mesh.join(*[m for _, m in parts]) if len(parts) > 1 else parts[0][1])[0]; assert len(v) == len(want), (len(v), len(want)); err = max(err, np.abs(v - want).max()); o.to_mesh_clear()
+        print(f"   {k}: pictures {a.frame_range[1] - a.frame_range[0] + 1:.0f} of {n}, largest error {err * 1000:.2f} mm")
