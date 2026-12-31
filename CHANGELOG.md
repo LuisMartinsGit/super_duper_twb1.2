@@ -11,11 +11,7 @@ build always name the same number.
 
 ## [Unreleased]
 
-### Runai
-- **One bomb of a Sky Barge hits once.** It could strike a building up to fifteen times and an army several times over, so five barges took down a Barracks in 3 seconds. Now it takes them 24, as their numbers always said. The bomb falls where it was aimed, and whoever walks on is not hit.
-- **A War Wagon shoots one arrow at a time, not three.** At the same price, and before any research, it now loses to swords, spears, crossbows and cavalry.
-
-## [0.0.114] — 2026-12-30
+## [0.0.114] — 2026-12-31
 
 ### Runai
 - **Caravans bring your income again.** Thessara's Crossing keeps a fleet of slow, tough carts that cost you nothing. They drive between the Crossing and your Trading Posts, Mines and Sanctuaries and pay you every time they arrive. The longer the road, the more a trip pays, and the easier it is to cut off.
@@ -26,6 +22,8 @@ build always name the same number.
 - **New research at Thessara's Crossing:** more caravans, bigger loads, faster wheels, tougher carts, archers on the cart, more and better soldiers.
 - **The Fortress has a panel of its own:** the Runai's own Worker and Scout, the Caravan Master from level 2, the Wayfinder from level 3, and four new techs. **Scouting Balloons**; **Sandcutting:** all your buildings cost 25% less; **Wayfinding:** they see 5% further; **Desert Trials:** your Workers have twice the health and a sling.
 - **Scouts send balloons.** Press the skill and click a direction: the balloon flies that way over everything, shows you what lies below it and is gone at the edge of the map. With Scouting Balloons a Scout also leaves one behind every 15 seconds that keeps watch for a minute.
+- **One bomb of a Sky Barge hits once.** It could strike a building up to fifteen times and an army several times over, so five barges took down a Barracks in 3 seconds. Now it takes them 24, as their numbers always said. The bomb falls where it was aimed, and whoever walks on is not hit.
+- **A War Wagon shoots one arrow at a time, not three.** At the same price, and before any research, it now loses to swords, spears, crossbows and cavalry.
 - Caravans, their soldiers and some buildings still wear borrowed models. Their own come later.
 
 ### Alanthor: the Guildmaster
